@@ -522,7 +522,7 @@
         "attack": 0,
         "defense": 0
       },
-      "lore": "A journeyman of the Bloom Master's household, a lizard-man in a clay apron, who works at the High Bloomeries with the long hammer that knocks the bloom out of the stack. He is slow and heavy and does not hurry the hammer.",
+      "lore": "A journeyman of Ozrakh's household, a lizard-man in a clay apron, who works at the High Bloomeries with the long hammer that knocks the bloom out of the stack. He is slow and heavy and does not hurry the hammer.",
       "tell": "The haft coming round slow as a gate is the tell, and the blow is one every round or so that cracks armour and throws sparks that set cloth burning. A struck hand may yield the hammer-head.",
       "verbs": [
         "hammered",
@@ -1693,7 +1693,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-billet-blow",
+      "id": "ozrakh-billet-blow",
       "name": "billet blow",
       "known_as": null,
       "user": "natural",
@@ -1726,13 +1726,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-hammer-lifting-off-the-anvil",
+          "cue": "ozrakh-hammer-lifting-off-the-anvil",
           "looks_like": "the hammer lifting off the anvil",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "bloom-master-billet-turned-for-the-blow",
+          "cue": "ozrakh-billet-turned-for-the-blow",
           "looks_like": "the billet turned under the tongs for the blow",
           "specificity": 3
         }
@@ -1747,7 +1747,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-anvil-rap",
+      "id": "ozrakh-anvil-rap",
       "name": "anvil rap",
       "known_as": null,
       "user": "natural",
@@ -1776,7 +1776,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-tongs-turning-the-billet",
+          "cue": "ozrakh-tongs-turning-the-billet",
           "looks_like": "the tongs turning the billet on the anvil",
           "specificity": 2
         }
@@ -1791,7 +1791,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-bloom-draw",
+      "id": "ozrakh-bloom-draw",
       "name": "bloom draw",
       "known_as": null,
       "user": "natural",
@@ -1824,13 +1824,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-double-breath-of-the-bellows",
+          "cue": "ozrakh-double-breath-of-the-bellows",
           "looks_like": "a double breath of the bellows rising through the gallery",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "bloom-master-glowing-bloom-in-the-tongs",
+          "cue": "ozrakh-glowing-bloom-in-the-tongs",
           "looks_like": "the glowing bloom drawn out in the tongs",
           "specificity": 3
         }
@@ -1845,7 +1845,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-fire-line-sweep",
+      "id": "ozrakh-fire-line-sweep",
       "name": "fire line sweep",
       "known_as": null,
       "user": "natural",
@@ -1874,13 +1874,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-double-breath-of-the-bellows",
+          "cue": "ozrakh-double-breath-of-the-bellows",
           "looks_like": "a double breath of the bellows rising through the gallery",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "bloom-master-bloom-swinging-level",
+          "cue": "ozrakh-bloom-swinging-level",
           "looks_like": "the bloom swinging level across the gallery",
           "specificity": 3
         }
@@ -1895,7 +1895,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-tong-snap",
+      "id": "ozrakh-tong-snap",
       "name": "tong snap",
       "known_as": null,
       "user": "natural",
@@ -1924,7 +1924,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-double-breath-of-the-bellows",
+          "cue": "ozrakh-double-breath-of-the-bellows",
           "looks_like": "a double breath of the bellows rising through the gallery",
           "specificity": 2
         }
@@ -1939,7 +1939,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-platform-drop",
+      "id": "ozrakh-platform-drop",
       "name": "platform drop",
       "known_as": null,
       "user": "natural",
@@ -1972,13 +1972,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-slag-running-the-channels",
+          "cue": "ozrakh-slag-running-the-channels",
           "looks_like": "the slag running bright along the channels in the floor",
           "specificity": 2
         },
         {
           "at": 17,
-          "cue": "bloom-master-master-at-the-platform-edge",
+          "cue": "ozrakh-master-at-the-platform-edge",
           "looks_like": "the Master gathered at the platform's edge",
           "specificity": 3
         }
@@ -1993,7 +1993,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-slag-wash",
+      "id": "ozrakh-slag-wash",
       "name": "slag wash",
       "known_as": null,
       "user": "natural",
@@ -2022,13 +2022,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-slag-running-the-channels",
+          "cue": "ozrakh-slag-running-the-channels",
           "looks_like": "the slag running bright along the channels in the floor",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "bloom-master-glazed-channel-running-white",
+          "cue": "ozrakh-glazed-channel-running-white",
           "looks_like": "the glazed channel running white",
           "specificity": 3
         }
@@ -2043,7 +2043,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-glazed-lash",
+      "id": "ozrakh-glazed-lash",
       "name": "glazed lash",
       "known_as": null,
       "user": "natural",
@@ -2072,7 +2072,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-slag-running-the-channels",
+          "cue": "ozrakh-slag-running-the-channels",
           "looks_like": "the slag running bright along the channels in the floor",
           "specificity": 2
         }
@@ -2087,7 +2087,7 @@
     },
     {
       "card": "move",
-      "id": "bloom-master-hearth-pump",
+      "id": "ozrakh-hearth-pump",
       "name": "hearth pump",
       "known_as": null,
       "user": "natural",
@@ -2120,18 +2120,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "bloom-master-double-breath-of-the-bellows",
+          "cue": "ozrakh-double-breath-of-the-bellows",
           "looks_like": "a double breath of the bellows rising through the gallery",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "bloom-master-glowing-bloom-in-the-tongs",
+          "cue": "ozrakh-glowing-bloom-in-the-tongs",
           "looks_like": "the glowing bloom drawn out in the tongs",
           "specificity": 3
         }
       ],
-      "lookalike_of": "bloom-master-bloom-draw",
+      "lookalike_of": "ozrakh-bloom-draw",
       "verbs": [
         "worked the bellows at",
         "drew the bloom at",
@@ -2274,13 +2274,13 @@
     },
     {
       "card": "boss",
-      "id": "bloom-master",
-      "title": "The Bloom Master",
+      "id": "ozrakh-the-bloom-master",
+      "title": "Ozrakh The Bloom Master",
       "floor": 72,
       "room": "tapping-hole",
       "creature": {
-        "id": "bloom-master",
-        "name": "The Bloom Master",
+        "id": "ozrakh-the-bloom-master",
+        "name": "Ozrakh The Bloom Master",
         "plural": "Bloom Masters",
         "floor": 72,
         "zones": [
@@ -2300,7 +2300,7 @@
         },
         "natural_weapons": [
           {
-            "id": "bloom-master-hammer",
+            "id": "ozrakh-the-bloom-master-hammer",
             "name": "great hammer",
             "type": "smith-hammer",
             "power": 9,
@@ -2309,7 +2309,7 @@
             "penetration": 200
           },
           {
-            "id": "bloom-master-tongs",
+            "id": "ozrakh-the-bloom-master-tongs",
             "name": "tongs",
             "type": "slam",
             "power": 8,
@@ -2326,15 +2326,15 @@
           "fire": 4
         },
         "moves": [
-          "bloom-master-billet-blow",
-          "bloom-master-anvil-rap",
-          "bloom-master-bloom-draw",
-          "bloom-master-fire-line-sweep",
-          "bloom-master-tong-snap",
-          "bloom-master-platform-drop",
-          "bloom-master-slag-wash",
-          "bloom-master-glazed-lash",
-          "bloom-master-hearth-pump"
+          "ozrakh-billet-blow",
+          "ozrakh-anvil-rap",
+          "ozrakh-bloom-draw",
+          "ozrakh-fire-line-sweep",
+          "ozrakh-tong-snap",
+          "ozrakh-platform-drop",
+          "ozrakh-slag-wash",
+          "ozrakh-glazed-lash",
+          "ozrakh-hearth-pump"
         ],
         "behavior": {
           "doctrine": "warden",
@@ -2350,7 +2350,7 @@
         "breakable": [
           {
             "part": "left-hand",
-            "drop": "bloom-master-s-tongs",
+            "drop": "ozrakh-s-tongs",
             "disables": []
           }
         ],
@@ -2375,8 +2375,8 @@
           "below": 1000,
           "pattern": "Banked",
           "moves": [
-            "bloom-master-billet-blow",
-            "bloom-master-anvil-rap"
+            "ozrakh-billet-blow",
+            "ozrakh-anvil-rap"
           ],
           "adds": null,
           "status": null,
@@ -2386,9 +2386,9 @@
           "below": 650,
           "pattern": "Blast",
           "moves": [
-            "bloom-master-bloom-draw",
-            "bloom-master-fire-line-sweep",
-            "bloom-master-tong-snap"
+            "ozrakh-bloom-draw",
+            "ozrakh-fire-line-sweep",
+            "ozrakh-tong-snap"
           ],
           "adds": null,
           "status": null,
@@ -2398,9 +2398,9 @@
           "below": 300,
           "pattern": "Tapping",
           "moves": [
-            "bloom-master-platform-drop",
-            "bloom-master-slag-wash",
-            "bloom-master-glazed-lash"
+            "ozrakh-platform-drop",
+            "ozrakh-slag-wash",
+            "ozrakh-glazed-lash"
           ],
           "adds": {
             "monster": "bloom-hammerer",
@@ -2415,10 +2415,10 @@
         "phase": 2,
         "believed": "The Roaring Hearth",
         "moves": [
-          "bloom-master-hearth-pump"
+          "ozrakh-hearth-pump"
         ]
       },
-      "reward": "bloom-masters-billet-hammer",
+      "reward": "ozrakhs-billet-hammer",
       "recommended_party": 20,
       "recommended_level": 85
     },

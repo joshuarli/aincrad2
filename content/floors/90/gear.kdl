@@ -68,7 +68,7 @@ world {
         sell-price 191579
     }
 
-    // A felt cap edged with the Clay Wright's comb-spurs, set close together so a rolling slab catches on the points and skips over the crown.
+    // A felt cap edged with Pugroll's comb-spurs, set close together so a rolling slab catches on the points and skips over the crown.
     item "Rolling Stair Spur Helm" {
         rarity "rare"
         kind "armor"

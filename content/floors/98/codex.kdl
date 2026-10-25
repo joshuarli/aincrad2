@@ -13,7 +13,7 @@ place "Drop Vault" "A service stair descends beside the Ring Drain to three floo
 place "Hook Hall" "The lowest round room of the Feed Tower has six iron rails running from its central drum. Five end at dull carcass hooks; the last reaches the stair's hollow first tread."
 place "Bin Floor" "Grain bins circle the hoist well. Bran Rat runs cross the gnawed lids and stop at the stair, where tallow leaves a hand-wide clean strip."
 place "Winch Loft" "A four-hand windlass stands beneath the roof. Six scored hatches send meat lines toward the courts; boot marks lead to the Winch Walk."
-place "The Long Hundred" "The Gallery Tiger's narrow hundred paces run from the Tiger Gate to the Aviary Stair. The den wall is on one side and the cloud beyond the iron rail on the other."
+place "The Long Hundred" "Longpace's narrow hundred paces run from the Tiger Gate to the Aviary Stair. The den wall is on one side and the cloud beyond the iron rail on the other."
 place "Dung Yard" "A walled yard of seven heaps holds the manure and bedding of every beast the court kept. The dungman turns each heap weekly and carries the trade out by the Outer Way."
 
 creature "Cage Leopard" {
@@ -67,14 +67,14 @@ item "Lamp Handler's Copper Wick" "The burnt wick from a hooded copper lamp, sti
 item "Basket Cobra's Shed Skin" "A translucent strip of skin left by a cobra among the wicker baskets."
 item "Lure Falcon Feather" "A barred feather from the falcon that came down from the aviary roof. The household pins the day's best feathers to the Cutting Room board."
 item "Ape Coat Hair" "Coarse grey hair shed from the coat of the Coated Ape. The wind takes loose tufts over the rim to 97."
-item "Tiger Guard Hair" "A striped hair from the Gallery Tiger's coat, swept from the Outer Way into a carrier's sack."
+item "Tiger Guard Hair" "A striped hair from Longpace's coat, swept from the Outer Way into a carrier's sack."
 item "Blue-green feather" "An eyed blue-green feather blown down from the free-flight birds on the roof above."
 item "Cage Leopard's Claw" "A claw from the Cage Leopard's foreclaws, taken when that part breaks."
 item "Lamp Handler's Hood" "The copper lamp hood from the part that carries the handler's moving patch of light."
 item "Basket Cobra's Hood Scale" "A scale from the Basket Cobra's hood, taken when the hood breaks."
 item "Lure Falcon's Pinion" "The long pinion of the Lure Falcon's left wing, taken when the wing breaks."
 item "Coated Ape's Key Ring" "The ring of household keys on the Coated Ape's cord. Breaking the ring stops its call to the Lamp Handlers."
-item "Gallery Tiger's Forepaw" "The Gallery Tiger's near forepaw, taken when it breaks and leaves the tiger walking the Gallery."
+item "Gallery Tiger's Forepaw" "Longpace's near forepaw, taken when it breaks and leaves the tiger walking the Gallery."
 
 fodder "Court Rye" "The close rye turf on the Goat Lawn and Ape Walk, cropped short with clover by the goats."
 fodder "Court Clover" "The close clover of the Goat Lawn and Ape Walk. Court Rabbit grazes it at morning and evening."

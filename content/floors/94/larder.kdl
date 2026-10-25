@@ -394,7 +394,7 @@ recipe "make-grafting-wax" {
     makes "Grafting Wax" qty=1
     difficulty 520
     minutes 40
-    ingredient "Taproot's Gall-Resin" 1
+    ingredient "Grikevein's Gall-Resin" 1
     ingredient "Mutton Tallow" 1
 }
 

@@ -29,7 +29,7 @@ location "The Bone Hollow" {
     encounter-table "The Bone Hollow"
 }
 
-// The south-opening dell inside the Tor, where the Nests stand a house-wall apart and the bare ring around each mound is trodden smooth. The Roof Stair comes down at the foot of the great mound of the Tor Dam.
+// The south-opening dell inside the Tor, where the Nests stand a house-wall apart and the bare ring around each mound is trodden smooth. The Roof Stair comes down at the foot of the great mound that the Long Hatch comes out of.
 location "The Nests" {
     kind "boss"
     safe #false

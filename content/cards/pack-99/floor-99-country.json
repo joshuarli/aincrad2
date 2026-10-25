@@ -259,7 +259,7 @@
       "hidden": false,
       "level_min": 100,
       "level_max": 100,
-      "description": "The Mews roof at the head of the Leads Stair, open to the gusts above the roof. The Roof Albatross nests here.",
+      "description": "The Mews roof at the head of the Leads Stair, open to the gusts above the roof. Whitegust nests here.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -488,7 +488,7 @@
           "from": "the-roof-albatross"
         }
       ],
-      "flavor": "A hood sewn over with the Roof Albatross's long quills, the shafts lying along the crown so a glancing blow slides toward the rim."
+      "flavor": "A hood sewn over with Whitegust's long quills, the shafts lying along the crown so a glancing blow slides toward the rim."
     }
   ]
 }

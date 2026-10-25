@@ -205,8 +205,8 @@ crop. The **Boom Bird** eats the Crook Fern, digs the Fern Root, and fattens on 
 Beetle**, and the **Bush Pigeon**, a heavy pigeon, the stalk fruit and the currant in their seasons. The **Fern Falcon** takes the pigeon and
 the hen's chicks. The **Floor Bat** eats the beetle and the sweet rot of the fallen berries; the **Fern Tuatara** eats the beetle, the worm
 and the hen's eggs. The **Cave Cricket** eats the Root Moss and what the bats leave, and the **Stair Iguana** eats the moss when it can reach it.
-The **Dome Midge** breeds in millions over the Lamp Dome's one warm pool and is eaten by the **Glow Spider** and **The Lamp Mother**, which hang
-their lights for it, and by the Mouth Minnow and the Cave Whitefin; the Mouth Eel eats the minnow. In the Run the Run Smelt eats midges and
+The **Dome Midge** breeds in millions over the Lamp Dome's one warm pool and is eaten by the **Glow Spider**, which hangs
+its lights for it, and rises once a year as **Tarapar The Dome Hatch**, and by the Mouth Minnow and the Cave Whitefin; the Mouth Eel eats the minnow. In the Run the Run Smelt eats midges and
 what falls from the fronds, and the Run Bully the larvae under the stones; in the Hall Water the Cave Dace eats the crickets that fall in.
 **The Gold Smelt** and **The Lamp Whitefin** eat as their kinds do, or are not known to. Nobody keeps an animal on the floor: a pen is the first
 thing a strider finds.
@@ -282,13 +282,18 @@ half and not the second.
 
 ### The floor boss
 
-**The Lamp Mother.** The oldest Glow Spider, big as a cart, in the Lamp Dome at the head of the Root Cave, where the spring wells through the roof
-stone into a warm pool and the midges breed over it; her ceiling hangs with lit threads like a sky. A raid. In **Stars** the lights beat slow and
-every fighter who watches is dazed. In **Falling Lights** she lets threads down onto the raid (netted). In **Dark** she cuts the lights and fights by
-touch. The spool, a pale lit knot at the base of her belly from which every thread is drawn, is the part: struck, it pays out nothing, and the lights
-go out with it. The tell is the beat: in Dark the threads she has let down tremble a breath before she moves. *The false story.* **The Dark Room**:
-that she is helpless without her lights. The lights are the lure and not her eyes; in the dark she fights by the threads, and a fighter who cannot
-see her is as good as netted.
+**Tarapar The Dome Hatch.** The midges that breed in millions over the one warm pool of the Lamp Dome, at the head of the Root Cave, risen
+together on the one night of the year they are ready: a column of wings as high as the dome, with the Glow Spiders' pale threads hung over
+it like a sky. A raid, and the raid's own lamps are what it steers by. In **Wrigglers** the pool is brown with larvae hanging by their
+tails, and they rope up out of the water round the legs of whoever stands at the lip (pinned), nipping at the ankles between ropes
+(fly-bitten). In **The Hatch** the column stands up off the pool toward the nearest lamp and comes down on whoever carries it, and its
+wings close in a sheet across the front of the raid and daze whoever looks at them. In **Settling** the hatch thins to a haze that
+sags toward the water with every spent midge in it, dusts the raid with wing and goes for the eyes and the cuts, while two Glow Spiders
+come down their threads for the midges and the raid. The rear clump is the part: a cake of pressed wings comes off it when it is
+broken. The tell is the pool, which browns before the ropes and goes still before the column, and the threads of the ceiling, which
+lean all one way over the water before the hatch comes down. *The false story.* **The Snuffed Lamps**: that the hatch steers by light,
+so a raid that puts its lamps out loses it. The midges go to light on the wing, and to breath when they settle: in the dark the hum
+goes low and near, and the haze comes down on the raid's own breathing. The hunters of Ruhtara tell the first half and not the second.
 
 ### The flower and the fish of legend
 
@@ -315,8 +320,8 @@ Design reasons the content does not state:
   come guano and seabird down, down one stair from Kamapar on 80, for the beds and for the lining of a cloak. Iron, salt and flour are the dear
   things: a knife is handed down.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between 78 and 79 that
-  is the Basin Gecko in the Crown Basin: until she is down nothing comes up the stair, and the cloth and fat of Ruhtara stay in its stores. Between
-  79 and 80 it is the Lamp Mother in the Lamp Dome: until a raid has taken her, no guano or down comes down and nothing is sold up.
+  is Rahmash in the Crown Basin: until she is down nothing comes up the stair, and the cloth and fat of Ruhtara stay in its stores. Between
+  79 and 80 it is Tarapar in the Lamp Dome: until a raid has taken the hatch, no guano or down comes down and nothing is sold up.
 - Wood is not scarce, and the content marks it so. The Stalk Pine is a straight, light, rot-proof timber, cut and split for hut and hearth, and the
   Mat Fern's trunk makes the wall. Leather is the scaled shank of the runner, dressed with fat and smoked. Armour is the feather cloak over a quilt
   of flax and wool, and a shield is a round of woven stalk bark. The shop's weapons are the country's: the stop-spear, a spear with a crossbar behind the
@@ -326,7 +331,7 @@ Design reasons the content does not state:
   crook fern boiled with a bone; fern heart with pepper leaf; pigeon roasted in a pit of hot stones; and currants stewed in fat. The drink is pine-tip
   tea and currant wine. Medicine is flax gel on a burn, bird fat on a chapped hand, pepper leaf on a bad tooth and the flower's paste on a split nail.
 - The keys that finish good gear come from fights read rightly: a runner's shank-scale, a Boom Bird's quill, a strider's claw, a falcon's talon, a bat's
-  wing-skin, a spider's bead, a tuatara's crest, an iguana's salt-glassy scale, Old Boomer's sac, the Lamp Mother's spool, and the two fish.
+  wing-skin, a spider's bead, a tuatara's crest, an iguana's salt-glassy scale, Old Boomer's sac, Tarapar's wing-cake, and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Moss Hen** (Game Bird), about all day and
 all year on the open Fern Flats; and the **Bush Pigeon** (Game Bird), in the stalk pines at the edge of the Flats, in the stalk weeks only. There is no
@@ -379,7 +384,7 @@ the count was told to it afterward.
 - **Canon.** Nothing: floor 79 has no place in the source, and Ruhaka and Ruhtara are the stratum's names.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the Old Ground, the Deep Grounds, the Wide Bowl,
   the Charcoal Rock, the Long Track, the Falcon Gaps, the Star Mouths, the Rise, the Welling Mouth, the Dry Caves, the Bone Sink and the three waters, the three
-  tells of the tower, the Moss Hen and the Bush Pigeon, the goods and their directions, Old Boomer's sac and the Lamp Mother's spool. It departs from the sketch
+  tells of the tower, the Moss Hen and the Bush Pigeon, the goods and their directions, Old Boomer's sac and Tarapar's wing-cake. It departs from the sketch
   in the Glow Spider's food: the lights bring midges from a warm pool, not the glow-worms the sketch names, since the floor has none.
 - **Against the spine.** None. The springs well from the lava, the Fall goes over the rim to mist, the berries fall on 78, the golden threads fall from 80, the tower
   shows black glass and a lizard that does not flee, the day is the booming night and the trace a charcoal figure.
@@ -391,7 +396,7 @@ the count was told to it afterward.
   - *Four open zones.* The Berry Belt (the rim, with the Cliff Tree and the Fall), the Fern Flats (the Long Track, the Falcon Gaps, the Deep Grounds, the Grown Bowls), the Old Ground (the Wide Bowl, the Charcoal Rock) and the Star Mouths (the Rise, the Welling Mouth). The Dry Caves are a hidden room of the Star Mouths and the Bone Sink one of the Fern Flats. The Fall Run is fished at Ruhtara, the Welling Pool at the Star Mouths and the Hall Water in the Root Colonnade. The Root Cave is the labyrinth's three levels and the Lamp Dome the boss room; the Welling Mouth is the way in.
   - *The eight creatures are the book's.* None was added. A fight holds at most four of a kind, so the flock of five is a flock of up to four, and the bats come in fours, not tens.
   - *What the doctrines can say.* The Fern Runner flock closes on the nearest fighter, as the herd doctrine does, and breaks and runs when one of the flock falls; the book's flock that never begins is the encounter and not a rule. The Boom Bird's call brings one Gaunt Strider each time it is thrown (a cooldown of 400 ticks) and not every strider in hearing in the fourth round. The Gaunt Strider's stamp is a heavy that winds and does not read who is down. The Fern Falcon stoops on the most hurt fighter, not the tallest, and nothing keeps a hundred paces. The Floor Bat is not stopped by rock and root. The Glow Spider's lights daze whoever they reach, with no immunity for shut eyes or smoke-blind; the Fern Tuatara's bite is `pinned` for a short time and does not wait for a blow on the head, and the cold that wakes it is not modelled. The Stair Iguana waits until it is struck or stood beside, then answers with the salt.
-  - *Breaking a part gives up its key and nothing else.* The neck of Old Boomer and the spinnerets of the Lamp Mother are the parts the book names, but a runner's kick rides the head and a spider's bite the head, so breaking the neck does not silence the call and breaking the spinnerets does not put out the lights. The false stories are the rumour moves: the quarrel call that looks like the low call and sends no strider, and the lunge in the dark that looks like a fumble and is as hard as the touch.
-  - *Reinforcements.* Old Boomer brings two Gaunt Striders at the start of the Boom phase; the Lamp Mother brings two Glow Spiders in Falling Lights.
+  - *Breaking a part gives up its key and nothing else.* The neck of Old Boomer and the rear clump of Tarapar are the parts the book names, but a runner's kick rides the head and a midge's bite the swarm's mass, so breaking the neck does not silence the call and breaking the rear does not thin the hatch. The false stories are the rumour moves: the quarrel call that looks like the low call and sends no strider, and the lunge in the dark that looks like a fumble and is as hard as the touch.
+  - *Reinforcements.* Old Boomer brings two Gaunt Striders at the start of the Boom phase; Tarapar brings two Glow Spiders in Settling.
   - *Plants and food.* Run Flax is not a crop of the plots, since fibre is not food; the plots grow the currant (with the Bank Tutu among it), the pepper and the crook fern. The Bush Pigeon is stalked in the autumn for the stalk weeks and the Moss Hen all the year on the Flats. The fish are the book's; the eel and the dace are caught though the book fishes the other four for the table. Iron is the dear thing, so the floor marks metal scarce and not wood.
   - *The days of the year.* No moment, vista or errand foretells or names the booming night, the red ground, the pulled pegs or the youngest cutter's notch; the nightly booming, the notched tree and the charcoal figure are shown as they stand.

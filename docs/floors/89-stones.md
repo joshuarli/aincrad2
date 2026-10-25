@@ -98,7 +98,7 @@ Inbreath dies and turns: the cold the Lid has made all day runs out of the basin
 the Outbreath, which runs until dawn. The coneys go into their heaps and the skuas sit on the Gravels' stones with their
 backs to the cold, a row of dark shapes all facing the same way, and do not hunt. The grubs feed in the Faces at night,
 and a hand laid on the sandstone feels them, a faint dry ticking under the skin of the rock like a clock heard through a
-wall. Under the Pillar the Grinder works: a slow rasp, deeper than the ticking, that comes up through the ground at
+wall. Under the Pillar Gritharrow works: a slow rasp, deeper than the ticking, that comes up through the ground at
 Streamfoot like a quern turning in the next house. Nobody leaves Streamfoot after dark, and nobody has to; the water is
 at the Header and the fuel is in the Melt House.
 
@@ -228,8 +228,8 @@ drop on the Gravels what they cannot swallow; Streamfoot says so, and nothing el
 The **Stone Coney** eats the Facet Lichen, the dry mat and the flower's seed, and drinks nothing. The **Sandstone Grub**
 eats the green band. The **Valley Skua** eats what the stream strands, which is what the trickle took off the ridges of
 90 and killed in the fall, beetles and lengths of worm and small lizards, and the fish when the pools shrink, and the
-coney pups, and a grub where its spray shows. The Matron eats the same, and the **Grinder** eats the block of sandstone
-in the Pillar's foot. Nothing hunts the skua or the Grinder; nothing hunts the grub but the skua at an open face;
+coney pups, and a grub where its spray shows. The Matron eats the same, and **Gritharrow** eats the block of sandstone
+in the Pillar's foot. Nothing hunts the skua or Gritharrow; nothing hunts the grub but the skua at an open face;
 nothing hunts the coney but the skua and the hamlet. There is no pack animal and no fodder, because Streamfoot keeps no
 animal: there is nothing to feed one but what comes up the stair.
 
@@ -286,17 +286,17 @@ but rested.
 
 ### The floor boss
 
-**The Grinder.** A Sandstone Grub the size of a cart, in the Paved Room, the chamber at the foot of the Pillar's shaft,
-where the dolerite closes over the block of sandstone it cooled round. The Grinder has eaten the block from below, as
+**Gritharrow, the Paving Grub.** A Sandstone Grub the size of a cart, in the Paved Room, the chamber at the foot of the Pillar's shaft,
+where the dolerite closes over the block of sandstone it cooled round. Streamfoot calls it Gritharrow, for the grit it harrows up into the seams of the flags. It has eaten the block from below, as
 the hamlet hears every night, and it eats the chamber's floor, which is the block's top: pale flagstones cut and laid by
-whoever cut the stair, over the Grinder's galleries. In **Under the Floor** it works below, and a flag goes from under
+whoever cut the stair, over Gritharrow's galleries. In **Under the Floor** it works below, and a flag goes from under
 the nearest fighter in a spray of grit (dust-choked) and a pit opens in its place. In **Through the Floor** it comes up
 through the flags to bite, and the grit it throws cracks mail at the joints (armor-cracked). In **Over the Pits** the
 room is more pit than flag, and it crosses it by the pits it has made. The mouth is the part: with its rasping plates
 broken it cannot take more floor, and the pits stop growing. *The false story.* **The Pale Floor**: that the pale flags
 are where it has just eaten, fresh-cut and thin, and the dark ones old and sound, so the raid keeps to the dark. Anyone
 who has fought the stone-eaters of the Iron and Ice holds it as a rule of rock, a cut face pale and a weathered face
-dark. Here it is the other way round. The room was paved pale and the Grinder eats from below, so a flag over its work
+dark. Here it is the other way round. The room was paved pale and Gritharrow eats from below, so a flag over its work
 keeps its face and darkens with the cast that sifts up through its cracks, and is a skin over a pit; the pale flags
 stand on rock. A flag that rings under a boot is sound, and one that thuds is a skin.
 
@@ -341,10 +341,10 @@ Design reasons the content does not state:
   and are carried on up the Pillar by the porters of both floors, and Claypit's jars and bricks come down the same way
   past the Whet Bench.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 88 and 89 that is the Lip Condor: until a raid has taken it nothing comes up the Collar and nothing goes
+  open. Between 88 and 89 that is Feltwake: until a raid has taken it nothing comes up the Collar and nothing goes
   down, and Streamfoot lives on its stores, its Header, the coneys and the pools while its grit and stone pile up at the
   Whet Bench. Wood from Drywood reaches the Collar only when the flights of 86, 87 and 88 are all open. Between 89 and
-  90 it is the Grinder in the Paved Room: until a raid has taken it no grit or whetstone goes up to Claypit and no jar
+  90 it is Gritharrow in the Paved Room: until a raid has taken it no grit or whetstone goes up to Claypit and no jar
   or brick comes down, and Streamfoot builds with the dust and its own stone.
 - Wood is scarce, and the content marks it so. The only timber on the floor is that bristlecone, which makes the haft,
   the door frame, the visor and the hoop of a shield, and is never burned: the fuel is cushion block from the Isle.
@@ -357,7 +357,7 @@ Design reasons the content does not state:
   drink Ridge Salt Tea, which is hot water with a spoon of fulmar fat and a pinch of salt, the carriers' drink. Medicine is
   the flower's seed rubbed on cracked skin, a felt bandage, and Lipside salt water for an eye struck by grit.
 - The keys that finish good gear come from fights read rightly: a Sandstone Grub's mouth plate, a Valley Skua's pinion,
-  the Matron's wing bone, the Grinder's rasping plate, a Stone Coney's pelt, and the two fish of legend.
+  the Matron's wing bone, Gritharrow's rasping plate, a Stone Coney's pelt, and the two fish of legend.
 
 **What the content is committed to.** Game, one, stalked in an unsafe field near a town or village: the **Stone Coney**
 (Field Hare), about all day and all year in the heaps at the Faces' foot near Streamfoot. The volume asks for two to
@@ -399,7 +399,7 @@ more, and the book writes what Streamfoot says.
 - **Noncombat practices.** The felt-cord loop is a coney snare, while the eye wash and seed balm treat grit and cracked skin. The battle-item schema has no hunting action, eye-irritation condition or cracked-skin treatment, so only the felt bandage is a remedy card. The other practices remain in the book without invented battle effects.
 - **The soup.** Stream Mat soup is a meal with its own cooking recipe, not a slow restorative. It remains Black Stream-Mat Soup in the larder; there is no separate Stream Mat Broth remedy.
 - **The drink's name.** Floor 88 already uses Salt Tea, so Streamfoot's version is named Ridge Salt Tea to keep the two floor items distinct.
-- **The third shop weapon.** The book gives the Whet Bench three weapons, but the floor's card count leaves room for only two shop weapons beside the Grinder's reward. The Notch Wall Hook is hand-authored plain gear and is sold by the Whet Bench.
+- **The third shop weapon.** The book gives the Whet Bench three weapons, but the floor's card count leaves room for only two shop weapons beside Gritharrow's reward. The Notch Wall Hook is hand-authored plain gear and is sold by the Whet Bench.
 - **Its real country.** The dry valleys of Antarctica: wind-cut stone on a pavement, pebbles of three faces, ground that
   splits in polygons and fills with grit, a stream that runs for a few weeks from a store of ice, a lake under a lid
   with fresh water over brine, a brine pool that does not freeze, a sandstone with a green line of lichen inside it, a
@@ -419,12 +419,12 @@ more, and the book writes what Streamfoot says.
   strands, gives the Matron a nest in the Pillar's lee where the sketch says only the cairn, and places the hamlet as
   seven households from Lipside, which the sketch leaves open. The sketch lists no game for 89; the book gives it one.
 - **Against the books of its neighbours.** Floor 90 assumes of this floor dust and water threads over the Ridge End,
-  jars, bowls and bricks down one stair to Streamfoot, grit and whetstones up one from it, the Grinder gating the
+  jars, bowls and bricks down one stair to Streamfoot, grit and whetstones up one from it, Gritharrow gating the
   flight, and the wind that goes down the Down Stair sounding in the slits of the Pillar: all as above, and the first
   water comes before the run, so that the shot of a year melts in the years after. Floor 83 sends fur-seal skin up six
   to Streamfoot, and floor 86 sends bristlecone up three; both are bought here. Floor 88 is assumed, from the sketch, to
   hold the stair's other end at the Isle, to buy the grit and whetstones at Lipside, to sell felt at the Wool Camp and
-  block salt and cushion fuel, to be gated by the Lip Condor, and to receive the three-faced pebbles on its salt, the
+  block salt and cushion fuel, to be gated by Feltwake, and to receive the three-faced pebbles on its salt, the
   cold on its flat and the brine in its seep.
 - **Against the spine.** None. The threads of the clay gully fall over the rim and freeze on the way, the stream runs a
   few weeks and ends in a closed lake under an ice lid that leaks brine to the salt flat of 88, the dust falls at the

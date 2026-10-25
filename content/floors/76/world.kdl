@@ -54,7 +54,7 @@ location "The Needle Slots" {
     encounter-table "The Needle Slots"
 }
 
-// The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool fills the floor, with the dripping wall rising round it to a ceiling lost in the grey. A bell of silk hangs under the surface like a lamp, and the stair beyond climbs from the far side of the pool to the roof stone.
+// The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool seems to fill the floor, with the dripping wall rising round it to a ceiling lost in the grey. The pool is a single skin with the sky lying in it, and the stair beyond climbs from the far side of it to the roof stone.
 location "The Round" {
     kind "boss"
     safe #false

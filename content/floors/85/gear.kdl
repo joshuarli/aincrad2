@@ -29,7 +29,7 @@ world {
         sell-price 140000
     }
 
-    // A hammer with a head of crab-claw chitin split from the great claw of an Elder Crab and a haft of dead bristlecone, wound with felt against the damp, that rings dull on a shield rim the way the claw did.
+    // A hammer with a head of crab-claw chitin split from the door claw of Ringhouse, the hermit of the Wellhead, and a haft of dead bristlecone, wound with felt against the damp, that rings dull on a shield rim the way the claw did.
     item "Shield-Cracker Hammer" {
         rarity "rare"
         kind "weapon"

@@ -68,7 +68,7 @@ world {
         sell-price 78000
     }
 
-    // A teak pole with a rope loop of cast snake skin plaited at the end, hung with the dry skins of the snakes that wound themselves into the Knot, that takes a limb or a man out of a press and holds him, as it held the coils on the stone of the landing.
+    // A teak pole with a rope loop of cast snake skin plaited at the end, hung with the dry skins of the snakes that wound themselves into Senthal, that takes a limb or a man out of a press and holds him, as it held the coils on the stone of the landing.
     item "Snake-Loop Pole" {
         rarity "rare"
         kind "weapon"

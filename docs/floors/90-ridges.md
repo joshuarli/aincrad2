@@ -199,8 +199,8 @@ worn down its middle, and passing niches cut in it too.
 
 **What the tower gives away.** A whole red apple on the top stair, hay in the dust, and a warm smell of animals kept,
 sweet and close like a byre in winter. The draught comes down the Straw Gallery warm. The **Rolling Stair** is lit from
-above by a slit, and from its foot the red of the apple is the one bright thing in the stair, on the top step behind the
-Wright. What a scout learns is true: above 90 something is grown and kept. What is half true is the number: here it is
+above by a slit, and from its foot the red of the apple is the one bright thing in the stair, on the top step behind
+Pugroll. What a scout learns is true: above 90 something is grown and kept. What is half true is the number: here it is
 one apple and a handful of hay, and above is a farm with a moat around it, and all of it tended. The tower holds no
 stray; the creatures of the floor use it as they use a ridge. In the corners of the Whistling Hall the dust lies
 pink-grey, as it lies in the corners of the stair at the top of the Pillar below, and the slits whistle the same wind.
@@ -220,7 +220,7 @@ The **Ridge Burrower** eats the Reed Seams, working along them through the clay,
 Burrowers and the Seams in bulk. The **Crest Glider** eats the Ridge Ants on the crests and the gnats that rise from the
 Weep, a weak beetle and the young of the partridge and the jerboa, and nothing hunts it but a calm. The **Pellet
 Beetle** eats the droppings of the glider, the **Clay Partridge** and the **Ridge Jerboa**, and the dead, and lays its
-egg in the pellet, whose grub eats the ball from inside; the **Clay Wright** eats the spoiled pellets and the grubs in
+egg in the pellet, whose grub eats the ball from inside; **Pugroll** eats the spoiled pellets and the grubs in
 them. The partridge eats Wash Barley seed, the flower's seed, ants and the grubs of broken pellets. The jerboa eats the
 Ridge Onion bulb, the pith of Weep Reed and the Wash Barley seed. In the water the Weep Gnat larvae and the green film
 on the crust feed the **Weep Toothcarp**, and the **Crust Loach** eats larvae and the toothcarp's eggs. In the cisterns
@@ -282,14 +282,14 @@ the worm has hollowed longest.
 
 ### The floor boss
 
-**The Clay Wright.** A beetle the size of a hut on the Rolling Stair of the Last Ridge, rolling a ball of ridge clay
-twice its own height. The ball is cover and weapon. In **The Roll** the Wright rolls it down the stair at the raid, and
+**Pugroll, the Ball Beetle.** A beetle the size of a hut on the Rolling Stair of the Last Ridge, rolling a ball of ridge clay
+twice its own height. Claypit calls him Pugroll, for the pug, which is clay worked wet, and the roll. The ball is cover and weapon. In **The Roll** Pugroll rolls it down the stair at the raid, and
 the stair's passing niches are the answer, for a fighter in a niche is passed. In **The Wetting** it sits behind the
-ball and wets it, and the ball sets: it is a wall a man cannot climb, and the Wright stands behind it and comes round it
+ball and wets it, and the ball sets: it is a wall a man cannot climb, and Pugroll stands behind it and comes round it
 one side at a time. Its hind legs, comb-spurred, are the part, and with them broken it cannot turn the ball and must
 fight where it stands. The dark wet patch on the ball is the tell for the wetting. *The false story.* **The Rain Day**:
-that clay sets in the one rain of the year, so the ball will set where it lies and the Wright cannot move it, and the
-raid waits for the rain. The rain is the Wright's own: in the rain the ball sets round the Wright and the raid, and wet
+that clay sets in the one rain of the year, so the ball will set where it lies and Pugroll cannot move it, and the
+raid waits for the rain. The rain is Pugroll's own: in the rain the ball sets round Pugroll and the raid, and wet
 clay is its armour.
 
 ### The flower and the fish of legend
@@ -328,9 +328,9 @@ Design reasons the content does not state:
   hamlet holds that clay water is hard on the weak, and the flasks go down empty to come back full. From above, when the
   stair is open, come apple cheese and goose down, down one from Byre End.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 89 and 90 that is the Grinder in its chamber at the foot of the Pillar: until a raid has taken it no
+  open. Between 89 and 90 that is Gritharrow in its chamber at the foot of the Pillar: until a raid has taken it no
   grit or whetstone comes up the Down Stair and no pot goes down it, and Claypit throws from a year's grit stored in the
-  Old Ridge. Between 90 and 91 it is the Clay Wright on the Rolling Stair: until he is down no cheese or down comes down
+  Old Ridge. Between 90 and 91 it is Pugroll on the Rolling Stair: until he is down no cheese or down comes down
   the Last Ridge and no pans go up, and the apples fall as they always have.
 - Wood is scarce, and the content marks it so. The only timber on the floor is a door plank of dead bristlecone from
   Drywood, the dearest thing a household holds, and nothing is cut from a door. Everything else is clay, reed or iron:
@@ -342,7 +342,7 @@ Design reasons the content does not state:
   a burn and a plaster of it set round a broken limb, which is the cast, and a spoon of vinegar in the eye after a dust
   day.
 - The keys that finish good gear come from fights read rightly: a Crest Glider's wing rib, a Ridge Burrower's mouth
-  plate, a Pellet Beetle's hind spur, the Ridge Worm's belt, the Clay Wright's comb-spur and the two fish.
+  plate, a Pellet Beetle's hind spur, the Ridge Worm's belt, Pugroll's comb-spur and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Clay
 Partridge** (Game Bird), about all day and all year along the Wash's margins round Claypit; and the **Ridge Jerboa**

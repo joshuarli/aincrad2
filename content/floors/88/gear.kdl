@@ -55,8 +55,8 @@ world {
         sell-price 173333
     }
 
-    // The wrist quills of the Lip Condor laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders.
-    item "Lip Condor Quill Mantle" {
+    // The wrist quills of Feltwake laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders.
+    item "Feltwake Quill Mantle" {
         rarity "rare"
         kind "armor"
         armor-slot "torso"
@@ -132,7 +132,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "lip-condor-quill-mantle" slot="torso" integrity=410 encumbrance=5 mirrors-item="Lip Condor Quill Mantle" {
+    equipment "feltwake-quill-mantle" slot="torso" integrity=410 encumbrance=5 mirrors-item="Feltwake Quill Mantle" {
         armor layer=1 {
             covers "torso" 567
             covers "arm" 324
@@ -185,7 +185,7 @@ text {
     term "equipment" "lipside-cutter-axe" "Cutter's Axe"
     term "equipment" "wool-camp-herder-staff" "Herder's Staff"
     term "equipment" "wool-camp-sling" "Wool-Sling"
-    term "equipment" "lip-condor-quill-mantle" "Lip Condor Quill Mantle"
+    term "equipment" "feltwake-quill-mantle" "Feltwake Quill Mantle"
     term "equipment" "llama-felt-mittens" "Llama-Felt Mittens"
     term "equipment" "salt-felt-boots" "Salt-Felt Boots"
     term "equipment" "lipside-pressed-felt-coat" "Pressed-Felt Coat"

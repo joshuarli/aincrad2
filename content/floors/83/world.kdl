@@ -28,7 +28,7 @@ location "The Leopard Pool" {
     encounter-table "The Leopard Pool"
 }
 
-// The inner half of the beach below the Bluff, grey sand and shingle slick with seal oil, running up to the Bluff's foot where the sea cave opens. The Beachmaster lies before the cave with his cows round him, and the bulls bellow down the length of the sand under the creak of the kelp.
+// The inner half of the beach below the Bluff, grey sand and shingle slick with seal oil, running up to the Bluff's foot where the sea cave opens. Hauldrum lies before the cave with his cows round him, and the bulls bellow down the length of the sand under the creak of the kelp.
 location "The Harem Sand" {
     kind "boss"
     safe #false

@@ -134,8 +134,9 @@ stage at the foot of the steps, and its door arch holds the floor's trace.
 The **Boarding Basin** is the pool before the Custom House quay, where a boat lay until the tidewaiter boarded her.
 Across its mouth runs the harbour chain, which the fish-men keep: it comes down the face of the Custom House from the
 window of the Tide Room and crosses the water on a dozen mooring posts to the corner of the Bonded Shed. Lowered, it
-lies on the silt; raised, it stands a hand above the water, and the Custom House bell strikes once for the chain up
-and twice for the chain down. A boat that wants to leave or enter pays a bead to the nearest post, and the Chainhand
+lies on the silt; raised, it stands a hand above the water. The pigeons of the Tide Room strike the Custom House bell
+as they wheel, once as they rise and twice as they settle, and the Chainhands have learned to raise and lower the chain
+to their count. A boat that wants to leave or enter pays a bead to the nearest post, and the Chainhand
 on it drops his section. The gang never boards, and the Stair has never refused. The Stair pays because the reed and
 the sand for the furnaces both come in from the east rim. The **Custom House** is a leaning red tower on white courses
 with a green copper roof, flooded to the first landing, and is described below. The **Ropewalk** is a shed three
@@ -233,10 +234,10 @@ over the rim in the cold months and feed on the ribbon weed seed of the Flats.
 The Wrack Crab dresses in the wrack and eats mussel, wrack and carrion. The Bridge Turtle eats mussels and step crabs
 off the piles under the bridges, and the weed beneath. The Ropewalk Rat strips rope and eats eel offal and the eggs of
 pigeons. The Doorway Snake eats roach, young eels and rats, and the Roof Serpent eats rats and pigeons and takes
-nothing that is not on the long roof. The fish-men (the Chainhand, the Bead Diver and the Chain-Master) eat mullet,
-flounder, bass, mussel and crab, and rob the eel pots. The Clipping Spider eats the caterpillars; the Stair Hedge eats
+nothing that is not on the long roof. The fish-men (the Chainhand and the Bead Diver) eat mullet,
+flounder, bass, mussel and crab, and rob the eel pots. The Clipping Spider eats the caterpillars; the Bell Flock eats the box seed of the Loft and the spilled hemp of the Ropewalk; the Stair Hedge eats
 nothing but the seep of the stair; the Gaffer and the Lantern eat nothing at all. Nothing hunts the Roof Serpent, the
-Bridge Turtle or the Chain-Master.
+Bridge Turtle or the Bell Flock.
 
 People eat smoked eel; the step crab soft at its moult, fried in eel fat; mussel steamed over the Boiling House's
 steam; mullet baked in a crust of the grey salt; the flounder; the roach, salted; teal and pigeon; soda wort young,
@@ -335,18 +336,19 @@ It is coiled on the post and not on anyone, and the coil is how it strikes.
 
 ### The floor boss
 
-**The Chain-Master.** The master of the Reach's gang, in the Tide Room at the top of the Custom House, in a pilot's
-coat of oiled sailcloth two hands too long for him, taken from a peg at the Roost. The harbour chain comes in over the
-sill of the room's one window, staked to the wall by a ring; he has hauled in a loop of it a pace deep along one wall,
-and the free part is wound round one arm. The tower's bell is his too. He fights in three. In **Toll** the chain is
-swept low across the floor, so that the front rank must jump it. In **Boom** it is run across the door of the room. In
-**Anchor** the chain's heavy end is cast like a hook. The bell is the tell, as the Reach hears it from below: two
-strokes before Toll, as for the chain down, one before Boom, as for the chain up, and none before Anchor. The
-anchor-link is the part, and broken it ends the third. Floor 58's Skipper leads raids from a hulk; this master sends
-no one anywhere and is paid at the post.
+**Bondwing The Bell Flock.** The roof pigeons of the Custom House as one body, thousands of grey birds on the beams of
+the Tide Room at the top of the tower, where the harbour chain comes in over the sill of the room's one window, staked to
+the wall by a ring, and the bell hangs in the crown above. The flock was in the room before the gang kept the chain, and
+it strikes the bell with its bodies whenever it goes up. It fights in three. In **Beam Fall** a line of birds drops off
+the beams on one fighter at a time. In **Low Wheel** the flock comes off the beams in one body and wheels the room at the
+height of a head. In **Peal** it flies at the bell and falls with the stroke. The claps are the tell, as the Reach hears
+them from below: one before a dive, two before the wheel, and the bell itself before the peal. The front of the flock
+hangs from the bell's clapper-iron and is the part, and broken it ends the third. Floor 58's Skipper leads raids from a
+hulk; the flock sends no one anywhere and keeps the room because it has always roosted there.
 
-*The false story.* **The Staple**: that the chain is staked to the wall, so the raid keeps beyond its length and is
-safe. In the third phase he draws the staple, and the room is the chain's length from wherever he stands.
+*The false story.* **The Rope Perch**: that the flock will not stoop through the bell-rope, so a raid that stands under it
+is safe from the dives. It began with a crew that stood under the rope through a first dive that came down beside them. The
+flock stoops beside the rope as readily as anywhere.
 
 ### The flower and the fish of legend
 
@@ -378,10 +380,10 @@ Design reasons the content does not state:
   billets one from the Walks on 64, for the glassmen's shaping blocks and the rope-makers' fids. Flour, iron and cloth
   are the dear things: a blowpipe, a boat's timbers and a rope-chest are handed down.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 62 and 63 that is the Curator at the head of the Castellum's top stair: the lime and the lead sheet come
-  up after a raid has taken him, and until then the glass batch runs on a year's lime kept in store. Between 63 and 64
-  it is the Chain-Master in the Tide Room at the top of the Custom House: the glass phials go up and the box billets
-  come down after he is taken, and until then the Yard has no phials and the glassmen shape on the blocks they have.
+  open. Between 62 and 63 that is Knockbore the Last Pipe in the Dividing Room at the head of the Castellum's top stair: the lime and the lead sheet come
+  up after a raid has taken it, and until then the glass batch runs on a year's lime kept in store. Between 63 and 64
+  it is the Bell Flock in the Tide Room at the top of the Custom House: the glass phials go up and the box billets
+  come down after it is taken, and until then the Yard has no phials and the glassmen shape on the blocks they have.
 - Wood is scarce, and the content marks it so. Gutter Box, a bush a thumb thick, is cut by stint and is the floor's
   handles and pegs; Pile Alder is taken only from a house nobody holds. The furnaces burn reed and the lamps eel oil.
   The shop's weapons are the country: the Reach boathook, the eel leister, the caulking mallet, the gutting knife and the
@@ -393,7 +395,7 @@ Design reasons the content does not state:
   on a split hand.
 - The keys that finish good gear come from fights read rightly: the Gaffer's pipe, a Lantern's pane, a Chainhand's
   link, a Bead Diver's net, a Wrack Crab's splinters, the Bridge Turtle's scute, a Roof Serpent's shed skin and the
-  anchor-link of the Chain-Master.
+  clapper-iron of the Bell Flock.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Roof
 Pigeon** (Game Bird), about all day and all year in the lofts of the Ropewalk and the Stair; and the **Pan Teal**
@@ -462,9 +464,9 @@ sweepings lying on the water.
 
 - **Five open zones, not six.** The volume table for ten ordinary creatures asks for five: The Drowned Streets, The Long Bridge (with the Old Bunds beside it), Examiner's Row, The Reed Flats (with the Fall Pool and the Walk Bar) and The Ropewalk, then the Tide Room as the boss room. The Harbour Tower, the Spill, the Beadmaster's Quay and the Boarding Basin are places of the country and the codex, not zones. The two hidden places are hidden rooms of zones, not zones.
 - **A third level for the stair.** The book makes the Tide Room the third level and the floor boss's. The tower has three labyrinth levels and a boss room, so the levels are Tidewaiters' Gallery, Bond Loft and Searchers' Stair (the stair from the Loft to the Tide Room, where the Clipping Spider hangs at its second turn).
-- **The parts.** A post is no part of a body plan, so the Roof Serpent's part is its tail, which carries the coil, and the Chain-Master's is the right arm that carries the anchor link. Neither takes a move away; the import grants every move through the first natural weapon.
+- **The parts.** A post is no part of a body plan, so the Roof Serpent's part is its tail, which carries the coil, and the Bell Flock's is its front, which hangs from the clapper-iron. Neither takes a move away; the import grants every move through the first natural weapon.
 - **What the engine does not say.** The hold of the Chainhand ends by time and not on a cut chain; the Wrack Crab strikes what comes within reach and not only what strikes it; the Ropewalk Rat's refusal of water, the Bead Diver's pause when his bag is cut and the Lantern's blindness when its chest is broken are not carried in the data, and the cards and the codex do not claim them.
-- **Names the book does not give.** The village tavern is The Bell Rope; the house of the Stair's smoke racks, the high berth and the other let rooms and leases are named for what the book says of each place. The floor boss's room is the Tide Room; the stair below it is written from the Curator's room of floor 62, whose name is taken from its book as the Dividing Room.
+- **Names the book does not give.** The village tavern is The Bell Rope; the house of the Stair's smoke racks, the high berth and the other let rooms and leases are named for what the book says of each place. The floor boss's room is the Tide Room; the stair below it is written from the Last Pipe's room of floor 62, whose name is taken from its book as the Dividing Room.
 - **The waters and where they are fished.** Floor 12 and floor 38 already hold a water called The Lanes and floor 39 one called The Fall Pool, so the three waters are The Drowned Lanes (fished from Tidewaiter's Stair), The Pans and The Conservator's Fall (both from Pilot's Roost, whose boats go out to the brine channels and the Pool). The Tallyscale is taken in the Pans between hours 19 and 23 under an overcast sky on mussel bait; the Gilt Dowager in the Fall between hours 5 and 9 in a fog on reed grub bait.
 - **Four ingredients the book's table does not list.** Boiling House Salt, Eel Fat, Mussel Bait and Reed Grub Bait are sold at the grocers and the general store, because the house dish is baked in the Boiling House's salt, the Reach fries in eel fat, and the two legends need a bait each. Their rows are in the judgement table; only the grubs carry a raw hazard. Gutter Box is the floor's scarce wood in `floor-life` and is not an item.
 - **Sweet Water and Row Ale.** The house drink of the Roost has no recipe; the ale is brewed from flour and leaven alone, as the book says its bran comes from Lindarth's flour.

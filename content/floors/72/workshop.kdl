@@ -438,8 +438,8 @@ world {
         chance 1000
     }
 
-    key "Bloom Master's Tongs" {
-        from how="boss-part" id="The Bloom Master"
+    key "Ozrakh's Tongs" {
+        from how="boss-part" id="Ozrakh The Bloom Master"
         harvest part="left-hand" state="broken"
         chance 1000
     }
@@ -746,7 +746,7 @@ world {
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Bloom Master's Tongs" 1
+        key "Ozrakh's Tongs" 1
         key "Glazed Slag Cake" 1
         in-book "The Bloom Draw"
     }

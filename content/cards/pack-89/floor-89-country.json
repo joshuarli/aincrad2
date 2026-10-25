@@ -89,7 +89,7 @@
       "hidden": false,
       "level_min": 95,
       "level_max": 95,
-      "description": "A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block the Grinder eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.",
+      "description": "A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block Gritharrow eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -199,8 +199,8 @@
     },
     {
       "card": "weapon",
-      "id": "grinder-rasp-maul",
-      "name": "Grinder Rasp Maul",
+      "id": "gritharrow-rasp-maul",
+      "name": "Gritharrow Rasp Maul",
       "type": "maul",
       "floor": 89,
       "rarity": "rare",
@@ -216,10 +216,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-grinder"
+          "from": "gritharrow-the-paving-grub"
         }
       ],
-      "flavor": "A maul whose head is the Grinder’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
+      "flavor": "A maul whose head is Gritharrow’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes."
     },
     {
       "card": "zone",

@@ -207,7 +207,7 @@
       "hidden": false,
       "level_min": 91,
       "level_max": 91,
-      "description": "The crater of the Cone, a bowl of warm sand where the lava cooled round the oldest thing on the floor, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.",
+      "description": "The crater of the Cone, a bowl of warm sand where the lava cooled round three hollows, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -352,10 +352,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-elder-tortoise"
+          "from": "kamavu-the-middle-bull"
         }
       ],
-      "flavor": "A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of dome-plate hide. It has no balance but its own weight, and it does not need any."
+      "flavor": "A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of bull hide. It has no balance but its own weight, and it does not need any."
     },
     {
       "card": "armor",

@@ -843,65 +843,65 @@
     },
     {
       "card": "boss",
-      "id": "the-diving-matron",
-      "title": "The Diving Matron",
+      "id": "rairumi-the-round-tarn",
+      "title": "Rairumi The Round Tarn",
       "floor": 76,
       "room": "the-round",
       "creature": {
-        "id": "the-diving-matron",
-        "name": "The Diving Matron",
-        "plural": "Diving Matrons",
+        "id": "rairumi-the-round-tarn",
+        "name": "Rairumi The Round Tarn",
+        "plural": "Round Tarns",
         "floor": 76,
         "zones": [
           "the-round"
         ],
         "level": 89,
         "role": "field-boss",
-        "body": "spider",
+        "body": "ooze",
         "bulk": 9500,
         "attributes": {
           "might": 20,
-          "agility": 14,
-          "endurance": 19,
-          "perception": 17,
+          "agility": 4,
+          "endurance": 20,
+          "perception": 12,
           "will": 17,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "the-diving-matron-fangs",
-            "name": "great fangs",
-            "type": "spider-fangs",
+            "id": "rairumi-the-round-tarn-fold",
+            "name": "great fold",
+            "type": "pseudopod",
             "power": 9,
-            "channel": "pierce",
-            "accuracy": 2,
-            "penetration": 250
+            "channel": "blunt",
+            "accuracy": 1,
+            "penetration": 0
           }
         ],
         "wears": [],
         "hide": {
-          "slash": 6,
-          "pierce": 6,
-          "blunt": 3,
-          "fire": 1
+          "slash": 2,
+          "pierce": 3,
+          "blunt": 6,
+          "fire": 0
         },
         "moves": [
-          "matron-edge-rush",
-          "matron-bell-nip",
-          "matron-wall-drop",
-          "matron-ceiling-line",
-          "matron-wall-bite",
-          "matron-dry-rush",
-          "matron-sheet-sweep",
-          "matron-last-bite",
-          "matron-bell-return"
+          "rairumi-lip-take",
+          "rairumi-sky-fold",
+          "rairumi-wall-rise",
+          "rairumi-rim-sheet",
+          "rairumi-hem-nip",
+          "rairumi-thin-run",
+          "rairumi-floor-sweep",
+          "rairumi-last-fold",
+          "rairumi-wader-take"
         ],
         "behavior": {
           "doctrine": "lurk",
           "boldness": 800,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Rushes the edge of her pool and drags a fighter under; driven out of the water she fights from the wall and ceiling, and she breathes air like any spider."
+          "notes": "Lies flat across the floor of the Round as a pool and takes whoever stands at its lip; as the cloud thickens it draws itself up the wall, and as its life falls it spreads thin over the whole floor."
         },
         "group_min": 1,
         "group_max": 1,
@@ -909,8 +909,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "abdomen",
-            "drop": "diving-matron-s-lamp-bell",
+            "part": "core",
+            "drop": "rairumi-s-sky-film",
             "disables": []
           }
         ],
@@ -922,63 +922,63 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "The oldest Water Spider of the floor, big as an ox, in the round chamber at the head of the Cloud Stair where the cloud pours in over the open top and a black pool fills the floor. Her bell hangs under the surface like a lamp, the one bell on the table that shows.",
-        "tell": "The peeping stops and the bell rises under the water before she rushes the edge; the rush is a heavy drag that holds a fighter under, and the nip between holds him there. She leaves the water as her life falls, and from the wall and ceiling she drops on the raid and throws her silk over it. The bell is her abdomen.",
+        "lore": "A single black skin laid across the whole floor of the round chamber at the head of the Cloud Stair, with the open sky lying in it, so that the Round seems to hold the finest pool on the table. It is the one skin that ever had room to grow, and the frogs on its ledges do not sing.",
+        "tell": "The ledges of the Round are silent from the first step, and a stone dropped on it rings, because rain lies a hand deep on the skin; the ring is the only honest sign and the Round is the one place it lies. The lip-take is a heavy fold that pins a fighter to the knee, and the fold between digests him. As the cloud thickens it stands up the wall and comes down on the raid; as its life falls it runs thin across the whole floor. The core is the part: a bright disc in the middle of the Round where the sky lies brightest.",
         "verbs": [
-          "dragged under",
-          "dropped on",
-          "cast her silk over"
+          "closed on",
+          "came down on",
+          "ran across"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "In the Pool",
+          "pattern": "Laid Flat",
           "moves": [
-            "matron-edge-rush",
-            "matron-bell-nip"
+            "rairumi-lip-take",
+            "rairumi-sky-fold"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Lies under the black water with her bell showing like a lamp and rushes the edge at the nearest fighter, dragging him under, with a nip of the fangs between rushes."
+          "behavior": "Lies flat across the Round as a pool with the sky in it and takes the fighter at the lip in a heavy fold, digesting him between folds."
         },
         {
           "below": 600,
-          "pattern": "On the Wall",
+          "pattern": "Drawn Up",
           "moves": [
-            "matron-wall-drop",
-            "matron-ceiling-line",
-            "matron-wall-bite"
+            "rairumi-wall-rise",
+            "rairumi-rim-sheet",
+            "rairumi-hem-nip"
           ],
           "adds": {
-            "monster": "water-spider",
+            "monster": "tarn-skin",
             "count": 2,
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "Leaves the pool and fights from the dripping wall and ceiling, dropping on the raid and throwing silk down over it between bites, while two of the small water spiders of the pools come up the wall behind her."
+          "behavior": "Draws itself up the dripping wall and comes down on the head of the raid, paying its rim out along the floor between falls, while two scraps of Tarn Skin tear loose and creep in from the benches."
         },
         {
           "below": 280,
-          "pattern": "Dry and Fast",
+          "pattern": "Spread Thin",
           "moves": [
-            "matron-dry-rush",
-            "matron-sheet-sweep",
-            "matron-last-bite"
+            "rairumi-thin-run",
+            "rairumi-floor-sweep",
+            "rairumi-last-fold"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Fights on the floor of the Round with the pool at her back, harder and faster than in the water: a rush along the floor, a sweep of silk across the whole raid and a last bite that goes deep."
+          "behavior": "Spreads thin over the whole floor, harder and faster than when it lay deep: a run at the nearest boots, a wave across the whole raid and a last fold that does not let go."
         }
       ],
       "rumor": {
         "phase": 3,
-        "believed": "The Held Breath",
+        "believed": "The Dropped Stone",
         "moves": [
-          "matron-bell-return"
+          "rairumi-wader-take"
         ]
       },
-      "reward": "matrons-fang-spear",
+      "reward": "rairumis-rim-spear",
       "recommended_party": 20,
       "recommended_level": 89
     },
@@ -2029,12 +2029,12 @@
     },
     {
       "card": "move",
-      "id": "matron-edge-rush",
-      "name": "edge rush",
+      "id": "rairumi-lip-take",
+      "name": "lip take",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3400,
       "accuracy": 0,
       "startup": 30,
@@ -2049,8 +2049,8 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "held-under",
-          "ticks": 160,
+          "status": "pinned",
+          "ticks": 220,
           "on_self": false,
           "chance": 900
         }
@@ -2058,35 +2058,35 @@
       "tells": [
         {
           "at": 0,
-          "cue": "matron-peeping-gone-quiet-and-bell-rising",
-          "looks_like": "the peeping gone quiet and the bell rising under the black water like a lamp",
+          "cue": "rairumi-grey-of-the-sky-lying-dead-still-and-the-ledges-silent",
+          "looks_like": "the grey of the open sky lying dead still in the Round and not one frog peeping on the ledges",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "matron-black-water-humping-at-the-edge",
-          "looks_like": "the black water humping at the edge of the pool",
+          "cue": "rairumi-near-edge-drawing-in-round-the-heel",
+          "looks_like": "the near edge of the pool drawing in round a heel",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "dragged under",
-        "rushed the edge at",
-        "took under"
+        "closed on",
+        "took by the heel",
+        "folded over"
       ],
-      "description": "The Matron rushes the edge of her pool and takes the nearest fighter under."
+      "description": "The Tarn draws its near edge in round the heel of the fighter nearest the lip and holds him to the knee."
     },
     {
       "card": "move",
-      "id": "matron-bell-nip",
-      "name": "bell nip",
+      "id": "rairumi-sky-fold",
+      "name": "sky fold",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 1500,
-      "accuracy": 2,
+      "accuracy": 1,
       "startup": 12,
       "active": 2,
       "recovery": 24,
@@ -2100,35 +2100,35 @@
         {
           "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 100,
+          "ticks": 240,
           "on_self": false,
-          "chance": 350
+          "chance": 530
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "matron-peeping-gone-quiet-and-bell-rising",
-          "looks_like": "the peeping gone quiet and the bell rising under the black water like a lamp",
+          "cue": "rairumi-grey-of-the-sky-lying-dead-still-and-the-ledges-silent",
+          "looks_like": "the grey of the open sky lying dead still in the Round and not one frog peeping on the ledges",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "nipped",
-        "bit",
-        "poisoned"
+        "folded over",
+        "digested",
+        "drew in"
       ],
-      "description": "A quick snap of the fangs at the fighter standing nearest the water, from under the lip of the pool."
+      "description": "Between heavy folds the skin lays a second turn over the leg it holds and the digesting begins."
     },
     {
       "card": "move",
-      "id": "matron-wall-drop",
-      "name": "wall drop",
+      "id": "rairumi-wall-rise",
+      "name": "wall rise",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3300,
       "accuracy": 0,
       "startup": 30,
@@ -2143,49 +2143,42 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "downed",
-          "ticks": 100,
+          "status": "constricted",
+          "ticks": 125,
           "on_self": false,
           "chance": 800
-        },
-        {
-          "effect": "apply-status",
-          "status": "bleeding",
-          "ticks": 100,
-          "on_self": false,
-          "chance": 400
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "matron-great-legs-spread-on-the-dripping-wall",
-          "looks_like": "the great legs spread on the dripping wall over the raid",
+          "cue": "rairumi-skin-lifting-off-the-floor-along-the-wall",
+          "looks_like": "the black skin lifting off the floor along the dripping wall, the pool going down with it",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "matron-body-letting-go-of-the-wall",
-          "looks_like": "the body letting go of the wall",
+          "cue": "rairumi-lifted-edge-leaning-in-over-the-raid",
+          "looks_like": "the lifted edge leaning in over the raid",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "dropped on",
-        "brought down",
-        "fell on"
+        "rose over",
+        "came down on",
+        "smothered"
       ],
-      "description": "She lets go of the wall and comes down on a fighter of the raid with all her weight."
+      "description": "The skin lifts off the floor along the wall and comes down over the fighter at the head of the raid."
     },
     {
       "card": "move",
-      "id": "matron-ceiling-line",
-      "name": "ceiling line",
+      "id": "rairumi-rim-sheet",
+      "name": "rim sheet",
       "known_as": null,
       "user": "natural",
       "kind": "area",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 1400,
       "accuracy": 0,
       "startup": 22,
@@ -2200,42 +2193,42 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "netted",
-          "ticks": 100,
+          "status": "bogged",
+          "ticks": 120,
           "on_self": false,
-          "chance": 600
+          "chance": 700
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "matron-silk-paying-out-from-the-roof-stone",
-          "looks_like": "silk paying out from the roof stone",
+          "cue": "rairumi-rim-paying-out-along-the-floor",
+          "looks_like": "the rim of the skin paying out along the floor",
           "specificity": 2
         },
         {
           "at": 11,
-          "cue": "matron-lines-dropping-across-the-raid",
-          "looks_like": "the lines dropping across the raid",
+          "cue": "rairumi-sheet-closing-across-the-front-of-the-raid",
+          "looks_like": "the sheet closing across the whole front of the raid",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "netted",
-        "cast her lines across",
-        "entangled"
+        "spread over",
+        "dragged at",
+        "bogged"
       ],
-      "description": "Silk lines drop from the ceiling across the whole raid."
+      "description": "The rim pays out along the floor and the sheet closes over the whole front of the raid."
     },
     {
       "card": "move",
-      "id": "matron-wall-bite",
-      "name": "wall bite",
+      "id": "rairumi-hem-nip",
+      "name": "hem nip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 1600,
       "accuracy": 2,
       "startup": 12,
@@ -2250,36 +2243,36 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "bleeding",
-          "ticks": 120,
+          "status": "off-balance",
+          "ticks": 100,
           "on_self": false,
-          "chance": 500
+          "chance": 800
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "matron-great-legs-spread-on-the-dripping-wall",
-          "looks_like": "the great legs spread on the dripping wall over the raid",
+          "cue": "rairumi-skin-lifting-off-the-floor-along-the-wall",
+          "looks_like": "the black skin lifting off the floor along the dripping wall, the pool going down with it",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "bit",
-        "struck down from the wall",
-        "tore"
+        "nipped",
+        "took the footing from",
+        "tugged"
       ],
-      "description": "Hanging by a leg from the dripping wall, she reaches down and sinks her fangs in whoever is under her."
+      "description": "The hem of the lifted skin snatches at the footing of the nearest fighter."
     },
     {
       "card": "move",
-      "id": "matron-dry-rush",
-      "name": "dry rush",
+      "id": "rairumi-thin-run",
+      "name": "thin run",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3600,
       "accuracy": 0,
       "startup": 28,
@@ -2307,33 +2300,33 @@
       "tells": [
         {
           "at": 0,
-          "cue": "matron-legs-gathering-on-the-dry-floor",
-          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "cue": "rairumi-skin-lying-thin-and-shining-over-the-whole-floor",
+          "looks_like": "the skin lying thin and shining over the whole floor of the Round",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "matron-body-low-and-coming-across-the-floor",
-          "looks_like": "the body low and coming across the floor",
+          "cue": "rairumi-floor-running-toward-the-nearest-boots",
+          "looks_like": "the floor itself running toward the nearest boots",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
         "ran down",
-        "rushed across the floor at",
+        "came across the floor at",
         "bore down"
       ],
-      "description": "She runs along the floor of the Round at the nearest fighter and bears him down."
+      "description": "The skin runs across the floor of the Round at the nearest fighter and bears him down."
     },
     {
       "card": "move",
-      "id": "matron-sheet-sweep",
-      "name": "sheet sweep",
+      "id": "rairumi-floor-sweep",
+      "name": "floor sweep",
       "known_as": null,
       "user": "natural",
       "kind": "area",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 1500,
       "accuracy": 0,
       "startup": 22,
@@ -2348,7 +2341,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "netted",
+          "status": "slowed",
           "ticks": 120,
           "on_self": false,
           "chance": 700
@@ -2357,33 +2350,33 @@
       "tells": [
         {
           "at": 0,
-          "cue": "matron-hind-legs-drawing-silk",
-          "looks_like": "the hind legs drawing silk off the spinnerets",
+          "cue": "rairumi-skin-gathering-at-the-far-wall",
+          "looks_like": "the skin gathering at the far wall",
           "specificity": 2
         },
         {
           "at": 11,
-          "cue": "matron-sheet-sweeping-the-whole-floor",
-          "looks_like": "the sheet sweeping the whole floor of the Round",
+          "cue": "rairumi-wave-of-black-film-crossing-the-floor",
+          "looks_like": "a wave of black film crossing the whole floor",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept",
-        "netted",
-        "threw her silk across"
+        "swept over",
+        "washed across",
+        "slowed"
       ],
-      "description": "She sweeps a sheet of silk across the whole floor of the Round."
+      "description": "A wave of film crosses the whole floor and leaves it tacky underfoot."
     },
     {
       "card": "move",
-      "id": "matron-last-bite",
-      "name": "last bite",
+      "id": "rairumi-last-fold",
+      "name": "last fold",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 1800,
       "accuracy": 2,
       "startup": 12,
@@ -2399,42 +2392,42 @@
         {
           "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 160,
+          "ticks": 240,
           "on_self": false,
-          "chance": 600
+          "chance": 400
         },
         {
           "effect": "apply-status",
-          "status": "bleeding",
-          "ticks": 120,
+          "status": "off-balance",
+          "ticks": 100,
           "on_self": false,
-          "chance": 400
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "matron-legs-gathering-on-the-dry-floor",
-          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "cue": "rairumi-skin-lying-thin-and-shining-over-the-whole-floor",
+          "looks_like": "the skin lying thin and shining over the whole floor of the Round",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "bit deep",
-        "poisoned",
-        "tore"
+        "folded over",
+        "digested",
+        "took the footing from"
       ],
-      "description": "A bite that goes deep into the nearest fighter."
+      "description": "A last fold closes over the nearest fighter and does not let go."
     },
     {
       "card": "move",
-      "id": "matron-bell-return",
-      "name": "bell return",
+      "id": "rairumi-wader-take",
+      "name": "wader take",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3500,
       "accuracy": 0,
       "startup": 30,
@@ -2458,24 +2451,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "matron-legs-gathering-on-the-dry-floor",
-          "looks_like": "the great legs gathering on the dry floor of the Round",
+          "cue": "rairumi-skin-lying-thin-and-shining-over-the-whole-floor",
+          "looks_like": "the skin lying thin and shining over the whole floor of the Round",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "matron-great-body-turning-toward-the-pool",
-          "looks_like": "the great body turning toward the pool",
+          "cue": "rairumi-dropped-stone-ringing-on-the-water-over-the-skin",
+          "looks_like": "the dropped stone ringing on the water that lies over the skin",
           "specificity": 3
         }
       ],
-      "lookalike_of": "matron-dry-rush",
+      "lookalike_of": "rairumi-thin-run",
       "verbs": [
-        "went back for her bell",
+        "took the wader",
         "dragged under",
-        "rushed the edge at"
+        "closed over"
       ],
-      "description": "The rush the raid expects when she must get back to her bell, with the same lift as the rush from the pool."
+      "description": "The take the raid expects when it has rung a stone on the Round and waded in, with the same lift as the run across the floor, but from under the knees of the waders."
     }
   ]
 }

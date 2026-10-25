@@ -118,7 +118,7 @@ world {
         sell-price 298618
     }
 
-    item "The Drum Tiger's Drum-Skin" {
+    item "Khoruth's Drum-Skin" {
         rarity "epic"
         kind "key"
         buy-price 0

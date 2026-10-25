@@ -165,7 +165,7 @@ hungry.
 **The tower.** The Mews is the tower: a long low house of grey stone and cedar, a bowshot long, with a door at each end, built to
 hold the household's falcons through the moult and now holding the perches and the hoods on their pegs. It is climbed in three
 levels by stairs in the thickness of its walls, from **the Long Door** at the Ridge's end to **the Nest Leads** on its roof. The Roof
-Runner holds the Ridge in front of the Long Door, and the Roof Albatross the Nest Leads. Each level keeps its way on behind a small
+Runner holds the Ridge in front of the Long Door, and Whitegust the Nest Leads. Each level keeps its way on behind a small
 tell. **The Perch Hall** is the lowest, the long ground floor, with perches down both walls, a hood on a peg under each, and the
 floor under every perch white with mutes. Five aisles lead off the far end. Four have white floors under their perches, and in the
 fifth the floor is clean, because no bird will roost in a draught and a cold air comes down that aisle from the stair. **The Cadge
@@ -263,9 +263,9 @@ stopped, and stopped it kicks forward.
 
 ### The floor boss
 
-**The Roof Albatross.** The great white bird of the roof, with wings wider than the Bath, nesting on the Nest Leads at the head of
+**Whitegust The Roof Albatross.** The great white bird of the roof, with wings wider than the Bath, nesting on the Nest Leads at the head of
 the Leads Stair, kept for the sight of it opening its wings in a gust. The Heavy Gull of 81 rises a spiral at a time on a draught,
-and the Lip Condor of 88 falls on one fighter from its ledge; this is a sea bird on a roof that has no sea. It needs wind to rise, and
+and Feltwake of 88 falls on one fighter from its ledge; this is a sea bird on a roof that has no sea. It needs wind to rise, and
 the gable of the Mews gives it wind in gusts and a calm between. It needs a raid. It is fought in two phases. In **The Wind** it rides
 each gust: the wings open, it lifts a man's height and comes the length of the Nest Leads on the breath, and the wing sweeps the whole
 front rank and takes what is carried in the hand (disarmed); it lands as the gust drops. In **The Calm** it walks, wings mantled,
@@ -306,9 +306,9 @@ Design reasons the content does not state:
   Burnishing Shed on 96 for the cordial and the fish, plum cordial seven from the Still-Room of 92, and pots nine from Claypit on 90.
   Flour and coal are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 98 and 99 that is the Gallery Tiger on the Keeper's Gallery of 98: until a raid has taken him the Aviary Stair stays
+  Between 98 and 99 that is Longpace on the Keeper's Gallery of 98: until a raid has taken him the Aviary Stair stays
   shut, nothing comes up to the Loft and no guano goes down, the feathers go on falling, and the Loft eats its stock, its rabbits and
-  pheasants and the Pools. Between 99 and 100 it is the Roof Albatross on the Nest Leads, and the palace keeps no market and no stock, so
+  pheasants and the Pools. Between 99 and 100 it is Whitegust on the Nest Leads, and the palace keeps no market and no stock, so
   the flight carries climbers and nothing else, either way.
 - Wood is scarce, and the content marks it so. The only wood on the floor is the household's: the perches, the posts of the rail, the
   Mews's beams, the cedar under the lead, and none of it is cut. A plank comes up from the Potting Shed on 94 or not at all, and the
@@ -319,7 +319,7 @@ Design reasons the content does not state:
   stonecrop dressed with cooking oil and salt, stockfish and bread. The drink is plum cordial over ice. The medicine is bruised stonecrop on a
   burn, honey on a graze and a mustard plaster for the chest.
 - The keys that finish good gear come from fights read rightly: a Lure Falcon's leg-bell, a Perch Gull's primary, a Roof Tortoise's
-  scute, the Roof Runner's spur, the Roof Albatross's wing quill, and the two fish of legend.
+  scute, the Roof Runner's spur, Whitegust's wing quill, and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near the Loft: the **Roof Pheasant** (Game Bird), at
 dawn and dusk, all year, in the silt of the Long Gutters, and the **Hutch Rabbit** (Field Hare), about all day and all year, in the
@@ -386,6 +386,6 @@ ribbons.
   the rim, the red light, the cold clean air and the polished stone, the sound, the Roof Edge, the moult and the bare perch are the
   spine's. The spine writes that the pools overflow through a wall sluice; the book calls the wall the Pipe Wall.
 - **Against the books of 96 and 98.** None. The Aviary Stair comes up in the Loft, the lead pipe goes down on 98's Pipe Pier, the
-  feathers fall on its thatch, the stray Lure Falcon is in the Feed Tower of 98, the Gallery Tiger gates the Aviary Stair, and the
+  feathers fall on its thatch, the stray Lure Falcon is in the Feed Tower of 98, Longpace gates the Aviary Stair, and the
   ice of 96, the honey of 95 and the flour, salt, steel and rope that pass the Feeding House come up at the distances those books
   give, one further. The black oak joists and the sagging, bloomed lead are the underside that 98 describes.

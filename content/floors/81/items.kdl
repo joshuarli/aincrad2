@@ -111,7 +111,7 @@ world {
         sell-price 441000
     }
 
-    item "Old Fulmar's Bill Tube" {
+    item "Hanklay's Bill Tube" {
         rarity "epic"
         kind "key"
         buy-price 0

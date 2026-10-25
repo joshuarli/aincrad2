@@ -750,21 +750,21 @@
     },
     {
       "card": "boss",
-      "id": "the-standing-beetle",
-      "title": "The Standing Beetle",
+      "id": "beadrow-the-standing-rows",
+      "title": "Beadrow The Standing Rows",
       "floor": 84,
       "room": "the-loft",
       "creature": {
-        "id": "the-standing-beetle",
-        "name": "The Standing Beetle",
-        "plural": "Standing Beetles",
+        "id": "beadrow-the-standing-rows",
+        "name": "Beadrow The Standing Rows",
+        "plural": "Standing Rows",
         "floor": 84,
         "zones": [
           "the-loft"
         ],
         "level": 93,
         "role": "field-boss",
-        "body": "insect",
+        "body": "swarm",
         "bulk": 9000,
         "attributes": {
           "might": 19,
@@ -776,7 +776,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-standing-beetle-mandibles",
+            "id": "beadrow-the-standing-rows-mandibles",
             "name": "mandibles",
             "type": "mandible",
             "power": 8,
@@ -785,8 +785,8 @@
             "penetration": 160
           },
           {
-            "id": "the-standing-beetle-back",
-            "name": "back and forelegs",
+            "id": "beadrow-the-standing-rows-backs",
+            "name": "backs and forelegs",
             "type": "slam",
             "power": 9,
             "channel": "blunt",
@@ -802,22 +802,22 @@
           "fire": 0
         },
         "moves": [
-          "standing-beetle-beads-run-down",
-          "standing-beetle-back-tips-forward",
-          "standing-beetle-mandible-sweep",
-          "standing-beetle-curls-and-rolls",
-          "standing-beetle-roll-takes-the-line",
-          "standing-beetle-heavy-step",
-          "standing-beetle-plate-falls-back",
-          "standing-beetle-forefoot-stamp",
-          "standing-beetle-groove-cut-bluff"
+          "beadrow-beads-run-down",
+          "beadrow-top-row-lean",
+          "beadrow-low-row-bite",
+          "beadrow-heap-comes-down",
+          "beadrow-roll-takes-the-line",
+          "beadrow-front-leg-step",
+          "beadrow-rows-fall-back",
+          "beadrow-forefoot-stamp",
+          "beadrow-tallest-row-cut-bluff"
         ],
         "behavior": {
           "doctrine": "guard-when-low",
           "boldness": 500,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Stands head down on the heaped sand with the beads running down its back; hurt, it drops its back, curls and rolls down the sand to the stair."
+          "notes": "Stands in rows up the sand heaped against the east wall of the Loft with the beads running from row to row; hurt, the rows drop their backs, curl and come down the sand to the stair, and climb it again to stand."
         },
         "group_min": 1,
         "group_max": 1,
@@ -825,8 +825,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "abdomen",
-            "drop": "standing-beetle-s-belly-plate",
+            "part": "rear",
+            "drop": "beadrow-s-rear-husk",
             "disables": []
           }
         ],
@@ -838,56 +838,56 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A beetle the size of a cart, standing head down on the sand heaped against the east wall of the Loft at the foot of the stair that goes up to the Reef, with its back to the arches and its belly to the stair. Its back is dimpled like the Fog Beetle's, each dimple the size of a cupped hand, and the beads on it are a film of water as thick as a thumb that runs down the plates to a groove along the front of its head and pours from its mouth in a thin stream.",
-        "tell": "It has stood there as long as there has been a net and moves only while there is fog in the Loft. In the first part of the fight the water on its back turns blades and blunt blows, and when the stream at the groove thins it tips its back forward and lets it fall like a lid on whoever stands behind. Hurt, the beads run off its plates and it drops its back, curls and rolls down the sand to the stair. The groove is the strongest ridge on it, and the soft place is the belly plate, which shows when it stands and is taken from a broken abdomen.",
+        "lore": "Some six hundred Fog Beetles standing head down in rows up the sand heaped against the east wall of the Loft, at the foot of the stair that goes up to the Reef, their dimpled backs to the arches and the water running from each row down onto the next. They stood on the day of the Standing and did not go down, and the hamlet counts every dune of the floor on that morning and has never counted the Loft.",
+        "tell": "The stream at the foot of the heap thins a breath before the top row tips; with the fog gone the beads fall, the rows curl and the heap comes down the sand as one roll. The rear husk comes off the rear rows when they are scattered.",
         "verbs": [
-          "let its back fall on",
+          "let the top row fall on",
           "rolled over",
-          "stamped on"
+          "trampled"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "Head Down",
+          "pattern": "Standing",
           "moves": [
-            "standing-beetle-back-tips-forward",
-            "standing-beetle-mandible-sweep",
-            "standing-beetle-beads-run-down"
+            "beadrow-top-row-lean",
+            "beadrow-low-row-bite",
+            "beadrow-beads-run-down"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Stands head down in the fog of the Loft with the water running down its back, turning blades and blows, and tips its raised back forward onto whoever stands behind it when the stream at its groove thins."
+          "behavior": "The rows stand head down in the fog of the Loft with the water running from row to row, turning blades and blows, and the top row tips forward onto whoever stands before the heap when the stream at its foot thins."
         },
         {
           "below": 640,
-          "pattern": "Dropped",
+          "pattern": "Down",
           "moves": [
-            "standing-beetle-curls-and-rolls",
-            "standing-beetle-roll-takes-the-line",
-            "standing-beetle-heavy-step"
+            "beadrow-heap-comes-down",
+            "beadrow-roll-takes-the-line",
+            "beadrow-front-leg-step"
           ],
           "adds": null,
           "status": null,
-          "behavior": "The beads fall off its plates, and it drops its back onto its legs, curls and rolls down the sand from the arches to the stair, taking whoever is in the line."
+          "behavior": "The beads fall off the backs, and the rows drop, curl and come down the sand from the arches to the stair in one roll, taking whoever is in the line."
         },
         {
           "below": 300,
-          "pattern": "Walking Back",
+          "pattern": "Climbing Back",
           "moves": [
-            "standing-beetle-plate-falls-back",
-            "standing-beetle-forefoot-stamp"
+            "beadrow-rows-fall-back",
+            "beadrow-forefoot-stamp"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Uncurled at the foot of the stair, it walks back up the sand toward the arches and lets its back fall on the line behind it."
+          "behavior": "Uncurled at the foot of the stair, the rows climb the sand toward the arches to stand again and let their backs fall on the line behind them."
         }
       ],
       "rumor": {
         "phase": 1,
-        "believed": "The Water Groove",
+        "believed": "The Tallest Row",
         "moves": [
-          "standing-beetle-groove-cut-bluff"
+          "beadrow-tallest-row-cut-bluff"
         ]
       },
       "reward": "dimple-plate-maul",
@@ -896,8 +896,8 @@
     },
     {
       "card": "move",
-      "id": "standing-beetle-beads-run-down",
-      "name": "beads run down the plates",
+      "id": "beadrow-beads-run-down",
+      "name": "beads run row to row",
       "known_as": null,
       "user": "natural",
       "kind": "utility",
@@ -925,14 +925,14 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-beads-gathering-in-the-dimples",
-          "looks_like": "the beads gathering in the dimples of the back",
+          "cue": "beadrow-beads-gathering-on-the-backs",
+          "looks_like": "the beads gathering in the dimples of the rows",
           "specificity": 2
         },
         {
           "at": 10,
-          "cue": "standing-beetle-film-running-to-the-groove",
-          "looks_like": "the film running down the plates to the groove",
+          "cue": "beadrow-water-running-row-to-row",
+          "looks_like": "the water running from row to row",
           "specificity": 3
         }
       ],
@@ -942,12 +942,12 @@
         "let the water run down against",
         "turned aside"
       ],
-      "description": "While there is fog in the Loft the beetle stands head down and the film on its back runs to the groove, so that blades slide off it and a blunt blow is turned."
+      "description": "While there is fog in the Loft the rows stand head down and the film on their backs runs from row to row, so that blades slide off it and a blunt blow is turned."
     },
     {
       "card": "move",
-      "id": "standing-beetle-back-tips-forward",
-      "name": "back tips forward",
+      "id": "beadrow-top-row-lean",
+      "name": "top row lean",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -975,29 +975,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-stream-thinning-at-the-groove",
-          "looks_like": "the stream at the groove thinning to a thread",
+          "cue": "beadrow-stream-thinning-at-the-foot",
+          "looks_like": "the stream thinning at the foot of the heap",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "standing-beetle-raised-back-tipping-forward",
-          "looks_like": "the raised back tipping forward in a slow lean",
+          "cue": "beadrow-top-row-tipping-forward",
+          "looks_like": "the top row tipping forward over the rest",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "let its back fall on",
-        "tipped its back over",
-        "crushed under its back"
+        "let the top row fall on",
+        "tipped the rows onto",
+        "laid out"
       ],
-      "description": "When the stream at its groove thins the beetle tips its raised back forward and lets it fall like a lid on whoever stands behind it."
+      "description": "When the stream at the foot of the heap thins, the top row tips forward and the rows beneath it go with it, a lid of backs falling on whoever stands before the sand."
     },
     {
       "card": "move",
-      "id": "standing-beetle-mandible-sweep",
-      "name": "mandibles sweep the front",
+      "id": "beadrow-low-row-bite",
+      "name": "low row bite",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1025,23 +1025,23 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-head-lowering-to-the-sand",
-          "looks_like": "the head lowering toward the sand",
+          "cue": "beadrow-lowest-row-heads-lowering",
+          "looks_like": "the heads of the lowest row lowering to the sand",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept the front rank with its mandibles",
-        "sheared at",
-        "caught in its mandibles"
+        "bit at",
+        "clamped on",
+        "gnawed at"
       ],
-      "description": "Head down on the sand, the beetle sweeps its mandibles across the front of the raid."
+      "description": "The lowest row of the heap turns its jaws on the feet of the fighter nearest it."
     },
     {
       "card": "move",
-      "id": "standing-beetle-curls-and-rolls",
-      "name": "curls and rolls down the sand",
+      "id": "beadrow-heap-comes-down",
+      "name": "heap comes down",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1069,28 +1069,28 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-beads-falling-from-the-plates",
-          "looks_like": "the beads falling off the plates",
+          "cue": "beadrow-beads-falling-from-the-backs",
+          "looks_like": "the beads falling off the backs",
           "specificity": 2
         },
         {
           "at": 20,
-          "cue": "standing-beetle-plates-curling-over-the-legs",
-          "looks_like": "the plates curling in over the legs",
+          "cue": "beadrow-rows-curling-over-their-legs",
+          "looks_like": "the rows curling over their legs",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
         "rolled over",
-        "ran down with its whole weight",
-        "ground under its back"
+        "bore down on",
+        "ran down"
       ],
-      "description": "The beetle lets its back drop onto its legs, draws in about itself and rolls the length of the sand, arches to stair, over everyone in the line."
+      "description": "With the fog gone the rows let their backs drop and curl, and the heap comes down the sand to the stair as one roll of plates."
     },
     {
       "card": "move",
-      "id": "standing-beetle-roll-takes-the-line",
+      "id": "beadrow-roll-takes-the-line",
       "name": "roll takes the line",
       "known_as": null,
       "user": "natural",
@@ -1119,8 +1119,8 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-curled-body-rocking-on-the-sand",
-          "looks_like": "the curled body rocking on the sand",
+          "cue": "beadrow-heap-rocking-on-the-sand",
+          "looks_like": "the heap rocking on the sand",
           "specificity": 2
         }
       ],
@@ -1130,12 +1130,12 @@
         "rolled through",
         "knocked down the line of"
       ],
-      "description": "The curled beetle rolls across the width of the sand and takes down everyone standing in the line."
+      "description": "The curled heap rolls across the width of the sand and takes down everyone standing in the line."
     },
     {
       "card": "move",
-      "id": "standing-beetle-heavy-step",
-      "name": "heavy step",
+      "id": "beadrow-front-leg-step",
+      "name": "front leg step",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1163,23 +1163,23 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-foreleg-lifting",
-          "looks_like": "a foreleg lifting off the sand",
+          "cue": "beadrow-leg-lifting-out-of-the-front-row",
+          "looks_like": "a leg lifting out of the front row",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
         "trod on",
-        "set a foreleg down on",
-        "pressed under a foot"
+        "pressed down on",
+        "stepped on"
       ],
-      "description": "Uncurled, the beetle walks at the raid a step at a time and sets a foot down on whoever is in reach."
+      "description": "A leg from the front row comes down on the nearest fighter's foot."
     },
     {
       "card": "move",
-      "id": "standing-beetle-plate-falls-back",
-      "name": "back falls on the line behind",
+      "id": "beadrow-rows-fall-back",
+      "name": "rows fall back",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1207,29 +1207,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-body-rearing-over-the-line",
-          "looks_like": "the body rearing over the line behind it",
+          "cue": "beadrow-top-rows-rearing-over-the-line",
+          "looks_like": "the top rows rearing over the line",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "standing-beetle-back-dropping-backward",
-          "looks_like": "the back dropping backward",
+          "cue": "beadrow-backs-dropping-backward",
+          "looks_like": "the backs dropping backward",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "let its back drop on",
-        "pinned under its back",
-        "fell back across"
+        "let the rows fall on",
+        "pinned under",
+        "dropped onto"
       ],
-      "description": "Walking back up the sand, the beetle rears and lets its back fall behind it onto whoever followed."
+      "description": "Climbing the sand to stand again, the rows rear and drop their backs on the line behind them."
     },
     {
       "card": "move",
-      "id": "standing-beetle-forefoot-stamp",
-      "name": "forefoot comes down",
+      "id": "beadrow-forefoot-stamp",
+      "name": "forefoot stamp",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1257,7 +1257,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-forefoot-lifting-clear",
+          "cue": "beadrow-forefoot-lifting-clear",
           "looks_like": "a forefoot lifting clear of the sand",
           "specificity": 1
         }
@@ -1265,15 +1265,15 @@
       "lookalike_of": null,
       "verbs": [
         "stamped on",
-        "drove a forefoot into",
-        "knocked the wind out of"
+        "trampled",
+        "pressed"
       ],
-      "description": "Spent at the stair's foot, the beetle brings a forefoot down hard enough to take the breath of whoever it lands on."
+      "description": "A forefoot of the climbing rows stamps on the nearest fighter."
     },
     {
       "card": "move",
-      "id": "standing-beetle-groove-cut-bluff",
-      "name": "groove stands up to the cut",
+      "id": "beadrow-tallest-row-cut-bluff",
+      "name": "tallest row cut bluff",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -1293,24 +1293,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "standing-beetle-stream-thinning-at-the-groove",
-          "looks_like": "the stream at the groove thinning to a thread",
+          "cue": "beadrow-stream-thinning-at-the-foot",
+          "looks_like": "the stream thinning at the foot of the heap",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "standing-beetle-head-jerking-up-from-the-groove",
-          "looks_like": "the head jerking up from the groove",
+          "cue": "beadrow-tall-row-jerking-up",
+          "looks_like": "the tallest row jerking up out of the heap",
           "specificity": 3
         }
       ],
-      "lookalike_of": "standing-beetle-back-tips-forward",
+      "lookalike_of": "beadrow-top-row-lean",
       "verbs": [
-        "met with the ridge of its groove",
-        "butted with the groove at",
-        "threw off"
+        "jerked up over",
+        "dropped its weight on",
+        "struck down"
       ],
-      "description": "A cut at the groove meets the strongest ridge on the beetle, and it throws its head up against the blade."
+      "description": "The old story has the tallest row for the head of the rest, so the raid cuts it; the row that is cut jerks up and drops its weight forward all the same."
     },
     {
       "card": "material-source",

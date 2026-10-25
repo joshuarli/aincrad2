@@ -117,7 +117,7 @@ item "Pelt and Scale" {
 
 book "Pelt and Scale" {
     craft "tailoring"
-    teaches "make-belly-plate-round"
+    teaches "make-rear-husk-round"
     teaches "make-hare-pelt-hood"
     teaches "make-carp-scale-gaiters"
     min-proficiency 760

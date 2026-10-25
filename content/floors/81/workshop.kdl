@@ -185,8 +185,8 @@ world {
         chance 1000
     }
 
-    key "Old Fulmar's Bill Tube" {
-        from how="boss-part" id="The Old Fulmar"
+    key "Hanklay's Bill Tube" {
+        from how="boss-part" id="Hanklay The Landing Fulmar"
         harvest part="head" state="broken"
         chance 1000
     }
@@ -783,7 +783,7 @@ world {
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Old Fulmar's Bill Tube" 1
+        key "Hanklay's Bill Tube" 1
         key "Long Char's Fin" 1
         in-book "Egg and Tube"
     }

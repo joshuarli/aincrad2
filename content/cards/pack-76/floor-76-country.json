@@ -205,7 +205,7 @@
       "hidden": false,
       "level_min": 89,
       "level_max": 89,
-      "description": "The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool fills the floor, with the dripping wall rising round it to a ceiling lost in the grey. A bell of silk hangs under the surface like a lamp, and the stair beyond climbs from the far side of the pool to the roof stone.",
+      "description": "The round chamber at the head of the Cloud Stair, open to the sky at its top, where the cloud pours in over the rim and a black pool seems to fill the floor, with the dripping wall rising round it to a ceiling lost in the grey. The pool is a single skin with the sky lying in it, and the stair beyond climbs from the far side of it to the roof stone.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -333,8 +333,8 @@
     },
     {
       "card": "weapon",
-      "id": "matrons-fang-spear",
-      "name": "Matron's Fang Spear",
+      "id": "rairumis-rim-spear",
+      "name": "Rairumi's Rim Spear",
       "type": "spear",
       "floor": 76,
       "rarity": "rare",
@@ -350,10 +350,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-diving-matron"
+          "from": "rairumi-the-round-tarn"
         }
       ],
-      "flavor": "A spear whose head is one of the Diving Matron's own fangs, black and as long as a forearm, bound to a shaft of grey thorn-wood with silk from her bell, that goes into a hide the way it went into the water."
+      "flavor": "A spear whose head is a bar of the Round Tarn's dried rim, black, horn-hard and as long as a forearm, bound to a shaft of grey thorn-wood with a lashing of its film, that goes into a hide the way it goes into the water."
     },
     {
       "card": "armor",

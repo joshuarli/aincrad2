@@ -462,12 +462,12 @@
     {
       "card": "boss",
       "id": "the-gallery-tiger",
-      "title": "The Gallery Tiger",
+      "title": "Longpace The Gallery Tiger",
       "floor": 98,
       "room": "the-long-hundred",
       "creature": {
         "id": "the-gallery-tiger",
-        "name": "The Gallery Tiger",
+        "name": "Longpace The Gallery Tiger",
         "plural": "Gallery Tigers",
         "floor": 98,
         "zones": [

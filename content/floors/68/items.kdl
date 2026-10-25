@@ -125,7 +125,7 @@ world {
         sell-price 234010
     }
 
-    item "Choragus's Staff-Head" {
+    item "Sweetdamp's Mark-Knob" {
         rarity "epic"
         kind "key"
         buy-price 0

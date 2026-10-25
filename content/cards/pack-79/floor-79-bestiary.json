@@ -1821,39 +1821,39 @@
   },
   {
    "card": "boss",
-   "id": "the-lamp-mother",
-   "title": "The Lamp Mother",
+   "id": "tarapar-the-dome-hatch",
+   "title": "Tarapar The Dome Hatch",
    "floor": 79,
    "room": "the-lamp-dome",
    "creature": {
-    "id": "the-lamp-mother",
-    "name": "The Lamp Mother",
-    "plural": "Lamp Mothers",
+    "id": "tarapar-the-dome-hatch",
+    "name": "Tarapar The Dome Hatch",
+    "plural": "Dome Hatches",
     "floor": 79,
     "zones": [
      "the-lamp-dome"
     ],
     "level": 90,
     "role": "field-boss",
-    "body": "spider",
-    "bulk": 9000,
+    "body": "swarm",
+    "bulk": 12000,
     "attributes": {
-     "might": 20,
-     "agility": 15,
+     "might": 19,
+     "agility": 12,
      "endurance": 20,
-     "perception": 18,
+     "perception": 17,
      "will": 18,
      "experience": 20
     },
     "natural_weapons": [
      {
-      "id": "the-lamp-mother-fangs",
-      "name": "long fangs",
-      "type": "spider-fangs",
-      "power": 9,
+      "id": "tarapar-the-dome-hatch-bites",
+      "name": "bites",
+      "type": "fly-bites",
+      "power": 8,
       "channel": "pierce",
       "accuracy": 2,
-      "penetration": 240
+      "penetration": 220
      }
     ],
     "wears": [],
@@ -1864,22 +1864,22 @@
      "fire": 0
     },
     "moves": [
-     "lamp-mother-slow-beat",
-     "lamp-mother-star-bite",
-     "lamp-mother-roof-sway",
-     "lamp-mother-thread-fall",
-     "lamp-mother-thread-haul",
-     "lamp-mother-dark-touch",
-     "lamp-mother-tremble-bite",
-     "lamp-mother-lamps-out",
-     "lamp-mother-fumble-in-the-dark"
+     "tarapar-wriggler-rope",
+     "tarapar-pool-nip",
+     "tarapar-column-fall",
+     "tarapar-wing-sheet",
+     "tarapar-cloud-bite",
+     "tarapar-spent-fall",
+     "tarapar-settling-sheet",
+     "tarapar-last-bites",
+     "tarapar-dark-settle"
     ],
     "behavior": {
-     "doctrine": "lurk",
+     "doctrine": "warden",
      "boldness": 800,
      "retreat_below": 0,
      "focus": "threat",
-     "notes": "Hangs from the roof of the Lamp Dome and holds the raid under the beat of her lights while they are lit, lets threads down onto it as she is hurt, and with the lights cut fights by the threads she has let down."
+     "notes": "Breeds in the warm pool as a rope of wrigglers, rises in one night as a column that follows the nearest lamp, and settles spent over the water: it goes to light on the wing and to breath in the dark."
     },
     "group_min": 1,
     "group_max": 1,
@@ -1887,8 +1887,8 @@
     "weak_to": [],
     "breakable": [
      {
-      "part": "spinnerets",
-      "drop": "the-lamp-mother-s-spool",
+      "part": "rear",
+      "drop": "tarapar-s-wing-cake",
       "disables": []
      }
     ],
@@ -1900,33 +1900,45 @@
      "attack": 0,
      "defense": 0
     },
-    "lore": "The oldest Glow Spider of the floor, big as a cart, in the Lamp Dome at the head of the Root Cave, where the spring wells through the roof stone into a warm pool and the midges breed over it. Her ceiling hangs with lit threads like a sky.",
-    "tell": "The beat of the lights is her clock: while they are lit, every fighter who watches them is dazed. Hurt, she lets threads down onto the raid and nets it; hurt again, she cuts the lights, and in the dark the threads she has let down tremble a breath before she moves. The idea that she is helpless without her lights is only a story, and the lunge she makes in the dark is as hard as any lit one. A broken spinneret gives up the spool whole.",
+    "lore": "The midges that breed in millions over the one warm pool of the Lamp Dome, risen together on the one night of the year they are ready: a column of wings as high as the dome, hung with the pale threads of the Glow Spiders, and shaped by whatever light it can find. A raid that goes in with lamps goes in to the hatch.",
+    "tell": "The wrigglers hang by their tails in the brown of the pool and rope up out of it before the hatch; the column follows the nearest lamp and falls on whoever carries it, and the haze that is left sags onto the water and whoever is under it. Put the lamps out and the hum goes low and near, because the hatch goes to light on the wing and to the breath of the raid when it settles. The rear clump is the part: a cake of pressed wings that comes off it when it is broken.",
     "verbs": [
-     "netted",
-     "bit from the roof",
-     "struck"
+     "came down on",
+     "settled on",
+     "bit"
     ]
    },
    "phases": [
     {
      "below": 1000,
-     "pattern": "Stars",
+     "pattern": "Wrigglers",
      "moves": [
-      "lamp-mother-slow-beat",
-      "lamp-mother-star-bite",
-      "lamp-mother-roof-sway"
+      "tarapar-wriggler-rope",
+      "tarapar-pool-nip"
      ],
      "adds": null,
      "status": null,
-     "behavior": "Hangs from the roof with every light lit and beats them slow, so that a raid that watches is dazed, and drops to bite whoever stands under her."
+     "behavior": "Lies in the warm pool as wrigglers hanging by their tails and ropes them up out of the water round the legs of whoever stands at the lip, nipping at the ankles between ropes."
     },
     {
      "below": 640,
-     "pattern": "Falling Lights",
+     "pattern": "The Hatch",
      "moves": [
-      "lamp-mother-thread-fall",
-      "lamp-mother-thread-haul"
+      "tarapar-column-fall",
+      "tarapar-wing-sheet",
+      "tarapar-cloud-bite"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Rises off the pool in one column that leans to the nearest lamp and comes down on whoever carries it, closing its wings across the front of the raid between falls."
+    },
+    {
+     "below": 300,
+     "pattern": "Settling",
+     "moves": [
+      "tarapar-spent-fall",
+      "tarapar-settling-sheet",
+      "tarapar-last-bites"
      ],
      "adds": {
       "monster": "glow-spider",
@@ -1934,26 +1946,14 @@
       "per_raiders": 0
      },
      "status": null,
-     "behavior": "Lets threads down onto the raid so that it is netted where it stands, and two Glow Spiders come down the threads from the roof."
-    },
-    {
-     "below": 300,
-     "pattern": "Dark",
-     "moves": [
-      "lamp-mother-dark-touch",
-      "lamp-mother-tremble-bite",
-      "lamp-mother-lamps-out"
-     ],
-     "adds": null,
-     "status": null,
-     "behavior": "Cuts the lights and fights by touch along the threads she has let down, which tremble a breath before she moves."
+     "behavior": "Thins to a haze that sags toward the water, settling its spent wings over the raid and going for the eyes and the cuts, while two Glow Spiders come down their threads for the midges and the raid."
     }
    ],
    "rumor": {
     "phase": 3,
-    "believed": "The Dark Room",
+    "believed": "The Snuffed Lamps",
     "moves": [
-     "lamp-mother-fumble-in-the-dark"
+     "tarapar-dark-settle"
     ]
    },
    "reward": "lit-bead-rapier",
@@ -1962,204 +1962,18 @@
   },
   {
    "card": "move",
-   "id": "lamp-mother-slow-beat",
-   "name": "slow beat",
-   "known_as": null,
-   "user": "natural",
-   "kind": "area",
-   "channel": "pierce",
-   "damage": 1500,
-   "accuracy": 0,
-   "startup": 26,
-   "active": 3,
-   "recovery": 40,
-   "stamina": 14,
-   "cooldown": 260,
-   "aimable": false,
-   "area": true,
-   "min_proficiency": 0,
-   "interruptible": true,
-   "effects": [
-    {
-     "effect": "apply-status",
-     "status": "dazed",
-     "ticks": 140,
-     "on_self": false,
-     "chance": 900
-    }
-   ],
-   "tells": [
-    {
-     "at": 0,
-     "cue": "lamp-mother-lights-beating-slow-overhead",
-     "looks_like": "the lights beating slow overhead",
-     "specificity": 2
-    },
-    {
-     "at": 14,
-     "cue": "lamp-mother-every-bead-brightening",
-     "looks_like": "every bead on the ceiling brightening at once",
-     "specificity": 3
-    }
-   ],
-   "lookalike_of": null,
-   "verbs": [
-    "dazed",
-    "pulsed at",
-    "lit up"
-   ],
-   "description": "Every light of the ceiling brightens together in a long slow beat, and the fighters who watch it forget where the floor is."
-  },
-  {
-   "card": "move",
-   "id": "lamp-mother-star-bite",
-   "name": "star bite",
+   "id": "tarapar-wriggler-rope",
+   "name": "wriggler rope",
    "known_as": null,
    "user": "natural",
    "kind": "heavy",
-   "channel": "pierce",
-   "damage": 3300,
-   "accuracy": 3,
-   "startup": 22,
-   "active": 2,
-   "recovery": 36,
-   "stamina": 18,
-   "cooldown": 320,
-   "aimable": false,
-   "area": false,
-   "min_proficiency": 0,
-   "interruptible": true,
-   "effects": [
-    {
-     "effect": "apply-status",
-     "status": "hamstrung",
-     "ticks": 100,
-     "on_self": false,
-     "chance": 700
-    }
-   ],
-   "tells": [
-    {
-     "at": 0,
-     "cue": "lamp-mother-lights-beating-slow-overhead",
-     "looks_like": "the lights beating slow overhead",
-     "specificity": 1
-    },
-    {
-     "at": 10,
-     "cue": "lamp-mother-body-dropping-on-one-thread",
-     "looks_like": "the body dropping on one thread",
-     "specificity": 3
-    }
-   ],
-   "lookalike_of": null,
-   "verbs": [
-    "bit from the roof",
-    "dropped onto",
-    "sank her fangs into"
-   ],
-   "description": "She drops on a single thread onto a fighter standing under her and closes the long fangs on his leg and is back among the lights before the raid has turned."
-  },
-  {
-   "card": "move",
-   "id": "lamp-mother-roof-sway",
-   "name": "roof sway",
-   "known_as": null,
-   "user": "natural",
-   "kind": "skill",
    "channel": "blunt",
-   "damage": 1800,
-   "accuracy": 1,
-   "startup": 24,
-   "active": 3,
-   "recovery": 38,
-   "stamina": 11,
-   "cooldown": 170,
-   "aimable": false,
-   "area": false,
-   "min_proficiency": 0,
-   "interruptible": true,
-   "effects": [],
-   "tells": [
-    {
-     "at": 0,
-     "cue": "lamp-mother-lights-beating-slow-overhead",
-     "looks_like": "the lights beating slow overhead",
-     "specificity": 1
-    }
-   ],
-   "lookalike_of": "lamp-mother-star-bite",
-   "verbs": [
-    "swung into",
-    "struck",
-    "swept"
-   ],
-   "description": "She swings out from the roof on her threads and strikes the front of the raid with a leg and swings back."
-  },
-  {
-   "card": "move",
-   "id": "lamp-mother-thread-fall",
-   "name": "thread fall",
-   "known_as": null,
-   "user": "natural",
-   "kind": "heavy",
-   "channel": "pierce",
-   "damage": 2800,
-   "accuracy": 1,
-   "startup": 26,
-   "active": 3,
-   "recovery": 42,
-   "stamina": 16,
-   "cooldown": 320,
-   "aimable": false,
-   "area": true,
-   "min_proficiency": 0,
-   "interruptible": true,
-   "effects": [
-    {
-     "effect": "apply-status",
-     "status": "netted",
-     "ticks": 90,
-     "on_self": false,
-     "chance": 900
-    }
-   ],
-   "tells": [
-    {
-     "at": 0,
-     "cue": "lamp-mother-lights-guttering-low",
-     "looks_like": "the lights sinking and guttering",
-     "specificity": 2
-    },
-    {
-     "at": 12,
-     "cue": "lamp-mother-threads-loosed-from-the-roof",
-     "looks_like": "the threads loosed from the roof in a curtain",
-     "specificity": 3
-    }
-   ],
-   "lookalike_of": null,
-   "verbs": [
-    "netted",
-    "let a thread down on",
-    "wound in"
-   ],
-   "description": "A curtain of lit threads comes down on the raid together and winds about every fighter it touches."
-  },
-  {
-   "card": "move",
-   "id": "lamp-mother-thread-haul",
-   "name": "thread haul",
-   "known_as": null,
-   "user": "natural",
-   "kind": "heavy",
-   "channel": "pierce",
-   "damage": 3200,
-   "accuracy": 2,
-   "startup": 28,
+   "damage": 3300,
+   "accuracy": 0,
+   "startup": 30,
    "active": 3,
    "recovery": 44,
-   "stamina": 17,
+   "stamina": 18,
    "cooldown": 340,
    "aimable": false,
    "area": false,
@@ -2168,99 +1982,49 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "netted",
-     "ticks": 70,
+     "status": "pinned",
+     "ticks": 220,
      "on_self": false,
-     "chance": 800
+     "chance": 900
     }
    ],
    "tells": [
     {
      "at": 0,
-     "cue": "lamp-mother-lights-guttering-low",
-     "looks_like": "the lights sinking and guttering",
+     "cue": "tarapar-warm-pool-gone-brown-with-wrigglers-hanging-by-their-tails",
+     "looks_like": "the warm pool gone brown with wrigglers hanging by their tails",
      "specificity": 2
     },
     {
-     "at": 14,
-     "cue": "lamp-mother-thread-drawn-taut",
-     "looks_like": "one thread drawn taut to the roof",
-     "specificity": 3
-    }
-   ],
-   "lookalike_of": "lamp-mother-thread-fall",
-   "verbs": [
-    "hauled",
-    "bit down on",
-    "dragged"
-   ],
-   "description": "One thread is drawn taut from a netted fighter to the roof, and the spider comes down it onto him."
-  },
-  {
-   "card": "move",
-   "id": "lamp-mother-dark-touch",
-   "name": "dark touch",
-   "known_as": null,
-   "user": "natural",
-   "kind": "heavy",
-   "channel": "pierce",
-   "damage": 3600,
-   "accuracy": 3,
-   "startup": 14,
-   "active": 2,
-   "recovery": 36,
-   "stamina": 18,
-   "cooldown": 300,
-   "aimable": false,
-   "area": false,
-   "min_proficiency": 0,
-   "interruptible": true,
-   "effects": [
-    {
-     "effect": "apply-status",
-     "status": "hamstrung",
-     "ticks": 120,
-     "on_self": false,
-     "chance": 800
-    }
-   ],
-   "tells": [
-    {
-     "at": 0,
-     "cue": "lamp-mother-let-down-threads-trembling",
-     "looks_like": "the let-down threads trembling",
-     "specificity": 2
-    },
-    {
-     "at": 8,
-     "cue": "lamp-mother-thread-gone-slack",
-     "looks_like": "one thread gone slack",
+     "at": 15,
+     "cue": "tarapar-rope-of-wrigglers-standing-up-out-of-the-water",
+     "looks_like": "a rope of wrigglers standing up out of the water",
      "specificity": 3
     }
    ],
    "lookalike_of": null,
    "verbs": [
-    "took in the dark",
-    "bit from the dark",
-    "struck along the thread at"
+    "wound round",
+    "pulled under",
+    "roped"
    ],
-   "description": "In the dark she goes down the thread to the fighter it holds, and the bite comes in before the lit threads have stopped moving."
+   "description": "A rope of wrigglers stands up out of the warm pool and wraps the legs of the fighter nearest the water."
   },
   {
    "card": "move",
-   "id": "lamp-mother-tremble-bite",
-   "name": "tremble bite",
+   "id": "tarapar-pool-nip",
+   "name": "pool nip",
    "known_as": null,
    "user": "natural",
-   "kind": "heavy",
+   "kind": "skill",
    "channel": "pierce",
-   "damage": 3400,
-   "accuracy": 3,
-   "startup": 14,
+   "damage": 1500,
+   "accuracy": 2,
+   "startup": 12,
    "active": 2,
-   "recovery": 34,
-   "stamina": 18,
-   "cooldown": 300,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 100,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2268,53 +2032,100 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "netted",
-     "ticks": 60,
+     "status": "fly-bitten",
+     "ticks": 200,
      "on_self": false,
-     "chance": 700
-    },
-    {
-     "effect": "push",
-     "bands": 1
+     "chance": 500
     }
    ],
    "tells": [
     {
      "at": 0,
-     "cue": "lamp-mother-let-down-threads-trembling",
-     "looks_like": "the let-down threads trembling",
-     "specificity": 2
-    },
-    {
-     "at": 8,
-     "cue": "lamp-mother-thread-gone-slack",
-     "looks_like": "one thread gone slack",
-     "specificity": 3
+     "cue": "tarapar-warm-pool-gone-brown-with-wrigglers-hanging-by-their-tails",
+     "looks_like": "the warm pool gone brown with wrigglers hanging by their tails",
+     "specificity": 1
     }
    ],
-   "lookalike_of": "lamp-mother-dark-touch",
+   "lookalike_of": null,
    "verbs": [
-    "bit along the thread at",
-    "took in the dark",
-    "struck"
+    "nipped",
+    "bit",
+    "stung"
    ],
-   "description": "The thread she bites along is the one that shook first, and the fighter on it is thrown back while it is still wound about him."
+   "description": "The wrigglers at the lip of the pool nip at the ankles of the nearest fighter."
   },
   {
    "card": "move",
-   "id": "lamp-mother-lamps-out",
-   "name": "lamps out",
+   "id": "tarapar-column-fall",
+   "name": "column fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3400,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "fly-bitten",
+     "ticks": 160,
+     "on_self": false,
+     "chance": 900
+    },
+    {
+     "effect": "apply-status",
+     "status": "dazed",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tarapar-column-of-midges-standing-up-off-the-pool",
+     "looks_like": "a column of midges standing up off the pool toward the nearest lamp",
+     "specificity": 2
+    },
+    {
+     "at": 15,
+     "cue": "tarapar-hum-climbing-in-the-dark-of-the-dome",
+     "looks_like": "a hum climbing in the dark of the dome",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "came down on",
+    "fell on",
+    "closed over"
+   ],
+   "description": "The column stands up off the pool toward the nearest lamp and comes down on the fighter who carries it."
+  },
+  {
+   "card": "move",
+   "id": "tarapar-wing-sheet",
+   "name": "wing sheet",
    "known_as": null,
    "user": "natural",
    "kind": "area",
-   "channel": "blunt",
-   "damage": 1500,
+   "channel": "pierce",
+   "damage": 1400,
    "accuracy": 0,
-   "startup": 24,
+   "startup": 22,
    "active": 3,
-   "recovery": 40,
-   "stamina": 15,
-   "cooldown": 260,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 300,
    "aimable": false,
    "area": true,
    "min_proficiency": 0,
@@ -2322,43 +2133,49 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "shaken",
-     "ticks": 140,
+     "status": "dazed",
+     "ticks": 125,
      "on_self": false,
-     "chance": 800
+     "chance": 600
     }
    ],
    "tells": [
     {
      "at": 0,
-     "cue": "lamp-mother-last-bead-going-out",
-     "looks_like": "the last bead going out",
+     "cue": "tarapar-threads-of-light-all-leaning-one-way-over-the-pool",
+     "looks_like": "the lit threads of the ceiling all leaning one way over the pool",
      "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "tarapar-wings-closing-into-a-sheet-across-the-raid",
+     "looks_like": "the wings closing into a sheet across the whole raid",
+     "specificity": 3
     }
    ],
    "lookalike_of": null,
    "verbs": [
-    "swept",
-    "fell on",
-    "shook"
+    "covered",
+    "closed over",
+    "blinded"
    ],
-   "description": "The last of the lights goes out and she comes down through the raid along her threads in the dark, striking whoever she crosses."
+   "description": "The wings close into a sheet across the whole front of the raid, and the glare of them daze whoever looks."
   },
   {
    "card": "move",
-   "id": "lamp-mother-fumble-in-the-dark",
-   "name": "fumble in the dark",
+   "id": "tarapar-cloud-bite",
+   "name": "cloud bite",
    "known_as": null,
    "user": "natural",
-   "kind": "heavy",
+   "kind": "skill",
    "channel": "pierce",
-   "damage": 3600,
-   "accuracy": 3,
-   "startup": 14,
+   "damage": 1600,
+   "accuracy": 2,
+   "startup": 12,
    "active": 2,
-   "recovery": 36,
-   "stamina": 18,
-   "cooldown": 300,
+   "recovery": 24,
+   "stamina": 10,
+   "cooldown": 100,
    "aimable": false,
    "area": false,
    "min_proficiency": 0,
@@ -2366,8 +2183,56 @@
    "effects": [
     {
      "effect": "apply-status",
-     "status": "hamstrung",
-     "ticks": 120,
+     "status": "fly-bitten",
+     "ticks": 200,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tarapar-column-of-midges-standing-up-off-the-pool",
+     "looks_like": "a column of midges standing up off the pool toward the nearest lamp",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "swarmed",
+    "stung"
+   ],
+   "description": "Midges break from the edge of the column and bite at the face of the nearest fighter."
+  },
+  {
+   "card": "move",
+   "id": "tarapar-spent-fall",
+   "name": "spent fall",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 3600,
+   "accuracy": 0,
+   "startup": 28,
+   "active": 3,
+   "recovery": 42,
+   "stamina": 18,
+   "cooldown": 320,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    },
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 100,
      "on_self": false,
      "chance": 800
     }
@@ -2375,24 +2240,175 @@
    "tells": [
     {
      "at": 0,
-     "cue": "lamp-mother-let-down-threads-trembling",
-     "looks_like": "the let-down threads trembling",
+     "cue": "tarapar-lights-going-dull-in-a-thinning-haze",
+     "looks_like": "the lights going dull in a thinning haze",
      "specificity": 2
     },
     {
-     "at": 8,
-     "cue": "lamp-mother-thread-gone-slack",
-     "looks_like": "one thread gone slack",
+     "at": 14,
+     "cue": "tarapar-haze-sagging-toward-the-water-and-the-raid",
+     "looks_like": "the haze sagging toward the water and the raid beneath it",
      "specificity": 3
     }
    ],
-   "lookalike_of": "lamp-mother-dark-touch",
+   "lookalike_of": null,
    "verbs": [
-    "lunged blind at",
-    "snatched at",
-    "bit"
+    "fell on",
+    "drifted down on",
+    "bore down on"
    ],
-   "description": "A lunge made as if she could not see, groping along the threads; it lands as the dark touch lands."
+   "description": "The thinning haze sags onto the raid with the weight of every spent midge in it and lays the nearest fighter flat."
+  },
+  {
+   "card": "move",
+   "id": "tarapar-settling-sheet",
+   "name": "settling sheet",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 0,
+   "startup": 22,
+   "active": 3,
+   "recovery": 36,
+   "stamina": 14,
+   "cooldown": 300,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "dust-choked",
+     "ticks": 125,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tarapar-spent-wings-drifting-down-like-wet-snow",
+     "looks_like": "spent wings drifting down like wet snow",
+     "specificity": 2
+    },
+    {
+     "at": 11,
+     "cue": "tarapar-haze-sagging-toward-the-water-and-the-raid",
+     "looks_like": "the haze sagging toward the water and the raid beneath it",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "settled over",
+    "choked",
+    "fell across"
+   ],
+   "description": "A sheet of wing dust settles across the whole raid and fills its mouths."
+  },
+  {
+   "card": "move",
+   "id": "tarapar-last-bites",
+   "name": "last bites",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1800,
+   "accuracy": 2,
+   "startup": 12,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "fly-bitten",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 400
+    },
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 100,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tarapar-lights-going-dull-in-a-thinning-haze",
+     "looks_like": "the lights going dull in a thinning haze",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "stung",
+    "swarmed"
+   ],
+   "description": "The last of the hatch goes for the eyes and the cuts of the nearest fighter."
+  },
+  {
+   "card": "move",
+   "id": "tarapar-dark-settle",
+   "name": "dark settle",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 3500,
+   "accuracy": 0,
+   "startup": 30,
+   "active": 3,
+   "recovery": 44,
+   "stamina": 18,
+   "cooldown": 340,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "fly-bitten",
+     "ticks": 240,
+     "on_self": false,
+     "chance": 650
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "tarapar-lights-going-dull-in-a-thinning-haze",
+     "looks_like": "the lights going dull in a thinning haze",
+     "specificity": 2
+    },
+    {
+     "at": 15,
+     "cue": "tarapar-lamps-out-and-the-hum-gone-low-and-near",
+     "looks_like": "the lamps out and the hum gone low and near",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": "tarapar-spent-fall",
+   "verbs": [
+    "settled on",
+    "closed over",
+    "took in the dark"
+   ],
+   "description": "The settle the raid expects when it has put out its lamps to lose the hatch, with the same sag as the fall of the spent, but it comes to the breath of the raid and not to a lamp."
   },
   {
    "card": "armor",

@@ -410,9 +410,9 @@ world {
         chance 1000
     }
 
-    key "Curator's Jointed Rod" {
-        from how="boss-part" id="Curator"
-        harvest part="right-arm" state="broken"
+    key "Knockbore's Lip-Joint" {
+        from how="boss-part" id="Knockbore The Last Pipe"
+        harvest part="head" state="broken"
         chance 1000
     }
 
@@ -606,7 +606,7 @@ world {
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Curator's Jointed Rod" 1
+        key "Knockbore's Lip-Joint" 1
         key "Lead Sluice Spindle" 1
         in-book "The Nine Joints"
     }

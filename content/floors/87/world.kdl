@@ -44,7 +44,7 @@ location "The Stone Nests" {
     encounter-table "The Stone Nests"
 }
 
-// A round chamber at the top of the Chimney, with a shelf along its wall, the Skylight open in the middle and three last ladders on the far side beneath the centipede’s roof.
+// A round chamber at the top of the Chimney, with a shelf along its wall, the Skylight open in the middle and three last ladders on the far side with a single line running up beside them to the roof.
 location "The Chimney Head" {
     kind "boss"
     safe #false

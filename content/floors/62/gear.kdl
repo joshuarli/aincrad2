@@ -81,8 +81,8 @@ world {
         sell-price 46800
     }
 
-    // A rod of nine joints folded to the length of an arm, hinged in lead and cut after the one in the Curator's hand, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone.
-    item "Curator's Nine-Joint Rod" {
+    // A rod of nine joints folded to the length of an arm, hinged in lead and cut from the joints of the Last Pipe, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone.
+    item "Knockbore's Nine-Joint Rod" {
         rarity "rare"
         kind "weapon"
         weapon-type "staff"
@@ -159,7 +159,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "curators-nine-joint-rod" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Curator's Nine-Joint Rod" {
+    equipment "knockbores-nine-joint-rod" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Knockbore's Nine-Joint Rod" {
         weapon family="staff" power=33 channel="pierce" penetration=120 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -201,7 +201,7 @@ text {
     term "equipment" "shod-levelling-staff" "Shod Levelling Staff"
     term "equipment" "salvage-sword" "Salvage Sword"
     term "equipment" "pipe-cutters-knife" "Pipe-Cutter's Knife"
-    term "equipment" "curators-nine-joint-rod" "Curator's Nine-Joint Rod"
+    term "equipment" "knockbores-nine-joint-rod" "Knockbore's Nine-Joint Rod"
     term "equipment" "roller-wing-case-plate" "Roller Wing-Case Plate"
     term "equipment" "dyed-wool-sleeves" "Dyed Wool Sleeves"
     term "equipment" "quilted-wool-leggings" "Quilted Wool Leggings"

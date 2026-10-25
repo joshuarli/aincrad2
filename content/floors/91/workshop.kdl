@@ -30,7 +30,7 @@ world {
         chance 1000
     }
     key "The Head Drover's Keys" {
-        from how="boss-part" id="The Head Drover"
+        from how="boss-part" id="Yokemark The Head Drover"
         chance 1000
     }
 

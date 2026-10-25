@@ -281,9 +281,9 @@ world {
         chance 1000
     }
 
-    key "Choragus's Staff-Head" {
-        from how="boss-part" id="The Choragus"
-        harvest part="left-arm" state="broken"
+    key "Sweetdamp's Mark-Knob" {
+        from how="boss-part" id="Sweetdamp The Cleft Breath"
+        harvest part="core" state="broken"
         chance 1000
     }
 
@@ -736,7 +736,7 @@ world {
         fuel "wood" 1296
         fuel "bone" 215
         part "fittings" 1
-        key "Choragus's Staff-Head" 1
+        key "Sweetdamp's Mark-Knob" 1
         in-book "The Staff-Head"
     }
 

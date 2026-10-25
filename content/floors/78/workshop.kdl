@@ -233,8 +233,8 @@ world {
         chance 1000
     }
 
-    key "Basin Gecko's Pad" {
-        from how="boss-part" id="The Basin Gecko"
+    key "Rahmash's Pad" {
+        from how="boss-part" id="Rahmash The Basin Gecko"
         harvest part="forelegs" state="broken"
         chance 1000
     }
@@ -784,7 +784,7 @@ world {
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Basin Gecko's Pad" 1
+        key "Rahmash's Pad" 1
         key "Sink Trout's Fin" 1
         in-book "The Basin Turns"
     }

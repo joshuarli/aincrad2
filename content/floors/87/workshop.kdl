@@ -79,9 +79,9 @@ world {
         chance 1000
     }
 
-    key "Roof Centipede's Hook" {
-        from how="boss-part" id="The Roof Centipede"
-        harvest part="hindlegs" state="broken"
+    key "Hushline's Spinneret" {
+        from how="boss-part" id="Hushline The Thread Spider"
+        harvest part="spinnerets" state="broken"
         chance 1000
     }
 }

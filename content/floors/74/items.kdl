@@ -118,7 +118,7 @@ world {
         sell-price 313549
     }
 
-    item "The Seat Lord's Bed-Stone Chip" {
+    item "Detkhul's Bed-Stone Chip" {
         rarity "epic"
         kind "key"
         buy-price 0

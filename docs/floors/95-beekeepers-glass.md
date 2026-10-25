@@ -320,7 +320,7 @@ whole load onto the one below.
 
 ### The floor boss
 
-**The Marked Queen.** The beekeeper's queen, with a dot of white on her back, in the Eldest Skep at the head of the
+**Cerelle The Marked Queen.** The beekeeper's queen, with a dot of white on her back, in the Eldest Skep at the head of the
 Glass Gallery, with the hive packed round her. She wants a raid. She is fought in three phases. In **The Nurses** the
 hive fights and she sits, and the nurses fan at the louvre over the skep and come at the warmest fighter in a cloud. In
 **The Cells** the first of eight queen cells opens when she falls, and the next queen is out of it and walking. In **The
@@ -367,10 +367,10 @@ Design reasons the content does not state:
   Ruhtara on 79, and silk gauze for veils fifty from Palebank on 45. Glass, flour and gauze are the dear things: a light
   is mended three times before another is sent for.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 93 and 94 that is the Unhunted Stag in the Winter Hall: until a raid has taken him no cress comes up the
-  stairs and the Stove-House eats what the Pit Frames give. Between 94 and 95 it is the Scion Tree in the yard of the
+  open. Between 93 and 94 that is Spareling in the Winter Hall: until a raid has taken him no cress comes up the
+  stairs and the Stove-House eats what the Pit Frames give. Between 94 and 95 it is Graftwick in the yard of the
   arboretum: until a raid has taken it nothing goes up the Pipe Stair, so no cedar comes up and no honey or wax goes
-  down, and the sash bars are mended with Sash Pine. Between 95 and 96 it is the Marked Queen in the Glass Gallery:
+  down, and the sash bars are mended with Sash Pine. Between 95 and 96 it is Cerelle in the Glass Gallery:
   until a raid has taken the hive no ice or straw comes down the Stove Stair and no wax or honey goes up it, and the
   skeps are taken with smoke, which sends the swarm to the vent.
 - Wood is scarce, and the content marks it so. Nothing grows on the floor that can be cut. The timber is Sash Pine, the
@@ -386,7 +386,7 @@ Design reasons the content does not state:
   soup from the cress that comes up wet, lemon cordial and mead. Medicine is propolis scraped from the louvre hinges and
   spread on a sting, and honey on a burn.
 - The keys that finish good gear come from fights read rightly: a Pane Bee's wing-case, an Aphid Shepherd's jaw, the
-  Orchid Mantis's petal-limb, a Putty Termite's paste, the Nepent's lid, a queen cell of the Marked Queen, and the two
+  Orchid Mantis's petal-limb, a Putty Termite's paste, the Nepent's lid, a queen cell of Cerelle, and the two
   fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near the Stove-House: the **Box Hare**

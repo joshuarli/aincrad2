@@ -81,7 +81,7 @@ location "The Buried Ride" {
     respawn-per-hour 0
 }
 
-// A long timber hall against the tower's north flank, with a hearth wide enough for an ox, a hay-loft and a cart-ramp drifted shut. The Unhunted Stag stands where the herd followed the keepers indoors during the hardest winter.
+// A long timber hall against the tower's north flank, with a hearth wide enough for an ox, a hay-loft and a cart-ramp drifted shut. Spareling stands where the herd followed the keepers indoors during the hardest winter.
 location "Winter Hall" {
     kind "boss"
     safe #false

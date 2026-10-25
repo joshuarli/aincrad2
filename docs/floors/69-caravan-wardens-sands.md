@@ -375,7 +375,7 @@ Design reasons the content does not state:
   rewoven banner cloth, heavy and wind-proof, for tents and awnings, and eight from Selmburg, the Row's plain cloth, with
   worked iron. Sabre steel comes up fourteen from Granzam on 55. Water, grain and teak are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 68 and 69 that is the Choragus at the top of the Tripod Tower: the skins, the cheese and the bells come after
+  open. Between 68 and 69 that is Sweetdamp at the top of the Tripod Tower: the skins, the cheese and the bells come after
   a raid has taken the tower, and until then the Gate drinks the cistern water as it is, boiled with mint, the Dry
   Cistern's jar goes round the sick and the caravan comes in unbelled. Between 69 and 70 it is the Caravan-Warden at the head
   of the Treasury stair: the dates, the pepper and the incense come down after he is taken, and until then the Gate's dates

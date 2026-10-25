@@ -60,8 +60,8 @@ world {
         chance 1000
     }
 
-    key "The Grinder's Rasping Plate" {
-        from how="boss-part" id="The Grinder"
+    key "Gritharrow's Rasping Plate" {
+        from how="boss-part" id="Gritharrow The Paving Grub"
         harvest part="head" state="broken"
         chance 1000
     }

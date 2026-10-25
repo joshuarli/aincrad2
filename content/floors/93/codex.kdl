@@ -6,7 +6,7 @@ place "The Middle" "The pine belts break the lawns into four cleared rides. The 
 place "The Close" "The Close Pale encloses the Hunting Tower and a stack of rails. Steam covers the Brook as it crosses the yard."
 place "Hart Hollow" "A basin in the Close's lee stays bare under warm steam. The hinds lie there on the worst nights, and the household leaves them to it."
 place "The Buried Ride" "The old fifth ride runs north from the Hay Ground under the lowest pine boughs. The Tracker records its drift in the Ground Book."
-place "Winter Hall" "The timber hall against the Hunting Tower has an ox-wide hearth, a hay-loft and a cart-ramp drifted shut. The Unhunted Stag stands there."
+place "Winter Hall" "The timber hall against the Hunting Tower has an ox-wide hearth, a hay-loft and a cart-ramp drifted shut. Spareling stands there."
 place "The Beaters' Hall" "Four of its five low doors have deer slots and open on cupboards or a dead stair. The clean fifth sill and its steep rope-railed stair mark the way on."
 place "The Bell Stair" "A bronze bell hangs over the spiral. Two ropes are white with rime; the soft, dark rope marks the way up. A thin grey gibbon from 94 hangs from it with a pouch of seeds."
 place "The Watching Floor" "Snow reaches the sills of eight arches. Leaves cover one stair; it leads to Winter Hall."
@@ -16,7 +16,7 @@ item "Roe Broth" "The Dog Kitchen serves broth of roe with Steam Cress."
 item "Stockfish and Cheese" "Stockfish is soaked and boiled with cheese. The dish keeps."
 item "Hot Plum Cordial" "The Dog Kitchen warms plum cordial from 92 with a Belt Juniper Berry."
 item "Head Parker Notch-End" "The notch-end broken from the Head Parker's fence rail."
-item "Unhunted Stag Tine" "A tine broken from the Unhunted Stag's antler, as long as an arm."
+item "Unhunted Stag Tine" "A tine broken from Spareling's antler, as long as an arm."
 item "The Book of Tracks" "The Tracker keeps a hide-board ledger in the Track Room. Every print found in the snow is drawn at its size and dated; a new arrival's boot sole gets its own page."
 item "The Ground Book" "A yearly charcoal plan records what the snow covered, including a lost glove, a skull, a stone and a rail down in the Buried Ride."
 
@@ -41,7 +41,7 @@ fodder "Winter Hall Lichen" "Pale lichen clings to the Winter Hall's cold walls,
 fodder "Stair Leaves" "Leaves blown down the stair settle in the Winter Hall and feed the stag."
 fodder "Loft Hay" "Hay stored in the Winter Hall loft, within reach of the stag."
 
-creature "The Unhunted Stag" {
+creature "Spareling The Unhunted Stag" {
     says "The stag has stood in Winter Hall through hard winters and has never been hunted. It eats wall lichen, leaves blown down the stair and hay from the loft."
     sign "Its lowered antlers cross the hall without a feint or warning."
     eats "Winter Hall Lichen" "Stair Leaves" "Loft Hay"

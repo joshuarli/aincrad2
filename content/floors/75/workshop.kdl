@@ -228,8 +228,8 @@ world {
         chance 1000
     }
 
-    key "The Skull Reaper's Scythe" {
-        from how="boss-part" id="The Skull Reaper"
+    key "Exuvian's Scythe" {
+        from how="boss-part" id="Exuvian The Skull Reaper"
         harvest part="right-forelimb" state="broken"
         chance 1000
     }
@@ -901,7 +901,7 @@ world {
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Skull Reaper's Scythe" 1
+        key "Exuvian's Scythe" 1
         key "Drain Eel's Black Skin" 1
         in-book "The Reaper's Cut"
     }

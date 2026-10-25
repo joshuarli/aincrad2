@@ -237,7 +237,7 @@ Design reasons the content does not state:
   eaten, drunk and burned on it is carried up the flight from the Mew Loft of 99 in a pack and carried down again, empty, the same
   day: food from the Imping Table, lamp oil from Ropehead on 81 as the Loft buys it, and a coat against the night. The flight between
   99 and 100 carries climbers and nothing else, either way.
-- A flight is a road only once its floor boss is down. Between 99 and 100 that is the Roof Albatross on the Nest Leads of 99: until a
+- A flight is a road only once its floor boss is down. Between 99 and 100 that is Whitegust on the Nest Leads of 99: until a
   raid has taken it nobody comes up, and the lacquer goes on falling. The Usher bars nothing: there is no flight beyond it, and the
   doors it stands in open on an empty room. What the clear of the last floor is to the world is the engine's and [VISION.md](../VISION.md)'s,
   and nothing on the floor marks it.

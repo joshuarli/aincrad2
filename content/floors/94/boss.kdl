@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Scion Tree, lord of floor 94. One stock carries nine limbs grafted from the woods below, and each limb fights as its forest's kin. When the Head sinks in its curb, the stock settles and the yard floods around its roots.
+// Graftwick The Scion Tree, lord of floor 94. One stock carries nine limbs grafted from the woods below, and each limb fights as its forest's kin. When the Head sinks in its curb, the stock settles and the yard floods around its roots.
 
 world {
     pattern "The Stock" {
@@ -8,13 +8,13 @@ world {
     pattern "The Scions" {
     }
 
-    pattern "The Roots (The Scion Tree)" {
+    pattern "The Roots (Graftwick The Scion Tree)" {
     }
 
     pattern "The Graft Line" {
     }
 
-    boss "The Scion Tree" {
+    boss "Graftwick The Scion Tree" {
         location "The Herbarium Yard"
         sentinel "Label Conk"
         reward "Scion Collar"
@@ -25,7 +25,7 @@ world {
         raid-min-size 3
         phase 1 below-hp=1000 pattern="The Stock" hp=7140
         phase 2 below-hp=660 pattern="The Scions" hp=6930
-        phase 3 below-hp=330 pattern="The Roots (The Scion Tree)" hp=6930
+        phase 3 below-hp=330 pattern="The Roots (Graftwick The Scion Tree)" hp=6930
     }
 }
 
@@ -39,7 +39,7 @@ battle {
     cue "scion-tree-head-flood-early"
     cue "scion-tree-head-flood-late"
 
-    // The Scion Tree advances when the raid looks away and strikes the one who turned.
+    // Graftwick advances when the raid looks away and strikes the one who turned.
     ability "scion-tree-stock-step" tags="melee heavy blunt area natural the-stock" {
         intent "damage" "area"
         phases startup=24 resolve=2 recovery=38
@@ -87,7 +87,7 @@ battle {
     }
 
     // The stock settles and the yard floods around its roots, taking fighters who remain in the water.
-    ability "scion-tree-head-flood" tags="melee area blunt natural the-roots-the-scion-tree" {
+    ability "scion-tree-head-flood" tags="melee area blunt natural the-roots-graftwick-the-scion-tree" {
         intent "damage" "area"
         phases startup=28 resolve=2 recovery=42
         cost stamina=16
@@ -169,7 +169,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Scion Tree" species="scion-tree" sentinel="label-conk" {
+    boss mirrors-boss="Graftwick The Scion Tree" species="scion-tree" sentinel="label-conk" {
         phase below=1000 doctrine="scion-tree-phase-1" {
         }
         phase below=660 doctrine="scion-tree-phase-2" {
@@ -178,7 +178,7 @@ battle {
         }
         pattern "The Stock" tag="the-stock"
         pattern "The Scions" tag="the-scions"
-        pattern "The Roots (The Scion Tree)" tag="the-roots-the-scion-tree"
+        pattern "The Roots (Graftwick The Scion Tree)" tag="the-roots-graftwick-the-scion-tree"
         pattern "The Graft Line" tag="the-graft-line"
         drop part="collar" item="Scion Collar"
     }
@@ -198,5 +198,5 @@ text {
     term "ability" "scion-tree-root-coil" "root coil"
     term "ability" "scion-tree-head-flood" "Head flood"
     term "equipment" "scion-tree-natural-weapon" "grafted limbs"
-    term "species" "scion-tree" "the scion tree" plural="scion trees"
+    term "species" "scion-tree" "graftwick the scion tree" plural="scion trees"
 }

@@ -147,16 +147,16 @@ book "Pole and Noose" {
     from how="quest" id="skins-for-the-render-house"
 }
 
-item "The Spool and the Light" {
+item "The Cake and the Light" {
     rarity "epic"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "The Spool and the Light" {
+book "The Cake and the Light" {
     craft "carpentry"
-    teaches "make-lamp-thread-staff"
+    teaches "make-wing-wick-staff"
     min-proficiency 890
     from how="find" id="The Lamp Dome"
     copies 1

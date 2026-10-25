@@ -183,7 +183,7 @@ item "The Last Link" {
 
 book "The Last Link" {
     craft "smithing"
-    teaches "make-tallied-anchor-harpoon"
+    teaches "make-tallied-bell-harpoon"
     min-proficiency 890
     from how="find" id="Tide Room"
     copies 1

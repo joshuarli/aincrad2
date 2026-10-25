@@ -232,7 +232,7 @@ and then a young pigeon. The **Cliff Sheep** browses juniper tips, savory and es
 **Sand Darkling** is a black beetle of the furrows of the raked sand that eats what the wind brings into them, and the **Sand
 Scorpion** eats the darkling and the jird pups that stray onto the sand. The **Pit Roach** lives in the cells on the lions' leavings
 and the **Husk Centipede** eats the roach, the jird that comes in for water and what falls into the cisterns. The **Arena Lion**
-eats salt boar, and so does the **Pit Hound**, with the bones. The **Skull Reaper** eats what the Husk Centipedes leave and what the
+eats salt boar, and so does the **Pit Hound**, with the bones. **Exuvian** eats what the Husk Centipedes leave and what the
 pits lose, and a hound a year goes up the Beast Stair and is not seen again. Nothing hunts it. The Water Bearer, the Sand Raker,
 the Niche Champion and the Marshal of the Pits eat nothing.
 
@@ -324,7 +324,7 @@ standing, and the wedges lie in their grooves between raids.
 
 ### The floor boss
 
-**The Skull Reaper.** The oldest centipede of the undercroft, as long as the arena's outer wall is high, in the Hypogeum Crown under
+**Exuvian The Skull Reaper.** The oldest centipede of the undercroft, as long as the arena's outer wall is high, in the Hypogeum Crown under
 the roof where the weeping of the floor above drips and the cast skins of its whole life lie in drifts like bones. It wears the husk
 of an old head on its own, pale as a skull, and its front legs are scythes. It asks the largest raid of the stratum. In **Husked**
 it is plated and slow and the scythes come first; in **Moulting** it breaks out of the husk it wears and for a breath is soft and
@@ -362,7 +362,7 @@ Design reasons the content does not state:
   twenty-six from Myujen on 49 for the lamps. Pitcher medicine and black-pool tannin come down one from Kamarai on 76, for
   bruises and for hides. Flour, oil and jars are the dear things, and a cracked jar is a quarrel between wards.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 74 and 75 that is the Seat Lord in his hall at the head of the Seat Stair; between 75 and 76 it is the Skull Reaper
+  Between 74 and 75 that is Detkhul in his hall at the head of the Seat Stair; between 75 and 76 it is Exuvian
   in the Crown, and until a raid has taken it the city sends nothing up and buys no tannin down.
 - Wood is scarce, and the content marks it so. The only timber on the floor is Rim Juniper, cut by stint from the clefts of the
   rim, and it makes every haft, wedge, bow and grip of the blunted arms. Leather is sheep and hare skin, tanned in black-pool
@@ -375,7 +375,7 @@ Design reasons the content does not state:
   taken cold and measured. Medicine is spray fern bound on a bruise, fig milk on a wart and savory tea for the belly.
 - The keys that finish good gear come from fights read rightly: a lion's ruff, a collar spike, the Raker's rake-head, the Bearer's
   jar, a champion's sword, a scorpion's sting, a husk's head-plate, a pitcher's lip, the Marshal's staff, the
-  Skull Reaper's scythe, and the two fish of legend.
+  Exuvian's scythe, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Esparto Hare**
 (Field Hare), about all day and all year in the esparto by Barkam and the pocket walls; the **Arch Pigeon** (Game Bird), in the upper
@@ -417,7 +417,7 @@ tried.
 - The floor's one flower, the eel in the Drain and the carp in the first cistern.
 - The keeper of the empty niche, and what it found at the foot of the stair.
 - What Collinia means, and the word the builders had for the bowl.
-- The age of the Skull Reaper, and the first skin it cast.
+- The age of Exuvian, and the first skin it cast.
 - The traveller of the ninth niche, whose name is on no wall.
 - The depth of the seven wells, and whether they reach one water.
 

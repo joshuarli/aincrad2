@@ -1,50 +1,50 @@
 // Imported from content cards.
-// The Choragus, lord of floor 68. A bronze figure a man and a half high on the Platform at the top of the Tripod Tower, a staff in one hand and the other hand open, who led the chorus when there was a chorus to lead. The Platform is the orchestra made small, with a stone at its centre and five places marked round it.
+// Sweetdamp The Cleft Breath, lord of floor 68. The gas of the Cleft as one body, pooled to the depth of a man on the Platform at the top of the Tripod Tower, where no wind comes and the drum holds it like a cup. It is a shimmer over the paving with a heart of thick sweet air, and it goes round the five marked places and the stone at the centre as the chorus did, giddy, then slow, then asleep.
 
 world {
-    pattern "Strophe" {
+    pattern "Giddy Round" {
     }
 
-    pattern "Antistrophe" {
+    pattern "Slow Round" {
     }
 
-    pattern "Epode" {
+    pattern "Last Sleep" {
     }
 
-    pattern "The Return" {
+    pattern "The Raised Stone" {
     }
 
-    boss "The Choragus" {
+    boss "Sweetdamp The Cleft Breath" {
         location "Tripod Platform"
         sentinel "Chorus Dancers"
-        reward "Epode Mace"
+        reward "Five-Mark Mace"
         recommended-power 33600
         xp 18042050
         col 1951760
         raid-min-level 80
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Strophe" hp=5529
-        phase 2 below-hp=680 pattern="Antistrophe" hp=6048
-        phase 3 below-hp=330 pattern="Epode" hp=5702
+        phase 1 below-hp=1000 pattern="Giddy Round" hp=5529
+        phase 2 below-hp=680 pattern="Slow Round" hp=6048
+        phase 3 below-hp=330 pattern="Last Sleep" hp=5702
     }
 }
 
 battle {
-    cue "the-choragus-open-hand-turning-outward"
-    cue "the-choragus-left-foot-leading-the-circle"
-    cue "the-choragus-staff-lowered-to-the-paving"
-    cue "the-choragus-right-foot-leading-the-circle"
-    cue "the-choragus-heel-turning-back-toward-the-mark"
-    cue "the-choragus-hand-lifted-to-call-the-ring"
-    cue "the-choragus-bronze-heel-ringing-on-the-paving"
-    cue "the-choragus-staff-lifted-to-the-full-reach"
-    cue "the-choragus-feet-set-either-side-of-the-stone"
-    cue "the-choragus-staff-swung-flat-at-the-knee"
-    cue "the-choragus-staff-foot-dragging-on-the-stone"
-    cue "the-choragus-both-feet-settling-on-the-first-mark"
+    cue "sweetdamp-the-cleft-breath-sweet-smell-thickening"
+    cue "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-left-place"
+    cue "sweetdamp-the-cleft-breath-shimmer-thinning-at-the-edge-of-sight"
+    cue "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-right-place"
+    cue "sweetdamp-the-cleft-breath-shimmer-drawing-back-to-the-first-place"
+    cue "sweetdamp-the-cleft-breath-shimmer-rising-in-a-column"
+    cue "sweetdamp-the-cleft-breath-column-bending-over-the-nearest-fighter"
+    cue "sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum"
+    cue "sweetdamp-the-cleft-breath-shimmer-pouring-down-on-the-centre-stone"
+    cue "sweetdamp-the-cleft-breath-shimmer-pouring-flat-across-the-ring"
+    cue "sweetdamp-the-cleft-breath-shimmer-draining-down-the-steps"
+    cue "sweetdamp-the-cleft-breath-shimmer-settling-on-the-centre-stone"
 
-    // The Choragus walks the edge of the Platform to his left with the open hand leading, and the arm comes round with the whole weight of the figure behind it at whoever stands on the circle.
-    ability "the-choragus-left-sweep" tags="melee heavy blunt natural strophe" {
+    // The breath pools at the left-hand place of the ring and rolls round the circle with the whole depth of the drum behind it, and takes the legs of whoever stands on the edge.
+    ability "sweetdamp-the-cleft-breath-giddy-surge" tags="melee heavy blunt natural giddy-round" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -54,14 +54,14 @@ battle {
                 effect "apply-status" "staggered" ticks=70
             }
         }
-        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
-        telegraph at=14 cue="the-choragus-left-foot-leading-the-circle" specificity=3
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-sweet-smell-thickening" specificity=1
+        telegraph at=14 cue="sweetdamp-the-cleft-breath-shimmer-leaning-over-the-left-place" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
-    // The open hand goes out first, palm up, before every sweep, and pushes aside whoever is in the way of the foot that follows.
-    ability "the-choragus-open-hand-lead" tags="melee skill blunt natural strophe" {
+    // A thin wash of the breath goes ahead of every surge and makes whoever it reaches light in the head, so that the feet are no longer where they were put.
+    ability "sweetdamp-the-cleft-breath-light-head" tags="melee skill blunt natural giddy-round" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=24
         cost stamina=10
@@ -71,13 +71,13 @@ battle {
                 effect "apply-status" "off-balance" ticks=50
             }
         }
-        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
-        telegraph at=7 cue="the-choragus-staff-lowered-to-the-paving" specificity=2
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-sweet-smell-thickening" specificity=1
+        telegraph at=7 cue="sweetdamp-the-cleft-breath-shimmer-thinning-at-the-edge-of-sight" specificity=2
         interrupt by="stagger"
     }
 
-    // The same sweep the other way: the Choragus turns on the centre stone and goes round the circle to his right with the open hand leading, and the arm comes round at whoever has moved to the side he just left.
-    ability "the-choragus-right-sweep" tags="melee heavy blunt natural antistrophe" {
+    // The same surge the other way: the breath turns on the centre stone and goes round the circle to the right, at whoever has moved to the side it just left.
+    ability "sweetdamp-the-cleft-breath-slow-surge" tags="melee heavy blunt natural slow-round" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -87,14 +87,14 @@ battle {
                 effect "apply-status" "staggered" ticks=70
             }
         }
-        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
-        telegraph at=14 cue="the-choragus-right-foot-leading-the-circle" specificity=3
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-sweet-smell-thickening" specificity=1
+        telegraph at=14 cue="sweetdamp-the-cleft-breath-shimmer-leaning-over-the-right-place" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
-    // At the end of the antistrophe he walks back to the mark on which he began, and puts a shoulder into whoever he finds on the way.
-    ability "the-choragus-return-step" tags="melee skill blunt natural antistrophe" {
+    // At the end of its round the breath draws back to the place it began in, and lies for a breath on whoever it finds on the way.
+    ability "sweetdamp-the-cleft-breath-return-drift" tags="melee skill blunt natural slow-round" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=26
         cost stamina=10
@@ -104,14 +104,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=50
             }
         }
-        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
-        telegraph at=8 cue="the-choragus-heel-turning-back-toward-the-mark" specificity=2
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-sweet-smell-thickening" specificity=1
+        telegraph at=8 cue="sweetdamp-the-cleft-breath-shimmer-drawing-back-to-the-first-place" specificity=2
         interrupt by="stagger"
         cooldown 220
     }
 
-    // He lifts the open hand to call the ring and, as a dancer comes into its place, closes the hand on whoever is nearest it.
-    ability "the-choragus-answering-clasp" tags="melee skill blunt natural antistrophe" {
+    // A warm column of the breath goes up from the paving by the nearest fighter and bends over him, and he laughs and loses the thread of what he was doing.
+    ability "sweetdamp-the-cleft-breath-warm-column" tags="melee skill blunt natural slow-round" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=22
         cost stamina=10
@@ -121,14 +121,14 @@ battle {
                 effect "apply-status" "dazed" ticks=45
             }
         }
-        telegraph at=0 cue="the-choragus-hand-lifted-to-call-the-ring" specificity=1
-        telegraph at=8 cue="the-choragus-bronze-heel-ringing-on-the-paving" specificity=2
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-shimmer-rising-in-a-column" specificity=1
+        telegraph at=8 cue="sweetdamp-the-cleft-breath-column-bending-over-the-nearest-fighter" specificity=2
         interrupt by="stagger"
         cooldown 160
     }
 
-    // Standing, the Choragus lifts the staff to the full reach of the arm and brings it down on the stone at the centre of the Platform, and the blow is struck at whoever is on the mark he last stood on.
-    ability "the-choragus-centre-stone-blow" tags="melee heavy blunt natural epode" {
+    // The breath stands up to the roof of the drum and comes down all at once on the centre stone, and whoever stands on the mark it last rested on is laid out flat.
+    ability "sweetdamp-the-cleft-breath-sleeper-fall" tags="melee heavy blunt natural last-sleep" {
         intent "damage" "single"
         phases startup=36 resolve=3 recovery=44
         cost stamina=20
@@ -138,14 +138,14 @@ battle {
                 effect "apply-status" "downed" ticks=80
             }
         }
-        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
-        telegraph at=20 cue="the-choragus-feet-set-either-side-of-the-stone" specificity=3
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum" specificity=2
+        telegraph at=20 cue="sweetdamp-the-cleft-breath-shimmer-pouring-down-on-the-centre-stone" specificity=3
         interrupt by="stagger"
         cooldown 400
     }
 
-    // The staff comes round flat at knee height, once, across the whole breadth of the circle and the party standing in it.
-    ability "the-choragus-staff-turn" tags="melee area blunt natural epode" {
+    // The breath pours once across the breadth of the circle at the height of a knee, over the whole of the party standing in it.
+    ability "sweetdamp-the-cleft-breath-flat-pour" tags="melee area blunt natural last-sleep" {
         intent "damage" "area"
         phases startup=22 resolve=2 recovery=32
         cost stamina=14
@@ -155,30 +155,30 @@ battle {
                 effect "apply-status" "staggered" ticks=40
             }
         }
-        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
-        telegraph at=12 cue="the-choragus-staff-swung-flat-at-the-knee" specificity=3
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum" specificity=2
+        telegraph at=12 cue="sweetdamp-the-cleft-breath-shimmer-pouring-flat-across-the-ring" specificity=3
         interrupt by="stagger"
         cooldown 260
     }
 
-    // The staff foot is dragged across the paving in a slow line, in time with nothing, and leaves whoever it crosses slow to get clear of the stone.
-    ability "the-choragus-last-measure" tags="melee skill blunt natural epode" {
+    // The breath drains out of the ring down the steps in a long line that burns where it touches and leaves whoever it crosses slow to get clear of the stone.
+    ability "sweetdamp-the-cleft-breath-last-sigh" tags="melee skill fire natural last-sleep" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=26
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=1800 accuracy=1 channel="blunt" {
+        effect "damage" scale=1800 accuracy=1 channel="fire" {
             on-hit {
                 effect "apply-status" "slowed" ticks=60
             }
         }
-        telegraph at=0 cue="the-choragus-staff-lifted-to-the-full-reach" specificity=2
-        telegraph at=9 cue="the-choragus-staff-foot-dragging-on-the-stone" specificity=2
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum" specificity=2
+        telegraph at=9 cue="sweetdamp-the-cleft-breath-shimmer-draining-down-the-steps" specificity=2
         interrupt by="stagger"
     }
 
-    // A sweep that comes to rest on the first mark with both feet together and the arm hanging, and a long still before anything more; the Choragus never does it, and it is what the old story says he does.
-    ability "the-choragus-mark-rest" tags="melee heavy blunt natural the-return" {
+    // The surge as a crew that stands on the raised centre stone believes it to be, a slow settling that does not climb a hand's height and so leaves the stone clear; the breath here climbs it, and does not hurry.
+    ability "sweetdamp-the-cleft-breath-sill-settle" tags="melee heavy blunt natural the-raised-stone" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=12
@@ -188,124 +188,124 @@ battle {
                 effect "apply-status" "downed" ticks=18
             }
         }
-        telegraph at=0 cue="the-choragus-open-hand-turning-outward" specificity=1
-        telegraph at=14 cue="the-choragus-both-feet-settling-on-the-first-mark" specificity=3
+        telegraph at=0 cue="sweetdamp-the-cleft-breath-sweet-smell-thickening" specificity=1
+        telegraph at=14 cue="sweetdamp-the-cleft-breath-shimmer-settling-on-the-centre-stone" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
-    equipment "the-choragus-staff" slot="natural" natural=#true {
-        weapon family="slam" power=7 channel="blunt" penetration=260 hands=0
+    equipment "sweetdamp-the-cleft-breath-breath" slot="natural" natural=#true {
+        weapon family="pseudopod" power=6 channel="blunt" penetration=100 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "the-choragus-left-sweep"
-        grants "the-choragus-open-hand-lead"
-        grants "the-choragus-right-sweep"
-        grants "the-choragus-return-step"
-        grants "the-choragus-answering-clasp"
-        grants "the-choragus-centre-stone-blow"
-        grants "the-choragus-staff-turn"
-        grants "the-choragus-last-measure"
-        grants "the-choragus-mark-rest"
+        grants "sweetdamp-the-cleft-breath-giddy-surge"
+        grants "sweetdamp-the-cleft-breath-light-head"
+        grants "sweetdamp-the-cleft-breath-slow-surge"
+        grants "sweetdamp-the-cleft-breath-return-drift"
+        grants "sweetdamp-the-cleft-breath-warm-column"
+        grants "sweetdamp-the-cleft-breath-sleeper-fall"
+        grants "sweetdamp-the-cleft-breath-flat-pour"
+        grants "sweetdamp-the-cleft-breath-last-sigh"
+        grants "sweetdamp-the-cleft-breath-sill-settle"
     }
 
-    equipment "the-choragus-hide" slot="hide" natural=#true {
+    equipment "sweetdamp-the-cleft-breath-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 7
-            protection "pierce" 8
-            protection "blunt" 3
+            protection "slash" 4
+            protection "pierce" 4
+            protection "blunt" 2
         }
     }
 
-    // The open hand leads every sweep, so the hand is the first thing a fighter sees of the next blow. The ode runs in three parts and the third is struck from the mark the second ends on, at whoever is standing there. The staff arm is the part with something in it, and a staff-head comes away from a broken arm.
-    species "the-choragus" body="statue" doctrine="bold" bulk=11000 tags="statue boss fieldboss" {
-        attribute "might" 20
+    // The smell is the first of every surge: the sweet smell thickens before a blow, and which place of the ring the shimmer leans over says where the surge will go. The round runs in three parts and the last is poured from the mark the second ends on, at whoever is standing there. The Hollow's rule that the gas does not climb a hand's height does not hold in the drum, and the raised centre stone is no refuge. The heart of the breath is the part: broken, a bronze mark-knob is found under it.
+    species "sweetdamp-the-cleft-breath" body="ooze" doctrine="bold" bulk=11000 tags="ooze boss fieldboss" {
+        attribute "might" 18
         attribute "agility" 12
         attribute "endurance" 19
-        attribute "perception" 15
+        attribute "perception" 12
         attribute "experience" 20
-        attribute "will" 18
+        attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 4500
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "the-choragus-staff"
-        natural "the-choragus-hide"
+        natural "sweetdamp-the-cleft-breath-breath"
+        natural "sweetdamp-the-cleft-breath-hide"
         ability "advance"
     }
 
-    // Goes round the circle to his left with the open hand leading, a heavy sweep with the staff held back, and between sweeps puts out the open hand ahead of him to push aside whoever is in the way.
-    doctrine "the-choragus-phase-1" {
+    // Rolls round the circle to the left with a thin wash of giddiness going ahead of it, a heavy surge with the weight of the drum behind it.
+    doctrine "sweetdamp-the-cleft-breath-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-choragus-left-sweep" target="highest(threat)"
-        rule do="the-choragus-open-hand-lead" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-giddy-surge" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-light-head" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Goes round the circle to his right in the same sweep while the ring comes up the stair and takes its places, and at the end of the sweep walks back to the mark he began on.
-    doctrine "the-choragus-phase-2" {
+    // Rolls round the circle to the right in the same surge while the ring comes up the stair and takes its places, draws back at the end of the round to the place it began in and lifts a warm column over the nearest fighter.
+    doctrine "sweetdamp-the-cleft-breath-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-choragus-right-sweep" target="highest(threat)"
-        rule do="the-choragus-return-step" target="highest(threat)"
-        rule do="the-choragus-answering-clasp" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-slow-surge" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-return-drift" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-warm-column" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stands on the mark the second part ended on and brings the staff down on the centre stone at whoever is there, turning the staff flat across the circle between blows and dragging its foot over the paving in the last measure.
-    doctrine "the-choragus-phase-3" {
+    // Stands up to the roof of the drum and pours down on the centre stone at whoever is on the mark the round ended on, spilling flat across the circle between pourings and draining down the steps in the last sigh.
+    doctrine "sweetdamp-the-cleft-breath-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-choragus-centre-stone-blow" target="highest(threat)"
-        rule do="the-choragus-last-measure" target="highest(threat)"
-        rule do="the-choragus-staff-turn"
+        rule do="sweetdamp-the-cleft-breath-sleeper-fall" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-last-sigh" target="highest(threat)"
+        rule do="sweetdamp-the-cleft-breath-flat-pour"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Choragus" species="the-choragus" sentinel="chorus-dancers" {
-        phase below=1000 doctrine="the-choragus-phase-1" {
+    boss mirrors-boss="Sweetdamp The Cleft Breath" species="sweetdamp-the-cleft-breath" sentinel="chorus-dancers" {
+        phase below=1000 doctrine="sweetdamp-the-cleft-breath-phase-1" {
         }
-        phase below=680 doctrine="the-choragus-phase-2" {
+        phase below=680 doctrine="sweetdamp-the-cleft-breath-phase-2" {
             reinforcement species="chorus-dancers" count=1
         }
-        phase below=330 doctrine="the-choragus-phase-3" {
+        phase below=330 doctrine="sweetdamp-the-cleft-breath-phase-3" {
         }
-        pattern "Strophe" tag="strophe"
-        pattern "Antistrophe" tag="antistrophe"
-        pattern "Epode" tag="epode"
-        pattern "The Return" tag="the-return"
-        drop part="left-arm" item="Choragus's Staff-Head"
+        pattern "Giddy Round" tag="giddy-round"
+        pattern "Slow Round" tag="slow-round"
+        pattern "Last Sleep" tag="last-sleep"
+        pattern "The Raised Stone" tag="the-raised-stone"
+        drop part="core" item="Sweetdamp's Mark-Knob"
     }
 }
 
 text {
-    term "cue" "the-choragus-open-hand-turning-outward" "the open hand turning outward at the end of the arm"
-    term "cue" "the-choragus-left-foot-leading-the-circle" "the left foot leading round the edge of the circle"
-    term "cue" "the-choragus-staff-lowered-to-the-paving" "the staff lowered until its foot touches the paving"
-    term "cue" "the-choragus-right-foot-leading-the-circle" "the right foot leading round the edge of the circle"
-    term "cue" "the-choragus-heel-turning-back-toward-the-mark" "the heel turning back toward the mark the ode began on"
-    term "cue" "the-choragus-hand-lifted-to-call-the-ring" "the open hand lifted to call the ring"
-    term "cue" "the-choragus-bronze-heel-ringing-on-the-paving" "a bronze heel ringing on the paving"
-    term "cue" "the-choragus-staff-lifted-to-the-full-reach" "the staff lifted to the full reach of the arm"
-    term "cue" "the-choragus-feet-set-either-side-of-the-stone" "the feet set apart either side of the centre stone"
-    term "cue" "the-choragus-staff-swung-flat-at-the-knee" "the foot of the staff swung flat at the height of a knee"
-    term "cue" "the-choragus-staff-foot-dragging-on-the-stone" "the foot of the staff dragged across the paving"
-    term "cue" "the-choragus-both-feet-settling-on-the-first-mark" "both feet settling together on the first mark"
-    term "ability" "the-choragus-left-sweep" "left sweep"
-    term "ability" "the-choragus-open-hand-lead" "open hand lead"
-    term "ability" "the-choragus-right-sweep" "right sweep"
-    term "ability" "the-choragus-return-step" "return step"
-    term "ability" "the-choragus-answering-clasp" "answering clasp"
-    term "ability" "the-choragus-centre-stone-blow" "centre stone blow"
-    term "ability" "the-choragus-staff-turn" "staff turn"
-    term "ability" "the-choragus-last-measure" "last measure"
-    term "ability" "the-choragus-mark-rest" "mark rest"
-    term "equipment" "the-choragus-staff" "staff"
-    term "species" "the-choragus" "the choragus" plural="choraguses"
+    term "cue" "sweetdamp-the-cleft-breath-sweet-smell-thickening" "the sweet smell thickening on the still air"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-left-place" "the shimmer leaning out over the left-hand place of the ring"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-thinning-at-the-edge-of-sight" "the shimmer thinning at the edge of sight"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-right-place" "the shimmer leaning out over the right-hand place of the ring"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-drawing-back-to-the-first-place" "the shimmer drawing back to the place it began in"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-rising-in-a-column" "the shimmer rising in a column from the paving"
+    term "cue" "sweetdamp-the-cleft-breath-column-bending-over-the-nearest-fighter" "the column bending over the nearest fighter"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum" "the shimmer standing up to the full height of the drum"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-pouring-down-on-the-centre-stone" "the shimmer pouring down on the centre stone"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-pouring-flat-across-the-ring" "the shimmer pouring flat across the whole breadth of the ring"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-draining-down-the-steps" "the shimmer draining down the steps of the drum"
+    term "cue" "sweetdamp-the-cleft-breath-shimmer-settling-on-the-centre-stone" "the shimmer settling flat on the centre stone"
+    term "ability" "sweetdamp-the-cleft-breath-giddy-surge" "giddy surge"
+    term "ability" "sweetdamp-the-cleft-breath-light-head" "light head"
+    term "ability" "sweetdamp-the-cleft-breath-slow-surge" "slow surge"
+    term "ability" "sweetdamp-the-cleft-breath-return-drift" "return drift"
+    term "ability" "sweetdamp-the-cleft-breath-warm-column" "warm column"
+    term "ability" "sweetdamp-the-cleft-breath-sleeper-fall" "sleeper fall"
+    term "ability" "sweetdamp-the-cleft-breath-flat-pour" "flat pour"
+    term "ability" "sweetdamp-the-cleft-breath-last-sigh" "last sigh"
+    term "ability" "sweetdamp-the-cleft-breath-sill-settle" "sill settle"
+    term "equipment" "sweetdamp-the-cleft-breath-breath" "breath"
+    term "species" "sweetdamp-the-cleft-breath" "sweetdamp the cleft breath" plural="sweetdamps"
 }

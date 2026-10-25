@@ -190,7 +190,7 @@ with three timber halls built round it. The creek people built it so that the ti
 the height at which a drum carries. Each level has one great drum, and the top has a chair. Its drummers left it for the Apron,
 where a post does not move: the pool's mud takes a stilt's foot a hand a year, the House has leaned toward the water, and a
 leaning drum-house does not carry true. They took the small drums down and could not take the great ones. What the House offers
-now is a dry floor, a height and a quiet, and the Drum Tiger has them.
+now is a dry floor, a height and a quiet, and Khoruth has them.
 
 **Waters.** Three are fished. **The Creeks** are fished from skiffs and weirs, by line and net, in brown warm water: the Creek
 Perch in the deep reaches, the Creek Mullet grazing the silt along the banks, and the Creek Shad running up the Reach on the rise.
@@ -250,7 +250,7 @@ the stones eats their larvae. **The Mouth Perch** and **The Throat Mahseer** eat
 
 The **Creek Crocodile** eats the perch, the catfish, the terrapin and whatever drinks at the bank, and **Old Saltback** the same
 in larger pieces. The **Creek Tiger** eats the Creek Deer, the monitor and the fish she scoops at ebb, and a honey cutter whose
-back is turned; the **Drum Tiger** eats the strays of the stair and what comes to the landing at ebb. The **Upland Hound** eats
+back is turned; **Khoruth** eats the strays of the stair and what comes to the landing at ebb. The **Upland Hound** eats
 the crabs that climb the House's stilts at every rise, and the **Lord's Drummer** eats what the Hound drags him; neither would
 live a year if the stair were not open to bring more. The **Net Fisher** and the **Creek Spearman** eat fish, prawn and crab, and
 nothing hunts them.
@@ -328,7 +328,7 @@ opens the House.
 
 ### The floor boss
 
-**The Drum Tiger.** The tiger that took the Drum House when the drummers left it, dark as wet bark, asleep among the drums in the
+**Khoruth The Drum Tiger.** The tiger that took the Drum House when the drummers left it, dark as wet bark, asleep among the drums in the
 Chair Hall. A raid. In *Behind* she takes the one fighter with his back turned and does not stop for the others. In *Among the
 Drums* she circles the ring so that every fighter has a drum at his back, and each blow that meets a drum sounds it, which shakes
 the raid (shaken). In *Faced* she is hurt, gives up the back and fights front on, plain and heavy. The drums are the part: a skin
@@ -366,8 +366,8 @@ Design reasons the content does not state:
   gauze for the cutters' veils twenty-eight from Palebank on 45, as it goes to Brightwax on 44 for the same use. Charcoal is the
   dearest, since wood that burns here is a stilt not cut; salt and gauze come next.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 72 and 73 that is the Bloom Master in the Tapping Gallery of the Bloom Stack, and until a raid has taken the Stack the
-  villages sell no hide, paste or wax down and buy no steel up; between 73 and 74 it is the Drum Tiger in the Chair Hall, and
+  Between 72 and 73 that is Ozrakh in the Tapping Gallery of the Bloom Stack, and until a raid has taken the Stack the
+  villages sell no hide, paste or wax down and buy no steel up; between 73 and 74 it is Khoruth in the Chair Hall, and
   until a raid has taken it the villages send nothing up and the Forge has no charcoal from above.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is the Creek Mangrove, cut by stint, a tree
   in ten in the Post-Setters' tally, and it makes every stilt, rail, haft, mallet and skiff. The thatch palm is not timber, and
@@ -379,7 +379,7 @@ Design reasons the content does not state:
 - The cooks have smoked perch with fern, prawns steamed in an arrowhead leaf, crab boiled with tide apple, terrapin soup, teal
   with honey, deer on a root spit, shrimp paste on pod bread, arrowhead cakes, and toddy. Medicine is honey on burns, the bark
   liquor boiled for the flux, and paste for the cold.
-- The keys that finish good gear come from fights read rightly: Old Saltback's tail scute, the Drum Tiger's drum-skin, a Creek
+- The keys that finish good gear come from fights read rightly: Old Saltback's tail scute, Khoruth's drum-skin, a Creek
   Tiger's claw, a Creek Crocodile's scute, a Net Fisher's weight-bead, a Creek Spearman's barb, a Tide Snake's skin, a Mangrove
   Crab's claw, the Lord's Drummer's mallet, an Upland Hound's tooth, and the two fish of legend.
 
@@ -465,7 +465,7 @@ theirs. The count is one.
 - **Additions the book does not name.** Khorthal's tavern, the Head Drum Shed, which the keeper's household keeps beside the Head
   Drum; the Boot Stair; Rice at the Senumdi grocer, dear because it comes up sixty-three stairs; and the two Lord's Drummers
   and the two crocodiles that the two bosses call as their reinforcements.
-- **Parts the card or the tree cannot hold.** The Drum Tiger's drum-skin comes from her left forepaw, where the High Drum's torn skin
+- **Parts the card or the tree cannot hold.** Khoruth's drum-skin comes from her left forepaw, where the High Drum's torn skin
   is caught on the claws, since no part of hers is a drum. Whistling Teal and Creek Deer are stalked from dusk to dawn, the one
   window the game block can say for dawn and dusk both. The chamber behind the Throat, the standing pool of the Back Creeks, the
   Apron's flower and the builders of the Drum House stay unnamed, and no hidden room or find is made of them. Creek Prawn is judged

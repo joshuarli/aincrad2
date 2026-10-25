@@ -289,8 +289,8 @@ world {
         chance 1000
     }
 
-    key "The Seat Lord's Bed-Stone Chip" {
-        from how="boss-part" id="The Seat Lord"
+    key "Detkhul's Bed-Stone Chip" {
+        from how="boss-part" id="Detkhul The Seat Lord"
         harvest part="right-hand" state="broken"
         chance 1000
     }
@@ -953,7 +953,7 @@ world {
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Seat Lord's Bed-Stone Chip" 1
+        key "Detkhul's Bed-Stone Chip" 1
         key "Funnel Pike's Draught-Tooth" 1
         in-book "The Bed-Stone Ledger"
     }

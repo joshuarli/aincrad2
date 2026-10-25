@@ -173,8 +173,8 @@ world {
         chance 1000
     }
 
-    key "Taproot's Gall-Resin" {
-        from how="boss-part" id="The Taproot"
+    key "Grikevein's Gall-Resin" {
+        from how="boss-part" id="Grikevein The Shared Root"
         harvest part="bulb" state="broken"
         chance 1000
     }
@@ -756,7 +756,7 @@ world {
         fuel "hide" 1411
         fuel "fibre" 353
         part "fittings" 1
-        key "Taproot's Gall-Resin" 1
+        key "Grikevein's Gall-Resin" 1
         in-book "Knot and Claw"
     }
 

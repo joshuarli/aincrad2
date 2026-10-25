@@ -12,7 +12,7 @@ place "The Shaded Bay" "The bay between the Loft and Weather Wall that never get
 place "The Perch Hall" "The lowest level of the Mews, lined with perches and hoods. Four aisles are white below the birds; the clean fifth is the one with cold air coming down the stair."
 place "The Cadge Room" "A garret hung with frames once used to carry falcons. Four flights leave it; only the bright bell on the draught-struck flight answers four strokes and stops."
 place "The Leads Stair" "A narrow stair in the Mews's gable, climbed in darkness. A red lantern hangs above the hatch, and cold clean air runs down from the Nest Leads."
-place "The Nest Leads" "The roof of the Mews at the head of the Leads Stair, the Roof Albatross's nest and the place where gusts cross the gable."
+place "The Nest Leads" "The roof of the Mews at the head of the Leads Stair, Whitegust's nest and the place where gusts cross the gable."
 
 fodder "Gutter Carrion" "Whatever dies in the roof's gutters and is not taken first."
 fodder "Long Gutter Water" "Water carried between the pools and down the lead pipe to 98."
@@ -52,7 +52,7 @@ item "Lure Falcon's Leg-Bell" "One of the brass bells from a Lure Falcon's broke
 item "Perch Gull's Primary" "The long flight feather taken from a broken gull wing."
 item "Roof Tortoise's Scute" "A thick plate from the shell of a Roof Tortoise, stained by the lead bay."
 item "Roof Runner's Spur" "The hard horn spur from a Roof Runner's shank."
-item "Roof Albatross's Wing-Quill" "A long white quill from the Roof Albatross's broken wing."
+item "Roof Albatross's Wing-Quill" "A long white quill from Whitegust's broken wing."
 item "The Peeling Carp's Red Scale" "A red-edged scale said to belong to the legendary Spout Pool carp."
 item "The Pipe Carp's Silver Scale" "A pale scale said to belong to the Pipe Pool's legendary carp."
 item "Pheasant Pie" "A roof pheasant baked in a flour crust, served at the Imping Table with a browned paste lid."

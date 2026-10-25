@@ -229,8 +229,8 @@ shrimp and the midge; the **Bachelor Sea Lion** and the Lagoon Bull eat both, an
 floor above fish the Lagoon and roost on the Roost Rocks, and the **Blood Finch** drinks the blood of those that tear
 themselves on the cinder and of anything else that bleeds, and eats the seed of the saltbush between times. The **Brink
 Hawk** eats hatchlings, doves, crabs and a dead pup, and nothing hunts it or anything else here but it. The **Stair
-Fulmar** eats the crabs that stray into the Cinder Foot. The Elder Tortoise has not been seen to eat, and the three old
-pads at the lip of her bowl drop their fruit into it. In the Gully pools the Gully Goby eats the midge and the Gully
+Fulmar** eats the crabs that stray into the Cinder Foot. The three bulls of the Nesting Bowl go down to the Lagoon in the dark and are back on the warm sand by first light, and the three old
+pads at the lip of their bowl drop their fruit into it. In the Gully pools the Gully Goby eats the midge and the Gully
 Darter the goby's fry; at the Tube Well the **Tube Shrimp** eat what falls in, the Tube Shiner eats the shrimp and the
 Tube Dace the shiner. **The Glass Mullet** and **The Tube Eel** eat as their kinds do, or are not known to.
 
@@ -322,15 +322,17 @@ anyone can turn. The camp tells the first half and not the second.
 
 ### The floor boss
 
-**The Elder Tortoise.** A tortoise as long as a boat, in the Nesting Bowl at the head of the Cone: the oldest thing on
-the floor, with a dome that has outgrown its lichen and gone smooth as a stone in a stream, and the sand of the bowl
-warm under her where the lava cooled round her. She asks a raid, and nothing on the floor is fast. In **Drawn In** she
-is a wall and leans against whoever is nearest. In **Walking** she walks the bowl and each step crushes. In **On the
-Nests** she rears when anything comes near the pits of the nests along the bowl's rim and strikes down. Her forelegs are
-the part: they plant to press and to rear, and with a foreleg broken she can neither lean on a raid nor come down on it.
-The hiss of the head going in is the signal, and the foreleg is out before it. *The false story.* **The Drawn Head**:
-that a tortoise with her head drawn in is blind and helpless, so the raid takes her flank while she is in. She draws in
-to let the raid close, and the foreleg is out before the head.
+**Kamavu The Middle Bull.** The middle bull of the oldest three bachelors on the floor, grey and heavy, in the Nesting Bowl at the head
+of the Cone, on the warm sand where the lava cooled round three hollows: the three took the bowl when the Lagoon Bull put them off the
+Long Sand, and lie in it with a bull on either side of the middle one, sleeping and sparring. They ask a raid, and nothing has ever
+hunted them. In **Three in Turn** the middle bull throws his head back and on his bark the bulls go up the sand in turn, each hitting
+the front fighter once with the whole chest and rolling clear (off-balance), the two flankers fighting beside him from the start; in
+**The Bark** he barks over the bowl, so that the raid is shaken, and comes down the sand behind the bark, the three rolling through the
+front of the raid in turn (shaken, downed); in **Held Ground** he fights alone with his back to the rim, planting his foreflippers for one
+rush and breaking the lips of the nest pits under the front of the raid (bogged). The head is the part: the mane comes off it whole. The
+tell is the bark, and the bull whose flank hunches first after it. *The false story.* **The Right Bull First**: that the left-hand bull
+always goes first, so the raid stands to the right. It is so of every trio on the Bachelor Sand; in the bowl the three have kept their order
+so long it is not in any bull, and on the same bark the right-hand bull comes, and the raid has stood in his path.
 
 ### The flower and the fish of legend
 
@@ -364,9 +366,9 @@ Design reasons the content does not state:
   what the camp does not buy of Ropehead's oil, down and rope goes on down the Glass Hole. Flour, jars and leather are the
   dear things: a pair of boots is a week's wear.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 79 and 80 that is the Lamp Mother in the Lamp Dome: until a raid has taken her nothing comes up the
+  open. Between 79 and 80 that is Tarapar in the Lamp Dome: until a raid has taken the hatch nothing comes up the
   Glass Hole and nothing goes down it, and Kamapar lives on its beds, its Lagoon and a year's flour in the Tubes. Between 80
-  and 81 it is the Elder Tortoise in the Nesting Bowl: until she is down no oil or rope comes down the Cone and no flour
+  and 81 it is Kamavu in the Nesting Bowl: until the bulls are down no oil or rope comes down the Cone and no flour
   or iron goes up it, and the hawks are fed on doves.
 - Wood is scarce, and the content marks it so. The only timber on the floor is the rib of a dead Tree Pad, a pale,
   light, strong lattice cut by stint from the Pad Wood, and it makes every haft, door, frame and shelf; it is also the
@@ -381,7 +383,7 @@ Design reasons the content does not state:
   finches, a pinch of Lagoon salt in the eye after an iguana, and the flower's stem chewed, which is for nothing else.
 - The keys that finish good gear come from fights read rightly: a Dome Tortoise's crown plate, a bachelor's tooth, an
   iguana's nape spine, a Lava Crab's claw, a Brink Hawk's pinion, a Blood Finch's beak, a Stair Fulmar's oil gland, the
-  Lagoon Bull's neck hide, the Elder Tortoise's foreleg plate and the two fish.
+  Lagoon Bull's neck hide, Kamavu's mane and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Lava
 Dove** (Game Bird), about all day and all year on the Grey Flats round Kamapar; and the **Lagoon Pintail** (Game Bird),
@@ -426,7 +428,7 @@ had never heard of this, for the ground, and called the first house the first.
 - The Cleft Tree, and the depth of the tube under the Cone, where the Tube Well's stream goes.
 - Whoever cut the stair inside the Cone, and what the Nesting Bowl was before it was a bowl.
 - What comes of the young of the Bowl, since nobody has seen them leave it.
-- The oldest Dome Tortoise on the Shell Road, who is not the Elder Tortoise and whom the camp does not point out.
+- The oldest Dome Tortoise on the Shell Road, whom the camp does not point out.
 
 ## Where this departs
 
@@ -446,7 +448,7 @@ had never heard of this, for the ground, and called the first house the first.
   which the sketch leaves open, has the Stair Fulmar come down the stair and not up it, and puts the arrival of the
   stair from 79 at the Glass Hole, in the camp.
 - **Against the book of floor 79.** None. Its snare-gold is the glass of the Brink on an east-wind day, its Lamp Dome
-  spring the water the lava gives back, its Stair Iguana the Lava Iguana that wanders down the Glass Hole; the Lamp Mother
+  spring the water the lava gives back, its Stair Iguana the Lava Iguana that wanders down the Glass Hole; the Dome Hatch
   gates the stair, and the goods that go up and come down it are the goods here.
 - **Against the spine.** None. The ledge streams of 81 come through the roof and the lava gives the water back through
   the roof as springs on 79, the feathers fall at the rim, the glass goes over it, the tower shows feathers, droppings
@@ -475,11 +477,11 @@ had never heard of this, for the ground, and called the first house the first.
   move cannot put `disarmed` on a target. The Bachelor Sea Lions charge and bite wherever the fight is, not only in the water, and the
   Lagoon Bull's charge is not tied to the wet line or to the soft sand above it: the Lagoon is `loose-footing` ground, the nearest
   thing the cards can say to the zone state `soft`, and the false story of the wet line is the look-alike move and nothing more. The
-  Elder Tortoise's foreleg is out before the hiss in the order of her tells (the foreleg planting at the start, the hiss after it), and
-  breaking it gives up its plate and is not a switch on her moves. No part of any creature disables a move; a broken part gives up
+  Kamavu's bark comes before the flanker's hump in the order of the tells (the head thrown back at the start, the bull humping after it), and
+  breaking his head gives up its mane and is not a switch on his moves. No part of any creature disables a move; a broken part gives up
   its key. The Lagoon Bull's neck hide is taken from his head, since the seal plan has no neck.
 - **Parts the card or the tree cannot hold.** The Lava Dove is stalked from the fifth hour to the nineteenth, the nearest the game
   block can say to all day; the Lagoon Pintail is stalked from the fourth hour to the ninth, the cool of the morning, since the block
-  cannot say the cool months. The false story of the Drawn Head is the Elder's flank-settling move, a heavy that does not do what the
+  cannot say the cool months. The false story of the Right Bull First is Kamavu's look-alike charge, a heavy that does not come from where the
   raid thinks. The floor's one flower stays unnamed and no find or hidden room is made of it; the oldest Dome Tortoise on the Shell Road
   and the depth of the tube under the Cone stay unwritten.

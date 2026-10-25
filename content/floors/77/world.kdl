@@ -54,7 +54,7 @@ location "The Ledge" {
     encounter-table "The Ledge"
 }
 
-// The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside the hawk's nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above.
+// The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside a nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above. The wood of the bowl is the tree, and the tree is awake.
 location "Crown Rim" {
     kind "boss"
     safe #false

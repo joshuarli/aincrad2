@@ -806,7 +806,7 @@
     },
     {
       "card": "move",
-      "id": "clay-wright-roll-the-stair",
+      "id": "pugroll-roll-the-stair",
       "name": "roll the stair",
       "known_as": null,
       "user": "natural",
@@ -835,13 +835,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-at-head",
+          "cue": "pugroll-ball-at-head",
           "looks_like": "the round shadow of a ball covering the stair above",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "clay-wright-ball-starts",
+          "cue": "pugroll-ball-starts",
           "looks_like": "the wet ball beginning its straight roll down the stair",
           "specificity": 3
         }
@@ -852,11 +852,11 @@
         "sent the ball against",
         "flattened beneath the ball"
       ],
-      "description": "The Wright rolls its great clay ball down the straight stair at the raid."
+      "description": "Pugroll rolls its great clay ball down the straight stair at the raid."
     },
     {
       "card": "move",
-      "id": "clay-wright-niche-roll",
+      "id": "pugroll-niche-roll",
       "name": "niche roll",
       "known_as": null,
       "user": "natural",
@@ -877,18 +877,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-at-head",
+          "cue": "pugroll-ball-at-head",
           "looks_like": "the round shadow of a ball covering the stair above",
           "specificity": 1
         },
         {
           "at": 12,
-          "cue": "clay-wright-ball-niche",
+          "cue": "pugroll-ball-niche",
           "looks_like": "the ball clipping the edge of a passing niche",
           "specificity": 3
         }
       ],
-      "lookalike_of": "clay-wright-roll-the-stair",
+      "lookalike_of": "pugroll-roll-the-stair",
       "verbs": [
         "clipped the niche beside",
         "rattled the wall above",
@@ -898,7 +898,7 @@
     },
     {
       "card": "move",
-      "id": "clay-wright-ball-wall",
+      "id": "pugroll-ball-wall",
       "name": "ball wall",
       "known_as": null,
       "user": "natural",
@@ -927,13 +927,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-at-head",
+          "cue": "pugroll-ball-at-head",
           "looks_like": "the round shadow of a ball covering the stair above",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "clay-wright-ball-turn",
+          "cue": "pugroll-ball-turn",
           "looks_like": "the ball turning across the stair as it reaches the raid",
           "specificity": 3
         }
@@ -948,7 +948,7 @@
     },
     {
       "card": "move",
-      "id": "clay-wright-turn-the-ball",
+      "id": "pugroll-turn-the-ball",
       "name": "turn the ball",
       "known_as": null,
       "user": "natural",
@@ -969,13 +969,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-spur-scrape",
+          "cue": "pugroll-spur-scrape",
           "looks_like": "comb-spurs scraping the stair behind the ball",
           "specificity": 2
         },
         {
           "at": 11,
-          "cue": "clay-wright-spur-set",
+          "cue": "pugroll-spur-set",
           "looks_like": "the hind legs setting their spurs against the stair",
           "specificity": 3
         }
@@ -990,7 +990,7 @@
     },
     {
       "card": "move",
-      "id": "clay-wright-wetting-patch",
+      "id": "pugroll-wetting-patch",
       "name": "wetting patch",
       "known_as": null,
       "user": "natural",
@@ -1011,13 +1011,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-darkening",
+          "cue": "pugroll-ball-darkening",
           "looks_like": "a dark patch spreading over the dry ball",
           "specificity": 1
         },
         {
           "at": 13,
-          "cue": "clay-wright-ball-wet",
+          "cue": "pugroll-ball-wet",
           "looks_like": "wet clay shining across one face of the ball",
           "specificity": 3
         }
@@ -1028,11 +1028,11 @@
         "spread dark clay across",
         "worked the wet patch into"
       ],
-      "description": "The Wright wets the ball from behind; the dark patch spreads until the clay is ready to set."
+      "description": "Pugroll wets the ball from behind; the dark patch spreads until the clay is ready to set."
     },
     {
       "card": "move",
-      "id": "clay-wright-set-wall",
+      "id": "pugroll-set-wall",
       "name": "set wall",
       "known_as": null,
       "user": "natural",
@@ -1061,13 +1061,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-darkening",
+          "cue": "pugroll-ball-darkening",
           "looks_like": "a dark patch spreading over the dry ball",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "clay-wright-ball-skin",
+          "cue": "pugroll-ball-skin",
           "looks_like": "the wet surface going dull and hard",
           "specificity": 3
         }
@@ -1078,11 +1078,11 @@
         "sealed the stair with clay",
         "blocked the path against"
       ],
-      "description": "Wet clay sets hard across the stair, making a wall the raid cannot climb, while the Wright remains behind it."
+      "description": "Wet clay sets hard across the stair, making a wall the raid cannot climb, while Pugroll remains behind it."
     },
     {
       "card": "move",
-      "id": "clay-wright-ball-break",
+      "id": "pugroll-ball-break",
       "name": "ball break",
       "known_as": null,
       "user": "natural",
@@ -1111,13 +1111,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-edge-crack",
+          "cue": "pugroll-ball-edge-crack",
           "looks_like": "a hairline crack running down the set ball",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "clay-wright-ball-piece",
+          "cue": "pugroll-ball-piece",
           "looks_like": "a slab of set clay breaking away toward the stair",
           "specificity": 3
         }
@@ -1128,11 +1128,11 @@
         "struck through the wall at",
         "cracked the set ball over"
       ],
-      "description": "The Wright breaks off a slab of the set ball and throws the hard clay at the party."
+      "description": "Pugroll breaks off a slab of the set ball and throws the hard clay at the party."
     },
     {
       "card": "move",
-      "id": "clay-wright-hind-leg-push",
+      "id": "pugroll-hind-leg-push",
       "name": "hind-leg push",
       "known_as": null,
       "user": "natural",
@@ -1161,28 +1161,28 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-spur-scrape",
+          "cue": "pugroll-spur-scrape",
           "looks_like": "comb-spurs scraping the stair behind the ball",
           "specificity": 1
         },
         {
           "at": 12,
-          "cue": "clay-wright-legs-cannot-turn",
+          "cue": "pugroll-legs-cannot-turn",
           "looks_like": "the hind legs bracing without moving the ball",
           "specificity": 3
         }
       ],
-      "lookalike_of": "clay-wright-turn-the-ball",
+      "lookalike_of": "pugroll-turn-the-ball",
       "verbs": [
         "pushed from behind the ball at",
         "struck the stair beside",
         "held its ground against"
       ],
-      "description": "The injured hind legs cannot turn the ball, so the Wright pushes from behind it and fights where it stands."
+      "description": "The injured hind legs cannot turn the ball, so Pugroll pushes from behind it and fights where it stands."
     },
     {
       "card": "move",
-      "id": "clay-wright-rain-story",
+      "id": "pugroll-rain-story",
       "name": "rain setting",
       "known_as": null,
       "user": "natural",
@@ -1203,18 +1203,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "clay-wright-ball-darkening",
+          "cue": "pugroll-ball-darkening",
           "looks_like": "the whole ball darkening as if the rain has come",
           "specificity": 1
         },
         {
           "at": 13,
-          "cue": "clay-wright-ball-stillness",
+          "cue": "pugroll-ball-stillness",
           "looks_like": "the ball lying unchanged across the stair",
           "specificity": 3
         }
       ],
-      "lookalike_of": "clay-wright-wetting-patch",
+      "lookalike_of": "pugroll-wetting-patch",
       "verbs": [
         "waited for the rain to set",
         "held the ball where it lay",
@@ -1268,10 +1268,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-clay-wright"
+          "from": "pugroll-the-ball-beetle"
         }
       ],
-      "flavor": "A felt cap edged with the Clay Wright's comb-spurs, set close together so a rolling slab catches on the points and skips over the crown."
+      "flavor": "A felt cap edged with Pugroll's comb-spurs, set close together so a rolling slab catches on the points and skips over the crown."
     },
     {
       "card": "boss",
@@ -1404,17 +1404,17 @@
     },
     {
       "card": "boss",
-      "id": "the-clay-wright",
-      "title": "The Clay Wright",
+      "id": "pugroll-the-ball-beetle",
+      "title": "Pugroll The Ball Beetle",
       "floor": 90,
-      "room": "clay-wright-room",
+      "room": "pugroll-room",
       "creature": {
-        "id": "the-clay-wright",
-        "name": "The Clay Wright",
-        "plural": "Clay Wrights",
+        "id": "pugroll-the-ball-beetle",
+        "name": "Pugroll The Ball Beetle",
+        "plural": "Ball Beetles",
         "floor": 90,
         "zones": [
-          "clay-wright-room"
+          "pugroll-room"
         ],
         "level": 96,
         "role": "field-boss",
@@ -1430,7 +1430,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-clay-wright-mandibles",
+            "id": "pugroll-the-ball-beetle-mandibles",
             "name": "mandibles",
             "type": "mandible",
             "power": 8,
@@ -1439,7 +1439,7 @@
             "penetration": 200
           },
           {
-            "id": "the-clay-wright-ball",
+            "id": "pugroll-the-ball-beetle-ball",
             "name": "clay ball",
             "type": "slam",
             "power": 9,
@@ -1456,15 +1456,15 @@
           "fire": 0
         },
         "moves": [
-          "clay-wright-roll-the-stair",
-          "clay-wright-niche-roll",
-          "clay-wright-ball-wall",
-          "clay-wright-turn-the-ball",
-          "clay-wright-wetting-patch",
-          "clay-wright-set-wall",
-          "clay-wright-ball-break",
-          "clay-wright-hind-leg-push",
-          "clay-wright-rain-story"
+          "pugroll-roll-the-stair",
+          "pugroll-niche-roll",
+          "pugroll-ball-wall",
+          "pugroll-turn-the-ball",
+          "pugroll-wetting-patch",
+          "pugroll-set-wall",
+          "pugroll-ball-break",
+          "pugroll-hind-leg-push",
+          "pugroll-rain-story"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -1480,7 +1480,7 @@
         "breakable": [
           {
             "part": "abdomen",
-            "drop": "the-clay-wright-s-comb-spur",
+            "drop": "pugroll-s-comb-spur",
             "disables": []
           }
         ],
@@ -1492,8 +1492,8 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A beetle the size of a hut on the Rolling Stair, pushing a ball of clay twice its height. The ball is both cover and weapon, and the wet clay hardens wherever the Wright chooses to leave it.",
-        "tell": "A dark patch spreads across the ball before it is wetted and set. A fighter inside a passing niche is missed by the roll; once the ball sets, the Wright comes round one side at a time, and its comb-spurred hind legs are the part that turns it.",
+        "lore": "A beetle the size of a hut on the Rolling Stair, pushing a ball of clay twice its height. The ball is both cover and weapon, and the wet clay hardens wherever Pugroll chooses to leave it.",
+        "tell": "A dark patch spreads across the ball before it is wetted and set. A fighter inside a passing niche is missed by the roll; once the ball sets, Pugroll comes round one side at a time, and its comb-spurred hind legs are the part that turns it.",
         "verbs": [
           "rolled the ball down at",
           "set a clay wall before",
@@ -1503,25 +1503,25 @@
       "phases": [
         {
           "below": 1000,
-          "pattern": "The Clay Wright Roll",
+          "pattern": "Pugroll Roll",
           "moves": [
-            "clay-wright-roll-the-stair",
-            "clay-wright-niche-roll",
-            "clay-wright-ball-wall",
-            "clay-wright-turn-the-ball"
+            "pugroll-roll-the-stair",
+            "pugroll-niche-roll",
+            "pugroll-ball-wall",
+            "pugroll-turn-the-ball"
           ],
           "adds": null,
           "status": null,
-          "behavior": "The Wright rolls its ball down the stair. A fighter in one of the passing niches is passed by it."
+          "behavior": "Pugroll rolls its ball down the stair. A fighter in one of the passing niches is passed by it."
         },
         {
           "below": 500,
-          "pattern": "The Clay Wright Wetting",
+          "pattern": "Pugroll Wetting",
           "moves": [
-            "clay-wright-wetting-patch",
-            "clay-wright-set-wall",
-            "clay-wright-ball-break",
-            "clay-wright-hind-leg-push"
+            "pugroll-wetting-patch",
+            "pugroll-set-wall",
+            "pugroll-ball-break",
+            "pugroll-hind-leg-push"
           ],
           "adds": null,
           "status": null,
@@ -1532,7 +1532,7 @@
         "phase": 2,
         "believed": "The Rain Day",
         "moves": [
-          "clay-wright-rain-story"
+          "pugroll-rain-story"
         ]
       },
       "reward": "rolling-stair-spur-helm",
@@ -1552,12 +1552,12 @@
     },
     {
       "card": "material-source",
-      "item": "clay-wright-comb-spur",
+      "item": "pugroll-comb-spur",
       "floor": 90,
       "sources": [
         {
           "how": "boss-part",
-          "from": "the-clay-wright"
+          "from": "pugroll-the-ball-beetle"
         }
       ]
     },

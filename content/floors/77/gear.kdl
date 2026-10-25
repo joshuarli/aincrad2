@@ -68,8 +68,8 @@ world {
         sell-price 102000
     }
 
-    // A war pick whose head is the knee-bone of the Hollow Hawk, the joint that bends both ways, bound into a haft of thorn-wood with baobab cord. It is light for its length and swings through the arc of a leg that reaches round a corner.
-    item "Hollow Knee Pick" {
+    // A war pick whose head is a spike of the Fat Tree's heartwood from where the water never reached, hard as horn and grey as ash, bound into a haft of thorn-wood with baobab cord. It is light for its length and goes in at a point, as a tap goes into a tank tree.
+    item "Tap-Spike Pick" {
         rarity "rare"
         kind "weapon"
         weapon-type "war-pick"
@@ -141,7 +141,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "hollow-knee-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Hollow Knee Pick" {
+    equipment "tap-spike-pick" slot="main-hand" integrity=372 encumbrance=6 tags="able-to-parry" mirrors-item="Tap-Spike Pick" {
         weapon family="war-pick" power=33 channel="pierce" penetration=330 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -182,7 +182,7 @@ text {
     term "equipment" "hedge-hook" "Hedge-Hook"
     term "equipment" "bucket-pole" "Bucket-Pole"
     term "equipment" "tanners-skinning-knife" "Tanner's Skinning Knife"
-    term "equipment" "hollow-knee-pick" "Hollow Knee Pick"
+    term "equipment" "tap-spike-pick" "Tap-Spike Pick"
     term "equipment" "well-mother-carapace-coat" "Well Mother Carapace Coat"
     term "equipment" "boa-faced-slatted-sleeves" "Boa-Faced Slatted Sleeves"
     term "equipment" "lizard-hide-gaiters" "Lizard-Hide Gaiters"

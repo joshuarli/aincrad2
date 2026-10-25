@@ -200,7 +200,7 @@ one it stands. **The Crust Flight** is the third, a stair of sixty steps cut in 
 from at its foot; on the treads of the true flight lies a white skin of salt as thin as frost, brought down by the cold, and the
 others are wet and black. It comes out in **the Chimney Head**, a round chamber at the top of the shaft, floored by a shelf along
 its wall and open in the middle to the glare of the Skylight, with a last climb of three ladders up the far wall to the door of
-the stair that goes on. The roof over that climb is the Roof Centipede's.
+the stair that goes on. One line runs up beside that climb to the roof, and the roof over it is Hushline's.
 
 The Chimney is the cave's second source of cold. The thin dry air of the floor above runs down the shaft into the Doline and
 spreads along the floor, and the warm air from the Skylight rides over it. The gatherers climb to the Fifth Ladder for the
@@ -235,8 +235,8 @@ Sun Bar.
 
 The **Hall Cricket** eats guano, the dead, the nests that fall and the Guano Cap, by the million, and is the bread of the Hall
 and the prey of everything in it. The **Slope Beetle** eats guano and the rot of the stilts' fallen wood, and is eaten by the
-crickets' eaters. The **Nest Swiftlet** eats midges and is eaten, in flight, by the **Roof Centipede**, whose young eat the eggs
-and go up the wall for them. The **Ledge Spider** eats the crickets that cross its ledge and a chick that
+crickets' eaters. The **Nest Swiftlet** eats midges and is eaten, as it crosses the Chimney Head, by **Hushline**, whose line lies across its path and whose young eat the eggs
+and come down the wall for them. The **Ledge Spider** eats the crickets that cross its ledge and a chick that
 falls. The **Hall Frog** eats crickets, beetles and the chicks that drop into the Basins, and the **Bell Frog** eats the same,
 and fish, and a young Hall Frog. The **Doorstep Pigeon** eats the fig, the cricket and the flour that spills from the carriers'
 sacks, and the **Mouth Bat** eats the fig and sleeps in the roof of the Mouth. In the water the **Shelf Chub** eats the midge
@@ -266,9 +266,8 @@ Wall with the whole colony overhead and be ignored, and can stand under a nest. 
 another matter: the ticking of the wall about it stops for a breath, and then twenty come off their nests together and close
 round the one who reached, so near that the wings beat on his face and the clicking is inside his head (dazed). Nothing bites.
 It ends the moment the hand comes back, and the twenty go home. The iron is not a hand: lifted to a nest from four paces on a
-pole, it draws nothing, and the gatherers do not know why. The colony has had one robber in its life, the young of the Roof
-Centipede, which come along the Hall's roof at night and climb the wall after the eggs with their front legs held up and
-spread, and a swiftlet has learned a reaching shape and not an iron. The tell is the quiet: a patch of wall as wide as the
+pole, it draws nothing, and the gatherers do not know why. The colony has had one robber in its life, the young of Hushline, which come down the Hall's roof on threads at night and
+take the eggs with their front legs held up and spread, and a swiftlet has learned a reaching shape and not an iron. The tell is the quiet: a patch of wall as wide as the
 reach goes silent a breath before the twenty come, and a hand taken back in that breath costs nothing.
 
 **Spiders: the thread.** Floor 12's Hedge Weaver spans a lane with a net, and floor 45's Dyke Orb strings a web across a dyke at
@@ -308,17 +307,19 @@ the wall, and a raid divided between two places is dazed in both when the next c
 
 ### The floor boss
 
-**The Roof Centipede.** A centipede as long as a boat, grey-brown with pale legs, hanging by its last pair from the roof of the
-Chimney Head over the foot of the last ladder, its body let down like a rope. It lives on the swiftlets that go out by the
-Skylight at dawn and in at dusk, which it takes in flight with its front legs, and its young climb the Nest Wall after the
-eggs. The way to the stair passes under it. A raid. In **The Roof** it hangs and takes a fighter off the wall (downed) as he
-climbs, reaching down the length of its body, lifting and letting go. In **The Wall** it lets go with the front of its body and
-comes down the wall after whoever is climbing, hind hooks still in the stone until the last. The hooks are the part: the last
-pair of legs are grapnels set into the roof stone, and broken, it cannot hang and has to fight on the shelf, where it is slow.
-The tell is the birds. No swiftlet crosses the roof of the Head, and the streams that leave by the Skylight bend round it. *The
-false story.* **The Still Roof**: that it hunts only what flies, bats and swiftlets, so a climber on a peg is a thing of the wall
-and is safe. The gatherers climb the lower Chimney every season and are never touched, and say so; the lower Chimney is out of
-its reach, and the Head is not. A climber is what it takes.
+**Hushline, the Thread Spider.** A spider as broad as a cartwheel, pale as the wax of the flower in the Sun Bar, hanging in
+the glare of the Skylight at the top of the Chimney Head from the one line she has ever spun. It is made fast to the roof
+stone over the Skylight's edge and runs down beside the three last ladders to the shelf, no thicker than a finger, and the
+way to the stair passes along it. The swiftlets do not cross the roof of the Head, and the ticking of the wall stops about
+any ladder she is listening to; the gatherers, who climb the lower Chimney every season and are never touched, call the
+line Hushline for the quiet that goes with it. A raid. In **On the Line** she draws the line taut along the rungs and
+takes the climber nearest it off the ladder and into the thread (netted), and runs down it to bite the lowest. In **Paying
+Out** she pays herself down the line and falls on the highest fighter on the ladder (poisoned), and sweeps her legs across
+the rungs and rakes everyone on them. In **The Cut Line** the line is cut and she falls from the roof onto the ladder,
+and fights from the rungs, dropping on the highest and biting the lowest. The spinnerets are the part: broken, the line
+no longer runs out, and the ladder is a ladder. The tell is the quiet, a patch of wall gone silent a breath before the line
+draws. *The false story.* **The Hands-Off Line**: that she answers touch on the line alone, so a raid that keeps its hands
+off it and climbs on the wall side of the ladder is not seen. She hears the ladder, and the rungs hum as the line does.
 
 ### The flower and the fish of legend
 
@@ -350,9 +351,9 @@ Design reasons the content does not state:
   on 90. Salt is not bought: the Doorstep gives it. Oil, flour and steel are the dear things: a hamlet that burns every window
   day and night is the Islands' best customer for oil.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 86 and 87 that is the Taproot in the Hold at the head of the Cleft: until a raid has taken it, no flour, steel or oil
+  Between 86 and 87 that is Grikevein in the Hold at the head of the Cleft: until a raid has taken it, no flour, steel or oil
   comes up the Cleft stair and no nest or guano goes down it, and Lampmouth lives on a season's flour kept in the Wall Beds
-  and burns what oil it has. Between 87 and 88 it is the Roof Centipede in the Chimney Head: until it is down, no felt or lamp
+  and burns what oil it has. Between 87 and 88 it is Hushline in the Chimney Head: until she is down, no felt or lamp
   comes down, no guano goes up to the Wool Camp's beds, and the porters' strings stand idle at the Head's foot.
 - Wood is scarce, and the content marks it so. Nothing on the floor is timber: the stilts are pith. Poles, rungs, ladders and
   charcoal come in as the dues of the Chimney's ladders, a stick or a basket in ten of each load of dead bristlecone and charcoal
@@ -366,7 +367,7 @@ Design reasons the content does not state:
   and fig wine. Medicine is nest broth for a cough, tile salt in water for a sore throat, fig-leaf poultice on a burn and a felt
   cloth wrung out of the Basin for a swollen ankle.
 - The keys that finish good gear come from fights read rightly: a Nest Swiftlet's wing-claw, a Ledge Spider's thread-gland, a
-  Hall Frog's drum-skin, the Bell Frog's bell, the Roof Centipede's hook, and the two fish.
+  Hall Frog's drum-skin, the Bell Frog's bell, Hushline's spinneret, and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Doorstep
 Pigeon** (Game Bird), about all day and all year on the Doorstep and the Shelf; and the **Mouth Bat** (Game Bird), at dusk in
@@ -420,10 +421,9 @@ company, and says no more than this, as the spine requires of the floors above 8
   edge; that the skylight opens on the underside of the floor above and not on the sky, and the lake of 88 drains through it;
   that the gatherers carry one lamp to a household and count them at dusk; and that the forest has no timber.
 - **Canon.** Nothing: floor 87 has no place in the source, and Lampmouth is the stratum's name.
-- **Against the stratum sketch.** The roster, the two bosses and their false stories are as it gives them. The book renames the
-  Great Hall the Nest Hall, because floors 12 and 66 have a Great Hall; reads the Roof Centipede's place "over the Chimney's
-  foot" as over the foot of the last ladder in the Chimney Head, since a floor boss's room is at the top of the tower; and gives
-  the centipede's young the part of the colony's one robber, which is why the swiftlets answer a hand and not iron. It adds the
+- **Against the stratum sketch.** The roster and the field boss with its false story are as it gives them; the floor boss is the stratum page's, a spider on one line and not a centipede on the roof. The book renames the
+  Great Hall the Nest Hall, because floors 12 and 66 have a Great Hall; puts the lord of the floor over the foot of the last ladder in the Chimney Head, since a floor boss's room is at the top of the tower; and gives
+  her young the part of the colony's one robber, which is why the swiftlets answer a hand and not iron. It adds the
   Doorstep, the Shelf, the Dusk Walk, the window lamp, the Slope, the Ledges, the Basins, the Pearl Pools and the Sun Bar, the three
   levels of the Chimney and their tells, the Doorstep Pigeon and the Mouth Bat as game, the cave rain with its broth and its
   closed weeks, the two porter households, and the goods and their directions: nests and guano down to Algade and Myujen, guano
@@ -435,8 +435,8 @@ company, and says no more than this, as the spine requires of the floors above 8
   told as the cave tells it.
 - **Against the book of floor 86.** None. Its Rain is the river broken in the air, its nests the ones the flood takes from the
   lowest ledges of the Basins, its pale fish the shelf fish, its Stair Swiftlets the score that followed the draught down the
-  Cleft stair, its green light the Fern Curtain, and its Taproot the floor boss that gates the stair to the Mouth. The Roof
-  Centipede gates the stair above.
+  Cleft stair, its green light the Fern Curtain, and its lord Grikevein the floor boss that gates the stair to the Mouth. Hushline
+  gates the stair above.
 - **Against the books of floors 81, 83 and 88.** None. Ropehead sends rope up six for the wall and Haulout seal oil up four for
   the windows. Lipside stands over the top of the Chimney's stair, at the Cap, and the cold goes down the Chimney in a steady
   stream; its plates are the Doorstep's tiles, falling in the afternoon and swept into the river by dusk; the Drain's rain

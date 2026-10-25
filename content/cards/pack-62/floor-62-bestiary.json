@@ -1988,12 +1988,12 @@
     },
     {
       "card": "move",
-      "id": "curator-folded-jab",
-      "name": "folded jab",
+      "id": "knockbore-the-last-pipe-head-knock",
+      "name": "head knock",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3000,
       "accuracy": 0,
       "startup": 28,
@@ -2021,33 +2021,33 @@
       "tells": [
         {
           "at": 0,
-          "cue": "curator-click-of-the-first-joint",
-          "looks_like": "a single click from the rod and the shut length coming up",
+          "cue": "knockbore-the-last-pipe-single-knock-in-the-lead",
+          "looks_like": "a single knock in the lead and the open end lifting",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "curator-stamp-chest-turned-to-the-raid",
-          "looks_like": "the stamp on the chest turning square to the raid",
+          "cue": "knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery",
+          "looks_like": "the draught from the north gallery stopping dead",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "jabbed",
-        "drove the folded rod into",
-        "stabbed at"
+        "knocked",
+        "drove its open end into",
+        "hammered down on"
       ],
-      "description": "The rod is carried shut to an arm's length and driven out in a single jab, a click sounding at the moment the first joint opens."
+      "description": "The open end is lifted a pace off the floor and driven down on whoever stands under it, a single knock sounding in the lead as it comes up and the draught from the north gallery dying a moment before the blow lands."
     },
     {
       "card": "move",
-      "id": "curator-plumb-swing",
-      "name": "plumb swing",
+      "id": "knockbore-the-last-pipe-sinter-spit",
+      "name": "sinter spit",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "blunt",
+      "channel": "pierce",
       "damage": 1500,
       "accuracy": 2,
       "startup": 14,
@@ -2063,7 +2063,7 @@
         {
           "effect": "apply-status",
           "status": "off-balance",
-          "ticks": 80,
+          "ticks": 160,
           "on_self": false,
           "chance": 500
         }
@@ -2071,23 +2071,23 @@
       "tells": [
         {
           "at": 0,
-          "cue": "curator-plumb-swinging-out-from-the-left-hand",
-          "looks_like": "the plumb swinging out from the left hand on its cord",
+          "cue": "knockbore-the-last-pipe-white-flake-shaking-loose",
+          "looks_like": "a white flake shaking loose from the lip of the pipe",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swung the plumb at",
-        "knocked with the bob",
-        "struck across"
+        "spat sinter at",
+        "peppered",
+        "shot a shard at"
       ],
-      "description": "The plumb in the left hand is swung out on its cord at whoever is nearest, with the rod held back."
+      "description": "A shard of the sinter that has grown round the bore is blown out of the open end at whoever is nearest, with the body held still."
     },
     {
       "card": "move",
-      "id": "curator-half-drawn-thrust",
-      "name": "half-drawn thrust",
+      "id": "knockbore-the-last-pipe-stopper-thrust",
+      "name": "stopper thrust",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2119,29 +2119,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "curator-clicks-running-down-the-rod",
-          "looks_like": "three clicks running down the rod as the joints open",
+          "cue": "knockbore-the-last-pipe-knocks-running-round-the-wall",
+          "looks_like": "three knocks running round the wall of the room as the pipe slides on its coils",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "curator-rod-at-a-spear-s-length",
-          "looks_like": "the rod held out at the length of a spear",
+          "cue": "knockbore-the-last-pipe-lead-stopper-lifting-from-the-floor",
+          "looks_like": "a lead stopper lifting out of its mouth in the floor",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "thrust the half-drawn rod through",
-        "speared",
-        "drove the rod at"
+        "came up through the floor at",
+        "thrust a stopper into",
+        "drove the plug into"
       ],
-      "description": "The rod is drawn to the length of a spear with a run of clicks and thrust out over the front of the raid."
+      "description": "One of the lead-stopped mouths is opened from below, the stopper lifting out on the end of the pipe, and the pipe comes up through the floor under whoever stands over it."
     },
     {
       "card": "move",
-      "id": "curator-joint-click-sweep",
-      "name": "joint-click sweep",
+      "id": "knockbore-the-last-pipe-coil-sweep",
+      "name": "coil sweep",
       "known_as": null,
       "user": "natural",
       "kind": "area",
@@ -2161,41 +2161,41 @@
         {
           "effect": "apply-status",
           "status": "off-balance",
-          "ticks": 100,
+          "ticks": 120,
           "on_self": false,
-          "chance": 600
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "curator-clicks-running-down-the-rod",
-          "looks_like": "three clicks running down the rod as the joints open",
+          "cue": "knockbore-the-last-pipe-knocks-running-round-the-wall",
+          "looks_like": "three knocks running round the wall of the room as the pipe slides on its coils",
           "specificity": 2
         },
         {
           "at": 11,
-          "cue": "curator-rod-swinging-level-from-the-hip",
-          "looks_like": "the half-drawn rod swinging level from the hip",
+          "cue": "knockbore-the-last-pipe-coils-sliding-across-the-floor",
+          "looks_like": "the grey-green coils sliding across the floor toward the line",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept the raid with the rod",
-        "cleared the line with",
-        "clicked round through"
+        "swept",
+        "dragged its coils across",
+        "knocked flat"
       ],
-      "description": "The half-drawn rod is swung level from the hip across the front, each joint clicking as it passes."
+      "description": "The body of the pipe is drawn round the wall of the room in one slide, the sinter plates grinding on the floor, and takes the legs of whoever stands in its path."
     },
     {
       "card": "move",
-      "id": "curator-measuring-reach",
-      "name": "measuring reach",
+      "id": "knockbore-the-last-pipe-torn-lip",
+      "name": "torn lip",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "pierce",
+      "channel": "slash",
       "damage": 1600,
       "accuracy": 2,
       "startup": 14,
@@ -2219,23 +2219,23 @@
       "tells": [
         {
           "at": 0,
-          "cue": "curator-clicks-running-down-the-rod",
-          "looks_like": "three clicks running down the rod as the joints open",
+          "cue": "knockbore-the-last-pipe-knocks-running-round-the-wall",
+          "looks_like": "three knocks running round the wall of the room as the pipe slides on its coils",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "laid the rod along",
-        "measured out",
-        "pricked"
+        "tore at",
+        "laid the lip along",
+        "opened with its edge"
       ],
-      "description": "A short extension of one more joint, laid along whoever stands at the edge of the spear's length."
+      "description": "The open end is turned and its torn lead edge laid along whoever stands at the edge of the coils."
     },
     {
       "card": "move",
-      "id": "curator-whole-line-sweep",
-      "name": "whole-line sweep",
+      "id": "knockbore-the-last-pipe-full-bore-blast",
+      "name": "full-bore blast",
       "known_as": null,
       "user": "natural",
       "kind": "area",
@@ -2255,44 +2255,44 @@
         {
           "effect": "apply-status",
           "status": "off-balance",
-          "ticks": 100,
+          "ticks": 120,
           "on_self": false,
-          "chance": 600
+          "chance": 500
         },
         {
           "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 120,
+          "ticks": 72,
           "on_self": false,
-          "chance": 300
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "curator-nine-clicks-in-a-row",
-          "looks_like": "nine clicks sounding one after another down the rod",
+          "cue": "knockbore-the-last-pipe-nine-knocks-in-a-row",
+          "looks_like": "nine knocks sounding one after another down the length of the pipe",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "curator-rod-open-to-the-whole",
-          "looks_like": "the rod open to its whole length and swinging out",
+          "cue": "knockbore-the-last-pipe-draught-roaring-from-the-open-end",
+          "looks_like": "the draught rising to a roar at the open end",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swung the whole line over",
-        "swept the room with",
-        "raked with the open rod"
+        "blasted",
+        "blew a grey cloud over",
+        "scoured"
       ],
-      "description": "With all nine joints open the rod is swung the length of the room, a grey dust shaken off the lead by the sweep."
+      "description": "With every joint knocked open the north gallery's breath is driven down the length of the pipe and out of the end, grey with lead dust and white with sinter, across the room."
     },
     {
       "card": "move",
-      "id": "curator-open-rod-drop",
-      "name": "open-rod drop",
+      "id": "knockbore-the-last-pipe-hammer-drop",
+      "name": "hammer drop",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2316,37 +2316,37 @@
         {
           "effect": "apply-status",
           "status": "stunned",
-          "ticks": 120,
+          "ticks": 168,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "curator-nine-clicks-in-a-row",
-          "looks_like": "nine clicks sounding one after another down the rod",
+          "cue": "knockbore-the-last-pipe-nine-knocks-in-a-row",
+          "looks_like": "nine knocks sounding one after another down the length of the pipe",
           "specificity": 2
         },
         {
           "at": 17,
-          "cue": "curator-rod-raised-over-the-head-open",
-          "looks_like": "the open rod raised high over the lead head",
+          "cue": "knockbore-the-last-pipe-pipe-reared-to-the-vault",
+          "looks_like": "the whole length of the pipe reared up to the vault",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "brought the whole rod down on",
-        "crushed under the open line",
-        "drove the rod into the floor at"
+        "brought the whole pipe down on",
+        "hammered flat",
+        "dropped the weight of the line on"
       ],
-      "description": "The rod, open to its whole length, is raised over the head and brought down on the line of the raid."
+      "description": "The whole pipe is reared up against the vault of the room and brought down on the line of the raid, and the floor rings with it as a main rings when the water is shut off."
     },
     {
       "card": "move",
-      "id": "curator-plumb-fall",
-      "name": "plumb fall",
+      "id": "knockbore-the-last-pipe-stopper-fall",
+      "name": "stopper fall",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2366,35 +2366,35 @@
         {
           "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 160,
+          "ticks": 192,
           "on_self": false,
-          "chance": 600
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "curator-plumb-swinging-out-from-the-left-hand",
-          "looks_like": "the plumb swinging out from the left hand on its cord",
+          "cue": "knockbore-the-last-pipe-stopper-jumping-in-its-mouth",
+          "looks_like": "a lead stopper jumping in its mouth in the floor",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "let the plumb fall on",
-        "dropped the bob at",
-        "struck down with"
+        "dropped a stopper on",
+        "spat lead at",
+        "crushed under a plug"
       ],
-      "description": "The plumb is let go from the left hand and falls on the place where a fighter stood, breaking a grey dust."
+      "description": "A lead stopper is blown out of a mouth in the floor and falls on the place where a fighter stood, breaking to a grey dust."
     },
     {
       "card": "move",
-      "id": "curator-reach-stop",
-      "name": "reach stop",
+      "id": "knockbore-the-last-pipe-quiet-boot-knock",
+      "name": "quiet-boot knock",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "pierce",
+      "channel": "blunt",
       "damage": 3000,
       "accuracy": 0,
       "startup": 28,
@@ -2422,24 +2422,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "curator-click-of-the-first-joint",
-          "looks_like": "a single click from the rod and the shut length coming up",
+          "cue": "knockbore-the-last-pipe-single-knock-in-the-lead",
+          "looks_like": "a single knock in the lead and the open end lifting",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "curator-stamp-chest-turned-to-the-raid",
-          "looks_like": "the stamp on the chest turning square to the raid",
+          "cue": "knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery",
+          "looks_like": "the draught from the north gallery stopping dead",
           "specificity": 3
         }
       ],
-      "lookalike_of": "curator-folded-jab",
+      "lookalike_of": "knockbore-the-last-pipe-head-knock",
       "verbs": [
-        "jabbed",
-        "drove the folded rod into",
-        "stabbed at"
+        "knocked",
+        "drove its open end into",
+        "hammered down on"
       ],
-      "description": "The jab as a crew that stands one pace beyond the folded rod believes it to be, a thrust that stops at the length of the rod and does no more."
+      "description": "The knock as a crew that has stood still and silent through the first one believes it to be, a blow that comes when the draught stops and is no less for the quiet."
     },
     {
       "card": "boss",
@@ -2576,21 +2576,21 @@
     },
     {
       "card": "boss",
-      "id": "curator",
-      "title": "Curator",
+      "id": "knockbore-the-last-pipe",
+      "title": "Knockbore The Last Pipe",
       "floor": 62,
       "room": "dividing-room",
       "creature": {
-        "id": "curator",
-        "name": "Curator",
-        "plural": "Curators",
+        "id": "knockbore-the-last-pipe",
+        "name": "Knockbore The Last Pipe",
+        "plural": "Knockbores",
         "floor": 62,
         "zones": [
           "dividing-room"
         ],
         "level": 73,
         "role": "field-boss",
-        "body": "statue",
+        "body": "serpent",
         "bulk": 12000,
         "attributes": {
           "might": 20,
@@ -2602,20 +2602,20 @@
         },
         "natural_weapons": [
           {
-            "id": "curator-rod",
-            "name": "jointed rod",
+            "id": "knockbore-the-last-pipe-coils",
+            "name": "coils",
             "type": "slam",
             "power": 9,
-            "channel": "pierce",
+            "channel": "blunt",
             "accuracy": 0,
             "penetration": 240
           },
           {
-            "id": "curator-plumb",
-            "name": "plumb",
-            "type": "weighted-cord",
-            "power": 7,
-            "channel": "blunt",
+            "id": "knockbore-the-last-pipe-lip",
+            "name": "lip",
+            "type": "bite",
+            "power": 8,
+            "channel": "pierce",
             "accuracy": 0,
             "penetration": 120
           }
@@ -2628,22 +2628,22 @@
           "fire": 1
         },
         "moves": [
-          "curator-folded-jab",
-          "curator-plumb-swing",
-          "curator-half-drawn-thrust",
-          "curator-joint-click-sweep",
-          "curator-measuring-reach",
-          "curator-whole-line-sweep",
-          "curator-open-rod-drop",
-          "curator-plumb-fall",
-          "curator-reach-stop"
+          "knockbore-the-last-pipe-head-knock",
+          "knockbore-the-last-pipe-sinter-spit",
+          "knockbore-the-last-pipe-stopper-thrust",
+          "knockbore-the-last-pipe-coil-sweep",
+          "knockbore-the-last-pipe-torn-lip",
+          "knockbore-the-last-pipe-full-bore-blast",
+          "knockbore-the-last-pipe-hammer-drop",
+          "knockbore-the-last-pipe-stopper-fall",
+          "knockbore-the-last-pipe-quiet-boot-knock"
         ],
         "behavior": {
           "doctrine": "warden",
           "boldness": 850,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Holds the head of the Brine Stair from the room where the line was divided and fights by measure, the rod shut to an arm's length, then half drawn to a spear's, then open to the whole; every joint that opens clicks, and he does not leave the room."
+          "notes": "Holds the Dividing Room from the third mouth in its floor and fights by breath, one knock from the open end, then a run of three round the wall as a stopper lifts, then nine in a row down the whole pipe; the draught from the north gallery stops before every blow, and it does not leave the room."
         },
         "group_min": 1,
         "group_max": 1,
@@ -2651,8 +2651,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "right-arm",
-            "drop": "curator-s-jointed-rod",
+            "part": "head",
+            "drop": "knockbore-s-lip-joint",
             "disables": []
           }
         ],
@@ -2664,45 +2664,45 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A lead figure twice a man's height at the head of the Castellum's top stair, a folding rod of nine joints in one hand and a plumb in the other, and the line's stamp on his chest where a man would wear a chain. He holds the line from the room where it was divided, and nobody on the floor knows whose office he kept or whose stamp it is.",
-        "tell": "The click is the tell: every joint that opens is heard, one for the folded rod, a run of three for the half-drawn, and nine in a row for the open line. The rod is longer than it looks, since he opens a joint as he steps, so a raid that stands one pace beyond the folded length is within the half-drawn. His wounds are grey with lead dust that poisons; strike the right arm that holds the rod and the jointed rod comes away whole.",
+        "lore": "A length of lead pipe as thick as a barrel, green-white with its bloom, stamped every pace with the stamp of the line and armoured in plates of sinter, that has come up through the third mouth in the floor of the Dividing Room and lies coiled round the chamber with its open end raised toward the stair. It is the north branch, the one that breathes, and it keeps the line divided after everything that divided it is gone.",
+        "tell": "The draught is the tell: the north gallery breathes toward the Last Arch, and the pipe strikes the moment it stops. One knock is the open end, a run of three round the wall is a mouth in the floor, and nine in a row is the whole pipe. The pipe finds a raid by the air it moves, so holding still and silent is no cover. Its wounds are grey with lead dust that poisons; break the open end and the lip comes away whole.",
         "verbs": [
-          "measured out",
-          "opened a joint at",
-          "swept"
+          "knocked",
+          "breathed on",
+          "coiled round"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "Folded",
+          "pattern": "Knock",
           "moves": [
-            "curator-folded-jab",
-            "curator-plumb-swing"
+            "knockbore-the-last-pipe-head-knock",
+            "knockbore-the-last-pipe-sinter-spit"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Carries the rod shut to the length of an arm and jabs with it a single click at a time, the plumb swinging out from the other hand at whoever stands near."
+          "behavior": "Lies coiled round the wall with the open end raised and brings it down with a single knock on whoever stands under it, a flake of sinter shaken loose between blows."
         },
         {
           "below": 650,
-          "pattern": "Half Drawn",
+          "pattern": "Three Mouths",
           "moves": [
-            "curator-half-drawn-thrust",
-            "curator-joint-click-sweep",
-            "curator-measuring-reach"
+            "knockbore-the-last-pipe-stopper-thrust",
+            "knockbore-the-last-pipe-coil-sweep",
+            "knockbore-the-last-pipe-torn-lip"
           ],
           "adds": null,
           "status": null,
-          "behavior": "The joints open down the rod in a run of three until it is the length of a spear, and it is carried out over the front of the raid and swung level at the hip when the line stands close."
+          "behavior": "Lifts the stoppers out of the two lead-stopped mouths and comes up through them in turn, sliding its coils round the wall between blows and laying the torn lip along the edge of the line."
         },
         {
           "below": 300,
-          "pattern": "The Whole Line",
+          "pattern": "Full Bore",
           "moves": [
-            "curator-open-rod-drop",
-            "curator-whole-line-sweep",
-            "curator-plumb-fall"
+            "knockbore-the-last-pipe-hammer-drop",
+            "knockbore-the-last-pipe-full-bore-blast",
+            "knockbore-the-last-pipe-stopper-fall"
           ],
           "adds": {
             "monster": "line-walker",
@@ -2710,17 +2710,17 @@
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "Opens all nine joints with a click each, swings the rod the length of the room and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the armour of the raid."
+          "behavior": "Knocks every joint open and drives the whole breath of the gallery down the pipe, rears it against the vault and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the lead."
         }
       ],
       "rumor": {
         "phase": 1,
-        "believed": "The Measured Reach",
+        "believed": "The Quiet Boot",
         "moves": [
-          "curator-reach-stop"
+          "knockbore-the-last-pipe-quiet-boot-knock"
         ]
       },
-      "reward": "curators-nine-joint-rod",
+      "reward": "knockbores-nine-joint-rod",
       "recommended_party": 20,
       "recommended_level": 73
     },

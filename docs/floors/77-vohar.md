@@ -219,8 +219,7 @@ locust. The **Thorn Spider** eats the locust and the fly and the small birds tha
 and moths that fall into its shaft, the gobies that rise to the lip of the water and what the Mother leaves. The **Dry Coil** eats
 the grubs under the path and the snails in the pavement. The **Thorn Boa** eats the hens and the tenrec and the chameleon, the
 **Spiny Chameleon** the locust and the beetle's grub, and the **Midden Lizard** the snail, shell and all but the lid. The **Reaching
-Hawk** eats the chameleon, the lizard, the hens' chicks and anything else in a hole, and the **Hollow Hawk** eats what the others
-leave and a young boa now and then. The **Well Mother** eats what falls into the Great Well and what climbs down to her. The **Stair
+Hawk** eats the chameleon, the lizard, the hens' chicks and anything else in a hole, and nests on the rim of the Fat Tree. **Talahar**, the tree, drinks from the Great Well through its roots and holds the year's rain in its wood. The **Well Mother** eats what falls into the Great Well and what climbs down to her. The **Stair
 Billy** eats the inner bark of the Fat Tree's stair, which the climbers' feet have not worn, and nothing hunts him.
 
 In the water the Well Rainbowfish eats the midge larvae and the moths that drown at the surface of the flask, and the Shaft Goby
@@ -324,14 +323,18 @@ is armour: she comes up from it quicker, and she has the whole well to drink fro
 
 ### The floor boss
 
-**The Hollow Hawk.** A Reaching Hawk grown to the size of a calf, nesting on the rim of the Nest Bowl, the open crown of the Fat
-Tree, where the stair comes out of the trunk. A raid. In **On the Branches** she makes low passes at the raid's backs along the
-limbs, reaching past the shields; in **In the Hollow** she goes down into the open throat of the trunk and pulls the rear of the
-raid out of the stair; in **Over the Crown** she climbs and stoops once, on the raid's heart. The knee is the part: broken, a leg
-that cannot bend back cannot reach round anything. The tell of the Hollow is in the knotholes of the trunk wall, where her shadow
-crosses the coins of light one after another, round the stair, a breath before the leg comes through the nearest. Her fall opens the
-stair to the floor above. *The false story.* **The Shield Wall**: that a bird cannot get through a wall of shields, so the raid
-locks them. Her leg goes round the wall, and the wall is a cage with the raid in it.
+**Talahar The Fat Tree.** The Fat Tree itself, the baobab on the north lip of the Great Well, hollowed by the dry years and holding in its
+wood as much of the one rain as the Great Well holds in its belly. The Trunk Stair is a stair up the inside of it, and at the Nest Bowl, the open
+crown with five limbs, the tree stops being a stair. A raid. In **Full** the wood is swollen with the year's water and the great limb of
+the bowl comes down on the fighter nearest the rim, a lesser limb slapping along the wet bark between falls (downed, off-balance); in **Tapped**
+a seam in the trunk wall opens and the cistern goes out over the rim of the bowl in a sluice that sweeps the front of the raid (soaked), wet
+roots whipping up through the floor between floods (bogged); in **Spent** the tree stands dry, loud in the limb and brittle, and the crown splits along
+its grain and throws its heartwood (splintered) while the hawk of the nest comes down off the rim. The roots are the part: the bung of the cistern
+comes out of them whole. The tell is the bark of the bowl sweating in beads before a limb falls, and the seam darkening and weeping before the bowl runs over. *The false
+story.* **The Drawn Plug**: that a tank tree is drained by drawing its plug, as the children of Umivo draw the plugs of the Tank Trees in the
+late dry, and a drained tree is spent. The Fat Tree's roots run down the wall of the flask to the Great Well, and it drinks as fast as it is
+drawn: the raid that pulls the plug is held by the roots that draw it. The nest on the rim is the hawk's, who is the tree's tenant, and the
+stair beyond the Bowl goes on to the floor above.
 
 ### The flower and the fish of legend
 
@@ -364,9 +367,9 @@ Design reasons the content does not state:
   and the rope, which rots wet untanned, and the medicine washes an eye the Milk Thorn has found. Iron, cloth and flour are the dear
   things: a spear head is handed down a family, and a cloth is a shade before it is a garment.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
-  76 and 77 that is the Diving Matron in the Round: until she is down no rope or sacking goes to Kamarai, no tannin or medicine
-  comes up the Stair Cave and the carry is idle. Between 77 and 78 it is the Hollow Hawk in the crown of the Fat Tree: until a raid
-  has taken her, Rahtala has no rope, sacking or thorn-wood, nothing from above crosses the floor, and Umivo lives on the Great
+  76 and 77 that is Rairumi in the Round: until the Tarn is down no rope or sacking goes to Kamarai, no tannin or medicine
+  comes up the Stair Cave and the carry is idle. Between 77 and 78 it is Talahar in the crown of the Fat Tree: until a raid
+  has taken the tree, Rahtala has no rope, sacking or thorn-wood, nothing from above crosses the floor, and Umivo lives on the Great
   Well, the Tank Trees, its plots and the seed in the cellar.
 - Wood is scarce, and the content marks it so. The only timber on the floor is thorn-wood, the Spine Pillar's, cut in the dry months
   a pillar at a time under the Hedge's stint, for the spines are brittle then and the sap down; it makes every haft, pole, post and
@@ -381,7 +384,7 @@ Design reasons the content does not state:
   flux, the guides' pitcher water for the eyes, and the flower's bulb with salt for the cough.
 - The keys that finish good gear come from fights read rightly: a Thorn Spider's back-plate, a Well Scorpion's sting, a Dry Coil's
   head-plate, a Thorn Boa's keeled scale, a chameleon's tongue-club, a Midden Lizard's jaw plate, a Reaching Hawk's knee, the Stair
-  Billy's left horn, the Well Mother's tail-joint, the Hollow Hawk's knee-bone and the two fish.
+  Billy's left horn, the Well Mother's tail-joint, the Fat Tree's bung and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Thorn Tenrec** (Field
 Hare), about all day and all year in the thorn piles of the stands by the Gate, found asleep by its droppings of locust wing; and
@@ -451,10 +454,10 @@ a trader's sake, and nearer the truth than it knows: a pot kept sound and left t
   Umivo buys 76's tannin and medicine and sells it rope and thorn-wood; Rahtala's rope, sacking and thorn-wood collars come from
   here, its Sink is the Great Well's water, and the Stair Billy is a goat of its flock.
 - **Against the built floor.** What the engine and the card checks would not say, in the order a reader meets it.
-  - *The stair and the places.* The stair `floor-77-stair` opens into Umivo (ten minutes), as every floor's does, and not at the Stair Cave; the Cave is the head of the Bed, which is where the guide says it stands. The volume table asks of a floor of eight creatures four open zones, so the places are The Stands, The Bed, The Nine and The Ledge, with the Laying Ground, the Elbow and its pot, the Tank Trees, the Stair Cave and the Spine Edge as parts of the Bed, the Tamarind Grove and the thorn piles as parts of the Stands, and the Hedge, the Gate, the Court, the Carry Shed, the Buttress and the Well Plots as parts of Umivo. The three levels are the Root Cistern (barred by the Well Mother), the Trunk Stair and the Nest Bowl. The book names no room for the Hollow Hawk; the boss room is **Crown Rim**, the rim of the Nest Bowl beside the nest.
+  - *The stair and the places.* The stair `floor-77-stair` opens into Umivo (ten minutes), as every floor's does, and not at the Stair Cave; the Cave is the head of the Bed, which is where the guide says it stands. The volume table asks of a floor of eight creatures four open zones, so the places are The Stands, The Bed, The Nine and The Ledge, with the Laying Ground, the Elbow and its pot, the Tank Trees, the Stair Cave and the Spine Edge as parts of the Bed, the Tamarind Grove and the thorn piles as parts of the Stands, and the Hedge, the Gate, the Court, the Carry Shed, the Buttress and the Well Plots as parts of Umivo. The three levels are the Root Cistern (barred by the Well Mother), the Trunk Stair and the Nest Bowl. The book names no room for Talahar; the boss room is **Crown Rim**, the rim of the Nest Bowl beside the nest.
   - *The Seed Cellar.* The engine refuses a hidden room off a safe place, so the cellar under the Court is a sentence of Umivo's codex line and not a room. The Empty Well is a hidden room of The Nine.
   - *The Spiny Chameleon.* A card cannot put `disarmed` on a target, so its heavy lash throws the fighter off balance and does not take the weapon; its codex line says only that. The cord on the spear, the spider's back, the scorpion's lean-to-drink rule, the coil that wakes to water, the hawk's reach round a shield, the billy's left horn and the Mother's reach are the book's words and the creatures' tells and moves, not rules; a broken part gives up its key and removes no move, since every creature's moves ride the head.
-  - *Reinforcements.* The check requires one phase with reinforcements for each boss and the book gives none. The Well Mother's second phase calls two Dry Coils, which lie as roots in the Root Passage; the Hollow Hawk's second phase calls two Reaching Hawks.
+  - *Reinforcements.* The check requires one phase with reinforcements for each boss and the book gives none. The Well Mother's second phase calls two Dry Coils, which lie as roots in the Root Passage; Talahar's third phase calls one Reaching Hawk off the rim of the nest.
   - *Game and the Yam.* The Pillar Hen is taken between hours 4 and 8 all year (the compiler cannot say dawn and dusk or the dry months); the Thorn Tenrec is about all day and all year. The Well Yam is a found food of The Stands as well as a crop of the plots, because the double Thorn Yam must be a look-alike of a find; the crop's stray brings the Thorn Yam up among the yams.
   - *Gear.* The five plain weapons are the book's long spear, sling, hedge-hook and bucket-pole and a skinning knife, since the check wants five types; swords are not sold. The steel the village buys comes from lower floors and no material of this floor is steel or timber.
   - *Names.* The rare spear made from the Well Scorpion's sting is the Ledge-Sting Spear, because floor 78's lane took the other name.

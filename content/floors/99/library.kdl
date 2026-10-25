@@ -33,7 +33,7 @@ book "Feather and Cord" {
     teaches "make-swing-cord"
     fact "The household's day of the year is the moult, when the falcons come to the Mews at dusk and the roof goes white with feathers at first light."
     fact "The Loft says walk to each person taking the lure outside, and the lure on its hook means nobody is on the roof."
-    fact "The wind's gusts cross the Nest Leads; the Roof Albatross rises only while the gust holds."
+    fact "The wind's gusts cross the Nest Leads; Whitegust rises only while the gust holds."
     min-proficiency 0
     from how="shop" id="furniture-room"
     price 330225

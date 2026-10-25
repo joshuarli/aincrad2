@@ -58,7 +58,7 @@ edge "floor-88-level-2-stair" {
 
 edge "floor-88-level-3-stair" {
     from "The Open Stair"
-    to "The Lip Condor's Ledge"
+    to "Feltwake's Ledge"
     minutes 30
     hidden #true
     encounter-rate 0

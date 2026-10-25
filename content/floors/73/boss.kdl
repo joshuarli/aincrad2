@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Drum Tiger, lord of floor 73. The tiger that took the Drum House when the drummers left it, dark as wet bark, asleep among the great drums of the top hall. She has watched the hooded fishers pass the landing at ebb since the House emptied, and has seen that none of their faces ever turned.
+// Khoruth The Drum Tiger, lord of floor 73. The tiger that took the Drum House when the drummers left it, dark as wet bark, asleep among the great drums of the top hall. She has watched the hooded fishers pass the landing at ebb since the House emptied, and has seen that none of their faces ever turned.
 
 world {
     pattern "Behind" {
@@ -14,7 +14,7 @@ world {
     pattern "The Back Mask" {
     }
 
-    boss "The Drum Tiger" {
+    boss "Khoruth The Drum Tiger" {
         location "Chair Hall"
         sentinel "Lord's Drummer"
         reward "High Drum Mace"
@@ -30,21 +30,21 @@ world {
 }
 
 battle {
-    cue "drum-tiger-drum-humming-untouched"
-    cue "drum-tiger-hum-passing-behind-a-fighter"
-    cue "drum-tiger-dark-shape-rising-at-the-back"
-    cue "drum-tiger-tail-tip-over-the-frame"
-    cue "drum-tiger-haunches-low-behind-a-drum"
-    cue "drum-tiger-blow-on-a-drum-skin"
-    cue "drum-tiger-note-running-round-the-ring"
-    cue "drum-tiger-hurt-flank-turning-to-the-raid"
-    cue "drum-tiger-forepaws-planted"
-    cue "drum-tiger-jaw-opening-straight-on"
-    cue "drum-tiger-tail-lashing-the-boards"
-    cue "drum-tiger-hum-stopping-at-a-painted-face"
+    cue "khoruth-drum-humming-untouched"
+    cue "khoruth-hum-passing-behind-a-fighter"
+    cue "khoruth-dark-shape-rising-at-the-back"
+    cue "khoruth-tail-tip-over-the-frame"
+    cue "khoruth-haunches-low-behind-a-drum"
+    cue "khoruth-blow-on-a-drum-skin"
+    cue "khoruth-note-running-round-the-ring"
+    cue "khoruth-hurt-flank-turning-to-the-raid"
+    cue "khoruth-forepaws-planted"
+    cue "khoruth-jaw-opening-straight-on"
+    cue "khoruth-tail-lashing-the-boards"
+    cue "khoruth-hum-stopping-at-a-painted-face"
 
     // She comes up behind the one fighter whose back is turned and brings him down with the whole of her weight and the claws down his spine.
-    ability "the-drum-tiger-back-take" tags="melee heavy edged natural behind" {
+    ability "khoruth-the-drum-tiger-back-take" tags="melee heavy edged natural behind" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=40
         cost stamina=18
@@ -55,15 +55,15 @@ battle {
                 effect "apply-status" "downed" ticks=60
             }
         }
-        telegraph at=0 cue="drum-tiger-drum-humming-untouched" specificity=1
-        telegraph at=16 cue="drum-tiger-hum-passing-behind-a-fighter" specificity=2
-        telegraph at=24 cue="drum-tiger-dark-shape-rising-at-the-back" specificity=3
+        telegraph at=0 cue="khoruth-drum-humming-untouched" specificity=1
+        telegraph at=16 cue="khoruth-hum-passing-behind-a-fighter" specificity=2
+        telegraph at=24 cue="khoruth-dark-shape-rising-at-the-back" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
     // She goes by a fighter close behind a drum and rakes him once on the way past, without stopping for the rest.
-    ability "the-drum-tiger-hum-pass" tags="melee skill edged natural behind" {
+    ability "khoruth-the-drum-tiger-hum-pass" tags="melee skill edged natural behind" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=10
@@ -73,13 +73,13 @@ battle {
                 effect "apply-status" "bleeding" ticks=72
             }
         }
-        telegraph at=0 cue="drum-tiger-drum-humming-untouched" specificity=1
+        telegraph at=0 cue="khoruth-drum-humming-untouched" specificity=1
         interrupt by="stagger"
         cooldown 100
     }
 
     // From the ring of drum-frames she springs across the floor at the fighter whose drum is nearest to her.
-    ability "the-drum-tiger-ring-spring" tags="melee heavy edged natural among-the-drums" {
+    ability "khoruth-the-drum-tiger-ring-spring" tags="melee heavy edged natural among-the-drums" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=38
         cost stamina=16
@@ -89,15 +89,15 @@ battle {
                 effect "apply-status" "off-balance" ticks=60
             }
         }
-        telegraph at=0 cue="drum-tiger-drum-humming-untouched" specificity=1
-        telegraph at=14 cue="drum-tiger-tail-tip-over-the-frame" specificity=2
-        telegraph at=22 cue="drum-tiger-haunches-low-behind-a-drum" specificity=3
+        telegraph at=0 cue="khoruth-drum-humming-untouched" specificity=1
+        telegraph at=14 cue="khoruth-tail-tip-over-the-frame" specificity=2
+        telegraph at=22 cue="khoruth-haunches-low-behind-a-drum" specificity=3
         interrupt by="stagger"
         cooldown 340
     }
 
     // Every drum that has met a blow gives its note at once, and the note rattles through the raid standing about it.
-    ability "the-drum-tiger-skin-sounding" tags="melee area blunt natural among-the-drums" {
+    ability "khoruth-the-drum-tiger-skin-sounding" tags="melee area blunt natural among-the-drums" {
         intent "damage" "single"
         phases startup=20 resolve=3 recovery=36
         cost stamina=14
@@ -107,14 +107,14 @@ battle {
                 effect "apply-status" "shaken" ticks=144
             }
         }
-        telegraph at=0 cue="drum-tiger-blow-on-a-drum-skin" specificity=1
-        telegraph at=10 cue="drum-tiger-note-running-round-the-ring" specificity=2
+        telegraph at=0 cue="khoruth-blow-on-a-drum-skin" specificity=1
+        telegraph at=10 cue="khoruth-note-running-round-the-ring" specificity=2
         interrupt by="stagger"
         cooldown 300
     }
 
     // She circles the ring at a walk, and as each fighter's back comes round to a drum she rakes it.
-    ability "the-drum-tiger-ring-circle" tags="melee skill edged natural among-the-drums" {
+    ability "khoruth-the-drum-tiger-ring-circle" tags="melee skill edged natural among-the-drums" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
@@ -124,13 +124,13 @@ battle {
                 effect "apply-status" "off-balance" ticks=32
             }
         }
-        telegraph at=0 cue="drum-tiger-drum-humming-untouched" specificity=1
+        telegraph at=0 cue="khoruth-drum-humming-untouched" specificity=1
         interrupt by="stagger"
         cooldown 110
     }
 
     // Hurt and facing the raid, she gives up the back and comes straight in with her whole weight, plain and heavy.
-    ability "the-drum-tiger-faced-pounce" tags="melee heavy edged natural faced" {
+    ability "khoruth-the-drum-tiger-faced-pounce" tags="melee heavy edged natural faced" {
         intent "damage" "single"
         phases startup=30 resolve=3 recovery=44
         cost stamina=18
@@ -140,15 +140,15 @@ battle {
                 effect "apply-status" "bleeding" ticks=180
             }
         }
-        telegraph at=0 cue="drum-tiger-hurt-flank-turning-to-the-raid" specificity=1
-        telegraph at=18 cue="drum-tiger-forepaws-planted" specificity=2
-        telegraph at=28 cue="drum-tiger-jaw-opening-straight-on" specificity=3
+        telegraph at=0 cue="khoruth-hurt-flank-turning-to-the-raid" specificity=1
+        telegraph at=18 cue="khoruth-forepaws-planted" specificity=2
+        telegraph at=28 cue="khoruth-jaw-opening-straight-on" specificity=3
         interrupt by="stagger"
         cooldown 400
     }
 
     // Front on, she rakes with both forepaws in turn at the fighter in front of her.
-    ability "the-drum-tiger-front-rake" tags="melee skill edged natural faced" {
+    ability "khoruth-the-drum-tiger-front-rake" tags="melee skill edged natural faced" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=28
         cost stamina=12
@@ -158,13 +158,13 @@ battle {
                 effect "apply-status" "bleeding" ticks=112
             }
         }
-        telegraph at=0 cue="drum-tiger-hurt-flank-turning-to-the-raid" specificity=1
+        telegraph at=0 cue="khoruth-hurt-flank-turning-to-the-raid" specificity=1
         interrupt by="stagger"
         cooldown 100
     }
 
     // Hurt, she sweeps the boards round her with her tail, and the raid in front of her goes down in a row.
-    ability "the-drum-tiger-hurt-sweep" tags="melee area blunt natural faced" {
+    ability "khoruth-the-drum-tiger-hurt-sweep" tags="melee area blunt natural faced" {
         intent "damage" "single"
         phases startup=22 resolve=3 recovery=38
         cost stamina=14
@@ -174,14 +174,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=70
             }
         }
-        telegraph at=0 cue="drum-tiger-hurt-flank-turning-to-the-raid" specificity=1
-        telegraph at=14 cue="drum-tiger-tail-lashing-the-boards" specificity=2
+        telegraph at=0 cue="khoruth-hurt-flank-turning-to-the-raid" specificity=1
+        telegraph at=14 cue="khoruth-tail-lashing-the-boards" specificity=2
         interrupt by="stagger"
         cooldown 320
     }
 
     // A blow that is not what the raid believes it is: she comes behind the fighter with the painted face on his back and takes him as she takes any back.
-    ability "the-drum-tiger-masked-back-take" tags="melee heavy edged natural the-back-mask" {
+    ability "khoruth-the-drum-tiger-masked-back-take" tags="melee heavy edged natural the-back-mask" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=40
         cost stamina=16
@@ -191,28 +191,28 @@ battle {
                 effect "apply-status" "bleeding" ticks=40
             }
         }
-        telegraph at=0 cue="drum-tiger-drum-humming-untouched" specificity=1
-        telegraph at=16 cue="drum-tiger-hum-passing-behind-a-fighter" specificity=2
-        telegraph at=24 cue="drum-tiger-hum-stopping-at-a-painted-face" specificity=3
+        telegraph at=0 cue="khoruth-drum-humming-untouched" specificity=1
+        telegraph at=16 cue="khoruth-hum-passing-behind-a-fighter" specificity=2
+        telegraph at=24 cue="khoruth-hum-stopping-at-a-painted-face" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
-    equipment "the-drum-tiger-claws" slot="jaws" natural=#true {
+    equipment "khoruth-the-drum-tiger-claws" slot="jaws" natural=#true {
         weapon family="great-cat-claws" power=7 channel="slash" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-48
-        grants "the-drum-tiger-back-take"
-        grants "the-drum-tiger-hum-pass"
-        grants "the-drum-tiger-ring-spring"
-        grants "the-drum-tiger-skin-sounding"
-        grants "the-drum-tiger-ring-circle"
-        grants "the-drum-tiger-faced-pounce"
-        grants "the-drum-tiger-front-rake"
-        grants "the-drum-tiger-hurt-sweep"
-        grants "the-drum-tiger-masked-back-take"
+        grants "khoruth-the-drum-tiger-back-take"
+        grants "khoruth-the-drum-tiger-hum-pass"
+        grants "khoruth-the-drum-tiger-ring-spring"
+        grants "khoruth-the-drum-tiger-skin-sounding"
+        grants "khoruth-the-drum-tiger-ring-circle"
+        grants "khoruth-the-drum-tiger-faced-pounce"
+        grants "khoruth-the-drum-tiger-front-rake"
+        grants "khoruth-the-drum-tiger-hurt-sweep"
+        grants "khoruth-the-drum-tiger-masked-back-take"
     }
 
-    equipment "the-drum-tiger-hide" slot="hide" natural=#true {
+    equipment "khoruth-the-drum-tiger-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -223,7 +223,7 @@ battle {
     }
 
     // A drum that hums when nothing has touched it is the tiger passing behind it. She takes the one fighter whose back is turned; among the drums every blow that meets a drum sounds it and shakes the raid; hurt, she comes in front on. A broken forepaw has the High Drum's torn skin caught on its claws.
-    species "the-drum-tiger" body="quadruped" doctrine="stalk" bulk=9500 tags="beast quadruped boss fieldboss" {
+    species "khoruth-the-drum-tiger" body="quadruped" doctrine="stalk" bulk=9500 tags="beast quadruped boss fieldboss" {
         attribute "might" 20
         attribute "agility" 18
         attribute "endurance" 18
@@ -235,81 +235,81 @@ battle {
         scale "blood" 3315
         scale "shock" 2210
         scale "poise" 2210
-        natural "the-drum-tiger-claws"
-        natural "the-drum-tiger-hide"
+        natural "khoruth-the-drum-tiger-claws"
+        natural "khoruth-the-drum-tiger-hide"
         ability "advance"
     }
 
     // Takes the one fighter whose back is turned, and does not stop for the others.
-    doctrine "the-drum-tiger-phase-1" {
+    doctrine "khoruth-the-drum-tiger-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-drum-tiger-back-take" target="highest(threat)"
-        rule do="the-drum-tiger-hum-pass" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-back-take" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-hum-pass" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
     // Circles the ring so that every fighter has a drum at his back, and each blow that meets a drum sounds it and shakes the raid, while two of the lords' drummers beat the wall drums behind the chair.
-    doctrine "the-drum-tiger-phase-2" {
+    doctrine "khoruth-the-drum-tiger-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-drum-tiger-ring-spring" target="highest(threat)"
-        rule do="the-drum-tiger-ring-circle" target="highest(threat)"
-        rule do="the-drum-tiger-skin-sounding" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-ring-spring" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-ring-circle" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-skin-sounding" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
     // Hurt, gives up the back and fights front on, plain and heavy.
-    doctrine "the-drum-tiger-phase-3" {
+    doctrine "khoruth-the-drum-tiger-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-drum-tiger-faced-pounce" target="highest(threat)"
-        rule do="the-drum-tiger-front-rake" target="highest(threat)"
-        rule do="the-drum-tiger-hurt-sweep" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-faced-pounce" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-front-rake" target="highest(threat)"
+        rule do="khoruth-the-drum-tiger-hurt-sweep" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Drum Tiger" species="the-drum-tiger" sentinel="lords-drummer" {
-        phase below=1000 doctrine="the-drum-tiger-phase-1" {
+    boss mirrors-boss="Khoruth The Drum Tiger" species="khoruth-the-drum-tiger" sentinel="lords-drummer" {
+        phase below=1000 doctrine="khoruth-the-drum-tiger-phase-1" {
         }
-        phase below=650 doctrine="the-drum-tiger-phase-2" {
+        phase below=650 doctrine="khoruth-the-drum-tiger-phase-2" {
             reinforcement species="lords-drummer" count=2
         }
-        phase below=300 doctrine="the-drum-tiger-phase-3" {
+        phase below=300 doctrine="khoruth-the-drum-tiger-phase-3" {
         }
         pattern "Behind" tag="behind"
         pattern "Among the Drums" tag="among-the-drums"
         pattern "Faced" tag="faced"
         pattern "The Back Mask" tag="the-back-mask"
-        drop part="left-foreleg" item="The Drum Tiger's Drum-Skin"
+        drop part="left-foreleg" item="Khoruth's Drum-Skin"
     }
 }
 
 text {
-    term "cue" "drum-tiger-drum-humming-untouched" "a drum humming when nothing has touched it"
-    term "cue" "drum-tiger-hum-passing-behind-a-fighter" "the hum passing behind one fighter's back"
-    term "cue" "drum-tiger-dark-shape-rising-at-the-back" "a dark shape rising behind the one fighter whose back is turned"
-    term "cue" "drum-tiger-tail-tip-over-the-frame" "the tip of a tail over the frame of a drum"
-    term "cue" "drum-tiger-haunches-low-behind-a-drum" "the haunches gathered low behind a drum"
-    term "cue" "drum-tiger-blow-on-a-drum-skin" "a blow landing on the skin of a drum"
-    term "cue" "drum-tiger-note-running-round-the-ring" "the note running round the ring of frames"
-    term "cue" "drum-tiger-hurt-flank-turning-to-the-raid" "the hurt flank turning to face the raid"
-    term "cue" "drum-tiger-forepaws-planted" "both forepaws planted square on the boards"
-    term "cue" "drum-tiger-jaw-opening-straight-on" "the jaw opening straight on"
-    term "cue" "drum-tiger-tail-lashing-the-boards" "the tail lashing the boards behind her"
-    term "cue" "drum-tiger-hum-stopping-at-a-painted-face" "the hum stopping at a painted face on a hooded back"
-    term "ability" "the-drum-tiger-back-take" "back take"
-    term "ability" "the-drum-tiger-hum-pass" "hum pass"
-    term "ability" "the-drum-tiger-ring-spring" "ring spring"
-    term "ability" "the-drum-tiger-skin-sounding" "skin sounding"
-    term "ability" "the-drum-tiger-ring-circle" "ring circle"
-    term "ability" "the-drum-tiger-faced-pounce" "faced pounce"
-    term "ability" "the-drum-tiger-front-rake" "front rake"
-    term "ability" "the-drum-tiger-hurt-sweep" "hurt sweep"
-    term "ability" "the-drum-tiger-masked-back-take" "masked back take"
-    term "equipment" "the-drum-tiger-claws" "claws"
-    term "species" "the-drum-tiger" "the drum tiger" plural="drum tigers"
+    term "cue" "khoruth-drum-humming-untouched" "a drum humming when nothing has touched it"
+    term "cue" "khoruth-hum-passing-behind-a-fighter" "the hum passing behind one fighter's back"
+    term "cue" "khoruth-dark-shape-rising-at-the-back" "a dark shape rising behind the one fighter whose back is turned"
+    term "cue" "khoruth-tail-tip-over-the-frame" "the tip of a tail over the frame of a drum"
+    term "cue" "khoruth-haunches-low-behind-a-drum" "the haunches gathered low behind a drum"
+    term "cue" "khoruth-blow-on-a-drum-skin" "a blow landing on the skin of a drum"
+    term "cue" "khoruth-note-running-round-the-ring" "the note running round the ring of frames"
+    term "cue" "khoruth-hurt-flank-turning-to-the-raid" "the hurt flank turning to face the raid"
+    term "cue" "khoruth-forepaws-planted" "both forepaws planted square on the boards"
+    term "cue" "khoruth-jaw-opening-straight-on" "the jaw opening straight on"
+    term "cue" "khoruth-tail-lashing-the-boards" "the tail lashing the boards behind her"
+    term "cue" "khoruth-hum-stopping-at-a-painted-face" "the hum stopping at a painted face on a hooded back"
+    term "ability" "khoruth-the-drum-tiger-back-take" "back take"
+    term "ability" "khoruth-the-drum-tiger-hum-pass" "hum pass"
+    term "ability" "khoruth-the-drum-tiger-ring-spring" "ring spring"
+    term "ability" "khoruth-the-drum-tiger-skin-sounding" "skin sounding"
+    term "ability" "khoruth-the-drum-tiger-ring-circle" "ring circle"
+    term "ability" "khoruth-the-drum-tiger-faced-pounce" "faced pounce"
+    term "ability" "khoruth-the-drum-tiger-front-rake" "front rake"
+    term "ability" "khoruth-the-drum-tiger-hurt-sweep" "hurt sweep"
+    term "ability" "khoruth-the-drum-tiger-masked-back-take" "masked back take"
+    term "equipment" "khoruth-the-drum-tiger-claws" "claws"
+    term "species" "khoruth-the-drum-tiger" "khoruth the drum tiger" plural="drum tigers"
 }

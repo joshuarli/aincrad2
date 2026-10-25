@@ -41,7 +41,7 @@ has no captain. Four things hold the stratum.
 - **Fish-men** (61 and 63), one more people of them: not floor 4's canal people, and not the Lakes' river
   and lake peoples. They came for the water and found its offices empty, and took the one that can be held
   from a boat, the toll. At Selmburg a Tollman sits on the lowest dry step of the Lake Gate and asks it; in
-  the Reach a gang keeps the harbour chain under a master in a pilot's coat, and the Reach's glass beads are
+  the Reach a gang keeps the harbour chain, a hand to a post, and the Reach's glass beads are
   their coin.
 - **Animals that took a post**: the egret among the statues, the buck on the stage, the apes in the store
   courts, the porcupine in the Wind Tower's doorway. They are animals and not a people; the posts they hold are
@@ -56,13 +56,13 @@ people of the towns, from below, who kept what was cheap to keep.
 | Made | Turned into | Floors |
 |---|---|---|
 | Lamps, bell, gate, water-stairs, quays and weirs of a lake city | marble men who still light, ring, call and ferry; otters in the quay wall; an egret on a plinth | 61 |
-| Arches, a lead-piped line, piers, cisterns and a water tower | lead men who walk the line, plumb it and carry its pipe; bats in the spandrels; scorpions under fallen stones | 62 |
+| Arches, a lead-piped line, piers, cisterns and a water tower | lead men who walk the line, plumb it and carry its pipe, and the last pipe of the line itself, risen through the floor of the Dividing Room; bats in the spandrels; scorpions under fallen stones | 62 |
 | Quays, plank bridges, glass furnaces, the harbour chain and the water-streets | glass figures that blow and shine; fish-men with a chain; crabs dressed in wrack; rats on the rope-walk; a serpent in the roofs | 63 |
 | Parterres, topiary, trick fountains, a maze and statues | feral rose and ivy, yew soldiers, a peacock gone wild, marble gardeners, a spider at every dead end | 64 |
 | Gate, cells, chapel, cellars, kennels, charnel and yew | a dead porter, a dead turnkey, a bier at the double, a stone knight on his tomb, a black dog under the lychgate | 65 |
 | Battlements, hall, armoury, banners and gallery | empty harnesses on the wall, the hall's cupbearer and carver, a piper out of reach, ravens, a dead rider on the walk | 66 |
 | Courts, galleries, a stele of the household and stone doors | a fig that took the Steward's chair, apes that took the pantry, a cobra in a doorpost, a serpent that is a rail | 67 |
-| Theatre, spring, the Sacred Way, bronze dedications | bronze figures that cue, mask, roll and dance; an old buck on the stage; eagles on the crag; a viper in the cleft | 68 |
+| Theatre, spring, the Sacred Way, bronze dedications | bronze figures that cue, mask, roll and dance; an old buck on the stage; eagles on the crag; a viper in the cleft, and the Cleft's breath pooled on the Platform | 68 |
 | Rock-cut fronts, the caravan road, a weigh-house and cisterns | reliefs that step out of the cliff, scales that give back what they were given, a worm under the singing slope | 69 |
 | Qanat, shafts, gates, wind towers and date gardens | clay men at the gates and the bowl, a snake coiled as a shaft cover, hornets in the garden walls | 70 |
 
@@ -208,11 +208,11 @@ hook for each branch, and none is used twice.
 | Cats | 70t | One and never a pack | 70t: a cub in a stair |
 | Leeches and biting flies | 70t | The wet of the stair below the rain | 70t: drops on the neck |
 
-Found on one floor only: the Chancery Lion and the Chancellor (61); the Keystone Roller and the Curator
-(62); the Bead Diver, the Bridge Turtle and the Chain-Master (63); the Green Peacock and the Pleached Gate
+Found on one floor only: the Chancery Lion and the Chancellor (61); the Keystone Roller and Knockbore the Last Pipe
+(62); the Bead Diver, the Bridge Turtle and Bondwing the Bell Flock (63); the Green Peacock and the Pleached Gate
 (64); the Lychgate Grim and the Seneschal (65); the Wall Rider and the Castellan (66); the Fig Steward (67);
-the Mask Bearer and the Choragus (68); the Relief Guardian, the Dune Worm and the Caravan-Warden (69); the
-Old Porcupine, the Bowl Keeper and the Water-Reeve (70). The keepers are found on ten floors and on 75 and
+the Mask Bearer and Sweetdamp the Cleft Breath (68); the Relief Guardian, the Dune Worm and the Caravan-Warden (69); the
+Old Porcupine, the Bowl Keeper and Turnstripe the Bowl Cat (70). The keepers are found on ten floors and on 75 and
 97; floors 1 to 10 hold no keeper of this making, only the carved ones of 5, 6 and 10, whose words this page
 does not change.
 
@@ -289,13 +289,14 @@ armour and its weapon, and a beetle knocked off its stone is a heavy animal with
 story, The Ball in Front:* the stone is pushed ahead, so the raid goes round behind the beetle where there
 is nothing. The stone is behind it.
 
-**Floor boss: The Curator** (statues and keepers, lead). A lead figure twice a man's height at the head of
-the Castellum's top stair, a folding rod of nine joints in one hand and a plumb in the other, the line's
-stamp on his chest where a man would wear a chain. He fights by measure: in the first phase the rod is
-folded to an arm's length, in the second to a spear's, in the third it is open to the whole, and every joint
-that opens is a click that can be heard. His wounds are grey with lead dust (poisoned). *False story, The
-Measured Reach:* the rod's length is his reach, so the raid stands one pace beyond it. He opens a joint as
-he steps, and the rod is longer than it looked.
+**Floor boss: Knockbore The Last Pipe** (a keeper that is the line itself, lead). A length of lead pipe as thick as a
+barrel, stamped every pace with the line's stamp and armoured in sinter, that has come up through the third mouth in the
+floor of the Dividing Room and lies coiled round it with its open end raised. It is the north branch, the one that
+breathes, and it fights by breath: in the first phase a single knock of the open end, in the second a stopper lifted out
+of one of the two lead-stopped mouths and the pipe coming up through the floor, in the third every joint knocked open
+and the whole pipe reared against the vault, and the draught from the north gallery stops before every blow. Its
+wounds are grey with lead dust (poisoned). *False story, The Quiet Boot:* a raid that stands still and silent is not
+found. The pipe finds a raid by the air it moves.
 
 ### Floor 63: Harbourmaster's Reach (levels 73 to 74)
 
@@ -323,13 +324,13 @@ foot of the post. The coil on the post is not a hold: it is a spring, and the st
 reach. *False story, The Coiled Spring:* a coiled serpent cannot strike, so the raid goes in while it is
 coiled. It is coiled on the post and not on anyone, and the coil is how it strikes.
 
-**Floor boss: The Chain-Master** (fish-men). The master of the Reach's chain gang, in the Tide Room at the
-top of the Custom House, in a pilot's coat with the harbour chain wound round one arm and its other end
-staked to the wall by a ring; the tower's bell is his and so is the room's one window. He fights in three:
-**Toll**, the chain swept low across the floor so that the front rank must jump it; **Boom**, the chain run
-across the door of the room; **Anchor**, the chain's heavy end cast like a hook. *False story, The Staple:*
-the chain is staked to the wall, so the raid keeps beyond its length and is safe. In the third phase he
-draws the staple, and the room is the chain's length from wherever he stands.
+**Floor boss: Bondwing The Bell Flock** (an animal that took a post). The roof pigeons of the Custom House as one
+body, thousands of grey birds on the beams of the Tide Room at the top of the tower, where the harbour chain comes in
+over the sill and the bell hangs in the crown above. It fights in three: **Beam Fall**, a line of birds dropped from
+the beams on one fighter; **Low Wheel**, the flock off the beams in one body and wheeling the room at the height of a
+head; **Peal**, the flock striking the bell with its bodies and falling with the stroke. The claps are the tell: one
+before a dive, two before the wheel, the bell before the peal. *False story, The Rope Perch:* a raid that stands under
+the bell-rope is safe from the dives. The flock stoops beside the rope as readily as anywhere.
 
 ### Floor 64: Gardener-Royal's Walks (levels 74 to 75)
 
@@ -495,14 +496,13 @@ stagger, a long unsteady step, and ends in a straight run that cannot be turned;
 *False story, The Staggering Goat:* the vapour has made him dizzy, so he cannot aim and the raid can rush
 him as he sways. The sway is the wind-up, and the vapour has made him afraid of nothing.
 
-**Floor boss: The Choragus** (statues and keepers, bronze). A bronze figure of the choragus, the one who led
-the chorus, a staff in one hand and the other hand open, on the round platform at the top of the Tripod
-Tower, where a victor's tripod stood; the platform is the orchestra made small, a stone at its centre and
-the dancers' places marked round it. He fights in the three parts of an ode: **Strophe**, a sweep to the
-left along the circle; **Antistrophe**, the same sweep to the right; **Epode**, standing, the staff brought
-down on the centre stone. *False story, The Return:* in the antistrophe he walks back to where he began, so
-the raid stands at his first mark. He does walk back, and the epode is struck from that mark at whoever
-stands on it.
+**Floor boss: Sweetdamp The Cleft Breath** (a weather of the place). The gas of the Cleft as one body, pooled to the
+depth of a man on the round platform at the top of the Tripod Tower, where a victor's tripod stood and no wind comes; the
+platform is the orchestra made small, a stone at its centre and the dancers' places marked round it. It goes round them as
+the chorus did, in three rounds: **Giddy Round**, a surge to the left along the circle; **Slow Round**, the same surge to
+the right; **Last Sleep**, standing, poured down on the centre stone. The sweet smell thickens before every surge.
+*False story, The Raised Stone:* the gas does not climb a hand's height, so the raid stands on the raised centre stone
+and is clear. In the drum it settles on the stone like anywhere.
 
 ### Floor 69: Caravan-Warden's Sands (levels 80 to 81)
 
@@ -563,15 +563,14 @@ it reverses into them, back first; in its second phase the quills come away in a
 band, and the rattle is the tell. *False story, The Soft Face:* a porcupine is armed behind and soft before,
 so the raid goes round to its face. It turns as they go, and the face is never toward anyone.
 
-**Floor boss: The Water-Reeve** (statues and keepers, clay). A clay figure taller than a man, glazed green
-where it has stood in the damp, with a bronze rod and a copper bowl with a hole in it, in the room at the
-top of the Wind Tower where the master bowl stands and the whole oasis lies below the louvres, every
-garden's turn called from it. He gives the raid its turns. He fights in three: **Oldest First**, a blow to
-each fighter in the order they came into the room, the first through the door first; **Turn and Turn**, the
-order running round; **Youngest First**, the order reversed, the last in struck first. *False story, The
-Oldest First:* the water goes round the gardens oldest first, so the raid knows he strikes the first through
-the door first and sends its best-armoured in first. The last phase turns the order round, and begins with
-the fighter who came in last.
+**Floor boss: Turnstripe The Bowl Cat** (an animal that took a post). A striped cat of the floor above, full grown and
+as long as a cart, that came down the stair through the roof and lies by the master bowl in the room at the top of the
+Wind Tower, with the bronze rod of the Reeve's office held in the claws of one forepaw like a cub. She fights in three:
+**Lying By**, a spring only on whoever crosses the line of the bowl's drip; **Circling**, the room gone round with the
+bowl at her flank and the side she turns to raked; **At Bay**, with the stair to the floor above at her back, a leap
+the breadth of the room, a roar down the five bores and both forepaws on one fighter. The tail lifts and the ears go
+flat before every spring. *False story, The Sleeping Cat:* a cat who lies by water with her eyes shut is asleep, so the
+raid goes past her along the wall. She is not asleep.
 
 ## 5. The First Company
 
@@ -627,7 +626,7 @@ each times what its office measured, so that no two floors strike the same hour.
 | 67 | the day's portion of the roll read from the stele | the foot of the stele | kept: the Roll Reader reads while it sinks |
 | 68 | a speaker's allowance in the theatre | the Top Row | the jar is dry and the children of the Hollow play with the bowl |
 | 69 | a beast's turn at the trough | the cistern under the Red Rim | kept by the Well-Wardens' Stage, which waters one beast a bowl |
-| 70 | a garden's turn of the water | the master bowl in the Wind Tower and a vessel at the Mother Well | kept: the Water-Reeve and the Bowl Keeper time every turn by them |
+| 70 | a garden's turn of the water | the master bowl in the Wind Tower and a vessel at the Mother Well | kept: the Bowl Keeper times every turn by them |
 
 **Sound:** one small bright note, copper on stone, and a long silence after it; each floor's note comes at
 its own interval, which is the interval of what its bowl measures. The Old Works never agreed with itself
@@ -681,7 +680,7 @@ No status is written. `soaked`, `bogged`, `dust-choked`, `pinned`, `constricted`
 `off-balance`, `dazed`, `stunned`, `staggered`, `poisoned`, `bleeding`, `burning`, `slowed`, `smoke-blind`,
 `shaken`, `taunted`, `berserk`, `winded`, `disarmed`, `downed`, `surprised`, `hasted`, `armor-cracked` and
 `cornered` all exist. **held-under** † is the Deep Woods' card (a control status of 100 ticks with a drain); the
-Chainhand and the Chain-Master are the Old Works' only users, and their floor lane checks with the Deep Woods'
+Chainhand is the Old Works' only user, and their floor lane checks with the Deep Woods'
 directory in the command above. The fight's zone state `dim` is not a status; see the asks below.
 
 ### Doctrines (none new)
@@ -737,7 +736,6 @@ claim the rest.
 |---|---|---|
 | Quay Ferryman | carries a fighter a whole band and goes back for the next | a heavy `push` of two bands with off-balance, and a long recovery for the walk back; the fighter is moved, not taken out of the line |
 | Weigher | stores the damage it takes and gives the sum back | a heavy with a long startup and a clear tell whose damage is high; the sum is not stored |
-| Water-Reeve | strikes in the order the fighters came into the fight | three phases that differ in whom they pick (highest threat, then the weakest), not in entry order |
 | Avenue Lamplighter | changes the ground to `dim` | `smoke-blind` on whom the cap is brought down over; the zone state stays |
 | Mask Bearer | applies a status to whoever faces it | a skill with `apply-status` on a hit (`shaken`, then `berserk`) |
 | Turnkey | removes a fighter from the line until it is staggered | `pinned` for a long duration |
@@ -952,7 +950,7 @@ Each is a change to the card importer (`crates/cards/src/`) or the engine, not t
 - **An effect on an ally.** No card effect heals, hastes or raises another creature, and `apply-status` puts a
   status on the one hit or on the user. The Cupbearer, the Minstrel and the Prompter take the nearest above.
 - **A step back.** No species holds `withdraw`, so a harrier's break-off is a dodging stance.
-- **A hold that ends on a blow to the holder** (the Chainhand's, the Chain-Master's), as the Deep Woods say: the
+- **A hold that ends on a blow to the holder** (the Chainhand's), as the Deep Woods say: the
   status ends by time.
 - **Terrain and order.** The zone state `dim`, a stored sum of damage, a strike in the order of entry and a
   fighter removed from the line are not things a card says; the asks table gives the nearest.

@@ -118,7 +118,7 @@ world {
         sell-price 420000
     }
 
-    item "The Elder Tortoise's Foreleg Plate" {
+    item "Kamavu's Mane" {
         rarity "epic"
         kind "key"
         buy-price 0

@@ -2,7 +2,7 @@
 // Old Boomer, the field boss of floor 79, whose fall opens the way into its labyrinth. The oldest Boom Bird of the floor, heavy as a ewe, in the Wide Bowl in the middle of the Old Ground, a bowl that has been scraped deeper every year. His throat sac swells like a drum before he calls, and the whole ring of bowls answers.
 
 world {
-    pattern "Boom (Old Boomer)" {
+    pattern "Boom" {
     }
 
     pattern "Charge" {
@@ -20,7 +20,7 @@ world {
         col 1335270
         raid-min-level 89
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Boom (Old Boomer)" hp=2569
+        phase 1 below-hp=1000 pattern="Boom" hp=2569
         phase 2 below-hp=450 pattern="Charge" hp=2102
     }
 }
@@ -33,7 +33,7 @@ battle {
     cue "old-boomer-both-feet-off-the-moss"
 
     // The call comes out of the sac low enough to be felt before it is heard, and the striders of the Old Ground turn toward it.
-    ability "old-boomer-low-call" tags="melee heavy blunt area natural boom-old-boomer" {
+    ability "old-boomer-low-call" tags="melee heavy blunt area natural boom" {
         intent "damage" "area"
         phases startup=34 resolve=3 recovery=44
         cost stamina=16
@@ -50,7 +50,7 @@ battle {
     }
 
     // A leg the length of a man's thrown forward from a standing start in the bowl.
-    ability "old-boomer-bowl-kick" tags="melee skill blunt natural boom-old-boomer" {
+    ability "old-boomer-bowl-kick" tags="melee skill blunt natural boom" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=40
         cost stamina=12
@@ -177,7 +177,7 @@ battle {
         }
         phase below=450 doctrine="old-boomer-phase-2" {
         }
-        pattern "Boom (Old Boomer)" tag="boom-old-boomer"
+        pattern "Boom" tag="boom"
         pattern "Charge" tag="charge"
         pattern "The Hunters' Quarrel" tag="the-hunters-quarrel"
         drop part="neck" item="Old Boomer's Sac"

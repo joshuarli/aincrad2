@@ -69,7 +69,7 @@ world {
     }
 
     // A short-hafted hammer with a square steel head scarred by the billets it has worked, cut after the one the Master swings on the anvil of the Tapping Gallery; the head is hot to the hand in the first hour after a fight and the haft is casuarina gone black.
-    item "Bloom Master's Billet-Hammer" {
+    item "Ozrakh's Billet-Hammer" {
         rarity "rare"
         kind "weapon"
         weapon-type "hammer"
@@ -141,7 +141,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=4
     }
 
-    equipment "bloom-masters-billet-hammer" slot="main-hand" integrity=376 encumbrance=9 tags="able-to-parry" mirrors-item="Bloom Master's Billet-Hammer" {
+    equipment "ozrakhs-billet-hammer" slot="main-hand" integrity=376 encumbrance=9 tags="able-to-parry" mirrors-item="Ozrakh's Billet-Hammer" {
         weapon family="hammer" power=33 channel="blunt" penetration=160 reach=0 hands=1 block=7
     }
 
@@ -182,7 +182,7 @@ text {
     term "equipment" "glass-toothed-sword" "Glass-Toothed Sword"
     term "equipment" "taro-spade" "Taro Spade"
     term "equipment" "glass-flake-dirk" "Glass-Flake Dirk"
-    term "equipment" "bloom-masters-billet-hammer" "Bloom Master's Billet-Hammer"
+    term "equipment" "ozrakhs-billet-hammer" "Ozrakh's Billet-Hammer"
     term "equipment" "tusker-plate-cuirass" "Tusker Plate Cuirass"
     term "equipment" "tanned-hide-quilt-sleeves" "Tanned-Hide Quilt Sleeves"
     term "equipment" "wash-walkers-leggings" "Wash-Walkers' Leggings"

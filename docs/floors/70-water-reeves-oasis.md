@@ -99,7 +99,7 @@ sand is let alone by nearly all of it, and the path is the long way.
 ## The places
 
 Every place name here is an office nobody holds and the thing it kept: a boardkeeper's garden, a gatewright's row, a sinker's
-line. The Water-Reeve gave the turns, and is on no floor now but as a clay figure at the top of a tower. A hundred and fifty
+line. The Water-Reeve gave the turns, and is on no floor now. A hundred and fifty
 people live among his posts, none of his household: drivers who came up the stair from the caravan road below to the nearest
 shade, and stayed to be gardeners, sinkers, gatewrights and stoners. They hold their gardens by turn and not by title, and the
 habit of the turns is the whole of what they kept.
@@ -212,7 +212,7 @@ the pressings and drinks syrup where it is spilled. The **Channel Skimmer** take
 the partridge chicks that cross a shaft mound. The **Old Porcupine** gnaws the dead palms of the Reeve's Garden for the sweet gum under
 the bark and rolls in what weeps. The **Teak Cub** fell down the stair from the floor above, alone, and eats the gerbils that come
 into the stair's seep to drink, and is thin; the **Rain Leech** drinks what comes under its lintel. The Bowl Keeper, the Channel
-Keeper, the Louver Keeper and the Water-Reeve eat nothing.
+Keeper and the Louver Keeper eat nothing. The Bowl Cat eats the gerbils that come to the master bowl to drink.
 
 In the water the **Channel Toothcarp** eats the midge larvae and the green slime, and is the gardeners' defence against the
 midge; the **Channel Dace** takes the flies, the moths and the dates that fall in from the palms; the **Channel Loach** eats the
@@ -321,16 +321,18 @@ toward anyone.
 
 ### The floor boss
 
-**The Water-Reeve.** A clay figure taller than a man, glazed green where it has stood in the damp, with a bronze rod and a copper bowl
-with a hole in it, in the Turn Room at the top of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below
-the louvres. He gives the raid its turns. As each fighter comes through the door he is tapped once on the shoulder with the rod, and the
-taps are the order, so the raid is a roll before it is a fight. He fights in three phases. **Oldest First**: a blow to each fighter in the
-order they came into the room, the first through the door first, one to each ring of the master bowl. **Turn and Turn**: the order running
-round, the last tapped followed by the first. **Youngest First**: the order reversed, the last in struck first. The rod is the part: take
-it and he cannot tap, and strikes where he looks. The tell is the glaze at the lip of his bowl, which drips in time with the master bowl.
-*The false story.* **The Oldest First**: that the water goes round the gardens oldest first, so the raid knows he strikes the first
-through the door first, and sends its best-armoured in first. The last phase turns the order round, and begins with the fighter who came
-in last. The stair beyond the Turn Room goes on through the roof beside the five bores, wet to the last tread.
+**Turnstripe The Bowl Cat.** A striped cat of the floor above, full grown and as long as a cart, in the Turn Room at the top
+of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below the louvres. She came down the
+stair through the roof and found the one cool, still, dripping room on the floor, and lies by the bowl as she would by a
+pool, with the bronze rod of the Reeve's office held in the claws of her left forepaw like a cub. She fights in three.
+**Lying By**: she springs only on whoever crosses the line of the bowl's drip, and cuffs the nearest fighter back between
+springs. **Circling**: she rises and goes round the room with the bowl kept at her flank, raking the side she turns to.
+**At Bay**: with the stair to the floor above at her back, a leap the breadth of the room, a roar down the five bores and
+both forepaws on one fighter. The tail and the ears are the tell: the tail lifts off the tiles and the ears go flat to the
+skull before every spring. The rod in the left forepaw is the part: take the paw and the rod comes away whole.
+*The false story.* **The Sleeping Cat**: that a cat who lies by water with her eyes shut is asleep, so the raid goes past her
+along the wall to the stair. It began with a crew that waited out a cat that did not stir. She lies with her eyes open a slit,
+and the tail lifts. The stair beyond the Turn Room goes on through the roof beside the five bores, wet to the last tread.
 
 ### The flower and the fish of legend
 
@@ -364,7 +366,7 @@ Design reasons the content does not state:
   hoe is ground to a sliver before it is thrown away. What Thaluk buys of iron, salt and cloth from below climbs through the court of
   the Date Store on its way, and the pepper that goes down to 69 comes through it the other way.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 69 and 70 that is the Caravan-Warden at the head of the Treasury stair; between 70 and 71 it is the Water-Reeve in the
+  Between 69 and 70 that is the Caravan-Warden at the head of the Treasury stair; between 70 and 71 it is Turnstripe in the
   Turn Room, and until a raid has taken it the oasis sends nothing up and buys no teak down.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is the Windbreak Tamarisk, cut by stint from
   the wind side of the walls, and it makes every beam, haft, tally board and pole; a palm is a beam only when it has fallen. Leather
@@ -379,7 +381,7 @@ Design reasons the content does not state:
   pomegranate boiled for the flux, and syrup for the cough.
 - The keys that finish good gear come from fights read rightly: the Bowl Keeper's bowl, a Channel Keeper's pole-shoe, the Louver
   Keeper's cords, a Cover Snake's skin, a Skimmer's wing, a hornet's comb-paper, a squirrel's tail, a cub's claw, the Old Porcupine's
-  rattle, the Water-Reeve's rod, and the two fish of legend.
+  rattle, the Reeve's rod, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Lucerne Hare** (Field
 Hare), about all day and all year in the bed margins outside the oldest gardens; the **Sand Partridge** (Game Bird), in the thorn of
@@ -456,15 +458,14 @@ which and call them the bearer and the cutter, and say twins only to children.
   Boardkeeper's Garden; the Reeve's Garden and the Dry Gallery are hidden rooms, and the tower's three levels are the
   Cooling Hall, the Falls Stair and the Louver Gallery below the Turn Room. The boss rooms and the creatures are held
   to what the engine does. A statue's weapon is mounted on its head, so no keeper loses a blow by losing an arm: the
-  Bowl Keeper's bowl, the Channel Keeper's pole-shoe, the Louver Keeper's cords and the Water-Reeve's rod come away
+  Bowl Keeper's bowl, the Channel Keeper's pole-shoe and the Louver Keeper's cords come away
   whole with a broken arm, and the fight is the same. Only the head takes every blow away. The Old Porcupine's tail is
-  its weapon's mount, so breaking it does take every blow from it. No card can strike by the order the raid came into
-  the room, so the Water-Reeve's three phases differ in what they throw (a heavy tap on a drip of the master bowl, a
-  sweep of the ring, a harder last tap), and his rod strikes the fighter he has marked and not the first or the last in.
+  its weapon's mount, so breaking it does take every blow from it. The Bowl Cat's weapon is mounted on her claws, so breaking the left forepaw takes the rod and no blow from her; the rod is
+  the key.
   No card can make a fighter on the bank safe from a skimmer or a fighter in the open safe from a hornet, so those
   sentences of the book are in the codex as what the creatures do and not as where they cannot reach. A boss needs one
   phase of reinforcements: two Wall Hornets come for the weeping gum in the Old Porcupine's second phase and two
-  Channel Keepers lift their boards in the Water-Reeve's second, and the book names neither. The stair into the floor
+  Channel Keepers lift their boards in the Bowl Cat's second, and the book names neither. The stair into the floor
   starts from the Counting Court, the boss room of floor 69's Treasury.
 - **In the words, the larder and the rest.** The Gallery water is named **The Gallery Shafts**, because floor 42 already has a pattern
   called The Gallery; it is fished from the Sinker's Line, the Channel from The Channel and the Tanks from the Boardkeeper's Garden

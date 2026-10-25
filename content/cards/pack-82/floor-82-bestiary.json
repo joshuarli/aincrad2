@@ -776,8 +776,8 @@
     },
     {
       "card": "move",
-      "id": "tor-dam-mound-sweep",
-      "name": "mound sweep",
+      "id": "nestrasp-mound-heave",
+      "name": "mound heave",
       "known_as": null,
       "user": "natural",
       "kind": "area",
@@ -805,29 +805,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "tor-dam-tail-around-clutch",
-          "looks_like": "the tail curved around the mound",
+          "cue": "nestrasp-mound-steaming",
+          "looks_like": "the mound steaming in the cold air",
           "specificity": 2
         },
         {
           "at": 13,
-          "cue": "tor-dam-tail-rises",
-          "looks_like": "the tail lifting above the clutch",
+          "cue": "nestrasp-mound-top-moving",
+          "looks_like": "the top of the mound moving",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept",
-        "knocked down",
-        "struck across"
+        "heaved",
+        "threw down",
+        "burst under"
       ],
-      "description": "The Dam's tail sweeps the ground around the clutch."
+      "description": "The mound lifts as the hatch tears up through it, and the heave throws the front rank down."
     },
     {
       "card": "move",
-      "id": "tor-dam-clutch-bite",
-      "name": "clutch bite",
+      "id": "nestrasp-cluster-bite",
+      "name": "cluster bite",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -846,196 +846,8 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "bleeding",
-          "ticks": 90,
-          "on_self": false,
-          "chance": 750
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "tor-dam-tail-around-clutch",
-          "looks_like": "the tail curved around the mound",
-          "specificity": 1
-        }
-      ],
-      "lookalike_of": "tor-dam-mound-sweep",
-      "verbs": [
-        "bit",
-        "caught",
-        "pierced"
-      ],
-      "description": "The Dam bites the fighter at the front of the mound."
-    },
-    {
-      "card": "move",
-      "id": "tor-dam-hatchling-call",
-      "name": "hatchling rush",
-      "known_as": null,
-      "user": "natural",
-      "kind": "area",
-      "channel": "blunt",
-      "damage": 1200,
-      "accuracy": 1,
-      "startup": 24,
-      "active": 3,
-      "recovery": 36,
-      "stamina": 15,
-      "cooldown": 280,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "off-balance",
-          "ticks": 80,
-          "on_self": false,
-          "chance": 750
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "tor-dam-mound-shaking",
-          "looks_like": "the mound shuddering beneath the clutch",
-          "specificity": 2
-        },
-        {
-          "at": 12,
-          "cue": "tor-dam-clutch-breaking",
-          "looks_like": "the earth opening around the clutch",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "overran",
-        "struck",
-        "swarmed over"
-      ],
-      "description": "The clutch breaks and hatchlings spill from the mound across the raid."
-    },
-    {
-      "card": "move",
-      "id": "tor-dam-run",
-      "name": "mound run",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "blunt",
-      "damage": 3300,
-      "accuracy": 2,
-      "startup": 30,
-      "active": 3,
-      "recovery": 42,
-      "stamina": 18,
-      "cooldown": 380,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "off-balance",
-          "ticks": 130,
-          "on_self": false,
-          "chance": 750
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "tor-dam-hindlegs-set",
-          "looks_like": "the hindlegs braced beneath the body",
-          "specificity": 2
-        },
-        {
-          "at": 15,
-          "cue": "tor-dam-head-lowering",
-          "looks_like": "the head lowering toward the front fighter",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "charged",
-        "trampled",
-        "struck down"
-      ],
-      "description": "The Dam runs from the mound around the raid, striking the nearest fighter."
-    },
-    {
-      "card": "move",
-      "id": "tor-dam-ground-bite",
-      "name": "ground bite",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "pierce",
-      "damage": 1700,
-      "accuracy": 2,
-      "startup": 14,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 11,
-      "cooldown": 110,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "bleeding",
-          "ticks": 90,
-          "on_self": false,
-          "chance": 750
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "tor-dam-hindlegs-set",
-          "looks_like": "the hindlegs braced beneath the body",
-          "specificity": 1
-        }
-      ],
-      "lookalike_of": "tor-dam-run",
-      "verbs": [
-        "bit",
-        "caught",
-        "cut"
-      ],
-      "description": "With the clutch gone, the Dam lowers her head to bite whoever blocks her path away from the mound."
-    },
-    {
-      "card": "move",
-      "id": "tor-dam-dung-cloak",
-      "name": "dung cloak",
-      "known_as": null,
-      "user": "natural",
-      "kind": "area",
-      "channel": "blunt",
-      "damage": 1400,
-      "accuracy": 1,
-      "startup": 26,
-      "active": 3,
-      "recovery": 36,
-      "stamina": 16,
-      "cooldown": 300,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
           "status": "poisoned",
-          "ticks": 120,
+          "ticks": 100,
           "on_self": false,
           "chance": 750
         }
@@ -1043,29 +855,23 @@
       "tells": [
         {
           "at": 0,
-          "cue": "tor-dam-tail-around-clutch",
-          "looks_like": "the tail curved around the mound",
-          "specificity": 2
-        },
-        {
-          "at": 13,
-          "cue": "tor-dam-clutch-breaking",
-          "looks_like": "the earth opening around the clutch",
-          "specificity": 3
+          "cue": "nestrasp-mound-steaming",
+          "looks_like": "the mound steaming in the cold air",
+          "specificity": 1
         }
       ],
-      "lookalike_of": "tor-dam-clutch-bite",
+      "lookalike_of": "nestrasp-mound-heave",
       "verbs": [
-        "struck",
-        "fouled",
-        "overran"
+        "fastened on",
+        "bit",
+        "swarmed"
       ],
-      "description": "The mound breaks and the Dam's rush crosses the raid, as the false Dung Cloak story has it."
+      "description": "A knot of hatchlings comes out of the earth together and fastens on the fighter nearest the mound."
     },
     {
       "card": "move",
-      "id": "tor-dam-tail-clout",
-      "name": "tail clout",
+      "id": "nestrasp-heel-run",
+      "name": "heel run",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1093,34 +899,34 @@
       "tells": [
         {
           "at": 0,
-          "cue": "tor-dam-tail-rises",
-          "looks_like": "the tail lifting above the clutch",
+          "cue": "nestrasp-grass-flattening-outward",
+          "looks_like": "the grass flattening outward from the mound",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "clouted",
-        "struck",
-        "swept"
+        "ran under",
+        "tripped",
+        "scattered between"
       ],
-      "description": "The Dam's tail comes down on the fighter nearest the mound."
+      "description": "The first of the hatch runs between the fighters' feet and trips the one at the front."
     },
     {
       "card": "move",
-      "id": "tor-dam-clutch-crush",
-      "name": "clutch crush",
+      "id": "nestrasp-river-pour",
+      "name": "river pour",
       "known_as": null,
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 1300,
+      "damage": 1200,
       "accuracy": 1,
       "startup": 24,
       "active": 3,
-      "recovery": 35,
+      "recovery": 36,
       "stamina": 15,
-      "cooldown": 270,
+      "cooldown": 280,
       "aimable": false,
       "area": true,
       "min_proficiency": 0,
@@ -1137,23 +943,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "tor-dam-clutch-breaking",
-          "looks_like": "the earth opening around the clutch",
-          "specificity": 1
+          "cue": "nestrasp-dark-line-leaving-the-mound",
+          "looks_like": "a dark line running out from the mound",
+          "specificity": 2
+        },
+        {
+          "at": 12,
+          "cue": "nestrasp-line-widening-to-a-sheet",
+          "looks_like": "the line widening to a sheet",
+          "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "overran",
-        "struck",
-        "knocked aside"
+        "poured over",
+        "washed over",
+        "swept under"
       ],
-      "description": "The clutch breaks and loose earth rolls across everyone beside the mound."
+      "description": "The hatch leaves the mound as one dark sheet and pours across the raid."
     },
     {
       "card": "move",
-      "id": "tor-dam-hatchling-sweep",
-      "name": "hatchling sweep",
+      "id": "nestrasp-rock-drop",
+      "name": "rock drop",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -1181,18 +993,206 @@
       "tells": [
         {
           "at": 0,
-          "cue": "tor-dam-mound-shaking",
-          "looks_like": "the mound shuddering beneath the clutch",
+          "cue": "nestrasp-dark-line-leaving-the-mound",
+          "looks_like": "a dark line running out from the mound",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "nestrasp-river-pour",
+      "verbs": [
+        "dropped onto",
+        "bit",
+        "fastened on"
+      ],
+      "description": "Hatchlings run up the Tor's red rock and drop from it onto the rear rank."
+    },
+    {
+      "card": "move",
+      "id": "nestrasp-dung-roll",
+      "name": "dung roll",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1300,
+      "accuracy": 1,
+      "startup": 24,
+      "active": 3,
+      "recovery": 35,
+      "stamina": 15,
+      "cooldown": 270,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nestrasp-sheet-glistening-with-dung",
+          "looks_like": "the sheet glistening black with dung",
           "specificity": 1
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "bit",
+        "rolled over",
         "fouled",
-        "struck"
+        "streaked"
       ],
-      "description": "A hatchling bites at the nearest fighter as the clutch breaks."
+      "description": "The hatch rolls through the raid's feet and leaves its dung on every fighter it touches."
+    },
+    {
+      "card": "move",
+      "id": "nestrasp-scatter",
+      "name": "scatter",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "blunt",
+      "damage": 3300,
+      "accuracy": 2,
+      "startup": 30,
+      "active": 3,
+      "recovery": 42,
+      "stamina": 18,
+      "cooldown": 380,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 130,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nestrasp-diggers-scratching-from-every-lane",
+          "looks_like": "the scratching of the diggers coming in from every lane",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "nestrasp-hatch-breaking-for-the-raid",
+          "looks_like": "the hatch breaking toward the raid's feet",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "ran under",
+        "bore down",
+        "scattered over"
+      ],
+      "description": "Driven off by the mothers, the hatch runs through the raid and knocks the front fighter from his feet."
+    },
+    {
+      "card": "move",
+      "id": "nestrasp-last-bite",
+      "name": "last bite",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1700,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 24,
+      "stamina": 11,
+      "cooldown": 110,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nestrasp-diggers-scratching-from-every-lane",
+          "looks_like": "the scratching of the diggers coming in from every lane",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "nestrasp-scatter",
+      "verbs": [
+        "bit",
+        "tore at",
+        "caught"
+      ],
+      "description": "A clump of hatchlings with nowhere left to run turns on whoever stands in its way."
+    },
+    {
+      "card": "move",
+      "id": "nestrasp-late-egg-burst",
+      "name": "late egg burst",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 750
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "nestrasp-sheet-glistening-with-dung",
+          "looks_like": "the sheet glistening black with dung",
+          "specificity": 2
+        },
+        {
+          "at": 13,
+          "cue": "nestrasp-mound-lifting-again",
+          "looks_like": "the mound lifting again behind the raid",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": "nestrasp-dung-roll",
+      "verbs": [
+        "burst behind",
+        "threw down",
+        "poured over"
+      ],
+      "description": "The hatch that was said to be over comes out of the mound again behind the raid that waited for it to end."
     },
     {
       "card": "boss",
@@ -1327,74 +1327,65 @@
     },
     {
       "card": "boss",
-      "id": "tor-dam",
-      "title": "The Tor Dam",
+      "id": "nestrasp-the-long-hatch",
+      "title": "Nestrasp The Long Hatch",
       "floor": 82,
       "room": "the-nests",
       "creature": {
-        "id": "tor-dam",
-        "name": "The Tor Dam",
-        "plural": "Tor Dams",
+        "id": "nestrasp-the-long-hatch",
+        "name": "Nestrasp The Long Hatch",
+        "plural": "Long Hatches",
         "floor": 82,
         "zones": [
           "the-nests"
         ],
         "level": 92,
         "role": "field-boss",
-        "body": "lizard",
-        "bulk": 11000,
+        "body": "swarm",
+        "bulk": 9000,
         "attributes": {
-          "might": 19,
-          "agility": 9,
-          "endurance": 20,
-          "perception": 16,
-          "will": 18,
+          "might": 15,
+          "agility": 17,
+          "endurance": 18,
+          "perception": 18,
+          "will": 12,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "tor-dam-head",
-            "name": "mound jaws",
-            "type": "bite",
-            "power": 9,
+            "id": "nestrasp-the-long-hatch-jaws",
+            "name": "a river of small jaws",
+            "type": "basking-jaws",
+            "power": 8,
             "channel": "pierce",
             "accuracy": 2,
-            "penetration": 240
-          },
-          {
-            "id": "tor-dam-tail",
-            "name": "clutch tail",
-            "type": "tail",
-            "power": 8,
-            "channel": "blunt",
-            "accuracy": 0,
-            "penetration": 100
+            "penetration": 160
           }
         ],
         "wears": [],
         "hide": {
-          "slash": 6,
-          "pierce": 5,
-          "blunt": 5,
+          "slash": 3,
+          "pierce": 2,
+          "blunt": 3,
           "fire": 1
         },
         "moves": [
-          "tor-dam-mound-sweep",
-          "tor-dam-clutch-bite",
-          "tor-dam-tail-clout",
-          "tor-dam-hatchling-call",
-          "tor-dam-clutch-crush",
-          "tor-dam-hatchling-sweep",
-          "tor-dam-run",
-          "tor-dam-ground-bite",
-          "tor-dam-dung-cloak"
+          "nestrasp-mound-heave",
+          "nestrasp-cluster-bite",
+          "nestrasp-heel-run",
+          "nestrasp-river-pour",
+          "nestrasp-rock-drop",
+          "nestrasp-dung-roll",
+          "nestrasp-scatter",
+          "nestrasp-last-bite",
+          "nestrasp-late-egg-burst"
         ],
         "behavior": {
-          "doctrine": "warden",
-          "boldness": 1000,
+          "doctrine": "mob",
+          "boldness": 900,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Holds the mound until the clutch breaks, then runs around the raid; the false Dung Cloak story gives no cover from her sight."
+          "notes": "Comes up through the great mound in knots, then pours from it across the Nests and up the Tor's rock; the diggers' scratching drives it through the raid. The rear of the hatch is a part: scattered, the last clump has nothing to follow."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1402,8 +1393,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "hindlegs",
-            "drop": "tor-dam-hind-claw",
+            "part": "rear",
+            "drop": "nestrasp-s-egg-tooth",
             "disables": []
           }
         ],
@@ -1415,64 +1406,64 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "The oldest female monitor on the great mound at the foot of the Roof Stair, with her clutch warm in the rot beneath her. She leaves the mound only when the clutch breaks.",
-        "tell": "The top of the mound shifts a breath before the clutch comes through the earth.",
+        "lore": "The hatch of the great mound at the foot of the Roof Stair, which every female of the floor lays one egg in on Nest Day and which has never been without a clutch at term. It comes up out of the red earth in a river of cat-sized lizards black with dung, and meeting it is meeting the whole of the floor's young at once.",
+        "tell": "The mound steams in the cold hours and the grass flattens outward from it a breath before the hatch comes; when the diggers' scratching starts in the lanes the hatch breaks for the raid's feet. The egg tooth comes off the rear of the hatch when it is scattered.",
         "verbs": [
-          "swept",
-          "bit",
-          "charged"
+          "poured over",
+          "fastened on",
+          "ran under"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "On the Mound",
+          "pattern": "Under the Mound",
           "moves": [
-            "tor-dam-mound-sweep",
-            "tor-dam-clutch-bite",
-            "tor-dam-tail-clout"
+            "nestrasp-mound-heave",
+            "nestrasp-cluster-bite",
+            "nestrasp-heel-run"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Holds the clutch and sweeps its three-pace ring, biting whoever stands in front."
+          "behavior": "Comes up through the great mound in knots that fasten on the fighter nearest it, the earth heaving between and the first of the hatch running between the feet."
         },
         {
           "below": 640,
-          "pattern": "The Clutch Breaks",
+          "pattern": "The River",
           "moves": [
-            "tor-dam-hatchling-call",
-            "tor-dam-clutch-crush",
-            "tor-dam-hatchling-sweep"
+            "nestrasp-river-pour",
+            "nestrasp-rock-drop",
+            "nestrasp-dung-roll"
+          ],
+          "adds": null,
+          "status": null,
+          "behavior": "Leaves the mound as a dark sheet that pours across the Nests and up the Tor's rock, dropping onto the rear rank and fouling every fighter it rolls through."
+        },
+        {
+          "below": 300,
+          "pattern": "The Mothers Come",
+          "moves": [
+            "nestrasp-scatter",
+            "nestrasp-last-bite",
+            "nestrasp-rock-drop"
           ],
           "adds": {
-            "monster": "palm-hatchling",
+            "monster": "nest-mother",
             "count": 2,
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "A heavy blow shakes the clutch open; hatchlings spill across the raid while the Dam stays by the mound."
-        },
-        {
-          "below": 300,
-          "pattern": "Off the Mound",
-          "moves": [
-            "tor-dam-run",
-            "tor-dam-ground-bite",
-            "tor-dam-hatchling-sweep"
-          ],
-          "adds": null,
-          "status": null,
-          "behavior": "Leaves the mound at a run and circles the raid, biting whoever comes within reach."
+          "behavior": "The females come in along the lanes to dig, scratching, and the hatch is driven off the mound and through the raid while the mothers close on the mound."
         }
       ],
       "rumor": {
-        "phase": 1,
-        "believed": "The Dung Cloak",
+        "phase": 2,
+        "believed": "The Last Egg",
         "moves": [
-          "tor-dam-dung-cloak"
+          "nestrasp-late-egg-burst"
         ]
       },
-      "reward": "tor-dam-hind-claw",
+      "reward": "nestrasp-s-egg-tooth",
       "recommended_party": 21,
       "recommended_level": 92
     }

@@ -28,7 +28,7 @@ item "Salt Puma's Haunch Sinew" {
     sell-price 0
 }
 
-item "Lip Condor's Wing Quill" {
+item "Feltwake's Wing Quill" {
     rarity "rare"
     kind "key"
     buy-price 0

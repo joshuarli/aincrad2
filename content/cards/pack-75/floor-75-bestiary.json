@@ -835,13 +835,13 @@
     },
     {
       "card": "boss",
-      "id": "the-skull-reaper",
-      "title": "The Skull Reaper",
+      "id": "exuvian-the-skull-reaper",
+      "title": "Exuvian The Skull Reaper",
       "floor": 75,
       "room": "hypogeum-crown",
       "creature": {
-        "id": "the-skull-reaper",
-        "name": "The Skull Reaper",
+        "id": "exuvian-the-skull-reaper",
+        "name": "Exuvian The Skull Reaper",
         "plural": "Skull Reapers",
         "floor": 75,
         "zones": [
@@ -861,7 +861,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-skull-reaper-scythes",
+            "id": "exuvian-the-skull-reaper-scythes",
             "name": "scythes",
             "type": "raptorial",
             "power": 9,
@@ -878,15 +878,15 @@
           "fire": 1
         },
         "moves": [
-          "the-skull-reaper-scythe-cross",
-          "the-skull-reaper-scythe-drag",
-          "the-skull-reaper-skull-nod",
-          "the-skull-reaper-moult-heave",
-          "the-skull-reaper-husk-spill",
-          "the-skull-reaper-bare-scythe-cross",
-          "the-skull-reaper-bare-coil",
-          "the-skull-reaper-bare-bite",
-          "the-skull-reaper-skull-crack-stroke"
+          "exuvian-the-skull-reaper-scythe-cross",
+          "exuvian-the-skull-reaper-scythe-drag",
+          "exuvian-the-skull-reaper-skull-nod",
+          "exuvian-the-skull-reaper-moult-heave",
+          "exuvian-the-skull-reaper-husk-spill",
+          "exuvian-the-skull-reaper-bare-scythe-cross",
+          "exuvian-the-skull-reaper-bare-coil",
+          "exuvian-the-skull-reaper-bare-bite",
+          "exuvian-the-skull-reaper-skull-crack-stroke"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -902,7 +902,7 @@
         "breakable": [
           {
             "part": "right-forelimb",
-            "drop": "the-skull-reaper-s-scythe",
+            "drop": "exuvian-s-scythe",
             "disables": []
           }
         ],
@@ -927,9 +927,9 @@
           "below": 1000,
           "pattern": "Husked",
           "moves": [
-            "the-skull-reaper-scythe-cross",
-            "the-skull-reaper-scythe-drag",
-            "the-skull-reaper-skull-nod"
+            "exuvian-the-skull-reaper-scythe-cross",
+            "exuvian-the-skull-reaper-scythe-drag",
+            "exuvian-the-skull-reaper-skull-nod"
           ],
           "adds": null,
           "status": null,
@@ -939,8 +939,8 @@
           "below": 600,
           "pattern": "Moulting",
           "moves": [
-            "the-skull-reaper-moult-heave",
-            "the-skull-reaper-husk-spill"
+            "exuvian-the-skull-reaper-moult-heave",
+            "exuvian-the-skull-reaper-husk-spill"
           ],
           "adds": {
             "monster": "husk-centipede",
@@ -954,9 +954,9 @@
           "below": 300,
           "pattern": "Bare",
           "moves": [
-            "the-skull-reaper-bare-scythe-cross",
-            "the-skull-reaper-bare-coil",
-            "the-skull-reaper-bare-bite"
+            "exuvian-the-skull-reaper-bare-scythe-cross",
+            "exuvian-the-skull-reaper-bare-coil",
+            "exuvian-the-skull-reaper-bare-bite"
           ],
           "adds": null,
           "status": null,
@@ -967,7 +967,7 @@
         "phase": 1,
         "believed": "The Skull",
         "moves": [
-          "the-skull-reaper-skull-crack-stroke"
+          "exuvian-the-skull-reaper-skull-crack-stroke"
         ]
       },
       "reward": "reapers-cast-scythe",
@@ -2045,7 +2045,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-scythe-cross",
+      "id": "exuvian-the-skull-reaper-scythe-cross",
       "name": "crossed scythes",
       "known_as": null,
       "user": "natural",
@@ -2074,19 +2074,19 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-pale-plates-lifting-along-the-wall",
+          "cue": "exuvian-pale-plates-lifting-along-the-wall",
           "looks_like": "the pale plates along the wall lifting and settling in a line",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "skull-reaper-forelimbs-rising-out-of-the-drift",
+          "cue": "exuvian-forelimbs-rising-out-of-the-drift",
           "looks_like": "two jointed legs rising out of the drift",
           "specificity": 2
         },
         {
           "at": 24,
-          "cue": "skull-reaper-both-scythes-crossed-overhead",
+          "cue": "exuvian-both-scythes-crossed-overhead",
           "looks_like": "both scythes crossed high over the husk",
           "specificity": 3
         }
@@ -2101,7 +2101,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-scythe-drag",
+      "id": "exuvian-the-skull-reaper-scythe-drag",
       "name": "dragged scythes",
       "known_as": null,
       "user": "natural",
@@ -2130,13 +2130,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-pale-plates-lifting-along-the-wall",
+          "cue": "exuvian-pale-plates-lifting-along-the-wall",
           "looks_like": "the pale plates along the wall lifting and settling in a line",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "skull-reaper-scythes-trailing-low-along-the-floor",
+          "cue": "exuvian-scythes-trailing-low-along-the-floor",
           "looks_like": "the scythes trailing low along the floor",
           "specificity": 2
         }
@@ -2151,7 +2151,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-skull-nod",
+      "id": "exuvian-the-skull-reaper-skull-nod",
       "name": "nod of the husk",
       "known_as": null,
       "user": "natural",
@@ -2180,7 +2180,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-pale-skull-dipping",
+          "cue": "exuvian-pale-skull-dipping",
           "looks_like": "the pale skull dipping on its neck",
           "specificity": 1
         }
@@ -2195,7 +2195,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-moult-heave",
+      "id": "exuvian-the-skull-reaper-moult-heave",
       "name": "heave out of the husk",
       "known_as": null,
       "user": "natural",
@@ -2224,13 +2224,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-skull-cracking-along-its-seam",
+          "cue": "exuvian-skull-cracking-along-its-seam",
           "looks_like": "the pale skull cracking along its seam",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "skull-reaper-husk-splitting-down-the-back",
+          "cue": "exuvian-husk-splitting-down-the-back",
           "looks_like": "the husk splitting down the long back",
           "specificity": 3
         }
@@ -2245,7 +2245,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-husk-spill",
+      "id": "exuvian-the-skull-reaper-husk-spill",
       "name": "spill of husks",
       "known_as": null,
       "user": "natural",
@@ -2274,13 +2274,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-skull-cracking-along-its-seam",
+          "cue": "exuvian-skull-cracking-along-its-seam",
           "looks_like": "the pale skull cracking along its seam",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "skull-reaper-drifts-sliding-from-the-walls",
+          "cue": "exuvian-drifts-sliding-from-the-walls",
           "looks_like": "the drifts of cast skins sliding from the walls",
           "specificity": 3
         }
@@ -2295,7 +2295,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-bare-scythe-cross",
+      "id": "exuvian-the-skull-reaper-bare-scythe-cross",
       "name": "bare crossed scythes",
       "known_as": null,
       "user": "natural",
@@ -2324,13 +2324,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-bare-legs-gathering-under-it",
+          "cue": "exuvian-bare-legs-gathering-under-it",
           "looks_like": "the bare pale legs gathering under the body",
           "specificity": 1
         },
         {
           "at": 12,
-          "cue": "skull-reaper-both-scythes-lifting-together",
+          "cue": "exuvian-both-scythes-lifting-together",
           "looks_like": "both scythes lifting together",
           "specificity": 3
         }
@@ -2345,7 +2345,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-bare-coil",
+      "id": "exuvian-the-skull-reaper-bare-coil",
       "name": "bare coil",
       "known_as": null,
       "user": "natural",
@@ -2374,13 +2374,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-bare-legs-gathering-under-it",
+          "cue": "exuvian-bare-legs-gathering-under-it",
           "looks_like": "the bare pale legs gathering under the body",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "skull-reaper-long-body-curving-round-the-dome",
+          "cue": "exuvian-long-body-curving-round-the-dome",
           "looks_like": "the long body curving round the dome",
           "specificity": 2
         }
@@ -2395,7 +2395,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-bare-bite",
+      "id": "exuvian-the-skull-reaper-bare-bite",
       "name": "bite of the bare jaws",
       "known_as": null,
       "user": "natural",
@@ -2424,7 +2424,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-bare-jaws-opening",
+          "cue": "exuvian-bare-jaws-opening",
           "looks_like": "the bare jaws opening under the scythes",
           "specificity": 2
         }
@@ -2439,7 +2439,7 @@
     },
     {
       "card": "move",
-      "id": "the-skull-reaper-skull-crack-stroke",
+      "id": "exuvian-the-skull-reaper-skull-crack-stroke",
       "name": "stroke on the cracked skull",
       "known_as": null,
       "user": "natural",
@@ -2468,24 +2468,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "skull-reaper-pale-plates-lifting-along-the-wall",
+          "cue": "exuvian-pale-plates-lifting-along-the-wall",
           "looks_like": "the pale plates along the wall lifting and settling in a line",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "skull-reaper-forelimbs-rising-out-of-the-drift",
+          "cue": "exuvian-forelimbs-rising-out-of-the-drift",
           "looks_like": "two jointed legs rising out of the drift",
           "specificity": 2
         },
         {
           "at": 24,
-          "cue": "skull-reaper-pale-skull-lowering-to-the-floor",
+          "cue": "exuvian-pale-skull-lowering-to-the-floor",
           "looks_like": "the pale skull lowering to the floor between the scythes",
           "specificity": 3
         }
       ],
-      "lookalike_of": "the-skull-reaper-scythe-cross",
+      "lookalike_of": "exuvian-the-skull-reaper-scythe-cross",
       "verbs": [
         "lowered the skull over",
         "cut down",

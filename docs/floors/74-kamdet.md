@@ -324,7 +324,7 @@ hurt, so the raid draws her to a far clearing and fights her there. She goes bac
 
 ### The floor boss
 
-**The Seat Lord.** The lord of the lords: a lizard-man as big as a horse, in the great seat at the head of the Seat Stair, a seat
+**Detkhul The Seat Lord.** The lord of the lords: a lizard-man as big as a horse, in the great seat at the head of the Seat Stair, a seat
 of dark stone cut for something his size, at the head of the Hall Floor, where every square is a hearthstone of its own shape. A
 high window throws the noon sun on his seat, and the bearers' stones keep it the rest of the day. A raid. In *Cold Seat* he sits
 and reaches, a long blade across the width of the seat, heavy and not quick; in *Warm Seat*, when the seat's stone is hot, he is
@@ -366,7 +366,7 @@ Design reasons the content does not state:
   Barkam on 75, for the lofts. Iron and cloth are the dear things: a pair of pit tongs is a household's saving and a seat cloth is
   a bearer's wage.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 73 and 74 that is the Drum Tiger in the Chair Hall at the top of the Drum House; between 74 and 75 it is the Seat Lord
+  Between 73 and 74 that is Khoruth in the Chair Hall at the top of the Drum House; between 74 and 75 it is Detkhul
   on the Hall Floor, and until a raid has taken him Kamdet sends nothing up and buys no lime down.
 - Wood is not scarce, and the content marks none: beech for hafts, handles and charcoal, fir for planks, shields and beams.
   Leather is boar and roe tanned in fir bark, red-brown and stiff, and the tea-coloured reptile hide of 73 for the better coats.
@@ -378,7 +378,7 @@ Design reasons the content does not state:
   fir pitch on a cut, fir-tip tea for a cough, beech charcoal ground fine for the flux, and the flower's leaf on a burn.
 - The keys that finish good gear come from fights read rightly: a bearer's sling, a Warden's shield rim, a Skirmisher's
   spear-head, a hound's collar, a bear's torn cone, a Hearth Boar's tusk, a Seat Eagle's hood, the Gate Warden's sword-hilt, the
-  Old Mast Bear's claw and a chip of the Seat Lord's bed-stone.
+  Old Mast Bear's claw and a chip of Detkhul's bed-stone.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Clearing Hare**
 (Field Hare), about all day and all year, in the bowls by Kamdet; the **Beech Roe** (Venison, wants the Hunting Bow), at dawn and
@@ -438,7 +438,7 @@ child's line.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them, with one correction: the
   Gate Warden strayed down the stair from the gate of Collinia, not up it. The book adds the Noon Cut, the Moot Floor, the Warm
   Table, the Funnel and its drum, the Stair Kerb, the lesser seats and the Lords' Seat, the Ham Lofts, the Pitch Yard, the Slab
-  Cut, three tells for the three flights, the bed-stone as the Seat Lord's part, three game and two doubles. The sketch's trade
+  Cut, three tells for the three flights, the bed-stone as Detkhul's part, three game and two doubles. The sketch's trade
   table gains pitch to 71 and 75, charcoal to 72, 73 and 75, salt boar to 75, ham to 72, lime from 75, rock salt from 69, and
   shrimp paste, honey, wax and hide from 73. The sketch's shadow-tracing is kept, and the figure's tail goes the way of its face.
 - **Against the spine.** None. The water goes by the Funnel to 73 as the spine has it, the cones go over the rim, the sand comes
@@ -451,7 +451,7 @@ child's line.
   the leaf pits) and the Mast Grove (the core, where the Old Mast Bear bars the Foot Flight). The Low Wood is not a zone: the
   Funnel is a water fished from the Sun Clearings, its grikes a trap there. The Cold Mouths are fished from Kamdet and the Mast
   Water from the Beech Wood. The boss room is the **Hall Floor** and the three flights are the **Foot Flight**, the **Warders'
-  Flight** and the **Lords' Flight**; the Old Mast Bear's false story is imported as **The Long Memory** and the Seat Lord's
+  Flight** and the **Lords' Flight**; the Old Mast Bear's false story is imported as **The Long Memory** and Detkhul's
   as **The Shuttered Window**.
 - **Moves.** Creature weapons carry no reach and a doctrine reads no hour, ground, hood or sling. The Stone-Bearer's stone does
   not cool: its swing has a cooldown of 380 ticks, and a cut sling lays no burning ground, only gives up the sling at the
@@ -461,7 +461,7 @@ child's line.
   broken. The Gate Warden is met on the first and third flights as well as at the gate, and its blow is a heavy with a
   cooldown of 400 ticks. The Seat Warden is a `vanguard`, so its own two moves never fire and its halberd thrust is the family's.
   The Hearth Boar's hide is high against a slash and low against a thrust, and nothing makes a cut bleed it faster.
-- **The bosses.** No body plan has a seat, so the Seat Lord's bed-stone chip is the key of his right hand, the one that grips
+- **The bosses.** No body plan has a seat, so Detkhul's bed-stone chip is the key of his right hand, the one that grips
   the hot stone in *Held Stone*; the cold seat is the first phase and the warm seat is the second, which begins at 650
   permille and is hasted, not lit by the sun. The Held Stone phase calls one Stone-Bearer. A move cannot put `mending` on its
   user, so the Old Mast Bear's mast meal is a heal and the heap at the foot of the Old Beech is not a part: the raid cannot

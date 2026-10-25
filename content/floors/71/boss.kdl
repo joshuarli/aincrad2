@@ -1,11 +1,11 @@
 // Imported from content cards.
-// The Knot, lord of floor 71. A ball of snakes as big as a cart, a hundred snakes for its parts, wound together at the top of the Catch where the warm air comes out of the shaft. Every flood drives the snakes of the flats up the tower, and those that reach the top do not leave.
+// Senthal The Flood Knot, lord of floor 71. A ball of snakes as big as a cart, a hundred snakes for its parts, wound together at the top of the Catch where the warm air comes out of the shaft. Every flood drives the snakes of the flats up the tower, and those that reach the top do not leave.
 
 world {
     pattern "Knotted" {
     }
 
-    pattern "Unwound (The Knot)" {
+    pattern "Unwound (Senthal The Flood Knot)" {
     }
 
     pattern "Down the Shaft" {
@@ -14,7 +14,7 @@ world {
     pattern "The Torpid Den" {
     }
 
-    boss "The Knot" {
+    boss "Senthal The Flood Knot" {
         location "Knot's Landing"
         sentinel "Snake Raft"
         reward "Snake-Loop Pole"
@@ -24,26 +24,26 @@ world {
         raid-min-level 84
         raid-min-size 3
         phase 1 below-hp=1000 pattern="Knotted" hp=6531
-        phase 2 below-hp=640 pattern="Unwound (The Knot)" hp=6168
+        phase 2 below-hp=640 pattern="Unwound (Senthal The Flood Knot)" hp=6168
         phase 3 below-hp=300 pattern="Down the Shaft" hp=5443
     }
 }
 
 battle {
-    cue "knot-ball-turning-slowly-on-the-landing"
-    cue "knot-coils-opening-on-the-nearest-man"
-    cue "knot-warm-breath-stirring-the-coils"
-    cue "knot-lines-of-snakes-paying-out-along-the-landing"
-    cue "knot-lines-swinging-the-width-of-the-landing"
-    cue "knot-heart-of-the-ball-lying-bare"
-    cue "knot-oldest-snakes-reaching-from-the-heart"
-    cue "knot-ball-pouring-over-the-lip-of-the-shaft"
-    cue "knot-wall-dark-with-climbing-snakes"
-    cue "knot-heads-rising-over-the-lip"
-    cue "knot-coils-lying-slack-on-the-stone"
+    cue "senthal-ball-turning-slowly-on-the-landing"
+    cue "senthal-coils-opening-on-the-nearest-man"
+    cue "senthal-warm-breath-stirring-the-coils"
+    cue "senthal-lines-of-snakes-paying-out-along-the-landing"
+    cue "senthal-lines-swinging-the-width-of-the-landing"
+    cue "senthal-heart-of-the-ball-lying-bare"
+    cue "senthal-oldest-snakes-reaching-from-the-heart"
+    cue "senthal-ball-pouring-over-the-lip-of-the-shaft"
+    cue "senthal-wall-dark-with-climbing-snakes"
+    cue "senthal-heads-rising-over-the-lip"
+    cue "senthal-coils-lying-slack-on-the-stone"
 
     // The ball turns on the landing until the man standing against it is inside the coils, and the coils close.
-    ability "knot-slow-coil-take" tags="melee heavy blunt natural knotted" {
+    ability "senthal-slow-coil-take" tags="melee heavy blunt natural knotted" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=22
@@ -53,14 +53,14 @@ battle {
                 effect "apply-status" "constricted" ticks=112
             }
         }
-        telegraph at=0 cue="knot-ball-turning-slowly-on-the-landing" specificity=1
-        telegraph at=18 cue="knot-coils-opening-on-the-nearest-man" specificity=3
+        telegraph at=0 cue="senthal-ball-turning-slowly-on-the-landing" specificity=1
+        telegraph at=18 cue="senthal-coils-opening-on-the-nearest-man" specificity=3
         interrupt by="stagger"
         cooldown 380
     }
 
     // The coils draw tighter on a man already held, without the ball turning.
-    ability "knot-coil-tighten" tags="melee skill blunt natural knotted" {
+    ability "senthal-coil-tighten" tags="melee skill blunt natural knotted" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=10
@@ -70,13 +70,13 @@ battle {
                 effect "apply-status" "constricted" ticks=24
             }
         }
-        telegraph at=0 cue="knot-warm-breath-stirring-the-coils" specificity=2
+        telegraph at=0 cue="senthal-warm-breath-stirring-the-coils" specificity=2
         interrupt by="stagger"
         cooldown 140
     }
 
     // The ball pays itself out in lines of snakes that sweep the width of the landing and bite everyone they cross.
-    ability "knot-line-sweep" tags="melee area pointed natural unwound-the-knot" {
+    ability "senthal-line-sweep" tags="melee area pointed natural unwound-senthal-the-flood-knot" {
         intent "damage" "area"
         phases startup=20 resolve=3 recovery=34
         cost stamina=14
@@ -86,14 +86,14 @@ battle {
                 effect "apply-status" "poisoned" ticks=112
             }
         }
-        telegraph at=0 cue="knot-lines-of-snakes-paying-out-along-the-landing" specificity=2
-        telegraph at=10 cue="knot-lines-swinging-the-width-of-the-landing" specificity=3
+        telegraph at=0 cue="senthal-lines-of-snakes-paying-out-along-the-landing" specificity=2
+        telegraph at=10 cue="senthal-lines-swinging-the-width-of-the-landing" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
     // The oldest snakes, bound in one another at the heart, reach out of it at the fighter nearest and bite.
-    ability "knot-bare-heart-bite" tags="melee heavy pointed natural unwound-the-knot" {
+    ability "senthal-bare-heart-bite" tags="melee heavy pointed natural unwound-senthal-the-flood-knot" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=44
         cost stamina=22
@@ -103,14 +103,14 @@ battle {
                 effect "apply-status" "poisoned" ticks=160
             }
         }
-        telegraph at=0 cue="knot-heart-of-the-ball-lying-bare" specificity=2
-        telegraph at=14 cue="knot-oldest-snakes-reaching-from-the-heart" specificity=3
+        telegraph at=0 cue="senthal-heart-of-the-ball-lying-bare" specificity=2
+        telegraph at=14 cue="senthal-oldest-snakes-reaching-from-the-heart" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
     // A line drawn back toward the heart bites what lies in its path on the way.
-    ability "knot-line-draw-back" tags="melee skill pointed natural unwound-the-knot" {
+    ability "senthal-line-draw-back" tags="melee skill pointed natural unwound-senthal-the-flood-knot" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=28
         cost stamina=10
@@ -120,13 +120,13 @@ battle {
                 effect "apply-status" "poisoned" ticks=32
             }
         }
-        telegraph at=0 cue="knot-lines-of-snakes-paying-out-along-the-landing" specificity=1
+        telegraph at=0 cue="senthal-lines-of-snakes-paying-out-along-the-landing" specificity=1
         interrupt by="stagger"
         cooldown 160
     }
 
     // The mass pours over the lip of the shaft and comes back up the wall in a wave onto the landing.
-    ability "knot-shaft-pour" tags="melee area blunt natural down-the-shaft" {
+    ability "senthal-shaft-pour" tags="melee area blunt natural down-the-shaft" {
         intent "damage" "area"
         phases startup=22 resolve=3 recovery=36
         cost stamina=14
@@ -136,14 +136,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=70
             }
         }
-        telegraph at=0 cue="knot-ball-pouring-over-the-lip-of-the-shaft" specificity=2
-        telegraph at=12 cue="knot-wall-dark-with-climbing-snakes" specificity=3
+        telegraph at=0 cue="senthal-ball-pouring-over-the-lip-of-the-shaft" specificity=2
+        telegraph at=12 cue="senthal-wall-dark-with-climbing-snakes" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
     // Snakes come up the inside of the shaft under the stair and strike at whoever stands at the lip.
-    ability "knot-wall-climb-bite" tags="melee heavy pointed natural down-the-shaft" {
+    ability "senthal-wall-climb-bite" tags="melee heavy pointed natural down-the-shaft" {
         intent "damage" "single"
         phases startup=26 resolve=3 recovery=42
         cost stamina=20
@@ -153,14 +153,14 @@ battle {
                 effect "apply-status" "poisoned" ticks=144
             }
         }
-        telegraph at=0 cue="knot-wall-dark-with-climbing-snakes" specificity=2
-        telegraph at=14 cue="knot-heads-rising-over-the-lip" specificity=3
+        telegraph at=0 cue="senthal-wall-dark-with-climbing-snakes" specificity=2
+        telegraph at=14 cue="senthal-heads-rising-over-the-lip" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
     // A single line left outside the ball lashes across the landing as the rest comes up the wall.
-    ability "knot-last-line" tags="melee skill pointed natural down-the-shaft" {
+    ability "senthal-last-line" tags="melee skill pointed natural down-the-shaft" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=30
         cost stamina=10
@@ -170,37 +170,37 @@ battle {
                 effect "apply-status" "poisoned" ticks=50
             }
         }
-        telegraph at=0 cue="knot-ball-pouring-over-the-lip-of-the-shaft" specificity=1
+        telegraph at=0 cue="senthal-ball-pouring-over-the-lip-of-the-shaft" specificity=1
         interrupt by="stagger"
         cooldown 180
     }
 
     // The ball turning once on the landing and lying slack, the sight a raid has in mind when it climbs in the cool of the early morning.
-    ability "knot-torpid-turn" tags="melee utility blunt natural the-torpid-den" {
+    ability "senthal-torpid-turn" tags="melee utility blunt natural the-torpid-den" {
         intent "defense"
         phases startup=26 resolve=1 recovery=20
         cost stamina=0
-        telegraph at=0 cue="knot-ball-turning-slowly-on-the-landing" specificity=1
-        telegraph at=14 cue="knot-coils-lying-slack-on-the-stone" specificity=2
+        telegraph at=0 cue="senthal-ball-turning-slowly-on-the-landing" specificity=1
+        telegraph at=14 cue="senthal-coils-lying-slack-on-the-stone" specificity=2
         interrupt by="stagger"
         cooldown 320
     }
 
-    equipment "the-knot-coils" slot="natural" natural=#true {
+    equipment "senthal-the-flood-knot-coils" slot="natural" natural=#true {
         weapon family="snake-coil" power=7 channel="blunt" penetration=160 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "knot-slow-coil-take"
-        grants "knot-coil-tighten"
-        grants "knot-line-sweep"
-        grants "knot-bare-heart-bite"
-        grants "knot-line-draw-back"
-        grants "knot-shaft-pour"
-        grants "knot-wall-climb-bite"
-        grants "knot-last-line"
-        grants "knot-torpid-turn"
+        grants "senthal-slow-coil-take"
+        grants "senthal-coil-tighten"
+        grants "senthal-line-sweep"
+        grants "senthal-bare-heart-bite"
+        grants "senthal-line-draw-back"
+        grants "senthal-shaft-pour"
+        grants "senthal-wall-climb-bite"
+        grants "senthal-last-line"
+        grants "senthal-torpid-turn"
     }
 
-    equipment "the-knot-hide" slot="hide" natural=#true {
+    equipment "senthal-the-flood-knot-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -212,7 +212,7 @@ battle {
     }
 
     // Its first coils turn slowly and take whoever stands against them; paid out, the lines sweep the landing and for a breath the heart of the ball lies bare; poured over the lip, it comes up the walls under the stair. It is never cold at the top of the Catch, and the slow turn of the ball is no sign of a sleeper. The heart-skin comes off the rear clump when it is broken.
-    species "the-knot" body="swarm" doctrine="warden" bulk=12000 tags="serpent swarm boss fieldboss" {
+    species "senthal-the-flood-knot" body="swarm" doctrine="warden" bulk=12000 tags="serpent swarm boss fieldboss" {
         attribute "might" 19
         attribute "agility" 9
         attribute "endurance" 20
@@ -224,80 +224,80 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "the-knot-coils"
-        natural "the-knot-hide"
+        natural "senthal-the-flood-knot-coils"
+        natural "senthal-the-flood-knot-hide"
         ability "advance"
     }
 
     // Turns slowly on the landing and takes the man standing against it into its coils, a heavy take when it is ready and a tightening between.
-    doctrine "the-knot-phase-1" {
+    doctrine "senthal-the-flood-knot-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="knot-slow-coil-take" target="highest(threat)"
-        rule do="knot-coil-tighten" target="highest(threat)"
+        rule do="senthal-slow-coil-take" target="highest(threat)"
+        rule do="senthal-coil-tighten" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
     // Pays itself out along the landing in lines that sweep its width, and in the breath after each sweep the heart of the ball lies bare and strikes at the nearest, the lines drawing back between.
-    doctrine "the-knot-phase-2" {
+    doctrine "senthal-the-flood-knot-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="knot-bare-heart-bite" target="highest(threat)"
-        rule do="knot-line-draw-back" target="highest(threat)"
-        rule do="knot-line-sweep"
+        rule do="senthal-bare-heart-bite" target="highest(threat)"
+        rule do="senthal-line-draw-back" target="highest(threat)"
+        rule do="senthal-line-sweep"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
     // Pours over the lip of the shaft and comes up the walls under the stair, striking at the lip and across the landing while two rafts of the flood's snakes come up the Catch to it.
-    doctrine "the-knot-phase-3" {
+    doctrine "senthal-the-flood-knot-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="knot-wall-climb-bite" target="highest(threat)"
-        rule do="knot-last-line" target="highest(threat)"
-        rule do="knot-shaft-pour"
+        rule do="senthal-wall-climb-bite" target="highest(threat)"
+        rule do="senthal-last-line" target="highest(threat)"
+        rule do="senthal-shaft-pour"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Knot" species="the-knot" sentinel="snake-raft" {
-        phase below=1000 doctrine="the-knot-phase-1" {
+    boss mirrors-boss="Senthal The Flood Knot" species="senthal-the-flood-knot" sentinel="snake-raft" {
+        phase below=1000 doctrine="senthal-the-flood-knot-phase-1" {
         }
-        phase below=640 doctrine="the-knot-phase-2" {
+        phase below=640 doctrine="senthal-the-flood-knot-phase-2" {
         }
-        phase below=300 doctrine="the-knot-phase-3" {
+        phase below=300 doctrine="senthal-the-flood-knot-phase-3" {
             reinforcement species="snake-raft" count=2
         }
         pattern "Knotted" tag="knotted"
-        pattern "Unwound (The Knot)" tag="unwound-the-knot"
+        pattern "Unwound (Senthal The Flood Knot)" tag="unwound-senthal-the-flood-knot"
         pattern "Down the Shaft" tag="down-the-shaft"
         pattern "The Torpid Den" tag="the-torpid-den"
-        drop part="rear" item="Knot's Heart-Skin"
+        drop part="rear" item="Senthal's Heart-Skin"
     }
 }
 
 text {
-    term "cue" "knot-ball-turning-slowly-on-the-landing" "the ball turning slowly on the landing"
-    term "cue" "knot-coils-opening-on-the-nearest-man" "the coils opening toward the nearest man"
-    term "cue" "knot-warm-breath-stirring-the-coils" "the warm breath of the shaft stirring the coils"
-    term "cue" "knot-lines-of-snakes-paying-out-along-the-landing" "lines of snakes paying out along the landing"
-    term "cue" "knot-lines-swinging-the-width-of-the-landing" "the lines swinging the width of the landing"
-    term "cue" "knot-heart-of-the-ball-lying-bare" "the heart of the ball lying bare between the lines"
-    term "cue" "knot-oldest-snakes-reaching-from-the-heart" "the oldest snakes reaching from the heart"
-    term "cue" "knot-ball-pouring-over-the-lip-of-the-shaft" "the ball pouring over the lip of the shaft"
-    term "cue" "knot-wall-dark-with-climbing-snakes" "the shaft wall dark with climbing snakes"
-    term "cue" "knot-heads-rising-over-the-lip" "heads rising over the lip of the shaft"
-    term "cue" "knot-coils-lying-slack-on-the-stone" "the coils lying slack on the stone"
-    term "ability" "knot-slow-coil-take" "slow coil take"
-    term "ability" "knot-coil-tighten" "coil tighten"
-    term "ability" "knot-line-sweep" "line sweep"
-    term "ability" "knot-bare-heart-bite" "bare heart bite"
-    term "ability" "knot-line-draw-back" "line draw back"
-    term "ability" "knot-shaft-pour" "shaft pour"
-    term "ability" "knot-wall-climb-bite" "wall climb bite"
-    term "ability" "knot-last-line" "last line"
-    term "ability" "knot-torpid-turn" "torpid turn"
-    term "equipment" "the-knot-coils" "coils"
-    term "species" "the-knot" "the knot" plural="knots"
+    term "cue" "senthal-ball-turning-slowly-on-the-landing" "the ball turning slowly on the landing"
+    term "cue" "senthal-coils-opening-on-the-nearest-man" "the coils opening toward the nearest man"
+    term "cue" "senthal-warm-breath-stirring-the-coils" "the warm breath of the shaft stirring the coils"
+    term "cue" "senthal-lines-of-snakes-paying-out-along-the-landing" "lines of snakes paying out along the landing"
+    term "cue" "senthal-lines-swinging-the-width-of-the-landing" "the lines swinging the width of the landing"
+    term "cue" "senthal-heart-of-the-ball-lying-bare" "the heart of the ball lying bare between the lines"
+    term "cue" "senthal-oldest-snakes-reaching-from-the-heart" "the oldest snakes reaching from the heart"
+    term "cue" "senthal-ball-pouring-over-the-lip-of-the-shaft" "the ball pouring over the lip of the shaft"
+    term "cue" "senthal-wall-dark-with-climbing-snakes" "the shaft wall dark with climbing snakes"
+    term "cue" "senthal-heads-rising-over-the-lip" "heads rising over the lip of the shaft"
+    term "cue" "senthal-coils-lying-slack-on-the-stone" "the coils lying slack on the stone"
+    term "ability" "senthal-slow-coil-take" "slow coil take"
+    term "ability" "senthal-coil-tighten" "coil tighten"
+    term "ability" "senthal-line-sweep" "line sweep"
+    term "ability" "senthal-bare-heart-bite" "bare heart bite"
+    term "ability" "senthal-line-draw-back" "line draw back"
+    term "ability" "senthal-shaft-pour" "shaft pour"
+    term "ability" "senthal-wall-climb-bite" "wall climb bite"
+    term "ability" "senthal-last-line" "last line"
+    term "ability" "senthal-torpid-turn" "torpid turn"
+    term "equipment" "senthal-the-flood-knot-coils" "coils"
+    term "species" "senthal-the-flood-knot" "senthal the flood knot" plural="flood knots"
 }

@@ -68,7 +68,7 @@ world {
         sell-price 124000
     }
 
-    // A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of dome-plate hide. It has no balance but its own weight, and it does not need any.
+    // A maul whose head is a block of the Nesting Bowl's fused lava, warm to the hand long after it is cut, hafted in three ribs of the old pads at the bowl's lip lashed together with a strip of bull hide. It has no balance but its own weight, and it does not need any.
     item "Nest-Pit Maul" {
         rarity "rare"
         kind "weapon"

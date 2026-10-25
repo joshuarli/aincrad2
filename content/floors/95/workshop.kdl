@@ -31,7 +31,7 @@ key "Nepent Lid" {
 }
 
 key "Queen Cell" {
-    from how="boss-part" id="The Marked Queen"
+    from how="boss-part" id="Cerelle The Marked Queen"
     harvest part="left-flank" state="broken"
     chance 1000
 }

@@ -90,7 +90,7 @@ world {
         sell-price 536140
     }
 
-    item "Elder Crab's Great Claw" {
+    item "Ringhouse's Door Claw" {
         rarity "epic"
         kind "key"
         buy-price 0

@@ -37,7 +37,7 @@ world {
         chance 1000
     }
     key "Roof Albatross's Wing-Quill" {
-        from how="boss-part" id="The Roof Albatross"
+        from how="boss-part" id="Whitegust The Roof Albatross"
         harvest part="left-wing" state="broken"
         chance 1000
     }

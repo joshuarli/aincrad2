@@ -66,7 +66,7 @@ location "The Windlass Room" {
     respawn-per-hour 0
 }
 
-// The cart-rut runs from the Yard Gate to the Stack Granary's Corn Stair. Stalls and pens line the walls, and the Head Drover stands in the yard with the farm's keys on his belt.
+// The cart-rut runs from the Yard Gate to the Stack Granary's Corn Stair. Stalls and pens line the walls, and Yokemark stands in the yard with the farm's keys on his belt.
 location "The Granary Yard" {
     kind "boss"
     safe #false

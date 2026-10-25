@@ -1,5 +1,5 @@
 // Imported from content cards.
-// Bloom Hammerer. A journeyman of the Bloom Master's household, a lizard-man in a clay apron, who works at the High Bloomeries with the long hammer that knocks the bloom out of the stack. He is slow and heavy and does not hurry the hammer.
+// Bloom Hammerer. A journeyman of Ozrakh's household, a lizard-man in a clay apron, who works at the High Bloomeries with the long hammer that knocks the bloom out of the stack. He is slow and heavy and does not hurry the hammer.
 
 world {
     monster "Bloom Hammerer" {

@@ -90,7 +90,7 @@ world {
         sell-price 510400
     }
 
-    item "Standing Beetle's Belly Plate" {
+    item "Beadrow's Rear Husk" {
         rarity "epic"
         kind "key"
         buy-price 0

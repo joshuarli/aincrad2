@@ -153,7 +153,7 @@ colour or a trade.
 | 84 | the Fog; hub **Netline**, at the inner end of the line of stones where the nets begin | none | serpents, scorpions, centipedes and beetles | The hamlet's water is a number: each household's net is numbered on the line, a cup is sold for what the net gave, and a net that fails gives no water that day |
 | 85 | the Reef; hub **Limeburn**, at the cut pits where the coral is burnt | none | crabs and turtles, seabirds | Every household keeps its rain in a tortoise shell set on its back, and a shell's age is read from the rings of its plates when it is handed down |
 | 86 | the Grove; hub **Drywood**, on the one slab with no grike, beside the stair | none | treants, birds of prey and carrion, bats and moths (tower) | Wood is sold by the years in it: the one person who reads rings counts them on the cut end with a glass and brands the number on the stick |
-| 87 | the Cave; hub **Lampmouth**, in the cave mouth where the river leaves | none | bats and moths, spiders, frogs and newts, scorpions, centipedes and beetles | Every window of the hamlet keeps a lamp lit day and night, and a window that goes dark for a day means someone is on the wall |
+| 87 | the Cave; hub **Lampmouth**, in the cave mouth where the river leaves | none | bats and moths, spiders, frogs and newts | Every window of the hamlet keeps a lamp lit day and night, and a window that goes dark for a day means someone is on the wall |
 | 88 | the Salar; hub **Lipside**, on the salt lip where the caravans stop | **the Wool Camp**, the shearers' pens at the foot of the rock islet | cats, herd grazers, gnawers and swarms (game) | Lanes are marked with white stakes, because the crust has no landmark, and a stake that falls in the night is reset before anyone sells |
 | 89 | the Stones; hub **Streamfoot**, where the first channel of the stream is cut | none | stone-eaters, seabirds (skuas) | The hamlet keeps one stone for every year, notched once for each day the stream ran, and the wall of them is the only calendar |
 | 90 | the Ridges; hub **Claypit**, in the lee faces of the three oldest ridges | none | lizards, burrowers and worms, scorpions, centipedes and beetles (a beetle) | A house is a hollow cut into a ridge face, and when the wind opens the back wall the household moves one ridge along and takes its door with it |
@@ -200,16 +200,16 @@ listed in section 9 with the cousin it is nearest.
 
 | Lineage | Floors | What the Islands did to it | The hook on each floor |
 |---|---|---|---|
-| Seabirds | 81, 83, 85, 89 | They hold the ground that cannot be reached; the heaviest of a colony grew until it could not rise | 81: a ledge that spits as one; a burrower that undercuts the turf; a stoop on a line; the Heavy Gull's glide from its roost; the Old Fulmar's slick ledge. 83: a line that shoves toward the kelp. 85: a pair that stoops at both flanks. 89: a skua that takes the winded |
+| Seabirds | 81, 83, 85, 89 | They hold the ground that cannot be reached; the heaviest of a colony grew until it could not rise | 81: a ledge that spits as one; a burrower that undercuts the turf; a stoop on a line; the Heavy Gull's glide from its roost; Hanklay's slick ledge. 83: a line that shoves toward the kelp. 85: a pair that stoops at both flanks. 89: a skua that takes the winded |
 | Birds of prey and carrion | 81, 83, 86, 88 | They live off the colonies and the cold, and learn the wall, the lure and the mimic | 81: a pass along the cliff face whose shadow shows first. 83: a trailed wing that leads one fighter off. 86: a stone dropped on the hand at the cache; a keen that turns a raid's own steps against it. 88: a heavy feeder on foot |
 | Lizards and lizard-men | 82, 90 | Cold-blooded: the great lizard of a floor with no other hunter, the young that live aloft, and the one that rides the wind | 82: a bite that does not close and a walk after the bleeding; a nest that is a ring; young that are rolled in dung. 90: a glide that carries it past |
 | Seals and sea-lions | 83 | Bulk on land, speed in water, and a beach no one hunts them off | 83: a pile of moulting bulls that wakes underfoot; a grip that flings; a bull that answers a raised arm |
-| Scorpions, centipedes, beetles | 84, 87, 90 | What lives on a floor with no rain, in a cave's roof, or on the clay | 84: a tail that winds up for a count; a beetle that stands. 87: a roof that takes what climbs. 90: a clay pellet that sets round the legs |
+| Scorpions, centipedes, beetles | 84, 90 | What lives on a floor with no rain, or on the clay | 84: a tail that winds up for a count; rows of beetles that stand. 90: a clay pellet that sets round the legs |
 | Serpents | 84 | An adder of the dune; neither coils | 84: a sideways loop whose track shows first; a head that shows and a body that does not |
 | Crabs and turtles | 85 | The shell and the claw, grown on a rock nothing else browses | 85: a drag to a pit; a tortoise on its back; a claw that is swapped |
 | Treants | 86 | Rooted, slow and armoured, and starved to a strip | 86: a root that comes up through the cracks; a root that is many trees |
 | Bats and moths | 86 (t), 87 | The swiftlet, which sees with sound | 86: a flock that a lamp holds off. 87: twenty rise round a hand at a nest |
-| Spiders | 87 | A web that is one thread | 87: a thread at ankle height along a ledge |
+| Spiders | 87 | A web that is one thread | 87: a thread at ankle height along a ledge; a line down the last ladders that takes a climber off it |
 | Frogs and newts | 87 | The call, in a hollow that answers it | 87: a call whose echo comes back a count late; a second frog that is the first |
 | Cats | 88 | One and never a pack, white as the crust | 88: a leap out of no shadow at noon; the Salt Puma's wall at the back |
 | Herd grazers | 82 (game), 88 | The herd and the old one that stands apart, small because the ground is thin | 82: dwarf deer, stalked. 88: the stud that rings the party and kicks backward |
@@ -217,11 +217,11 @@ listed in section 9 with the cousin it is nearest.
 | Stone-eaters | 89 | The only branch with no ore: they eat the stone for the green band inside it | 89: a grub out of the rock face; the floor of the room eaten under the party |
 | Burrowers and worms | 90 | Clay is soft to a worm and then it dries | 90: the ridge itself undermined; a ridge that is a body |
 
-Found on one floor only: the Heavy Gull and the Old Fulmar (81), the Waterhole Monitor and the Tor
-Dam (82), the Tide Leopard and the Beachmaster (83), the Buried Adder and the Standing Beetle (84),
-the Old Grazer and the Elder Crab (85), the Keening Raven and the Taproot (86), the Bell Frog and
-the Roof Centipede (87), the Salt Puma and the Lip Condor (88), the Valley Skua Matron and the
-Grinder (89), the Ridge Worm and the Clay Wright (90). No new lineage enters CASTLE.md section 5.
+Found on one floor only: the Heavy Gull and Hanklay The Landing Fulmar (81), the Waterhole Monitor and Nestrasp
+The Long Hatch (82), the Tide Leopard and Hauldrum The Sand Bull (83), the Buried Adder and Beadrow The Standing Rows (84),
+the Old Grazer and Ringhouse The Shell Hermit (85), the Keening Raven and Grikevein The Shared Root (86), the Bell Frog and
+Hushline The Thread Spider (87), the Salt Puma and Feltwake The Lip Condor (88), the Valley Skua Matron and
+Gritharrow The Paving Grub (89), the Ridge Worm and Pugroll The Ball Beetle (90). No new lineage enters CASTLE.md section 5.
 The spine's kin list and this page differ in several places, and section 9 lists them.
 
 ## 4. The creatures
@@ -261,7 +261,7 @@ ledge as a walking gull with a hammering beak. *False story, The Grounded Wing:*
 cannot rise cannot come down on a party, so the raid stands under the roost where its reach stops.
 It cannot rise, but it can fall, and the ground under the roost is where it lands.
 
-**Floor boss: The Old Fulmar** (seabirds). The oldest fulmar of the Stack, the size of a ram, too heavy
+**Floor boss: Hanklay The Landing Fulmar** (seabirds). The oldest fulmar of the Stack, the size of a ram, too heavy
 to leave its ledge, on the top landing of the tower where the stair comes out on white stone slick
 with oil to the lip, sitting on one egg. In the first phase it spits across the whole width of the
 ledge, and in the second it sits tight and spits only at whoever is nearest the egg. *False story,
@@ -293,14 +293,14 @@ under; in its second it leaves the water and walks down the bleeding fighter acr
 hamlet says, so a wounded fighter who gets back past it is safe. It follows to the doorstep of
 Drinkwater, and the post marks nothing it knows.
 
-**Floor boss: The Tor Dam** (lizards). The oldest female of the island, on the great mound at the foot
-of the Tor where the stair begins, her clutch beneath her warm in the rot. In the first phase she
-holds the mound and her tail sweeps three paces of it; in the second the clutch hatches, the
-hatchlings pour out of the mound, and she leaves it for the first time in the year, at a run.
-*False story, The Dung Cloak:* a party smeared with the hatchlings' dung is passed over by the
-adults, as the fetchers of Drinkwater are, so the raid smears itself before it climbs. Dung hides a
-smell from a lizard that hunts by scent, and the Dam guards her mound by sight and has the raid
-in view.
+**Floor boss: Nestrasp The Long Hatch** (lizards). The hatch of the great mound at the foot of the Tor
+where the stair begins, which every female of the floor lays one egg in on Nest Day: the floor's young
+in one heap, hatching through the year as it warms. In the first phase it comes up through the
+mound in knots and heaves; in the second it leaves the mound as one dark sheet that pours across the
+nest ground and up the rock, fouling what it rolls over; in the third the females come in along the
+lanes to dig, scratching, and drive it through the raid. *False story, The Last Egg:* a hatch has a
+last egg and runs out, so the raid holds the last landing of the stair and lets it go by. The mound
+is laid in on every Nest Day, and it comes up again behind whoever waited.
 
 ### Floor 83: the Tussock (levels 91 to 92)
 
@@ -324,7 +324,7 @@ second it hauls out and crosses the wet sand at a run. *False story, The Ten Pac
 leave the water, so the raid keeps ten paces from the lip and the leopard cannot reach it. Ten
 paces is the length of its first slide on wet sand.
 
-**Floor boss: The Beachmaster** (seals and sea-lions). The oldest bull on the sand before the sea cave
+**Floor boss: Hauldrum The Sand Bull** (seals and sea-lions). The oldest bull on the sand before the sea cave
 where the stair starts, twice the weight of any other, who has held the beach longer than the
 hamlet has stood by it. He does not charge a party; he answers whoever stands tallest, and a roar
 that carries the length of the beach holds that one fighter to him (taunted). In the first phase he
@@ -355,13 +355,14 @@ fighter's feet; in its second phase it comes out whole and loops. *False story, 
 eyes show where the head is, so the raid stands off from them. The head is six paces down the
 body from the eyes, and the strike comes from where the raid stands.
 
-**Floor boss: The Standing Beetle** (scorpions, centipedes and beetles). A beetle the size of a cart,
-standing head down on the dune at the foot of the Net House stair, its back running with water. It
-has not moved for as long as there has been a net, and moves only while fog is on the dune. In fog
-the beads on its back armour it and the water runs to a groove down the front of its head; without
-fog it drops its back and rolls. *False story, The Water Groove:* all the water runs down the
-groove, so the raid cuts the groove. The groove is the strongest ridge on the beetle, and the soft
-place is the belly, which shows when it stands.
+**Floor boss: Beadrow The Standing Rows** (scorpions, centipedes and beetles). The beetles that stood
+on the day of the Standing and did not go down: some six hundred, in rows up the sand heaped at the
+foot of the Net House stair, heads to the ground and backs running with water from row to row. They
+have not moved for as long as there has been a net, and move only while fog is on the sand. In fog
+the beads on their backs armour them and the top row tips onto whoever stands before the heap; without
+fog the rows drop, curl and come down the sand as one roll, and climb it again to stand. *False story,
+The Tallest Row:* the tallest row is the head of the rest, so the raid cuts it. The tallest row is only
+the top of the heap, and the one that is cut drops its weight forward all the same.
 
 ### Floor 85: the Reef (levels 92 to 93)
 
@@ -385,12 +386,14 @@ pushes. *False story, The Upturned:* a tortoise on its back is helpless, so the 
 over. Its neck is long enough to push against the coral and right itself, and the raid is under the
 lever.
 
-**Floor boss: The Elder Crab** (crabs and turtles). A coconut crab the size of a table in the throat of
-the Blowhole at the top of the stair, with a claw that cracks a shield rim and a smaller one that
-cuts. It drags in the first phase, to the edge of the throat where the brine heaves, and in the
-second it climbs the walls and comes down. *False story, The Small Claw:* the smaller claw is the
-weak one, so the raid stands on its side. The crab swaps hands when the larger is hurt, and the
-cracking claw is the one the raid is standing at.
+**Floor boss: Ringhouse The Shell Hermit** (crabs and turtles). A coconut crab the size of a table in
+the throat of the Blowhole at the top of the stair, wearing the dome of a dead tortoise that the
+biggest heave of a lifetime threw up the shaft, its great claw shut across the mouth like a door. In
+the first phase he rams the house and cracks a shield rim through the gap; in the second, on the draw
+of a heave, he leaves it, climbs the walls and comes down, while the breath slides the empty dome across
+the floor; in the third the dome has split on the wall and he fights half in it. *False story, The Empty
+House:* a crab out of his house is helpless, so the raid takes the dome. He comes down onto whoever
+stands where the house was.
 
 ### Floor 86: the Grove (levels 93 to 94)
 
@@ -417,7 +420,7 @@ order is heard from two places. It does not understand what it repeats; it has f
 *False story, The Silent Raid:* a raven can copy only what it hears, so a raid that fights in
 silence leaves it nothing. On bare white stone the raid's own feet are all it needs.
 
-**Floor boss: The Taproot** (treants). The root the whole grove shares, filling the top of the Cleft where
+**Floor boss: Grikevein The Shared Root** (treants). The root the whole grove shares, filling the top of the Cleft where
 the stair ends: the trees of the Grove have died by strips for as long as there have been trees, and
 the living strip of each has grown into this one root, so the room is the creature. It hunts
 nothing and holds the stair as a root holds a crack: in the first phase it grips the steps and the
@@ -447,12 +450,14 @@ and the hall returns it. *False story, The Second Frog:* the call that comes bac
 is a second frog, so the raid divides to hold it. It is the first frog's echo, and a raid divided
 between two places is dazed in both when the next call falls.
 
-**Floor boss: The Roof Centipede** (scorpions, centipedes and beetles). A centipede as long as a boat,
-hanging by its back legs from the roof over the Chimney's foot, which has lived on swiftlets taken
-in flight. The way up is the pegs and ladders of the Chimney, and the raid climbs under it. In the
-first phase it takes a fighter off the wall (downed) and in the second it comes down the wall after
-the one who is climbing. *False story, The Still Roof:* it hunts only what flies, bats and swiftlets,
-so a climber on a peg is a thing of the wall and is safe. A climber is what it takes.
+**Floor boss: Hushline The Thread Spider** (spiders). A spider as broad as a cartwheel hanging in the
+glare of the Skylight over the Chimney Head from the one line she has ever spun, made fast to the roof
+and run down beside the last three ladders. The way up is the pegs and ladders of the Chimney, and the
+raid climbs along her line. In the first phase she draws it taut and takes a fighter off the ladder, and
+runs down it to bite the lowest; in the second she pays herself down it and falls on the highest; in the
+third the line is cut and she fights from the ladder. *False story, The Hands-Off Line:* she answers
+touch on the line alone, so a raid that keeps its hands off it and climbs on the wall side is not seen.
+She hears the ladder, and the rungs hum as the line does.
 
 ### Floor 88: the Salar (levels 94 to 95)
 
@@ -475,7 +480,7 @@ for whoever is last. *False story, The Wall at the Back:* a cat cannot come from
 whose back is to a wall, so the raid fights against the ridge. The puma comes from the top of the
 wall.
 
-**Floor boss: The Lip Condor** (birds of prey and carrion). A condor with wings as wide as the Lip's
+**Floor boss: Feltwake The Lip Condor** (birds of prey and carrion). A condor with wings as wide as the Lip's
 stair, roosting on the face of the lip and living off the cold's dead and the Puma's leavings. In
 the first phase it stoops and rises, and in the second it fights on foot with the wings mantled and
 a full crop. *False story, The Full Crop:* a condor that has fed is too heavy to rise, so the raid
@@ -502,7 +507,7 @@ rises on it; in her second phase she walks the gravel after a fighter who has fa
 the raid keeps outside a ring of twenty paces. Her ring is the whole valley from the cairn to the
 lake lip.
 
-**Floor boss: The Grinder** (stone-eaters). A stone-eater the size of a cart in the chamber at the foot
+**Floor boss: Gritharrow The Paving Grub** (stone-eaters). A stone-eater the size of a cart in the chamber at the foot
 of the Pillar, a grub grown on a floor of sandstone it has been eating from below. It eats the floor
 of the room: each phase the ground under the raid is thinner and the pits are larger, and its grit
 is in the eyes and the joints (dust-choked, armor-cracked). *False story, The Pale Floor:* the
@@ -530,12 +535,12 @@ Ridge:* wind hardens clay, so the old ridge is solid and the worm lives in the s
 raid fights on the old one. Hard clay is brittle and comes away in slabs, and the oldest ridge is
 the one it has hollowed longest.
 
-**Floor boss: The Clay Wright** (scorpions, centipedes and beetles). A beetle the size of a hut on the
+**Floor boss: Pugroll The Ball Beetle** (scorpions, centipedes and beetles). A beetle the size of a hut on the
 stair of the Last Ridge, rolling a ball of ridge clay twice its own height. The ball is cover and
-weapon: in the first phase the Wright rolls it down the stair at the raid; in the second it sits
+weapon: in the first phase Pugroll rolls it down the stair at the raid; in the second it sits
 behind it, wetting it, and the ball sets. *False story, The Rain Day:* clay sets hard in the one
-rain of the year, so the ball will set and the Wright cannot move it, and the raid waits for the
-rain. In the rain the ball sets round the Wright and the raid, and wet clay is its armour.
+rain of the year, so the ball will set and Pugroll cannot move it, and the raid waits for the
+rain. In the rain the ball sets round Pugroll and the raid, and wet clay is its armour.
 
 ## 5. The First Company
 
@@ -619,13 +624,13 @@ Bloom (`spit`, the `grub` body plan).
   winded, surprised, taunted, downed, and the Marches' dust-choked. Oil is a zone state and
   slipping a stance, so the Ledge Fulmar's oil is the move that sets `oil` and a move that
   applies `slipping`; nothing in the engine joins them.
-- Zone states (`rules/battle/rules.kdl`): `oil` (fire meeting oil leaves `burning-ground`, the Old
-  Fulmar's false story in the engine's words), `narrow` and `high` (the ledges and stacks of 81, the
+- Zone states (`rules/battle/rules.kdl`): `oil` (fire meeting oil leaves `burning-ground`, Hanklay's
+  false story in the engine's words), `narrow` and `high` (the ledges and stacks of 81, the
   river ledges of 87), `soft` (the Wallow Heap's mud), `broken` (the dunes, the coral blades, the
   clay screes), `dim` (the cave).
 - Body plans: bird (every bird, the swiftlets included), lizard, serpent, turtle (the crabs and
   the tortoise), insect, scorpion, spider, quadruped (cats, the stud), burrower, plant, seal,
-  amphibian and grub (the Sandstone Grub and the Grinder).
+  amphibian and grub (the Sandstone Grub and Gritharrow).
 - Doctrines: bold, cautious, opportunist, guard-when-low, mob, thrower, and the Marches', Lakes'
   and Bloom's lurk, herd, carrion, warden and harry.
 
@@ -633,7 +638,7 @@ Bloom (`spit`, the `grub` body plan).
 
 | State | First | Why |
 |---|---|---|
-| mist | 84 | The fog of the Fog, which the Standing Beetle stands in and the Last Charted's geckos are quick in. Plain, as `dim` is: it names no status and has no reaction, a floor's zone-grounds and its creatures' moves set and test it, and no doctrine reads a zone |
+| mist | 84 | The fog of the Fog, which Beadrow's rows stand in and the Last Charted's geckos are quick in. Plain, as `dim` is: it names no status and has no reaction, a floor's zone-grounds and its creatures' moves set and test it, and no doctrine reads a zone |
 
 ### 7.2 Doctrines (2, written)
 
@@ -647,15 +652,13 @@ proposes, and the two strata share them.
 
 What `stalk` cannot say, and the engine change each would need (none is made):
 
-- **The first enemy who has let a guard down.** The sketch wanted the Salt Cat, the Salt Puma and the
-  Roof Centipede to pick their man by a stance or by who is facing him. A doctrine reads another
+- **The first enemy who has let a guard down.** The sketch wanted the Salt Cat and the Salt Puma to pick their man by a stance or by who is facing him. A doctrine reads another
   fighter's vitality, threat and distance and nothing else of it (`status_stacks` is zero for anyone
   but the subject), so `stalk` takes the nearest. The book says what the cat picks; the doctrine
   does not.
 - **No other target until that one is down.** A doctrine keeps no target between decisions.
-- **A fighter with no shadow, or none climbing.** The cat's noon and the centipede's climber are
-  tests on the enemy's position and on the clock that no quantity reads. The bosses' phase
-  doctrines name their moves by id, so the Puma and the Centipede are written there; the Salt Cat's
+- **A fighter with no shadow.** The cat's noon is a test on the clock that no quantity reads. The bosses' phase
+  doctrines name their moves by id, so the Puma is written there; the Salt Cat's
   noon is the book's and a move's, as the Glare Lizard's is.
 
 `unafraid` has no gap: "struck or crossed" is a hit taken or an enemy in its band, and "no pursuit
@@ -778,25 +781,25 @@ id, on the body plan below.
 | Boss | Floor | Body plan | Families it rides |
 |---|---|---|---|
 | Heavy Gull | 81 | bird | `beak`, `wing` |
-| Old Fulmar | 81 | bird | `beak`, `spit` |
+| Hanklay The Landing Fulmar | 81 | bird | `beak`, `spit` |
 | Waterhole Monitor | 82 | lizard | `bite`, `tail` |
-| Tor Dam | 82 | lizard | `bite`, `tail` |
+| Nestrasp The Long Hatch | 82 | swarm | `basking-jaws` ‡ |
 | Tide Leopard | 83 | seal | `bite`, `slam` |
-| Beachmaster | 83 | seal | `slam`, `bite` |
+| Hauldrum The Sand Bull | 83 | seal | `slam`, `bite` |
 | Buried Adder | 84 | serpent | `bite` |
-| Standing Beetle | 84 | insect | `mandible`, `slam` |
+| Beadrow The Standing Rows | 84 | swarm | `mandible`, `slam` |
 | Old Grazer | 85 | turtle | `slam` |
-| Elder Crab | 85 | turtle | `slam`, `crab-pincer` |
+| Ringhouse The Shell Hermit | 85 | turtle | `slam`, `crab-pincer` |
 | Keening Raven | 86 | bird | `beak` |
-| Taproot | 86 | plant | `treant-limbs`, `slam` |
+| Grikevein The Shared Root | 86 | plant | `treant-limbs`, `slam` |
 | Bell Frog | 87 | amphibian | `tongue`, `slam` |
-| Roof Centipede | 87 | insect | `mandible` |
+| Hushline The Thread Spider | 87 | spider | `spider-fangs` † |
 | Salt Puma | 88 | quadruped | `cat-claws`, `bite` |
-| Lip Condor | 88 | bird | `beak`, `wing` |
+| Feltwake The Lip Condor | 88 | bird | `beak`, `wing` |
 | Valley Skua Matron | 89 | bird | `beak`, `wing` |
-| Grinder | 89 | grub | `rasp` |
+| Gritharrow The Paving Grub | 89 | grub | `rasp` |
 | Ridge Worm | 90 | burrower | `slam`, `worm-maw` |
-| Clay Wright | 90 | insect | `slam`, `mandible` |
+| Pugroll The Ball Beetle | 90 | insect | `slam`, `mandible` |
 
 `treant-limbs` is the Deep Woods' and `rasp` the Iron and Ice's.
 
@@ -805,27 +808,27 @@ id, on the body plan below.
 | Floor | Creature | Doctrine |
 |---|---|---|
 | 81 | Ledge Fulmar, Turf Puffin, Stack Gannet, Stack Skua | warden, mob, harry, harry |
-| 81 | Heavy Gull, Old Fulmar | bold, warden |
+| 81 | Heavy Gull, Hanklay The Landing Fulmar | bold, warden |
 | 82 | Brown Monitor, Nest Mother, Palm Hatchling | harry, warden, harry |
-| 82 | Waterhole Monitor, Tor Dam | harry, warden |
+| 82 | Waterhole Monitor, Nestrasp The Long Hatch | harry, mob |
 | 83 | Wallow Heap, Rock Penguin, Tussock Skua | unafraid, herd, opportunist |
-| 83 | Tide Leopard, Beachmaster | harry, bold |
+| 83 | Tide Leopard, Hauldrum The Sand Bull | harry, bold |
 | 84 | Sidewinder, Dune Scorpion | harry, lurk |
-| 84 | Buried Adder, Standing Beetle | lurk, guard-when-low |
+| 84 | Buried Adder, Beadrow The Standing Rows | lurk, guard-when-low |
 | 85 | Coconut Crab, Reef Tropicbird | warden, harry |
-| 85 | Old Grazer, Elder Crab | bold, warden |
+| 85 | Old Grazer, Ringhouse The Shell Hermit | bold, warden |
 | 86 | Grike Root, Cache Raven, Stair Swiftlet | warden, warden, mob |
-| 86 | Keening Raven, Taproot | opportunist, warden |
+| 86 | Keening Raven, Grikevein The Shared Root | opportunist, warden |
 | 87 | Nest Swiftlet, Ledge Spider, Hall Frog | warden, lurk, lurk |
-| 87 | Bell Frog, Roof Centipede | lurk, stalk |
+| 87 | Bell Frog, Hushline The Thread Spider | lurk, lurk |
 | 88 | Salt Cat, Vicuña Stud | stalk, herd |
-| 88 | Salt Puma, Lip Condor | stalk, bold |
+| 88 | Salt Puma, Feltwake The Lip Condor | stalk, bold |
 | 89 | Sandstone Grub, Valley Skua | lurk, carrion |
-| 89 | Valley Skua Matron, Grinder | carrion, lurk |
+| 89 | Valley Skua Matron, Gritharrow The Paving Grub | carrion, lurk |
 | 90 | Crest Glider, Ridge Burrower, Pellet Beetle | harry, lurk, thrower |
-| 90 | Ridge Worm, Clay Wright | lurk, bold |
+| 90 | Ridge Worm, Pugroll The Ball Beetle | lurk, bold |
 
-The cave floor (87) is lurk, warden and stalk throughout on purpose: the doctrines say what the
+The cave floor (87) is lurk and warden throughout on purpose: the doctrines say what the
 feared floor is, that nothing in it comes to the party. What differs is what each waits for.
 
 ## 8. What the towers show
@@ -910,8 +913,7 @@ For the floor-book lanes.
   - 84: the lizards are not written; the beetle is a noncombat species, not game. 85: the lizards
     are not written; the tortoise is the field boss.
   - 86: adds a swiftlet in the tower (bats and moths), which the column does not list.
-  - 87: adds the roof centipede (scorpions, centipedes and beetles), which the column does not list;
-    things that pass for something else, and the bats, are not written.
+  - 87: the roof centipede the column lists is not written, and the floor boss is a spider; things that pass for something else, and the bats, are not written.
   - 88: the cattle and goats are the llamas, carried and never wild; no bird of prey is ordinary,
     the condor being the floor boss.
   - 89 and 90: as the column has them, but the scorpions of 90 are not written.
@@ -924,7 +926,7 @@ For the floor-book lanes.
   the only large flier, against the condor of 88, which is a large flier (CASTLE section 5 gives
   the vultures of floors 6 and 9 the same). The truths of the traces on 81 to 85 and the sitter on
   86. Hamlets named for the thing done, where very little grain could mean none. The bosses, which
-  are each the oldest of a kind of the floor. The Taproot and the Elder Tree of 86's edge kept
+  are each the oldest of a kind of the floor. Grikevein and the Elder Tree of 86's edge kept
   apart. The rich floor holding the fewest fights.
 - **Levels.** Every creature of a floor is at the levels of [LADDER.md](../LADDER.md) for that
   floor; the field boss at the lower of the floor's two levels, the lord at the higher.

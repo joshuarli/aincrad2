@@ -100,7 +100,7 @@ world {
         sell-price 0
     }
     key "Gallery Tiger's Forepaw" {
-        from how="boss-part" id="The Gallery Tiger"
+        from how="boss-part" id="Longpace The Gallery Tiger"
         harvest part="near-forepaw" state="broken"
         chance 1000
     }

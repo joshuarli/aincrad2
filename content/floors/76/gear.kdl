@@ -68,8 +68,8 @@ world {
         sell-price 99000
     }
 
-    // A spear whose head is one of the Diving Matron's own fangs, black and as long as a forearm, bound to a shaft of grey thorn-wood with silk from her bell, that goes into a hide the way it went into the water.
-    item "Matron's Fang Spear" {
+    // A spear whose head is a bar of the Round Tarn's dried rim, black, horn-hard and as long as a forearm, bound to a shaft of grey thorn-wood with a lashing of its film, that goes into a hide the way it goes into the water.
+    item "Rairumi's Rim Spear" {
         rarity "rare"
         kind "weapon"
         weapon-type "spear"
@@ -142,7 +142,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "matrons-fang-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Matron's Fang Spear" {
+    equipment "rairumis-rim-spear" slot="main-hand" integrity=372 encumbrance=5 tags="able-to-parry" mirrors-item="Rairumi's Rim Spear" {
         weapon family="spear" power=33 channel="pierce" penetration=280 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -185,7 +185,7 @@ text {
     term "equipment" "glass-knife" "Glass Knife"
     term "equipment" "guides-sling" "Guide's Sling"
     term "equipment" "pitcher-hook" "Pitcher Hook"
-    term "equipment" "matrons-fang-spear" "Matron's Fang Spear"
+    term "equipment" "rairumis-rim-spear" "Rairumi's Rim Spear"
     term "equipment" "cement-flecked-mantle" "Cement-Flecked Mantle"
     term "equipment" "feather-faced-sleeves" "Feather-Faced Sleeves"
     term "equipment" "steep-hide-gaiters" "Steep-Hide Gaiters"

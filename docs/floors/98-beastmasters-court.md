@@ -214,7 +214,7 @@ branch of each and kept it for one use, and then the tending stopped. A veteran 
 coming, the lizard-men that are slow at dawn and quick at noon, and the snakes that sway on a count, and the lesson is partly right
 in every case: the cat is seen every eleven steps, the lizard-man carries his own noon, and the snake counts nothing and answers a voice.
 
-**Cats: the count.** Floor 71's Teak Tiger chooses by what a fighter is doing, floor 73's Drum Tiger takes the back among her drums, and floor 49's
+**Cats: the count.** Floor 71's Teak Tiger chooses by what a fighter is doing, floor 73's Khoruth takes the back among her drums, and floor 49's
 Cloud Leopard strikes out of a bank of mist; every cat so far is never seen coming. The **Cage Leopard** is seen every eleven steps. It has lived all
 its life in one cage built to a plan with a loop of eleven steps in it, out along the back wall, round the far corner and back along the bars,
 and it paces the same eleven in the same order. The cage is open now at the near end, and it does not go through; the loop is all it has. It never
@@ -251,7 +251,7 @@ keeper's, so the raid takes it from him and no more cages open. The ape works th
 
 ### The floor boss
 
-**The Gallery Tiger.** The tiger the Beastmaster raised by hand and never caged. He keeps the Long Hundred, a hundred paces of narrow ground
+**Longpace The Gallery Tiger.** The tiger the Beastmaster raised by hand and never caged. He keeps the Long Hundred, a hundred paces of narrow ground
 (narrow) with the dens on one side and the cloud on the other, and walks the Beastmaster's walk as a cub follows the one who fed it, from the
 Tiger Gate to the Aviary Stair and back; there is no cage for him and so no loop to count. In **The Pace** he walks the Hundred from end to
 end and turns at the ends, and the raid fights him as he comes. In **The Rail** he goes up on the coping over the cloud and fights from it, a
@@ -294,9 +294,9 @@ Design reasons the content does not state:
   Lemon Pane Honey comes up three from the Stove-House on 95; oak from the windfall comes up four from the Potting Shed on 94, for hafts and pole shafts. Marble
   slabs and trough stone come up one from the Sculptors' Lodge on 97, since the House cuts its meat on marble and has no stone of its own.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between 97 and 98 that
-  is the Tomb-Warden in the Mausoleum: until a raid has taken him nothing comes up to the Receiving Yard and nothing goes down but what the wind
+  is Mortlock in the Mausoleum: until a raid has taken him nothing comes up to the Receiving Yard and nothing goes down but what the wind
   brings, and the House lives on its ice, its rabbit and fowl, its fish and its orach, and cuts its joint from the last of the old ham. Between 98 and
-  99 it is the Gallery Tiger: until a raid has taken him the Aviary Stair stays shut, and no ham, honey or ice goes up to the Mew Loft while the
+  99 it is Longpace: until a raid has taken him the Aviary Stair stays shut, and no ham, honey or ice goes up to the Mew Loft while the
   feathers go on falling.
 - Wood is scarce, and the content marks it so. The only timber on the floor is the windfall of the six walnuts in the Ape Walk, and no tree is
   felled; oak for hafts and pole shafts comes up from 94. The shop's weapons are the keeper's: the catch-pole, the snake fork, the lamp-pole, the
@@ -306,7 +306,7 @@ Design reasons the content does not state:
   on a board with salt, flat cakes on the lid and ham in a bowl. The drink is tea with Lemon Pane Honey and goat's milk. The medicine is honey and tallow
   on a claw-rake, a sacking bandage, and the flower's leaf for the hands.
 - The keys that finish good gear come from fights read rightly: a Cage Leopard's claw, a Lamp Handler's hood, a Basket Cobra's hood scale, the Coated
-  Ape's ring, the Gallery Tiger's forepaw, the Lure Falcon's pinion, and the two fish of legend.
+  Ape's ring, Longpace's forepaw, the Lure Falcon's pinion, and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near the House: the **Court Rabbit** (Field Hare), about all day and
 all year in the Warren on the Goat Lawn's moat bank, and the **Feed Fowl** (Game Bird), in autumn and winter only, in the Hen Run. The goats are not
@@ -354,11 +354,11 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   adds the wheel of six courts, the Spokes, the Outer Way, the Pipe Pier and Pipe Basin; the Ring Drain and the Drop Vault; the Key Room, the Winch Walk, the
   Tiger Gate and the Long Hundred; the near forepaw as the tiger's part; the Short Cages' leopard and the Rattle's Lamp Handlers; the Feed Goat, Court
   Rabbit and Feed Fowl as feed animals and the Bran Rat and Bin Sparrow; the dung, the flower and the fish; and the goods and their directions. It
-  puts the Ape Walk inside the Key Yard where the sketch makes the ape's court of the whole floor, puts the Gallery Tiger on the last hundred paces of the
+  puts the Ape Walk inside the Key Yard where the sketch makes the ape's court of the whole floor, puts Longpace on the last hundred paces of the
   Gallery where the sketch has the whole walk, and gives the stair to 99 a turret in the rim wall at the Hundred's far end.
 - **Against the books of its neighbours.** Floor 97 asks of this floor slab and trough stone sent up one to the Feeding House, hair sent down one,
   the moats' overflow arriving through its roof brown and warm a day or two after rain, tasting of straw and of animal, and the Basket Cobra striking
-  the loudest voice with the hood as its part (its tower stray); the Tomb-Warden gates 97 and 98. All are accepted as above. Floor 96 asks that ice goes
+  the loudest voice with the hood as its part (its tower stray); Mortlock gates 97 and 98. All are accepted as above. Floor 96 asks that ice goes
   up two from 96 to 98, and three to 99, and straw up two to 98 for bedding: accepted. Floor 94 sells oak from the windfall, floor 95 honey and floor 93
   the Tack Room's bow, bought and sold here as their books give them. Floor 92 buys the dung for its four beds, six down; floor 91 keeps its own heap and floor 94 makes leaf mould and buys guano,
   so the dung goes to no field between. Floor 99 holds the Mew Loft above
@@ -372,6 +372,6 @@ doorway at the Cutting hour, and the cutter reads the hour off it.
   pack leaves dwelling cards and tenure estimates out and prices the inn through the Receiving Yard. The shop card set leaves out the leather apron
   model. Since Floor 40 already has an item named Goat Tallow, the grocer's purchase is named Feed Goat Tallow here. The Fish of Legend are registered
   as rare catches because the water data cannot name them without a catch entry. The boss phase model cannot make the Coated Ape's reinforcement depend
-  on an intact key ring or make the Gallery Tiger lose only its rail slam when the near forepaw breaks; the pack keeps one formal reinforcement phase
+  on an intact key ring or make Longpace lose only its rail slam when the near forepaw breaks; the pack keeps one formal reinforcement phase
   and records both parts without changing those phase or move rules. The Key Room chest yields the household ledgers as a book; its entry records the
   names beneath the hooks and the Beastmaster's mark stated here.

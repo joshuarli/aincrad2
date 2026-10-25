@@ -273,7 +273,7 @@
       "hidden": false,
       "level_min": 73,
       "level_max": 73,
-      "description": "A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Curator stands, and the fine pale dust of the floor holds the print of every step.",
+      "description": "A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Last Pipe lies coiled, and the fine pale dust of the floor holds the print of every step.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -425,8 +425,8 @@
     },
     {
       "card": "weapon",
-      "id": "curators-nine-joint-rod",
-      "name": "Curator's Nine-Joint Rod",
+      "id": "knockbores-nine-joint-rod",
+      "name": "Knockbore's Nine-Joint Rod",
       "type": "staff",
       "floor": 62,
       "rarity": "rare",
@@ -442,10 +442,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "curator"
+          "from": "knockbore-the-last-pipe"
         }
       ],
-      "flavor": "A rod of nine joints folded to the length of an arm, hinged in lead and cut after the one in the Curator's hand, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone."
+      "flavor": "A rod of nine joints folded to the length of an arm, hinged in lead and cut from the joints of the Last Pipe, that opens a joint with a click each time the wrist turns and rings when it is shut on the stone."
     },
     {
       "card": "armor",

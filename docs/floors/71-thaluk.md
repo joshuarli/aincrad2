@@ -228,9 +228,9 @@ Girdle Langur eats young teak leaf, jackfruit and the sweet inner bark at the ed
 caterpillar and the flies and drinks the sap of a split jackfruit. The Tent Bat eats moths. The **Flat Frog** sings in
 the flats and eats flies and the Flood Minnow's fry. The Rain Leech drinks the blood of frog, deer, fish and anything
 that wades, and the **ducks** of the Slip eat it back, which is why every house keeps three or four; they and the
-**hens** are the only tame animals, shut in the loft at night. The Snake Raft's snakes eat frogs and minnows; the Knot
+**hens** are the only tame animals, shut in the loft at night. The Snake Raft's snakes eat frogs and minnows; Senthal
 eats what the Sink brings against the gate bars. The Teak Tiger eats the langur, the deer, the hare and the fowl, and
-nothing hunts her, the Troop Father or the Knot. In the tower the Flue Gecko eats the moths of the Warm Stair and the
+nothing hunts her, the Troop Father or Senthal. In the tower the Flue Gecko eats the moths of the Warm Stair and the
 Cinder Boar the roots and snails of the Gate Ring's drift.
 
 In the water the **Flat Murrel** eats the frog and the minnow; the **Flat Catfish** eats whatever has drowned; the
@@ -242,7 +242,7 @@ People eat the hare, the fowl and the deer, hens' and ducks' eggs, every fish bu
 cooked through), yam soaked and boiled twice, jackfruit and its roasted seeds, flood greens boiled, pepper in
 everything, cinnamon in water, and rice from below on the day it is owed. What kills them is the Teak Tiger, the Girdle
 Langur's limbs, the Snake Raft, the Rain Leech's count, the Glory Lily, the flood that rises in the night on a man
-asleep in a boat, and the Knot.
+asleep in a boat, and Senthal.
 
 ## What lives here
 
@@ -336,7 +336,7 @@ throw, so the raid waits out the limbs. The last limb is the cue for the trunk: 
 
 ### The floor boss
 
-**The Knot.** Every flood drives the snakes of the flats up the Catch, and at the top, where the warm air rises out of
+**Senthal The Flood Knot.** Every flood drives the snakes of the flats up the Catch, and at the top, where the warm air rises out of
 the shaft, those that reach it do not leave: they have wound together into one ball as big as a cart, with a hundred
 snakes for its parts. It lies on the platform round the mouth of the shaft with the warm breath under it, and a raid is
 what it asks. In *Knotted* the ball turns slowly and takes whoever stands against it in its coils (constricted). In
@@ -345,7 +345,7 @@ of the ball lies bare, the oldest snakes bound in one another, too thick to unco
 breaks it leaves the lines unable to draw back. In *Down the Shaft* it pours over the lip of the mouth and comes up the
 walls under the stair. Its fall opens the stair to Dukhmalt. *The false story.* **The Torpid Den**: that a den of snakes
 is torpid, so the raid climbs in the cool of the early morning. The warm air is why the den is here and it is never cold
-at the top of the Catch: the raid comes up out of a cold wet stair into a warm landing and finds the Knot the only thing
+at the top of the Catch: the raid comes up out of a cold wet stair into a warm landing and finds Senthal the only thing
 on the floor awake before it.
 
 ### The flower and the fish of legend
@@ -383,8 +383,8 @@ Design reasons the content does not state:
   only passing, so that Kamthal is also the market for everything the terraces of 72 buy from below. Iron, salt, cloth
   and oil are the dear things: an axe-edge is ground to a sliver before it is thrown away.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 70 and 71 that is the Water-Reeve in the Turn Room; until a raid has taken him the Rise sends no teak or
-  pepper down, buys no oil, dates or rope up, and keeps what it has. Between 71 and 72 it is the Knot, and until a raid
+  open. Between 70 and 71 that is Turnstripe in the Turn Room; until a raid has taken her the Rise sends no teak or
+  pepper down, buys no oil, dates or rope up, and keeps what it has. Between 71 and 72 it is Senthal, and until a raid
   has taken it no steel, taro or pumice comes down and no charcoal goes up.
 - Wood is plentiful, and the content marks it so: the only wood on the floor is Teak, and every haft, pole, boat and
   board is made of it. Leather is the scarce thing, and hide comes down from 73; armour is a coat of coiled rattan,
@@ -398,7 +398,7 @@ Design reasons the content does not state:
   the wet half, ash-water for washing a wound, and the bulb of the dead-teak flower for the itch of a leech.
 - The keys that finish good gear come from fights read rightly: a Teak Tiger's dew-claw, a Girdle Langur's grip-pad, a
   Snake Raft's cast skins, a Tent Bat's wing skin, a hornet's comb-paper, a leech's sucker-ring, a Flue Gecko's toe-pad,
-  a Cinder Boar's tusk, the Troop Father's hand-callus, the Knot's heart-skin, and the two fish of legend.
+  a Cinder Boar's tusk, the Troop Father's hand-callus, Senthal's heart-skin, and the two fish of legend.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Rise
 Hare** (Field Hare), about all day and all year in the cut-over ground behind the Slip; the **Grove Fowl** (Game Bird),
@@ -460,7 +460,7 @@ where they do.
   is read as moving up its stem with the flood, which gives the fellers their gauge. The Cinder Boar's sand is the
   Grey's black sand left in a drift on the Gate Ring, not sand tracked up the stair. The Catch is read as a drum whose
   shaft runs below the floor to the bores and up inside the drum to the roof, so that the Gate Ring takes the water and
-  the Top Ring the breath of the oasis. The Troop Father's grip, the Knot's heart and the Ford's rope-wear are the
+  the Top Ring the breath of the oasis. The Troop Father's grip, Senthal's heart and the Ford's rope-wear are the
   book's own, and so are the trade additions: teak charcoal up to 72; steel, taro and pumice down from 72; honey, wax,
   shrimp paste and hide from 73; fir pitch from 74.
 - **Against the spine.** None. The Grey is the ash-grey river over the rim, the ash is what falls, the water goes by the
@@ -483,7 +483,7 @@ where they do.
   the second on a long cooldown, and the Tent Bat's leaf, the Rain Leech's clamps and the Snake Raft's runs are heavy moves of
   their own that land every time they are thrown, at the importer's reduced durations. The Troop Father's hands are the part the
   callus comes from; breaking them takes no tree-shaking move away, for the import grants every move through the first natural
-  weapon. The Knot's heart is the rear clump of its swarm body, the one severable part that is not a flank. The Gate Eel is
+  weapon. Senthal's heart is the rear clump of its swarm body, the one severable part that is not a flank. The Gate Eel is
   fished only with frog bait and the Sink has no days of the lowest notch; the Flat Deer is taken between hours 17 and 8, which
   holds dawn and dusk and the night between, in summer and autumn for the wet half. The Rise Hare, the Grove Fowl and the Flat
   Deer are stalked on the Flood Flats and the Ringed Stands, the nearest unsafe fields to Kamthal and Khorsen.

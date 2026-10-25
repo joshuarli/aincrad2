@@ -88,7 +88,7 @@ houses are blind, the lamps are shaded to the inland side, and whoever walks the
 and does not go down into a hollow, where the cold sits at the height of a man's chest.
 
 **The day of the year.** The pupping. For some weeks after the first hard frost the cows come ashore on the Harem Sand
-one after another through a morning, heavy and slow, and the Beachmaster takes his place among them. The hamlet keeps
+one after another through a morning, heavy and slow, and Hauldrum takes his place among them. The hamlet keeps
 off the beach. On the first morning the Rail is carried out of the Dry Store: lengths of dried kelp stem staked along the
 foot of the bank, with a tuft of goose down on every stake, and nobody crosses it until the last cow has gone back to
 the water. The youngest child that can count walks to it at first light, looks down and counts, and says the number to
@@ -140,7 +140,7 @@ given. A spade now and then turns up a stem tool or a bone needle that none of t
 word, and the oldest face is the one nobody cuts.
 
 **The Beach** is the sealing beach, the shingle and sand under the bank, divided by who holds it. The **Harem Sand** is
-its inner half, grey and wide, running up to the Bluff's foot where the sea cave opens: the Beachmaster's, with his cows.
+its inner half, grey and wide, running up to the Bluff's foot where the sea cave opens: Hauldrum's, with his cows.
 The **Bachelor Strand** is the outer half, shingle and wrack, where the young bulls lie and the fur seals come ashore,
 and where Haulout takes its skins, from young fur seals only, in the first cold weeks and in a number fixed by the
 cords, never from the harem and never from a pup. The **Fur Rocks** are the skerry off its end where the fur seals live.
@@ -209,7 +209,7 @@ chicks. The **Bay Smelt** eat the shrimp with the Lift, the **Kelp Cod** eat the
 Penguin** eats smelt and shrimp in the bay at dawn and at dusk and carries them back in its crop to the colony. The
 **Tide Leopard** eats the penguins at the Pool, and cod. The noddies and tropicbirds of the reef floor come down the
 flank to fish the bay as well, and carry the catch home in the crop. The **Tussock Skua** eats the penguins' eggs and
-chicks, goose eggs, a dead pup and whatever the sealers leave at the flensing. The fur seals, the cows and the **Beachmaster** eat cod
+chicks, goose eggs, a dead pup and whatever the sealers leave at the flensing. The fur seals, the cows and **Hauldrum** eat cod
 and smelt in the bay, except in the pupping, when the cows nurse and the bulls fast, and the **Wallow Heap** eat
 nothing in the moult. The **Wallow Midge** breeds in the wallows, the tarns and the Run; the Dark Bullhead eats its
 larvae under the Run Steps and the Dark Lamprey grubs the silt for them in the gully, the Tarn Stickleback eats them in
@@ -266,14 +266,15 @@ sand. Haulout teaches the first half to every child, and nobody there has seen t
 
 ### The floor boss
 
-**The Beachmaster.** The oldest bull of the Harem Sand, twice the weight of any other, who lies before the sea cave where
-the stair begins and has held the beach longer than the hamlet has stood by it. He does not charge a party. He answers
+**Hauldrum, the Sand Bull.** The oldest bull of the Harem Sand, twice the weight of any other, who lies before the sea cave where
+the stair begins and has held the beach longer than the hamlet has stood by it. Haulout calls him Hauldrum, for the drum of his roar down
+the sand. He does not charge a party. He answers
 whoever stands tallest, and a roar that carries the length of the beach, blown through the trunk of his nose, holds that
 one fighter to him (taunted). In **The Chest** he fights that fighter chest to chest, rearing and falling, with his cows
 round him. In **The Bank** he leaves the sand and comes up the slope at the whole raid, and the cows go into the water.
 The trunk is the part: cut across, it gives a wheeze and not a roar, and the taunt does not hold. *The false story.*
 **The Raised Arms**: that the sealers of Haulout stop a young bull on the bank by standing tall with their arms up and
-holding their ground, so the raid raises its shields and stands. That is the answer to a young bull. To the Beachmaster
+holding their ground, so the raid raises its shields and stands. That is the answer to a young bull. To Hauldrum
 it is the answer to a challenge, and he accepts it.
 
 ### The flower and the fish of legend
@@ -312,9 +313,9 @@ Design reasons the content does not state:
   from Drywood on 86. Burnt lime to take the hair off the skins comes down two from Limeburn on 85, with a few
   roof-shells for the Render and the Tally Shed. Flour, salt and a beam are the dear things; a beam is dearer than a bed.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 82 and 83 that is the Tor Dam, at the foot of the Tor on 82: until a raid has taken her nothing comes
+  open. Between 82 and 83 that is Nestrasp, the Long Hatch, at the foot of the Tor on 82: until a raid has taken it nothing comes
   up the Tor and nothing goes down it, Haulout lives on the Dry Store, its geese and the Run, and its ash and oil go
-  unsold to Drinkwater and its peat to Ropehead. Between 83 and 84 it is the Beachmaster on the Harem Sand: until he is
+  unsold to Drinkwater and its peat to Ropehead. Between 83 and 84 it is Hauldrum on the Harem Sand: until he is
   down no oil goes up the Bluff and no salt, felt or beam comes down it.
 - Wood is scarce, and the content marks it so. The only timber on the floor is the stem of the Bay Kelp, dried two winters
   on the shingle and rubbed with seal oil against the rot, hollow at the heart, light and tough; only the stems the gales
@@ -330,7 +331,7 @@ Design reasons the content does not state:
   berry. Medicine is raw Bank Cabbage for the loose gum and the sores of a long winter, Peat Moss bound on a cut, seal fat on
   a frosted hand, and a wash of kelp-ash lye for the hands after flensing.
 - The keys that finish good gear come from fights read rightly: a Wallow Heap bull's shed hide, a Rock Penguin's crest
-  feather, a Tussock Skua's wing quill, the Tide Leopard's tooth, the Beachmaster's trunk skin and the two fish.
+  feather, a Tussock Skua's wing quill, the Tide Leopard's tooth, Hauldrum's trunk skin and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Tussock
 Goose** (Game Bird), about all day and all year on the bank round Haulout; and the **Bay Steamer** (Game Bird), in the
@@ -401,7 +402,7 @@ one thread and one needle, and the stitching has never been mended.
   Pool and its Sill, the gales that heap the bay are the weeks of Drinkwater's wet season, and the straps are the straps;
   Drinkwater's hide, venison and fibre come up the Tor as its book has them, and Haulout's ash and oil go down. The Drip
   Brink of 84 is the Wet Wall here, and the Fog Beard that rolls over its east rim is the lichen balls; Netline's
-  households came up the Bluff from this beach, the Beachmaster gates the stair into its Hatch Shed, and oil, skin and ash
+  households came up the Bluff from this beach, Hauldrum gates the stair into its Hatch Shed, and oil, skin and ash
   go up to it as its book has them. Limeburn's lime and roof-shells come down to Haulout as its book has them, its noddies
   and tropicbirds fish this bay, and Drywood's dead bristlecone comes down three and its oil goes up three.
 - **Against the spine.** None. The Wet Wall falls onto the tussock and the peat feeds the Run to the pool at the Sill,
@@ -417,12 +418,12 @@ one thread and one needle, and the stitching has never been mended.
     Stair, the Sill, the Brink and the Pool, and is the field boss's room. The Warm Tarn and the Bone Gully are hidden
     rooms of the Bank, and the Run is fished from Haulout.
   - *The boss room.* The engine puts the boss room after the tower's three levels, so **The Harem Sand** is reached
-    from the Dry Flight, where the book has the Beachmaster before the sea cave at the foot of the stair. The first
+    from the Dry Flight, where the book has Hauldrum before the sea cave at the foot of the stair. The first
     level, the Surge Cave, is barred by the Tide Leopard.
-  - *Three phases.* The Beachmaster's are The Chest, The Bank and **Spent on the Bank**, in which two Tussock Skuas,
+  - *Three phases.* Hauldrum's are The Chest, The Bank and **Spent on the Bank**, in which two Tussock Skuas,
     who eat what is left at a flensing, come down to the fight. The Tide Leopard's second phase has no reinforcement;
     Kelp Shrimp remain in the food web but do not join fights.
-  - *What a card cannot say.* A move cannot apply `taunted` or pull a fighter, so the skua's lure and the Beachmaster's
+  - *What a card cannot say.* A move cannot apply `taunted` or pull a fighter, so the skua's lure and Hauldrum's
     roar apply `shaken` and hold nobody. `soft` ground comes from rain in the engine and not from a wallow, so the
     pile's mud is a stamina drain in its heave. A penguin line has no middle to cut, a status given at a chance is
     given always and for the shorter time, and the Bay cannot be closed for the pupping.

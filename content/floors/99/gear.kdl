@@ -103,7 +103,7 @@ world {
         sell-price 1298346
     }
 
-    // A hood sewn over with the Roof Albatross's long quills, the shafts lying along the crown so a glancing blow slides toward the rim.
+    // A hood sewn over with Whitegust's long quills, the shafts lying along the crown so a glancing blow slides toward the rim.
     item "Wing-Quill Hood" {
         rarity "rare"
         kind "armor"

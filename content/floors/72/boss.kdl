@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Bloom Master, lord of floor 72. The master of the Stack, a lizard-man bigger than any journeyman, who took the furnace for his own and will not give out the bloom. He stands at the tapping hole in the top gallery with long tongs in one hand and a hammer in the other.
+// Ozrakh The Bloom Master, lord of floor 72. The master of the Stack, a lizard-man bigger than any journeyman, who took the furnace for his own and will not give out the bloom. He stands at the tapping hole in the top gallery with long tongs in one hand and a hammer in the other.
 
 world {
     pattern "Banked" {
@@ -14,10 +14,10 @@ world {
     pattern "The Roaring Hearth" {
     }
 
-    boss "The Bloom Master" {
+    boss "Ozrakh The Bloom Master" {
         location "Tapping Hole"
         sentinel "Bloom Hammerer"
-        reward "Bloom Master's Billet-Hammer"
+        reward "Ozrakh's Billet-Hammer"
         recommended-power 34000
         xp 36289050
         col 2372390
@@ -30,18 +30,18 @@ world {
 }
 
 battle {
-    cue "bloom-master-hammer-lifting-off-the-anvil"
-    cue "bloom-master-billet-turned-for-the-blow"
-    cue "bloom-master-tongs-turning-the-billet"
-    cue "bloom-master-double-breath-of-the-bellows"
-    cue "bloom-master-glowing-bloom-in-the-tongs"
-    cue "bloom-master-bloom-swinging-level"
-    cue "bloom-master-slag-running-the-channels"
-    cue "bloom-master-master-at-the-platform-edge"
-    cue "bloom-master-glazed-channel-running-white"
+    cue "ozrakh-hammer-lifting-off-the-anvil"
+    cue "ozrakh-billet-turned-for-the-blow"
+    cue "ozrakh-tongs-turning-the-billet"
+    cue "ozrakh-double-breath-of-the-bellows"
+    cue "ozrakh-glowing-bloom-in-the-tongs"
+    cue "ozrakh-bloom-swinging-level"
+    cue "ozrakh-slag-running-the-channels"
+    cue "ozrakh-master-at-the-platform-edge"
+    cue "ozrakh-glazed-channel-running-white"
 
     // A blow of the great hammer on a billet that is not there, struck slow and flat on whoever stands before the anvil.
-    ability "bloom-master-billet-blow" tags="melee heavy blunt natural banked" {
+    ability "ozrakh-billet-blow" tags="melee heavy blunt natural banked" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -52,14 +52,14 @@ battle {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="bloom-master-hammer-lifting-off-the-anvil" specificity=2
-        telegraph at=16 cue="bloom-master-billet-turned-for-the-blow" specificity=3
+        telegraph at=0 cue="ozrakh-hammer-lifting-off-the-anvil" specificity=2
+        telegraph at=16 cue="ozrakh-billet-turned-for-the-blow" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
     // A short rap of the hammer, as on a billet being turned, that takes whoever is nearest the anvil.
-    ability "bloom-master-anvil-rap" tags="melee skill blunt natural banked" {
+    ability "ozrakh-anvil-rap" tags="melee skill blunt natural banked" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
@@ -69,13 +69,13 @@ battle {
                 effect "apply-status" "off-balance" ticks=40
             }
         }
-        telegraph at=0 cue="bloom-master-tongs-turning-the-billet" specificity=2
+        telegraph at=0 cue="ozrakh-tongs-turning-the-billet" specificity=2
         interrupt by="stagger"
         cooldown 100
     }
 
     // The bellows open, the Master draws the glowing bloom out of the hearth in the long tongs and drives it at the front of the raid.
-    ability "bloom-master-bloom-draw" tags="melee heavy fire natural blast" {
+    ability "ozrakh-bloom-draw" tags="melee heavy fire natural blast" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -86,14 +86,14 @@ battle {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="bloom-master-double-breath-of-the-bellows" specificity=2
-        telegraph at=16 cue="bloom-master-glowing-bloom-in-the-tongs" specificity=3
+        telegraph at=0 cue="ozrakh-double-breath-of-the-bellows" specificity=2
+        telegraph at=16 cue="ozrakh-glowing-bloom-in-the-tongs" specificity=3
         interrupt by="stagger"
         cooldown 330
     }
 
     // The bloom swept across the width of the gallery in a line of fire, and the whole front of the raid in it.
-    ability "bloom-master-fire-line-sweep" tags="melee area fire natural blast" {
+    ability "ozrakh-fire-line-sweep" tags="melee area fire natural blast" {
         intent "damage" "area"
         phases startup=24 resolve=3 recovery=36
         cost stamina=14
@@ -103,14 +103,14 @@ battle {
                 effect "apply-status" "burning" ticks=112
             }
         }
-        telegraph at=0 cue="bloom-master-double-breath-of-the-bellows" specificity=2
-        telegraph at=12 cue="bloom-master-bloom-swinging-level" specificity=3
+        telegraph at=0 cue="ozrakh-double-breath-of-the-bellows" specificity=2
+        telegraph at=12 cue="ozrakh-bloom-swinging-level" specificity=3
         interrupt by="stagger"
         cooldown 290
     }
 
     // A snap of the tongs, hot from the hearth, at whoever is nearest the Master's hand.
-    ability "bloom-master-tong-snap" tags="melee skill fire natural blast" {
+    ability "ozrakh-tong-snap" tags="melee skill fire natural blast" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
@@ -120,13 +120,13 @@ battle {
                 effect "apply-status" "bleeding" ticks=80
             }
         }
-        telegraph at=0 cue="bloom-master-double-breath-of-the-bellows" specificity=2
+        telegraph at=0 cue="ozrakh-double-breath-of-the-bellows" specificity=2
         interrupt by="stagger"
         cooldown 120
     }
 
     // The Master comes down off the platform above the tapping hole onto the raid with the hammer behind him, over the burning floor.
-    ability "bloom-master-platform-drop" tags="melee heavy blunt natural tapping" {
+    ability "ozrakh-platform-drop" tags="melee heavy blunt natural tapping" {
         intent "damage" "control" "single"
         phases startup=34 resolve=3 recovery=44
         cost stamina=18
@@ -137,14 +137,14 @@ battle {
                 effect "apply-status" "stunned" ticks=84
             }
         }
-        telegraph at=0 cue="bloom-master-slag-running-the-channels" specificity=2
-        telegraph at=17 cue="bloom-master-master-at-the-platform-edge" specificity=3
+        telegraph at=0 cue="ozrakh-slag-running-the-channels" specificity=2
+        telegraph at=17 cue="ozrakh-master-at-the-platform-edge" specificity=3
         interrupt by="stagger"
         cooldown 340
     }
 
     // The slag floods the channels across the floor, and what stands on them burns.
-    ability "bloom-master-slag-wash" tags="melee area fire natural tapping" {
+    ability "ozrakh-slag-wash" tags="melee area fire natural tapping" {
         intent "damage" "area"
         phases startup=24 resolve=3 recovery=36
         cost stamina=14
@@ -154,14 +154,14 @@ battle {
                 effect "apply-status" "burning" ticks=72
             }
         }
-        telegraph at=0 cue="bloom-master-slag-running-the-channels" specificity=2
-        telegraph at=12 cue="bloom-master-glazed-channel-running-white" specificity=3
+        telegraph at=0 cue="ozrakh-slag-running-the-channels" specificity=2
+        telegraph at=12 cue="ozrakh-glazed-channel-running-white" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
     // A lash of the tongs dipped in the glazed channel, from the platform's edge, at whoever is nearest.
-    ability "bloom-master-glazed-lash" tags="melee skill fire natural tapping" {
+    ability "ozrakh-glazed-lash" tags="melee skill fire natural tapping" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=28
         cost stamina=12
@@ -171,13 +171,13 @@ battle {
                 effect "apply-status" "burning" ticks=96
             }
         }
-        telegraph at=0 cue="bloom-master-slag-running-the-channels" specificity=2
+        telegraph at=0 cue="ozrakh-slag-running-the-channels" specificity=2
         interrupt by="stagger"
         cooldown 120
     }
 
     // What a raid believes of the roar: the Master held at the hearth working the bellows with his back to the room. He never stays there, and nothing in the roar is different.
-    ability "bloom-master-hearth-pump" tags="melee heavy fire natural the-roaring-hearth" {
+    ability "ozrakh-hearth-pump" tags="melee heavy fire natural the-roaring-hearth" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -188,32 +188,32 @@ battle {
                 effect "push" bands=1
             }
         }
-        telegraph at=0 cue="bloom-master-double-breath-of-the-bellows" specificity=2
-        telegraph at=16 cue="bloom-master-glowing-bloom-in-the-tongs" specificity=3
+        telegraph at=0 cue="ozrakh-double-breath-of-the-bellows" specificity=2
+        telegraph at=16 cue="ozrakh-glowing-bloom-in-the-tongs" specificity=3
         interrupt by="stagger"
         cooldown 330
     }
 
-    equipment "bloom-master-hammer" slot="jaws" natural=#true {
+    equipment "ozrakh-the-bloom-master-hammer" slot="jaws" natural=#true {
         weapon family="smith-hammer" power=7 channel="blunt" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "bloom-master-billet-blow"
-        grants "bloom-master-anvil-rap"
-        grants "bloom-master-bloom-draw"
-        grants "bloom-master-fire-line-sweep"
-        grants "bloom-master-tong-snap"
-        grants "bloom-master-platform-drop"
-        grants "bloom-master-slag-wash"
-        grants "bloom-master-glazed-lash"
-        grants "bloom-master-hearth-pump"
+        grants "ozrakh-billet-blow"
+        grants "ozrakh-anvil-rap"
+        grants "ozrakh-bloom-draw"
+        grants "ozrakh-fire-line-sweep"
+        grants "ozrakh-tong-snap"
+        grants "ozrakh-platform-drop"
+        grants "ozrakh-slag-wash"
+        grants "ozrakh-glazed-lash"
+        grants "ozrakh-hearth-pump"
     }
 
-    equipment "bloom-master-tongs" slot="natural" natural=#true {
+    equipment "ozrakh-the-bloom-master-tongs" slot="natural" natural=#true {
         weapon family="slam" power=6 channel="fire" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
-    equipment "bloom-master-hide" slot="hide" natural=#true {
+    equipment "ozrakh-the-bloom-master-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -225,7 +225,7 @@ battle {
     }
 
     // In the first phase the furnace is banked and he works a billet in slow blows that crack armour; when the bellows open he draws the bloom and sweeps it across the gallery in a line of fire; at the last the slag runs the channels in the floor and he fights from the platform above. Strike the left hand and the tongs come away whole.
-    species "bloom-master" body="humanoid" doctrine="warden" bulk=11000 tags="humanoid boss fieldboss" {
+    species "ozrakh-the-bloom-master" body="humanoid" doctrine="warden" bulk=11000 tags="humanoid boss fieldboss" {
         attribute "might" 20
         attribute "agility" 10
         attribute "endurance" 20
@@ -237,82 +237,82 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "bloom-master-hammer"
-        natural "bloom-master-tongs"
-        natural "bloom-master-hide"
+        natural "ozrakh-the-bloom-master-hammer"
+        natural "ozrakh-the-bloom-master-tongs"
+        natural "ozrakh-the-bloom-master-hide"
         natural "fists"
         ability "advance"
         ability "guard"
     }
 
     // Works a billet on the anvil in slow heavy blows with the furnace dull behind him, striking short at whoever stands before the anvil between the great blows.
-    doctrine "bloom-master-phase-1" {
+    doctrine "ozrakh-the-bloom-master-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="bloom-master-billet-blow" target="highest(threat)"
-        rule do="bloom-master-anvil-rap" target="highest(threat)"
+        rule do="ozrakh-billet-blow" target="highest(threat)"
+        rule do="ozrakh-anvil-rap" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
     // The bellows open, a double breath rises through the gallery, and he draws the glowing bloom out in the tongs and sweeps it across the gallery in a line of fire.
-    doctrine "bloom-master-phase-2" {
+    doctrine "ozrakh-the-bloom-master-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="bloom-master-bloom-draw" target="highest(threat)"
-        rule do="bloom-master-tong-snap" target="highest(threat)"
-        rule do="bloom-master-fire-line-sweep"
+        rule do="ozrakh-bloom-draw" target="highest(threat)"
+        rule do="ozrakh-tong-snap" target="highest(threat)"
+        rule do="ozrakh-fire-line-sweep"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
     // The slag runs along the channels in the floor and he fights from the platform above the tapping hole while the floor burns, and a journeyman comes up the stair with his hammer to stand at the party's flank.
-    doctrine "bloom-master-phase-3" {
+    doctrine "ozrakh-the-bloom-master-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="bloom-master-platform-drop" target="highest(threat)"
-        rule do="bloom-master-glazed-lash" target="highest(threat)"
-        rule do="bloom-master-slag-wash"
+        rule do="ozrakh-platform-drop" target="highest(threat)"
+        rule do="ozrakh-glazed-lash" target="highest(threat)"
+        rule do="ozrakh-slag-wash"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Bloom Master" species="bloom-master" sentinel="bloom-hammerer" {
-        phase below=1000 doctrine="bloom-master-phase-1" {
+    boss mirrors-boss="Ozrakh The Bloom Master" species="ozrakh-the-bloom-master" sentinel="bloom-hammerer" {
+        phase below=1000 doctrine="ozrakh-the-bloom-master-phase-1" {
         }
-        phase below=650 doctrine="bloom-master-phase-2" {
+        phase below=650 doctrine="ozrakh-the-bloom-master-phase-2" {
         }
-        phase below=300 doctrine="bloom-master-phase-3" {
+        phase below=300 doctrine="ozrakh-the-bloom-master-phase-3" {
             reinforcement species="bloom-hammerer" count=1
         }
         pattern "Banked" tag="banked"
         pattern "Blast" tag="blast"
         pattern "Tapping" tag="tapping"
         pattern "The Roaring Hearth" tag="the-roaring-hearth"
-        drop part="left-hand" item="Bloom Master's Tongs"
+        drop part="left-hand" item="Ozrakh's Tongs"
     }
 }
 
 text {
-    term "cue" "bloom-master-hammer-lifting-off-the-anvil" "the hammer lifting off the anvil"
-    term "cue" "bloom-master-billet-turned-for-the-blow" "the billet turned under the tongs for the blow"
-    term "cue" "bloom-master-tongs-turning-the-billet" "the tongs turning the billet on the anvil"
-    term "cue" "bloom-master-double-breath-of-the-bellows" "a double breath of the bellows rising through the gallery"
-    term "cue" "bloom-master-glowing-bloom-in-the-tongs" "the glowing bloom drawn out in the tongs"
-    term "cue" "bloom-master-bloom-swinging-level" "the bloom swinging level across the gallery"
-    term "cue" "bloom-master-slag-running-the-channels" "the slag running bright along the channels in the floor"
-    term "cue" "bloom-master-master-at-the-platform-edge" "the Master gathered at the platform's edge"
-    term "cue" "bloom-master-glazed-channel-running-white" "the glazed channel running white"
-    term "ability" "bloom-master-billet-blow" "billet blow"
-    term "ability" "bloom-master-anvil-rap" "anvil rap"
-    term "ability" "bloom-master-bloom-draw" "bloom draw"
-    term "ability" "bloom-master-fire-line-sweep" "fire line sweep"
-    term "ability" "bloom-master-tong-snap" "tong snap"
-    term "ability" "bloom-master-platform-drop" "platform drop"
-    term "ability" "bloom-master-slag-wash" "slag wash"
-    term "ability" "bloom-master-glazed-lash" "glazed lash"
-    term "ability" "bloom-master-hearth-pump" "hearth pump"
-    term "equipment" "bloom-master-hammer" "great hammer"
-    term "equipment" "bloom-master-tongs" "tongs"
-    term "species" "bloom-master" "the bloom master" plural="bloom masters"
+    term "cue" "ozrakh-hammer-lifting-off-the-anvil" "the hammer lifting off the anvil"
+    term "cue" "ozrakh-billet-turned-for-the-blow" "the billet turned under the tongs for the blow"
+    term "cue" "ozrakh-tongs-turning-the-billet" "the tongs turning the billet on the anvil"
+    term "cue" "ozrakh-double-breath-of-the-bellows" "a double breath of the bellows rising through the gallery"
+    term "cue" "ozrakh-glowing-bloom-in-the-tongs" "the glowing bloom drawn out in the tongs"
+    term "cue" "ozrakh-bloom-swinging-level" "the bloom swinging level across the gallery"
+    term "cue" "ozrakh-slag-running-the-channels" "the slag running bright along the channels in the floor"
+    term "cue" "ozrakh-master-at-the-platform-edge" "the Master gathered at the platform's edge"
+    term "cue" "ozrakh-glazed-channel-running-white" "the glazed channel running white"
+    term "ability" "ozrakh-billet-blow" "billet blow"
+    term "ability" "ozrakh-anvil-rap" "anvil rap"
+    term "ability" "ozrakh-bloom-draw" "bloom draw"
+    term "ability" "ozrakh-fire-line-sweep" "fire line sweep"
+    term "ability" "ozrakh-tong-snap" "tong snap"
+    term "ability" "ozrakh-platform-drop" "platform drop"
+    term "ability" "ozrakh-slag-wash" "slag wash"
+    term "ability" "ozrakh-glazed-lash" "glazed lash"
+    term "ability" "ozrakh-hearth-pump" "hearth pump"
+    term "equipment" "ozrakh-the-bloom-master-hammer" "great hammer"
+    term "equipment" "ozrakh-the-bloom-master-tongs" "tongs"
+    term "species" "ozrakh-the-bloom-master" "ozrakh the bloom master" plural="bloom masters"
 }

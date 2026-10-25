@@ -132,7 +132,7 @@ world {
         sell-price 183360
     }
 
-    item "Chain-Master's Anchor Link" {
+    item "Bondwing's Clapper-Iron" {
         rarity "epic"
         kind "key"
         buy-price 0

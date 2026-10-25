@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Old Fulmar, lord of floor 81. The oldest fulmar of the Stack, the size of a ram and too heavy to leave her ledge, sitting on one egg on the Landing at the top of the tower, where the stair comes out on white stone slick with oil to the lip. Nothing she does is quick, and the Landing is narrow.
+// Hanklay The Landing Fulmar, lord of floor 81. The oldest fulmar of the Stack, the size of a ram and too heavy to leave her ledge, sitting on one egg on the Landing at the top of the tower, where the stair comes out on white stone slick with oil to the lip. Nothing she does is quick, and the Landing is narrow.
 
 world {
     pattern "Across the Ledge" {
@@ -14,7 +14,7 @@ world {
     pattern "The Lamp Oil" {
     }
 
-    boss "The Old Fulmar" {
+    boss "Hanklay The Landing Fulmar" {
         location "The Landing"
         sentinel "Ledge Fulmar"
         reward "Peg-Setter's Pick"
@@ -30,14 +30,14 @@ world {
 }
 
 battle {
-    cue "the-old-fulmar-neck-drawing-back-on-the-egg"
-    cue "the-old-fulmar-tubes-lifting-toward-the-lip"
-    cue "the-old-fulmar-wings-settling-over-the-egg"
-    cue "the-old-fulmar-bill-turning-to-the-nearest"
-    cue "the-old-fulmar-crop-lifting-from-the-fed-birds"
+    cue "hanklay-neck-drawing-back-on-the-egg"
+    cue "hanklay-tubes-lifting-toward-the-lip"
+    cue "hanklay-wings-settling-over-the-egg"
+    cue "hanklay-bill-turning-to-the-nearest"
+    cue "hanklay-crop-lifting-from-the-fed-birds"
 
     // She spits the width of the Landing from where she sits, at the whole raid, and the oil runs to the lip.
-    ability "the-old-fulmar-width-spit" tags="melee area blunt natural across-the-ledge" {
+    ability "hanklay-width-spit" tags="melee area blunt natural across-the-ledge" {
         intent "damage" "area"
         phases startup=28 resolve=3 recovery=40
         cost stamina=16
@@ -47,14 +47,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=126
             }
         }
-        telegraph at=0 cue="the-old-fulmar-neck-drawing-back-on-the-egg" specificity=2
-        telegraph at=14 cue="the-old-fulmar-tubes-lifting-toward-the-lip" specificity=3
+        telegraph at=0 cue="hanklay-neck-drawing-back-on-the-egg" specificity=2
+        telegraph at=14 cue="hanklay-tubes-lifting-toward-the-lip" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
     // A slow gob of oil flung at the front fighter, and the stone under him goes the way of the spit.
-    ability "the-old-fulmar-oil-gob" tags="melee heavy blunt natural across-the-ledge" {
+    ability "hanklay-oil-gob" tags="melee heavy blunt natural across-the-ledge" {
         intent "damage" "single"
         phases startup=30 resolve=3 recovery=44
         cost stamina=17
@@ -64,14 +64,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=84
             }
         }
-        telegraph at=0 cue="the-old-fulmar-neck-drawing-back-on-the-egg" specificity=2
-        telegraph at=14 cue="the-old-fulmar-tubes-lifting-toward-the-lip" specificity=3
+        telegraph at=0 cue="hanklay-neck-drawing-back-on-the-egg" specificity=2
+        telegraph at=14 cue="hanklay-tubes-lifting-toward-the-lip" specificity=3
         interrupt by="stagger"
         cooldown 380
     }
 
     // A thin string of oil let fall from the same neck, short of a full spit.
-    ability "the-old-fulmar-spit-dribble" tags="melee skill blunt natural across-the-ledge" {
+    ability "hanklay-spit-dribble" tags="melee skill blunt natural across-the-ledge" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=9
@@ -81,13 +81,13 @@ battle {
                 effect "apply-status" "off-balance" ticks=24
             }
         }
-        telegraph at=0 cue="the-old-fulmar-neck-drawing-back-on-the-egg" specificity=1
+        telegraph at=0 cue="hanklay-neck-drawing-back-on-the-egg" specificity=1
         interrupt by="stagger"
         cooldown 100
     }
 
     // Sitting tight, she spits at whoever stands nearest the egg.
-    ability "the-old-fulmar-egg-guard-spit" tags="melee heavy blunt natural on-the-egg" {
+    ability "hanklay-egg-guard-spit" tags="melee heavy blunt natural on-the-egg" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=42
         cost stamina=16
@@ -97,14 +97,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=112
             }
         }
-        telegraph at=0 cue="the-old-fulmar-wings-settling-over-the-egg" specificity=2
-        telegraph at=14 cue="the-old-fulmar-bill-turning-to-the-nearest" specificity=3
+        telegraph at=0 cue="hanklay-wings-settling-over-the-egg" specificity=2
+        telegraph at=14 cue="hanklay-bill-turning-to-the-nearest" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
     // A peck from the sitting bird, at whatever comes within her neck's length.
-    ability "the-old-fulmar-tight-peck" tags="melee skill pointed natural on-the-egg" {
+    ability "hanklay-tight-peck" tags="melee skill pointed natural on-the-egg" {
         intent "damage" "single"
         phases startup=12 resolve=2 recovery=24
         cost stamina=10
@@ -114,13 +114,13 @@ battle {
                 effect "apply-status" "bleeding" ticks=32
             }
         }
-        telegraph at=0 cue="the-old-fulmar-wings-settling-over-the-egg" specificity=1
+        telegraph at=0 cue="hanklay-wings-settling-over-the-egg" specificity=1
         interrupt by="stagger"
         cooldown 100
     }
 
     // The birds that feed her spit with her across the Landing, and the oil comes at the whole raid.
-    ability "the-old-fulmar-colony-spit" tags="melee area blunt natural fed-at-her-feet" {
+    ability "hanklay-colony-spit" tags="melee area blunt natural fed-at-her-feet" {
         intent "damage" "area"
         phases startup=26 resolve=3 recovery=38
         cost stamina=16
@@ -130,14 +130,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=144
             }
         }
-        telegraph at=0 cue="the-old-fulmar-crop-lifting-from-the-fed-birds" specificity=2
-        telegraph at=13 cue="the-old-fulmar-tubes-lifting-toward-the-lip" specificity=3
+        telegraph at=0 cue="hanklay-crop-lifting-from-the-fed-birds" specificity=2
+        telegraph at=13 cue="hanklay-tubes-lifting-toward-the-lip" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
     // She brings up the crop the colony has fed her and spits it at the front fighter.
-    ability "the-old-fulmar-crop-spit" tags="melee heavy blunt natural fed-at-her-feet" {
+    ability "hanklay-crop-spit" tags="melee heavy blunt natural fed-at-her-feet" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=44
         cost stamina=18
@@ -147,14 +147,14 @@ battle {
                 effect "apply-status" "off-balance" ticks=128
             }
         }
-        telegraph at=0 cue="the-old-fulmar-crop-lifting-from-the-fed-birds" specificity=2
-        telegraph at=15 cue="the-old-fulmar-bill-turning-to-the-nearest" specificity=3
+        telegraph at=0 cue="hanklay-crop-lifting-from-the-fed-birds" specificity=2
+        telegraph at=15 cue="hanklay-bill-turning-to-the-nearest" specificity=3
         interrupt by="stagger"
         cooldown 400
     }
 
     // A blow of the heavy bill from the sitting bird.
-    ability "the-old-fulmar-bill-hammer" tags="melee skill blunt natural fed-at-her-feet" {
+    ability "hanklay-bill-hammer" tags="melee skill blunt natural fed-at-her-feet" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=10
@@ -164,13 +164,13 @@ battle {
                 effect "apply-status" "dazed" ticks=24
             }
         }
-        telegraph at=0 cue="the-old-fulmar-crop-lifting-from-the-fed-birds" specificity=1
+        telegraph at=0 cue="hanklay-crop-lifting-from-the-fed-birds" specificity=1
         interrupt by="stagger"
         cooldown 110
     }
 
     // A spit across the whole Landing that the old story says takes fire from a thrown torch under the raid.
-    ability "the-old-fulmar-lamp-oil-flare" tags="melee area fire natural the-lamp-oil" {
+    ability "hanklay-lamp-oil-flare" tags="melee area fire natural the-lamp-oil" {
         intent "damage" "area"
         phases startup=28 resolve=3 recovery=40
         cost stamina=16
@@ -180,31 +180,31 @@ battle {
                 effect "apply-status" "burning" ticks=80
             }
         }
-        telegraph at=0 cue="the-old-fulmar-neck-drawing-back-on-the-egg" specificity=2
-        telegraph at=14 cue="the-old-fulmar-tubes-lifting-toward-the-lip" specificity=3
+        telegraph at=0 cue="hanklay-neck-drawing-back-on-the-egg" specificity=2
+        telegraph at=14 cue="hanklay-tubes-lifting-toward-the-lip" specificity=3
         cooldown 300
     }
 
-    equipment "the-old-fulmar-tube-bill" slot="jaws" natural=#true {
+    equipment "hanklay-the-landing-fulmar-tube-bill" slot="jaws" natural=#true {
         weapon family="spit" power=6 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-48
-        grants "the-old-fulmar-width-spit"
-        grants "the-old-fulmar-oil-gob"
-        grants "the-old-fulmar-spit-dribble"
-        grants "the-old-fulmar-egg-guard-spit"
-        grants "the-old-fulmar-tight-peck"
-        grants "the-old-fulmar-colony-spit"
-        grants "the-old-fulmar-crop-spit"
-        grants "the-old-fulmar-bill-hammer"
-        grants "the-old-fulmar-lamp-oil-flare"
+        grants "hanklay-width-spit"
+        grants "hanklay-oil-gob"
+        grants "hanklay-spit-dribble"
+        grants "hanklay-egg-guard-spit"
+        grants "hanklay-tight-peck"
+        grants "hanklay-colony-spit"
+        grants "hanklay-crop-spit"
+        grants "hanklay-bill-hammer"
+        grants "hanklay-lamp-oil-flare"
     }
 
-    equipment "the-old-fulmar-bill" slot="natural" natural=#true {
+    equipment "hanklay-the-landing-fulmar-bill" slot="natural" natural=#true {
         weapon family="beak" power=6 channel="blunt" penetration=60 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
-    equipment "the-old-fulmar-hide" slot="hide" natural=#true {
+    equipment "hanklay-the-landing-fulmar-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -215,7 +215,7 @@ battle {
     }
 
     // She spits the width of the Landing at the whole raid from where she sits, and the oil runs to the lip; sitting tight she spits at whoever stands nearest the egg, and a raid that goes for the egg draws all the spit. The story that a torch thrown on the oil is the raid's weapon is only a story: the spit that looks like it is the same spit. The key is taken from a broken head.
-    species "the-old-fulmar" body="bird" doctrine="warden" bulk=11000 tags="bird boss fieldboss" {
+    species "hanklay-the-landing-fulmar" body="bird" doctrine="warden" bulk=11000 tags="bird boss fieldboss" {
         attribute "might" 17
         attribute "agility" 5
         attribute "endurance" 20
@@ -227,76 +227,76 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "the-old-fulmar-tube-bill"
-        natural "the-old-fulmar-bill"
-        natural "the-old-fulmar-hide"
+        natural "hanklay-the-landing-fulmar-tube-bill"
+        natural "hanklay-the-landing-fulmar-bill"
+        natural "hanklay-the-landing-fulmar-hide"
         ability "advance"
     }
 
     // Sits on the egg and spits the width of the Landing at the whole raid when the spit is ready, flinging a gob at the front fighter and dribbling between.
-    doctrine "the-old-fulmar-phase-1" {
+    doctrine "hanklay-the-landing-fulmar-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-old-fulmar-oil-gob" target="highest(threat)"
-        rule do="the-old-fulmar-spit-dribble" target="highest(threat)"
-        rule do="the-old-fulmar-width-spit"
+        rule do="hanklay-oil-gob" target="highest(threat)"
+        rule do="hanklay-spit-dribble" target="highest(threat)"
+        rule do="hanklay-width-spit"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
     // Sits tight over the egg and spits only at whoever stands nearest it, pecking at what comes near between.
-    doctrine "the-old-fulmar-phase-2" {
+    doctrine "hanklay-the-landing-fulmar-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-old-fulmar-egg-guard-spit" target="highest(threat)"
-        rule do="the-old-fulmar-tight-peck" target="highest(threat)"
+        rule do="hanklay-egg-guard-spit" target="highest(threat)"
+        rule do="hanklay-tight-peck" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
     // Is fed by her mate and the birds that fledged from her egg, who drop a cropful at her feet and spit along the lip beside her; she spits the whole width again and spits her crop at the front fighter.
-    doctrine "the-old-fulmar-phase-3" {
+    doctrine "hanklay-the-landing-fulmar-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="the-old-fulmar-crop-spit" target="highest(threat)"
-        rule do="the-old-fulmar-bill-hammer" target="highest(threat)"
-        rule do="the-old-fulmar-colony-spit"
+        rule do="hanklay-crop-spit" target="highest(threat)"
+        rule do="hanklay-bill-hammer" target="highest(threat)"
+        rule do="hanklay-colony-spit"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Old Fulmar" species="the-old-fulmar" sentinel="ledge-fulmar" {
-        phase below=1000 doctrine="the-old-fulmar-phase-1" {
+    boss mirrors-boss="Hanklay The Landing Fulmar" species="hanklay-the-landing-fulmar" sentinel="ledge-fulmar" {
+        phase below=1000 doctrine="hanklay-the-landing-fulmar-phase-1" {
         }
-        phase below=640 doctrine="the-old-fulmar-phase-2" {
+        phase below=640 doctrine="hanklay-the-landing-fulmar-phase-2" {
         }
-        phase below=300 doctrine="the-old-fulmar-phase-3" {
+        phase below=300 doctrine="hanklay-the-landing-fulmar-phase-3" {
             reinforcement species="ledge-fulmar" count=2
         }
         pattern "Across the Ledge" tag="across-the-ledge"
         pattern "On the Egg" tag="on-the-egg"
         pattern "Fed at Her Feet" tag="fed-at-her-feet"
         pattern "The Lamp Oil" tag="the-lamp-oil"
-        drop part="head" item="Old Fulmar's Bill Tube"
+        drop part="head" item="Hanklay's Bill Tube"
     }
 }
 
 text {
-    term "cue" "the-old-fulmar-neck-drawing-back-on-the-egg" "the neck drawing back over the egg"
-    term "cue" "the-old-fulmar-tubes-lifting-toward-the-lip" "the bill tubes lifting toward the lip"
-    term "cue" "the-old-fulmar-wings-settling-over-the-egg" "the wings settling down over the egg"
-    term "cue" "the-old-fulmar-bill-turning-to-the-nearest" "the bill turning to the fighter nearest the egg"
-    term "cue" "the-old-fulmar-crop-lifting-from-the-fed-birds" "the fed birds' heads lifting along the lip"
-    term "ability" "the-old-fulmar-width-spit" "width spit"
-    term "ability" "the-old-fulmar-oil-gob" "oil gob"
-    term "ability" "the-old-fulmar-spit-dribble" "spit dribble"
-    term "ability" "the-old-fulmar-egg-guard-spit" "egg guard spit"
-    term "ability" "the-old-fulmar-tight-peck" "tight peck"
-    term "ability" "the-old-fulmar-colony-spit" "colony spit"
-    term "ability" "the-old-fulmar-crop-spit" "crop spit"
-    term "ability" "the-old-fulmar-bill-hammer" "bill hammer"
-    term "ability" "the-old-fulmar-lamp-oil-flare" "lamp oil flare"
-    term "equipment" "the-old-fulmar-tube-bill" "tubed bill"
-    term "equipment" "the-old-fulmar-bill" "heavy bill"
-    term "species" "the-old-fulmar" "the old fulmar" plural="old fulmars"
+    term "cue" "hanklay-neck-drawing-back-on-the-egg" "the neck drawing back over the egg"
+    term "cue" "hanklay-tubes-lifting-toward-the-lip" "the bill tubes lifting toward the lip"
+    term "cue" "hanklay-wings-settling-over-the-egg" "the wings settling down over the egg"
+    term "cue" "hanklay-bill-turning-to-the-nearest" "the bill turning to the fighter nearest the egg"
+    term "cue" "hanklay-crop-lifting-from-the-fed-birds" "the fed birds' heads lifting along the lip"
+    term "ability" "hanklay-width-spit" "width spit"
+    term "ability" "hanklay-oil-gob" "oil gob"
+    term "ability" "hanklay-spit-dribble" "spit dribble"
+    term "ability" "hanklay-egg-guard-spit" "egg guard spit"
+    term "ability" "hanklay-tight-peck" "tight peck"
+    term "ability" "hanklay-colony-spit" "colony spit"
+    term "ability" "hanklay-crop-spit" "crop spit"
+    term "ability" "hanklay-bill-hammer" "bill hammer"
+    term "ability" "hanklay-lamp-oil-flare" "lamp oil flare"
+    term "equipment" "hanklay-the-landing-fulmar-tube-bill" "tubed bill"
+    term "equipment" "hanklay-the-landing-fulmar-bill" "heavy bill"
+    term "species" "hanklay-the-landing-fulmar" "hanklay the landing fulmar" plural="landing fulmars"
 }

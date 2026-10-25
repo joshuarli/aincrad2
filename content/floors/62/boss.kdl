@@ -1,81 +1,82 @@
 // Imported from content cards.
-// Curator, lord of floor 62. A lead figure twice a man's height at the head of the Castellum's top stair, a folding rod of nine joints in one hand and a plumb in the other, and the line's stamp on his chest where a man would wear a chain. He holds the line from the room where it was divided, and nobody on the floor knows whose office he kept or whose stamp it is.
+// Knockbore The Last Pipe, lord of floor 62. A length of lead pipe as thick as a barrel, green-white with its bloom, stamped every pace with the stamp of the line and armoured in plates of sinter, that has come up through the third mouth in the floor of the Dividing Room and lies coiled round the chamber with its open end raised toward the stair. It is the north branch, the one that breathes, and it keeps the line divided after everything that divided it is gone.
 
 world {
-    pattern "Folded" {
+    pattern "Knock" {
     }
 
-    pattern "Half Drawn" {
+    pattern "Three Mouths" {
     }
 
-    pattern "The Whole Line" {
+    pattern "Full Bore" {
     }
 
-    pattern "The Measured Reach" {
+    pattern "The Quiet Boot" {
     }
 
-    boss "Curator" {
+    boss "Knockbore The Last Pipe" {
         location "Dividing Room"
         sentinel "Line Walker"
-        reward "Curator's Nine-Joint Rod"
+        reward "Knockbore's Nine-Joint Rod"
         recommended-power 29200
         xp 6782700
         col 1456430
         raid-min-level 73
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Folded" hp=5518
-        phase 2 below-hp=650 pattern="Half Drawn" hp=5518
-        phase 3 below-hp=300 pattern="The Whole Line" hp=4730
+        phase 1 below-hp=1000 pattern="Knock" hp=5518
+        phase 2 below-hp=650 pattern="Three Mouths" hp=5518
+        phase 3 below-hp=300 pattern="Full Bore" hp=4730
     }
 }
 
 battle {
-    cue "curator-click-of-the-first-joint"
-    cue "curator-stamp-chest-turned-to-the-raid"
-    cue "curator-plumb-swinging-out-from-the-left-hand"
-    cue "curator-clicks-running-down-the-rod"
-    cue "curator-rod-at-a-spear-s-length"
-    cue "curator-rod-swinging-level-from-the-hip"
-    cue "curator-nine-clicks-in-a-row"
-    cue "curator-rod-open-to-the-whole"
-    cue "curator-rod-raised-over-the-head-open"
+    cue "knockbore-the-last-pipe-single-knock-in-the-lead"
+    cue "knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery"
+    cue "knockbore-the-last-pipe-white-flake-shaking-loose"
+    cue "knockbore-the-last-pipe-knocks-running-round-the-wall"
+    cue "knockbore-the-last-pipe-lead-stopper-lifting-from-the-floor"
+    cue "knockbore-the-last-pipe-coils-sliding-across-the-floor"
+    cue "knockbore-the-last-pipe-nine-knocks-in-a-row"
+    cue "knockbore-the-last-pipe-draught-roaring-from-the-open-end"
+    cue "knockbore-the-last-pipe-pipe-reared-to-the-vault"
+    cue "knockbore-the-last-pipe-stopper-jumping-in-its-mouth"
 
-    // The rod is carried shut to an arm's length and driven out in a single jab, a click sounding at the moment the first joint opens.
-    ability "curator-folded-jab" tags="melee heavy pointed natural folded" {
+    // The open end is lifted a pace off the floor and driven down on whoever stands under it, a single knock sounding in the lead as it comes up and the draught from the north gallery dying a moment before the blow lands.
+    ability "knockbore-the-last-pipe-head-knock" tags="melee heavy blunt natural knock" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=42
         cost stamina=18
         selector "enemy"
-        effect "damage" scale=3000 channel="pierce" {
+        effect "damage" scale=3000 channel="blunt" {
             on-hit {
                 effect "push" bands=1
                 effect "apply-status" "poisoned" ticks=80
             }
         }
-        telegraph at=0 cue="curator-click-of-the-first-joint" specificity=2
-        telegraph at=14 cue="curator-stamp-chest-turned-to-the-raid" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-single-knock-in-the-lead" specificity=2
+        telegraph at=14 cue="knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
-    // The plumb in the left hand is swung out on its cord at whoever is nearest, with the rod held back.
-    ability "curator-plumb-swing" tags="melee skill blunt natural folded" {
+    // A shard of the sinter that has grown round the bore is blown out of the open end at whoever is nearest, with the body held still.
+    ability "knockbore-the-last-pipe-sinter-spit" tags="melee skill pointed natural knock" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=1500 accuracy=2 channel="blunt" {
+        effect "damage" scale=1500 accuracy=2 channel="pierce" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=40
+                effect "apply-status" "off-balance" ticks=80
             }
         }
-        telegraph at=0 cue="curator-plumb-swinging-out-from-the-left-hand" specificity=2
+        telegraph at=0 cue="knockbore-the-last-pipe-white-flake-shaking-loose" specificity=2
         interrupt by="stagger"
         cooldown 100
     }
 
-    // The rod is drawn to the length of a spear with a run of clicks and thrust out over the front of the raid.
-    ability "curator-half-drawn-thrust" tags="melee heavy pointed natural half-drawn" {
+    // One of the lead-stopped mouths is opened from below, the stopper lifting out on the end of the pipe, and the pipe comes up through the floor under whoever stands over it.
+    ability "knockbore-the-last-pipe-stopper-thrust" tags="melee heavy pointed natural three-mouths" {
         intent "damage" "control" "single"
         phases startup=30 resolve=3 recovery=44
         cost stamina=18
@@ -86,14 +87,14 @@ battle {
                 effect "apply-status" "stunned" ticks=50
             }
         }
-        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
-        telegraph at=15 cue="curator-rod-at-a-spear-s-length" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-knocks-running-round-the-wall" specificity=2
+        telegraph at=15 cue="knockbore-the-last-pipe-lead-stopper-lifting-from-the-floor" specificity=3
         interrupt by="stagger"
         cooldown 320
     }
 
-    // The half-drawn rod is swung level from the hip across the front, each joint clicking as it passes.
-    ability "curator-joint-click-sweep" tags="melee area blunt natural half-drawn" {
+    // The body of the pipe is drawn round the wall of the room in one slide, the sinter plates grinding on the floor, and takes the legs of whoever stands in its path.
+    ability "knockbore-the-last-pipe-coil-sweep" tags="melee area blunt natural three-mouths" {
         intent "damage" "single"
         phases startup=22 resolve=3 recovery=36
         cost stamina=12
@@ -103,30 +104,30 @@ battle {
                 effect "apply-status" "off-balance" ticks=60
             }
         }
-        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
-        telegraph at=11 cue="curator-rod-swinging-level-from-the-hip" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-knocks-running-round-the-wall" specificity=2
+        telegraph at=11 cue="knockbore-the-last-pipe-coils-sliding-across-the-floor" specificity=3
         interrupt by="stagger"
         cooldown 280
     }
 
-    // A short extension of one more joint, laid along whoever stands at the edge of the spear's length.
-    ability "curator-measuring-reach" tags="melee skill pointed natural half-drawn" {
+    // The open end is turned and its torn lead edge laid along whoever stands at the edge of the coils.
+    ability "knockbore-the-last-pipe-torn-lip" tags="melee skill edged natural three-mouths" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=26
         cost stamina=12
         selector "enemy"
-        effect "damage" scale=1600 accuracy=2 channel="pierce" {
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
             on-hit {
                 effect "apply-status" "bleeding" ticks=80
             }
         }
-        telegraph at=0 cue="curator-clicks-running-down-the-rod" specificity=2
+        telegraph at=0 cue="knockbore-the-last-pipe-knocks-running-round-the-wall" specificity=2
         interrupt by="stagger"
         cooldown 120
     }
 
-    // With all nine joints open the rod is swung the length of the room, a grey dust shaken off the lead by the sweep.
-    ability "curator-whole-line-sweep" tags="melee area blunt natural the-whole-line" {
+    // With every joint knocked open the north gallery's breath is driven down the length of the pipe and out of the end, grey with lead dust and white with sinter, across the room.
+    ability "knockbore-the-last-pipe-full-bore-blast" tags="melee area blunt natural full-bore" {
         intent "damage" "single"
         phases startup=24 resolve=3 recovery=36
         cost stamina=14
@@ -137,14 +138,14 @@ battle {
                 effect "apply-status" "poisoned" ticks=36
             }
         }
-        telegraph at=0 cue="curator-nine-clicks-in-a-row" specificity=2
-        telegraph at=12 cue="curator-rod-open-to-the-whole" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-nine-knocks-in-a-row" specificity=2
+        telegraph at=12 cue="knockbore-the-last-pipe-draught-roaring-from-the-open-end" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
-    // The rod, open to its whole length, is raised over the head and brought down on the line of the raid.
-    ability "curator-open-rod-drop" tags="melee heavy blunt natural the-whole-line" {
+    // The whole pipe is reared up against the vault of the room and brought down on the line of the raid, and the floor rings with it as a main rings when the water is shut off.
+    ability "knockbore-the-last-pipe-hammer-drop" tags="melee heavy blunt natural full-bore" {
         intent "damage" "control" "single"
         phases startup=34 resolve=3 recovery=44
         cost stamina=18
@@ -155,14 +156,14 @@ battle {
                 effect "apply-status" "stunned" ticks=84
             }
         }
-        telegraph at=0 cue="curator-nine-clicks-in-a-row" specificity=2
-        telegraph at=17 cue="curator-rod-raised-over-the-head-open" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-nine-knocks-in-a-row" specificity=2
+        telegraph at=17 cue="knockbore-the-last-pipe-pipe-reared-to-the-vault" specificity=3
         interrupt by="stagger"
         cooldown 340
     }
 
-    // The plumb is let go from the left hand and falls on the place where a fighter stood, breaking a grey dust.
-    ability "curator-plumb-fall" tags="melee skill blunt natural the-whole-line" {
+    // A lead stopper is blown out of a mouth in the floor and falls on the place where a fighter stood, breaking to a grey dust.
+    ability "knockbore-the-last-pipe-stopper-fall" tags="melee skill blunt natural full-bore" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=28
         cost stamina=12
@@ -172,49 +173,49 @@ battle {
                 effect "apply-status" "poisoned" ticks=96
             }
         }
-        telegraph at=0 cue="curator-plumb-swinging-out-from-the-left-hand" specificity=2
+        telegraph at=0 cue="knockbore-the-last-pipe-stopper-jumping-in-its-mouth" specificity=2
         interrupt by="stagger"
         cooldown 120
     }
 
-    // The jab as a crew that stands one pace beyond the folded rod believes it to be, a thrust that stops at the length of the rod and does no more.
-    ability "curator-reach-stop" tags="melee heavy pointed natural the-measured-reach" {
+    // The knock as a crew that has stood still and silent through the first one believes it to be, a blow that comes when the draught stops and is no less for the quiet.
+    ability "knockbore-the-last-pipe-quiet-boot-knock" tags="melee heavy blunt natural the-quiet-boot" {
         intent "damage" "single"
         phases startup=28 resolve=3 recovery=42
         cost stamina=18
         selector "enemy"
-        effect "damage" scale=3000 channel="pierce" {
+        effect "damage" scale=3000 channel="blunt" {
             on-hit {
                 effect "push" bands=1
                 effect "apply-status" "poisoned" ticks=80
             }
         }
-        telegraph at=0 cue="curator-click-of-the-first-joint" specificity=2
-        telegraph at=14 cue="curator-stamp-chest-turned-to-the-raid" specificity=3
+        telegraph at=0 cue="knockbore-the-last-pipe-single-knock-in-the-lead" specificity=2
+        telegraph at=14 cue="knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery" specificity=3
         interrupt by="stagger"
         cooldown 300
     }
 
-    equipment "curator-rod" slot="natural" natural=#true {
-        weapon family="slam" power=7 channel="pierce" penetration=240 hands=0
+    equipment "knockbore-the-last-pipe-coils" slot="natural" natural=#true {
+        weapon family="slam" power=7 channel="blunt" penetration=240 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "curator-folded-jab"
-        grants "curator-plumb-swing"
-        grants "curator-half-drawn-thrust"
-        grants "curator-joint-click-sweep"
-        grants "curator-measuring-reach"
-        grants "curator-whole-line-sweep"
-        grants "curator-open-rod-drop"
-        grants "curator-plumb-fall"
-        grants "curator-reach-stop"
+        grants "knockbore-the-last-pipe-head-knock"
+        grants "knockbore-the-last-pipe-sinter-spit"
+        grants "knockbore-the-last-pipe-stopper-thrust"
+        grants "knockbore-the-last-pipe-coil-sweep"
+        grants "knockbore-the-last-pipe-torn-lip"
+        grants "knockbore-the-last-pipe-full-bore-blast"
+        grants "knockbore-the-last-pipe-hammer-drop"
+        grants "knockbore-the-last-pipe-stopper-fall"
+        grants "knockbore-the-last-pipe-quiet-boot-knock"
     }
 
-    equipment "curator-plumb" slot="jaws" natural=#true {
-        weapon family="weighted-cord" power=6 channel="blunt" penetration=120 hands=0
+    equipment "knockbore-the-last-pipe-lip" slot="jaws" natural=#true {
+        weapon family="bite" power=6 channel="pierce" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
-    equipment "curator-hide" slot="hide" natural=#true {
+    equipment "knockbore-the-last-pipe-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -225,8 +226,8 @@ battle {
         }
     }
 
-    // The click is the tell: every joint that opens is heard, one for the folded rod, a run of three for the half-drawn, and nine in a row for the open line. The rod is longer than it looks, since he opens a joint as he steps, so a raid that stands one pace beyond the folded length is within the half-drawn. His wounds are grey with lead dust that poisons; strike the right arm that holds the rod and the jointed rod comes away whole.
-    species "curator" body="statue" doctrine="warden" bulk=12000 tags="statue boss fieldboss" {
+    // The draught is the tell: the north gallery breathes toward the Last Arch, and the pipe strikes the moment it stops. One knock is the open end, a run of three round the wall is a mouth in the floor, and nine in a row is the whole pipe. The pipe finds a raid by the air it moves, so holding still and silent is no cover. Its wounds are grey with lead dust that poisons; break the open end and the lip comes away whole.
+    species "knockbore-the-last-pipe" body="serpent" doctrine="warden" bulk=12000 tags="statue serpent boss fieldboss" {
         attribute "might" 20
         attribute "agility" 9
         attribute "endurance" 20
@@ -238,80 +239,81 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "curator-rod"
-        natural "curator-plumb"
-        natural "curator-hide"
+        natural "knockbore-the-last-pipe-coils"
+        natural "knockbore-the-last-pipe-lip"
+        natural "knockbore-the-last-pipe-hide"
         ability "advance"
     }
 
-    // Carries the rod shut to the length of an arm and jabs with it a single click at a time, the plumb swinging out from the other hand at whoever stands near.
-    doctrine "curator-phase-1" {
+    // Lies coiled round the wall with the open end raised and brings it down with a single knock on whoever stands under it, a flake of sinter shaken loose between blows.
+    doctrine "knockbore-the-last-pipe-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="curator-folded-jab" target="highest(threat)"
-        rule do="curator-plumb-swing" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-head-knock" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-sinter-spit" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // The joints open down the rod in a run of three until it is the length of a spear, and it is carried out over the front of the raid and swung level at the hip when the line stands close.
-    doctrine "curator-phase-2" {
+    // Lifts the stoppers out of the two lead-stopped mouths and comes up through them in turn, sliding its coils round the wall between blows and laying the torn lip along the edge of the line.
+    doctrine "knockbore-the-last-pipe-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="curator-half-drawn-thrust" target="highest(threat)"
-        rule do="curator-measuring-reach" target="highest(threat)"
-        rule do="curator-joint-click-sweep" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-stopper-thrust" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-torn-lip" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-coil-sweep" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Opens all nine joints with a click each, swings the rod the length of the room and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the armour of the raid.
-    doctrine "curator-phase-3" {
+    // Knocks every joint open and drives the whole breath of the gallery down the pipe, rears it against the vault and brings it down on the line, while the inspector comes up the Brine Stair from his round to tap the lead.
+    doctrine "knockbore-the-last-pipe-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="curator-open-rod-drop" target="highest(threat)"
-        rule do="curator-plumb-fall" target="highest(threat)"
-        rule do="curator-whole-line-sweep" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-hammer-drop" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-stopper-fall" target="highest(threat)"
+        rule do="knockbore-the-last-pipe-full-bore-blast" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Curator" species="curator" sentinel="line-walker" {
-        phase below=1000 doctrine="curator-phase-1" {
+    boss mirrors-boss="Knockbore The Last Pipe" species="knockbore-the-last-pipe" sentinel="line-walker" {
+        phase below=1000 doctrine="knockbore-the-last-pipe-phase-1" {
         }
-        phase below=650 doctrine="curator-phase-2" {
+        phase below=650 doctrine="knockbore-the-last-pipe-phase-2" {
         }
-        phase below=300 doctrine="curator-phase-3" {
+        phase below=300 doctrine="knockbore-the-last-pipe-phase-3" {
             reinforcement species="line-walker" count=1
         }
-        pattern "Folded" tag="folded"
-        pattern "Half Drawn" tag="half-drawn"
-        pattern "The Whole Line" tag="the-whole-line"
-        pattern "The Measured Reach" tag="the-measured-reach"
-        drop part="right-arm" item="Curator's Jointed Rod"
+        pattern "Knock" tag="knock"
+        pattern "Three Mouths" tag="three-mouths"
+        pattern "Full Bore" tag="full-bore"
+        pattern "The Quiet Boot" tag="the-quiet-boot"
+        drop part="head" item="Knockbore's Lip-Joint"
     }
 }
 
 text {
-    term "cue" "curator-click-of-the-first-joint" "a single click from the rod and the shut length coming up"
-    term "cue" "curator-stamp-chest-turned-to-the-raid" "the stamp on the chest turning square to the raid"
-    term "cue" "curator-plumb-swinging-out-from-the-left-hand" "the plumb swinging out from the left hand on its cord"
-    term "cue" "curator-clicks-running-down-the-rod" "three clicks running down the rod as the joints open"
-    term "cue" "curator-rod-at-a-spear-s-length" "the rod held out at the length of a spear"
-    term "cue" "curator-rod-swinging-level-from-the-hip" "the half-drawn rod swinging level from the hip"
-    term "cue" "curator-nine-clicks-in-a-row" "nine clicks sounding one after another down the rod"
-    term "cue" "curator-rod-open-to-the-whole" "the rod open to its whole length and swinging out"
-    term "cue" "curator-rod-raised-over-the-head-open" "the open rod raised high over the lead head"
-    term "ability" "curator-folded-jab" "folded jab"
-    term "ability" "curator-plumb-swing" "plumb swing"
-    term "ability" "curator-half-drawn-thrust" "half-drawn thrust"
-    term "ability" "curator-joint-click-sweep" "joint-click sweep"
-    term "ability" "curator-measuring-reach" "measuring reach"
-    term "ability" "curator-whole-line-sweep" "whole-line sweep"
-    term "ability" "curator-open-rod-drop" "open-rod drop"
-    term "ability" "curator-plumb-fall" "plumb fall"
-    term "ability" "curator-reach-stop" "reach stop"
-    term "equipment" "curator-rod" "jointed rod"
-    term "equipment" "curator-plumb" "plumb"
-    term "species" "curator" "curator" plural="curators"
+    term "cue" "knockbore-the-last-pipe-single-knock-in-the-lead" "a single knock in the lead and the open end lifting"
+    term "cue" "knockbore-the-last-pipe-draught-stopping-dead-in-the-gallery" "the draught from the north gallery stopping dead"
+    term "cue" "knockbore-the-last-pipe-white-flake-shaking-loose" "a white flake shaking loose from the lip of the pipe"
+    term "cue" "knockbore-the-last-pipe-knocks-running-round-the-wall" "three knocks running round the wall of the room as the pipe slides on its coils"
+    term "cue" "knockbore-the-last-pipe-lead-stopper-lifting-from-the-floor" "a lead stopper lifting out of its mouth in the floor"
+    term "cue" "knockbore-the-last-pipe-coils-sliding-across-the-floor" "the grey-green coils sliding across the floor toward the line"
+    term "cue" "knockbore-the-last-pipe-nine-knocks-in-a-row" "nine knocks sounding one after another down the length of the pipe"
+    term "cue" "knockbore-the-last-pipe-draught-roaring-from-the-open-end" "the draught rising to a roar at the open end"
+    term "cue" "knockbore-the-last-pipe-pipe-reared-to-the-vault" "the whole length of the pipe reared up to the vault"
+    term "cue" "knockbore-the-last-pipe-stopper-jumping-in-its-mouth" "a lead stopper jumping in its mouth in the floor"
+    term "ability" "knockbore-the-last-pipe-head-knock" "head knock"
+    term "ability" "knockbore-the-last-pipe-sinter-spit" "sinter spit"
+    term "ability" "knockbore-the-last-pipe-stopper-thrust" "stopper thrust"
+    term "ability" "knockbore-the-last-pipe-coil-sweep" "coil sweep"
+    term "ability" "knockbore-the-last-pipe-torn-lip" "torn lip"
+    term "ability" "knockbore-the-last-pipe-full-bore-blast" "full-bore blast"
+    term "ability" "knockbore-the-last-pipe-hammer-drop" "hammer drop"
+    term "ability" "knockbore-the-last-pipe-stopper-fall" "stopper fall"
+    term "ability" "knockbore-the-last-pipe-quiet-boot-knock" "quiet-boot knock"
+    term "equipment" "knockbore-the-last-pipe-coils" "coils"
+    term "equipment" "knockbore-the-last-pipe-lip" "lip"
+    term "species" "knockbore-the-last-pipe" "knockbore the last pipe" plural="knockbores"
 }

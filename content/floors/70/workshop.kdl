@@ -238,8 +238,8 @@ world {
     }
 
     key "Water-Reeve's Rod" {
-        from how="boss-part" id="The Water-Reeve"
-        harvest part="right-arm" state="broken"
+        from how="boss-part" id="Turnstripe The Bowl Cat"
+        harvest part="left-foreleg" state="broken"
         chance 1000
     }
 

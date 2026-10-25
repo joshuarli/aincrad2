@@ -226,7 +226,7 @@ and digs. The **Storm Petrel** eats the Brine Shrimp of the same lagoon, which i
 nests in the puffins' holes. The **Guillemot** eats the Lagoon Killifish, and the **Stack Gannet** the Lagoon Mullet,
 which it dives for from the Second Stack and brings home in the crop. The **Ledge Fulmar** eats the Brine Shrimp and
 the Lava Crab of the floor below, a dead lamb, the offal of any bird and the oil the other fulmars give up, and spits
-what it cannot swallow. The **Old Fulmar** is fed: her mate and the fulmars that fledged from her egg drop a cropful
+what it cannot swallow. **Hanklay** is fed: her mate and the fulmars that fledged from her egg drop a cropful
 at her feet as they pass, as a fulmar feeds a chick, and the fowlers have no other reading of it. The **Stack Skua**
 robs the gannets of their catch in the air, takes the petrel at its burrow mouth, the guillemot's egg and the sheep's
 afterbirth, and eats the dead. The **Heavy Gull** eats lambs, chicks, eggs and the carcasses on the Foot, and it has
@@ -307,8 +307,9 @@ the ground under the spire is where it lands.
 
 ### The floor boss
 
-**The Old Fulmar.** The oldest fulmar of the Stack, the size of a ram, too heavy to leave her ledge, on the Landing at
-the top of the tower where the stair comes out on white stone slick with oil to the lip, sitting on one egg. Nothing
+**Hanklay, the Landing Fulmar.** The oldest fulmar of the Stack, the size of a ram, too heavy to leave her ledge, on the Landing at
+the top of the tower where the stair comes out on white stone slick with oil to the lip, sitting on one egg.
+Ropehead calls her Hanklay: a hank is a coil of rope, and she sits round her egg like one. Nothing
 she does is quick, and the Landing is narrow. In **Across the Ledge** she spits the width of the Landing from where
 she sits, at the whole raid, and the oil runs to the lip. In **On the Egg** she sits tight and spits only at whoever
 stands nearest the egg. The tubes on her bill are the part: they are the nozzle that aims the spit, and with one
@@ -358,9 +359,9 @@ Design reasons the content does not state:
   quilts. Oil, down, salted birds and rope go down one flight to Kamapar, for the camp's lamps and beds and for the
   hawks' portion on its day of the year.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 80 and 81 that is the Elder Tortoise in the Nesting Bowl: until she is down no flour, steel, cloth or
+  open. Between 80 and 81 that is Kamavu in the Nesting Bowl: until the bulls are down no flour, steel, cloth or
   salt comes up the Cone, and no oil or rope goes down it, and Ropehead lives on its Stores and its sheep. Between 81
-  and 82 it is the Old Fulmar on the Landing: until she is down nothing climbs the Stack to Drinkwater, and no wood,
+  and 82 it is Hanklay on the Landing: until she is down nothing climbs the Stack to Drinkwater, and no wood,
   hide, fibre or peat comes down it, so that the rooftrees already standing are all the wood the floor will have.
 - Wood is scarce, and the content marks it so. The only wood that grows on 81 is Turf Willow, a finger high, which is
   fodder and not timber. Every rooftree, slat, peg, capstan spoke and gaff pole is bristlecone from 86, and the few
@@ -374,14 +375,14 @@ Design reasons the content does not state:
   the Ring Bench. The drink is Tarn water and a sour drink of steeped sorrel. Medicine is fulmar oil rubbed on a
   rope-burn, a wad of down on a cut, and cress eaten for the winter sickness.
 - The keys that finish good gear come from fights read rightly: a Ledge Fulmar's oil gland, a Turf Puffin's bill
-  sheath, a Stack Gannet's neck skin, a Stack Skua's pinion, the Heavy Gull's flight feather, the Old Fulmar's bill
+  sheath, a Stack Gannet's neck skin, a Stack Skua's pinion, the Heavy Gull's flight feather, Hanklay's bill
   tube, and the fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Island
 Sheep** (Venison, wants the Hunting Bow), about all day and all year on the Turf's lower slopes round Ropehead and on
 the ledges; and the **Wall Dove** (Game Bird), on the Turf in the cold months only. Wood: scarce, bristlecone from 86
 and teak from 71. Zone states: `narrow` for the ledges, `high` for the Stacks, `oil` for the Ledge Fulmar's spit and
-the Old Fulmar's landing. Fish of the three waters: Ribbon Dace and Ribbon Stickleback; Dew Char and Dew Perch; Foot
+Hanklay's landing. Fish of the three waters: Ribbon Dace and Ribbon Stickleback; Dew Char and Dew Perch; Foot
 Minnow and Foot Flounder; and the legends The Salt Dace and The Long Char. Look-alike: one, Wall Squill, growing among
 the Wall Chive it is taken for. Gardens: Turf Sorrel, Ledge Cress and Wall Chive, in boxes of cut turf and old guano
 behind the bank, with Wall Squill the stray among the chive. Rows for `docs/ingredient-judgement.tsv`, floor 81 (Game
@@ -429,7 +430,7 @@ single line of wear. Whoever drove it went on across the Turf in the morning and
   scurvy-grass of the cliff turf and wore shoes of gannet-neck skin; the small feral sheep that moult in hanks; the
   guillemot chicks that jump in the dark and the lit windows that draw them. The departures are that there is no sea,
   so the ledges stand over cloud and the stacks in a bowl of shingle; that the sheep are game and nobody plucks them;
-  that the two grounded birds, the Heavy Gull and the Old Fulmar, are the floor's own; and that the feathers and the
+  that the two grounded birds, the Heavy Gull and Hanklay, are the floor's own; and that the feathers and the
   oil have a floor below to go to.
 - **Canon.** Nothing: floor 81 has no place in the source, and Ropehead and the Stacks are the stratum's names.
 - **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds
@@ -439,7 +440,7 @@ single line of wear. Whoever drove it went on across the Turf in the morning and
   the hamlet on the Turf above it, and the skuas' nests at the flat's far end.
 - **Against the book of floor 80.** None. Its Stair Fulmar went down the stair from the Foot; its Drizzle is the ledge
   streams here; its feathers and the gannets on its Roost Rocks are this floor's; the oil, salted birds, down and rope
-  it buys of Ropehead are the goods here, and the Elder Tortoise gates the stair from the Cone as it says.
+  it buys of Ropehead are the goods here, and Kamavu gates the stair from the Cone as it says.
 - **Against the books of 82, 83, 85 and 86.** None. The skin is what 82's cold nights send over the rim; monitor hide
   and fibre come down from Drinkwater for the lip; hair rope goes up to Haulout, Netline, Limeburn and Drywood, oil to
   Drinkwater, Netline and Limeburn with the pith wicks, as those books have it; Haulout's peat comes down the Tor and
@@ -462,14 +463,14 @@ single line of wear. Whoever drove it went on across the Turf in the morning and
     at a settlement; the book puts its head at the Foot.
   - The Ledge Fulmar's spit applies `off-balance`, not `slipping`: `slipping` is a parry stance in the engine.
     Cards cannot set the `oil` zone state, so neither the ledge nor the Landing is oil and no flame catches on
-    either. The Old Fulmar's false story is a spit that applies `burning` and is in no phase.
+    either. Hanklay's false story is a spit that applies `burning` and is in no phase.
   - The Stack Gannet's step off the line, its miss and its daze cannot be said: its stoop is a slow heavy that a
     stagger stops and that cracks armor, and it breaks off after any hit. The Stack Skua's shadow is its tell and
     nothing in the engine lets a shield meet it.
   - The Heavy Gull's second phase is named **On the Shelf**, since floor 77 took On the Ledge, and it brings two
-    Stack Skuas to the kill. The Old Fulmar has the three phases a floor boss has: Across the Ledge, On the Egg and
+    Stack Skuas to the kill. Hanklay has the three phases a floor boss has: Across the Ledge, On the Egg and
     **Fed at Her Feet**, in which two Ledge Fulmars come to spit beside her, as the book has her mate and the birds
-    that fledged from her egg feed her. The keys come from the Gull's broken left wing and the Old Fulmar's broken
+    that fledged from her egg feed her. The keys come from the Gull's broken left wing and Hanklay's broken
     head, and the content says nothing of what breaking either does to the fight.
   - The Cut is **The Ribbon Cut**, since floor 16 has a water called The Cut. The compiler cannot say the weeks the
     Ribbon does not run, so the Cut's fish are not closed in them.

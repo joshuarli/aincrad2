@@ -400,14 +400,14 @@
     },
     {
       "card": "boss",
-      "id": "the-beachmaster",
-      "title": "The Beachmaster",
+      "id": "hauldrum-the-sand-bull",
+      "title": "Hauldrum The Sand Bull",
       "floor": 83,
       "room": "the-harem-sand",
       "creature": {
-        "id": "the-beachmaster",
-        "name": "The Beachmaster",
-        "plural": "Beachmasters",
+        "id": "hauldrum-the-sand-bull",
+        "name": "Hauldrum The Sand Bull",
+        "plural": "Sand Bulls",
         "floor": 83,
         "zones": [
           "the-harem-sand"
@@ -426,7 +426,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-beachmaster-chest",
+            "id": "hauldrum-the-sand-bull-chest",
             "name": "chest and foreflippers",
             "type": "slam",
             "power": 9,
@@ -435,7 +435,7 @@
             "penetration": 160
           },
           {
-            "id": "the-beachmaster-jaws",
+            "id": "hauldrum-the-sand-bull-jaws",
             "name": "canines",
             "type": "bite",
             "power": 7,
@@ -452,15 +452,15 @@
           "fire": 0
         },
         "moves": [
-          "beachmaster-roar-down-the-beach",
-          "beachmaster-chest-to-chest",
-          "beachmaster-flipper-rake",
-          "beachmaster-up-the-slope",
-          "beachmaster-trample-the-ranks",
-          "beachmaster-bank-rake",
-          "beachmaster-fall-on-the-line",
-          "beachmaster-wheeze-and-heave",
-          "beachmaster-young-bull-bluff"
+          "hauldrum-roar-down-the-beach",
+          "hauldrum-chest-to-chest",
+          "hauldrum-flipper-rake",
+          "hauldrum-up-the-slope",
+          "hauldrum-trample-the-ranks",
+          "hauldrum-bank-rake",
+          "hauldrum-fall-on-the-line",
+          "hauldrum-wheeze-and-heave",
+          "hauldrum-young-bull-bluff"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -476,7 +476,7 @@
         "breakable": [
           {
             "part": "head",
-            "drop": "beachmaster-s-trunk-skin",
+            "drop": "hauldrum-s-trunk-skin",
             "disables": []
           }
         ],
@@ -501,9 +501,9 @@
           "below": 1000,
           "pattern": "The Chest",
           "moves": [
-            "beachmaster-roar-down-the-beach",
-            "beachmaster-chest-to-chest",
-            "beachmaster-flipper-rake"
+            "hauldrum-roar-down-the-beach",
+            "hauldrum-chest-to-chest",
+            "hauldrum-flipper-rake"
           ],
           "adds": null,
           "status": null,
@@ -513,9 +513,9 @@
           "below": 640,
           "pattern": "The Bank",
           "moves": [
-            "beachmaster-up-the-slope",
-            "beachmaster-trample-the-ranks",
-            "beachmaster-bank-rake"
+            "hauldrum-up-the-slope",
+            "hauldrum-trample-the-ranks",
+            "hauldrum-bank-rake"
           ],
           "adds": null,
           "status": null,
@@ -525,8 +525,8 @@
           "below": 300,
           "pattern": "Spent on the Bank",
           "moves": [
-            "beachmaster-fall-on-the-line",
-            "beachmaster-wheeze-and-heave"
+            "hauldrum-fall-on-the-line",
+            "hauldrum-wheeze-and-heave"
           ],
           "adds": {
             "monster": "tussock-skua",
@@ -541,7 +541,7 @@
         "phase": 1,
         "believed": "The Raised Arms",
         "moves": [
-          "beachmaster-young-bull-bluff"
+          "hauldrum-young-bull-bluff"
         ]
       },
       "reward": "bull-skull-maul",
@@ -1097,7 +1097,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-roar-down-the-beach",
+      "id": "hauldrum-roar-down-the-beach",
       "name": "roar down the beach",
       "known_as": null,
       "user": "natural",
@@ -1126,13 +1126,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-chest-swelling-and-trunk-lifting",
+          "cue": "hauldrum-chest-swelling-and-trunk-lifting",
           "looks_like": "the chest swelling and the trunk lifting",
           "specificity": 2
         },
         {
           "at": 10,
-          "cue": "beachmaster-trunk-blown-out-to-a-roar",
+          "cue": "hauldrum-trunk-blown-out-to-a-roar",
           "looks_like": "the trunk blown out into a roar",
           "specificity": 3
         }
@@ -1147,7 +1147,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-chest-to-chest",
+      "id": "hauldrum-chest-to-chest",
       "name": "chest to chest",
       "known_as": null,
       "user": "natural",
@@ -1176,13 +1176,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-forebody-rearing-up",
+          "cue": "hauldrum-forebody-rearing-up",
           "looks_like": "the forebody rearing up",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "beachmaster-full-weight-tipping-forward",
+          "cue": "hauldrum-full-weight-tipping-forward",
           "looks_like": "the full weight tipping forward",
           "specificity": 3
         }
@@ -1197,7 +1197,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-flipper-rake",
+      "id": "hauldrum-flipper-rake",
       "name": "rake of the foreflipper",
       "known_as": null,
       "user": "natural",
@@ -1226,13 +1226,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-forebody-rearing-up",
+          "cue": "hauldrum-forebody-rearing-up",
           "looks_like": "the forebody rearing up",
           "specificity": 1
         },
         {
           "at": 6,
-          "cue": "beachmaster-foreflipper-lifted-clear",
+          "cue": "hauldrum-foreflipper-lifted-clear",
           "looks_like": "a foreflipper lifted clear of the sand",
           "specificity": 2
         }
@@ -1247,7 +1247,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-up-the-slope",
+      "id": "hauldrum-up-the-slope",
       "name": "up the slope",
       "known_as": null,
       "user": "natural",
@@ -1276,13 +1276,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-bull-turning-from-the-water",
+          "cue": "hauldrum-bull-turning-from-the-water",
           "looks_like": "the bull turning from the water",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "beachmaster-bulk-surging-up-the-slope",
+          "cue": "hauldrum-bulk-surging-up-the-slope",
           "looks_like": "the bulk surging up the slope",
           "specificity": 3
         }
@@ -1297,7 +1297,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-trample-the-ranks",
+      "id": "hauldrum-trample-the-ranks",
       "name": "trample of the ranks",
       "known_as": null,
       "user": "natural",
@@ -1331,13 +1331,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-bull-turning-from-the-water",
+          "cue": "hauldrum-bull-turning-from-the-water",
           "looks_like": "the bull turning from the water",
           "specificity": 1
         },
         {
           "at": 12,
-          "cue": "beachmaster-flippers-churning-the-sand",
+          "cue": "hauldrum-flippers-churning-the-sand",
           "looks_like": "the flippers churning the sand",
           "specificity": 2
         }
@@ -1352,7 +1352,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-bank-rake",
+      "id": "hauldrum-bank-rake",
       "name": "rake on the bank",
       "known_as": null,
       "user": "natural",
@@ -1381,13 +1381,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-bull-turning-from-the-water",
+          "cue": "hauldrum-bull-turning-from-the-water",
           "looks_like": "the bull turning from the water",
           "specificity": 1
         },
         {
           "at": 8,
-          "cue": "beachmaster-head-coming-down",
+          "cue": "hauldrum-head-coming-down",
           "looks_like": "the head coming down",
           "specificity": 2
         }
@@ -1402,7 +1402,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-fall-on-the-line",
+      "id": "hauldrum-fall-on-the-line",
       "name": "fall on the line",
       "known_as": null,
       "user": "natural",
@@ -1436,13 +1436,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-bull-turning-from-the-water",
+          "cue": "hauldrum-bull-turning-from-the-water",
           "looks_like": "the bull turning from the water",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "beachmaster-bulk-sagging-and-dropping",
+          "cue": "hauldrum-bulk-sagging-and-dropping",
           "looks_like": "the bulk sagging and dropping",
           "specificity": 3
         }
@@ -1457,7 +1457,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-wheeze-and-heave",
+      "id": "hauldrum-wheeze-and-heave",
       "name": "wheeze and heave",
       "known_as": null,
       "user": "natural",
@@ -1486,13 +1486,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-bull-turning-from-the-water",
+          "cue": "hauldrum-bull-turning-from-the-water",
           "looks_like": "the bull turning from the water",
           "specificity": 1
         },
         {
           "at": 8,
-          "cue": "beachmaster-chest-working-like-a-bellows",
+          "cue": "hauldrum-chest-working-like-a-bellows",
           "looks_like": "the chest working like a bellows",
           "specificity": 2
         }
@@ -1507,7 +1507,7 @@
     },
     {
       "card": "move",
-      "id": "beachmaster-young-bull-bluff",
+      "id": "hauldrum-young-bull-bluff",
       "name": "young bull's bluff",
       "known_as": null,
       "user": "natural",
@@ -1528,24 +1528,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "beachmaster-forebody-rearing-up",
+          "cue": "hauldrum-forebody-rearing-up",
           "looks_like": "the forebody rearing up",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "beachmaster-forebody-held-high",
+          "cue": "hauldrum-forebody-held-high",
           "looks_like": "the forebody held high and not falling",
           "specificity": 2
         }
       ],
-      "lookalike_of": "beachmaster-chest-to-chest",
+      "lookalike_of": "hauldrum-chest-to-chest",
       "verbs": [
         "reared at",
         "bluffed at",
         "stood over"
       ],
-      "description": "A rearing that does not fall, as a young bull's does when the sealers of Haulout stand their ground, and not the Beachmaster's."
+      "description": "A rearing that does not fall, as a young bull's does when the sealers of Haulout stand their ground, and not Hauldrum's."
     },
     {
       "card": "armor",

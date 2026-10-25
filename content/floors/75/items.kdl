@@ -167,7 +167,7 @@ world {
         sell-price 329204
     }
 
-    item "The Skull Reaper's Scythe" {
+    item "Exuvian's Scythe" {
         rarity "epic"
         kind "key"
         buy-price 0

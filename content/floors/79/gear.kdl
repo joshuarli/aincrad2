@@ -68,7 +68,7 @@ world {
         sell-price 114000
     }
 
-    // A needle of black-sand steel drawn out long and fine, with a pale bead set in the pommel from the Lamp Mother's own threads that holds a faint green light in the dark. It goes in at a point and does not turn.
+    // A needle of black-sand steel drawn out long and fine, with a pale bead set in the pommel from the lit threads of the Lamp Dome that holds a faint green light in the dark. It goes in at a point and does not turn.
     item "Lit-Bead Rapier" {
         rarity "rare"
         kind "weapon"

@@ -89,7 +89,7 @@
       "hidden": false,
       "level_min": 93,
       "level_max": 93,
-      "description": "The top storey of the Net House, roofless on its west face and open in a row of arches to the fog, with the sand of the dunes drifted in and heaped against the east wall to the foot of the stair that goes up through the roof. Dead nets hang from its beams, thicker than anywhere below, and the Standing Beetle stands head down on the sand with the water running off its back.",
+      "description": "The top storey of the Net House, roofless on its west face and open in a row of arches to the fog, with the sand of the dunes drifted in and heaped against the east wall to the foot of the stair that goes up through the roof. Dead nets hang from its beams, thicker than anywhere below, and the rows of Beadrow stand head down on the sand with the water running from row to row.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -162,10 +162,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-standing-beetle"
+          "from": "beadrow-the-standing-rows"
         }
       ],
-      "flavor": "A bristlecone haft carrying a back-plate of the Standing Beetle as big as a man's chest, dimpled like a thimble and hooped with steel, whose weight comes down the way the beetle's back does when it lets go."
+      "flavor": "A bristlecone haft carrying a back-plate of the Loft's standing rows as big as a man's chest, dimpled like a thimble and hooped with steel, whose weight comes down the way the rows do when they let go."
     },
     {
       "card": "armor",

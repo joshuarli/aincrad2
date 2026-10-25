@@ -38,7 +38,7 @@ key "Treetop Ape Seed Store" {
 }
 
 key "Scion Collar" {
-    from how="boss-part" id="The Scion Tree"
+    from how="boss-part" id="Graftwick The Scion Tree"
     harvest part="collar" state="broken"
     chance 1000
 }

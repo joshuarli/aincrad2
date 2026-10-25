@@ -28,8 +28,8 @@ location "The Isle" {
     encounter-table "The Isle"
 }
 
-// A narrow ledge above the Open Stair, under the roof and open to the drop on one side. The Lip Condor stands where the last flight meets the rock, wings mantled over the steps.
-location "The Lip Condor's Ledge" {
+// A narrow ledge above the Open Stair, under the roof and open to the drop on one side. Feltwake stands where the last flight meets the rock, wings mantled over the steps.
+location "Feltwake's Ledge" {
     kind "boss"
     safe #false
     level-min 95

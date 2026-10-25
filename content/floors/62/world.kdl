@@ -67,7 +67,7 @@ location "The Last Arch" {
     encounter-table "The Last Arch"
 }
 
-// A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Curator stands, and the fine pale dust of the floor holds the print of every step.
+// A round chamber at the head of the Brine Stair with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the line was divided; the stair to the floor above begins behind the place the Last Pipe lies coiled, and the fine pale dust of the floor holds the print of every step.
 location "Dividing Room" {
     kind "boss"
     safe #false

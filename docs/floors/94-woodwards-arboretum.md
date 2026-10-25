@@ -186,7 +186,7 @@ shelf is wet. The stair behind it shares a wall with the shaft of the pipe and b
 like a cold jug, and the other four are dry. **The Pressing Loft** is the third, a long loft under the slates with lines of cord
 strung from end to end where sheets were hung to dry, and at its far end three stairs. Two are blank brick, and the third has a
 pane of glass set in the wall at the first turn, with a green light behind it. The way on is where the light is. Past it the
-gallery runs round the yard, and an iron stair goes down into it, where the Scion Tree stands, and the Pipe Stair, which is the stair to 95, rises from the
+gallery runs round the yard, and an iron stair goes down into it, where Graftwick stands, and the Pipe Stair, which is the stair to 95, rises from the
 yard's far corner round the pipe.
 
 **What the tower gives away.** Warm damp air, glass in the stairwell, a bee. On the stair behind the wet door the air is warm
@@ -287,7 +287,7 @@ needs nothing from the ground.
 
 ### The floor boss
 
-**The Scion Tree.** The Woodward's grafting, in the Herbarium's yard beside the Head: one stock and nine limbs, each a scion from
+**Graftwick The Scion Tree.** The Woodward's grafting, in the Herbarium's yard beside the Head: one stock and nine limbs, each a scion from
 a wood of the castle, cut and bound in turn until they grew together. The grafting went on after the hands. The stake at the stock's
 foot has a label with no name on it, the only blank label on the Walk, since nobody had a name for a tree of nine woods. It needs a
 real raid. It is fought in three phases. In **The Stock** the trunk stands still while it is watched, as the Standing Cedar of 35
@@ -339,8 +339,8 @@ Design reasons the content does not state:
   Drywood on 86. Cress comes up one from Park Lodge on 93 in wet sacking, plums, pickles and cordial and the seed of every vegetable two from the Still-Room on 92,
   and apple cheese and goose down three from Byre End on 91. Honey and wax come down one from the Stove-House on 95, with hothouse fruit in the Straw Walk's straw. Guano for the seed beds comes down five from the Mew Loft on 99.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
-  93 and 94 that is the Unhunted Stag in the Winter Hall: until a raid has taken him no cress comes up and no timber goes down, and
-  the Shed eats what the Walk gives it and plants the rest. Between 94 and 95 it is the Scion Tree in the yard: until a raid has
+  93 and 94 that is Spareling in the Winter Hall: until a raid has taken him no cress comes up and no timber goes down, and
+  the Shed eats what the Walk gives it and plants the rest. Between 94 and 95 it is Graftwick in the yard: until a raid has
   taken it nothing goes up the Pipe Stair, and no honey or wax comes down.
 - Wood is not scarce here, and the content marks it so: it is the windfall of the Walk, of every kind on it, stamped with its stake,
   and no living tree is cut. It makes every haft, stake, plank and bridge. The shop's weapons are the Walk's: the pole pruner, a
@@ -429,7 +429,7 @@ no more.
 - **Workshop material.** The workshop reuses Floor 92's global `Flax Canvas` item and material rather than declaring the same item again.
 - **Scion body plan.** The `scion-tree` plan names the stock, collar and nine grafted limbs in stake order. The current move cards still model their attacks through the available move system rather than nine separate limb actors.
 - **Library.** The Catalogue is a findable book in the Potting Shed. Its facts record that the book lists thirty woods and names a wood rather than a tree; it teaches no recipe.
-- **Crown card scale.** The book gives four ordinary creatures, the Treetop Ape field boss, the Scion Tree floor boss, and fourteen moves: eight ordinary moves, two field-boss moves, and four floor-boss moves. The card check asks for fourteen total moves with those counts. It also asks for five weapons and four armor pieces, matching the shop. The false stories concern reach and graft survival, not extra attacks. No boss weapon or armor is named.
+- **Crown card scale.** The book gives four ordinary creatures, the Treetop Ape field boss, the Graftwick floor boss, and fourteen moves: eight ordinary moves, two field-boss moves, and four floor-boss moves. The card check asks for fourteen total moves with those counts. It also asks for five weapons and four armor pieces, matching the shop. The false stories concern reach and graft survival, not extra attacks. No boss weapon or armor is named.
 - **Shelf and letting.** The two salves are KDL remedies. The card scale asks for no remedy, field-tool or dwelling cards. The shared Seed Loft inn is priced on its town location; the book gives no separate dwelling tenure.
 - **World-sourced goods.** The `walk-windfall` material-source card records timber gathered along the Walk. The Spirit Room's Pane Bee remains the stray imported from Floor 95 and is checked with the all-held frontier pack.
 - **Armor.** The Hat uses the supported head slot, and the Seed-Sieve Shield uses the shield slot. The book's bell glasses have no item representation.

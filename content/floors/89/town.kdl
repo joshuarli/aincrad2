@@ -9,7 +9,7 @@ floor-life "89" {
     tempering-key "Sandstone Grub's Mouth Plate"
     tempering-key "Valley Skua's Pinion"
     tempering-key "Valley Skua Matron's Wing Bone"
-    tempering-key "The Grinder's Rasping Plate"
+    tempering-key "Gritharrow's Rasping Plate"
     tempering-key "Stone Coney's Pelt"
     tempering-key "The Bottom Char's Eye"
     tempering-key "The Ice Fry's Silver Scale"
@@ -30,7 +30,7 @@ location "Streamfoot" {
 }
 
 edge "floor-89-stair" {
-    from "The Lip Condor's Ledge"
+    from "Feltwake's Ledge"
     to "Streamfoot"
     minutes 10
     hidden #false

@@ -19,7 +19,7 @@ world {
         buy-price 0
         sell-price 558000
     }
-    item "The Grinder's Rasping Plate" {
+    item "Gritharrow's Rasping Plate" {
         rarity "epic"
         kind "key"
         buy-price 0

@@ -61,8 +61,8 @@ world {
         sell-price 163000
     }
 
-    // A maul whose head is the Grinder’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes.
-    item "Grinder Rasp Maul" {
+    // A maul whose head is Gritharrow’s rasping plate, the ridged mouth set into a steel collar and carried on a bristlecone haft; it rings like a flag over rock when it strikes.
+    item "Gritharrow Rasp Maul" {
         rarity "rare"
         kind "weapon"
         weapon-type "maul"
@@ -119,7 +119,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "grinder-rasp-maul" slot="main-hand" integrity=380 encumbrance=9 mirrors-item="Grinder Rasp Maul" {
+    equipment "gritharrow-rasp-maul" slot="main-hand" integrity=380 encumbrance=9 mirrors-item="Gritharrow Rasp Maul" {
         weapon family="maul" power=35 channel="blunt" penetration=220 reach=0 hands=2 block=4
     }
 
@@ -158,7 +158,7 @@ battle {
 text {
     term "equipment" "streamfoot-diggers-pick" "Streamfoot Digger's Pick"
     term "equipment" "lee-bank-ice-adze" "Lee Bank Ice Adze"
-    term "equipment" "grinder-rasp-maul" "Grinder Rasp Maul"
+    term "equipment" "gritharrow-rasp-maul" "Gritharrow Rasp Maul"
     term "equipment" "matron-winged-felt-guard" "Matron-Winged Felt Guard"
     term "equipment" "felt-layered-carry-coat" "Felt-Layered Carry Coat"
     term "equipment" "slit-visor-of-streamfoot" "Streamfoot Slit Visor"

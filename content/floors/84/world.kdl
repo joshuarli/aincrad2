@@ -28,7 +28,7 @@ location "The Fields" {
     encounter-table "The Fields"
 }
 
-// The top storey of the Net House, roofless on its west face and open in a row of arches to the fog, with the sand of the dunes drifted in and heaped against the east wall to the foot of the stair that goes up through the roof. Dead nets hang from its beams, thicker than anywhere below, and the Standing Beetle stands head down on the sand with the water running off its back.
+// The top storey of the Net House, roofless on its west face and open in a row of arches to the fog, with the sand of the dunes drifted in and heaped against the east wall to the foot of the stair that goes up through the roof. Dead nets hang from its beams, thicker than anywhere below, and the rows of Beadrow stand head down on the sand with the water running from row to row.
 location "The Loft" {
     kind "boss"
     safe #false

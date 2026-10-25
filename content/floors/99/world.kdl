@@ -104,7 +104,7 @@ location "The Shaded Bay" {
     respawn-per-hour 0
 }
 
-// The Mews roof at the head of the Leads Stair, open to the gusts above the roof. The Roof Albatross nests here.
+// The Mews roof at the head of the Leads Stair, open to the gusts above the roof. Whitegust nests here.
 location "The Nest Leads" {
     kind "boss"
     safe #false

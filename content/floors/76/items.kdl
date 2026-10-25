@@ -229,7 +229,7 @@ world {
         sell-price 345672
     }
 
-    item "Diving Matron's Lamp Bell" {
+    item "Rairumi's Sky-Film" {
         rarity "epic"
         kind "key"
         buy-price 0

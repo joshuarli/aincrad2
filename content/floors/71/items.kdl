@@ -176,7 +176,7 @@ world {
         sell-price 270000
     }
 
-    item "Knot's Heart-Skin" {
+    item "Senthal's Heart-Skin" {
         rarity "epic"
         kind "key"
         buy-price 0

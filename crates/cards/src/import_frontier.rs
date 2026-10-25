@@ -384,7 +384,7 @@ mod tests {
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&[root.join("content/cards/pack-98")]).unwrap() else { panic!("floor 98 is a frontier pack") };
         let imported = crate::import::into(&root.join("content"), &parts, &frontier, &[], true).unwrap().0;
         let world = imported.files.iter().find(|file| file.path == "floors/98/world.kdl").unwrap();
-        assert!(world.text.contains("    from \"Winch Loft\"\n    to \"Keeper's Gallery\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n    barred-by \"The Gallery Tiger\""), "{}", world.text);
+        assert!(world.text.contains("    from \"Winch Loft\"\n    to \"Keeper's Gallery\"\n    minutes 30\n    hidden #false\n    encounter-rate 0\n    barred-by \"Longpace The Gallery Tiger\""), "{}", world.text);
     }
 
     #[test]

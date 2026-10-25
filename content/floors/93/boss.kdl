@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Unhunted Stag, lord of floor 93. The stag has stood in Winter Hall through the hardest winters and has never been hunted. He comes on without hiding a tell, using the rush and the rut his keepers never saw.
+// Spareling The Unhunted Stag, lord of floor 93. The stag has stood in Winter Hall through the hardest winters and has never been hunted. He comes on without hiding a tell, using the rush and the rut his keepers never saw.
 
 world {
     pattern "The Rush" {
@@ -11,15 +11,15 @@ world {
     pattern "The Tame Stag" {
     }
 
-    monster "The Unhunted Stag" {
+    monster "Spareling The Unhunted Stag" {
         level 97
         col-min 0
         col-max 0
     }
 
-    boss "The Unhunted Stag" {
+    boss "Spareling The Unhunted Stag" {
         location "Winter Hall"
-        sentinel "The Unhunted Stag"
+        sentinel "Spareling The Unhunted Stag"
         reward "Unhunted Stag Tine"
         recommended-power 38800
         xp 194155450
@@ -107,7 +107,7 @@ battle {
     }
 
     // He has no tell; the first sign is the lowered antlers coming straight across the hall.
-    species "unhunted-stag" body="ox" doctrine="herd" bulk=11000 tags="beast ox boss fieldboss" mirrors-monster="The Unhunted Stag" {
+    species "unhunted-stag" body="ox" doctrine="herd" bulk=11000 tags="beast ox boss fieldboss" mirrors-monster="Spareling The Unhunted Stag" {
         attribute "might" 20
         attribute "agility" 16
         attribute "endurance" 20
@@ -143,7 +143,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Unhunted Stag" species="unhunted-stag" sentinel="unhunted-stag" {
+    boss mirrors-boss="Spareling The Unhunted Stag" species="unhunted-stag" sentinel="unhunted-stag" {
         phase below=1000 doctrine="unhunted-stag-phase-1" {
         }
         phase below=500 doctrine="unhunted-stag-phase-2" {
@@ -163,5 +163,5 @@ text {
     term "ability" "unhunted-stag-throw" "the antler throw"
     term "ability" "unhunted-stag-tame-story" "the tame stag story"
     term "equipment" "unhunted-stag-horns" "wide antlers"
-    term "species" "unhunted-stag" "the unhunted stag" plural="unhunted stags"
+    term "species" "unhunted-stag" "spareling the unhunted stag" plural="unhunted stags"
 }

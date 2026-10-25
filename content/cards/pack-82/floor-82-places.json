@@ -84,7 +84,7 @@
       "level_max": 92,
       "stair_difficulty": 640,
       "barred_by": null,
-      "describe": "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound.",
+      "describe": "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the great mound where the Long Hatch comes up.",
       "ground": [
         "narrow",
         "heights"
@@ -156,7 +156,7 @@
           ]
         },
         {
-          "creature": "tor-dam",
+          "creature": "nestrasp-the-long-hatch",
           "kinds": [
             "lizard"
           ]

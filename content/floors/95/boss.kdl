@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Marked Queen, lord of floor 95. The marked queen sits in the Eldest Skep at the head of the Glass Gallery, with a dot of white on her back and the hive packed around her. When she falls, the first of eight queen cells opens and another queen walks out.
+// Cerelle The Marked Queen, lord of floor 95. The marked queen sits in the Eldest Skep at the head of the Glass Gallery, with a dot of white on her back and the hive packed around her. When she falls, the first of eight queen cells opens and another queen walks out.
 
 world {
     pattern "The Nurses" {
@@ -14,7 +14,7 @@ world {
     pattern "The Queen's Death" {
     }
 
-    boss "The Marked Queen" {
+    boss "Cerelle The Marked Queen" {
         location "The Glass Gallery"
         sentinel "Pane Bee"
         reward "Queen Cell"
@@ -249,7 +249,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Marked Queen" species="the-marked-queen" sentinel="pane-bee" {
+    boss mirrors-boss="Cerelle The Marked Queen" species="the-marked-queen" sentinel="pane-bee" {
         phase below=1000 doctrine="the-marked-queen-phase-1" {
             reinforcement species="pane-bee" count=2
         }
@@ -293,5 +293,5 @@ text {
     term "ability" "queen-rumor-death" "queen falls and hive disperses"
     term "ability" "queen-dying-buzz" "dying buzz"
     term "equipment" "the-marked-queen-sting" "crowd"
-    term "species" "the-marked-queen" "the marked queen" plural="the marked queens"
+    term "species" "the-marked-queen" "cerelle the marked queen" plural="the marked queens"
 }

@@ -276,7 +276,7 @@ and the straw is where it lies, not where it sleeps.
 
 ### The floor boss
 
-**The Quench Wyvern.** The finest dragon of the line: a wyvern as big as a barn, its scales burnished by the armourers'
+**Brandling The Quench Wyvern.** The finest dragon of the line: a wyvern as big as a barn, its scales burnished by the armourers'
 stones, that has bathed in the Great Trough all its life. The armourers kept it as they kept steel; they heated it in the Forge,
 quenched it in the trough and let it down, and fed it hare and pigeon and carp. It needs a raid. It is fought in three
 phases from the Quench Gallery, which runs the length of the Armoury's court face above the Great Trough. In **The Forge**
@@ -322,7 +322,7 @@ Design reasons the content does not state:
   down one from the Whiting Room of the Sculptors' Lodge on 97, where the fine dust is made and the rest goes over the rim. Iron and steel are not bought, since the Rack Walk holds the most worked iron in the castle.
   Flour and charcoal are the dear things: a bench of the Shed keeps its own sack.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 95 and 96 that is the Marked Queen at the head of the glass gallery: until a raid has taken her no wax or honey comes
+  Between 95 and 96 that is Cerelle at the head of the glass gallery: until a raid has taken her no wax or honey comes
   up the Stove Stair and no ice or straw goes down it, and the Shed's ale goes unsweetened and its salve is made with seal oil. Between 96 and 97 it is the Quench
   Wyvern over the Great Trough: until it is down no whiting comes down the Armoury stair, no flour or steel goes up it, and the Shed polishes with what it has stored.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is Mound Yew, a limb at a time from
@@ -335,7 +335,7 @@ Design reasons the content does not state:
   is the ice. Lamps burn seal oil on wicks of Pond Rush pith. Medicine is ice on a bruise, wax salve on a cracked hand and a wipe
   of the flower on a thumb-mark.
 - The keys that finish good gear come from fights read rightly: a Mail Hound's coat ring, a Rack Kobold's hook, the Straw
-  Bear's ice plate, the Quench Wyvern's steel-blue plume and the two fish of legend.
+  Bear's ice plate, Brandling's steel-blue plume and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Butt Hare**
 (Field Hare), at dusk and in the cool months, on the Butts; and the **Walk Pigeon** (Game Bird), about all day and all year, along
@@ -403,7 +403,7 @@ count here is one, as told.
   ice-house roof as coarse sweepings, to take 97's water through the Tomb Stair into the ice house, and to read its tower's
   stray as one of 97's statue colonies: all four are taken. The book sells no straw or ice to 97, which does not buy them. The
   book of 95 takes the melt pipe to its cisterns, the straw over its rim and on its landing, a
-  Rack Kobold in its tower, and ice and straw down the Stove Stair once the Marked Queen is down.
+  Rack Kobold in its tower, and ice and straw down the Stove Stair once Cerelle is down.
 
 - **Against the source files.** The committed books and cards define two ordinary creatures as the stratum does, although the pack prompt asks for four ordinary creatures. The two-species roster is deliberate: the floor book and stratum both name only Mail Hound and Rack Kobold. The KDL fish source has no cold-half season or water-wide bait field, so the Ice Pond catches remain available year-round and do not require the rye crumb in the compiled data. Butt Hare is active in autumn and winter after 17:00 to represent the book's “cool months” and “at dusk”; Walk Pigeon remains active all day and all year. The floor-43 water named The Spill already occupies the global KDL water ID, so this floor's spill water uses the source ID The Burnishing Shed Spill while its place and fish descriptions retain The Spill. The Walk Pea's look-alike rule uses the available sharpens-notice mechanic to express the book's distinction between close inspection and the toxic long pod; a second recipe makes the cooked-as dish from the actual pod so the model preserves its poison. The place-card prompt's dwellings are omitted: the book describes the Shed Loft as an inn and household members sleeping in lofts, but gives no separate dwellings, tenure, rent, bed count or capacity.
 - **The Rack Book.** The library entry makes the empty sword slot and its Whiting Day oiling findable at the Burnishing Shed, as the book describes.

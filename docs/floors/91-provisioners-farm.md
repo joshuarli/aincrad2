@@ -228,7 +228,7 @@ the rats of the Seed Granary and pigeon eggs. The **Hurdle Kobold** eats Fold Sl
 Barn, and throws turnips from the Clamp over the Pen wall to the **Pen Boar**, who roots the pen floor for the worms that live in
 the lime and eats the squabs that fall from the boxes. The **Pruner Hob** eats pigeon eggs it can reach in the Lantern and goes
 hungry. The **Sluice Crocodile** eats the Willow Rudd and Willow Tench, anything that falls from the span, and a goose that sleeps on
-the Sluice sill, which is why the geese roost on the far bank. Nothing hunts the Head Drover or the Pen Boar.
+the Sluice sill, which is why the geese roost on the far bank. Nothing hunts Yokemark or the Pen Boar.
 
 In the water the Moat Weed and the midge feed the **Willow Rudd**, and the **Willow Tench** takes the snails off the moat floor. The
 **Drain Gudgeon** eats what the garden sends down, leaf, drowned insects and the odd stone fruit, and the **Drain Loach** eats the
@@ -302,7 +302,7 @@ caps has chosen the second phase.
 
 ### The floor boss
 
-**The Head Drover.** The drover over every drover of the farm, a bull-man grey at the muzzle, in the Granary Yard in front of the
+**Yokemark The Head Drover.** The drover over every drover of the farm, a bull-man grey at the muzzle, in the Granary Yard in front of the
 Stack Granary, with the farm's keys on his belt and a goad as long as a boat-hook, its iron shoe ringed with notches. He wants a
 raid. In *The Yard* he does not move: he points, and the yard's team, its hounds and its hurdle kobold go for the one he points
 at. In *The Headland* the team is down and he takes the yoke-bar of the broken yoke in both hands and drives it along the rut the
@@ -344,9 +344,9 @@ Design reasons the content does not state:
   down two from Park Lodge on 93; ice from the Burnishing Shed on 96, stamped with its year, down five
   for the dairy; and slabs of marble from the Sculptors' Lodge on 97, down six for its cold shelves. Flour and iron are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 90 and 91 that is the Clay Wright on the Rolling Stair of the Last Ridge: until a raid has taken him no pan or brick
+  Between 90 and 91 that is Pugroll on the Rolling Stair of the Last Ridge: until a raid has taken him no pan or brick
   comes up the stair and no cheese or down goes down it, and Byre End lives on its apples, its oats, the hare and the pigeon and
-  a year's flour kept in the byre loft. Between 91 and 92 it is the Head Drover in the Granary Yard: until he is down nothing
+  a year's flour kept in the byre loft. Between 91 and 92 it is Yokemark in the Granary Yard: until he is down nothing
   goes up the Corn Stair to the garden and nothing comes down it.
 - Wood is not scarce, and the content marks it so: oak and ash stand in every hedge-line and are felled only where the wind has
   thrown them, and willow, hazel and apple are cut in turn, so that the households have timber and need not buy it. Armour is a
@@ -359,7 +359,7 @@ Design reasons the content does not state:
   a cut, and sloes steeped in vinegar for a sore throat.
 - The keys that finish good gear come from fights read rightly: a Sluice Crocodile's gap-scute, a Plough Team's yoke pin, a Bell
   Hound's collar buckle, a Goad Drover's goad shoe, a Granary Keeper's cord, a Hurdle Kobold's hurdle withy, the Pen Boar's
-  capped tusk, the Head Drover's keys and the two fish.
+  capped tusk, Yokemark's keys and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Headland Hare** (Field
 Hare), about all day and all year on the headlands of the Ploughland; and the **Cote Pigeon** (Game Bird), at dawn and dusk in the
@@ -423,7 +423,7 @@ confirms nothing. Floor 91 is not a stopper's floor, and the spine's count here 
   90 for some weeks of the year, the plum stones fall on the Outer Bank, the apples go over the lip, the tower shows plum
   stones, a rusted knife and trained twigs, the sound is the geese, the edge is the Moat Bridge at dawn, the day is the last
   sheaf and the trace is the figure in the Gatehouse wall.
-- **Against the book of 90.** The Clay Wright gates the stair, Byre End takes Claypit's pans, crocks, plaster and brick, and
+- **Against the book of 90.** Pugroll gates the stair, Byre End takes Claypit's pans, crocks, plaster and brick, and
   apple cheese and goose down go down, as 90 has them. The warm draught and the apple on the top step that 90's tower shows are
   this book's Stair Bay.
 - **The content model.** The Cowmen's Loft remains the town inn, and the six household bays remain in Byre End's description.

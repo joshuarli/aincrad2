@@ -118,7 +118,7 @@ world {
         sell-price 400050
     }
 
-    item "The Lamp Mother's Spool" {
+    item "Tarapar's Wing-Cake" {
         rarity "epic"
         kind "key"
         buy-price 0

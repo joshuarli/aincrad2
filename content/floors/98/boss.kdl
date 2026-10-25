@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Gallery Tiger, lord of floor 98. The tiger raised by the Beastmaster and never caged keeps the Long Hundred, walking it from the Tiger Gate to the Aviary Stair. It goes up onto the cloud-side coping and fights from the rail, where its shadow runs ahead on the cloud.
+// Longpace The Gallery Tiger, lord of floor 98. The tiger raised by the Beastmaster and never caged keeps the Long Hundred, walking it from the Tiger Gate to the Aviary Stair. It goes up onto the cloud-side coping and fights from the rail, where its shadow runs ahead on the cloud.
 
 world {
     pattern "The Pace" {
@@ -11,7 +11,7 @@ world {
     pattern "The Fixed Loop" {
     }
 
-    boss "The Gallery Tiger" {
+    boss "Longpace The Gallery Tiger" {
         location "The Long Hundred"
         sentinel "Cage Leopard"
         reward "Gallery Tiger's Forepaw"
@@ -173,7 +173,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Gallery Tiger" species="the-gallery-tiger" sentinel="cage-leopard" {
+    boss mirrors-boss="Longpace The Gallery Tiger" species="the-gallery-tiger" sentinel="cage-leopard" {
         phase below=1000 doctrine="the-gallery-tiger-phase-1" {
         }
         phase below=500 doctrine="the-gallery-tiger-phase-2" {
@@ -199,5 +199,5 @@ text {
     term "ability" "gallery-tiger-fixed-count" "counted turn"
     term "ability" "gallery-tiger-loop-rake" "rake at the counted corner"
     term "equipment" "the-gallery-tiger-claws" "foreclaws"
-    term "species" "the-gallery-tiger" "the gallery tiger" plural="gallery tigers"
+    term "species" "the-gallery-tiger" "longpace the gallery tiger" plural="gallery tigers"
 }

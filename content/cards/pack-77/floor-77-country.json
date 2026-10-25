@@ -199,7 +199,7 @@
       "hidden": false,
       "level_min": 89,
       "level_max": 89,
-      "description": "The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside the hawk's nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above.",
+      "description": "The rim of the Nest Bowl, the open crown of the Fat Tree, where the Trunk Stair comes out beside a nest of dry sticks and bark. Five limbs go out of the wood into the air, the wind off the open rim tilts every spine below and the roof stone hangs close above. The wood of the bowl is the tree, and the tree is awake.",
       "connects": [],
       "encounters": [],
       "encounters_per_hour": 0,
@@ -381,8 +381,8 @@
     },
     {
       "card": "weapon",
-      "id": "hollow-knee-pick",
-      "name": "Hollow Knee Pick",
+      "id": "tap-spike-pick",
+      "name": "Tap-Spike Pick",
       "type": "war-pick",
       "floor": 77,
       "rarity": "rare",
@@ -398,10 +398,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-hollow-hawk"
+          "from": "talahar-the-fat-tree"
         }
       ],
-      "flavor": "A war pick whose head is the knee-bone of the Hollow Hawk, the joint that bends both ways, bound into a haft of thorn-wood with baobab cord. It is light for its length and swings through the arc of a leg that reaches round a corner."
+      "flavor": "A war pick whose head is a spike of the Fat Tree's heartwood from where the water never reached, hard as horn and grey as ash, bound into a haft of thorn-wood with baobab cord. It is light for its length and goes in at a point, as a tap goes into a tank tree."
     }
   ]
 }

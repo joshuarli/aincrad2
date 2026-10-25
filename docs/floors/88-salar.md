@@ -92,7 +92,7 @@ that goes over is a plate lost, and the Wall is stacked on edge, in the lee, so 
 by midnight every stake has a tooth of rime on its windward side and the Seeps are skinned over. Lipside shuts its doors and
 banks its fires. The Salt Cat is out in the ridges round the Isle at dusk, where the viscachas come down to the Fringe, and the
 Salt Puma goes the ridges of the Heave by dark, alone, from kill to kill. The vicuñas sleep standing on the open crust at the
-Fringe's edge, heads to the sunrise, where a puma must cross a hundred paces of white to reach them. The Lip Condor roosts on
+Fringe's edge, heads to the sunrise, where a puma must cross a hundred paces of white to reach them. Feltwake roosts on
 its ledge above the Open Stair with its head under a wing. In the dark before dawn the skimmers go out to the Ice Pans with hooks
 and lamps, because the ice must be lifted before the sun is on it. There is no moon, only the cloud's light at the rim; at the
 Lip the white bank is a little brighter than the dark, and that is how a person walks home.
@@ -236,7 +236,7 @@ burns like pitch. The floor's one flower grows on the cushion's south side.
 The **vicuña** grazes the Fringe Grass, and so does the **llama**; the **Isle Viscacha**, a long-tailed grey rodent the size of
 a hare, eats the Isle Lichen, the Fringe Grass at dusk and the cushion's young shoots. The **Salt Cat** eats the viscacha, and
 anything warm that passes its ridge at noon; the **Salt Puma** eats the vicuña, the llama that strays from a string, the
-viscacha when the cat has left one, and whatever freezes on the Main Lane. The **Lip Condor** eats what the cold leaves and what the
+viscacha when the cat has left one, and whatever freezes on the Main Lane. **Feltwake** eats what the cold leaves and what the
 puma leaves. The **Lake Flamingo** comes with the rain and lives on the Eye Shrimp and the Pan Bloom for as long as the water
 lasts; the cutters do not know from where it comes. The **Vicuña Stud** is the herd's keeper and eats as the herd does. In the
 water the Eye Pupfish and the Eye Topminnow eat the Pan Fly's larvae and the bloom; in the Isle Seeps the Seep Catfish eats weed
@@ -302,9 +302,9 @@ right about every cat that comes along the ground. The puma comes from the top o
 
 ### The floor boss
 
-**The Lip Condor.** A condor with wings as wide as the Open Stair, on the ledge above it. It lives on what the cold leaves, the
+**Feltwake, the Lip Condor.** A condor with wings as wide as the Open Stair, on the ledge above it. It lives on what the cold leaves, the
 dead of the Main Lane, who are laid out on the bank beyond the Wall in felt for it, and on what the puma leaves, and the cutters
-named it for the Lip where it feeds. It asks a raid. In **Stoop** it falls from the ledge onto one fighter (armor-cracked) and
+named it for the Lip where it feeds, and Feltwake for the dead it keeps its wake over in felt. It asks a raid. In **Stoop** it falls from the ledge onto one fighter (armor-cracked) and
 climbs back to its ledge on the wind off the Isle's face, and in **On Foot** it walks the steps with its wings mantled and
 its crop full. The wing's wrist is the part: a wing broken there will not mantle, and the guard it gives is gone. The tell is a sound like a
 hide pulled taut, which is the wings opening above the ledge a breath before the shadow crosses the stair. *The false story.*
@@ -351,10 +351,10 @@ Design reasons the content does not state:
   91, when the stairs are open, for the very sick and the very rich. Flour, iron and a stake are the dear things: a
   sack of Lindarth flour costs a whole plate.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 87 and 88 that is the Roof Centipede in the Chimney Head, at the top of the Chimney: until a raid has
+  open. Between 87 and 88 that is Hushline in the Chimney Head, at the top of the Chimney: until a raid has
   taken it nothing comes up the Cap and nothing goes down it, Lipside lives on its Wall and the Beds and the Camp's
-  llamas, and the sixths that Drywood, Limeburn and Haulout buy pile unsold on the bank. Between 88 and 89 it is the
-  Lip Condor on the Open Stair: until it is down no grit or whetstone comes down the Isle and no salt, felt, fleece or
+  llamas, and the sixths that Drywood, Limeburn and Haulout buy pile unsold on the bank. Between 88 and 89 it is
+  Feltwake on the Open Stair: until it is down no grit or whetstone comes down the Isle and no salt, felt, fleece or
   fuel goes up it, and Streamfoot lives on its stores.
 - Wood is scarce, and the content marks it so. The only timber is bristlecone from Drywood on 86, stakes and poles with their
   years branded, and the Frame is the one arch of it in the town; the fuel is the Isle's dead cushion, cut dead and never
@@ -369,7 +369,7 @@ Design reasons the content does not state:
   Medicine is cushion resin on a cut, llama fat on cracked skin, wet felt over the eyes after glare, a hot brine soak for
   chilblains and the flower chewed for the headache.
 - The keys that finish good gear come from fights read rightly: a Salt Cat's ear tuft, a Vicuña Stud's hoof, the Salt Puma's
-  haunch sinew, the Lip Condor's wing quill and the two fish of legend.
+  haunch sinew, Feltwake's wing quill and the two fish of legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Isle Viscacha**
 (Field Hare), about all day and all year on the Isle's sun-side rocks round the Wool Camp; and the **Lake Flamingo** (Game
@@ -446,4 +446,4 @@ where the road was. That is all Lipside holds of it.
 - **Against the spine.** None. The brine rises from the lake of 89 under the pan, the Rain-Lake drains through the Drain to the
   roof of 87, the threes fall at the rim, the plates go over it, the tower shows pebbles, ice and a dry cold, the day is the
   lifting, the sound is the wind on the salt and the trace is the Staff, as told.
-- **In the runtime.** The encounter table has no hour gate, so the Salt Cat can appear outside noon even though the book places its hunt at noon. The water model cannot restrict the Rain-Lake to its three wet weeks once or twice per year; its water and ordinary fish remain available year round. Lake Flamingo hunting uses rainy spring and autumn hours as the closest schedule. The Salt Puma's second phase uses threat focus, so it cannot guarantee an attack on the last fighter on the Main Lane. The Lip Condor card divides On Foot into two phases to meet the floor-boss three-phase requirement.
+- **In the runtime.** The encounter table has no hour gate, so the Salt Cat can appear outside noon even though the book places its hunt at noon. The water model cannot restrict the Rain-Lake to its three wet weeks once or twice per year; its water and ordinary fish remain available year round. Lake Flamingo hunting uses rainy spring and autumn hours as the closest schedule. The Salt Puma's second phase uses threat focus, so it cannot guarantee an attack on the last fighter on the Main Lane. Feltwake card divides On Foot into two phases to meet the floor-boss three-phase requirement.

@@ -160,10 +160,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-taproot"
+          "from": "grikevein-the-shared-root"
         }
       ],
-      "flavor": "A maul whose head is a knot of the Taproot's own root, hard with resin and heavy as the closing of the Hold, set on a haft of dead bristlecone and bound at the neck with a strip of living bark."
+      "flavor": "A maul whose head is a knot of Grikevein's own root, hard with resin and heavy as the closing of the Hold, set on a haft of dead bristlecone and bound at the neck with a strip of living bark."
     },
     {
       "card": "armor",

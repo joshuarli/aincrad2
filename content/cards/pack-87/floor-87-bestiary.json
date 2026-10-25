@@ -771,19 +771,19 @@
     },
     {
       "card": "move",
-      "id": "roof-centipede-reach-from-the-roof",
-      "name": "reach from the roof",
+      "id": "hushline-thread-take",
+      "name": "thread take",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 3000,
+      "damage": 3200,
       "accuracy": 0,
-      "startup": 26,
-      "active": 2,
-      "recovery": 40,
-      "stamina": 8,
-      "cooldown": 340,
+      "startup": 32,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 24,
+      "cooldown": 380,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -791,7 +791,7 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "downed",
+          "status": "netted",
           "ticks": 80,
           "on_self": false,
           "chance": 800
@@ -800,40 +800,40 @@
       "tells": [
         {
           "at": 0,
-          "cue": "roof-centipede-birds-bend-around-head",
-          "looks_like": "swiftlet streams bending around the Head’s roof",
+          "cue": "hushline-wall-gone-quiet",
+          "looks_like": "the ticking of the wall stopping about a ladder",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "roof-centipede-body-drops",
-          "looks_like": "the long body dropping toward the climber",
+          "cue": "hushline-line-drawing-taut",
+          "looks_like": "the line drawing taut along the rungs",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "struck",
-        "hit",
-        "caught"
+        "took off the ladder",
+        "wound into the line",
+        "drew into the thread"
       ],
-      "description": "The centipede reaches down from its hind hooks, takes a climber from the wall, and lets him fall to the shelf."
+      "description": "The line goes taut along the rungs and takes the climber nearest it off the ladder and into the thread."
     },
     {
       "card": "move",
-      "id": "roof-centipede-descend-the-wall",
-      "name": "descend the wall",
+      "id": "hushline-fang-from-the-line",
+      "name": "fang from the line",
       "known_as": null,
       "user": "natural",
-      "kind": "heavy",
-      "channel": "slash",
-      "damage": 2600,
-      "accuracy": 0,
-      "startup": 24,
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
       "active": 2,
-      "recovery": 36,
-      "stamina": 8,
-      "cooldown": 300,
+      "recovery": 25,
+      "stamina": 11,
+      "cooldown": 130,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -841,49 +841,137 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "downed",
-          "ticks": 60,
+          "status": "poisoned",
+          "ticks": 100,
           "on_self": false,
-          "chance": 650
+          "chance": 750
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "roof-centipede-front-legs-release",
-          "looks_like": "the front legs letting go of the stone",
+          "cue": "hushline-wall-gone-quiet",
+          "looks_like": "the ticking of the wall stopping about a ladder",
+          "specificity": 1
+        }
+      ],
+      "lookalike_of": "hushline-thread-take",
+      "verbs": [
+        "bit",
+        "ran down the line to",
+        "struck"
+      ],
+      "description": "She runs down the line and bites the fighter on the lowest rung."
+    },
+    {
+      "card": "move",
+      "id": "hushline-pay-out-drop",
+      "name": "pay out drop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 26,
+      "cooldown": 360,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "poisoned",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hushline-line-running-out-through-her-legs",
+          "looks_like": "the line running out through her legs",
           "specificity": 2
         },
         {
-          "at": 14,
-          "cue": "roof-centipede-body-crawls-down",
-          "looks_like": "the length of its body crawling down after the climber",
+          "at": 18,
+          "cue": "hushline-body-dropping-down-the-line",
+          "looks_like": "the body dropping down the line",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "struck",
-        "hit",
-        "caught"
+        "fell on",
+        "dropped onto",
+        "came down on"
       ],
-      "description": "It releases its front legs and comes down the wall toward the climber, hind hooks holding until last."
+      "description": "She pays herself out down the line and falls on the fighter highest on the ladder."
     },
     {
       "card": "move",
-      "id": "roof-centipede-hooked-fall",
-      "name": "hooked fall",
+      "id": "hushline-legs-over-the-rungs",
+      "name": "legs over the rungs",
       "known_as": null,
       "user": "natural",
-      "kind": "skill",
+      "kind": "area",
+      "channel": "slash",
+      "damage": 1400,
+      "accuracy": 1,
+      "startup": 26,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 16,
+      "cooldown": 300,
+      "aimable": false,
+      "area": true,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 700
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "hushline-forelegs-spreading-over-the-rungs",
+          "looks_like": "the forelegs spreading over the rungs",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "swept across",
+        "tore at"
+      ],
+      "description": "Hanging from the line she sweeps her legs across the ladder and rakes everyone on it."
+    },
+    {
+      "card": "move",
+      "id": "hushline-quiet-climb-take",
+      "name": "quiet climb take",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
       "channel": "blunt",
-      "damage": 1500,
+      "damage": 2600,
       "accuracy": 0,
-      "startup": 13,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 8,
-      "cooldown": 110,
+      "startup": 28,
+      "active": 3,
+      "recovery": 40,
+      "stamina": 12,
+      "cooldown": 340,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -892,86 +980,56 @@
       "tells": [
         {
           "at": 0,
-          "cue": "roof-centipede-hooked-shadow",
-          "looks_like": "the long shadow crossing the shelf beneath it",
+          "cue": "hushline-wall-gone-quiet",
+          "looks_like": "the ticking of the wall stopping about a ladder",
           "specificity": 2
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "struck",
-        "hit",
-        "caught"
-      ],
-      "description": "It drops its weight onto the shelf under its still-fastened hooks."
-    },
-    {
-      "card": "move",
-      "id": "roof-centipede-forelegs-rake",
-      "name": "forelegs rake",
-      "known_as": null,
-      "user": "natural",
-      "kind": "area",
-      "channel": "slash",
-      "damage": 1100,
-      "accuracy": 0,
-      "startup": 12,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 8,
-      "cooldown": 200,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [],
-      "tells": [
+        },
         {
-          "at": 0,
-          "cue": "roof-centipede-forelegs-open",
-          "looks_like": "pale front legs spreading over the shelf",
-          "specificity": 2
+          "at": 14,
+          "cue": "hushline-line-lifting-off-the-wall",
+          "looks_like": "the line lifting off the wall beside the ladder",
+          "specificity": 3
         }
       ],
-      "lookalike_of": null,
+      "lookalike_of": "hushline-thread-take",
       "verbs": [
-        "struck",
-        "hit",
+        "took by the sound",
+        "drew off the ladder",
         "caught"
       ],
-      "description": "The front legs rake across the narrow shelf."
+      "description": "The old story has her answering touch alone, so the raid that keeps its hands off the line is not seen; she takes the climber by the sound of the ladder all the same."
     },
     {
       "card": "boss",
-      "id": "the-roof-centipede",
-      "title": "The Roof Centipede",
+      "id": "hushline-the-thread-spider",
+      "title": "Hushline The Thread Spider",
       "floor": 87,
       "room": "chimney-head",
       "creature": {
-        "id": "the-roof-centipede",
-        "name": "The Roof Centipede",
-        "plural": "The Roof Centipedes",
+        "id": "hushline-the-thread-spider",
+        "name": "Hushline The Thread Spider",
+        "plural": "Thread Spiders",
         "floor": 87,
         "zones": [
           "chimney-head"
         ],
         "level": 94,
         "role": "field-boss",
-        "body": "centipede",
+        "body": "spider",
         "bulk": 12000,
         "attributes": {
-          "might": 19,
-          "agility": 13,
-          "endurance": 19,
-          "perception": 16,
-          "will": 15,
+          "might": 17,
+          "agility": 15,
+          "endurance": 18,
+          "perception": 18,
+          "will": 16,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "the-roof-centipede-mandibles",
-            "name": "mandibles",
-            "type": "mandible",
+            "id": "hushline-the-thread-spider-fangs",
+            "name": "fangs",
+            "type": "spider-fangs",
             "power": 8,
             "channel": "pierce",
             "accuracy": 2,
@@ -980,24 +1038,24 @@
         ],
         "wears": [],
         "hide": {
-          "slash": 5,
-          "pierce": 4,
-          "blunt": 4,
+          "slash": 4,
+          "pierce": 3,
+          "blunt": 3,
           "fire": 0
         },
         "moves": [
-          "roof-centipede-reach-from-the-roof",
-          "roof-centipede-descend-the-wall",
-          "roof-centipede-hooked-fall",
-          "roof-centipede-forelegs-rake",
-          "roof-centipede-flying-prey-swoop"
+          "hushline-thread-take",
+          "hushline-fang-from-the-line",
+          "hushline-pay-out-drop",
+          "hushline-legs-over-the-rungs",
+          "hushline-quiet-climb-take"
         ],
         "behavior": {
-          "doctrine": "stalk",
+          "doctrine": "lurk",
           "boldness": 800,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Hangs above the ladders and takes climbers from the wall. Once its hind hooks are broken it cannot hang and has to fight on the shelf."
+          "notes": "Hangs in the glare of the Skylight from the one line she has spun, which runs down the last three ladders; she takes climbers by the line and by the sound of the rungs, pays herself down it, and when it is cut fights from the ladder."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1005,8 +1063,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "hindlegs",
-            "drop": "roof-centipede-s-hook",
+            "part": "spinnerets",
+            "drop": "hushline-s-spinneret",
             "disables": []
           }
         ],
@@ -1018,60 +1076,60 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A centipede as long as a boat hangs by its hind hooks from the roof of the Chimney Head. It takes swiftlets in flight and reaches down for a climber who passes under it.",
-        "tell": "The birds bend around its roof; it takes a climber despite the Wall story that anything on a peg is safe.",
+        "lore": "A spider as broad as a cartwheel, pale as the wax of the flower in the Sun Bar, hanging in the glare of the Skylight at the top of the Chimney from the one line she has ever spun, which runs down beside the three last ladders to the shelf. The ticking of the swiftlets stops wherever she hangs, and meeting her is a ladder that hums.",
+        "tell": "The ticking of the wall stops about the ladder a breath before the line draws taut; paid out, she drops down it, and with the line cut she falls on the ladder. The spinneret comes off a broken rear.",
         "verbs": [
-          "struck",
-          "drove",
-          "caught"
+          "took off the ladder",
+          "dropped onto",
+          "bit"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "The Roof",
+          "pattern": "On the Line",
           "moves": [
-            "roof-centipede-reach-from-the-roof",
-            "roof-centipede-hooked-fall"
+            "hushline-thread-take",
+            "hushline-fang-from-the-line"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Hangs from its hind hooks above the last ladder and reaches down to take a climber off the wall.",
-          "ground": null
+          "ground": null,
+          "behavior": "Hangs in the glare from the line made fast to the roof, drawing it taut along the rungs to take the nearest climber off the ladder and running down it to bite the lowest."
         },
         {
           "below": 650,
-          "pattern": "The Wall",
+          "pattern": "Paying Out",
           "moves": [
-            "roof-centipede-descend-the-wall",
-            "roof-centipede-forelegs-rake"
+            "hushline-pay-out-drop",
+            "hushline-legs-over-the-rungs"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Lets go with the front of its body and comes down after whoever climbs, hind hooks holding until the last.",
-          "ground": null
+          "ground": null,
+          "behavior": "Pays herself down the line and drops on the highest fighter on the ladder, sweeping her legs across the rungs and raking everyone on them."
         },
         {
           "below": 250,
-          "pattern": "The Shelf",
+          "pattern": "The Cut Line",
           "moves": [
-            "roof-centipede-hooked-fall",
-            "roof-centipede-forelegs-rake"
+            "hushline-pay-out-drop",
+            "hushline-fang-from-the-line"
           ],
           "adds": null,
           "status": null,
-          "behavior": "With its hooks broken, it fights slowly from the shelf and cannot return to the roof.",
-          "ground": null
+          "ground": null,
+          "behavior": "With the line cut she falls from the roof onto the ladder and fights from the rungs, dropping on the highest and biting the lowest."
         }
       ],
       "rumor": {
-        "phase": 2,
-        "believed": "The Still Roof",
+        "phase": 1,
+        "believed": "The Hands-Off Line",
         "moves": [
-          "roof-centipede-flying-prey-swoop"
+          "hushline-quiet-climb-take"
         ]
       },
-      "reward": "roof-centipede-s-hook",
+      "reward": "hushline-s-spinneret",
       "recommended_party": 18,
       "recommended_level": 94
     },
@@ -1124,56 +1182,6 @@
         "caught"
       ],
       "description": "The far wall is mistaken for a second frog answering the bell, though the sound is the first call returning."
-    },
-    {
-      "card": "move",
-      "id": "roof-centipede-flying-prey-swoop",
-      "name": "the reach mistaken for a hunt of flying prey",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "slash",
-      "damage": 2600,
-      "accuracy": 0,
-      "startup": 24,
-      "active": 2,
-      "recovery": 36,
-      "stamina": 8,
-      "cooldown": 300,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "downed",
-          "ticks": 60,
-          "on_self": false,
-          "chance": 650
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "roof-centipede-front-legs-release",
-          "looks_like": "the front legs letting go of the stone",
-          "specificity": 2
-        },
-        {
-          "at": 14,
-          "cue": "roof-centipede-body-crawls-down",
-          "looks_like": "the length of its body crawling down after the climber",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": "roof-centipede-descend-the-wall",
-      "verbs": [
-        "struck",
-        "hit",
-        "caught"
-      ],
-      "description": "The Wall reach down to a climber is told as a dive for flying prey, leaving the peg climber careless."
     }
   ]
 }

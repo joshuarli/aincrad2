@@ -39,7 +39,7 @@ world {
     }
 
     key "Tomb-Warden Key" {
-        from how="boss-part" id="The Tomb-Warden"
+        from how="boss-part" id="Mortlock The Tomb-Warden"
         harvest part="right-hand" state="broken"
         chance 1000
     }

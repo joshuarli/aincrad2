@@ -173,8 +173,8 @@ world {
         chance 1000
     }
 
-    key "Beachmaster's Trunk Skin" {
-        from how="boss-part" id="The Beachmaster"
+    key "Hauldrum's Trunk Skin" {
+        from how="boss-part" id="Hauldrum The Sand Bull"
         harvest part="head" state="broken"
         chance 1000
     }
@@ -717,7 +717,7 @@ world {
         fuel "hide" 1411
         fuel "fibre" 353
         part "fittings" 1
-        key "Beachmaster's Trunk Skin" 1
+        key "Hauldrum's Trunk Skin" 1
         in-book "Tooth and Hide"
     }
 }

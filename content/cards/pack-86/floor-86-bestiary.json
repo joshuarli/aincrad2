@@ -928,7 +928,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-grip-the-steps",
+      "id": "grikevein-grip-the-steps",
       "name": "grip the steps",
       "known_as": null,
       "user": "natural",
@@ -957,13 +957,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "cue": "grikevein-bead-of-resin-at-a-root-end",
           "looks_like": "a bead of resin forming at the end of a root",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "taproot-root-lifting-from-the-wall",
+          "cue": "grikevein-root-lifting-from-the-wall",
           "looks_like": "a root lifting from the wall toward the steps",
           "specificity": 3
         }
@@ -978,7 +978,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-bead-and-pull",
+      "id": "grikevein-bead-and-pull",
       "name": "bead and pull",
       "known_as": null,
       "user": "natural",
@@ -1012,7 +1012,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "cue": "grikevein-bead-of-resin-at-a-root-end",
           "looks_like": "a bead of resin forming at the end of a root",
           "specificity": 1
         }
@@ -1027,7 +1027,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-wall-root-lash",
+      "id": "grikevein-wall-root-lash",
       "name": "wall root lash",
       "known_as": null,
       "user": "natural",
@@ -1056,7 +1056,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "cue": "grikevein-bead-of-resin-at-a-root-end",
           "looks_like": "a bead of resin forming at the end of a root",
           "specificity": 1
         }
@@ -1071,7 +1071,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-walls-draw-in",
+      "id": "grikevein-walls-draw-in",
       "name": "walls draw in",
       "known_as": null,
       "user": "natural",
@@ -1100,13 +1100,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-sap-beat-in-the-walls",
+          "cue": "grikevein-sap-beat-in-the-walls",
           "looks_like": "a beat in the walls like a pulse",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "taproot-walls-leaning-inward",
+          "cue": "grikevein-walls-leaning-inward",
           "looks_like": "the walls of root leaning in over the stair",
           "specificity": 3
         }
@@ -1121,7 +1121,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-closing-squeeze",
+      "id": "grikevein-closing-squeeze",
       "name": "closing squeeze",
       "known_as": null,
       "user": "natural",
@@ -1155,13 +1155,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-sap-beat-in-the-walls",
+          "cue": "grikevein-sap-beat-in-the-walls",
           "looks_like": "a beat in the walls like a pulse",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "taproot-roots-drawing-tight-round-the-steps",
+          "cue": "grikevein-roots-drawing-tight-round-the-steps",
           "looks_like": "roots drawing tight round the steps",
           "specificity": 3
         }
@@ -1176,7 +1176,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-every-root-at-once",
+      "id": "grikevein-every-root-at-once",
       "name": "every root at once",
       "known_as": null,
       "user": "natural",
@@ -1210,13 +1210,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-gall-swelling-in-the-roof",
+          "cue": "grikevein-gall-swelling-in-the-roof",
           "looks_like": "the swelling in the roof of the Hold swelling and slackening",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "taproot-every-root-lifting",
+          "cue": "grikevein-every-root-lifting",
           "looks_like": "every root of the walls lifting together",
           "specificity": 3
         }
@@ -1231,7 +1231,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-gall-throb",
+      "id": "grikevein-gall-throb",
       "name": "gall throb",
       "known_as": null,
       "user": "natural",
@@ -1260,13 +1260,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-gall-swelling-in-the-roof",
+          "cue": "grikevein-gall-swelling-in-the-roof",
           "looks_like": "the swelling in the roof of the Hold swelling and slackening",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "taproot-resin-running-down-the-roots",
+          "cue": "grikevein-resin-running-down-the-roots",
           "looks_like": "resin running down the roots toward the steps",
           "specificity": 3
         }
@@ -1281,7 +1281,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-resin-drop",
+      "id": "grikevein-resin-drop",
       "name": "resin drop",
       "known_as": null,
       "user": "natural",
@@ -1310,7 +1310,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-gall-swelling-in-the-roof",
+          "cue": "grikevein-gall-swelling-in-the-roof",
           "looks_like": "the swelling in the roof of the Hold swelling and slackening",
           "specificity": 1
         }
@@ -1325,7 +1325,7 @@
     },
     {
       "card": "move",
-      "id": "taproot-strip-cut-slack",
+      "id": "grikevein-strip-cut-slack",
       "name": "strip cut slack",
       "known_as": null,
       "user": "natural",
@@ -1346,12 +1346,12 @@
       "tells": [
         {
           "at": 0,
-          "cue": "taproot-bead-of-resin-at-a-root-end",
+          "cue": "grikevein-bead-of-resin-at-a-root-end",
           "looks_like": "a bead of resin forming at the end of a root",
           "specificity": 1
         }
       ],
-      "lookalike_of": "taproot-grip-the-steps",
+      "lookalike_of": "grikevein-grip-the-steps",
       "verbs": [
         "went slack against",
         "drooped over",
@@ -1361,14 +1361,14 @@
     },
     {
       "card": "boss",
-      "id": "the-taproot",
-      "title": "The Taproot",
+      "id": "grikevein-the-shared-root",
+      "title": "Grikevein The Shared Root",
       "floor": 86,
       "room": "the-hold",
       "creature": {
-        "id": "the-taproot",
-        "name": "The Taproot",
-        "plural": "Taproots",
+        "id": "grikevein-the-shared-root",
+        "name": "Grikevein The Shared Root",
+        "plural": "Shared Roots",
         "floor": 86,
         "zones": [
           "the-hold"
@@ -1387,7 +1387,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-taproot-limbs",
+            "id": "grikevein-the-shared-root-limbs",
             "name": "roots",
             "type": "treant-limbs",
             "power": 9,
@@ -1396,7 +1396,7 @@
             "penetration": 160
           },
           {
-            "id": "the-taproot-walls",
+            "id": "grikevein-the-shared-root-walls",
             "name": "walls of root",
             "type": "slam",
             "power": 8,
@@ -1413,15 +1413,15 @@
           "fire": 0
         },
         "moves": [
-          "taproot-grip-the-steps",
-          "taproot-bead-and-pull",
-          "taproot-wall-root-lash",
-          "taproot-walls-draw-in",
-          "taproot-closing-squeeze",
-          "taproot-every-root-at-once",
-          "taproot-gall-throb",
-          "taproot-resin-drop",
-          "taproot-strip-cut-slack"
+          "grikevein-grip-the-steps",
+          "grikevein-bead-and-pull",
+          "grikevein-wall-root-lash",
+          "grikevein-walls-draw-in",
+          "grikevein-closing-squeeze",
+          "grikevein-every-root-at-once",
+          "grikevein-gall-throb",
+          "grikevein-resin-drop",
+          "grikevein-strip-cut-slack"
         ],
         "behavior": {
           "doctrine": "warden",
@@ -1437,7 +1437,7 @@
         "breakable": [
           {
             "part": "bulb",
-            "drop": "taproot-s-gall-resin",
+            "drop": "grikevein-s-gall-resin",
             "disables": []
           }
         ],
@@ -1450,7 +1450,7 @@
           "defense": 0
         },
         "lore": "The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends: the living strip of every tree that has died by strips has grown down through the cracks into it, and it comes into the chamber from every side and holds the stair as a root holds a crack. It hunts nothing and has never taken what it was not given.",
-        "tell": "A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move the Taproot has of its own, and with it broken only the plain shove and crush of the walls are left.",
+        "tell": "A bead of resin forms at the end of a root a breath before it pulls. In the first part it grips the steps and the fighters on them; in the second the walls draw in on the beat of the sap; in the third every root works at once and two Grike Roots come down the walls to join them. The Gall, a swelling of resin and root as big as a cask in the roof above the last step, is the part: it carries every move Grikevein has of its own, and with it broken only the plain shove and crush of the walls are left.",
         "verbs": [
           "gripped the steps under",
           "drew the walls in on",
@@ -1462,9 +1462,9 @@
           "below": 1000,
           "pattern": "Grip",
           "moves": [
-            "taproot-grip-the-steps",
-            "taproot-bead-and-pull",
-            "taproot-wall-root-lash"
+            "grikevein-grip-the-steps",
+            "grikevein-bead-and-pull",
+            "grikevein-wall-root-lash"
           ],
           "adds": null,
           "status": null,
@@ -1474,8 +1474,8 @@
           "below": 640,
           "pattern": "Close",
           "moves": [
-            "taproot-walls-draw-in",
-            "taproot-closing-squeeze"
+            "grikevein-walls-draw-in",
+            "grikevein-closing-squeeze"
           ],
           "adds": null,
           "status": null,
@@ -1485,9 +1485,9 @@
           "below": 300,
           "pattern": "The Sap Beat",
           "moves": [
-            "taproot-every-root-at-once",
-            "taproot-gall-throb",
-            "taproot-resin-drop"
+            "grikevein-every-root-at-once",
+            "grikevein-gall-throb",
+            "grikevein-resin-drop"
           ],
           "adds": {
             "monster": "grike-root",
@@ -1502,7 +1502,7 @@
         "phase": 1,
         "believed": "The Living Strip",
         "moves": [
-          "taproot-strip-cut-slack"
+          "grikevein-strip-cut-slack"
         ]
       },
       "reward": "hold-root-maul",

@@ -108,7 +108,7 @@ Places on this floor are named for the people and the work: the warm step, the a
 the old speech, because the lizard-men had the words first, and everything else is plain. About four hundred people live at
 Dukhmalt: smelters and washers, porters who came up the stair from the charcoal road of Thaluk and did not go back, the
 sweepers and keepers of the Sleeping Steps, and a third part of lizard-men of the warm-step people. Ozumdi has ninety, all of
-them lizard-men. The Bloom Master's household, who are lizard-men too, hold the Hill's south-west flank, and neither village
+them lizard-men. Ozrakh's household, who are lizard-men too, hold the Hill's south-west flank, and neither village
 trades with it.
 
 **Dukhmalt** is the hub, on the lowest warm terrace, above the lower end of the Wash. It is here for four reasons. The Wash
@@ -192,7 +192,7 @@ at blind landings under an inch of ash. The third is scored down its length in p
 and the way on is the ramp that has been climbed. **The Tapping Gallery** is the top: a round chamber with the hearth at its
 middle, a pair of hide bellows to either side, the anvil by the wall and the tapping hole opposite the door. Slag channels
 run across its floor to the hole. Five are stopped with old slag, black and rough; one is glazed green where the last slag
-ran, and the way on is the glazed channel, which runs to the stair door behind the tapping hole, where the Bloom Master
+ran, and the way on is the glazed channel, which runs to the stair door behind the tapping hole, where Ozrakh
 stands.
 
 **What the tower gives away.** Mud, crab shells, posts, and a pit that rises and falls. On the last flights the mud lies in a
@@ -239,7 +239,7 @@ Lily root dug for ginger, raw taro, and the Hill in a bad year.
 ## What lives here
 
 Every family below is a lineage already in the castle ([CASTLE.md](../CASTLE.md) section 5), changed by this country. Two
-holdings are not the villages': the clans of the Old Steps, and the Bloom Master's household, journeymen and Master. The rest
+holdings are not the villages': the clans of the Old Steps, and Ozrakh's household, journeymen and Master. The rest
 is animals. None of it follows a party off its ground. A party learns the floor in an afternoon: the wall has a spear on it,
 the warm step has a viper in it, the troop wants a belt, and the cold stone of the Wash is the safe ground and the slow one.
 
@@ -317,7 +317,7 @@ took it for flight.
 
 ### The floor boss
 
-**The Bloom Master.** The master of the Stack, a lizard-man bigger than any journeyman, in the Tapping Gallery at the tapping
+**Ozrakh The Bloom Master.** The master of the Stack, a lizard-man bigger than any journeyman, in the Tapping Gallery at the tapping
 hole with long tongs in one hand and a hammer in the other, who took the furnace for his own and will not give out the bloom.
 A raid. In **Banked** the furnace is dull and he works a billet on the anvil in slow heavy blows that crack armour; in
 **Blast** the bellows open and he draws the glowing bloom out in the tongs and sweeps it across the gallery in a line of fire
@@ -366,8 +366,8 @@ Design reasons the content does not state:
   are dearer than a bed. Charcoal and salt are the dear things: a basket of charcoal is weighed to the handful, and a house
   keeps its salt in a stoppered jar.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 71 and 72 that is the Knot at the head of the Catch, and until a raid has taken it the porters bring no charcoal up
-  and take no steel or taro down. Between 72 and 73 it is the Bloom Master in the Tapping Gallery, and until a raid has taken
+  Between 71 and 72 that is Senthal at the head of the Catch, and until a raid has taken it the porters bring no charcoal up
+  and take no steel or taro down. Between 72 and 73 it is Ozrakh in the Tapping Gallery, and until a raid has taken
   the Stack the floor sends nothing up and buys no hide, paste or wax down; what comes down from 74 and 75 waits on their
   flights as well.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is the Ash Casuarina, cut by stint
@@ -430,7 +430,7 @@ The family that keeps the Bowl House kept the bowl and nothing more; it did not 
 - The healer, whom the village calls the mother of the house, and the one who went on.
 - The floor's one flower, the fish under the roof of black glass and the catfish above the Spout.
 - The Hill's crater, which nobody has climbed to.
-- The Bloom Master, whose name his journeymen do not say.
+- Ozrakh, whose name his journeymen do not say.
 - The place the Warm Fall comes from, and the green pods it brings.
 - The wood of the three posts in the Stack's stairwell.
 
@@ -445,7 +445,7 @@ The family that keeps the Bowl House kept the bowl and nothing more; it did not 
 - **Against the stratum sketch.** The roster, the two bosses and the strays are as it gives them. The Pit Crab and the Pit
   Monitor are carried down by the leak and not up the stair, since the floor they come from is above. The quench pit is
   filled by the roof joint's flume and not by the Hill's seep, which the smelters believe; the Warm Pool is the Hill's seep.
-  The Terrace Spearmen are the clans of the Old Steps and the Hammerers the Bloom Master's journeymen, so neither is the
+  The Terrace Spearmen are the clans of the Old Steps and the Hammerers are Ozrakh's journeymen, so neither is the
   town's. The Ash Boar's yearlings are the Cinder Boar of 71's tower, and the pale geckos of the warm cracks its Flue Gecko.
   The goods and their directions are the sketch's, with the additions the books of 71, 73, 74, 75 and 76 make: steel to all
   five, glass to 76, taro and pumice to 71, lime from 75, ham and beech charcoal from 74, hide, paste and wax from 73. The
@@ -468,7 +468,7 @@ The family that keeps the Bowl House kept the bowl and nothing more; it did not 
   Spearman's thrust is a plain heavy that does not reach down a wall and is as quick at noon as at midnight, the Vent
   Skink is hasted for a spell after its run and not only on a crack, the Bloom Hammerer's arc is not an arc, the Pit
   Crab is not bound to the water's height and the Pit Monitor does not surface on every second round; each keeps the book's
-  tell as a cue before its blow. The Bloom Master's burning floor is `burning` on his area moves. The Cinder Tusker's second
+  tell as a cue before its blow. Ozrakh's burning floor is `burning` on his area moves. The Cinder Tusker's second
   phase begins at half his life and calls two Ash Boars in the first; the Master's third calls one Bloom Hammerer.
 - **Names.** The floor boss's room is **Tapping Hole**, the cut behind the hearth, and the three levels are the **Quench
   Hall**, the **Charging Gallery** and the **Tapping Gallery**. The Cinder Tusker's false story is imported as **The Wallow

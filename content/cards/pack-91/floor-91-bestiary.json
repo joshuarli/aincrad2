@@ -898,12 +898,12 @@
     {
       "card": "boss",
       "id": "the-head-drover",
-      "title": "The Head Drover",
+      "title": "Yokemark The Head Drover",
       "floor": 91,
       "room": "granary-yard",
       "creature": {
         "id": "the-head-drover",
-        "name": "The Head Drover",
+        "name": "Yokemark The Head Drover",
         "plural": "Head Drovers",
         "floor": 91,
         "zones": [
@@ -1674,7 +1674,7 @@
         "turned the beasts toward",
         "sent the herd at"
       ],
-      "description": "The Head Drover keeps the team moving at the fighter he points out."
+      "description": "Yokemark keeps the team moving at the fighter he points out."
     },
     {
       "card": "move",

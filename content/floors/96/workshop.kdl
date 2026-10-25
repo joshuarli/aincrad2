@@ -19,7 +19,7 @@ world {
         chance 1000
     }
     key "Quench Wyvern's Steel-Blue Plume" {
-        from how="boss-part" id="The Quench Wyvern"
+        from how="boss-part" id="Brandling The Quench Wyvern"
         harvest part="crest" state="broken"
         chance 1000
     }

@@ -287,17 +287,17 @@
     },
     {
       "card": "boss",
-      "id": "lip-condor",
-      "title": "The Lip Condor",
+      "id": "feltwake-the-lip-condor",
+      "title": "Feltwake The Lip Condor",
       "floor": 88,
-      "room": "lip-condor-ledge",
+      "room": "feltwake-ledge",
       "creature": {
-        "id": "lip-condor",
-        "name": "The Lip Condor",
+        "id": "feltwake-the-lip-condor",
+        "name": "Feltwake The Lip Condor",
         "plural": "Lip Condors",
         "floor": 88,
         "zones": [
-          "lip-condor-ledge"
+          "feltwake-ledge"
         ],
         "level": 95,
         "role": "field-boss",
@@ -313,7 +313,7 @@
         },
         "natural_weapons": [
           {
-            "id": "lip-condor-beak",
+            "id": "feltwake-the-lip-condor-beak",
             "name": "hooked beak",
             "type": "beak",
             "power": 8,
@@ -322,7 +322,7 @@
             "penetration": 180
           },
           {
-            "id": "lip-condor-wings",
+            "id": "feltwake-the-lip-condor-wings",
             "name": "mantled wings",
             "type": "wing",
             "power": 7,
@@ -339,15 +339,15 @@
           "fire": 0
         },
         "moves": [
-          "lip-condor-stoop",
-          "lip-condor-wing-clap",
-          "lip-condor-close-peck",
-          "lip-condor-mantled-step",
-          "lip-condor-beak-hammer",
-          "lip-condor-stair-sweep",
-          "lip-condor-crop-lunge",
-          "lip-condor-full-crop-fall",
-          "lip-condor-quill-rake"
+          "feltwake-stoop",
+          "feltwake-wing-clap",
+          "feltwake-close-peck",
+          "feltwake-mantled-step",
+          "feltwake-beak-hammer",
+          "feltwake-stair-sweep",
+          "feltwake-crop-lunge",
+          "feltwake-full-crop-fall",
+          "feltwake-quill-rake"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -363,7 +363,7 @@
         "breakable": [
           {
             "part": "left-wing",
-            "drop": "lip-condor-s-wing-quill",
+            "drop": "feltwake-s-wing-quill",
             "disables": []
           }
         ],
@@ -389,9 +389,9 @@
           "below": 1000,
           "pattern": "Stoop",
           "moves": [
-            "lip-condor-stoop",
-            "lip-condor-wing-clap",
-            "lip-condor-close-peck"
+            "feltwake-stoop",
+            "feltwake-wing-clap",
+            "feltwake-close-peck"
           ],
           "adds": null,
           "status": null,
@@ -402,9 +402,9 @@
           "below": 620,
           "pattern": "On Foot",
           "moves": [
-            "lip-condor-mantled-step",
-            "lip-condor-beak-hammer",
-            "lip-condor-stair-sweep"
+            "feltwake-mantled-step",
+            "feltwake-beak-hammer",
+            "feltwake-stair-sweep"
           ],
           "adds": null,
           "status": null,
@@ -415,9 +415,9 @@
           "below": 300,
           "pattern": "The Open Stair",
           "moves": [
-            "lip-condor-crop-lunge",
-            "lip-condor-quill-rake",
-            "lip-condor-beak-hammer"
+            "feltwake-crop-lunge",
+            "feltwake-quill-rake",
+            "feltwake-beak-hammer"
           ],
           "adds": null,
           "status": null,
@@ -429,10 +429,10 @@
         "phase": 1,
         "believed": "The Full Crop",
         "moves": [
-          "lip-condor-full-crop-fall"
+          "feltwake-full-crop-fall"
         ]
       },
-      "reward": "lip-condor-quill-mantle",
+      "reward": "feltwake-quill-mantle",
       "recommended_party": 18,
       "recommended_level": 95
     },
@@ -829,7 +829,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-stoop",
+      "id": "feltwake-stoop",
       "name": "the ledge stoop",
       "known_as": null,
       "user": "natural",
@@ -858,13 +858,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-hide-taut",
+          "cue": "feltwake-hide-taut",
           "looks_like": "a hide pulled taut above the Open Stair",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "lip-condor-wings-open",
+          "cue": "feltwake-wings-open",
           "looks_like": "the broad wings opening over the ledge",
           "specificity": 3
         }
@@ -879,7 +879,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-wing-clap",
+      "id": "feltwake-wing-clap",
       "name": "the wing clap",
       "known_as": null,
       "user": "natural",
@@ -900,7 +900,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-feathers-flare",
+          "cue": "feltwake-feathers-flare",
           "looks_like": "the feathers opening over the stair",
           "specificity": 1
         }
@@ -915,7 +915,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-close-peck",
+      "id": "feltwake-close-peck",
       "name": "the close peck",
       "known_as": null,
       "user": "natural",
@@ -936,7 +936,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-beak-turns",
+          "cue": "feltwake-beak-turns",
           "looks_like": "the hooked beak turning toward the nearest fighter",
           "specificity": 1
         }
@@ -951,7 +951,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-mantled-step",
+      "id": "feltwake-mantled-step",
       "name": "the mantled step",
       "known_as": null,
       "user": "natural",
@@ -980,7 +980,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-beak-hammer",
+      "id": "feltwake-beak-hammer",
       "name": "the beak hammer",
       "known_as": null,
       "user": "natural",
@@ -1001,13 +1001,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-beak-drawn-back",
+          "cue": "feltwake-beak-drawn-back",
           "looks_like": "the beak drawing back under the mantle",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "lip-condor-beak-raised",
+          "cue": "feltwake-beak-raised",
           "looks_like": "the hooked beak lifted over a fighter",
           "specificity": 3
         }
@@ -1022,7 +1022,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-stair-sweep",
+      "id": "feltwake-stair-sweep",
       "name": "the stair sweep",
       "known_as": null,
       "user": "natural",
@@ -1048,13 +1048,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-wings-set-wide",
+          "cue": "feltwake-wings-set-wide",
           "looks_like": "the wings spreading across the narrow stair",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "lip-condor-feathers-press-down",
+          "cue": "feltwake-feathers-press-down",
           "looks_like": "the great feathers pressing down over the steps",
           "specificity": 3
         }
@@ -1069,7 +1069,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-crop-lunge",
+      "id": "feltwake-crop-lunge",
       "name": "the crop lunge",
       "known_as": null,
       "user": "natural",
@@ -1098,13 +1098,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-crop-swells",
+          "cue": "feltwake-crop-swells",
           "looks_like": "the full crop shifting beneath its mantle",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "lip-condor-crop-leads",
+          "cue": "feltwake-crop-leads",
           "looks_like": "the crop thrust out ahead of the beak",
           "specificity": 3
         }
@@ -1119,7 +1119,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-full-crop-fall",
+      "id": "feltwake-full-crop-fall",
       "name": "the full crop fall",
       "known_as": null,
       "user": "natural",
@@ -1148,18 +1148,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-hide-taut",
+          "cue": "feltwake-hide-taut",
           "looks_like": "a hide pulled taut above the Open Stair",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "lip-condor-wings-open",
+          "cue": "feltwake-wings-open",
           "looks_like": "the broad wings opening over the ledge",
           "specificity": 3
         }
       ],
-      "lookalike_of": "lip-condor-stoop",
+      "lookalike_of": "feltwake-stoop",
       "verbs": [
         "fell onto",
         "struck down",
@@ -1169,7 +1169,7 @@
     },
     {
       "card": "move",
-      "id": "lip-condor-quill-rake",
+      "id": "feltwake-quill-rake",
       "name": "the quill rake",
       "known_as": null,
       "user": "natural",
@@ -1190,7 +1190,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "lip-condor-wing-wrist-turns",
+          "cue": "feltwake-wing-wrist-turns",
           "looks_like": "the wing wrist turning against the stair",
           "specificity": 1
         }
@@ -1205,8 +1205,8 @@
     },
     {
       "card": "armor",
-      "id": "lip-condor-quill-mantle",
-      "name": "Lip Condor Quill Mantle",
+      "id": "feltwake-quill-mantle",
+      "name": "Feltwake Quill Mantle",
       "floor": 88,
       "rarity": "rare",
       "slot": "cloak",
@@ -1225,10 +1225,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "lip-condor"
+          "from": "feltwake-the-lip-condor"
         }
       ],
-      "flavor": "The wrist quills of the Lip Condor laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders."
+      "flavor": "The wrist quills of Feltwake laid over felt and stitched to a hide mantle, each shaft set to turn a blow away from the shoulders."
     }
   ]
 }

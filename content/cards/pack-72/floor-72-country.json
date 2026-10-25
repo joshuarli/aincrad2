@@ -359,8 +359,8 @@
     },
     {
       "card": "weapon",
-      "id": "bloom-masters-billet-hammer",
-      "name": "Bloom Master's Billet-Hammer",
+      "id": "ozrakhs-billet-hammer",
+      "name": "Ozrakh's Billet-Hammer",
       "type": "hammer",
       "floor": 72,
       "rarity": "rare",
@@ -376,7 +376,7 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "bloom-master"
+          "from": "ozrakh-the-bloom-master"
         }
       ],
       "flavor": "A short-hafted hammer with a square steel head scarred by the billets it has worked, cut after the one the Master swings on the anvil of the Tapping Gallery; the head is hot to the hand in the first hour after a fight and the haft is casuarina gone black."

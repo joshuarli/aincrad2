@@ -56,7 +56,7 @@ item "Waterhole Monitor Tail Bone" {
     sell-price 0
 }
 
-item "Tor Dam Hind Claw" {
+item "Nestrasp's Egg Tooth" {
     rarity "epic"
     kind "key"
     buy-price 0

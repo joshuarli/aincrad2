@@ -840,14 +840,14 @@
   },
   {
    "card": "boss",
-   "id": "the-knot",
-   "title": "The Knot",
+   "id": "senthal-the-flood-knot",
+   "title": "Senthal The Flood Knot",
    "floor": 71,
    "room": "knot-s-landing",
    "creature": {
-    "id": "the-knot",
-    "name": "The Knot",
-    "plural": "Knots",
+    "id": "senthal-the-flood-knot",
+    "name": "Senthal The Flood Knot",
+    "plural": "Flood Knots",
     "floor": 71,
     "zones": [
      "knot-s-landing"
@@ -866,7 +866,7 @@
     },
     "natural_weapons": [
      {
-      "id": "the-knot-coils",
+      "id": "senthal-the-flood-knot-coils",
       "name": "coils",
       "type": "snake-coil",
       "power": 9,
@@ -883,15 +883,15 @@
      "fire": 1
     },
     "moves": [
-     "knot-slow-coil-take",
-     "knot-coil-tighten",
-     "knot-line-sweep",
-     "knot-bare-heart-bite",
-     "knot-line-draw-back",
-     "knot-shaft-pour",
-     "knot-wall-climb-bite",
-     "knot-last-line",
-     "knot-torpid-turn"
+     "senthal-slow-coil-take",
+     "senthal-coil-tighten",
+     "senthal-line-sweep",
+     "senthal-bare-heart-bite",
+     "senthal-line-draw-back",
+     "senthal-shaft-pour",
+     "senthal-wall-climb-bite",
+     "senthal-last-line",
+     "senthal-torpid-turn"
     ],
     "behavior": {
      "doctrine": "warden",
@@ -907,7 +907,7 @@
     "breakable": [
      {
       "part": "rear",
-      "drop": "knot-s-heart-skin",
+      "drop": "senthal-s-heart-skin",
       "disables": []
      }
     ],
@@ -932,8 +932,8 @@
      "below": 1000,
      "pattern": "Knotted",
      "moves": [
-      "knot-slow-coil-take",
-      "knot-coil-tighten"
+      "senthal-slow-coil-take",
+      "senthal-coil-tighten"
      ],
      "adds": null,
      "status": null,
@@ -943,9 +943,9 @@
      "below": 640,
      "pattern": "Unwound",
      "moves": [
-      "knot-line-sweep",
-      "knot-bare-heart-bite",
-      "knot-line-draw-back"
+      "senthal-line-sweep",
+      "senthal-bare-heart-bite",
+      "senthal-line-draw-back"
      ],
      "adds": null,
      "status": null,
@@ -955,9 +955,9 @@
      "below": 300,
      "pattern": "Down the Shaft",
      "moves": [
-      "knot-shaft-pour",
-      "knot-wall-climb-bite",
-      "knot-last-line"
+      "senthal-shaft-pour",
+      "senthal-wall-climb-bite",
+      "senthal-last-line"
      ],
      "adds": {
       "monster": "snake-raft",
@@ -972,7 +972,7 @@
     "phase": 1,
     "believed": "The Torpid Den",
     "moves": [
-     "knot-torpid-turn"
+     "senthal-torpid-turn"
     ]
    },
    "reward": "snake-loop-pole",
@@ -2044,7 +2044,7 @@
   },
   {
    "card": "move",
-   "id": "knot-slow-coil-take",
+   "id": "senthal-slow-coil-take",
    "name": "slow coil take",
    "known_as": null,
    "user": "natural",
@@ -2073,13 +2073,13 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-ball-turning-slowly-on-the-landing",
+     "cue": "senthal-ball-turning-slowly-on-the-landing",
      "looks_like": "the ball turning slowly on the landing",
      "specificity": 1
     },
     {
      "at": 18,
-     "cue": "knot-coils-opening-on-the-nearest-man",
+     "cue": "senthal-coils-opening-on-the-nearest-man",
      "looks_like": "the coils opening toward the nearest man",
      "specificity": 3
     }
@@ -2094,7 +2094,7 @@
   },
   {
    "card": "move",
-   "id": "knot-coil-tighten",
+   "id": "senthal-coil-tighten",
    "name": "coil tighten",
    "known_as": null,
    "user": "natural",
@@ -2123,7 +2123,7 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-warm-breath-stirring-the-coils",
+     "cue": "senthal-warm-breath-stirring-the-coils",
      "looks_like": "the warm breath of the shaft stirring the coils",
      "specificity": 2
     }
@@ -2138,7 +2138,7 @@
   },
   {
    "card": "move",
-   "id": "knot-line-sweep",
+   "id": "senthal-line-sweep",
    "name": "line sweep",
    "known_as": null,
    "user": "natural",
@@ -2167,13 +2167,13 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-lines-of-snakes-paying-out-along-the-landing",
+     "cue": "senthal-lines-of-snakes-paying-out-along-the-landing",
      "looks_like": "lines of snakes paying out along the landing",
      "specificity": 2
     },
     {
      "at": 10,
-     "cue": "knot-lines-swinging-the-width-of-the-landing",
+     "cue": "senthal-lines-swinging-the-width-of-the-landing",
      "looks_like": "the lines swinging the width of the landing",
      "specificity": 3
     }
@@ -2188,7 +2188,7 @@
   },
   {
    "card": "move",
-   "id": "knot-bare-heart-bite",
+   "id": "senthal-bare-heart-bite",
    "name": "bare heart bite",
    "known_as": null,
    "user": "natural",
@@ -2217,13 +2217,13 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-heart-of-the-ball-lying-bare",
+     "cue": "senthal-heart-of-the-ball-lying-bare",
      "looks_like": "the heart of the ball lying bare between the lines",
      "specificity": 2
     },
     {
      "at": 14,
-     "cue": "knot-oldest-snakes-reaching-from-the-heart",
+     "cue": "senthal-oldest-snakes-reaching-from-the-heart",
      "looks_like": "the oldest snakes reaching from the heart",
      "specificity": 3
     }
@@ -2238,7 +2238,7 @@
   },
   {
    "card": "move",
-   "id": "knot-line-draw-back",
+   "id": "senthal-line-draw-back",
    "name": "line draw back",
    "known_as": null,
    "user": "natural",
@@ -2267,7 +2267,7 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-lines-of-snakes-paying-out-along-the-landing",
+     "cue": "senthal-lines-of-snakes-paying-out-along-the-landing",
      "looks_like": "lines of snakes paying out along the landing",
      "specificity": 1
     }
@@ -2282,7 +2282,7 @@
   },
   {
    "card": "move",
-   "id": "knot-shaft-pour",
+   "id": "senthal-shaft-pour",
    "name": "shaft pour",
    "known_as": null,
    "user": "natural",
@@ -2311,13 +2311,13 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-ball-pouring-over-the-lip-of-the-shaft",
+     "cue": "senthal-ball-pouring-over-the-lip-of-the-shaft",
      "looks_like": "the ball pouring over the lip of the shaft",
      "specificity": 2
     },
     {
      "at": 12,
-     "cue": "knot-wall-dark-with-climbing-snakes",
+     "cue": "senthal-wall-dark-with-climbing-snakes",
      "looks_like": "the shaft wall dark with climbing snakes",
      "specificity": 3
     }
@@ -2332,7 +2332,7 @@
   },
   {
    "card": "move",
-   "id": "knot-wall-climb-bite",
+   "id": "senthal-wall-climb-bite",
    "name": "wall climb bite",
    "known_as": null,
    "user": "natural",
@@ -2361,13 +2361,13 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-wall-dark-with-climbing-snakes",
+     "cue": "senthal-wall-dark-with-climbing-snakes",
      "looks_like": "the shaft wall dark with climbing snakes",
      "specificity": 2
     },
     {
      "at": 14,
-     "cue": "knot-heads-rising-over-the-lip",
+     "cue": "senthal-heads-rising-over-the-lip",
      "looks_like": "heads rising over the lip of the shaft",
      "specificity": 3
     }
@@ -2382,7 +2382,7 @@
   },
   {
    "card": "move",
-   "id": "knot-last-line",
+   "id": "senthal-last-line",
    "name": "last line",
    "known_as": null,
    "user": "natural",
@@ -2411,7 +2411,7 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-ball-pouring-over-the-lip-of-the-shaft",
+     "cue": "senthal-ball-pouring-over-the-lip-of-the-shaft",
      "looks_like": "the ball pouring over the lip of the shaft",
      "specificity": 1
     }
@@ -2426,7 +2426,7 @@
   },
   {
    "card": "move",
-   "id": "knot-torpid-turn",
+   "id": "senthal-torpid-turn",
    "name": "torpid turn",
    "known_as": null,
    "user": "natural",
@@ -2447,18 +2447,18 @@
    "tells": [
     {
      "at": 0,
-     "cue": "knot-ball-turning-slowly-on-the-landing",
+     "cue": "senthal-ball-turning-slowly-on-the-landing",
      "looks_like": "the ball turning slowly on the landing",
      "specificity": 1
     },
     {
      "at": 14,
-     "cue": "knot-coils-lying-slack-on-the-stone",
+     "cue": "senthal-coils-lying-slack-on-the-stone",
      "looks_like": "the coils lying slack on the stone",
      "specificity": 2
     }
    ],
-   "lookalike_of": "knot-slow-coil-take",
+   "lookalike_of": "senthal-slow-coil-take",
    "verbs": [
     "lay slack before",
     "turned slowly before",

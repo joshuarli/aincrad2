@@ -17,7 +17,7 @@ world {
         stock "hide"
         worth 250
     }
-    material "Clay Wright Comb-Spur" {
+    material "Pugroll Comb-Spur" {
         stock "bone"
         worth 260
     }
@@ -54,8 +54,8 @@ world {
         chance 1000
     }
 
-    key "The Clay Wright's Comb-Spur" {
-        from how="boss-part" id="The Clay Wright"
+    key "Pugroll's Comb-Spur" {
+        from how="boss-part" id="Pugroll The Ball Beetle"
         harvest part="abdomen" state="broken"
         chance 1000
     }
@@ -197,7 +197,7 @@ world {
         minutes 270
         fuel "fibre" 972
         fuel "hide" 162
-        key "The Clay Wright's Comb-Spur" 1
+        key "Pugroll's Comb-Spur" 1
     }
 
     recipe "make-ridge-belt-reed-shield" {

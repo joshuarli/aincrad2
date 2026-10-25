@@ -533,12 +533,12 @@
     {
       "card": "boss",
       "id": "quench-wyvern",
-      "title": "The Quench Wyvern",
+      "title": "Brandling The Quench Wyvern",
       "floor": 96,
       "room": "quench-gallery",
       "creature": {
         "id": "quench-wyvern",
-        "name": "The Quench Wyvern",
+        "name": "Brandling The Quench Wyvern",
         "plural": "Quench Wyverns",
         "floor": 96,
         "zones": [

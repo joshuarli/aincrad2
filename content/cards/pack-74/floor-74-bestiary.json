@@ -842,13 +842,13 @@
     },
     {
       "card": "boss",
-      "id": "the-seat-lord",
-      "title": "The Seat Lord",
+      "id": "detkhul-the-seat-lord",
+      "title": "Detkhul The Seat Lord",
       "floor": 74,
       "room": "hall-floor",
       "creature": {
-        "id": "the-seat-lord",
-        "name": "The Seat Lord",
+        "id": "detkhul-the-seat-lord",
+        "name": "Detkhul The Seat Lord",
         "plural": "Seat Lords",
         "floor": 74,
         "zones": [
@@ -868,7 +868,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-seat-lord-blade",
+            "id": "detkhul-the-seat-lord-blade",
             "name": "slab blade",
             "type": "stone-blade",
             "power": 10,
@@ -885,15 +885,15 @@
           "fire": 4
         },
         "moves": [
-          "the-seat-lord-seat-reach",
-          "the-seat-lord-seat-sweep",
-          "the-seat-lord-arm-swat",
-          "the-seat-lord-warm-rise",
-          "the-seat-lord-quick-cut",
-          "the-seat-lord-warm-kick",
-          "the-seat-lord-held-stone-blow",
-          "the-seat-lord-stone-sweep",
-          "the-seat-lord-window-rise"
+          "detkhul-the-seat-lord-seat-reach",
+          "detkhul-the-seat-lord-seat-sweep",
+          "detkhul-the-seat-lord-arm-swat",
+          "detkhul-the-seat-lord-warm-rise",
+          "detkhul-the-seat-lord-quick-cut",
+          "detkhul-the-seat-lord-warm-kick",
+          "detkhul-the-seat-lord-held-stone-blow",
+          "detkhul-the-seat-lord-stone-sweep",
+          "detkhul-the-seat-lord-window-rise"
         ],
         "behavior": {
           "doctrine": "warden",
@@ -909,7 +909,7 @@
         "breakable": [
           {
             "part": "right-hand",
-            "drop": "the-seat-lord-s-bed-stone-chip",
+            "drop": "detkhul-s-bed-stone-chip",
             "disables": []
           }
         ],
@@ -934,9 +934,9 @@
           "below": 1000,
           "pattern": "Cold Seat",
           "moves": [
-            "the-seat-lord-seat-reach",
-            "the-seat-lord-seat-sweep",
-            "the-seat-lord-arm-swat"
+            "detkhul-the-seat-lord-seat-reach",
+            "detkhul-the-seat-lord-seat-sweep",
+            "detkhul-the-seat-lord-arm-swat"
           ],
           "adds": null,
           "status": null,
@@ -946,9 +946,9 @@
           "below": 650,
           "pattern": "Warm Seat",
           "moves": [
-            "the-seat-lord-warm-rise",
-            "the-seat-lord-quick-cut",
-            "the-seat-lord-warm-kick"
+            "detkhul-the-seat-lord-warm-rise",
+            "detkhul-the-seat-lord-quick-cut",
+            "detkhul-the-seat-lord-warm-kick"
           ],
           "adds": null,
           "status": "hasted",
@@ -958,8 +958,8 @@
           "below": 300,
           "pattern": "Held Stone",
           "moves": [
-            "the-seat-lord-held-stone-blow",
-            "the-seat-lord-stone-sweep"
+            "detkhul-the-seat-lord-held-stone-blow",
+            "detkhul-the-seat-lord-stone-sweep"
           ],
           "adds": {
             "monster": "stone-bearer",
@@ -974,7 +974,7 @@
         "phase": 2,
         "believed": "The Shuttered Window",
         "moves": [
-          "the-seat-lord-window-rise"
+          "detkhul-the-seat-lord-window-rise"
         ]
       },
       "reward": "slab-edged-greatsword",
@@ -2056,7 +2056,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-seat-reach",
+      "id": "detkhul-the-seat-lord-seat-reach",
       "name": "seat reach",
       "known_as": null,
       "user": "natural",
@@ -2092,19 +2092,19 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-warm-slab-under-the-hand",
+          "cue": "detkhul-warm-slab-under-the-hand",
           "looks_like": "the lord's hand resting flat on the slab arm of the seat",
           "specificity": 1
         },
         {
           "at": 20,
-          "cue": "seat-lord-long-blade-lifting-from-the-lap",
+          "cue": "detkhul-long-blade-lifting-from-the-lap",
           "looks_like": "the long blade lifting from his lap",
           "specificity": 2
         },
         {
           "at": 32,
-          "cue": "seat-lord-blade-laid-back-across-the-seat",
+          "cue": "detkhul-blade-laid-back-across-the-seat",
           "looks_like": "the blade laid back along the width of the seat",
           "specificity": 3
         }
@@ -2119,7 +2119,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-seat-sweep",
+      "id": "detkhul-the-seat-lord-seat-sweep",
       "name": "seat sweep",
       "known_as": null,
       "user": "natural",
@@ -2148,13 +2148,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-warm-slab-under-the-hand",
+          "cue": "detkhul-warm-slab-under-the-hand",
           "looks_like": "the lord's hand resting flat on the slab arm of the seat",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "seat-lord-blade-drawn-across-the-knees",
+          "cue": "detkhul-blade-drawn-across-the-knees",
           "looks_like": "the blade drawn flat across his knees",
           "specificity": 2
         }
@@ -2169,7 +2169,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-arm-swat",
+      "id": "detkhul-the-seat-lord-arm-swat",
       "name": "arm swat",
       "known_as": null,
       "user": "natural",
@@ -2198,7 +2198,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-warm-slab-under-the-hand",
+          "cue": "detkhul-warm-slab-under-the-hand",
           "looks_like": "the lord's hand resting flat on the slab arm of the seat",
           "specificity": 1
         }
@@ -2213,7 +2213,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-warm-rise",
+      "id": "detkhul-the-seat-lord-warm-rise",
       "name": "warm rise",
       "known_as": null,
       "user": "natural",
@@ -2242,13 +2242,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-noon-light-on-the-seat-cloth",
+          "cue": "detkhul-noon-light-on-the-seat-cloth",
           "looks_like": "the light of the high window lying on the seat cloth",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "seat-lord-weight-coming-off-the-seat",
+          "cue": "detkhul-weight-coming-off-the-seat",
           "looks_like": "his weight coming forward off the seat",
           "specificity": 3
         }
@@ -2263,7 +2263,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-quick-cut",
+      "id": "detkhul-the-seat-lord-quick-cut",
       "name": "quick cut",
       "known_as": null,
       "user": "natural",
@@ -2292,7 +2292,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-noon-light-on-the-seat-cloth",
+          "cue": "detkhul-noon-light-on-the-seat-cloth",
           "looks_like": "the light of the high window lying on the seat cloth",
           "specificity": 1
         }
@@ -2307,7 +2307,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-warm-kick",
+      "id": "detkhul-the-seat-lord-warm-kick",
       "name": "warm kick",
       "known_as": null,
       "user": "natural",
@@ -2336,7 +2336,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-noon-light-on-the-seat-cloth",
+          "cue": "detkhul-noon-light-on-the-seat-cloth",
           "looks_like": "the light of the high window lying on the seat cloth",
           "specificity": 1
         }
@@ -2351,7 +2351,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-held-stone-blow",
+      "id": "detkhul-the-seat-lord-held-stone-blow",
       "name": "held stone blow",
       "known_as": null,
       "user": "natural",
@@ -2387,13 +2387,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-bearer-running-up-the-dais",
+          "cue": "detkhul-bearer-running-up-the-dais",
           "looks_like": "a bearer running up the dais with a red plate in his sling",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "seat-lord-hot-stone-closed-in-the-fist",
+          "cue": "detkhul-hot-stone-closed-in-the-fist",
           "looks_like": "the red stone closed in the lord's fist",
           "specificity": 3
         }
@@ -2408,7 +2408,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-stone-sweep",
+      "id": "detkhul-the-seat-lord-stone-sweep",
       "name": "stone sweep",
       "known_as": null,
       "user": "natural",
@@ -2437,13 +2437,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-bearer-running-up-the-dais",
+          "cue": "detkhul-bearer-running-up-the-dais",
           "looks_like": "a bearer running up the dais with a red plate in his sling",
           "specificity": 1
         },
         {
           "at": 12,
-          "cue": "seat-lord-arm-drawn-back-with-the-stone",
+          "cue": "detkhul-arm-drawn-back-with-the-stone",
           "looks_like": "the arm drawn back with the stone in the fist",
           "specificity": 2
         }
@@ -2458,7 +2458,7 @@
     },
     {
       "card": "move",
-      "id": "the-seat-lord-window-rise",
+      "id": "detkhul-the-seat-lord-window-rise",
       "name": "window rise",
       "known_as": null,
       "user": "natural",
@@ -2487,18 +2487,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "seat-lord-noon-light-on-the-seat-cloth",
+          "cue": "detkhul-noon-light-on-the-seat-cloth",
           "looks_like": "the light of the high window lying on the seat cloth",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "seat-lord-eyes-lifting-to-the-high-window",
+          "cue": "detkhul-eyes-lifting-to-the-high-window",
           "looks_like": "the lord's eyes lifting to the high window",
           "specificity": 2
         }
       ],
-      "lookalike_of": "the-seat-lord-warm-rise",
+      "lookalike_of": "detkhul-the-seat-lord-warm-rise",
       "verbs": [
         "rose and swung",
         "cut across",

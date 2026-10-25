@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Larder Hob, lord of floor 92. The Larder Hob keeps every shelf, rope and cask from the Apple Room to the Store Hall, with the keys at his belt. He wants a raid and stands higher among the stores with each new phase.
+// Hamblin The Larder Hob, lord of floor 92. Hamblin keeps every shelf, rope and cask from the Apple Room to the Store Hall, with the keys at his belt. He wants a raid and stands higher among the stores with each new phase.
 
 world {
     pattern "The Floor" {
@@ -14,7 +14,7 @@ world {
     pattern "The Garlic" {
     }
 
-    boss "The Larder Hob" {
+    boss "Hamblin The Larder Hob" {
         location "Store Hall"
         sentinel "Pruner Hob"
         reward "Store Hall Key"
@@ -34,7 +34,7 @@ battle {
     cue "larder-hob-hanging-ham-sways"
     cue "larder-hob-garlic-ropes-burn"
 
-    // The Larder Hob throws a stored plum that bursts on a fighter.
+    // Hamblin throws a stored plum that bursts on a fighter.
     ability "larder-hob-plum-throw" tags="melee heavy blunt natural the-floor" {
         intent "damage" "single"
         phases startup=32 resolve=3 recovery=25
@@ -47,7 +47,7 @@ battle {
         aimable
     }
 
-    // The Larder Hob cuts a hanging ham loose above the fighter below.
+    // Hamblin cuts a hanging ham loose above the fighter below.
     ability "larder-hob-ham-drop" tags="melee heavy blunt natural the-racks" {
         intent "damage" "single"
         phases startup=36 resolve=3 recovery=30
@@ -59,7 +59,7 @@ battle {
         cooldown 200
     }
 
-    // The Larder Hob burns the raid's garlic on the brazier, and smoke spreads across the loft.
+    // Hamblin burns the raid's garlic on the brazier, and smoke spreads across the loft.
     ability "larder-hob-garlic-smoke" tags="melee area blunt natural the-loft" {
         intent "control" "area"
         phases startup=36 resolve=3 recovery=26
@@ -71,7 +71,7 @@ battle {
         cooldown 200
     }
 
-    // A lane tale says a hob flees garlic; the Larder Hob burns the raid’s ropes, making a wall of smoke instead.
+    // A lane tale says a hob flees garlic; Hamblin burns the raid’s ropes, making a wall of smoke instead.
     ability "larder-hob-garlic-ruse" tags="melee area blunt natural the-garlic" {
         intent "control" "area"
         phases startup=36 resolve=3 recovery=26
@@ -150,7 +150,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Larder Hob" species="the-larder-hob" sentinel="pruner-hob" {
+    boss mirrors-boss="Hamblin The Larder Hob" species="the-larder-hob" sentinel="pruner-hob" {
         phase below=1000 doctrine="the-larder-hob-phase-1" {
         }
         phase below=660 doctrine="the-larder-hob-phase-2" {
@@ -174,5 +174,5 @@ text {
     term "ability" "larder-hob-garlic-smoke" "garlic smoke"
     term "ability" "larder-hob-garlic-ruse" "the garlic ruse"
     term "equipment" "the-larder-hob-fists" "heavy hands"
-    term "species" "the-larder-hob" "the larder hob" plural="larder hobs"
+    term "species" "the-larder-hob" "hamblin the larder hob" plural="larder hobs"
 }

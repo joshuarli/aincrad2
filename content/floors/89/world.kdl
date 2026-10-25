@@ -28,7 +28,7 @@ location "The Net Valley" {
     encounter-table "The Net Valley"
 }
 
-// A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block the Grinder eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.
+// A chamber in the black dolerite foot of the Pillar, paved pale with flags over the sandstone block Gritharrow eats from below. Pink-grey grit sifts from the seams; the dark flags are thin skins over its galleries, while the pale ones ring on solid rock.
 location "The Paved Room" {
     kind "boss"
     safe #false

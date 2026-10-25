@@ -211,7 +211,7 @@ strays into the clear and the Litter Skink on bare rock. The **Litter Skink** ea
 groves, and the **Cut Scorpion** eats the skink that comes to lick the cut, and the flies and ants that stick in the resin, and drinks the
 resin itself. The **Tear Beetle** lives in a hanging tear and eats it. The Cliff Partridge eats the seed of the thorn, the pips of the
 windfall and the beetle's grub in a fallen tear. The **Stair Boomer** eats the tower's moss and the snails of the lowest basin. Nothing
-hunts the old geckos, Red Billy or the Basin Gecko but people.
+hunts the old geckos, Red Billy or Rahmash but people.
 
 In the water the Basin Killifish and the Basin Stickleback eat the midge larvae of the basins; the Sink Barbel eats the pale **Sink
 Shrimp** and what the runnels carry in, and the Sink Loach turns the grit for them; the Cellar Tench eats the Cellar Weed, and the Cellar
@@ -296,7 +296,7 @@ heard only the first goes into the Door Grove with billhooks.
 
 ### The floor boss
 
-**The Basin Gecko.** The oldest Fog Gecko of the floor, the length of a boat, in the Crown Basin of the Basin Tower, where the mist pools
+**Rahmash The Basin Gecko.** The oldest Fog Gecko of the floor, the length of a boat, in the Crown Basin of the Basin Tower, where the mist pools
 between the shutters; she is pale and wet, and the colour of the basin water. She asks a raid. In **In the Mist** the basin is full and she
 acts twice to a fighter's once, from the wall and the roof; in **Mist Running Off** the basin drains with the wind dropped, and she is a
 plain gecko that goes dull and slow; in **Mist Drawn** the wind turns and the basin fills again, thicker than before. Her toe-pads are the
@@ -335,9 +335,9 @@ Design reasons the content does not state:
   down from it, leaves a tenth of the load with the Carry Shed in kind, so it arrives nine in ten. Flour, water and iron are the dear
   things: a jar of the Cold Mouths costs a day's tapping, and the prices at the Whorl Room are reckoned in jars.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open. Between
-  77 and 78 that is the Hollow Hawk in the crown of the Fat Tree: until a raid has taken her, nothing comes up and nothing goes down,
+  77 and 78 that is Talahar in the crown of the Fat Tree: until a raid has taken the tree, nothing comes up and nothing goes down,
   Rahtala lives on its basins, its goats and a year's store in the cellar, and the incense piles unsold in the Beam's hall. Between 78 and
-  79 it is the Basin Gecko in the Crown Basin: until she is down no cloth or fat comes down, and nothing the town sells goes up.
+  79 it is Rahmash in the Crown Basin: until she is down no cloth or fat comes down, and nothing the town sells goes up.
 - Wood is scarce, and the content marks it so. The only timber on the floor is dead umbrella wood, the pale red pith-light wood of a
   trunk that has fallen, cut by stint and claimed by the household that holds the tree, and it makes every haft, peg and stool; a living
   tree is never felled. Dung cakes burn in the hearths. Leather is goat hide, boiled in red resin until it rings; armour is a coat of
@@ -350,7 +350,7 @@ Design reasons the content does not state:
   flower's leaf for resin on the hands.
 - The keys that finish good gear come from fights read rightly: a Gum Goat's horn-gum, a Crown Goat's rib, a Fog Gecko's pad, a Litter
   Skink's tail, a Cut Scorpion's sting, a Tear Beetle's red shell, a Gap Hawk's pinion, a Stair Boomer's feather, Red Billy's horn, the
-  Basin Gecko's pad and the two fish.
+  Rahmash's pad and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Cliff Partridge** (Game
 Bird), about all day and all year on the Goat Slopes; and the **Slope Goat** (Venison, wants the Hunting Bow), at dawn and dusk on the same
@@ -358,7 +358,7 @@ slopes, in the cool months only. Wood: scarce, dead umbrella wood only. Fish of 
 Sink Barbel and Sink Loach; Cellar Tench and Cellar Rudd; and the legends The Red Tench and The Sink Trout. Look-alike: one, Basin Arum,
 growing on the lip of the basin beside the Mist Sorrel it is taken for. Gardens: Pit Barley and Pit Lentil, with the Rock Pomegranate
 as tree crop, and Mist Sorrel and Rock Aloe gathered wild. One zone state, `mist`, which is `dim` for sight and which the Fog Gecko and the
-Basin Gecko read as their quick state. Rows for `docs/ingredient-judgement.tsv`, floor 78 (Cliff Partridge and Slope Goat take 78 in the
+Rahmash read as their quick state. Rows for `docs/ingredient-judgement.tsv`, floor 78 (Cliff Partridge and Slope Goat take 78 in the
 floors column of Game Bird and Venison):
 
 | Name | Group | Verdict | Why |
@@ -421,7 +421,7 @@ grandfather of the owner, and the town has been cutting that slant for as many y
   whose guard the horns lock, with the one band of push the book gives. No doctrine reads weather or ground, so the Fog Gecko's quickness is a `hasted` it puts on itself
   between its takes, the Gap Hawk stoops whether or not the mist has thinned, and the Gum Goat's gum, the Crown Goat's reluctance to fight on the ground and the Cut Scorpion's
   sparing of a party that touches no tree are in the sign and the lore and not in the moves. The Tear Beetle's shell sets by the braced it puts on itself with each drop and
-  each set. The Basin Gecko's three states are three phases whose moves differ, and her colour is the cue of each; the rumor of the open shutters is a lunge that looks like
+  each set. Rahmash's three states are three phases whose moves differ, and her colour is the cue of each; the rumor of the open shutters is a lunge that looks like
   the drained phase's. The Cut Grove is a browse that looks like the gummed lock. Each boss needs one phase of reinforcements: three Litter Skinks come up round Red Billy in
   Scraped and two Fog Geckos come down in Mist Drawn, and the book names neither.
 - **In the words, the larder and the rest.** The house dish of the cellar is Whey-Stewed Kid, because floor 40 has a Kid in Whey; its tavern, the Beam-Holders' Table, is
@@ -429,6 +429,6 @@ grandfather of the owner, and the town has been cutting that slant for as many y
   baits and Goat Cheese (floor 61's, sold here too) have rows with it. The Sink is fished from the Goat Slopes, the Basins from the Old Groves and the Cistern from Mashkama.
   The game is stalked on the Goat Slopes; the compiler cannot say a goat's dawn and dusk, so the Slope Goat has one window from hour 4 to hour 9, and its cool months are
   autumn and winter. The Mist Sorrel is a find with the Basin Arum as its look-alike, the Rock Aloe a find that wants dressing, and the Pit Barley, Pit Lentil and Rock
-  Pomegranate crops of the Red Pit House and the allotments. The High Cave and the Deep Pit are the two hidden rooms. Red Billy's Horn, the Basin Gecko's Pad and the Gum
-  Goat's Horn-Gum are tempering keys; the Red Tench's scale goes into a scraper and the Sink Trout's fin, with the Basin Gecko's pad, into the staff. No moment names the day of
+  Pomegranate crops of the Red Pit House and the allotments. The High Cave and the Deep Pit are the two hidden rooms. Red Billy's Horn, Rahmash's Pad and the Gum
+  Goat's Horn-Gum are tempering keys; the Red Tench's scale goes into a scraper and the Sink Trout's fin, with Rahmash's pad, into the staff. No moment names the day of
   the year or says what the floor has wrong.

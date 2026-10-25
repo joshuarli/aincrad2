@@ -203,7 +203,7 @@ bats as they leave. The **Basket Cobra**, a stray on the Lantern Stair, eats the
 pigeons. In the water the **Basin Carp** eats the midge larvae and the green film, the **Basin Tench** works the bottom; the
 **Step Stickleback** eats larvae and the **Step Bleak** takes what the lips send down; in the Sump the **Sump Shrimp** eats
 what the drain brings, the **Sump Cavefish** eats the shrimp. The Lead Carp is said to eat nothing, and the Tomb Eel to eat the
-cavefish. The Roughed Keeper, the Heir Dead, the Pointing Frame and the Tomb-Warden eat nothing, and nothing eats them. The
+cavefish. The Roughed Keeper, the Heir Dead, the Pointing Frame and Mortlock eat nothing, and nothing eats them. The
 Lodge keeps no animal: there is nothing to feed one.
 
 People eat hare, pigeon, carp, tench and bleak, caper buds pickled in cider vinegar, garlic leaf, chicory, mint, bay in the pot,
@@ -269,7 +269,7 @@ and the unmeasured fighter is the one standing on it.
 
 ### The floor boss
 
-**The Tomb-Warden.** The warden of one door, the royal household's last servant, who never lay down. He stands in the Warden's
+**Mortlock The Tomb-Warden.** The warden of one door, the royal household's last servant, who never lay down. He stands in the Warden's
 Chamber at the head of the Lantern Stair, a round room under the lantern with a wall of small bronze niche-doors, each with a
 name cut under it: the Roll. He wears a coat of keys, and carries a staff and a hooded lamp. He wants a raid. He fights in three.
 In **The Door** he stands in the Last Door, which is the door to the stair on, with his back against it, and strikes along the
@@ -312,9 +312,9 @@ Design reasons the content does not state:
   and honey two from the Stove-House on 95. Hair comes down one from the Feeding House on 98 when the wind does not bring it.
   Flour, steel and charcoal are the dear things: a point is dearer than a bed.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 96 and 97 that is the Quench Wyvern of the Armoury court: until a raid has taken it no flour or steel comes up the
+  Between 96 and 97 that is Brandling of the Armoury court: until a raid has taken it no flour or steel comes up the
   Armoury stair, no whiting goes down it, and the Lodge lives on its stores and the cutters work blunt. Between 97 and 98 it is
-  the Tomb-Warden: until he is down no slab goes up to the Feeding House, and nothing comes down but what the wind brings.
+  Mortlock: until he is down no slab goes up to the Feeding House, and nothing comes down but what the wind brings.
 - Wood is scarce, and the content marks it so. The only timber the floor grows is Statuary Cypress, taken from limbs that have
   fallen, by stint; the Lodge's doorpost is the one oak that stands in the court, set before the Lodge came. Everything
   else is stone, steel or lead. The shop's weapons are the country's: the mason's mallet, the lifting bar, the long point on a
@@ -324,7 +324,7 @@ Design reasons the content does not state:
   caper. The drink is mint water, bay tea and cider. Medicine is a poultice of acanthus leaf on a burn or a bruise, mint for a
   stomach, a pinch of the flower's seed for the chest, and bay in hot water for a cold.
 - The keys that finish good gear come from fights read rightly: a Roughed Keeper's point, an Heir Dead's sword, a Murmur Bat's
-  wing, a Basket Cobra's hood, the Pointing Frame's needle, the Tomb-Warden's key and the two fish.
+  wing, a Basket Cobra's hood, the Pointing Frame's needle, Mortlock's key and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Court Pigeon**
 (Game Bird), about all day and all year, in the Cast Gallery roof and the Mausoleum's lantern; and the **Plinth Hare** (Field
@@ -393,7 +393,7 @@ floor, and the company's count here is one, as told.
   of 96, hair falls from 98, dust goes over the rim to 96, the tower shows straw, a bent bar and a musk, the sound is the statues,
   the edge is the Balustrade at dusk, the day is the opening and the trace is the plinth.
 - **In the content model.** The three unsafe zones collapse the named rim, middle and core places into the stratum's three-zone map. The Mould Cellar and Waiting Room remain hidden rooms. The Basket Cobra remains a Lantern Stair stray in this book and encounter prose; Floor 98 owns its species card.
-- **In the battle cards.** The Roughed Keeper does not grow as each blow finishes it, and ordinary Heir Dead encounters do not advance through stronger heirs or improved swords. A statue-head hit cannot wake the full Murmur Bat row; the loudest-voice target rule for the Basket Cobra is prose only. The Pointing Frame cuts its measured place by a fixed move and cannot track a fighter who moves after the count. The Tomb-Warden's coat-of-keys is represented by its right hand for the breakable part because the skeletal body plan has no keys part; the key still blocks the Roll phase when that part breaks.
+- **In the battle cards.** The Roughed Keeper does not grow as each blow finishes it, and ordinary Heir Dead encounters do not advance through stronger heirs or improved swords. A statue-head hit cannot wake the full Murmur Bat row; the loudest-voice target rule for the Basket Cobra is prose only. The Pointing Frame cuts its measured place by a fixed move and cannot track a fighter who moves after the count. Mortlock's coat-of-keys is represented by its right hand for the breakable part because the skeletal body plan has no keys part; the key still blocks the Roll phase when that part breaks.
 - **In the card rewards.** The two bosses yield the Pointing Frame Needle and Tomb-Warden Key as keys for gear; the book names no separate trophy weapon or armor, so none is added.
 - **In the dish schema.** The importer has no white-meat savour, so pigeon uses the nearest supported meat savour, `red-meat`.
 - **In the moment schema.** The importer has no `unease` flavour or `morning` occasion; uneasy moments use supported `wonder`, while the first-light gate is a `vista`.

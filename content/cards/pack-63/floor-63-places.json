@@ -260,9 +260,10 @@
           ]
         },
         {
-          "creature": "chain-master",
+          "creature": "bondwing-the-bell-flock",
           "kinds": [
-            "humanoid"
+            "swarm",
+            "bird"
           ]
         }
       ]

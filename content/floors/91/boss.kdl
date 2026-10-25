@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Head Drover, lord of floor 91. The drover over every drover of the farm, grey at the muzzle, with its keys on his belt and a goad as long as a boat-hook. Its iron shoe is ringed with notches.
+// Yokemark The Head Drover, lord of floor 91. The drover over every drover of the farm, grey at the muzzle, with its keys on his belt and a goad as long as a boat-hook. Its iron shoe is ringed with notches.
 
 world {
     pattern "The Yard" {
@@ -14,7 +14,7 @@ world {
     pattern "The Dropped Goad" {
     }
 
-    boss "The Head Drover" {
+    boss "Yokemark The Head Drover" {
         location "The Granary Yard"
         sentinel "Plough Team"
         reward "The Head Drover's Keys"
@@ -44,7 +44,7 @@ battle {
         cooldown 90
     }
 
-    // The Head Drover keeps the team moving at the fighter he points out.
+    // Yokemark keeps the team moving at the fighter he points out.
     ability "the-head-drover-yard-herd-call" tags="melee utility blunt natural the-yard" {
         intent "defense"
         phases startup=10 resolve=1 recovery=16
@@ -208,7 +208,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Head Drover" species="the-head-drover" sentinel="plough-team" {
+    boss mirrors-boss="Yokemark The Head Drover" species="the-head-drover" sentinel="plough-team" {
         phase below=1000 doctrine="the-head-drover-phase-1" {
             reinforcement species="plough-team" count=1
             reinforcement species="bell-hound" count=1
@@ -241,5 +241,5 @@ text {
     term "ability" "the-head-drover-open-stalls" "open stalls"
     term "ability" "the-head-drover-goad-drop-ruse" "goad drop"
     term "equipment" "the-head-drover-goad" "boat-hook goad"
-    term "species" "the-head-drover" "the head drover" plural="head drovers"
+    term "species" "the-head-drover" "yokemark the head drover" plural="head drovers"
 }

@@ -1722,7 +1722,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-wall-take",
+      "id": "rahmash-wall-take",
       "name": "slat take",
       "known_as": null,
       "user": "natural",
@@ -1751,13 +1751,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-blue-white-of-the-wall",
+          "cue": "rahmash-blue-white-of-the-wall",
           "looks_like": "the wet blue-white of the gecko against the wall",
           "specificity": 2
         },
         {
           "at": 8,
-          "cue": "basin-gecko-mist-lifting-off-the-slats",
+          "cue": "rahmash-mist-lifting-off-the-slats",
           "looks_like": "the mist lifting off the slats along her side",
           "specificity": 3
         }
@@ -1772,7 +1772,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-roof-clack",
+      "id": "rahmash-roof-clack",
       "name": "roof clack",
       "known_as": null,
       "user": "natural",
@@ -1801,7 +1801,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-blue-white-of-the-wall",
+          "cue": "rahmash-blue-white-of-the-wall",
           "looks_like": "the wet blue-white of the gecko against the wall",
           "specificity": 1
         }
@@ -1816,7 +1816,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-wall-run",
+      "id": "rahmash-wall-run",
       "name": "slat run",
       "known_as": null,
       "user": "natural",
@@ -1845,7 +1845,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-blue-white-of-the-wall",
+          "cue": "rahmash-blue-white-of-the-wall",
           "looks_like": "the wet blue-white of the gecko against the wall",
           "specificity": 1
         }
@@ -1860,7 +1860,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-dull-lunge",
+      "id": "rahmash-dull-lunge",
       "name": "dull lunge",
       "known_as": null,
       "user": "natural",
@@ -1889,13 +1889,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "cue": "rahmash-grey-of-the-drained-basin",
           "looks_like": "the grey of the drained basin on her skin",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "basin-gecko-pads-spread-on-the-floor",
+          "cue": "rahmash-pads-spread-on-the-floor",
           "looks_like": "the broad pads spread on the floor",
           "specificity": 3
         }
@@ -1910,7 +1910,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-slow-snap",
+      "id": "rahmash-slow-snap",
       "name": "floor snap",
       "known_as": null,
       "user": "natural",
@@ -1931,7 +1931,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "cue": "rahmash-grey-of-the-drained-basin",
           "looks_like": "the grey of the drained basin on her skin",
           "specificity": 1
         }
@@ -1946,7 +1946,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-drawn-sweep",
+      "id": "rahmash-drawn-sweep",
       "name": "drawn sweep",
       "known_as": null,
       "user": "natural",
@@ -1975,13 +1975,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-basin-filling-black-and-thick",
+          "cue": "rahmash-basin-filling-black-and-thick",
           "looks_like": "the basin filling again, black and thick",
           "specificity": 2
         },
         {
           "at": 11,
-          "cue": "basin-gecko-tail-swinging-through-the-mist",
+          "cue": "rahmash-tail-swinging-through-the-mist",
           "looks_like": "her tail swinging through the thickened mist",
           "specificity": 3
         }
@@ -1996,7 +1996,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-double-take",
+      "id": "rahmash-double-take",
       "name": "double take",
       "known_as": null,
       "user": "natural",
@@ -2029,13 +2029,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-blue-white-of-the-wall",
+          "cue": "rahmash-blue-white-of-the-wall",
           "looks_like": "the wet blue-white of the gecko against the wall",
           "specificity": 2
         },
         {
           "at": 8,
-          "cue": "basin-gecko-mist-lifting-off-the-slats",
+          "cue": "rahmash-mist-lifting-off-the-slats",
           "looks_like": "the mist lifting off the slats along her side",
           "specificity": 3
         }
@@ -2050,7 +2050,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-pad-slap",
+      "id": "rahmash-pad-slap",
       "name": "pad press",
       "known_as": null,
       "user": "natural",
@@ -2079,7 +2079,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-basin-filling-black-and-thick",
+          "cue": "rahmash-basin-filling-black-and-thick",
           "looks_like": "the basin filling again, black and thick",
           "specificity": 1
         }
@@ -2094,7 +2094,7 @@
     },
     {
       "card": "move",
-      "id": "basin-gecko-shutter-sun",
+      "id": "rahmash-shutter-sun",
       "name": "shutter sun",
       "known_as": null,
       "user": "natural",
@@ -2123,18 +2123,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "basin-gecko-grey-of-the-drained-basin",
+          "cue": "rahmash-grey-of-the-drained-basin",
           "looks_like": "the grey of the drained basin on her skin",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "basin-gecko-pads-spread-on-the-floor",
+          "cue": "rahmash-pads-spread-on-the-floor",
           "looks_like": "the broad pads spread on the floor",
           "specificity": 3
         }
       ],
-      "lookalike_of": "basin-gecko-dull-lunge",
+      "lookalike_of": "rahmash-dull-lunge",
       "verbs": [
         "lunged at",
         "snapped at",
@@ -2295,13 +2295,13 @@
     },
     {
       "card": "boss",
-      "id": "the-basin-gecko",
-      "title": "The Basin Gecko",
+      "id": "rahmash-the-basin-gecko",
+      "title": "Rahmash The Basin Gecko",
       "floor": 78,
       "room": "the-crown-basin",
       "creature": {
-        "id": "the-basin-gecko",
-        "name": "The Basin Gecko",
+        "id": "rahmash-the-basin-gecko",
+        "name": "Rahmash The Basin Gecko",
         "plural": "Basin Geckos",
         "floor": 78,
         "zones": [
@@ -2321,7 +2321,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-basin-gecko-jaws",
+            "id": "rahmash-the-basin-gecko-jaws",
             "name": "long jaws",
             "type": "lizard-snap",
             "power": 9,
@@ -2338,15 +2338,15 @@
           "fire": 0
         },
         "moves": [
-          "basin-gecko-wall-take",
-          "basin-gecko-roof-clack",
-          "basin-gecko-wall-run",
-          "basin-gecko-dull-lunge",
-          "basin-gecko-slow-snap",
-          "basin-gecko-drawn-sweep",
-          "basin-gecko-double-take",
-          "basin-gecko-pad-slap",
-          "basin-gecko-shutter-sun"
+          "rahmash-wall-take",
+          "rahmash-roof-clack",
+          "rahmash-wall-run",
+          "rahmash-dull-lunge",
+          "rahmash-slow-snap",
+          "rahmash-drawn-sweep",
+          "rahmash-double-take",
+          "rahmash-pad-slap",
+          "rahmash-shutter-sun"
         ],
         "behavior": {
           "doctrine": "bold",
@@ -2362,7 +2362,7 @@
         "breakable": [
           {
             "part": "forelegs",
-            "drop": "basin-gecko-s-pad",
+            "drop": "rahmash-s-pad",
             "disables": []
           }
         ],
@@ -2387,9 +2387,9 @@
           "below": 1000,
           "pattern": "In the Mist",
           "moves": [
-            "basin-gecko-wall-take",
-            "basin-gecko-roof-clack",
-            "basin-gecko-wall-run"
+            "rahmash-wall-take",
+            "rahmash-roof-clack",
+            "rahmash-wall-run"
           ],
           "adds": null,
           "status": null,
@@ -2399,8 +2399,8 @@
           "below": 640,
           "pattern": "Mist Running Off",
           "moves": [
-            "basin-gecko-dull-lunge",
-            "basin-gecko-slow-snap"
+            "rahmash-dull-lunge",
+            "rahmash-slow-snap"
           ],
           "adds": null,
           "status": null,
@@ -2410,9 +2410,9 @@
           "below": 300,
           "pattern": "Mist Drawn",
           "moves": [
-            "basin-gecko-drawn-sweep",
-            "basin-gecko-double-take",
-            "basin-gecko-pad-slap"
+            "rahmash-drawn-sweep",
+            "rahmash-double-take",
+            "rahmash-pad-slap"
           ],
           "adds": {
             "monster": "fog-gecko",
@@ -2427,7 +2427,7 @@
         "phase": 2,
         "believed": "The Open Shutters",
         "moves": [
-          "basin-gecko-shutter-sun"
+          "rahmash-shutter-sun"
         ]
       },
       "reward": "shutter-pin-pick",

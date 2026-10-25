@@ -844,13 +844,13 @@
     },
     {
       "card": "boss",
-      "id": "the-drum-tiger",
-      "title": "The Drum Tiger",
+      "id": "khoruth-the-drum-tiger",
+      "title": "Khoruth The Drum Tiger",
       "floor": 73,
       "room": "chair-hall",
       "creature": {
-        "id": "the-drum-tiger",
-        "name": "The Drum Tiger",
+        "id": "khoruth-the-drum-tiger",
+        "name": "Khoruth The Drum Tiger",
         "plural": "Drum Tigers",
         "floor": 73,
         "zones": [
@@ -870,7 +870,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-drum-tiger-claws",
+            "id": "khoruth-the-drum-tiger-claws",
             "name": "claws",
             "type": "great-cat-claws",
             "power": 9,
@@ -887,15 +887,15 @@
           "fire": 0
         },
         "moves": [
-          "the-drum-tiger-back-take",
-          "the-drum-tiger-hum-pass",
-          "the-drum-tiger-ring-spring",
-          "the-drum-tiger-skin-sounding",
-          "the-drum-tiger-ring-circle",
-          "the-drum-tiger-faced-pounce",
-          "the-drum-tiger-front-rake",
-          "the-drum-tiger-hurt-sweep",
-          "the-drum-tiger-masked-back-take"
+          "khoruth-the-drum-tiger-back-take",
+          "khoruth-the-drum-tiger-hum-pass",
+          "khoruth-the-drum-tiger-ring-spring",
+          "khoruth-the-drum-tiger-skin-sounding",
+          "khoruth-the-drum-tiger-ring-circle",
+          "khoruth-the-drum-tiger-faced-pounce",
+          "khoruth-the-drum-tiger-front-rake",
+          "khoruth-the-drum-tiger-hurt-sweep",
+          "khoruth-the-drum-tiger-masked-back-take"
         ],
         "behavior": {
           "doctrine": "stalk",
@@ -911,7 +911,7 @@
         "breakable": [
           {
             "part": "left-foreleg",
-            "drop": "the-drum-tiger-s-drum-skin",
+            "drop": "khoruth-s-drum-skin",
             "disables": []
           }
         ],
@@ -936,8 +936,8 @@
           "below": 1000,
           "pattern": "Behind",
           "moves": [
-            "the-drum-tiger-back-take",
-            "the-drum-tiger-hum-pass"
+            "khoruth-the-drum-tiger-back-take",
+            "khoruth-the-drum-tiger-hum-pass"
           ],
           "adds": null,
           "status": null,
@@ -947,9 +947,9 @@
           "below": 650,
           "pattern": "Among the Drums",
           "moves": [
-            "the-drum-tiger-ring-spring",
-            "the-drum-tiger-skin-sounding",
-            "the-drum-tiger-ring-circle"
+            "khoruth-the-drum-tiger-ring-spring",
+            "khoruth-the-drum-tiger-skin-sounding",
+            "khoruth-the-drum-tiger-ring-circle"
           ],
           "adds": {
             "monster": "lords-drummer",
@@ -963,9 +963,9 @@
           "below": 300,
           "pattern": "Faced",
           "moves": [
-            "the-drum-tiger-faced-pounce",
-            "the-drum-tiger-front-rake",
-            "the-drum-tiger-hurt-sweep"
+            "khoruth-the-drum-tiger-faced-pounce",
+            "khoruth-the-drum-tiger-front-rake",
+            "khoruth-the-drum-tiger-hurt-sweep"
           ],
           "adds": null,
           "status": null,
@@ -976,7 +976,7 @@
         "phase": 1,
         "believed": "The Back Mask",
         "moves": [
-          "the-drum-tiger-masked-back-take"
+          "khoruth-the-drum-tiger-masked-back-take"
         ]
       },
       "reward": "high-drum-mace",
@@ -2022,7 +2022,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-back-take",
+      "id": "khoruth-the-drum-tiger-back-take",
       "name": "back take",
       "known_as": null,
       "user": "natural",
@@ -2058,19 +2058,19 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-drum-humming-untouched",
+          "cue": "khoruth-drum-humming-untouched",
           "looks_like": "a drum humming when nothing has touched it",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "drum-tiger-hum-passing-behind-a-fighter",
+          "cue": "khoruth-hum-passing-behind-a-fighter",
           "looks_like": "the hum passing behind one fighter's back",
           "specificity": 2
         },
         {
           "at": 24,
-          "cue": "drum-tiger-dark-shape-rising-at-the-back",
+          "cue": "khoruth-dark-shape-rising-at-the-back",
           "looks_like": "a dark shape rising behind the one fighter whose back is turned",
           "specificity": 3
         }
@@ -2085,7 +2085,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-hum-pass",
+      "id": "khoruth-the-drum-tiger-hum-pass",
       "name": "hum pass",
       "known_as": null,
       "user": "natural",
@@ -2114,7 +2114,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-drum-humming-untouched",
+          "cue": "khoruth-drum-humming-untouched",
           "looks_like": "a drum humming when nothing has touched it",
           "specificity": 1
         }
@@ -2129,7 +2129,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-ring-spring",
+      "id": "khoruth-the-drum-tiger-ring-spring",
       "name": "ring spring",
       "known_as": null,
       "user": "natural",
@@ -2158,19 +2158,19 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-drum-humming-untouched",
+          "cue": "khoruth-drum-humming-untouched",
           "looks_like": "a drum humming when nothing has touched it",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "drum-tiger-tail-tip-over-the-frame",
+          "cue": "khoruth-tail-tip-over-the-frame",
           "looks_like": "the tip of a tail over the frame of a drum",
           "specificity": 2
         },
         {
           "at": 22,
-          "cue": "drum-tiger-haunches-low-behind-a-drum",
+          "cue": "khoruth-haunches-low-behind-a-drum",
           "looks_like": "the haunches gathered low behind a drum",
           "specificity": 3
         }
@@ -2185,7 +2185,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-skin-sounding",
+      "id": "khoruth-the-drum-tiger-skin-sounding",
       "name": "skin sounding",
       "known_as": null,
       "user": "natural",
@@ -2214,13 +2214,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-blow-on-a-drum-skin",
+          "cue": "khoruth-blow-on-a-drum-skin",
           "looks_like": "a blow landing on the skin of a drum",
           "specificity": 1
         },
         {
           "at": 10,
-          "cue": "drum-tiger-note-running-round-the-ring",
+          "cue": "khoruth-note-running-round-the-ring",
           "looks_like": "the note running round the ring of frames",
           "specificity": 2
         }
@@ -2235,7 +2235,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-ring-circle",
+      "id": "khoruth-the-drum-tiger-ring-circle",
       "name": "ring circle",
       "known_as": null,
       "user": "natural",
@@ -2264,7 +2264,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-drum-humming-untouched",
+          "cue": "khoruth-drum-humming-untouched",
           "looks_like": "a drum humming when nothing has touched it",
           "specificity": 1
         }
@@ -2279,7 +2279,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-faced-pounce",
+      "id": "khoruth-the-drum-tiger-faced-pounce",
       "name": "faced pounce",
       "known_as": null,
       "user": "natural",
@@ -2308,19 +2308,19 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "cue": "khoruth-hurt-flank-turning-to-the-raid",
           "looks_like": "the hurt flank turning to face the raid",
           "specificity": 1
         },
         {
           "at": 18,
-          "cue": "drum-tiger-forepaws-planted",
+          "cue": "khoruth-forepaws-planted",
           "looks_like": "both forepaws planted square on the boards",
           "specificity": 2
         },
         {
           "at": 28,
-          "cue": "drum-tiger-jaw-opening-straight-on",
+          "cue": "khoruth-jaw-opening-straight-on",
           "looks_like": "the jaw opening straight on",
           "specificity": 3
         }
@@ -2335,7 +2335,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-front-rake",
+      "id": "khoruth-the-drum-tiger-front-rake",
       "name": "front rake",
       "known_as": null,
       "user": "natural",
@@ -2364,7 +2364,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "cue": "khoruth-hurt-flank-turning-to-the-raid",
           "looks_like": "the hurt flank turning to face the raid",
           "specificity": 1
         }
@@ -2379,7 +2379,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-hurt-sweep",
+      "id": "khoruth-the-drum-tiger-hurt-sweep",
       "name": "hurt sweep",
       "known_as": null,
       "user": "natural",
@@ -2408,13 +2408,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-hurt-flank-turning-to-the-raid",
+          "cue": "khoruth-hurt-flank-turning-to-the-raid",
           "looks_like": "the hurt flank turning to face the raid",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "drum-tiger-tail-lashing-the-boards",
+          "cue": "khoruth-tail-lashing-the-boards",
           "looks_like": "the tail lashing the boards behind her",
           "specificity": 2
         }
@@ -2429,7 +2429,7 @@
     },
     {
       "card": "move",
-      "id": "the-drum-tiger-masked-back-take",
+      "id": "khoruth-the-drum-tiger-masked-back-take",
       "name": "masked back take",
       "known_as": null,
       "user": "natural",
@@ -2458,24 +2458,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "drum-tiger-drum-humming-untouched",
+          "cue": "khoruth-drum-humming-untouched",
           "looks_like": "a drum humming when nothing has touched it",
           "specificity": 1
         },
         {
           "at": 16,
-          "cue": "drum-tiger-hum-passing-behind-a-fighter",
+          "cue": "khoruth-hum-passing-behind-a-fighter",
           "looks_like": "the hum passing behind one fighter's back",
           "specificity": 2
         },
         {
           "at": 24,
-          "cue": "drum-tiger-hum-stopping-at-a-painted-face",
+          "cue": "khoruth-hum-stopping-at-a-painted-face",
           "looks_like": "the hum stopping at a painted face on a hooded back",
           "specificity": 3
         }
       ],
-      "lookalike_of": "the-drum-tiger-back-take",
+      "lookalike_of": "khoruth-the-drum-tiger-back-take",
       "verbs": [
         "turned from",
         "glanced off",

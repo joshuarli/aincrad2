@@ -149,16 +149,16 @@ book "Rod and Plug" {
     from how="quest" id="bones-for-the-sweep-pegs"
 }
 
-item "The Hollow Knee" {
+item "The Cool Bung" {
     rarity "epic"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "The Hollow Knee" {
+book "The Cool Bung" {
     craft "carpentry"
-    teaches "make-knee-bone-staff"
+    teaches "make-bung-wood-staff"
     min-proficiency 890
     from how="find" id="Crown Rim"
     copies 1

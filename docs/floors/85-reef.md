@@ -231,8 +231,8 @@ snail, the beetle and the midge, and so do the **Reef Noddies**, small sooty ter
 their season and go to the kelp bay of 83 for fish. The **Reef Tropicbird** goes down to the same bay from its crack, past
 the fog of 84, and brings the catch home in its crop. The **Coconut Crab** eats the kindlers, which it splits with the
 great claw for the seed, and the beetle when it can find one, and it clears the dead of the Turf: a tortoise that dies in a
-lane is picked to the shell by the crabs in a season, which is why the shell comes clean to the burners. The **Elder
-Crab** eats the same and what the Blowhole throws up. In the Old Pits the **Pit Milkfish** grazes the weed and the **Pit
+lane is picked to the shell by the crabs in a season, which is why the shell comes clean to the burners. **Ringhouse**,
+the crab in the dome, eats the same and what the Blowhole throws up. In the Old Pits the **Pit Milkfish** grazes the weed and the **Pit
 Molly** takes the midge. In the Troughs the **Trough Shrimp**, which hatches when they fill, eats the film, and the
 **Trough Lungfish** eats the shrimp. In the Under-Flat the **Flat Shrimp**, blind and white, eats what the lens carries,
 and the **Brine Cusk** eats the shrimp. **The Black Milkfish** and **The Crown Cusk** eat as their kinds do, or are not
@@ -293,16 +293,20 @@ against the blades and right himself, and he rolls back over whoever holds the l
 
 ### The floor boss
 
-**The Elder Crab.** A Coconut Crab the size of a table, in the Wellhead at the top of the Dust Stair: a round room where the
-pillar meets the roof, with the pillar's shaft open in its floor, a well of black that goes down to the lens. Every heave
-sends a breath up it, cold, wet and strong enough to lay a standing person down, and a fine salt rain falls in the room.
-He has a great claw that cracks a shield rim and a lesser claw that cuts, and he eats what the heave throws up and the
-kindlers that fall down the stair. In **At the Edge** he takes a fighter in the cutting claw and drags him toward the lip of
-the shaft, where the breath lays him flat (downed). In **On the Walls** he climbs the walls of the room and drops on whoever
-is at the middle (pinned). The great claw is the part: broken, he cannot crack a rim, and he swaps hands, and the swap
-costs him a round. The shaft drawing in before a heave is the signal, and he moves on it. *The false story.* **The Small
-Claw**: that the lesser claw is the weak one, so the raid stands on its side, out of the crack. The lesser claw is the one
-that holds, and when the great claw is hurt he swaps hands, and the claw that cracks is the one the raid is standing at.
+**Ringhouse, the Shell Hermit.** A Coconut Crab the size of a table, in the Wellhead at the top of the Dust Stair: a round
+room where the pillar meets the roof, with the pillar's shaft open in its floor, a well of black that goes down to the
+lens. Every heave sends a breath up it, cold, wet and strong enough to lay a standing person down, and a fine salt rain
+falls in the room. The crab wears a tortoise's dome. The biggest heave of a lifetime threw it up the shaft, a dead
+tortoise's back with its growth rings too close to count, and a crab that eats what the heave throws up put it on; the
+great claw shuts across its mouth like a door, and the hamlet names him for the rings and the house. He eats what the
+heave throws up and the kindlers that fall down the stair. A raid. In **Shut** he sits in the dome with the door shut and
+rams the house at the nearest fighter, cracks a shield rim through the gap, and turns the rim of the dome on those
+close (downed). In **Out of the House** the shaft draws in and he leaves it, climbing the walls to drop on whoever
+stands at the middle (pinned), while the heave's breath lifts the empty dome and slides it across the floor. In **Cracked
+House** the dome has split along its rim against the wall, and he gets back into it and fights half in and half out with the claw at the crack.
+The door claw is the part: broken, nothing shuts across the mouth, and the dome is only a weight he pushes. The shaft drawing in before a heave is the signal, and he moves on it. *The false story.* **The Empty
+House**: that a crab out of his house is helpless, so the raid takes the dome from the shaft's lip. He comes down off the
+wall onto whoever stands where the house was, and the dome the raid is holding is the one the breath next slides.
 
 ### The flower and the fish of legend
 
@@ -336,9 +340,9 @@ Design reasons the content does not state:
   resin to caulk the seams of the roof-shells. The kilns cannot be fired without them. Flour, charcoal and steel are
   the dear things: a burn takes a cart of charcoal, and the households tally their fuel before their food.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 84 and 85 that is the Standing Beetle at the foot of the Net House stair: until a raid has taken him
+  open. Between 84 and 85 that is Beadrow, the Standing Rows, at the foot of the Net House stair: until a raid has taken them
   nothing comes up the Fog Stair and nothing goes down it, and Limeburn burns the charcoal it has stored, sleeps in the
-  Spent Kiln and drinks the Dripline. Between 85 and 86 it is the Elder Crab in the Wellhead: until he is down no charcoal, wood
+  Spent Kiln and drinks the Dripline. Between 85 and 86 it is Ringhouse in the Wellhead: until he is down no charcoal, wood
   or resin comes down the Dust Stair and no lime or bowl goes up it, and the kilns burn kindlers and dried dung for the
   hamlet's own limewash and nothing to sell.
 - Wood is scarce, and the content marks it so. The only timber is dead bristlecone from the Grove of 86, dark, twisted and
@@ -354,7 +358,7 @@ Design reasons the content does not state:
   lidded pot lowered into the Yard. The drink is plum beer in shell cups, and sweet water. Medicine is lime-water washed
   into a blade cut, which stings and stops the rot, kindler resin warmed on a wound, a rag soaked in sweet pit water
   against the glare headache, and a bandage of Row cloth.
-- The keys that finish good gear come from fights read rightly: the Old Grazer's hind-leg plate, the Elder Crab's great
+- The keys that finish good gear come from fights read rightly: the Old Grazer's hind-leg plate, Ringhouse's door
   claw, a Coconut Crab's claw tip and a Tropicbird's streamer.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Reef Rail**
@@ -410,7 +414,7 @@ built it. The slab was worn glossy afterwards, by the children.
   lagoon and no mangrove; that the seabirds feed at the kelp bay of 83 and not at sea; that people live on it; and that the
   tortoises' walk is the day the pavement above spills, which the real islands have no cause for.
 - **Canon.** Nothing: floor 85 has no place in the source, and Limeburn and the Reef are the stratum's names.
-- **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the
+- **Against the stratum sketch.** The roster and the field boss with its false story are as it gives them; the floor boss is the stratum page's, a crab in a dome and not a bare crab. The book adds the
   Dripline as lines of drip, the lens and its pulse, the Draw, the Neck, the Graze, the Brine End with the Old Pits and the
   Troughs, the Under-Flat and the Shell Field, the Walk as the Old Grazer's step with the herd behind him, the three tells of
   the tower, the Wellhead as the boss's room, the Reef Rail and the Reef Noddy as game, dead bristlecone as the only wood, and
@@ -429,12 +433,12 @@ built it. The slab was worn glossy afterwards, by the children.
     Blades above Limeburn. The Shell Field is a hidden room of The Blades and the Under-Flat a hidden room and a water of
     The Neck. The boss room is The Wellhead, and the tower's levels are The Blowhole Foot, The Spray Ledges and The Dust
     Stair, because the book's The Foot and The Ledges are names of floors 55, 57 and 69.
-  - *Bosses.* The engine moves the Old Grazer and the Elder Crab by their vitality, not by a broken part. The Old Grazer's
+  - *Bosses.* The engine moves the Old Grazer and Ringhouse by their vitality, not by a broken part. The Old Grazer's
     hind legs, when broken, give up the plate and take no move away (`disables` is empty on this floor), so the book's
-    sliding back is not made. The Elder Crab swaps hands in a third phase below three tenths of his vitality, not when the
-    great claw is hurt; the broken foreleg gives up the claw. Neither boss phase brings in the noncombat food-web species.
+    sliding back is not made. Ringhouse leaves the dome in a second phase below two thirds of his vitality and is cracked out of it in a third
+    below three tenths, not when the door claw is hurt; the broken foreleg gives up the claw. Neither boss phase brings in the noncombat food-web species.
     The false stories are the look-alike moves the book describes: the righting roll of the Old Grazer looks like his lean until
-    the neck is planted, and the small claw's pinch looks like the swapped crack until the claws trade places.
+    the neck is planted, and the bluff of the empty house looks like the wall-drop until the dome lifts clear of the floor.
   - *The Coconut Crab.* The great claw pins the leg and the next blow bleeds; the engine has no pull, so the dragging down
     the ramp is the move's description and not an effect. A kindler thrown beyond the rim is a taste (`creature-taste`), the
     crab stops to eat Kindler Seed, and does not follow it out.
@@ -444,7 +448,7 @@ built it. The slab was worn glossy afterwards, by the children.
   - *Gear and shop.* The shop armor of a floor is for the arms or the legs, so the Bowl Bench sells gloves and soles of
     monitor hide; the slit goggles are made, not sold. The shell target is the Dome-Plate Round, a shield, and not a weapon.
     The cone-sling is made, from the book of the bench, and not sold. The
-    tempering keys are the Old Grazer's plate, the Elder Crab's claw and a Coconut Crab's claw tip.
+    tempering keys are the Old Grazer's plate, Ringhouse's door claw and a Coconut Crab's claw tip.
   - *The larder.* The Lee Plum is a forage and a garden crop with the Blade Plum as the stray among the plums; the Blade
     Plum is the poisonous double the Lee Plum's find can mistake. The Coconut Crab Meat is cooked through, and the Kindler
     Seed is gathered and not sown.

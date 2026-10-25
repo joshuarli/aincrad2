@@ -23,8 +23,8 @@ key "Salt Puma's Haunch Sinew" {
     chance 1000
 }
 
-key "Lip Condor's Wing Quill" {
-    from how="boss-part" id="The Lip Condor"
+key "Feltwake's Wing Quill" {
+    from how="boss-part" id="Feltwake The Lip Condor"
     harvest part="left-wing" state="broken"
     chance 1000
 }

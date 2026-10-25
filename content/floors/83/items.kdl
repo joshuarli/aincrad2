@@ -97,7 +97,7 @@ world {
         sell-price 486300
     }
 
-    item "Beachmaster's Trunk Skin" {
+    item "Hauldrum's Trunk Skin" {
         rarity "epic"
         kind "key"
         buy-price 0

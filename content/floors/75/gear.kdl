@@ -68,7 +68,7 @@ world {
         sell-price 92000
     }
 
-    // A pale hooked blade, which is a scythe-leg shed by the Skull Reaper with an old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick.
+    // A pale hooked blade, which is a scythe-leg shed by Exuvian with an old skin and lashed to a juniper pole, so light for its length that it seems hollow and so hard that it will not take a nick.
     item "Reaper's Cast Scythe" {
         rarity "rare"
         kind "weapon"

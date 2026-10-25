@@ -120,7 +120,7 @@ location "Drop Vault" {
     respawn-per-hour 0
 }
 
-// The last hundred paces of the thatched Gallery run between the dens and a broad stone coping over the cloud. The Gallery Tiger walks the length of it and turns at both ends.
+// The last hundred paces of the thatched Gallery run between the dens and a broad stone coping over the cloud. Longpace walks the length of it and turns at both ends.
 location "The Long Hundred" {
     kind "boss"
     safe #false
@@ -239,7 +239,7 @@ edge "floor-98-route-10" {
     minutes 30
     hidden #false
     encounter-rate 0
-    barred-by "The Gallery Tiger"
+    barred-by "Longpace The Gallery Tiger"
 }
 
 edge "floor-98-route-11" {

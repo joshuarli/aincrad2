@@ -48,7 +48,7 @@ item "Larder Mouse Cut Cord" "A length of cord gnawed through by the mice in the
 item "Bean Frame Longest Bine" "The longest runner bean bine cut from a frame across one of the garden rows."
 item "Plum Hornet Grey Paper" "A grey paper nest stripped from the hollow of a plum espalier."
 item "Prize Marrow Rosette" "The rosette cut from the stalk of the Prize Marrow on the Show Bench."
-item "Store Hall Key" "The key to the Store Hall, kept by the Larder Hob at the top of the Fruit Store."
+item "Store Hall Key" "The key to the Store Hall, kept by Hamblin at the top of the Fruit Store."
 item "Wall Plum" "A dark-blue plum grown flat against the brick and sold at the price chalked beside its tree."
 item "Windfall Plum" "A small yellow plum from the orchard standards, sweet where it lies in the grass."
 item "Wall Morello" "A sour black cherry grown on the damp Melt Wall beside the Water-Gate."
@@ -90,7 +90,7 @@ place "The Salting Room" "Hams, cheeses and flitches hang over rows of tubs and 
 place "The Seed Room" "Pear-wood drawers and jars of seed fill the cold upper room. Snow and a deer's print lie on the landing; a drift along one threshold marks the way onward."
 place "The Sunk Bed" "A hidden brick-lined pit in the Root Quarter holds black water under duckweed, where celery was once earthed up in darkness."
 place "The Wall Cupboard" "A concealed recess in the Plum Wall held a whetstone, tarred twine and the floor's last tin of chalk."
-place "Store Hall" "The tall chamber above the Seed Room is the Fruit Store's head. The Larder Hob keeps the Store Hall Key here beside a brazier and the stair upward."
+place "Store Hall" "The tall chamber above the Seed Room is the Fruit Store's head. Hamblin keeps the Store Hall Key here beside a brazier and the stair upward."
 
 creature "Pruner Hob" {
     says "A small grey hob keeps one length of espaliers or old trees with a pruning hook on a pole. It tests the party's reach and cuts at the longest weapon or arm; short blades past no line."

@@ -97,7 +97,7 @@ world {
         sell-price 562950
     }
 
-    item "Taproot's Gall-Resin" {
+    item "Grikevein's Gall-Resin" {
         rarity "epic"
         kind "key"
         buy-price 0

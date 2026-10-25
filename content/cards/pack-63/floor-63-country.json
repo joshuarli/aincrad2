@@ -405,8 +405,8 @@
     },
     {
       "card": "weapon",
-      "id": "anchor-head-mace",
-      "name": "Anchor-Head Mace",
+      "id": "clapper-head-mace",
+      "name": "Clapper-Head Mace",
       "type": "mace",
       "floor": 63,
       "rarity": "rare",
@@ -422,10 +422,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "chain-master"
+          "from": "bondwing-the-bell-flock"
         }
       ],
-      "flavor": "A mace whose head is a link of the harbour chain's heavy end, hooked and ground to a point at the bend, on a handle wound with the oiled cloth of a pilot's coat. It was shaped in the Tide Room from the end of the chain that was cast, and it keeps the weight."
+      "flavor": "A mace whose head is the ball of the Custom House bell's clapper, flattened on one face and ground to an edge at the rim, on a handle wound with bell-rope hemp. It was shaped in the Tide Room from the iron the flock left, and it keeps the weight of the strike."
     },
     {
       "card": "armor",

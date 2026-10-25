@@ -194,7 +194,7 @@ stair that goes up through the roof. Dead nets hang from its beams, thicker than
 **What the tower gives away.** Coral underfoot, and a tortoise. At the top of the Pink Stair the needles lie on the
 treads like a spilled box of pins; on the landing at the end of the Sand Gallery a yearling tortoise no bigger than a
 pail sits against the wall, its shell the colour of the needles. It is a stray from the Reef above, which follows the
-smell of wet air down the stair, past the Standing Beetle, which takes no notice of anything so small, and it does not
+smell of wet air down the stair, past the Standing Rows, which take no notice of anything so small, and it does not
 fight: struck, it draws in with a hiss and sits, and a party that walks past it is never touched. It eats the film of
 lichen that the damp raises on the gallery wall. The households of Limeburn say their children come down for it and
 carry it back up; the netters have never seen them, and find the landing empty some mornings and a tortoise on it on
@@ -219,7 +219,7 @@ beetle's larvae in the lee sand and the husks in the Drift, and drinks the beads
 beetle larvae and the lichen's seed, and drinks from its feathers. The **Sidewinder** eats the Net Gecko and the
 leverets of the hare and the lark's chicks. The **Dune Scorpion** eats the Fog Beetle and the gecko. The **Buried
 Adder** eats the hare, the lark and anything else that walks over the head of it, which in a good year is a hare a
-month. The **Standing Beetle** eats nothing, as far as the hamlet knows, and drinks. The tortoise on the gallery eats
+month. **Beadrow**, the Standing Rows, eat nothing, as far as the hamlet knows, and drink. The tortoise on the gallery eats
 the film on the gallery wall. In the Tank the Tank Minnow eats what falls in; in the Trough the Trough Bleak eats the
 Film; in the Edge Pans the Edge Killifish eats the Film and its own kind's eggs. **The Salt Carp** and **The Standing
 Fish** eat as their kinds do, or are not known to. The hamlet keeps no beast, because nothing on the floor would feed
@@ -304,20 +304,24 @@ from them puts the raid down the slope, on the head. The hamlet tells the first 
 
 ### The floor boss
 
-**The Standing Beetle.** A beetle the size of a cart, standing head down on the heaped sand in the Loft, at the foot of
-the stair that goes up to the Reef, with its back to the arches and its belly to the stair. It has stood there as long
-as there has been a net, and it moves only while there is fog in the Loft. Its back is dimpled like the Fog Beetle's,
-the size of a cupped hand, and the beads on it are a film of water as thick as a thumb that runs down the plates to a
-groove along the front of its head and pours from its mouth as a thin stream onto the sand. It asks a raid, and nothing
-in the Loft is quick. In **Head Down** it stands in the fog with the water on its shell, and blades slide off the film
-and a blunt blow is turned: it does not need to move, and when the stream at the groove thins it tips its raised back
-forward in a slow lean and lets it fall like a lid on whoever stands behind it (downed). It drinks the fog as it stands,
-and the loft's fog thins as it drinks. In **Dropped** the fog is gone from the Loft, the beads fall off, and it drops
-its back onto its legs, curls and rolls down the dune from the arches to the stair, taking whoever is in the line
-(downed), and walks back up. The belly is the part: pale and soft and shown to whoever stands at its back, where the
-fall lands. With the belly plate broken, it cannot close to roll, and the second phase is a walk. *The false story.*
-**The Water Groove**: that the water all runs down the groove, so the raid cuts the groove. The groove is the strongest
-ridge on the beetle, and the soft place is its belly, which shows when it stands.
+**Beadrow, the Standing Rows.** The beetles that stood on the Standing and did not go down: some six hundred Fog
+Beetles on the sand heaped against the east wall of the Loft, at the foot of the stair that goes up to the Reef, in rows
+up the heap with their heads to the sand and their backs to the arches. Their backs are dimpled like the Fog Beetle's, the
+size of a cupped hand, and the beads on them are a film of water as thick as a thumb that runs from row to row down the
+heap and leaves the lowest row as a thin stream onto the sand. The hamlet counts every dune of the floor on the morning
+of the Standing and has never counted the Loft, and calls the heap for the beads on its rows. They have stood there as long as there has been a net, and they move only while there
+is fog in the Loft. A raid. In **Standing** the rows hold the fog on their backs, and blades slide off the film and a
+blunt blow is turned: they do not need to move, and when the stream at the foot of the heap thins the top row tips
+forward and lets the rows beneath it fall like a lid on whoever stands before the sand (downed). They drink the fog as
+they stand, and the Loft's fog thins as they drink. In **Down** the fog is gone, the beads fall off, and the rows drop
+their backs, curl and come down the dune from the arches to the stair as one roll, taking whoever is in the line
+(downed). In **Climbing Back** they uncurl at the foot of the stair and climb to stand again, and the backs of the
+climbing rows fall on the line behind them (pinned). The rear rows are the part: the oldest stand at the back, and
+their wing cases have grown together into one pale sheet; scattered, it comes away whole, and with the rear gone the
+heap has no weight to come down with, and the third phase is a climb. The tell is the stream at the foot of the heap,
+which thins a breath before the top row tips. *The false story.* **The Tallest Row**: that the tallest row is the head of
+the rest, so the raid cuts it. The tallest row is only the top of the heap, and the one that is cut jerks up and drops
+its weight forward all the same.
 
 ### The flower and the fish of legend
 
@@ -355,10 +359,10 @@ Design reasons the content does not state:
   netters' coats four from Lipside on 88; and the empty Claypit flasks come down six from Claypit on 90 to go back up
   full. Flour, poles and shells are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 83 and 84 that is the Beachmaster before the sea cave on the sand below the Bluff: until a raid has
+  open. Between 83 and 84 that is Hauldrum before the sea cave on the sand below the Bluff: until a raid has
   taken him nothing comes up the stair and nothing goes down it, and Netline lives on a year's flour kept in the Tank's
   dry bay, Gravel Leaf, hare and lark, and its lamps are dark after the second hour. Between 84 and 85 it is the
-  Standing Beetle in the Loft: until it is down no lime, shell or pole comes down and no dye or skin goes up, and the
+  Beadrow in the Loft: until the Rows are down no lime, shell or pole comes down and no dye or skin goes up, and the
   mesh is mended with what cord is left.
 - Wood is scarce, and the content marks it so. Nothing grows on the floor but lichen, and the only timber is dead
   bristlecone from Drywood, in poles and billets: it makes every net-pole, haft, frame and shelf and the Board itself,
@@ -372,13 +376,13 @@ Design reasons the content does not state:
   Fog Beard fire, minnows fried whole in seal oil, flatbread baked on a hot stone, and the flower's tea. Medicine is the
   tea for a throat, seal oil on a salt sore, a wet cloth of net-water on a sting and Gravel Leaf broth for a cough.
 - The keys that finish good gear come from fights read rightly: a Sidewinder's horn-scale, a Dune Scorpion's sting, the
-  Buried Adder's horn, the Standing Beetle's belly plate, a Fog Hare's pelt, a Fog Lark's quill and the two fish of
+  Buried Adder's horn, Beadrow's rear husk, a Fog Hare's pelt, a Fog Lark's quill and the two fish of
   legend.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Fog
 Hare** (Field Hare), about all day and all year on the Fields west of Netline; and the **Fog Lark** (Game Bird), at dawn
 in the cold weeks only, on the lee faces of the first dunes. Wood: scarce, bristlecone only. Zone state: `broken` for
-the dunes and the gravel, `mist` for the Loft's fog in the Standing Beetle's first phase. Fish of the three waters: Tank
+the dunes and the gravel, `mist` for the Loft's fog in Beadrow's first phase. Fish of the three waters: Tank
 Minnow; Trough Bleak; Edge Killifish; and the legends The Salt Carp and The Standing Fish. Look-alike: one, Gall Leaf,
 growing beside the Gravel Leaf it is taken for. Gardens: Gravel Leaf grown on racks of flat dune-stone in the Trough's
 drip, with Gall Leaf the stray among it. Rows for `docs/ingredient-judgement.tsv`, floor 84 (Field Hare and Game Bird
@@ -424,18 +428,18 @@ the morning, and the Line was not made for the nets.
   the Reef's blowholes is in it, that the dunes are the ground shards of the same Reef, that the nets stand along a line
   of stones that was laid before them and for another reason, and that nothing on the floor grows but lichen.
 - **Canon.** Nothing: floor 84 has no place in the source, and the Fog and Netline are the stratum's names.
-- **Against the stratum sketch.** The roster, the bosses and their false stories are as it gives them. The book adds the
+- **Against the stratum sketch.** The roster and the field boss with its false story are as it gives them; the floor boss is the stratum page's, rows and not one beetle. The book adds the
   Net Gecko as prey (the sketch leaves the lizards unwritten), the Fog Hare and Fog Lark as the game in place of the
   beetle (the sketch calls the beetle game, which the hamlet cannot eat and counts), the tail that is the Buried Adder's
-  eyes (the sketch leaves the eyes unexplained), the Loft with the heaped sand that holds the Standing Beetle at the
+  eyes (the sketch leaves the eyes unexplained), the Loft with the heaped sand that holds Beadrow, the Standing Rows, at the
   foot of the stair, the three waters with their carried fish, Gravel Leaf grown on racks, the Cold Slip and the Rime
   Hollow, the Tallier and the Board, the tortoise on the gallery as a stray and not a creature, and the goods and their
   directions: water by the cup and skin at the Net House, dye down to 60, lime sold on down to 83 and 82, flour from 48,
   steel from 72, cloth from 79, oil, ash and skin from 83, fibre and hide from 82, fulmar oil from 81, bowls, cups and
   roof-shells from 85, poles and resin from 86, felt from 88.
 - **Against the books of 83 and 85.** The Wet Wall of 83 is the Drip Brink here, and the lichen balls that 83 finds in
-  its corners are the Fog Beard that rolls over the east rim; 83's Beachmaster gates the stair into the Hatch Shed. The
-  fog of 84 is the Draw of 85's pits, the needles are the shards of its Teeth, and the Standing Beetle gates the Fog
+  its corners are the Fog Beard that rolls over the east rim; 83's Hauldrum gates the stair into the Hatch Shed. The
+  fog of 84 is the Draw of 85's pits, the needles are the shards of its Teeth, and Beadrow gates the Fog
   Stair up out of the Loft; the tortoise is a yearling of the herd that 85 grazes. Limeburn's bowls and roof-shells come
   down as its book has them, and Drywood's posts and resin as its book has them.
 - **Against the spine.** None. The fog comes from the vapour of the pits under the rim of 85, the lichen drips and the
@@ -449,8 +453,8 @@ What the content says differently from the book, and why. The first line of each
 - **Two ordinary creatures.** The cards keep the stratum's Sidewinder and Dune Scorpion. The Net Gecko, Fog Beetle and Gallery Tortoise remain in the food web and the stray's story; they do not fight.
 - **Two open zones.** The Dunes (the belt, the Tall Dune and the Buried Adder) and The Fields (the lichen plain, the Gravel and the Fog Line), with The Loft as the boss room and the three storeys of the Net House as the labyrinth. The Bone Lee and the Rime Hollow are hidden rooms of The Dunes and The Fields; the Edge Pans are a water fished at The Fields; the Runnels, the Drip Brink and the Fog Line are parts of The Fields. The Sidewinder hunts young hares on The Fields at dusk and lies among the dead nets, as the book has it.
 - **The tail of the Dune Scorpion.** The engine mounts a creature's own moves on its first natural weapon, which is the sting in the scorpion's jaws, so a tail struck off yields the key and does not end the scorpion's fight. The book's scorpion that drops the fight when its tail is taken is not carried. The Sidewinder's horn-scale and the Adder's horn are taken from a broken eye the same way, with no effect on the fight.
-- **What the engine cannot say.** A zone state is not a thing a card can set, so the Loft's fog is not `mist`; the weather `fog` gives the engine's `dim`, and the dunes and the gravel are `broken` through the cards' `loose-footing`. The Standing Beetle's phases run on its vitality and not on the fog: the book's first phase is the beetle in fog and the second the beetle without, and the card has it hurt. A broken belly plate does not stop the roll. The Sidewinder's J is a cue that a watcher reads a round early, not a place a fighter can face to be missed. The Buried Adder strikes from under the nearest fighter, not from where the seam ends.
-- **Three phases for the Standing Beetle.** The book has two. The third, Walking Back, keeps the book's "and walks back up" and has no reinforcement. The Buried Adder's reinforcement in its second phase is a Dune Scorpion turned out from under the stones at the foot of the face.
+- **What the engine cannot say.** A zone state is not a thing a card can set, so the Loft's fog is not `mist`; the weather `fog` gives the engine's `dim`, and the dunes and the gravel are `broken` through the cards' `loose-footing`. Beadrow's phases run on its vitality and not on the fog: the book's first phase is the rows in fog and the second the rows without, and the card has them hurt. A scattered rear does not stop the roll. The Sidewinder's J is a cue that a watcher reads a round early, not a place a fighter can face to be missed. The Buried Adder strikes from under the nearest fighter, not from where the seam ends.
+- **Three phases for Beadrow.** Standing, Down and Climbing Back. The third keeps the rows climbing to stand again and has no reinforcement. The Buried Adder's reinforcement in its second phase is a Dune Scorpion turned out from under the stones at the foot of the face.
 - **Waters and game.** The hour and weather of The Salt Carp (hours 20 to 23, clear) and The Standing Fish (hours 4 to 7, fog) stand in for the night after the Standing and the morning of the Standing; the Edge Killifish's season and the Edge Pans' dry weeks cannot be said, so the pans are fished whenever. The Fog Hare has no hours and no season; the Fog Lark is a winter bird at hours 4 to 8. No moment names the day of the Standing.
 - **Gravel Leaf wild and grown.** The leaf is a find in The Fields with Gall Leaf its look-alike, and a crop on racks, with Gall Leaf as the stray among it. The tea that eases a throat is a steep of the Line's flowers, named for the house that dries them, since the flower has no name.
 - **New things the book does not name.** Haulout Seal Oil (the minnows fry in it), the two baits of the fish of legend, the rare gear made from the eight keys and three chest keys (the book says only that keys finish good gear), the Cord-Bowl Rod, and the three books of rare recipes. The shard knife and the shard spear are the cards' two shop weapons; the forked pole, the net-knife, the post-driver's mace and a sling of palm cord are plain gear in the workshop.

@@ -288,9 +288,9 @@ world {
         chance 1000
     }
 
-    key "The Lamp Mother's Spool" {
-        from how="boss-part" id="The Lamp Mother"
-        harvest part="spinnerets" state="broken"
+    key "Tarapar's Wing-Cake" {
+        from how="boss-part" id="Tarapar The Dome Hatch"
+        harvest part="rear" state="broken"
         chance 1000
     }
 
@@ -913,7 +913,7 @@ world {
         in-book "Pole and Noose"
     }
 
-    item "Lamp-Thread Staff" {
+    item "Wing-Wick Staff" {
         rarity "epic"
         kind "weapon"
         weapon-type "staff"
@@ -925,19 +925,19 @@ world {
         sell-price 0
     }
 
-    recipe "make-lamp-thread-staff" {
+    recipe "make-wing-wick-staff" {
         craft "carpentry"
         station "bench"
         tier "epic"
-        makes "Lamp-Thread Staff" qty=1
+        makes "Wing-Wick Staff" qty=1
         difficulty 950
         minutes 480
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Lamp Mother's Spool" 1
+        key "Tarapar's Wing-Cake" 1
         key "Lamp Whitefin's Mouth-Light" 1
-        in-book "The Spool and the Light"
+        in-book "The Cake and the Light"
     }
 
     item "Gill-Thread Salve" {
@@ -1038,7 +1038,7 @@ battle {
         weapon family="staff" power=34 channel="blunt" penetration=120 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
-    equipment "lamp-thread-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Lamp-Thread Staff" {
+    equipment "wing-wick-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Wing-Wick Staff" {
         weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -1096,7 +1096,7 @@ text {
     term "equipment" "falcon-talon-skinner" "Falcon-Talon Skinner"
     term "equipment" "boom-sac-mace" "Boom-Sac Mace"
     term "equipment" "quill-banded-bird-pole" "Quill-Banded Bird-Pole"
-    term "equipment" "lamp-thread-staff" "Lamp-Thread Staff"
+    term "equipment" "wing-wick-staff" "Wing-Wick Staff"
     term "equipment" "shank-scale-jerkin" "Shank-Scale Jerkin"
     term "equipment" "wing-skin-bracers" "Wing-Skin Bracers"
     term "equipment" "crested-hide-cap" "Crested Hide Cap"

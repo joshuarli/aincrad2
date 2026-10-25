@@ -80,7 +80,7 @@ location "The Last Ridge" {
     encounter-table "The Last Ridge"
 }
 
-// The upper stair runs straight along the Last Ridge's hollow heart, a groove worn down its middle with passing niches cut into its walls. The Clay Wright rolls its wet ball from above the top step.
+// The upper stair runs straight along the Last Ridge's hollow heart, a groove worn down its middle with passing niches cut into its walls. Pugroll rolls its wet ball from above the top step.
 location "The Rolling Stair" {
     kind "boss"
     safe #false

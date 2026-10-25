@@ -290,8 +290,8 @@ world {
         chance 1000
     }
 
-    key "The Drum Tiger's Drum-Skin" {
-        from how="boss-part" id="The Drum Tiger"
+    key "Khoruth's Drum-Skin" {
+        from how="boss-part" id="Khoruth The Drum Tiger"
         harvest part="left-foreleg" state="broken"
         chance 1000
     }
@@ -834,7 +834,7 @@ world {
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Drum Tiger's Drum-Skin" 1
+        key "Khoruth's Drum-Skin" 1
         key "Throat Mahseer Scale" 1
         in-book "The Tide Drum"
     }

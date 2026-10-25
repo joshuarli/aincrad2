@@ -29,7 +29,7 @@ world {
         sell-price 0
     }
 
-    item "Roof Centipede's Hook" {
+    item "Hushline's Spinneret" {
         rarity "epic"
         kind "key"
         buy-price 0

@@ -445,9 +445,9 @@ world {
         chance 1000
     }
 
-    key "Chain-Master's Anchor Link" {
-        from how="boss-part" id="Chain-Master"
-        harvest part="right-arm" state="broken"
+    key "Bondwing's Clapper-Iron" {
+        from how="boss-part" id="Bondwing The Bell Flock"
+        harvest part="front" state="broken"
         chance 1000
     }
 
@@ -794,7 +794,7 @@ world {
         in-book "Wort Ash and Eel Oil"
     }
 
-    item "Tallied Anchor-Harpoon" {
+    item "Tallied Bell-Harpoon" {
         rarity "epic"
         kind "weapon"
         weapon-type "harpoon"
@@ -806,17 +806,17 @@ world {
         sell-price 0
     }
 
-    recipe "make-tallied-anchor-harpoon" {
+    recipe "make-tallied-bell-harpoon" {
         craft "smithing"
         station "forge"
         tier "epic"
-        makes "Tallied Anchor-Harpoon" qty=1
+        makes "Tallied Bell-Harpoon" qty=1
         difficulty 950
         minutes 480
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Chain-Master's Anchor Link" 1
+        key "Bondwing's Clapper-Iron" 1
         key "Tallyscale Scale-Strip" 1
         in-book "The Last Link"
     }
@@ -917,7 +917,7 @@ battle {
             protection "fire" 1
         }
     }
-    equipment "tallied-anchor-harpoon" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Tallied Anchor-Harpoon" {
+    equipment "tallied-bell-harpoon" slot="main-hand" integrity=380 encumbrance=8 tags="able-to-parry" mirrors-item="Tallied Bell-Harpoon" {
         weapon family="harpoon" power=37 channel="pierce" penetration=230 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -939,5 +939,5 @@ text {
     term "equipment" "glass-splinter-gauntlets" "Glass-Splinter Gauntlets"
     term "equipment" "scute-greaves" "Scute Greaves"
     term "equipment" "shed-skin-coat" "Shed-Skin Coat"
-    term "equipment" "tallied-anchor-harpoon" "Tallied Anchor-Harpoon"
+    term "equipment" "tallied-bell-harpoon" "Tallied Bell-Harpoon"
 }

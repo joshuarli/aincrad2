@@ -208,7 +208,7 @@ winding up the cistern wall, white with a crust of salt that thickens as the fli
 a flight with none leads to a dead landing. A finger put to the crust tastes sharp. The wet landings are on the last
 flights, and the Rib Rat and the Landing Crab live in their pools. At the head of the stair the **Dividing Room** is a
 round chamber with three channel-mouths in its floor, dry, two stopped with lead and the third crusted white, where the
-line was divided, and the Curator stands at the head of the last stair with the flight to the floor above behind him.
+line was divided, and Knockbore the Last Pipe lies coiled round it with the flight to the floor above behind him.
 
 **What the tower gives away.** Standing water, glass and salt. The last landings hold shallow pools in the worn hollows,
 rimmed white with salt, beads and shards lie on the steps, and on the top three landings lie the ribs of skiffs, oak and
@@ -323,15 +323,19 @@ where he swings.
 
 ### The floor boss
 
-**The Curator.** A lead figure twice a man's height at the head of the Castellum's top stair, a folding rod of nine
-joints in one hand and a plumb in the other, and the line's stamp on his chest where a man would wear a chain. He holds
-the line from the room where it was divided, and he fights by measure, in three: **Folded**, the rod shut to an arm's
-length; **Half Drawn**, to a spear's; **The Whole Line**, open. Every joint that opens clicks, and the click is heard.
-His wounds are grey with lead dust. The rod arm is the part: broken, the rod shuts to the fold it began in.
+**Knockbore The Last Pipe.** A length of lead pipe as thick as a barrel, green-white with its bloom, stamped every pace
+with the stamp of the line and armoured in plates of sinter, that has come up through the third mouth in the floor of the
+Dividing Room and lies coiled round the chamber with its open end raised toward the stair. It is the north branch, the one
+that breathes, and it keeps the line divided after everything that divided it is gone. It fights by breath, in three:
+**Knock**, the open end brought down on whoever stands under it; **Three Mouths**, the stoppers lifted out of the two
+lead-stopped mouths and the pipe coming up through them in turn; **Full Bore**, every joint knocked open and the whole
+pipe reared against the vault. The draught from the north gallery stops before every blow, and the knock is heard: one for
+the open end, a run of three round the wall for a mouth in the floor, nine in a row for the whole pipe. Its wounds are
+grey with lead dust. The open end is the part: broken, the lip comes away whole with its joint.
 
-*The false story.* **The Measured Reach**: that the rod's length is his reach, so the raid stands one pace beyond it. It
-began with a crew that stood off the length of the folded rod and saw him step. He opens a joint as he steps, and the
-rod is longer than it looked.
+*The false story.* **The Quiet Boot**: that the pipe finds a raid by sound, so a raid that stands still and silent is not
+found. It began with a crew that stood silent through the first knock and took the pause after it for being missed. The pipe finds a raid by the
+air it moves, and the draught stops for a silent raid as it stops for a loud one.
 
 ### The flower and the fish of legend
 
@@ -369,8 +373,8 @@ Design reasons the content does not state:
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 61 and 62 that is the Chancellor in the Sealing Room at the top of the Chancery: the cloth and the
   marble come after a raid has taken the room, and until then the arch-menders set their voussoirs in sinter. Between 62
-  and 63 it is the Curator at the head of the Castellum's top stair: the lime and the lead sheet go up, and the salt and
-  the box billets come down, after he is taken, and until then the kiln is fired for the arcades alone.
+  and 63 it is Knockbore in the Dividing Room at the head of the Castellum's top stair: the lime and the lead sheet go up, and the salt and
+  the box billets come down, after it is taken, and until then the kiln is fired for the arcades alone.
 - Wood is scarce, and the content marks it so. Lentisk is the only timber that grows on the floor, a hard crooked shrub
   cut by stint, an armful to a house in a week, and every haft, handle, peg and wedge is lentisk. The shop's weapons are
   the country's: the sounding hammer, the mason's pick, the plumb on a cord and the shod levelling staff, with swords
@@ -381,8 +385,8 @@ Design reasons the content does not state:
   fried in oil; and flat bread. The drink is cut wine. Medicine is lead plaster for a cut, lime-water for a sting, and
   pellitory tea for the stone.
 - The keys that finish good gear come from fights read rightly: the Line Walker's hammer-head, a Leveller's plumb-bob, a
-  Pipe Layer's stamp, a Spandrel Bat's pinion, a Voussoir Scorpion's sting, the Keystone Roller's hind-leg claw and the
-  Curator's jointed rod.
+  Pipe Layer's stamp, a Spandrel Bat's pinion, a Voussoir Scorpion's sting, the Keystone Roller's hind-leg claw and
+  Knockbore's lip-joint.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Valley
 Hare** (Field Hare), about all day and all year in the Pier Fields; the **Arch Dove** (Game Bird), on the tank walls of
@@ -460,7 +464,7 @@ pier stands lower now than it did.
 - **Moves.** The Voussoir Scorpion's stone tip is its heavy and its hole sting its skill (the stratum table has them the
   other way), so that under `lurk` the stone tips before the sting comes. The Sunward Lizard's quickness is a dart that
   hastes it for a spell; the cards cannot say that a fighter's shadow slows it. Each lead keeper has a second move the
-  stratum page does not name, since a creature has two. The Curator's third phase calls the Line Walker as its one
+  stratum page does not name, since a creature has two. Knockbore's third phase calls the Line Walker as its one
   reinforcement, and the Keystone Roller's first calls two Pier Beetles.
 - **Names.** The floor boss's room is the **Dividing Room**, the first level of the tower the **Sluice Gallery**, the
   second the **Silt Chambers** and the third the **Brine Stair**. The Roller's first phase is **The Stone Run**, since
@@ -478,7 +482,7 @@ pier stands lower now than it did.
   Hall House, which gain the garden feature. Cut Wine (Table Wine and Spill Water, one to three) and Spill Water (a reed
   shoot) have recipes the book does not name, and so do three dishes for the ladder's tiers: Roach and Carp Pot, Brack Pot and
   The Arcade Table. The seventh key, the Lead Sluice Spindle, comes from a chest in the Sluice Gallery and goes into the
-  Curator's staff beside his rod. The lead keepers have no creature-taste, since they take nothing from a hand. The Pipe
-  Layer's, Leveller's and Line Walker's parts, the Bat's Pinion, the Scorpion's Sting, the Roller's claw and the Curator's
-  rod are the keys; no fish key is made. The Low Vault, the Stamper's Yard and the Full Cistern are hidden rooms (the Yard a
+  the Jointed Measuring Staff beside Knockbore's lip-joint. The lead keepers have no creature-taste, since they take nothing from a hand. The Pipe
+  Layer's, Leveller's and Line Walker's parts, the Bat's Pinion, the Scorpion's Sting, the Roller's claw and Knockbore's
+  lip-joint are the keys; no fish key is made. The Low Vault, the Stamper's Yard and the Full Cistern are hidden rooms (the Yard a
   rest, the Vault quiet, the Cistern a cache), and a fourth, a voussoir hollow in the Last Arch, is a scorpion's lair.

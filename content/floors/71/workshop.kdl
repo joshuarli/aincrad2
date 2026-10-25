@@ -235,8 +235,8 @@ world {
         chance 1000
     }
 
-    key "Knot's Heart-Skin" {
-        from how="boss-part" id="The Knot"
+    key "Senthal's Heart-Skin" {
+        from how="boss-part" id="Senthal The Flood Knot"
         harvest part="rear" state="broken"
         chance 1000
     }
@@ -726,7 +726,7 @@ world {
         fuel "bone" 215
         part "grip" 1
         key "Troop Father's Hand-Callus" 1
-        key "Knot's Heart-Skin" 1
+        key "Senthal's Heart-Skin" 1
         in-book "The Ringing Count"
     }
 

@@ -81,8 +81,8 @@ world {
         sell-price 69000
     }
 
-    // A mace cast from the bronze of the Choragus's staff-arm, its head the size of a fist and its flanges worn bright by a single blow struck on a stone, that rings once when it comes down and carries the note into the haft.
-    item "Epode Mace" {
+    // A mace cast from the bronze of the Platform's five marks, its head the size of a fist and its flanges worn bright where the breath has eaten the green off them, that rings once when it comes down and carries the note into the haft.
+    item "Five-Mark Mace" {
         rarity "rare"
         kind "weapon"
         weapon-type "mace"
@@ -158,7 +158,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "epode-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Epode Mace" {
+    equipment "five-mark-mace" slot="main-hand" integrity=372 encumbrance=7 tags="able-to-parry" mirrors-item="Five-Mark Mace" {
         weapon family="mace" power=33 channel="blunt" penetration=250 reach=0 hands=1 block=4
     }
 
@@ -199,7 +199,7 @@ text {
     term "equipment" "bell-founders-mallet" "Bell-Founder's Mallet"
     term "equipment" "dressers-mask-knife" "Dresser's Mask Knife"
     term "equipment" "salvagers-cutting-axe" "Salvager's Cutting Axe"
-    term "equipment" "epode-mace" "Epode Mace"
+    term "equipment" "five-mark-mace" "Five-Mark Mace"
     term "equipment" "greybeard-hair-cloak" "Greybeard Hair Cloak"
     term "equipment" "three-layer-hide-bracers" "Three-Layer Hide Bracers"
     term "equipment" "painted-hide-gaiters" "Painted Hide Gaiters"

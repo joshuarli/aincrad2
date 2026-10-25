@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Roof Albatross, lord of floor 99. A great white bird kept for opening its wings in a gust, nesting on the Mews roof above the Leads Stair. It needs the wind to rise.
+// Whitegust The Roof Albatross, lord of floor 99. A great white bird kept for opening its wings in a gust, nesting on the Mews roof above the Leads Stair. It needs the wind to rise.
 
 world {
     pattern "The Wind" {
@@ -11,7 +11,7 @@ world {
     pattern "The Grounded Calm" {
     }
 
-    boss "The Roof Albatross" {
+    boss "Whitegust The Roof Albatross" {
         location "The Nest Leads"
         sentinel "Lure Falcon"
         reward "Wing-Quill Hood"
@@ -150,7 +150,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Roof Albatross" species="the-roof-albatross" sentinel="lure-falcon" {
+    boss mirrors-boss="Whitegust The Roof Albatross" species="the-roof-albatross" sentinel="lure-falcon" {
         phase below=1000 doctrine="the-roof-albatross-phase-1" {
         }
         phase below=500 doctrine="the-roof-albatross-phase-2" {
@@ -170,5 +170,5 @@ text {
     term "ability" "roof-albatross-calm-buffet" "calm buffet"
     term "ability" "roof-albatross-false-calm-rise" "false calm rise"
     term "equipment" "the-roof-albatross-weapon" "wing buffet"
-    term "species" "the-roof-albatross" "the roof albatross" plural="the roof albatross"
+    term "species" "the-roof-albatross" "whitegust the roof albatross" plural="whitegust the roof albatross"
 }

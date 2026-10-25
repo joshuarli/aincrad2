@@ -124,9 +124,9 @@
           ]
         },
         {
-          "creature": "the-roof-centipede",
+          "creature": "hushline-the-thread-spider",
           "kinds": [
-            "insect"
+            "crawler"
           ]
         }
       ]

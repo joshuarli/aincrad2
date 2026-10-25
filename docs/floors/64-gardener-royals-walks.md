@@ -379,8 +379,8 @@ Design reasons the content does not state:
   things: the Yard's pipe-menders drink perry, the Lodge keeps wine for the shaping, and a billhook is ground to a sliver
   before it is thrown away.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 63 and 64 that is the Chain-Master in the Tide Room at the top of the Custom House: the glass phials and
-  the grey salt come up after a raid has taken him, and until then the attar waits for phials and the Yard cures with
+  open. Between 63 and 64 that is the Bell Flock in the Tide Room at the top of the Custom House: the glass phials and
+  the grey salt come up after a raid has taken it, and until then the attar waits for phials and the Yard cures with
   what salt it keeps. Between 64 and 65 it is the Green Peacock in the roof garden at the top of the Fountainier's
   Tower: the seed goes up to Verger's Row after it is taken, and until then the Row sows what it saved.
 - Wood is scarce, and the content marks it so. The floor's only timber is the Avenue Lime, cut by stint from a ladder, which

@@ -209,7 +209,7 @@ world {
         sell-price 0
     }
 
-    item "Belly-Plate Round" {
+    item "Rear-Husk Round" {
         rarity "rare"
         kind "armor"
         armor-slot "shield"
@@ -257,9 +257,9 @@ world {
         chance 1000
     }
 
-    key "Standing Beetle's Belly Plate" {
-        from how="boss-part" id="The Standing Beetle"
-        harvest part="abdomen" state="broken"
+    key "Beadrow's Rear Husk" {
+        from how="boss-part" id="Beadrow The Standing Rows"
+        harvest part="rear" state="broken"
         chance 1000
     }
 
@@ -712,17 +712,17 @@ world {
         in-book "Quill and Pole"
     }
 
-    recipe "make-belly-plate-round" {
+    recipe "make-rear-husk-round" {
         craft "tailoring"
         station "loom"
         tier "rare"
-        makes "Belly-Plate Round" qty=1
+        makes "Rear-Husk Round" qty=1
         difficulty 840
         minutes 270
         fuel "hide" 1411
         fuel "bone" 353
         part "fittings" 1
-        key "Standing Beetle's Belly Plate" 1
+        key "Beadrow's Rear Husk" 1
         in-book "Pelt and Scale"
     }
 
@@ -845,7 +845,7 @@ battle {
         }
     }
 
-    equipment "belly-plate-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Belly-Plate Round" {
+    equipment "rear-husk-round" slot="off-hand" integrity=400 encumbrance=5 mirrors-item="Rear-Husk Round" {
         armor layer=2 {
             covers "arm" 400
             covers "torso" 300
@@ -893,7 +893,7 @@ text {
     term "equipment" "salt-wind-mesh-veil" "Salt-Wind Mesh Veil"
     term "equipment" "skin-bound-cuff" "Skin-Bound Cuff"
     term "equipment" "tortoise-shell-round" "Tortoise-Shell Round"
-    term "equipment" "belly-plate-round" "Belly-Plate Round"
+    term "equipment" "rear-husk-round" "Rear-Husk Round"
     term "equipment" "hare-pelt-hood" "Hare-Pelt Hood"
     term "equipment" "carp-scale-gaiters" "Carp-Scale Gaiters"
 }

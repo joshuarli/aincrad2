@@ -95,7 +95,7 @@ crowns, and finds it safer than at noon. The hamlet pulls up its ladders at dusk
 
 **The day of the year.** Nest Day. On one morning at the start of the long dry, when the last green is gone from the Red
 Bank, every female monitor of the floor comes up out of her burrow before the sun and goes to the Nests, the dell inside
-the Tor, and begins to dig. They come in ones and twos along the lanes from every part of the plain, and under the grass
+the Tor, lays one egg in the great mound at the foot of the Roof Stair as she passes it, and begins to dig her own. They come in ones and twos along the lanes from every part of the plain, and under the grass
 the sound is a slow scratching from end to end of the floor, like rain beginning on a thatch. Drinkwater has filled
 every jar the evening before, and the oldest fetcher has emptied one into the Mud before dark, for the diggers, so that
 none comes up the apron to drink. On the morning the ladders stay up and nobody goes down to the Cup or onto the plain:
@@ -186,7 +186,7 @@ a cocoon of its own slime and comes up whole and furious.
 **The tower.** The Tor is the tower, and the Chine is the way through it. The Chine opens at the east end of the apron,
 and the only dry way to it is the sill-bank under the Post Rock, which is why the Waterhole Monitor holds the first
 stair. It cuts the back of the horseshoe to the dell, and the stair in it goes up and over: three levels, of which the
-last comes down to the foot of the Roof Stair, where the Tor Dam's mound stands, because the Roof Stair to 83 begins in
+last comes down to the foot of the Roof Stair, where the great mound stands, because the Roof Stair to 83 begins in
 a cleft in the back's inner face and nowhere else. The sun-warmed rock draws the cold out of that cleft through the heap
 and out at the Chine's mouth, so that the Chine always breathes. It is also the carriers' road, the only way over the
 Tor that does not cross the Nests. Each level keeps its way on behind a small tell. **The Chine Foot** is the lowest, a
@@ -228,7 +228,8 @@ stalkers, nor a **Brown Monitor** but a larger one: it eats the deer, the quail 
 its own dead and young. The **Palm Hatchling** eats the beetle's grub, the skink, the finch's nest and the locust, and
 is eaten by any adult that finds it on the ground smelling of what it is. The **Nest Mother** eats nothing between the
 dig and the hatch and is lean for it. The **Waterhole Monitor** eats whatever comes down to drink and whatever dies in
-the Mud. The **Tor Dam** eats the addled eggs of her mound, the shells and the stragglers of the hatch.
+the Mud. **Nestrasp**, the Long Hatch, eats as the Palm Hatchling does, the grub, the skink and the locust, and whatever else it
+runs over on its way up the rock, and is eaten by every adult that finds it unfouled.
 
 In the water the Cup Bleak eats the gnats that fall on the cold surface, the Mud Silverside the midge larvae of the
 middle, the Mud Tilapia the Mud Weed, and the Run Mudfish the worms of the cobbles; nothing hunts any of them but people
@@ -292,17 +293,20 @@ follows to the doorstep of Drinkwater, and the post marks nothing he knows.
 
 ### The floor boss
 
-**The Tor Dam.** The oldest female of the island, on the great mound at the foot of the Roof Stair in the Nests, where
-the Lee Stair comes out, her clutch beneath her warm in the rot. A raid. Hers is the one clutch the island's year does
-not govern: she has laid on the day the last was out for as long as there has been a mound, so there is always a clutch
-at term under her, and a clutch at term comes out to the shaking of the ground. In **On the Mound** she holds it and her
-tail sweeps three paces of it; in **Off the Mound** the first heavy fight shakes the clutch out, the hatchlings pour
-from the mound and up the rock, and she leaves it for the first time in the year, at a run, round the raid. The hind leg
-is the part: broken, she cannot run, and the second phase is a walk. The tell is the mound, which steams a little in the
-cold hours and whose top moves a breath before the clutch comes. *The false story.* **The Dung Cloak**: that a party
-smeared with the hatchlings' dung is passed over by the adults, as the fetchers of Drinkwater are, so the raid smears
-itself before it goes down the Lee Stair. Dung hides a smell from a lizard that hunts by scent, and the Dam guards her
-mound by sight and has the raid in view.
+**Nestrasp, the Long Hatch.** The hatch of the great mound at the foot of the Roof Stair in the Nests, where the Lee
+Stair comes out. A raid. Every female of the floor lays one egg in that mound on Nest Day as she passes it to dig her
+own, so it holds the floor's young in one heap, and the heap hatches through the year as it warms and cools, so that
+there is always a hatch at term under it. The hamlet names it for the sound of the day it is laid in: the nest, and the
+rasp of the diggers under the grass. In **Under the Mound** it comes up through the earth in knots that fasten on
+whoever stands nearest and in heaves that throw the front rank down; in **The River** it leaves the mound as one dark
+sheet that pours across the Nests and up the Tor's rock, and what it rolls over is fouled (poisoned); in **The Mothers
+Come** the females, drawn by the smell of it, come in along the lanes scratching, and the hatch is driven off the mound
+and through the raid. The rear of the hatch is the part: the last clumps carry the egg tooth, and with the rear
+scattered there is nothing for the rest to follow, and the third phase is a line and not a sheet. The tell is the mound,
+which steams a little in the cold hours and whose grass lies outward from it a breath before the hatch comes. *The false
+story.* **The Last Egg**: that a hatch has a last egg and runs out, so the raid holds the last landing of the Lee Stair
+and lets it go by. The mound has been laid in on every Nest Day since there was a mound, and it comes up again behind
+whoever waited.
 
 ### The flower and the fish of legend
 
@@ -341,9 +345,9 @@ Design reasons the content does not state:
   on 86, for the lids of the Reserve's jars and the posts of the Shelf Houses' doors. Flour, steel and cloth are the
   dear things: a knife is handed down, and a binding is washed and used again.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
-  open. Between 81 and 82 that is the Old Fulmar on the Landing of the Stack: until she is down nothing comes up the
+  open. Between 81 and 82 that is Hanklay on the Landing of the Stack: until she is down nothing comes up the
   Stair Cleft, Drinkwater has no flour, steel, cloth, stockfish or oil, and the hides stack on the shelf roofs. Between
-  82 and 83 it is the Tor Dam at the foot of the Roof Stair: until a raid has taken her nothing goes up, Haulout buys
+  82 and 83 it is Nestrasp at the foot of the Roof Stair: until a raid has taken the hatch nothing goes up, Haulout buys
   no hide or fibre and sends no ash or oil, and the Hide Shed limes with the poorer ash of burnt palm leaf.
 - Wood is scarce, and the content marks it so. The only wood that grows on the floor is fan-palm stem, hard-rinded and
   soft at the heart, cut by stint from a tree the wind has thrown or one that has died and claimed by the household
@@ -360,7 +364,7 @@ Design reasons the content does not state:
   Cleft. Medicine is the Mud's brine to wash a bite, kelp-ash lye on its edges, a binding drawn tight and left three
   days, and the flower's root chewed on a long walk.
 - The keys that finish good gear come from fights read rightly: a Brown Monitor's jaw plate, a Nest Mother's throat
-  scale, a Palm Hatchling's forefoot, the Waterhole Monitor's tail bone, the Tor Dam's hind claw and the two fish.
+  scale, a Palm Hatchling's forefoot, the Waterhole Monitor's tail bone, Nestrasp's egg tooth and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Brown
 Deer** (Venison), about all day and all year on the open grass between the Near Stand and the Long Stand; and the **Rasp
@@ -421,14 +425,14 @@ come over the sill when he is fed. The part it has wrong is why.
   and fed from a floor above, that the people came up a stair and are flayers and salters and not fishers, and that the
   Tor is a horseshoe with a gorge through it and a draught in it.
 - **Canon.** Nothing: floor 82 has no place in the source, and the Brown and Drinkwater are the stratum's names.
-- **Against the stratum sketch.** The roster, both bosses and their false stories are as it gives them, and the serpent
-  is left unwritten as it says. The book adds the Thread, the Cup and the Mud with their gradient of salt, the Fetch,
+- **Against the stratum sketch.** The roster, the field boss and its false story are as it gives them, and the serpent
+  is left unwritten as it says. The floor boss is the stratum page's: a hatch and not a single female. The book adds the Thread, the Cup and the Mud with their gradient of salt, the Fetch,
   Nest Day's sound and bread, the Reserve and the Bone Hollow, the three tells of the tower, the Brown Deer and Rasp
   Quail as game, and the goods and their directions: hide and fibre up, monitor hide and fibre down to 81, flour from
   48, steel from 72, flax cloth from 79, stockfish from 58, oil from 81, ash and seal oil from 83, lime from 85, a
   little bristlecone from 86. It places the hamlet as seven households from the Tan-Yard of Nolfret on 39, which the
   sketch leaves open; sets the Post on the sill-bank with the Waterhole Monitor under the Post Rock beside the only path
-  to the Chine; and keeps the Tor Dam's mound at the foot of the Roof Stair by making the tower go over the back of the
+  to the Chine; and keeps the great mound at the foot of the Roof Stair by making the tower go over the back of the
   Tor and down its inner face. It makes fan-palm stem the wood that grows on the floor: a palm is not timber, and the
   dead bristlecone of 86 that the sketch calls the one timber of the stratum is bought here only for lids and
   door-posts.

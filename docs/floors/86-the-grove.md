@@ -227,8 +227,8 @@ that scratches in the needle mould under the old trees for seed and eats the Nee
 bough with its eggs in a scrape. The **Cache Raven** eats the cone and the seed and buries what it cannot eat, and eats the
 grouse's eggs and whatever dies in a grike and is not taken first; it has no other food. The **Keening Raven** is the oldest
 of its kind on the floor and eats the same, and has learnt more. The **Grike Root** feeds on what falls into the crack it
-runs in, a dead hare, a dropped cone, a nest, a grouse that missed its footing, and on the water at the foot; the
-**Taproot** is the Grove's own root and takes what the whole Grove takes. The **Stair Swiftlet** eats the **Beck Midge**,
+runs in, a dead hare, a dropped cone, a nest, a grouse that missed its footing, and on the water at the foot;
+**Grikevein** is the Grove's own root and takes what the whole Grove takes. The **Stair Swiftlet** eats the **Beck Midge**,
 a small fly that breeds in the pools of the Beck and rises from it at dusk in clouds, and the swiftlets of the tower would
 starve if the Beck were not there. The **Cleft Shrimp** is a white blind shrimp of the Cleft Pool that eats what the
 spring brings, and the midge larvae eat the film on the Beck's stones.
@@ -292,10 +292,11 @@ On bare stone the raid's own feet are all it needs.
 
 ### The floor boss
 
-**The Taproot.** The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends. The trees
+**Grikevein, the Shared Root.** The root the whole Grove shares, filling the Hold at the head of the Cleft where the stair ends. The trees
 of the Grove have died by strips for as long as there have been trees, and the living strip of each has grown, down through
 the cracks, into this one root, which comes into the chamber from every side and holds the stair as a root holds a crack:
-the room is the creature. It hunts nothing and has never taken what it was not given. A raid. In *Grip* it holds the steps
+the room is the creature. Drywood calls it Grikevein, for the grikes it runs in and the one vein that every dead tree's
+living strip has become. It hunts nothing and has never taken what it was not given. A raid. In *Grip* it holds the steps
 and the fighters on them (pinned), on a pull that runs back through the walls. In *Close* the walls draw in on the beat of
 the sap. The part is **the Gall**: a swelling of resin and root as big as a cask in the roof of the Hold above the stair's
 last step, where every strip comes together, and it is the only place the grip and the closing are fed from. A root cut
@@ -338,11 +339,11 @@ Design reasons the content does not state:
   not read is sold as the cheapest wood. Flour and steel are the dear things, and an iron wedge is handed down with the
   household's frame.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 85 and 86 that is the Elder Crab in the Blowhole of the Reef: until a raid has taken it no wood goes down the
+  Between 85 and 86 that is Ringhouse, the Shell Hermit, in the Blowhole of the Reef: until a raid has taken it no wood goes down the
   stair and no flour, steel or lime comes up, and Drywood eats its stock and what the hare gives it. Between 86 and 87 it is
-  the Taproot in the Hold of the Cleft: until a raid has taken it, the nests still fall in the Rain, but no felt or salt
-  comes down and no wood goes up. Wood reaches 88, 89 and 90 only when every flight between is open, and the Roof Centipede
-  in the cave of 87 is the next after the Taproot.
+  Grikevein in the Hold of the Cleft: until a raid has taken it, the nests still fall in the Rain, but no felt or salt
+  comes down and no wood goes up. Wood reaches 88, 89 and 90 only when every flight between is open, and Hushline
+  in the cave of 87 is the next after Grikevein.
 - Wood is not scarce here, and the content marks it so: it is the floor's trade, and the one timber of ten floors. The only
   wood is the dead bristlecone, sold by the years in it, and a living tree is never cut. It makes every frame, plank, haft,
   pole, wedge-handle and Way, and fuels the Slow Fire, and the Clamps burn it to charcoal. Armour is a coat of felt from
@@ -355,7 +356,7 @@ Design reasons the content does not state:
   cakes, flatbread on the hot floor, rain caps stewed in broth, and needle tea. Medicine is resin on a cut, which seals it,
   houseleek juice on a burn, needle tea for a cough, and nest broth for the old and the sick.
 - The keys that finish good gear come from fights read rightly: a Grike Root's knot, a Cache Raven's pinion, a Stair
-  Swiftlet's wing-claw, the Keening Raven's throat-feather, the Taproot's gall-resin, a shard of the Pipe Tree's crown, and
+  Swiftlet's wing-claw, the Keening Raven's throat-feather, Grikevein's gall-resin, a shard of the Pipe Tree's crown, and
   the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Clint Hare**
@@ -406,7 +407,7 @@ one. The count is one. The book says no more, and does not say what became of th
 - The Elder Tree's age, which the Reader has not counted and has never been shown the wood to count.
 - The depth of the grikes, and where the Sink goes beyond the first of the dark.
 - The first Reader, whoever cut the stair in the Cleft's wall, and who sat in the hollow.
-- What the Hold is, behind the Taproot, and what is at the head of the stair beyond it.
+- What the Hold is, behind Grikevein, and what is at the head of the stair beyond it.
 - The Rain's own source: the Grove has not seen the cave the river comes from, though Lampmouth's households came up
   the Cleft stair through it and the porters of 87 still cross between the stairs; its people go no higher than the
   Hold, and it has nothing to call the source by but the Rain.
@@ -423,7 +424,7 @@ one. The count is one. The book says no more, and does not say what became of th
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the flower are
   as the sketch gives them. The book adds the Rain Pool, the Beck and the Sink as the waters; the Wet Rim, the Silver
   Ground and the Swell; the Plank Ways, the Reading Bench, the Cutters' Yard, the Clamps and the Tappers' Line; the Pipe Tree
-  as the Keening Raven's crown and the ring of hollow trunks that throws its voice; the Gall as the Taproot's part; the
+  as the Keening Raven's crown and the ring of hollow trunks that throws its voice; the Gall as Grikevein's part; the
   Clint Hare and the Seed Grouse as game; the Looking as the day, with its tally; the Master Trunk and the Reader's rule of
   the plinth; swiftlet nests as the cups of the Tappers and the sick-room; and the goods and their directions: wood,
   charcoal and resin down to 85, 84, 83, 82 and 81 and up through the cave to 88 and 90; flour from 48, steel from 72, cloth
@@ -439,11 +440,11 @@ one. The count is one. The book says no more, and does not say what became of th
   Ground. The Cleft has three levels besides its boss room, the Gorge Foot, the **Turning Well** (the book's Turn, renamed because "The Turn"
   is a boss pattern of floor 15) and the **Root Walls**, the path between two walls of root, which the book folds into the Hold; the boss room
   is the Hold, the round chamber at the head of the stair. The Keening Raven bars the Gorge Foot from the Silver Ground, where the Pipe Tree
-  stands. The stair into the floor starts from the Wellhead, floor 85's boss room, as that book names it. The Taproot has three phases where the
+  stands. The stair into the floor starts from the Wellhead, floor 85's boss room, as that book names it. Grikevein has three phases where the
   book names two, because the importer asks for three: Grip, Close and a third, the Sap Beat, in which two Grike Roots come down the walls; the
   Keening Raven's second phase calls two Cache Ravens of the nearest stretches, because each boss needs one phase of reinforcements.
 - **In what the engine does.** A creature's own moves are granted through its first natural weapon, which the importer mounts on the part
-  that carries the jaws: the knot (`bulb`) of a Grike Root and the Gall (`bulb`) of the Taproot, and the head of the Keening Raven. Breaking
+  that carries the jaws: the knot (`bulb`) of a Grike Root and the Gall (`bulb`) of Grikevein, and the head of the Keening Raven. Breaking
   one takes away every move the creature has of its own, and it is the part the key is taken from. The Cache Raven's pinion and the Swiftlet's
   wing-claw are parts that carry no move. No encounter table reads a crack, so the Grike Root is met in the zones and the Cleft whether or not
   the party stands over a grike, and its withdrawal for the day, the Cache Raven's walking off after the stone, the lamp that keeps the
@@ -462,5 +463,5 @@ one. The count is one. The book says no more, and does not say what became of th
   venom, which the book does not give and the four kinds ask, and a tonic of needle tips; the nets of hair rope are from Ropehead. The weapons of
   the shops are the spear with the shaft of dead bristlecone and the adze; the felling pole, the wedge-maul as a mace, the hooked cache-pole as a
   halberd, the knife and a billhook are the benches'. The Keening Raven's throat-feather goes into a banded pole, which the Wedge Store's quest
-  also gives, the Pipe Tree's shard into a hook-pole, the Taproot's gall-resin into a round, and the carp's scale and the burbot's ear-stone
+  also gives, the Pipe Tree's shard into a hook-pole, Grikevein's gall-resin into a round, and the carp's scale and the burbot's ear-stone
   into a spear. No moment names the day of the year or says what the floor has wrong.

@@ -380,12 +380,12 @@
     {
       "card": "boss",
       "id": "the-tomb-warden",
-      "title": "The Tomb-Warden",
+      "title": "Mortlock The Tomb-Warden",
       "floor": 97,
       "room": "wardens-chamber",
       "creature": {
         "id": "the-tomb-warden",
-        "name": "The Tomb-Warden",
+        "name": "Mortlock The Tomb-Warden",
         "plural": "Tomb-Wardens",
         "floor": 97,
         "zones": [

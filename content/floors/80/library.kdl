@@ -147,16 +147,16 @@ book "Rib and Reed" {
     from how="quest" id="quills-for-the-sweepers"
 }
 
-item "The Elder's Plate" {
+item "The Mane and the Scale" {
     rarity "epic"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "The Elder's Plate" {
+book "The Mane and the Scale" {
     craft "carpentry"
-    teaches "make-bowl-plate-maul"
+    teaches "make-mane-wrapped-maul"
     min-proficiency 890
     from how="find" id="Nesting Bowl"
     copies 1

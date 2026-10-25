@@ -1,20 +1,20 @@
 // Imported from content cards.
-// The Elder Crab, lord of floor 85. A coconut crab the size of a table, with a great claw that cracks a shield rim and a lesser claw that cuts. He sits in the round room at the top of the Dust Stair, where the pillar's shaft opens in the floor and a fine salt rain falls, and he eats what the heave throws up.
+// Ringhouse The Shell Hermit, lord of floor 85. A coconut crab the size of a table that wears the dome of a dead tortoise the biggest heave of a lifetime threw up the shaft, its growth rings too close to count, with the great claw shut across the mouth like a door. He sits in the round room at the top of the Dust Stair where the shaft opens in the floor and a fine salt rain falls, and he eats what the heave throws up.
 
 world {
-    pattern "At the Edge (The Elder Crab)" {
+    pattern "Shut (Ringhouse The Shell Hermit)" {
     }
 
-    pattern "On the Walls" {
+    pattern "Out of the House" {
     }
 
-    pattern "The Swap" {
+    pattern "Cracked House" {
     }
 
-    pattern "The Small Claw" {
+    pattern "The Empty House" {
     }
 
-    boss "The Elder Crab" {
+    boss "Ringhouse The Shell Hermit" {
         location "The Wellhead"
         sentinel "Coconut Crab"
         reward "Shield-Cracker Hammer"
@@ -23,197 +23,189 @@ world {
         col 4473490
         raid-min-level 93
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="At the Edge (The Elder Crab)" hp=7231
-        phase 2 below-hp=640 pattern="On the Walls" hp=6829
-        phase 3 below-hp=300 pattern="The Swap" hp=6026
+        phase 1 below-hp=1000 pattern="Shut (Ringhouse The Shell Hermit)" hp=7231
+        phase 2 below-hp=640 pattern="Out of the House" hp=6829
+        phase 3 below-hp=300 pattern="Cracked House" hp=6026
     }
 }
 
 battle {
-    cue "elder-crab-shaft-drawing-in"
-    cue "elder-crab-cutting-claw-lifting"
-    cue "elder-crab-salt-rain-thickening"
-    cue "elder-crab-great-claw-rising"
-    cue "elder-crab-great-claw-opening-wide"
-    cue "elder-crab-shell-climbing-the-wall"
-    cue "elder-crab-legs-letting-go-overhead"
-    cue "elder-crab-grit-trickling-down-the-wall"
-    cue "elder-crab-great-claw-hanging-hurt"
-    cue "elder-crab-claws-trading-places"
-    cue "elder-crab-lesser-claw-opening-wide"
-    cue "elder-crab-lesser-claw-lifting-off-the-wall"
+    cue "ringhouse-dome-rocking-back"
+    cue "ringhouse-house-driving-forward"
+    cue "ringhouse-shell-grinding-round-on-the-stone"
+    cue "ringhouse-shaft-drawing-in"
+    cue "ringhouse-soft-body-on-the-wall"
+    cue "ringhouse-breath-lifting-the-empty-dome"
+    cue "ringhouse-dome-sliding-on-the-wet-floor"
+    cue "ringhouse-crack-opening-along-the-dome"
+    cue "ringhouse-half-body-leaning-out"
+    cue "ringhouse-dome-lifting-clear-of-the-floor"
 
-    // The lesser claw takes a fighter at the waist and holds him at the lip of the shaft.
-    ability "elder-crab-cutting-claw-hold" tags="melee heavy edged natural at-the-edge-the-elder-crab" {
-        intent "damage" "control" "single"
-        phases startup=28 resolve=3 recovery=42
-        cost stamina=18
-        selector "enemy"
-        effect "damage" scale=3000 channel="slash" {
-            on-hit {
-                effect "apply-status" "pinned" ticks=144
-            }
-        }
-        telegraph at=0 cue="elder-crab-shaft-drawing-in" specificity=2
-        telegraph at=14 cue="elder-crab-cutting-claw-lifting" specificity=3
-        interrupt by="stagger"
-        cooldown 340
-    }
-
-    // The breath comes up the shaft cold and wet and strong enough to lay a standing person down.
-    ability "elder-crab-shaft-breath" tags="melee area blunt natural at-the-edge-the-elder-crab" {
-        intent "damage" "single"
-        phases startup=26 resolve=3 recovery=40
-        cost stamina=14
-        selector "enemy"
-        effect "damage" scale=1200 channel="blunt" {
-            on-hit {
-                effect "apply-status" "downed" ticks=60
-            }
-        }
-        telegraph at=0 cue="elder-crab-shaft-drawing-in" specificity=2
-        telegraph at=12 cue="elder-crab-salt-rain-thickening" specificity=3
-        interrupt by="stagger"
-        cooldown 280
-    }
-
-    // The great claw closes on the rim of a shield and cracks it.
-    ability "elder-crab-great-claw-crack" tags="melee heavy blunt natural at-the-edge-the-elder-crab" {
+    // The crab drives the whole house across the wet floor at one fighter, and the edge of the dome takes him off his feet.
+    ability "ringhouse-shell-ram" tags="melee heavy blunt natural shut-ringhouse-the-shell-hermit" {
         intent "damage" "single"
         phases startup=34 resolve=3 recovery=44
-        cost stamina=22
+        cost stamina=26
         selector "enemy"
         effect "damage" scale=3400 channel="blunt" {
             on-hit {
-                effect "apply-status" "armor-cracked" ticks=216
+                effect "apply-status" "downed" ticks=64
             }
         }
-        telegraph at=0 cue="elder-crab-great-claw-rising" specificity=2
-        telegraph at=18 cue="elder-crab-great-claw-opening-wide" specificity=3
+        telegraph at=0 cue="ringhouse-dome-rocking-back" specificity=2
+        telegraph at=18 cue="ringhouse-house-driving-forward" specificity=3
         interrupt by="stagger"
         cooldown 380
     }
 
-    // The crab lets go of the wall above and drops on whoever stands at the middle of the room.
-    ability "elder-crab-wall-drop" tags="melee heavy blunt natural on-the-walls" {
-        intent "damage" "control" "single"
-        phases startup=36 resolve=3 recovery=44
-        cost stamina=20
+    // The great claw that shuts the mouth of the house opens a hand's breadth and cracks the rim of the nearest shield.
+    ability "ringhouse-door-claw-crack" tags="melee skill blunt natural shut-ringhouse-the-shell-hermit" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=11
         selector "enemy"
-        effect "damage" scale=3200 channel="blunt" {
+        effect "damage" scale=1700 accuracy=2 channel="blunt" {
             on-hit {
-                effect "apply-status" "pinned" ticks=126
+                effect "apply-status" "armor-cracked" ticks=50
             }
         }
-        telegraph at=0 cue="elder-crab-shell-climbing-the-wall" specificity=2
-        telegraph at=20 cue="elder-crab-legs-letting-go-overhead" specificity=3
+        telegraph at=0 cue="ringhouse-dome-rocking-back" specificity=1
+        interrupt by="stagger"
+        cooldown 140
+    }
+
+    // The crab turns the house on the wet floor and its rim sweeps everyone standing close.
+    ability "ringhouse-house-turn" tags="melee area blunt natural shut-ringhouse-the-shell-hermit cracked-house" {
+        intent "damage" "area"
+        phases startup=24 resolve=3 recovery=35
+        cost stamina=15
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1300 accuracy=1 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=60
+            }
+        }
+        telegraph at=0 cue="ringhouse-shell-grinding-round-on-the-stone" specificity=2
+        interrupt by="stagger"
+        cooldown 270
+    }
+
+    // Out of its house on the draw of a heave, the crab climbs the wall and drops on whoever stands in the middle of the room.
+    ability "ringhouse-wall-drop" tags="melee heavy blunt natural out-of-the-house" {
+        intent "damage" "control" "single"
+        phases startup=34 resolve=3 recovery=44
+        cost stamina=26
+        selector "enemy"
+        effect "damage" scale=3300 channel="blunt" {
+            on-hit {
+                effect "apply-status" "pinned" ticks=49
+            }
+        }
+        telegraph at=0 cue="ringhouse-shaft-drawing-in" specificity=2
+        telegraph at=16 cue="ringhouse-soft-body-on-the-wall" specificity=3
         interrupt by="stagger"
         cooldown 360
     }
 
-    // The crab's claws bring the salt grit of the wall down on the raid.
-    ability "elder-crab-grit-fall" tags="melee area blunt natural on-the-walls" {
-        intent "damage" "single"
-        phases startup=24 resolve=3 recovery=38
-        cost stamina=12
-        selector "enemy"
-        effect "damage" scale=1100 channel="blunt" {
+    // The heave's breath lifts the empty dome and slides it across the floor into the raid.
+    ability "ringhouse-empty-house-slide" tags="melee area blunt natural out-of-the-house" {
+        intent "damage" "area"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1400 accuracy=1 channel="blunt" {
             on-hit {
-                effect "drain" gauge="poise" amount=40
+                effect "apply-status" "off-balance" ticks=75
             }
         }
-        telegraph at=0 cue="elder-crab-grit-trickling-down-the-wall" specificity=2
+        telegraph at=0 cue="ringhouse-breath-lifting-the-empty-dome" specificity=2
+        telegraph at=12 cue="ringhouse-dome-sliding-on-the-wet-floor" specificity=3
         interrupt by="stagger"
-        cooldown 260
+        cooldown 300
     }
 
-    // The lesser claw reaches down from the wall and cuts.
-    ability "elder-crab-lesser-claw-snip" tags="melee skill edged natural on-the-walls" {
+    // While the crab is out of its house the small claw cuts at the nearest fighter's leg.
+    ability "ringhouse-cutting-claw-snip" tags="melee skill edged natural out-of-the-house" {
         intent "damage" "single"
-        phases startup=14 resolve=2 recovery=24
+        phases startup=13 resolve=2 recovery=23
         cost stamina=10
         selector "enemy"
-        effect "damage" scale=1500 accuracy=2 channel="slash" {
+        effect "damage" scale=1600 accuracy=2 channel="slash" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=112
+                effect "apply-status" "bleeding" ticks=67
             }
         }
-        telegraph at=0 cue="elder-crab-shell-climbing-the-wall" specificity=1
+        telegraph at=0 cue="ringhouse-shaft-drawing-in" specificity=1
+        interrupt by="stagger"
+        cooldown 100
+    }
+
+    // The crab fights half in and half out of the cracked dome, and the lunge carries the broken rim into the front fighter.
+    ability "ringhouse-cracked-rim-lunge" tags="melee heavy blunt natural cracked-house" {
+        intent "damage" "single"
+        phases startup=30 resolve=3 recovery=42
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3300 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "downed" ticks=67
+            }
+        }
+        telegraph at=0 cue="ringhouse-crack-opening-along-the-dome" specificity=2
+        telegraph at=15 cue="ringhouse-half-body-leaning-out" specificity=3
+        interrupt by="stagger"
+        cooldown 380
+    }
+
+    // The claw at the crack closes on whoever stands within reach of the dome's edge.
+    ability "ringhouse-cracked-claw-pinch" tags="melee skill edged natural cracked-house" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=11
+        selector "enemy"
+        effect "damage" scale=1700 accuracy=2 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=67
+            }
+        }
+        telegraph at=0 cue="ringhouse-crack-opening-along-the-dome" specificity=1
         interrupt by="stagger"
         cooldown 110
     }
 
-    // With the great claw hurt, the crab swaps hands, and the swap costs it a round; the claw that comes up now cracks a rim from the side the raid is standing at.
-    ability "elder-crab-swapped-hand-crack" tags="melee heavy blunt natural the-swap" {
+    // The old story has a crab out of its house helpless, so the raid takes the dome from the shaft's lip; the crab comes down off the wall onto whoever stands where the house was.
+    ability "ringhouse-empty-house-bluff" tags="melee heavy blunt natural the-empty-house" {
         intent "damage" "single"
-        phases startup=36 resolve=3 recovery=44
-        cost stamina=22
+        phases startup=28 resolve=3 recovery=40
+        cost stamina=12
         selector "enemy"
-        effect "damage" scale=3200 channel="blunt" {
-            on-hit {
-                effect "apply-status" "armor-cracked" ticks=216
-            }
-        }
-        telegraph at=0 cue="elder-crab-great-claw-hanging-hurt" specificity=2
-        telegraph at=20 cue="elder-crab-claws-trading-places" specificity=3
-        telegraph at=30 cue="elder-crab-lesser-claw-opening-wide" specificity=3
+        effect "damage" scale=2600 channel="blunt"
+        telegraph at=0 cue="ringhouse-shaft-drawing-in" specificity=2
+        telegraph at=14 cue="ringhouse-dome-lifting-clear-of-the-floor" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        cooldown 340
     }
 
-    // From the side the claws have traded to, the lesser claw reaches out and tears at the nearest fighter.
-    ability "elder-crab-lesser-claw-reach" tags="melee skill edged natural the-swap" {
-        intent "damage" "single"
-        phases startup=16 resolve=2 recovery=28
-        cost stamina=10
-        selector "enemy"
-        effect "damage" scale=1500 accuracy=2 channel="slash" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=84
-            }
-        }
-        telegraph at=0 cue="elder-crab-lesser-claw-lifting-off-the-wall" specificity=1
-        interrupt by="stagger"
-        cooldown 120
-    }
-
-    // The small claw pinches and does no more than a pinch, which is the claw the old story has in mind.
-    ability "elder-crab-small-claw-pinch" tags="melee heavy edged natural the-small-claw" {
-        intent "damage" "single"
-        phases startup=36 resolve=3 recovery=40
-        cost stamina=18
-        selector "enemy"
-        effect "damage" scale=2400 channel="slash" {
-            on-hit {
-                effect "apply-status" "bleeding" ticks=112
-            }
-        }
-        telegraph at=0 cue="elder-crab-great-claw-hanging-hurt" specificity=2
-        telegraph at=20 cue="elder-crab-claws-trading-places" specificity=3
-        interrupt by="stagger"
-        cooldown 400
-    }
-
-    equipment "the-elder-crab-great-claw" slot="jaws" natural=#true {
+    equipment "ringhouse-the-shell-hermit-door-claw" slot="jaws" natural=#true {
         weapon family="crab-pincer" power=7 channel="blunt" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "elder-crab-cutting-claw-hold"
-        grants "elder-crab-shaft-breath"
-        grants "elder-crab-great-claw-crack"
-        grants "elder-crab-wall-drop"
-        grants "elder-crab-grit-fall"
-        grants "elder-crab-lesser-claw-snip"
-        grants "elder-crab-swapped-hand-crack"
-        grants "elder-crab-lesser-claw-reach"
-        grants "elder-crab-small-claw-pinch"
+        grants "ringhouse-shell-ram"
+        grants "ringhouse-door-claw-crack"
+        grants "ringhouse-house-turn"
+        grants "ringhouse-wall-drop"
+        grants "ringhouse-empty-house-slide"
+        grants "ringhouse-cutting-claw-snip"
+        grants "ringhouse-cracked-rim-lunge"
+        grants "ringhouse-cracked-claw-pinch"
+        grants "ringhouse-empty-house-bluff"
     }
 
-    equipment "the-elder-crab-lesser-claw" slot="natural" natural=#true {
+    equipment "ringhouse-the-shell-hermit-cutting-claw" slot="natural" natural=#true {
         weapon family="slam" power=6 channel="slash" penetration=170 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
-    equipment "the-elder-crab-hide" slot="hide" natural=#true {
+    equipment "ringhouse-the-shell-hermit-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
@@ -224,8 +216,8 @@ battle {
         }
     }
 
-    // The shaft draws in a breath before every heave, and he moves on it. In the first part the lesser claw takes a fighter at the lip and the breath lays flat; in the second he climbs and drops on the middle of the room. A hurt great claw is swapped for the other, and the swap costs him a round. The great claw is taken from a broken foreleg. The lesser claw is not the weak one: the claw that cracks is the one the raid is standing at.
-    species "the-elder-crab" body="turtle" doctrine="warden" bulk=9000 tags="turtle boss fieldboss" {
+    // The shaft draws in a breath before every heave, and he moves on it: the dome rocks back to ram, or he leaves the house and climbs. The door claw is taken from a broken foreleg, and the empty house is not a trap but a weapon.
+    species "ringhouse-the-shell-hermit" body="turtle" doctrine="warden" bulk=9000 tags="turtle boss fieldboss" {
         attribute "might" 20
         attribute "agility" 8
         attribute "endurance" 19
@@ -237,82 +229,81 @@ battle {
         scale "blood" 3375
         scale "shock" 2250
         scale "poise" 2250
-        natural "the-elder-crab-great-claw"
-        natural "the-elder-crab-lesser-claw"
-        natural "the-elder-crab-hide"
+        natural "ringhouse-the-shell-hermit-door-claw"
+        natural "ringhouse-the-shell-hermit-cutting-claw"
+        natural "ringhouse-the-shell-hermit-hide"
         ability "advance"
     }
 
-    // Sits at the lip of the shaft and takes the nearest fighter in the lesser claw, the breath that comes up the shaft laying the raid flat, and cracks a shield rim with the great claw.
-    doctrine "the-elder-crab-phase-1" {
+    // Sits in the dome with the door claw shut across its mouth, ramming the house at the nearest fighter, cracking a shield rim through the gap and turning the rim of the dome on those close.
+    doctrine "ringhouse-the-shell-hermit-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="elder-crab-great-claw-crack" target="highest(threat)"
-        rule do="elder-crab-cutting-claw-hold" target="highest(threat)"
-        rule do="elder-crab-shaft-breath" target="highest(threat)"
+        rule do="ringhouse-shell-ram" target="highest(threat)"
+        rule do="ringhouse-door-claw-crack" target="highest(threat)"
+        rule do="ringhouse-house-turn"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Climbs the walls of the room and drops on whoever stands at the middle, bringing the grit down while he is up.
-    doctrine "the-elder-crab-phase-2" {
+    // On the draw of a heave he leaves the dome and climbs the walls to drop on the middle of the room, while the breath slides the empty house across the floor.
+    doctrine "ringhouse-the-shell-hermit-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="elder-crab-wall-drop" target="highest(threat)"
-        rule do="elder-crab-lesser-claw-snip" target="highest(threat)"
-        rule do="elder-crab-grit-fall" target="highest(threat)"
+        rule do="ringhouse-wall-drop" target="highest(threat)"
+        rule do="ringhouse-cutting-claw-snip" target="highest(threat)"
+        rule do="ringhouse-empty-house-slide"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // With the great claw hurt he swaps hands, and the swap costs him a round; the breath of the heave carries the film of the lens up the shaft in a cloud.
-    doctrine "the-elder-crab-phase-3" {
+    // The empty dome has split along its rim on the wall, and he gets back into it and fights half in and half out, lunging with the broken edge and pinching with the claw at the crack.
+    doctrine "ringhouse-the-shell-hermit-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="elder-crab-swapped-hand-crack" target="highest(threat)"
-        rule do="elder-crab-lesser-claw-reach" target="highest(threat)"
+        rule do="ringhouse-cracked-rim-lunge" target="highest(threat)"
+        rule do="ringhouse-cracked-claw-pinch" target="highest(threat)"
+        rule do="ringhouse-house-turn"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="The Elder Crab" species="the-elder-crab" sentinel="coconut-crab" {
-        phase below=1000 doctrine="the-elder-crab-phase-1" {
+    boss mirrors-boss="Ringhouse The Shell Hermit" species="ringhouse-the-shell-hermit" sentinel="coconut-crab" {
+        phase below=1000 doctrine="ringhouse-the-shell-hermit-phase-1" {
         }
-        phase below=640 doctrine="the-elder-crab-phase-2" {
+        phase below=640 doctrine="ringhouse-the-shell-hermit-phase-2" {
         }
-        phase below=300 doctrine="the-elder-crab-phase-3" {
+        phase below=300 doctrine="ringhouse-the-shell-hermit-phase-3" {
         }
-        pattern "At the Edge (The Elder Crab)" tag="at-the-edge-the-elder-crab"
-        pattern "On the Walls" tag="on-the-walls"
-        pattern "The Swap" tag="the-swap"
-        pattern "The Small Claw" tag="the-small-claw"
-        drop part="forelegs" item="Elder Crab's Great Claw"
+        pattern "Shut (Ringhouse The Shell Hermit)" tag="shut-ringhouse-the-shell-hermit"
+        pattern "Out of the House" tag="out-of-the-house"
+        pattern "Cracked House" tag="cracked-house"
+        pattern "The Empty House" tag="the-empty-house"
+        drop part="forelegs" item="Ringhouse's Door Claw"
     }
 }
 
 text {
-    term "cue" "elder-crab-shaft-drawing-in" "the shaft in the floor drawing in a breath"
-    term "cue" "elder-crab-cutting-claw-lifting" "the lesser claw lifting from the floor"
-    term "cue" "elder-crab-salt-rain-thickening" "the fine salt rain thickening"
-    term "cue" "elder-crab-great-claw-rising" "the great claw rising over the shell"
-    term "cue" "elder-crab-great-claw-opening-wide" "the great claw opening wide"
-    term "cue" "elder-crab-shell-climbing-the-wall" "the shell climbing the wall of the room"
-    term "cue" "elder-crab-legs-letting-go-overhead" "the legs letting go overhead"
-    term "cue" "elder-crab-grit-trickling-down-the-wall" "grit trickling down the wall"
-    term "cue" "elder-crab-great-claw-hanging-hurt" "the great claw hanging hurt from the shell"
-    term "cue" "elder-crab-claws-trading-places" "the claws trading places"
-    term "cue" "elder-crab-lesser-claw-opening-wide" "the lesser claw opening wide"
-    term "cue" "elder-crab-lesser-claw-lifting-off-the-wall" "the lesser claw lifting off the wall"
-    term "ability" "elder-crab-cutting-claw-hold" "hold in the cutting claw"
-    term "ability" "elder-crab-shaft-breath" "breath of the shaft"
-    term "ability" "elder-crab-great-claw-crack" "crack of the great claw"
-    term "ability" "elder-crab-wall-drop" "drop from the wall"
-    term "ability" "elder-crab-grit-fall" "grit from the wall"
-    term "ability" "elder-crab-lesser-claw-snip" "snip of the lesser claw"
-    term "ability" "elder-crab-swapped-hand-crack" "crack with the swapped hands"
-    term "ability" "elder-crab-lesser-claw-reach" "reach of the lesser claw"
-    term "ability" "elder-crab-small-claw-pinch" "pinch of the small claw"
-    term "equipment" "the-elder-crab-great-claw" "great claw"
-    term "equipment" "the-elder-crab-lesser-claw" "lesser claw"
-    term "species" "the-elder-crab" "the elder crab" plural="elder crabs"
+    term "cue" "ringhouse-dome-rocking-back" "the dome rocking back on its rim"
+    term "cue" "ringhouse-house-driving-forward" "the whole house driving forward on the wet floor"
+    term "cue" "ringhouse-shell-grinding-round-on-the-stone" "the shell grinding round on the stone"
+    term "cue" "ringhouse-shaft-drawing-in" "the shaft drawing in a breath"
+    term "cue" "ringhouse-soft-body-on-the-wall" "the soft body climbing the wall above the middle of the room"
+    term "cue" "ringhouse-breath-lifting-the-empty-dome" "the breath lifting the empty dome"
+    term "cue" "ringhouse-dome-sliding-on-the-wet-floor" "the dome sliding on the wet floor"
+    term "cue" "ringhouse-crack-opening-along-the-dome" "the crack opening along the dome"
+    term "cue" "ringhouse-half-body-leaning-out" "the half-body leaning out of the crack"
+    term "cue" "ringhouse-dome-lifting-clear-of-the-floor" "the dome lifting clear of the floor"
+    term "ability" "ringhouse-shell-ram" "shell ram"
+    term "ability" "ringhouse-door-claw-crack" "door claw crack"
+    term "ability" "ringhouse-house-turn" "house turn"
+    term "ability" "ringhouse-wall-drop" "wall drop"
+    term "ability" "ringhouse-empty-house-slide" "empty house slide"
+    term "ability" "ringhouse-cutting-claw-snip" "cutting claw snip"
+    term "ability" "ringhouse-cracked-rim-lunge" "cracked rim lunge"
+    term "ability" "ringhouse-cracked-claw-pinch" "cracked claw pinch"
+    term "ability" "ringhouse-empty-house-bluff" "empty house bluff"
+    term "equipment" "ringhouse-the-shell-hermit-door-claw" "door claw"
+    term "equipment" "ringhouse-the-shell-hermit-cutting-claw" "cutting claw"
+    term "species" "ringhouse-the-shell-hermit" "ringhouse the shell hermit" plural="shell hermits"
 }

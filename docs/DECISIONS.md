@@ -1305,7 +1305,7 @@ Belt Grouse. *Reversed by* an owner-approved representation for non-harvestable
 game species or a change to the book-backed roster.
 
 ### D143 — Give Floor 94's grafted tree a dedicated body plan
-Ascent content campaign, 2026-10-20. The Scion Tree has one stock, one collar and
+Ascent content campaign, 2026-10-20. Graftwick has one stock, one collar and
 nine named grafted limbs, a shape the existing `plant` plan cannot express. Add a
 floor-scoped `scion-tree` body plan and allow floor bestiary parts to define one;
 the Crown stratum's no-new-plan rule has this one exception. *Reversed by* a
@@ -1399,7 +1399,7 @@ Larder Hob, but is not a body-part harvest. Add `boss-reward` as an origin for a
 item directly named in a boss's reward field; such a key is guaranteed and has
 no harvest condition. Append the serialized `Origin` variant and bump
 `PACK_FORMAT` to 90; old packs remain rejected and must be rebuilt from KDL.
-*Reversed by* a book-backed change to the Larder Hob's reward.
+*Reversed by* a book-backed change to Hamblin's reward.
 
 ### D155 — Follow Floor 97's book for card counts
 Ascent content campaign, 2026-10-20. The Tomb-Warden's Court names five shop
@@ -1586,8 +1586,8 @@ armor in the world, imports on battle layer 2, and permits the apron book's 450 
 one-lower protection. This changes the public card format, not the compiled pack schema.
 *Reversed by* a book-backed change to the apron or its layering.
 
-### D182 — Harvest the Larder Hob's belt key from its torso
-Ascent content campaign, 2026-10-21. The book says breaking the Larder Hob's key ring yields the
+### D182 — Harvest Hamblin's belt key from its torso
+Ascent content campaign, 2026-10-21. The book says breaking Hamblin's key ring yields the
 Store Hall Key. Record a torso breakable on the boss and retain the key as its boss reward. This
 changes floor cards and battle content, not the public card format. *Reversed by* a book-backed
 change to the key ring harvest.
@@ -1601,7 +1601,7 @@ content. *Reversed by* a book-backed change to the coat or its harvest.
 ### D184 — Gate Floor 98's shortcut through the Tiger Gate
 Ascent content campaign, 2026-10-21. The Keeper's Gallery reaches the Winch Loft through the Tiger
 Gate, while the Long Hundred is beyond the tower. Connect the Gallery to the third level and make
-the Gallery Tiger open that shortcut after its defeat. This adds optional `barred_by` metadata to a
+Longpace open that shortcut after its defeat. This adds optional `barred_by` metadata to a
 country connection; an unbarred connection stays open. *Reversed by* a book-backed change to the route.
 
 ### D185 — Give Floor 98's breakable parts their own body plans
@@ -1695,3 +1695,25 @@ near 1.6× while keeping behavior (parallel decisions with serial remake) or cha
 invalidate this acceptance (simultaneous turns, shards). The acceptance binds this packet's
 identities; a freeze regenerates runs and must re-establish the binding before reusing the
 reading. *Reversed by* an owner re-grade on a new packet.
+
+### D197 — Name the Islands' lords and re-conceive four of them
+Content campaign, 2026-10-24. The ten lords of floors 81 to 90 carry a coined name and an epithet,
+as those of floors 21 to 40 do, the coined word taken from each floor's own trade: Hanklay,
+Nestrasp, Hauldrum, Beadrow, Ringhouse, Grikevein, Hushline, Feltwake, Gritharrow and Pugroll.
+Floors 82, 84, 85 and 87 also change what the lord is, from a single large animal in a round room to
+the hatch of a communal mound (a swarm), the standing rows of beetles in the Loft (a swarm), a crab
+wearing a tortoise's dome (a turtle) and a spider on one line (a spider). Keys, rewards, tempering
+keys, recipes and books named for the old bodies are renamed with them. Every body plan used already
+existed; the `centipede` plan of D174 has no creature left. *Reversed by* restoring the earlier
+lords from the commit before this change.
+
+### D198 — Name the remaining lords, re-conceive eight, and give three strata errands with stakes
+Content campaign, 2026-10-24. The lords of floors 71 to 80 and 91 to 99 carry a coined name and an
+epithet, as those of floors 21 to 40 do. Floors 62, 63, 68, 70, 76, 77, 79 and 80 also change what
+the lord is: a live lead pipe that knocks, the roof pigeons as one body, the Cleft's gas pooled on a
+stage, a cat holding the Reeve's rod, a tarn skin grown across a floor, the tower tree itself, a
+midge hatch that follows the raid's lamps, and three bulls that fight in turn. Floors 11 to 20, 31
+to 40 and 41 to 50 gain two errands each whose asker, reason and reward come from the floor's own
+country. No errand rewards a tempering key. None of this changes floors 1 to 10 or the shipped
+pack's content fingerprint. The new fights have not been exercised. *Reversed by* restoring the
+earlier lords and quest files from the commit before this change.

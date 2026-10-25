@@ -300,14 +300,14 @@
     },
     {
       "card": "boss",
-      "id": "the-grinder",
-      "title": "The Grinder",
+      "id": "gritharrow-the-paving-grub",
+      "title": "Gritharrow The Paving Grub",
       "floor": 89,
       "room": "the-paved-room",
       "creature": {
-        "id": "the-grinder",
-        "name": "The Grinder",
-        "plural": "Grinders",
+        "id": "gritharrow-the-paving-grub",
+        "name": "Gritharrow The Paving Grub",
+        "plural": "Paving Grubs",
         "floor": 89,
         "zones": [
           "the-paved-room"
@@ -326,7 +326,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-grinder-rasping-mouth",
+            "id": "gritharrow-the-paving-grub-rasping-mouth",
             "name": "rasping plates",
             "type": "rasp",
             "power": 9,
@@ -343,15 +343,15 @@
           "fire": 0
         },
         "moves": [
-          "grinder-floor-tear",
-          "grinder-grit-burst",
-          "grinder-rasping-bite",
-          "grinder-crack-the-joints",
-          "grinder-cross-the-pits",
-          "grinder-pit-surge",
-          "grinder-dark-flag-fall",
-          "grinder-under-slab-cross",
-          "grinder-rumored-pale-break"
+          "gritharrow-floor-tear",
+          "gritharrow-grit-burst",
+          "gritharrow-rasping-bite",
+          "gritharrow-crack-the-joints",
+          "gritharrow-cross-the-pits",
+          "gritharrow-pit-surge",
+          "gritharrow-dark-flag-fall",
+          "gritharrow-under-slab-cross",
+          "gritharrow-rumored-pale-break"
         ],
         "behavior": {
           "doctrine": "lurk",
@@ -367,7 +367,7 @@
         "breakable": [
           {
             "part": "head",
-            "drop": "the-grinder-s-rasping-plate",
+            "drop": "gritharrow-s-rasping-plate",
             "disables": []
           }
         ],
@@ -380,7 +380,7 @@
           "defense": 0
         },
         "lore": "A Sandstone Grub the size of a cart, in the Paved Room at the foot of the Pillar's shaft. It has eaten the sandstone block from below and works through the chamber's flags, leaving pink-grey cast in the seams.",
-        "tell": "A dark flag that thuds is a skin over a gallery; a pale flag that rings stands on rock. Under the floor the Grinder opens pits from below, then comes through the flags, and finally crosses by its galleries. Its mouth carries the rasping plates; broken, they stop it taking more floor.",
+        "tell": "A dark flag that thuds is a skin over a gallery; a pale flag that rings stands on rock. Under the floor Gritharrow opens pits from below, then comes through the flags, and finally crosses by its galleries. Its mouth carries the rasping plates; broken, they stop it taking more floor.",
         "verbs": [
           "tore a flag from under",
           "burst through the pavement at",
@@ -393,9 +393,9 @@
           "below": 1000,
           "pattern": "Under the Floor",
           "moves": [
-            "grinder-floor-tear",
-            "grinder-grit-burst",
-            "grinder-rasping-bite"
+            "gritharrow-floor-tear",
+            "gritharrow-grit-burst",
+            "gritharrow-rasping-bite"
           ],
           "adds": null,
           "status": null,
@@ -406,9 +406,9 @@
           "below": 650,
           "pattern": "Through the Floor",
           "moves": [
-            "grinder-crack-the-joints",
-            "grinder-cross-the-pits",
-            "grinder-pit-surge"
+            "gritharrow-crack-the-joints",
+            "gritharrow-cross-the-pits",
+            "gritharrow-pit-surge"
           ],
           "adds": {
             "monster": "sandstone-grub",
@@ -417,29 +417,29 @@
           },
           "status": null,
           "ground": "soft",
-          "behavior": "The Grinder comes up through the flags; its grit catches in armor joints, and two small grubs follow the new cracks."
+          "behavior": "Gritharrow comes up through the flags; its grit catches in armor joints, and two small grubs follow the new cracks."
         },
         {
           "below": 300,
           "pattern": "Over the Pits",
           "moves": [
-            "grinder-dark-flag-fall",
-            "grinder-under-slab-cross"
+            "gritharrow-dark-flag-fall",
+            "gritharrow-under-slab-cross"
           ],
           "adds": null,
           "status": null,
           "ground": null,
-          "behavior": "More floor is pit than flag, and the Grinder crosses the chamber by the galleries it has opened; the dark skins collapse while the pale stone holds."
+          "behavior": "More floor is pit than flag, and Gritharrow crosses the chamber by the galleries it has opened; the dark skins collapse while the pale stone holds."
         }
       ],
       "rumor": {
         "phase": 1,
         "believed": "The Pale Floor",
         "moves": [
-          "grinder-rumored-pale-break"
+          "gritharrow-rumored-pale-break"
         ]
       },
-      "reward": "grinder-rasp-maul",
+      "reward": "gritharrow-rasp-maul",
       "recommended_party": 20,
       "recommended_level": 95
     },
@@ -819,7 +819,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-floor-tear",
+      "id": "gritharrow-floor-tear",
       "name": "floor tear",
       "known_as": null,
       "user": "natural",
@@ -848,13 +848,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-flag-dull-thud",
+          "cue": "gritharrow-flag-dull-thud",
           "looks_like": "a dark flag answering with a dull thud",
           "specificity": 2
         },
         {
           "at": 18,
-          "cue": "grinder-flag-lifting",
+          "cue": "gritharrow-flag-lifting",
           "looks_like": "the flag lifting under the nearest fighter",
           "specificity": 3
         }
@@ -869,7 +869,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-grit-burst",
+      "id": "gritharrow-grit-burst",
       "name": "grit burst",
       "known_as": null,
       "user": "natural",
@@ -898,7 +898,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-grit-in-seams",
+          "cue": "gritharrow-grit-in-seams",
           "looks_like": "pink-grey grit rising through the flag seams",
           "specificity": 2
         }
@@ -913,7 +913,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-rasping-bite",
+      "id": "gritharrow-rasping-bite",
       "name": "rasping bite",
       "known_as": null,
       "user": "natural",
@@ -934,7 +934,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-mouth-plates-turning",
+          "cue": "gritharrow-mouth-plates-turning",
           "looks_like": "the rasping plates turning in the opening",
           "specificity": 2
         }
@@ -949,7 +949,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-crack-the-joints",
+      "id": "gritharrow-crack-the-joints",
       "name": "crack the joints",
       "known_as": null,
       "user": "natural",
@@ -978,13 +978,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-pink-cast-in-joints",
+          "cue": "gritharrow-pink-cast-in-joints",
           "looks_like": "grit settling into the joints of the mail",
           "specificity": 2
         },
         {
           "at": 16,
-          "cue": "grinder-grub-rising-through-seam",
+          "cue": "gritharrow-grub-rising-through-seam",
           "looks_like": "the grub rising through a flag seam",
           "specificity": 3
         }
@@ -999,7 +999,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-cross-the-pits",
+      "id": "gritharrow-cross-the-pits",
       "name": "cross the pits",
       "known_as": null,
       "user": "natural",
@@ -1020,7 +1020,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-plates-moving-under-dark-flag",
+          "cue": "gritharrow-plates-moving-under-dark-flag",
           "looks_like": "the plates moving below a dark flag",
           "specificity": 1
         }
@@ -1035,7 +1035,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-pit-surge",
+      "id": "gritharrow-pit-surge",
       "name": "pit surge",
       "known_as": null,
       "user": "natural",
@@ -1064,7 +1064,7 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-gallery-shaking",
+          "cue": "gritharrow-gallery-shaking",
           "looks_like": "the galleries shaking below the flags",
           "specificity": 2
         }
@@ -1079,7 +1079,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-dark-flag-fall",
+      "id": "gritharrow-dark-flag-fall",
       "name": "dark flag fall",
       "known_as": null,
       "user": "natural",
@@ -1108,13 +1108,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-dark-flag-thudding",
+          "cue": "gritharrow-dark-flag-thudding",
           "looks_like": "a dark flag thudding beneath a boot",
           "specificity": 2
         },
         {
           "at": 17,
-          "cue": "grinder-dark-flag-folding",
+          "cue": "gritharrow-dark-flag-folding",
           "looks_like": "the dark skin folding into the gallery",
           "specificity": 3
         }
@@ -1129,7 +1129,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-under-slab-cross",
+      "id": "gritharrow-under-slab-cross",
       "name": "under-slab cross",
       "known_as": null,
       "user": "natural",
@@ -1150,13 +1150,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-gallery-ticking-below",
+          "cue": "gritharrow-gallery-ticking-below",
           "looks_like": "a dry rasp ticking beneath the flags",
           "specificity": 2
         },
         {
           "at": 17,
-          "cue": "grinder-rising-beyond-nearest",
+          "cue": "gritharrow-rising-beyond-nearest",
           "looks_like": "the floor lifting beyond the nearest fighter",
           "specificity": 3
         }
@@ -1171,7 +1171,7 @@
     },
     {
       "card": "move",
-      "id": "grinder-rumored-pale-break",
+      "id": "gritharrow-rumored-pale-break",
       "name": "pale flag break",
       "known_as": null,
       "user": "natural",
@@ -1200,24 +1200,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "grinder-flag-dull-thud",
+          "cue": "gritharrow-flag-dull-thud",
           "looks_like": "a pale flag cracking under the boot",
           "specificity": 2
         },
         {
           "at": 17,
-          "cue": "grinder-pale-flag-splitting",
+          "cue": "gritharrow-pale-flag-splitting",
           "looks_like": "the pale flag splitting open",
           "specificity": 3
         }
       ],
-      "lookalike_of": "grinder-floor-tear",
+      "lookalike_of": "gritharrow-floor-tear",
       "verbs": [
         "broke the pale flag under",
         "opened a bright pit beneath",
         "threw grit at"
       ],
-      "description": "The rumor says the pale flag is the thin place and breaks it; the Grinder does not use this move, and pale flags stand on rock."
+      "description": "The rumor says the pale flag is the thin place and breaks it; Gritharrow does not use this move, and pale flags stand on rock."
     },
     {
       "card": "armor",

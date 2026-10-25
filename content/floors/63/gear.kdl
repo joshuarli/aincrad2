@@ -81,8 +81,8 @@ world {
         sell-price 54500
     }
 
-    // A mace whose head is a link of the harbour chain's heavy end, hooked and ground to a point at the bend, on a handle wound with the oiled cloth of a pilot's coat. It was shaped in the Tide Room from the end of the chain that was cast, and it keeps the weight.
-    item "Anchor-Head Mace" {
+    // A mace whose head is the ball of the Custom House bell's clapper, flattened on one face and ground to an edge at the rim, on a handle wound with bell-rope hemp. It was shaped in the Tide Room from the iron the flock left, and it keeps the weight of the strike.
+    item "Clapper-Head Mace" {
         rarity "rare"
         kind "weapon"
         weapon-type "mace"
@@ -159,7 +159,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "anchor-head-mace" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Anchor-Head Mace" {
+    equipment "clapper-head-mace" slot="main-hand" integrity=372 encumbrance=8 tags="able-to-parry" mirrors-item="Clapper-Head Mace" {
         weapon family="mace" power=33 channel="blunt" penetration=260 reach=0 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=2
     }
@@ -201,7 +201,7 @@ text {
     term "equipment" "gutting-knife" "Gutting Knife"
     term "equipment" "reed-cutters-flail" "Reed-Cutter's Flail"
     term "equipment" "rope-makers-fid" "Rope-Maker's Fid"
-    term "equipment" "anchor-head-mace" "Anchor-Head Mace"
+    term "equipment" "clapper-head-mace" "Clapper-Head Mace"
     term "equipment" "tile-scale-hood" "Tile-Scale Hood"
     term "equipment" "eel-skin-gauntlets" "Eel-Skin Gauntlets"
     term "equipment" "eel-skin-boots" "Eel-Skin Boots"

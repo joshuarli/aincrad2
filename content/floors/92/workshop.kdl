@@ -45,7 +45,7 @@ world {
     }
 
     key "Store Hall Key" {
-        from how="boss-reward" id="The Larder Hob"
+        from how="boss-reward" id="Hamblin The Larder Hob"
         chance 1000
     }
 

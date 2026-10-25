@@ -436,12 +436,12 @@
     {
       "card": "boss",
       "id": "the-marked-queen",
-      "title": "The Marked Queen",
+      "title": "Cerelle The Marked Queen",
       "floor": 95,
       "room": "the-glass-gallery",
       "creature": {
         "id": "the-marked-queen",
-        "name": "The Marked Queen",
+        "name": "Cerelle The Marked Queen",
         "plural": "The Marked Queens",
         "floor": 95,
         "zones": [

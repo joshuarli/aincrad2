@@ -25,7 +25,7 @@ world {
         buy-price 0
         sell-price 154000
     }
-    item "Clay Wright Comb-Spur" {
+    item "Pugroll Comb-Spur" {
         rarity "uncommon"
         kind "material"
         buy-price 0
@@ -68,7 +68,7 @@ world {
         buy-price 0
         sell-price 0
     }
-    item "The Clay Wright's Comb-Spur" {
+    item "Pugroll's Comb-Spur" {
         rarity "epic"
         kind "key"
         buy-price 0

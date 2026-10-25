@@ -57,7 +57,7 @@ the cousin each finishes, and the lesson from below that holds and the part of i
 | 95 | the Bloom, as a glasshouse and its apiary | bees (Comb Guard, 44), ants (Leaf Bearer, 46), mantises (Cork Mantis, 20; the mantis of 47), termites (Wood Chewer, 42), plants that hunt (Mother Nepent, 47) | The Bloom taught that a crowd is beaten at what it follows. Right again: the swarm follows warmth, and a person can pull the cord that opens the vent. The cost is the one thing the Bloom never charged, that the cold which sends the bees out slows what lives warm |
 | 96 | Iron and Ice, as the armoury court and ice house | hounds (Lead Dog, 53), kobolds (Clinker Kobold, 51), bears (Sinter Bear, 60), the dragon (Spar Dragon, 55) | Iron and Ice taught that fuel is scarce and everything eats rock or what eats it. The court has nothing left to eat, so what remains is kept: mail made to measure, a rack for a weapon, straw for a winter's sleep, a trough for a dragon |
 | 97 | the Old Works, as the sculpture court and royal tombs | keepers (the marble keepers of 61; the pin at the nape), the household dead (Cupbearer, 66), bats (Banner Bat, 66) | The Old Works taught that a post is kept by a made figure and that the nape pin drops a keeper. A post can be unfinished: the figure is still in its block, and the pin is the last thing cut. The dead keep an order, and the order has heirs |
-| 98 | the Last Charted, as the menagerie | cats (Teak Tiger, 71; Drum Tiger, 73), lizard-men (Patch Skirmisher, Seat Warden, 74), serpents (Hood Cobra, 49; Dry Coil, 77), apes (Troop Father, 71) | The Last Charted taught that a lizard-man is slow at dawn and quick at noon and that a cat is never seen coming. A handler carries a noon on a pole, and a caged cat is the most readable animal in the castle and as dangerous to a party that does not count |
+| 98 | the Last Charted, as the menagerie | cats (Teak Tiger, 71; Khoruth, 73), lizard-men (Patch Skirmisher, Seat Warden, 74), serpents (Hood Cobra, 49; Dry Coil, 77), apes (Troop Father, 71) | The Last Charted taught that a lizard-man is slow at dawn and quick at noon and that a cat is never seen coming. A handler carries a noon on a pole, and a caged cat is the most readable animal in the castle and as dangerous to a party that does not count |
 | 99 | the Islands, as the aviary on the roof | falcons (Hill Hawk, 59; Seat Eagle, 74), gulls (Heavy Gull, 81), tortoises (Dome Tortoise, 80), great birds (Boom Bird, 79) | The Islands taught that where nothing hunts the top of a web the top grows, and that a bird too heavy to rise is a bird on the ground. A falcon flown to the lure hunts what runs, and a bird that needs wind to rise has a calm on a roof |
 
 **One water, from the palace roof to a moat, kept in pipes and rills.** The spine's rows give each floor's side of
@@ -125,7 +125,7 @@ did and the thing the work tended (Provisioner's Farm, Larderer's Garden, Parker
 measure, which are the Old Works' (no Reeve, no Curator, no Seneschal), and the one office the spine keeps from them,
 the Tomb-Warden's, is a duty and not a title: a warden of one door. A building is named for the task done in it
 (the Still-Room, the Potting Shed), and the one place of floor 100 is the palace. The hubs are the one outbuilding on
-each floor that climbers keep.
+each floor that climbers keep. Each floor lord carries a name the keepers gave it, with its office as the epithet (Yokemark The Head Drover, Hamblin The Larder Hob), as the lords of floors 21 to 40 do.
 
 | Floor | Name; hub | Other settlements | Lineages | The one thing for a friend |
 |---|---|---|---|---|
@@ -242,7 +242,7 @@ Snorting dust across the pen floor is the tell for the drive. *False story, The 
 caps, so the raid breaks them off to take the wound out of the charge. The caps were the household's mercy; under them
 the tusks have never been cut, and a raid that has broken the caps has chosen the second phase.
 
-**Floor boss: The Head Drover** (bull-men). The drover over every drover of the farm, a bull-man grey at the muzzle,
+**Floor boss: Yokemark The Head Drover** (bull-men). The drover over every drover of the farm, a bull-man grey at the muzzle,
 in the granary yard with the farm's keys on his belt and a goad as long as a boat-hook. He wants a raid. He fights in
 three phases. In **The Yard** he does not move: he points, and the team, the hounds and the kobold with its hurdles go
 for the one he points at. In **The Headland** the team is down and he takes the yoke-bar of the broken yoke in both
@@ -273,14 +273,14 @@ spray of pulp that dazes and soaks the front row. The tell for the second is a l
 *False story, The Hollow Knock:* a marrow is ripe when it rings hollow, and a ripe one is spent, so the raid knocks it
 to hear the note and presses in on the sound. The note is the marrow drawing breath.
 
-**Floor boss: The Larder Hob** (hobs). The hob who keeps the whole of the Fruit Store, every shelf, rope and cask from
+**Floor boss: Hamblin The Larder Hob** (hobs). The hob who keeps the whole of the Fruit Store, every shelf, rope and cask from
 the apple room to the loft, with the store's keys at his belt and a bowl on the lowest shelf, glazed and empty. He
 wants a raid. He fights in three phases, each a shelf higher. In **The Floor** he stands among the casks and throws
 stored plums that burst on a fighter and mark him for any Plum Hornet in the store, which nests in its eaves as in the orchard and goes for sweetness. In
 **The Racks** he climbs to the middle shelves and drops what hangs, ham on cord. In **The Loft** he is among the onion
 ropes and the garlic, and the keeping is all round him. A hob who looks at a fighter's belt has found the longest
 reach. Breaking the key ring takes the marks from the first phase. *False story, The Garlic:* a hob hates garlic, as
-every lane child knows, so the raid hangs ropes of it at his door. The Larder Hob keeps garlic in his own loft and
+every lane child knows, so the raid hangs ropes of it at his door. Hamblin keeps garlic in his own loft and
 hates only what he did not hang: he burns the raid's ropes on the stair brazier and the smoke is a wall (smoke-blind).
 
 ### Floor 93: Parker's Ground (levels 96 to 97)
@@ -303,7 +303,7 @@ spear along the length of the ride. The pale at the rim is his line, and he is n
 *False story, The Back Turned:* a giant at his mending has both hands full and his back to the raid, so the raid presses
 while he works. The rail he is mending is the one he throws, and he turns his back to measure the throw by the notch.
 
-**Floor boss: The Unhunted Stag** (herd grazers). The one animal in the castle that has never been hunted: a stag with
+**Floor boss: Spareling The Unhunted Stag** (herd grazers). The one animal in the castle that has never been hunted: a stag with
 a spread of antler wider than the lodge door, standing in the lodge's hall where the deer came in out of the snow. He
 has never learned to run or to guard, and he has no tell, because nothing has ever made him hide one. In the first
 phase he comes on plainly, a straight lowered rush, and in the second he fights the rut: a roar that holds the
@@ -334,7 +334,7 @@ the raid's back. The hooks on the seed are the tell for the thrown, the shaking 
 stands beneath it out of a gibbon's throw and waits for it to come down to feed. The arboretum's crowns meet, and the
 old ape needs nothing from the ground.
 
-**Floor boss: The Scion Tree** (treants). The Woodward's grafting: one stock and nine limbs, each a scion from a
+**Floor boss: Graftwick The Scion Tree** (treants). The Woodward's grafting: one stock and nine limbs, each a scion from a
 forest below, cut and bound in turn until they grew together, standing in the Herbarium yard. It fights in three
 phases. In **The Stock** the trunk stands still while it is watched, as the Standing Cedar does, and moves when the eye
 goes. In **The Scions** each limb fights as the cousin of the forest it came from: the Hollow Pollard's hollow that takes a
@@ -363,7 +363,7 @@ are parts. The weight of a swinging pitcher is the tell. *False story, The Water
 that is shut, as every glasshouse hand knows, so the raid fills them from the rain butts. A full pitcher tips: it
 pours the whole of its load onto the one below.
 
-**Floor boss: The Marked Queen** (bees). The beekeeper's queen, with a dot of white paint on her back, in the oldest skep
+**Floor boss: Cerelle The Marked Queen** (bees). The beekeeper's queen, with a dot of white paint on her back, in the oldest skep
 at the head of the glass gallery with the hive packed round her. She wants a raid. She fights in three phases. In **The
 Nurses** the hive fights and she sits; in **The Cells** the first of eight queen cells opens when she falls and the next
 queen is out and walking; in **The Comb** the last of them stands alone on the wax. A new queen carries the same dot. The
@@ -392,7 +392,7 @@ off the heap is the tell for the first. *False story, The Winter Sleep:* a bear 
 the raid takes its first round free. It has been awake since the last cutting, and the straw is where it lies, not
 where it sleeps.
 
-**Floor boss: The Quench Wyvern** (wyverns). The finest dragon of the line: a wyvern as big as a barn, its scales burnished
+**Floor boss: Brandling The Quench Wyvern** (wyverns). The finest dragon of the line: a wyvern as big as a barn, its scales burnished
 by the armourers' stones, that has bathed in the quench trough all its life. It fights in three phases. In **The Forge**
 it is hot from the flue, red-scaled and quick, a low pass over the court that sets what it touches burning (burning). In
 **The Trough** it dives into the quench trough and comes up in a cloud of steam (mist) blue and slow, with plate in place of
@@ -423,7 +423,7 @@ the needle arms takes the measuring from the first phase; in the second it measu
 Measured Man:* a frame cuts what it has measured, so the raid sends an unmeasured fighter into the line and lets the
 measured one stand clear. It cuts the place, and the unmeasured fighter is the one standing on it.
 
-**Floor boss: The Tomb-Warden** (the walking dead). The warden of one door, the royal household's last servant, who never
+**Floor boss: Mortlock The Tomb-Warden** (the walking dead). The warden of one door, the royal household's last servant, who never
 lay down, in the Mausoleum's last chamber before the door of the royal tombs, with a coat of keys, a staff and a hooded
 lamp. He wants a raid. He fights in three phases. In **The Door** he holds the door with his back against it and strikes
 along the doorway with the staff, so that the raid comes at him in single file. In **The Roll** he calls the roll of the royal
@@ -452,7 +452,7 @@ at the throat opening, and the ring lifting, are the tells. Breaking the ring ta
 *False story, The Keys:* a keeper's ring is the keeper's, so the raid takes it from him and no more cages open. The ape
 works the bolts by hand, and the keys were only ever his call.
 
-**Floor boss: The Gallery Tiger** (cats). The tiger the Beastmaster raised by hand and never caged, on the Keeper's
+**Floor boss: Longpace The Gallery Tiger** (cats). The tiger the Beastmaster raised by hand and never caged, on the Keeper's
 Gallery along the rim, which is a hundred paces of narrow ground (narrow) with the cages on one side and the cloud on the
 other. In **The Pace** he walks the gallery from end to end and turns at the ends. In **The Rail** he goes up on the rail over the
 cloud and fights from it, a slam that pushes a band (off-balance) and a bite on the way back. His shadow on the cloud
@@ -479,7 +479,7 @@ bird whose head comes up over the ridge is about to run. *False story, The Front
 bolts, as the Fern Runner of 79 does, so stand in front of its run. A bird that has run out its ridge is stopped, and
 stopped it kicks forward.
 
-**Floor boss: The Roof Albatross** (seabirds). The great white bird of the roof, with wings wider than the aviary pool,
+**Floor boss: Whitegust The Roof Albatross** (seabirds). The great white bird of the roof, with wings wider than the aviary pool,
 nesting on the leads at the foot of the Mews stair. It needs wind to rise. In **The Wind** it stoops and rises on the roof's
 gusts and buffets with the wing (disarmed). In **The Calm**, when the gust drops, it walks, wings mantled, a beak and a
 buffet that staggers (staggered). A bird that has gone still with its head high is turning to the wind. Breaking the wing
@@ -589,10 +589,10 @@ statuses `dust-choked`, `chilled`, `beset`, `drawn` and `waning` from the Marche
 fixed (`lurk`, `tongue`, `amphibian`):
 
 - Weapon types: spear (the Granary Keeper's, the Stair Guard's, the Hall Guard's pikes), halberd (the Door Guard's),
-  staff (the goad, the Head Parker's rail, the Tomb-Warden's and the Usher's staffs), sword (the Usher's), knife,
+  staff (the goad, the Head Parker's rail, Mortlock's and the Usher's staffs), sword (the Usher's), knife,
   hammer (the Ride Giant's shovel), and the Marches' `billhook` (the Pruner Hob's pole hook, as the sketch of floors 11 to
   20 defines it).
-- Natural weapons: horn (the Plough Team, the Unhunted Stag), tusk, claw, bite, wolf-jaws, tail, slam, beak, mandible,
+- Natural weapons: horn (the Plough Team, Spareling), tusk, claw, bite, wolf-jaws, tail, slam, beak, mandible,
   and from the sketches `hoof` and `wing` (the Lakes'), `spit` (the Bloom's: the Aphid Shepherd's acid), `spore` (the
   Deep Woods': the Label Conk and the Lawn Ring), `thrown stone` (the Ride Giant's snow), `tongue` and `raptorial`
   (the Orchid Mantis).
@@ -613,7 +613,7 @@ fixed (`lurk`, `tongue`, `amphibian`):
 (the longest reach), the Plum Hornet (who has just drunk or eaten), the Sluice Crocodile (who stops on the span), the Bay
 Hound (who bleeds), the Basket Cobra (the loudest voice), the Lure Falcon (who runs), the Perch Gull (who stands) and the
 Pane Bee (the warmest). The Last Charted's `stalk` picks its man by one property of him; if the grammar has no such
-test, they take `opportunist` and the hunts become plain ambushes. The Goad Drover and the Head Drover send beasts at a
+test, they take `opportunist` and the hunts become plain ambushes. The Goad Drover and Yokemark send beasts at a
 named fighter, which `captain` does for allies.
 
 **Settled in the two body plans.** The Roughed Keeper's growth by blows has no doctrine and is a body rule; the nearest piece is
@@ -655,7 +655,7 @@ Reused, and chosen among by the floors' cards: `quadruped` (hounds), `ox`, `tusk
 
 | Plan | Used by | Book-named part |
 |---|---|---|
-| floor-98-cat | Cage Leopard, Gallery Tiger | The severable foreclaws and the Gallery Tiger's near forepaw |
+| floor-98-cat | Cage Leopard, Gallery Tiger | The severable foreclaws and Longpace's near forepaw |
 | floor-98-lamp-handler | Lamp Handler | The hooded lamp carried in the right hand |
 | floor-98-basket-cobra | Basket Cobra | The cobra's severable hood |
 | floor-98-coated-ape | Coated Ape | The household key ring carried on its cord |
@@ -664,7 +664,7 @@ Reused, and chosen among by the floors' cards: `quadruped` (hounds), `ox`, `tusk
 
 - **A new doctrine.** Every creature fights on an existing one (the table below). The sketch's property pickers cannot be
   said in the grammar the compiler has, and are blockers (3), not new words.
-- **A weapon type, natural weapon, status or zone state.** The Crown's statuses are the floors' own marks (the Larder Hob's
+- **A weapon type, natural weapon, status or zone state.** The Crown's statuses are the floors' own marks (Hamblin's
   plum mark, the Pointing Frame's measure, the Cage Leopard's corner) and are written by the floor that applies them.
 
 ### Doctrines, by creature
@@ -868,13 +868,13 @@ For the floor-book lanes.
     64), the empty plinth of the trace, which is left empty.
   - 98: a crocodile in a moat (the Sluice Crocodile of 91 and Old Saltback of 73), a great bird (the Boom Bird of 79; the
     roof's runner is 99's field boss).
-  - 99: a seal fed by hand (the Skerry Seal, 58, and the Beachmaster), a gull that glides from a roost (the Heavy Gull, 81).
+  - 99: a seal fed by hand (the Skerry Seal, 58, and Hauldrum), a gull that glides from a roost (the Heavy Gull, 81).
 - **Kept, and nearest a cousin.** The Bell Hound is the Castle Hound's collar bell moved to a post. The Granary Keeper's single
   bout is the masked swordsmen's bow without the yield. The Hurdle Kobold and the Rack Kobold are the Ruin Kobolds'
   weapon-keeping, one to pen and one to put away, and the Rack Kobold is nearest the Rope Crow, whose thief carries the
   weapon off and does not give it a place. The Larder Mouse is nearest the Rope Crow and the Bast Moth, which work on
   rope, and its difference is a swung ham. The Plum Hornet is the Fig Hornet of 13 following sweetness and not fruit.
-  The Label Conk is the Tie Worm with a name for a lure. The Cage Leopard and the Gallery Tiger are the same animal at
+  The Label Conk is the Tie Worm with a name for a lure. The Cage Leopard and Longpace are the same animal at
   two scales, the first counted and the second counting you.
 - **Calls a reader may overrule.** The household's one made thing as the Crown's rule for every creature. The bull-men and
   snake-folk as the farm's drover and door keeper, where CASTLE.md section 5 only says they change. Hobs on 92, kobolds on

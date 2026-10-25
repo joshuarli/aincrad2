@@ -714,12 +714,12 @@
     {
       "card": "boss",
       "id": "the-larder-hob",
-      "title": "The Larder Hob",
+      "title": "Hamblin The Larder Hob",
       "floor": 92,
       "room": "store-hall",
       "creature": {
         "id": "the-larder-hob",
-        "name": "The Larder Hob",
+        "name": "Hamblin The Larder Hob",
         "plural": "Larder Hobs",
         "floor": 92,
         "zones": [
@@ -787,7 +787,7 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "The Larder Hob keeps every shelf, rope and cask from the Apple Room to the Store Hall, with the keys at his belt. He wants a raid and stands higher among the stores with each new phase.",
+        "lore": "Hamblin keeps every shelf, rope and cask from the Apple Room to the Store Hall, with the keys at his belt. He wants a raid and stands higher among the stores with each new phase.",
         "tell": "A plum bursts on one fighter before the hob climbs to the racks and drops what hangs above the raid.",
         "verbs": [
           "threw",
@@ -872,7 +872,7 @@
         "struck",
         "splattered"
       ],
-      "description": "The Larder Hob throws a stored plum that bursts on a fighter."
+      "description": "Hamblin throws a stored plum that bursts on a fighter."
     },
     {
       "card": "move",
@@ -908,7 +908,7 @@
         "struck",
         "crushed"
       ],
-      "description": "The Larder Hob cuts a hanging ham loose above the fighter below."
+      "description": "Hamblin cuts a hanging ham loose above the fighter below."
     },
     {
       "card": "move",
@@ -952,7 +952,7 @@
         "blinded",
         "obscured"
       ],
-      "description": "The Larder Hob burns the raid's garlic on the brazier, and smoke spreads across the loft."
+      "description": "Hamblin burns the raid's garlic on the brazier, and smoke spreads across the loft."
     },
     {
       "card": "material-source",
@@ -1073,7 +1073,7 @@
         "smoked",
         "blinded"
       ],
-      "description": "A lane tale says a hob flees garlic; the Larder Hob burns the raid’s ropes, making a wall of smoke instead."
+      "description": "A lane tale says a hob flees garlic; Hamblin burns the raid’s ropes, making a wall of smoke instead."
     }
   ]
 }

@@ -383,8 +383,8 @@
     },
     {
       "card": "weapon",
-      "id": "epode-mace",
-      "name": "Epode Mace",
+      "id": "five-mark-mace",
+      "name": "Five-Mark Mace",
       "type": "mace",
       "floor": 68,
       "rarity": "rare",
@@ -400,10 +400,10 @@
       "sources": [
         {
           "how": "boss-reward",
-          "from": "the-choragus"
+          "from": "sweetdamp-the-cleft-breath"
         }
       ],
-      "flavor": "A mace cast from the bronze of the Choragus's staff-arm, its head the size of a fist and its flanges worn bright by a single blow struck on a stone, that rings once when it comes down and carries the note into the haft."
+      "flavor": "A mace cast from the bronze of the Platform's five marks, its head the size of a fist and its flanges worn bright where the breath has eaten the green off them, that rings once when it comes down and carries the note into the haft."
     },
     {
       "card": "armor",

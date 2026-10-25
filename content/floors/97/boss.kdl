@@ -1,11 +1,11 @@
 // Imported from content cards.
-// The Tomb-Warden, lord of floor 97. The royal household's last servant stands in a coat of keys at the head of the Lantern Stair. He keeps the Last Door with a staff and a hooded lamp.
+// Mortlock The Tomb-Warden, lord of floor 97. The royal household's last servant stands in a coat of keys at the head of the Lantern Stair. He keeps the Last Door with a staff and a hooded lamp.
 
 world {
-    pattern "The Door (The Tomb-Warden)" {
+    pattern "The Door (Mortlock The Tomb-Warden)" {
     }
 
-    pattern "The Roll (The Tomb-Warden)" {
+    pattern "The Roll (Mortlock The Tomb-Warden)" {
     }
 
     pattern "The Lamp" {
@@ -14,7 +14,7 @@ world {
     pattern "The Open Door" {
     }
 
-    boss "The Tomb-Warden" {
+    boss "Mortlock The Tomb-Warden" {
         location "Warden's Chamber"
         sentinel "Heir Dead"
         reward "Tomb-Warden Key"
@@ -23,8 +23,8 @@ world {
         col 8033760
         raid-min-level 99
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Door (The Tomb-Warden)" hp=7484
-        phase 2 below-hp=650 pattern="The Roll (The Tomb-Warden)" hp=7484
+        phase 1 below-hp=1000 pattern="The Door (Mortlock The Tomb-Warden)" hp=7484
+        phase 2 below-hp=650 pattern="The Roll (Mortlock The Tomb-Warden)" hp=7484
         phase 3 below-hp=300 pattern="The Lamp" hp=6415
     }
 }
@@ -40,7 +40,7 @@ battle {
     cue "the-tomb-warden-staff-rises-at-the-end-of-a-name"
 
     // The Warden strikes down the narrow doorway from the Last Door.
-    ability "the-tomb-warden-doorway-staff" tags="melee skill blunt natural the-door-the-tomb-warden" {
+    ability "the-tomb-warden-doorway-staff" tags="melee skill blunt natural the-door-mortlock-the-tomb-warden" {
         intent "damage" "single"
         phases startup=15 resolve=2 recovery=25
         cost stamina=14
@@ -53,7 +53,7 @@ battle {
     }
 
     // The staff sweeps across the threshold and catches the front of the file.
-    ability "the-tomb-warden-door-sweep" tags="melee heavy blunt natural the-door-the-tomb-warden" {
+    ability "the-tomb-warden-door-sweep" tags="melee heavy blunt natural the-door-mortlock-the-tomb-warden" {
         intent "damage" "single"
         phases startup=28 resolve=2 recovery=39
         cost stamina=18
@@ -65,7 +65,7 @@ battle {
     }
 
     // The coat of keys turns as the Warden pivots and strikes at the fighter beside the door.
-    ability "the-tomb-warden-key-turn" tags="melee skill blunt natural the-door-the-tomb-warden" {
+    ability "the-tomb-warden-key-turn" tags="melee skill blunt natural the-door-mortlock-the-tomb-warden" {
         intent "damage" "single"
         phases startup=14 resolve=2 recovery=24
         cost stamina=13
@@ -78,7 +78,7 @@ battle {
     }
 
     // The Warden calls through the bronze niches, and the buried answer by stepping into the room.
-    ability "the-tomb-warden-call-the-roll" tags="melee area blunt natural the-roll-the-tomb-warden" {
+    ability "the-tomb-warden-call-the-roll" tags="melee area blunt natural the-roll-mortlock-the-tomb-warden" {
         intent "damage" "area"
         phases startup=18 resolve=2 recovery=25
         cost stamina=15
@@ -94,7 +94,7 @@ battle {
     }
 
     // An heir leaves the open niche and cuts across the space before it.
-    ability "the-tomb-warden-niche-cut" tags="melee heavy edged natural the-roll-the-tomb-warden" {
+    ability "the-tomb-warden-niche-cut" tags="melee heavy edged natural the-roll-mortlock-the-tomb-warden" {
         intent "damage" "single"
         phases startup=27 resolve=2 recovery=37
         cost stamina=18
@@ -148,7 +148,7 @@ battle {
     }
 
     // At the end of a name the staff lifts and comes down toward the fighter closest to the niche.
-    ability "the-tomb-warden-staff-lift" tags="melee skill blunt natural the-roll-the-tomb-warden" {
+    ability "the-tomb-warden-staff-lift" tags="melee skill blunt natural the-roll-mortlock-the-tomb-warden" {
         intent "damage" "single"
         phases startup=16 resolve=2 recovery=26
         cost stamina=14
@@ -234,7 +234,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Tomb-Warden" species="the-tomb-warden" sentinel="heir-dead" {
+    boss mirrors-boss="Mortlock The Tomb-Warden" species="the-tomb-warden" sentinel="heir-dead" {
         phase below=1000 doctrine="the-tomb-warden-phase-1" {
         }
         phase below=650 doctrine="the-tomb-warden-phase-2" {
@@ -242,8 +242,8 @@ battle {
         }
         phase below=300 doctrine="the-tomb-warden-phase-3" ground="dim" {
         }
-        pattern "The Door (The Tomb-Warden)" tag="the-door-the-tomb-warden"
-        pattern "The Roll (The Tomb-Warden)" tag="the-roll-the-tomb-warden"
+        pattern "The Door (Mortlock The Tomb-Warden)" tag="the-door-mortlock-the-tomb-warden"
+        pattern "The Roll (Mortlock The Tomb-Warden)" tag="the-roll-mortlock-the-tomb-warden"
         pattern "The Lamp" tag="the-lamp"
         pattern "The Open Door" tag="the-open-door"
         drop part="right-hand" item="Tomb-Warden Key"
@@ -269,5 +269,5 @@ text {
     term "ability" "the-tomb-warden-open-door" "open door"
     term "ability" "the-tomb-warden-staff-lift" "staff lift"
     term "equipment" "the-tomb-warden-staff" "staff"
-    term "species" "the-tomb-warden" "the tomb-warden" plural="tomb-wardens"
+    term "species" "the-tomb-warden" "mortlock the tomb-warden" plural="tomb-wardens"
 }

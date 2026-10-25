@@ -1167,7 +1167,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-width-spit",
+      "id": "hanklay-width-spit",
       "name": "width spit",
       "known_as": null,
       "user": "natural",
@@ -1196,13 +1196,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "cue": "hanklay-neck-drawing-back-on-the-egg",
           "looks_like": "the neck drawing back over the egg",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "cue": "hanklay-tubes-lifting-toward-the-lip",
           "looks_like": "the bill tubes lifting toward the lip",
           "specificity": 3
         }
@@ -1217,7 +1217,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-oil-gob",
+      "id": "hanklay-oil-gob",
       "name": "oil gob",
       "known_as": null,
       "user": "natural",
@@ -1246,13 +1246,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "cue": "hanklay-neck-drawing-back-on-the-egg",
           "looks_like": "the neck drawing back over the egg",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "cue": "hanklay-tubes-lifting-toward-the-lip",
           "looks_like": "the bill tubes lifting toward the lip",
           "specificity": 3
         }
@@ -1267,7 +1267,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-spit-dribble",
+      "id": "hanklay-spit-dribble",
       "name": "spit dribble",
       "known_as": null,
       "user": "natural",
@@ -1296,12 +1296,12 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "cue": "hanklay-neck-drawing-back-on-the-egg",
           "looks_like": "the neck drawing back over the egg",
           "specificity": 1
         }
       ],
-      "lookalike_of": "the-old-fulmar-oil-gob",
+      "lookalike_of": "hanklay-oil-gob",
       "verbs": [
         "dribbled oil on",
         "spat at",
@@ -1311,7 +1311,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-egg-guard-spit",
+      "id": "hanklay-egg-guard-spit",
       "name": "egg guard spit",
       "known_as": null,
       "user": "natural",
@@ -1340,13 +1340,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-wings-settling-over-the-egg",
+          "cue": "hanklay-wings-settling-over-the-egg",
           "looks_like": "the wings settling down over the egg",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "the-old-fulmar-bill-turning-to-the-nearest",
+          "cue": "hanklay-bill-turning-to-the-nearest",
           "looks_like": "the bill turning to the fighter nearest the egg",
           "specificity": 3
         }
@@ -1361,7 +1361,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-tight-peck",
+      "id": "hanklay-tight-peck",
       "name": "tight peck",
       "known_as": null,
       "user": "natural",
@@ -1390,12 +1390,12 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-wings-settling-over-the-egg",
+          "cue": "hanklay-wings-settling-over-the-egg",
           "looks_like": "the wings settling down over the egg",
           "specificity": 1
         }
       ],
-      "lookalike_of": "the-old-fulmar-egg-guard-spit",
+      "lookalike_of": "hanklay-egg-guard-spit",
       "verbs": [
         "pecked",
         "stabbed at",
@@ -1405,7 +1405,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-colony-spit",
+      "id": "hanklay-colony-spit",
       "name": "colony spit",
       "known_as": null,
       "user": "natural",
@@ -1434,13 +1434,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "cue": "hanklay-crop-lifting-from-the-fed-birds",
           "looks_like": "the fed birds' heads lifting along the lip",
           "specificity": 2
         },
         {
           "at": 13,
-          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "cue": "hanklay-tubes-lifting-toward-the-lip",
           "looks_like": "the bill tubes lifting toward the lip",
           "specificity": 3
         }
@@ -1455,7 +1455,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-crop-spit",
+      "id": "hanklay-crop-spit",
       "name": "crop spit",
       "known_as": null,
       "user": "natural",
@@ -1484,13 +1484,13 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "cue": "hanklay-crop-lifting-from-the-fed-birds",
           "looks_like": "the fed birds' heads lifting along the lip",
           "specificity": 2
         },
         {
           "at": 15,
-          "cue": "the-old-fulmar-bill-turning-to-the-nearest",
+          "cue": "hanklay-bill-turning-to-the-nearest",
           "looks_like": "the bill turning to the fighter nearest the egg",
           "specificity": 3
         }
@@ -1505,7 +1505,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-bill-hammer",
+      "id": "hanklay-bill-hammer",
       "name": "bill hammer",
       "known_as": null,
       "user": "natural",
@@ -1534,12 +1534,12 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-crop-lifting-from-the-fed-birds",
+          "cue": "hanklay-crop-lifting-from-the-fed-birds",
           "looks_like": "the fed birds' heads lifting along the lip",
           "specificity": 1
         }
       ],
-      "lookalike_of": "the-old-fulmar-crop-spit",
+      "lookalike_of": "hanklay-crop-spit",
       "verbs": [
         "hammered",
         "struck with the bill",
@@ -1549,7 +1549,7 @@
     },
     {
       "card": "move",
-      "id": "the-old-fulmar-lamp-oil-flare",
+      "id": "hanklay-lamp-oil-flare",
       "name": "lamp oil flare",
       "known_as": null,
       "user": "natural",
@@ -1578,18 +1578,18 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-old-fulmar-neck-drawing-back-on-the-egg",
+          "cue": "hanklay-neck-drawing-back-on-the-egg",
           "looks_like": "the neck drawing back over the egg",
           "specificity": 2
         },
         {
           "at": 14,
-          "cue": "the-old-fulmar-tubes-lifting-toward-the-lip",
+          "cue": "hanklay-tubes-lifting-toward-the-lip",
           "looks_like": "the bill tubes lifting toward the lip",
           "specificity": 3
         }
       ],
-      "lookalike_of": "the-old-fulmar-width-spit",
+      "lookalike_of": "hanklay-width-spit",
       "verbs": [
         "set alight",
         "burned across",
@@ -1732,14 +1732,14 @@
     },
     {
       "card": "boss",
-      "id": "the-old-fulmar",
-      "title": "The Old Fulmar",
+      "id": "hanklay-the-landing-fulmar",
+      "title": "Hanklay The Landing Fulmar",
       "floor": 81,
       "room": "the-landing",
       "creature": {
-        "id": "the-old-fulmar",
-        "name": "The Old Fulmar",
-        "plural": "Old Fulmars",
+        "id": "hanklay-the-landing-fulmar",
+        "name": "Hanklay The Landing Fulmar",
+        "plural": "Landing Fulmars",
         "floor": 81,
         "zones": [
           "the-landing"
@@ -1758,7 +1758,7 @@
         },
         "natural_weapons": [
           {
-            "id": "the-old-fulmar-tube-bill",
+            "id": "hanklay-the-landing-fulmar-tube-bill",
             "name": "tubed bill",
             "type": "spit",
             "power": 7,
@@ -1767,7 +1767,7 @@
             "penetration": 0
           },
           {
-            "id": "the-old-fulmar-bill",
+            "id": "hanklay-the-landing-fulmar-bill",
             "name": "heavy bill",
             "type": "beak",
             "power": 8,
@@ -1784,15 +1784,15 @@
           "fire": 0
         },
         "moves": [
-          "the-old-fulmar-width-spit",
-          "the-old-fulmar-oil-gob",
-          "the-old-fulmar-spit-dribble",
-          "the-old-fulmar-egg-guard-spit",
-          "the-old-fulmar-tight-peck",
-          "the-old-fulmar-colony-spit",
-          "the-old-fulmar-crop-spit",
-          "the-old-fulmar-bill-hammer",
-          "the-old-fulmar-lamp-oil-flare"
+          "hanklay-width-spit",
+          "hanklay-oil-gob",
+          "hanklay-spit-dribble",
+          "hanklay-egg-guard-spit",
+          "hanklay-tight-peck",
+          "hanklay-colony-spit",
+          "hanklay-crop-spit",
+          "hanklay-bill-hammer",
+          "hanklay-lamp-oil-flare"
         ],
         "behavior": {
           "doctrine": "warden",
@@ -1808,7 +1808,7 @@
         "breakable": [
           {
             "part": "head",
-            "drop": "old-fulmar-s-bill-tube",
+            "drop": "hanklay-s-bill-tube",
             "disables": []
           }
         ],
@@ -1833,9 +1833,9 @@
           "below": 1000,
           "pattern": "Across the Ledge",
           "moves": [
-            "the-old-fulmar-width-spit",
-            "the-old-fulmar-oil-gob",
-            "the-old-fulmar-spit-dribble"
+            "hanklay-width-spit",
+            "hanklay-oil-gob",
+            "hanklay-spit-dribble"
           ],
           "adds": null,
           "status": null,
@@ -1845,8 +1845,8 @@
           "below": 640,
           "pattern": "On the Egg",
           "moves": [
-            "the-old-fulmar-egg-guard-spit",
-            "the-old-fulmar-tight-peck"
+            "hanklay-egg-guard-spit",
+            "hanklay-tight-peck"
           ],
           "adds": null,
           "status": null,
@@ -1856,9 +1856,9 @@
           "below": 300,
           "pattern": "Fed at Her Feet",
           "moves": [
-            "the-old-fulmar-colony-spit",
-            "the-old-fulmar-crop-spit",
-            "the-old-fulmar-bill-hammer"
+            "hanklay-colony-spit",
+            "hanklay-crop-spit",
+            "hanklay-bill-hammer"
           ],
           "adds": {
             "monster": "ledge-fulmar",
@@ -1873,7 +1873,7 @@
         "phase": 1,
         "believed": "The Lamp Oil",
         "moves": [
-          "the-old-fulmar-lamp-oil-flare"
+          "hanklay-lamp-oil-flare"
         ]
       },
       "reward": "peg-setters-pick",

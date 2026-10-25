@@ -314,8 +314,8 @@ moment "Light at the Cord" {
     notice 500
 }
 
-moment "The Lip Condor Opens Its Wings" {
-    title "The Lip Condor Opens Its Wings"
+moment "Feltwake Opens Its Wings" {
+    title "Feltwake Opens Its Wings"
     describe "A taut hide-sound comes from the ledge above the Open Stair. The wings open under the roof before their shadow crosses the steps."
     location "The Isle"
     occasion "walk"

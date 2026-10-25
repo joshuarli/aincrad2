@@ -636,13 +636,13 @@
     {
       "card": "boss",
       "id": "the-roof-albatross",
-      "title": "The Roof Albatross",
+      "title": "Whitegust The Roof Albatross",
       "floor": 99,
       "room": "the-nest-leads",
       "creature": {
         "id": "the-roof-albatross",
-        "name": "The Roof Albatross",
-        "plural": "The Roof Albatross",
+        "name": "Whitegust The Roof Albatross",
+        "plural": "Whitegust The Roof Albatross",
         "floor": 99,
         "zones": [
           "the-nest-leads"

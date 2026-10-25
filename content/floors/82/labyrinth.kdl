@@ -30,7 +30,7 @@ location "The Col" {
     encounter-table "The Col"
 }
 
-// The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound.
+// The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the great mound where the Long Hatch comes up.
 location "The Lee Stair" {
     kind "labyrinth"
     safe #false
@@ -94,7 +94,7 @@ labyrinth "The Chine Foot" {
         holds "The white-salted flight leads down the inner face of the Tor, with dry grass and a kelp strap caught in its corners."
     }
     level "The Lee Stair" stair="floor-82-level-3-stair" difficulty=640 {
-        describe "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the Tor Dam's mound."
+        describe "The Lee Stair runs down the Tor's inner face in landings above the Nests. Side doors open into the heap and most end at blind clefts; the stair is cold, and the last flight comes out beside the great mound where the Long Hatch comes up."
         holds "The way on is the landing where the draught has dropped pale lizard skins and a brown kelp strap."
     }
 }

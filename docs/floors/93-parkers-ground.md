@@ -181,7 +181,7 @@ drive, drifted with snow to the sills, with three stairs rising from it. Two are
 strewn with leaves, red and yellow and brown, a handful of each, because the draught that comes down it from above blows them in.
 The way on is where the leaves lie. Through the north arch is the **Winter Hall**, a long timber hall built against the tower
 with a hearth big enough to roast an ox, a hay-loft over one end, and a door onto the cart-ramp the keepers laid for hay, drifted
-shut. The Unhunted Stag stands in it. The stair up begins at its far end.
+shut. Spareling stands in it. The stair up begins at its far end.
 
 **What the tower gives away.** Leaves. On the top stair of the Watching Floor the steps are strewn with leaves of many kinds, none
 twice, each a different shape and colour, and the air in the stairwell smells of a dozen different woods, resin and cedar and
@@ -217,7 +217,7 @@ that lives under the sorts at the Pool's lip and eats the leaves as they rot. In
 Loach** of the Pool eat the shrimp and the cress seed, and the **Bank Trout** and **Bank Dace** of the Reach eat the shrimp and the
 midge larvae of the cress. The **Lodge Char** and the **Lodge Grayling** of the cold pool eat the dace and the shrimp the Brook
 carries down, and the Brook Otter eats all of them, the char first. **The Vein Carp** and **The Dusk Char** eat as their kinds do.
-The Seed Ape of the tower eats the seeds it brought and then the buds of the leaves on its stair, and is thin. The Unhunted Stag
+The Seed Ape of the tower eats the seeds it brought and then the buds of the leaves on its stair, and is thin. Spareling
 eats the lichen of the Winter Hall's walls, the leaves that come down the stair and the hay that lies in the loft.
 
 People eat the roe, the hare and the grouse, every fish, the cress raw and in soup, the mallow, the hips boiled and strained, the
@@ -261,7 +261,7 @@ animal a pole's length from the bank. The tell is the wake: a V on the water wit
 **Herd grazers: the herd.** Floor 30's Whiterack leads the herd across the ice, and floor 39's Park Stag holds a stand in the rut.
 The Pale Hind and the Pale Stag are in no encounter: a party that comes within a pole's length of the herd finds it gone, in
 file, to the next belt, and a hind that is cornered stands and does not kick. The Ride Giants and the Lodge keep the herd and
-nothing else touches it, and the Unhunted Stag is the one of its kind that has stayed where he stood.
+nothing else touches it, and Spareling is the one of its kind that has stayed where he stood.
 
 **Apes: the stray.** Floor 35's Cone Ape throws from a bough and floor 37's Rope Ape takes the ladder. The **Seed Ape** is a gibbon
 of the arboretum above, grey and long-armed, that has gathered the strange seeds of the glasshouse and has come down the stair with
@@ -287,7 +287,7 @@ one he throws, and he turns his back to measure the throw.
 
 ### The floor boss
 
-**The Unhunted Stag.** The one animal in the castle that has never been hunted: a stag with a spread of antler wider than the
+**Spareling The Unhunted Stag.** The one animal in the castle that has never been hunted: a stag with a spread of antler wider than the
 door of the Winter Hall, standing in the hall built against the Hunting Tower where, in the hardest winter of the last tending, the
 keepers brought hay up the cart-ramp and the herd followed. Whiterack of 30 leads and the Park Stag of 39 holds a stand in the rut;
 this one leads nothing and holds nothing, and has never learned to run or to guard. He has no tell, because nothing has ever made
@@ -329,8 +329,8 @@ Design reasons the content does not state:
   and tallow for the lamps thirty-six from Marten on 57. Specimen timber of ash and yew comes down one from the windfall of 94 for
   shafts, hafts and bow staves. Felt, sinew and a hard edge are the dear things.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 92 and 93 that is the Larder Hob in the Store Hall: until a raid has taken him no pickles come up and no antler goes
-  down, and the Lodge eats its stock, the cress, and what the roe and the hares give. Between 93 and 94 it is the Unhunted Stag in
+  Between 92 and 93 that is Hamblin in the Store Hall: until a raid has taken him no pickles come up and no antler goes
+  down, and the Lodge eats its stock, the cress, and what the roe and the hares give. Between 93 and 94 it is Spareling in
   the Winter Hall: until a raid has taken him no cress goes up and no timber comes down, and the Lodge's shafts are pine.
 - Wood is scarce, and the content marks it so. The only wood on the floor is the windfall of the belts, and no standing pine is
   cut: the pines are the only cover the herd has, and the Lodge leaves them. The shop's weapons are the park's: the pale-bill, a hook on
@@ -341,7 +341,7 @@ Design reasons the content does not state:
   Reach baked in cress, dace fried in tallow, stockfish soaked and boiled with cheese, and bread. The drink is hot plum cordial
   with a juniper berry in it. The medicine is hip syrup for a cough, pine resin on a cut, and an hour on the Steam Bench.
 - The keys that finish good gear come from fights read rightly: the Head Parker's notch-end, a Ride Giant's shovel-edge, a Bay
-  Hound's number-tag (every hound wore one), a Brook Otter's whisker, the Unhunted Stag's tine, a Seed Ape's seed, and the two
+  Hound's number-tag (every hound wore one), a Brook Otter's whisker, Spareling's tine, a Seed Ape's seed, and the two
   fish of legend.
 
 **What the content is committed to.** Harvested game, three, each stalked in an unsafe field near the Lodge: the **Bank Hare** (Field Hare),
@@ -384,7 +384,7 @@ has no rust on it and every other iron on the Pale has.
 ## Left without a name
 
 - The floor's one flower, and the Vein Carp and the Dusk Char.
-- The hundred of the herd, none of which the Lodge names, and the Unhunted Stag.
+- The hundred of the herd, none of which the Lodge names, and Spareling.
 - The Buried Ride, the post at its end, and whoever drove the first ride.
 - Hart Hollow, and why the steam lies there and nowhere else.
 - Why the wind drops on one day of the year.
@@ -397,14 +397,14 @@ has no rust on it and every other iron on the Pale has.
   deer are never hunted; that the pale is a rail to show the lip of the drop in snow and not a defence; that the rides are kept by
   giants; that the brook comes warm from above and never freezes; and that the snow is the brook's own steam frozen on the roof.
 - **Canon.** Nothing: floor 93 has no place in the source, and Parker's Ground is the stratum's name.
-- **Implementation and counts.** Combat counts are 0 ordinary monster cards, 2 boss cards and 7 moves: Head Parker has 3 moves and the Unhunted Stag has 4, with two phases apiece and no reinforcements. Three `game-species` cards catalog the non-fighting residents Ride Giant, Bay Hound and Brook Otter. These identities add no combat or harvest behavior; the book gives them no meat yields. The three harvested game records remain Bank Hare, Pine Roe and Belt Grouse. The country has six non-boss zones (one town, three open zones and two hidden places) plus the separate Winter Hall boss room; its six zone grounds and the three tower-level grounds are represented separately. The shop has four weapon cards and three armor cards; the Hunting Bow remains the existing Floor 1 game tool. There are no remedy, field-tool or dwelling cards. The tower encounter refers to the Seed Ape species owned by floor 94, without a duplicate species card. The hidden places have empty encounter lists because the book names no hostile encounters there.
+- **Implementation and counts.** Combat counts are 0 ordinary monster cards, 2 boss cards and 7 moves: Head Parker has 3 moves and Spareling has 4, with two phases apiece and no reinforcements. Three `game-species` cards catalog the non-fighting residents Ride Giant, Bay Hound and Brook Otter. These identities add no combat or harvest behavior; the book gives them no meat yields. The three harvested game records remain Bank Hare, Pine Roe and Belt Grouse. The country has six non-boss zones (one town, three open zones and two hidden places) plus the separate Winter Hall boss room; its six zone grounds and the three tower-level grounds are represented separately. The shop has four weapon cards and three armor cards; the Hunting Bow remains the existing Floor 1 game tool. There are no remedy, field-tool or dwelling cards. The tower encounter refers to the Seed Ape species owned by floor 94, without a duplicate species card. The hidden places have empty encounter lists because the book names no hostile encounters there.
 - **Names and parts.** The house dish is named Steam Cress Soup in content because Floor 36 already defines Cress Soup. The Head Parker's notched rail-end reward is attached to `right-arm`, the available breakable part in the shared giant body plan; the book describes breaking the rail's notch.
 - **Game and growing.** The Pine Roe is written for hours 5 to 7, the dawn window, because `game.kdl` allows one hour range and the book also names dusk. Game stock, regrowth and wariness; shop and seed prices; fish stock, weights, proficiency and exact hours; crop timing and yield; garden area and rent; and recipe quantities, difficulty and minutes are implementation values because the book gives no numbers for them. The Hunting Bow is the existing Floor 1 game tool and is stocked by the Tack Room rather than added as another weapon card.
 - **The thaw.** The annual thaw and snow-to-grass change remain in the book and spine. The moment scheduler's `days` bounds use absolute run days rather than a recurring day of year, and the floor data has no seasonal ground transition, so the thaw is not presented as a recurring in-game event.
 - **Food preparation.** `larder.kdl` maps the Belt Milkcap's `cook-through` judgement to `prepare "boil"`, the available preparation value. Cress Soup, Roe Broth and Stockfish and Cheese carry a `boil` step because their book descriptions require cooking; Stockfish and Cheese also carries `soak`.
 - **Medicines and tools.** The book names hip syrup for a cough, pine resin on a cut, and an hour on the Steam Bench. The remedy cards cannot express cough relief or rest at a place. A bandage card treats `bleeding`, which the book does not name as the resin's effect. The floor's single flower has no name. No remedy cards are authored because none maps to the book without changing its effect. The book gives no combat field tools, so none are added.
-- **Drops and stocks.** The authored boss rewards are the Head Parker's notch-end and the Unhunted Stag's tine, each represented as a key. The card request asks for a field-boss weapon or armor trophy, but the book gives only the Head Parker's key. The other keys mentioned in the design list have no modeled source here: their subjects are noncombat residents, the Floor 94 Seed Ape, or legend fish nobody has landed. No material drops are authored.
-- **Wildlife diet.** The Unhunted Stag's wall lichen, stair leaves and loft hay appear as ecology-only fodder. They are not human food ingredients or inventory items.
+- **Drops and stocks.** The authored boss rewards are the Head Parker's notch-end and Spareling's tine, each represented as a key. The card request asks for a field-boss weapon or armor trophy, but the book gives only the Head Parker's key. The other keys mentioned in the design list have no modeled source here: their subjects are noncombat residents, the Floor 94 Seed Ape, or legend fish nobody has landed. No material drops are authored.
+- **Wildlife diet.** Spareling's wall lichen, stair leaves and loft hay appear as ecology-only fodder. They are not human food ingredients or inventory items.
 - **Beds.** The Beaters' Loft is one communal inn. The book gives no separate rentals or lease terms, so there are no dwelling cards.
 - **Against the stratum sketch.** The roster, the two bosses and their false stories, the tower's stray and the trade are as the
   sketch gives them. The book puts the Lodge at the Gate, where the sketch's zone table puts it at the core, and gives the core to

@@ -188,8 +188,8 @@ The drum is **the Tripod Stair**, a round stair turning about an open shaft, its
 as it climbs, so that the way on is where the drift is deepest. At the head of it a door is framed by a lintel of red stone cut
 with a row of horned heads under a stepped crown. The tower is grey and the lintel is not: the builders sent to the sandstone
 masons of the floor above, who cut it to their own device, and it came down the stair. The door opens on the Platform, a round of
-paving at the top of the drum where the tripod stood, a stone at its centre and five places marked round it. The Choragus
-stands on it. A stair goes on up behind him through the roof into the rock of the floor above.
+paving at the top of the drum where the tripod stood, a stone at its centre and five places marked round it. Sweetdamp the Cleft Breath
+lies on it. A stair goes on up behind it through the roof into the rock of the floor above.
 
 **What the tower gives away.** Red sand on the steps and a carved lintel. The last flights are drifted with it, the lintel
 wears a crown the floor's own lintels do not, and a scout comes down knowing that the floor above has a red country and carved
@@ -232,8 +232,8 @@ the Leat the **Leat Midge** feeds the **Leat Trout**, small and spotted, which t
 the **Swallow Crab** eats what the Leat carries in, dead leaf and dead trout, and the **Swallow Eel** eats the crab, the loach
 and anything weak. The Crowner's Trout and the Doorkeeper's Eel eat as their kinds do, and only people fish.
 
-The keepers (the Prompter, the Mask Bearer, the Charioteer, the Chorus Dancers and the Choragus) eat nothing and nothing eats
-them; they draw the floor's lines. People eat goat cheese, whey and kid, quail, hare,
+The keepers (the Prompter, the Mask Bearer, the Charioteer and the Chorus Dancers) eat nothing and nothing eats
+them; they draw the floor's lines. The Cleft's breath eats nothing. People eat goat cheese, whey and kid, quail, hare,
 boar in autumn, trout, chub and crab, lentils, onions and chicory, asphodel root roasted, acorn leached in the Leat, cherries,
 Crag Tea and oregano, and bread of the flour that comes up the stairs. What kills them is the fall: the Top Row at dusk, a
 terrace wall slick with paint, the Cleft's edge at night. After the fall come the Stage Buck on a stranger in the orchestra,
@@ -309,15 +309,17 @@ fear and not his aim.
 
 ### The floor boss
 
-**The Choragus.** A bronze figure a man and a half high, on the Platform at the top of the Tripod Tower, a staff in one hand and
-the other open. The Platform is the orchestra made small, and the five places round the stone are those of the five dancers
-below. He fights in the three parts of an ode: **Strophe**, a sweep to the left round the circle; **Antistrophe**, the same sweep
-to the right; **Epode**, standing, the staff brought down on the centre stone. The open hand leads each sweep, and the open hand
-is the part: broken, the sweeps come slow and short, and the ode runs from its second part into the third at once.
+**Sweetdamp The Cleft Breath.** The gas of the Cleft as one body, pooled to the depth of a man on the Platform at the top
+of the Tripod Tower, where no wind comes and the drum holds it like a cup. It is a shimmer over the paving with a heart of
+thick sweet air, and it goes round the five marked places and the stone at the centre as the chorus did. The Platform is the
+orchestra made small. It fights in three rounds: **Giddy Round**, a surge to the left round the circle; **Slow Round**, the
+same surge to the right; **Last Sleep**, standing, poured down on the centre stone. The sweet smell thickens before every
+surge, and the shimmer leans over the place it will go. The heart of the breath is the part, and under it lies a bronze
+mark-knob.
 
-*The false story.* **The Return**: that in the antistrophe he walks back to the mark he began on, and the walk is his rest, so the
-raid stands on the first mark and takes him as he arrives. It began with a crew that saw him walk back. He does walk back, and the
-epode is struck from that mark at whoever stands on it.
+*The false story.* **The Raised Stone**: that the gas does not climb a hand's height, as it does not at the Hollow's sills,
+so the raid stands on the centre stone, which is raised, and is clear. It began with a crew that kept to the stone through the
+second round. In the drum the breath stands a man deep and settles on the stone like anywhere.
 
 ### The flower and the fish of legend
 
@@ -348,8 +350,8 @@ Design reasons the content does not state:
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight
   open. Between 67 and 68 that is the Fig Steward in the Hall of Offices at the head of the Muniment Tower: the teak and
   the fig paste come up, and the cheese and laurel go down, after a raid has taken him, and until then the Hollow builds
-  in laurel poles and crag stone and takes its tea plain. Between 68 and 69 it is the Choragus on the Platform at the
-  top of the Tripod Tower: the skins, the cheese and the bells go up, and the rock salt comes down, after he is taken,
+  in laurel poles and crag stone and takes its tea plain. Between 68 and 69 it is Sweetdamp on the Platform at the
+  top of the Tripod Tower: the skins, the cheese and the bells go up, and the rock salt comes down, after it is cleared,
   and until then the cheese and the bells stay on the Crags.
 - Wood is scarce, and the content marks it so. Crag Laurel is the only wood: a pole cut from the coppice on the wet banks by a stint
   the seat-keepers hold is the shaft of every crook and javelin and the peg of every sluice, and the great trees of the Garth are
@@ -363,7 +365,7 @@ Design reasons the content does not state:
   asphodel paste on a burn.
 - The keys that finish good gear come from fights read rightly: the Prompter's scroll-rod, the Mask Bearer's weeping mask, the
   Charioteer's rein-ring, a Chorus Dancer's sandal, the Stage Buck's horn, a Crag Eagle's pinion, the Cleft Viper's fang, Cleft
-  Billy's horn and the Choragus's staff-head.
+  Billy's horn and Sweetdamp's mark-knob.
 
 **What the content is committed to.** Game, three, each stalked in an unsafe field near a town or village: the **Step Hare**
 (Field Hare), about all day and all year, on the lowest steps round the Foldmaster's Fold; the **Step Quail** (Game Bird), in the
@@ -448,12 +450,12 @@ those two seats, because the front row is nearest the stage; the children's weig
   Nothing the Prompter reads staggers or hastens the other keepers, and the dead Prompter does not stagger them; the cue hastens the
   Prompter itself. The Ring is one creature of five dancers, the Crag Eagles one creature of two birds, so a struck bird does not
   break the pair. The gas is not a status: the Viper does not slow a fighter who stands in it, and the zone says only that it
-  lies in the Cleft. The Choragus's open hand carries no weapon and its breaking changes no sweep; the key comes from the
-  staff arm. Billy's horn is the part that yields the key, and a broken horn does not turn the run into a skid. The Kermes Boar
+  lies in the Cleft. The heart of Sweetdamp's breath carries no weapon and its breaking changes no round; the key comes from
+  under it. Billy's horn is the part that yields the key, and a broken horn does not turn the run into a skid. The Kermes Boar
   asks for no spear in the content, and the tea of the Cue-Pipe is plain, as the fig paste comes up only after the Fig Steward
   is taken. The flower of the Cleft's lip and its turner are not built; the book gives them no name.
 - **Keys.** Nine from the fights (seven creatures and the two bosses) and one from a chest, the Gutter Sluice Peg, that rigs the
-  rod for the two fish of legend; the tempering keys are Cleft Billy's Horn, the Choragus's Staff-Head and the Charioteer's
+  rod for the two fish of legend; the tempering keys are Cleft Billy's Horn, Sweetdamp's Mark-Knob and the Charioteer's
   Rein-Ring.
 - **The stair.** `floor-68-stair` starts from `The Hall of Offices`, the name floor 67's cards give its boss room; if floor 67 spells
   it otherwise this line changes with it. Floor 79's book also names a **Dresser's Row**, which this floor holds.

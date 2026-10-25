@@ -167,8 +167,8 @@ world {
         chance 1000
     }
 
-    key "Elder Crab's Great Claw" {
-        from how="boss-part" id="The Elder Crab"
+    key "Ringhouse's Door Claw" {
+        from how="boss-part" id="Ringhouse The Shell Hermit"
         harvest part="forelegs" state="broken"
         chance 1000
     }
@@ -618,7 +618,7 @@ world {
         in-book "Streamer and Scale"
     }
 
-    item "Great-Claw Greataxe" {
+    item "Door-Claw Greataxe" {
         rarity "epic"
         kind "weapon"
         weapon-type "greataxe"
@@ -630,17 +630,17 @@ world {
         sell-price 0
     }
 
-    recipe "make-great-claw-greataxe" {
+    recipe "make-door-claw-greataxe" {
         craft "smithing"
         station "forge"
         tier "epic"
-        makes "Great-Claw Greataxe" qty=1
+        makes "Door-Claw Greataxe" qty=1
         difficulty 950
         minutes 480
         fuel "metal" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Elder Crab's Great Claw" 1
+        key "Ringhouse's Door Claw" 1
         key "Crown Cusk's Barb" 1
         in-book "The Heave and the Hold"
     }
@@ -758,7 +758,7 @@ battle {
         weapon family="knife" power=34 channel="pierce" penetration=220 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=4
     }
-    equipment "great-claw-greataxe" slot="main-hand" integrity=380 encumbrance=10 tags="able-to-parry" mirrors-item="Great-Claw Greataxe" {
+    equipment "door-claw-greataxe" slot="main-hand" integrity=380 encumbrance=10 tags="able-to-parry" mirrors-item="Door-Claw Greataxe" {
         weapon family="greataxe" power=37 channel="slash" penetration=340 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }
@@ -794,7 +794,7 @@ text {
     term "equipment" "dome-plate-round" "Dome-Plate Round"
     term "equipment" "claw-tip-pick" "Claw-Tip Pick"
     term "equipment" "black-scale-knife" "Black-Scale Knife"
-    term "equipment" "great-claw-greataxe" "Great-Claw Greataxe"
+    term "equipment" "door-claw-greataxe" "Door-Claw Greataxe"
     term "equipment" "streamer-plume-cap" "Streamer-Plume Cap"
     term "equipment" "hind-plate-greaves" "Hind-Plate Greaves"
 }

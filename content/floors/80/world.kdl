@@ -54,7 +54,7 @@ location "Lagoon" {
     encounter-table "Lagoon"
 }
 
-// The crater of the Cone, a bowl of warm sand where the lava cooled round the oldest thing on the floor, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.
+// The crater of the Cone, a bowl of warm sand where the lava cooled round three hollows, with the pits of the nests dug along its rim and three old pads standing at its lip. The sky above the bowl is the roof, black and close, and the draught that comes up the stair ends here.
 location "Nesting Bowl" {
     kind "boss"
     safe #false

@@ -160,7 +160,7 @@ world {
         sell-price 174580
     }
 
-    item "Curator's Jointed Rod" {
+    item "Knockbore's Lip-Joint" {
         rarity "epic"
         kind "key"
         buy-price 0

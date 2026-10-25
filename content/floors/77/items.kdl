@@ -118,7 +118,7 @@ world {
         sell-price 362973
     }
 
-    item "The Hollow Hawk's Knee-Bone" {
+    item "Talahar's Bung" {
         rarity "epic"
         kind "key"
         buy-price 0

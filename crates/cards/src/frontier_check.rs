@@ -1512,16 +1512,16 @@ mod tests {
     }
 
     #[test]
-    fn floor_90_clay_wright_keeps_its_two_booked_phases() {
+    fn floor_90_ball_beetle_keeps_its_two_booked_phases() {
         let crate::pack::Pack::Arsenal(_, frontier) = crate::pack::read(&[root().join("content/cards/pack-90")]).unwrap() else { panic!("floor 90 is a frontier pack") };
         let floors = by_floor(&frontier);
         let floor = floors.get(&90).unwrap();
-        let boss = floor.bosses.iter().find(|boss| boss.id == "the-clay-wright").unwrap();
+        let boss = floor.bosses.iter().find(|boss| boss.id == "pugroll-the-ball-beetle").unwrap();
         assert_eq!(boss.phases.len(), 2);
         let before = Before { lord: boss.id.clone(), ..Before::default() };
         let check = probe();
         bestiary(&check, 90, floor, &before, &bounds(90).unwrap());
-        assert!(!said(&check, "has 2 phases; a floor boss has 3").iter().any(|problem| problem.contains("the-clay-wright")));
+        assert!(!said(&check, "has 2 phases; a floor boss has 3").iter().any(|problem| problem.contains("pugroll-the-ball-beetle")));
     }
 
     #[test]
@@ -1877,11 +1877,11 @@ mod tests {
     }
 
     #[test]
-    fn floor_87_centipede_uses_the_five_booked_moves() {
+    fn floor_87_thread_spider_uses_its_booked_moves() {
         let root = root();
         let text = std::fs::read_to_string(root.join("content/cards/pack-87/floor-87-bestiary.json")).unwrap();
         let part: Part = serde_json::from_str(&text).unwrap();
-        let Card::Boss(boss) = part.cards.iter().find(|card| matches!(card, Card::Boss(boss) if boss.id == "the-roof-centipede")).unwrap() else { unreachable!() };
+        let Card::Boss(boss) = part.cards.iter().find(|card| matches!(card, Card::Boss(boss) if boss.id == "hushline-the-thread-spider")).unwrap() else { unreachable!() };
         let moves: Vec<&MoveCard> = part.cards.iter().filter_map(|card| match card { Card::Move(card) => Some(card), _ => None }).collect();
         let floor = Floor { bosses: vec![boss], moves, ..Floor::default() };
         let check = probe();

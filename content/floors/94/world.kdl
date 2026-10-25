@@ -67,7 +67,7 @@ location "The Brook Tunnel" {
     respawn-per-hour 0
 }
 
-// The Head stands in the centre of the Herbarium's brick yard. The Scion Tree's stock bears nine bound limbs; a blank label hangs from the stake at its foot.
+// The Head stands in the centre of the Herbarium's brick yard. Graftwick's stock bears nine bound limbs; a blank label hangs from the stake at its foot.
 location "The Herbarium Yard" {
     kind "boss"
     safe #false

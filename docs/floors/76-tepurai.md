@@ -88,9 +88,9 @@ to be a skin, a heap of stones stands up across the one way out. The maze shuts 
 rain steeped through peat, and rain that has washed the rock bare of everything a root can use, so that the only food that
 reaches a plant is what falls into it. The frogs that cannot hop, the heap of stones that is a creature and the skin that
 passes for a pool are isolation: each pool is an island of ledge with nothing to leap to, there is one path and one habit in
-everyone who crosses it, to follow the cairn, and the pools are the only water and the only mirror. The spider as big as an
-ox is size: the Round is the one pool where midges breed in millions, and nothing else on the table is large enough to take
-what grows there.
+everyone who crosses it, to follow the cairn, and the pools are the only water and the only mirror. The Round Tarn is
+size: the Round is the one hollow on the table wide enough for a skin to grow to the walls, and it is open to the sky, so
+that the finest mirror on the table lies on the floor of the chamber at the head of the stair.
 
 ## The places
 
@@ -218,8 +218,8 @@ slot-beetles and nests on the benches in the dry weeks. The **Slot Beetle** is a
 litter and is the food of nearly everything small. The **Pool Midge** breeds in the pools and the rosettes in clouds, and is
 eaten by the **Roll Frog**, the Pool Tetra and the Brink Chub. The **Maze Spider** eats the beetles, the cavies that stray
 into a slot and whatever comes down a slot behind a party; the **Water Spider** eats the tetra and the frogs that roll in;
-and the **Diving Matron** eats what the climb brings and the tetra of the Round Pool, which breeds midges in numbers no other
-pool does. The **Cairn Thing** eats what dies in the dead end it sits at, cavies mostly, and the **Great Cairn** what dies at
+and **Rairumi The Round Tarn** eats what the climb brings and what the open top lets fall into it, which is more than any other
+skin is fed. The **Cairn Thing** eats what dies in the dead end it sits at, cavies mostly, and the **Great Cairn** what dies at
 the Needle's foot. The **Tarn Skin** eats what steps in it. The **Spine Pod** is a seed.
 
 In the water the **Pool Tetra** eats the midge larvae and drowned insects at the surface and the **Pool Darter** the beetles
@@ -237,7 +237,7 @@ a wet man in a night; and the Slot Camas in a pot of chive.
 
 Each family below is a lineage already in the castle ([CASTLE.md](../CASTLE.md) section 5), changed by this country. None of
 them follows a party. Four are the ground itself, the weed, the spider's sheet, the skin and the heap, and say nothing until
-a foot is in them.
+a foot is in them; the lord of the floor is a fifth, the skin grown to the walls.
 
 **Plants that hunt: the crack and the cup.** The sundew of floor 14 holds with glue and the Pitcher Clump of 29 with the
 hairs of a throat; the Cliff Pitcher of 37 is an offer of clean water on a dry wall, and 75's Crack Pitcher slips a foot on
@@ -326,15 +326,20 @@ there wakes to stones warm to the hand.
 
 ### The floor boss
 
-**The Diving Matron.** The oldest Water Spider of the floor, big as an ox, in the Round at the head of the Cloud Stair, where
-the cloud pours in over the open top and a black pool fills the floor. Her bell hangs under the surface like a lamp, the one
-bell on the table that shows, because the sky comes in. A raid. In **In the Pool** she rushes the edge and drags a fighter
-under; in **On the Wall** she leaves the water and fights from the dripping wall and ceiling, dropping on the raid. The bell
-is the part: broken, the fighter she has dragged under is let go at once, and she has nowhere to take another. *The false
-story.* **The Held Breath**: that she must return to her bell to breathe, so that a spider kept from the water drowns in the
-air. It is true of the small ones of the pools, which carry their air down for their own sake. She carries hers for her
-prey's, and breathes air like any spider, and fights better dry; the raid that drives her from the pool has done what she
-wanted. The stair beyond the Round climbs from the far side of the pool to the roof stone and the floor above.
+**Rairumi The Round Tarn.** A single black skin laid across the whole floor of the Round at the head of the Cloud Stair, where the
+cloud pours in over the open top, with the sky lying in it so that the chamber seems to hold the finest pool on the table. It is
+the one skin on the table that ever had room to grow to the walls, and the roll frogs that sit over every other pool are not on
+its ledges. A raid. In **Laid Flat** it lies as a pool and folds its near edge round the heel of whoever stands at the lip, holding
+him to the knee (pinned) and digesting him between folds (poisoned); in **Drawn Up**, as the cloud thickens, it stands up the
+dripping wall and comes down over the head of the raid, paying its rim out along the floor, while two scraps of Tarn Skin tear
+loose from it and creep in; in **Spread Thin** it spreads over the whole floor and runs at the nearest boots. The core is the part:
+a bright disc in the middle of the Round where the sky lies brightest and the skin is thickest, and what comes out of it when it
+breaks is the film. The tell of the Round is that its ledges are silent from the first step, and the tell of the stand is the pool
+going down the wall with the skin. *The false story.* **The Dropped Stone**: that a Tarn Skin takes a stone without a ring, so a
+pool that rings is water and safe to wade. It is the one honest test on the table and the Round is the one place it lies: the
+chamber is open to the sky and a hand of rain lies on the skin, so a stone rings in it, and the raid that has rung one and
+waded in is held under to the knee by the whole floor. The stair beyond the Round climbs from the far side of the skin to the
+roof stone and the floor above.
 
 ### The flower and the fish of legend
 
@@ -370,8 +375,8 @@ Design reasons the content does not state:
   on 79, with bird fat for the cords. Cord, iron and wheat are the dear things: a hook is ground to a wire before it is
   thrown away.
 - A flight is a road for goods only once its floor boss is down, and this table describes the castle with every flight open.
-  Between 75 and 76 that is the Skull Reaper in the Hypogeum Crown, and until a raid has taken it Kamarai buys no lime up the
-  Door Stair and sells no tannin down it; between 76 and 77 it is the Diving Matron in the Round, and until she is down no
+  Between 75 and 76 that is Exuvian in the Hypogeum Crown, and until a raid has taken it Kamarai buys no lime up the
+  Door Stair and sells no tannin down it; between 76 and 77 it is Rairumi in the Round, and until the Tarn is down no
   cord comes down and no medicine goes up.
 - Wood is scarce, and the content marks it so. The only timber that grows on the floor is Cleft Heath, cut by stint from the
   cracks of the benches, and it makes every staff, peg, frame and trough; the hearths burn peat cut dry from the sedge
@@ -386,7 +391,7 @@ Design reasons the content does not state:
   honey. Medicine is pitcher water for eyes and wounds, heath tea for the flux, and the rosette heart for a sour belly.
 - The keys that finish good gear come from fights read rightly: a weed's hair-root, a pitcher's lip, a spider's anchor line,
   a water spider's bell, a frog's skin, a Tarn Skin's flake, a Cairn Thing's cement, a pod's husk, the Great Cairn's hide,
-  the Matron's bell and the two fish.
+  the Round Tarn's film and the two fish.
 
 **What the content is committed to.** Game, two, each stalked in an unsafe field near a town or village: the **Shelf Cavy**
 (Field Hare), about all day and all year in the sedge of the Gate Slots; and the **Mist Quail** (Game Bird), on the Dry

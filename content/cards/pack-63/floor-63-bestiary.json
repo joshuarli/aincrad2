@@ -1010,65 +1010,65 @@
     },
     {
       "card": "boss",
-      "id": "chain-master",
-      "title": "Chain-Master",
+      "id": "bondwing-the-bell-flock",
+      "title": "Bondwing The Bell Flock",
       "floor": 63,
       "room": "tide-room",
       "creature": {
-        "id": "chain-master",
-        "name": "Chain-Master",
-        "plural": "Chain-Masters",
+        "id": "bondwing-the-bell-flock",
+        "name": "Bondwing The Bell Flock",
+        "plural": "Bondwings",
         "floor": 63,
         "zones": [
           "tide-room"
         ],
         "level": 74,
         "role": "field-boss",
-        "body": "humanoid",
+        "body": "swarm",
         "bulk": 10000,
         "attributes": {
-          "might": 18,
-          "agility": 12,
+          "might": 17,
+          "agility": 16,
           "endurance": 18,
-          "perception": 13,
-          "will": 16,
+          "perception": 15,
+          "will": 15,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "chain-master-chain",
-            "name": "chain",
-            "type": "slam",
+            "id": "bondwing-the-bell-flock-wings",
+            "name": "wings",
+            "type": "wing-buffet",
             "power": 9,
             "channel": "blunt",
             "accuracy": 0,
-            "penetration": 220
+            "penetration": 100
           }
         ],
         "wears": [],
         "hide": {
-          "slash": 6,
-          "pierce": 6,
-          "blunt": 6,
+          "slash": 3,
+          "pierce": 3,
+          "blunt": 4,
           "fire": 1
         },
         "moves": [
-          "chain-master-toll-sweep",
-          "chain-master-loop-cuff",
-          "chain-master-boom-door-run",
-          "chain-master-door-hold",
-          "chain-master-slack-whip",
-          "chain-master-anchor-cast",
-          "chain-master-anchor-haul",
-          "chain-master-staple-draw-sweep",
-          "chain-master-staked-chain-swing"
+          "bondwing-the-bell-flock-beam-drop",
+          "bondwing-the-bell-flock-grit-fall",
+          "bondwing-the-bell-flock-wheel-stoop",
+          "bondwing-the-bell-flock-buffet-ring",
+          "bondwing-the-bell-flock-bill-rake",
+          "bondwing-the-bell-flock-peal-stoop",
+          "bondwing-the-bell-flock-flush",
+          "bondwing-the-bell-flock-collar-peck",
+          "bondwing-the-bell-flock-rope-perch-drop"
         ],
         "behavior": {
           "doctrine": "bold",
           "boldness": 850,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Holds the Tide Room from the window wall in a pilot's coat of oiled sailcloth two hands too long for him, with a loop of the harbour chain drawn in along one wall; he fights where he stands and sends no one anywhere."
+          "notes": "Holds the Tide Room from the beams, a line of birds at a time, then in one body wheeling the room at the height of a head, then falling with the peal of the bell it strikes with its own bodies; it does not leave the tower."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1076,8 +1076,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "right-arm",
-            "drop": "chain-master-s-anchor-link",
+            "part": "front",
+            "drop": "bondwing-s-clapper-iron",
             "disables": []
           }
         ],
@@ -1089,33 +1089,33 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "The master of the Reach's chain gang, in the Tide Room at the top of the Custom House, in a pilot's coat of oiled sailcloth taken from a peg at the Roost. The harbour chain comes in over the sill of the room's one window, staked to the wall by a ring, and the bell of the tower is his.",
-        "tell": "The bell is the tell, as the Reach hears it from below: two strokes before the Toll, one before the Boom, and none before the Anchor. The chain is staked to the wall and the free part is wound on his arm; in the last phase he draws the staple and the room is the chain's length from wherever he stands. The anchor link on the arm is the part, and it comes away whole.",
+        "lore": "The roof pigeons of the Custom House as one body, thousands of grey birds on the beams of the Tide Room at the top of the tower, where the harbour chain comes in over the sill and the bell hangs in the crown. The flock has been in the Tide Room longer than the gang has kept the chain, and it strikes the bell with its bodies whenever it goes up.",
+        "tell": "The claps are the tell, as the Reach hears them from below: one clap before the dive from the beams, two before the wheel, and the bell itself before the peal. The flock is struck out of a cluster at a time and not off one body, so a scattered flank or rear is birds gone, and with the front broken it is blind. The front of the flock hangs from the bell's clapper-iron, and the iron comes away whole with it.",
         "verbs": [
-          "swept",
-          "ran the chain across",
-          "cast the anchor at"
+          "dropped on",
+          "wheeled over",
+          "fell on"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "Toll",
+          "pattern": "Beam Fall",
           "moves": [
-            "chain-master-toll-sweep",
-            "chain-master-loop-cuff"
+            "bondwing-the-bell-flock-beam-drop",
+            "bondwing-the-bell-flock-grit-fall"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Sweeps the chain low across the floor of the Tide Room so that the front rank must jump it, and cuffs the nearest fighter with a loop of the coils between sweeps."
+          "behavior": "Sits the beams of the Tide Room and drops in a line on one fighter at a time, a hail of grit coming down between dives."
         },
         {
           "below": 650,
-          "pattern": "Boom",
+          "pattern": "Low Wheel",
           "moves": [
-            "chain-master-boom-door-run",
-            "chain-master-door-hold",
-            "chain-master-slack-whip"
+            "bondwing-the-bell-flock-wheel-stoop",
+            "bondwing-the-bell-flock-buffet-ring",
+            "bondwing-the-bell-flock-bill-rake"
           ],
           "adds": {
             "monster": "chainhand",
@@ -1123,29 +1123,29 @@
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "Runs the chain across the door of the room and leans on it, whipping the slack round at the knee, while two Chainhands come up out of the Basin to hold the far end at the door posts."
+          "behavior": "Comes off the beams in one body and wheels the room at the height of a head, stooping on the front of the line and sending knots of birds to rake its edge, while two chainhands come up the stair from the Loft to see what has stirred."
         },
         {
           "below": 300,
-          "pattern": "Anchor",
+          "pattern": "Peal",
           "moves": [
-            "chain-master-anchor-cast",
-            "chain-master-anchor-haul",
-            "chain-master-staple-draw-sweep"
+            "bondwing-the-bell-flock-peal-stoop",
+            "bondwing-the-bell-flock-flush",
+            "bondwing-the-bell-flock-collar-peck"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Casts the heavy end of the chain overhand like a hook with no bell before it, hauls whoever is hooked, and draws the staple from the wall so that the whole length of the chain is his to swing from wherever he stands."
+          "behavior": "Strikes the bell with its bodies and falls on the raid with the peal, bursts up off the floor and hangs on the swinging rope."
         }
       ],
       "rumor": {
-        "phase": 3,
-        "believed": "The Staple",
+        "phase": 1,
+        "believed": "The Rope Perch",
         "moves": [
-          "chain-master-staked-chain-swing"
+          "bondwing-the-bell-flock-rope-perch-drop"
         ]
       },
-      "reward": "anchor-head-mace",
+      "reward": "clapper-head-mace",
       "recommended_party": 20,
       "recommended_level": 74
     },
@@ -2382,69 +2382,73 @@
     },
     {
       "card": "move",
-      "id": "chain-master-toll-sweep",
-      "name": "toll sweep",
+      "id": "bondwing-the-bell-flock-beam-drop",
+      "name": "beam drop",
       "known_as": null,
       "user": "natural",
-      "kind": "area",
-      "channel": "blunt",
-      "damage": 1500,
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3000,
       "accuracy": 0,
-      "startup": 26,
+      "startup": 28,
       "active": 3,
-      "recovery": 40,
-      "stamina": 14,
+      "recovery": 42,
+      "stamina": 18,
       "cooldown": 300,
       "aimable": false,
-      "area": true,
+      "area": false,
       "min_proficiency": 0,
       "interruptible": true,
       "effects": [
         {
+          "effect": "push",
+          "bands": 1
+        },
+        {
           "effect": "apply-status",
-          "status": "downed",
-          "ticks": 100,
+          "status": "bleeding",
+          "ticks": 160,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-bell-struck-twice",
-          "looks_like": "the bell above struck twice, as for the chain down",
-          "specificity": 3
+          "cue": "bondwing-the-bell-flock-single-clap-of-wings-from-the-beams",
+          "looks_like": "a single clap of wings from the beams",
+          "specificity": 2
         },
         {
-          "at": 16,
-          "cue": "chain-master-chain-dragging-low-across-the-floor",
-          "looks_like": "the chain dragging low across the floor",
+          "at": 14,
+          "cue": "bondwing-the-bell-flock-grey-line-tipping-off-the-beams",
+          "looks_like": "a line of grey birds tipping off the beams together",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept the floor under",
-        "dragged the chain across",
-        "took the feet of"
+        "dropped on",
+        "stooped onto",
+        "speared down at"
       ],
-      "description": "The chain is swept the width of the Tide Room along the floor at the height of an ankle, and the front rank has to jump it or go down."
+      "description": "A line of birds comes off the beams together and drops on one fighter, bills first, with a single clap of wings to mark the moment they let go."
     },
     {
       "card": "move",
-      "id": "chain-master-loop-cuff",
-      "name": "loop cuff",
+      "id": "bondwing-the-bell-flock-grit-fall",
+      "name": "grit fall",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1400,
-      "accuracy": 0,
-      "startup": 12,
+      "damage": 1500,
+      "accuracy": 2,
+      "startup": 14,
       "active": 2,
-      "recovery": 24,
-      "stamina": 10,
-      "cooldown": 110,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 100,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2452,7 +2456,55 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "off-balance",
+          "status": "dazed",
+          "ticks": 90,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bondwing-the-bell-flock-grit-sifting-down-from-the-beams",
+          "looks_like": "grit and feathers sifting down from the beams",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "showered",
+        "fouled",
+        "pelted"
+      ],
+      "description": "A few birds shift on the beams and a hail of grit, droppings and old egg-shell comes down on the nearest fighter, with the flock held in its places."
+    },
+    {
+      "card": "move",
+      "id": "bondwing-the-bell-flock-wheel-stoop",
+      "name": "wheel stoop",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "pierce",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
           "ticks": 100,
           "on_self": false,
           "chance": 500
@@ -2461,34 +2513,134 @@
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-free-hand-gathering-chain",
-          "looks_like": "the free hand gathering chain off the floor",
-          "specificity": 1
+          "cue": "bondwing-the-bell-flock-two-claps-and-the-flock-lifting",
+          "looks_like": "two claps of wings and the whole flock lifting",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "bondwing-the-bell-flock-flock-turned-low-over-the-line",
+          "looks_like": "the flock turning low over the front of the line",
+          "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "cuffed",
-        "struck with the loop",
-        "swung the coils at"
+        "stooped on",
+        "came down low on",
+        "struck the head of"
       ],
-      "description": "A loop of the coils on his arm is swung in a short arc at the nearest fighter while the long part lies ready on the floor."
+      "description": "The flock lifts off the beams in one body, wheels once round the room and comes in low over the front of the line, the leading birds striking at the heads of whoever stands first."
     },
     {
       "card": "move",
-      "id": "chain-master-boom-door-run",
-      "name": "boom door run",
+      "id": "bondwing-the-bell-flock-buffet-ring",
+      "name": "buffet ring",
+      "known_as": null,
+      "user": "natural",
+      "kind": "area",
+      "channel": "blunt",
+      "damage": 1400,
+      "accuracy": 0,
+      "startup": 22,
+      "active": 3,
+      "recovery": 36,
+      "stamina": 12,
+      "cooldown": 280,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 120,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bondwing-the-bell-flock-two-claps-and-the-flock-lifting",
+          "looks_like": "two claps of wings and the whole flock lifting",
+          "specificity": 2
+        },
+        {
+          "at": 11,
+          "cue": "bondwing-the-bell-flock-wings-beating-in-a-ring-round-the-room",
+          "looks_like": "wings beating in a ring round the room at the height of a head",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "buffeted",
+        "beat round",
+        "swept off the feet"
+      ],
+      "description": "The flock goes round the wall of the room at the height of a head in a ring of beating wings, and the wind of it takes the feet of whoever stands in the open."
+    },
+    {
+      "card": "move",
+      "id": "bondwing-the-bell-flock-bill-rake",
+      "name": "bill rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "skill",
+      "channel": "pierce",
+      "damage": 1600,
+      "accuracy": 2,
+      "startup": 14,
+      "active": 2,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "bondwing-the-bell-flock-two-claps-and-the-flock-lifting",
+          "looks_like": "two claps of wings and the whole flock lifting",
+          "specificity": 2
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked",
+        "pecked raw",
+        "tore at"
+      ],
+      "description": "A knot of birds breaks from the wheel and rakes one fighter at the edge of the line with their bills, and goes back into the ring."
+    },
+    {
+      "card": "move",
+      "id": "bondwing-the-bell-flock-peal-stoop",
+      "name": "peal stoop",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
       "channel": "blunt",
-      "damage": 3300,
+      "damage": 3500,
       "accuracy": 0,
-      "startup": 30,
+      "startup": 34,
       "active": 3,
       "recovery": 44,
       "stamina": 18,
-      "cooldown": 360,
+      "cooldown": 340,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2501,94 +2653,50 @@
         {
           "effect": "apply-status",
           "status": "stunned",
-          "ticks": 100,
+          "ticks": 168,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-bell-struck-once",
-          "looks_like": "the bell above struck once, as for the chain up",
-          "specificity": 3
+          "cue": "bondwing-the-bell-flock-bell-struck-by-a-body-of-wings",
+          "looks_like": "the bell above struck by a body of wings",
+          "specificity": 2
         },
         {
-          "at": 16,
-          "cue": "chain-master-chain-run-out-toward-the-door",
-          "looks_like": "the chain run out hand over hand toward the door",
+          "at": 17,
+          "cue": "bondwing-the-bell-flock-flock-folding-and-falling-together",
+          "looks_like": "the whole flock folding its wings and falling together",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "ran the chain across",
-        "drove back from the door",
-        "barred with the chain"
+        "fell on",
+        "brought the whole flock down on",
+        "drove under"
       ],
-      "description": "The chain is run across the door of the room at the height of a man's chest, and whoever is in the way of it is driven back from the door."
+      "description": "The flock flies at the bell and strikes it, and as the peal goes down the tower it folds its wings and falls together on the line of the raid like a dropped load."
     },
     {
       "card": "move",
-      "id": "chain-master-door-hold",
-      "name": "door hold",
-      "known_as": null,
-      "user": "natural",
-      "kind": "skill",
-      "channel": "blunt",
-      "damage": 1600,
-      "accuracy": 0,
-      "startup": 12,
-      "active": 2,
-      "recovery": 24,
-      "stamina": 10,
-      "cooldown": 120,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "pinned",
-          "ticks": 120,
-          "on_self": false,
-          "chance": 600
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "chain-master-chain-taut-between-the-door-posts",
-          "looks_like": "the chain drawn taut between the door posts",
-          "specificity": 2
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "held with the chain",
-        "pressed against the door",
-        "pinned"
-      ],
-      "description": "With the chain taut across the door he leans on it, and a fighter caught between the chain and the jamb cannot get out."
-    },
-    {
-      "card": "move",
-      "id": "chain-master-slack-whip",
-      "name": "slack whip",
+      "id": "bondwing-the-bell-flock-flush",
+      "name": "flush",
       "known_as": null,
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
-      "damage": 1300,
+      "damage": 1500,
       "accuracy": 0,
-      "startup": 22,
+      "startup": 24,
       "active": 3,
-      "recovery": 34,
-      "stamina": 12,
-      "cooldown": 280,
+      "recovery": 36,
+      "stamina": 14,
+      "cooldown": 300,
       "aimable": false,
-      "area": true,
+      "area": false,
       "min_proficiency": 0,
       "interruptible": true,
       "effects": [
@@ -2597,94 +2705,51 @@
           "status": "off-balance",
           "ticks": 120,
           "on_self": false,
-          "chance": 700
+          "chance": 500
+        },
+        {
+          "effect": "apply-status",
+          "status": "dazed",
+          "ticks": 72,
+          "on_self": false,
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-slack-lifting-off-the-floor",
-          "looks_like": "the slack of the chain lifting off the floor",
+          "cue": "bondwing-the-bell-flock-bell-struck-by-a-body-of-wings",
+          "looks_like": "the bell above struck by a body of wings",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "chain-master-slack-coming-round-the-room",
-          "looks_like": "the slack coming round the room at knee height",
+          "cue": "bondwing-the-bell-flock-flock-bursting-up-off-the-floor",
+          "looks_like": "the flock bursting up off the floor in a single roar",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "whipped the slack round",
-        "swept",
-        "caught the knees of"
+        "burst up round",
+        "flushed over",
+        "deafened"
       ],
-      "description": "The slack of the chain, forty links of it, is flung round the room at the knee and takes whatever stands along the wall."
+      "description": "The flock that has fallen to the floor goes up all at once in a roar of wings and dust, across the whole width of the room."
     },
     {
       "card": "move",
-      "id": "chain-master-anchor-cast",
-      "name": "anchor cast",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "pierce",
-      "damage": 3400,
-      "accuracy": 0,
-      "startup": 30,
-      "active": 3,
-      "recovery": 44,
-      "stamina": 18,
-      "cooldown": 360,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "held-under",
-          "ticks": 100,
-          "on_self": false,
-          "chance": 800
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "chain-master-heavy-end-swinging-out-from-the-arm",
-          "looks_like": "the heavy end of the chain swinging out from the arm",
-          "specificity": 2
-        },
-        {
-          "at": 14,
-          "cue": "chain-master-anchor-link-turned-hook-down",
-          "looks_like": "the anchor link turned hook-down at the top of the swing",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "cast the anchor at",
-        "hooked",
-        "dragged down"
-      ],
-      "description": "The heavy end is cast overhand like a hook, with no bell before it, and the anchor link takes a fighter at the shoulder and hauls him down."
-    },
-    {
-      "card": "move",
-      "id": "chain-master-anchor-haul",
-      "name": "anchor haul",
+      "id": "bondwing-the-bell-flock-collar-peck",
+      "name": "collar peck",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "blunt",
+      "channel": "pierce",
       "damage": 1700,
-      "accuracy": 0,
-      "startup": 12,
+      "accuracy": 2,
+      "startup": 16,
       "active": 2,
-      "recovery": 26,
+      "recovery": 28,
       "stamina": 12,
       "cooldown": 120,
       "aimable": false,
@@ -2695,126 +2760,80 @@
         {
           "effect": "apply-status",
           "status": "slowed",
-          "ticks": 140,
+          "ticks": 192,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-arms-drawing-the-chain-in",
-          "looks_like": "the arms drawing the chain in against the body",
+          "cue": "bondwing-the-bell-flock-bell-rope-swinging-with-birds-on-it",
+          "looks_like": "the bell-rope swinging with birds on it",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "hauled on the chain against",
-        "dragged",
-        "wrenched"
+        "clung to",
+        "pecked at the collar of",
+        "weighed down"
       ],
-      "description": "The master draws the chain in against his body behind the hooked fighter and hauls, a long wrench that leaves its victim reeling."
+      "description": "A dozen birds come down the swinging bell-rope onto one fighter and cling to his collar and belt, and he carries them until he shakes them off."
     },
     {
       "card": "move",
-      "id": "chain-master-staple-draw-sweep",
-      "name": "staple draw sweep",
-      "known_as": null,
-      "user": "natural",
-      "kind": "area",
-      "channel": "blunt",
-      "damage": 1400,
-      "accuracy": 0,
-      "startup": 24,
-      "active": 3,
-      "recovery": 36,
-      "stamina": 12,
-      "cooldown": 300,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "downed",
-          "ticks": 100,
-          "on_self": false,
-          "chance": 600
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "chain-master-staple-ring-wrenched-from-the-wall",
-          "looks_like": "the staple wrenched from its ring in the wall",
-          "specificity": 3
-        },
-        {
-          "at": 12,
-          "cue": "chain-master-chain-swung-out-the-whole-length",
-          "looks_like": "the whole length of the chain swung out round him",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "swung the whole chain round",
-        "swept the room with",
-        "mowed down"
-      ],
-      "description": "With the staple drawn from the wall the chain is free, and he turns on his heel with all of it out round him, as far as it reaches from where he stands."
-    },
-    {
-      "card": "move",
-      "id": "chain-master-staked-chain-swing",
-      "name": "staked chain swing",
+      "id": "bondwing-the-bell-flock-rope-perch-drop",
+      "name": "rope-perch drop",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
       "channel": "pierce",
       "damage": 3000,
       "accuracy": 0,
-      "startup": 34,
+      "startup": 28,
       "active": 3,
-      "recovery": 44,
+      "recovery": 42,
       "stamina": 18,
-      "cooldown": 360,
+      "cooldown": 300,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
       "effects": [
         {
+          "effect": "push",
+          "bands": 1
+        },
+        {
           "effect": "apply-status",
-          "status": "held-under",
-          "ticks": 100,
+          "status": "bleeding",
+          "ticks": 160,
           "on_self": false,
-          "chance": 800
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "chain-master-heavy-end-swinging-out-from-the-arm",
-          "looks_like": "the heavy end of the chain swinging out from the arm",
+          "cue": "bondwing-the-bell-flock-single-clap-of-wings-from-the-beams",
+          "looks_like": "a single clap of wings from the beams",
           "specificity": 2
         },
         {
-          "at": 26,
-          "cue": "chain-master-chain-pulled-up-short-at-the-staple",
-          "looks_like": "the chain pulled up short at the staple in the wall",
+          "at": 14,
+          "cue": "bondwing-the-bell-flock-grey-line-tipping-off-the-beams",
+          "looks_like": "a line of grey birds tipping off the beams together",
           "specificity": 3
         }
       ],
-      "lookalike_of": "chain-master-anchor-cast",
+      "lookalike_of": "bondwing-the-bell-flock-beam-drop",
       "verbs": [
-        "swung the staked chain at",
-        "reached for",
-        "hooked short of"
+        "dropped on",
+        "stooped onto",
+        "speared down at"
       ],
-      "description": "The same swing from the arm, but the chain comes up short at the staple and the hook falls only as far as the wall allows, which no part of this master's fighting has been seen to do."
+      "description": "The drop as a crew that stands under the bell-rope believes it to be, a dive that comes down beside the rope as readily as anywhere."
     },
     {
       "card": "armor",

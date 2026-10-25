@@ -150,7 +150,7 @@ item "The Heave and the Hold" {
 
 book "The Heave and the Hold" {
     craft "smithing"
-    teaches "make-great-claw-greataxe"
+    teaches "make-door-claw-greataxe"
     min-proficiency 890
     from how="find" id="The Wellhead"
     copies 1

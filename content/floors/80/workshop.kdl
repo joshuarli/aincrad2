@@ -289,9 +289,9 @@ world {
         chance 1000
     }
 
-    key "The Elder Tortoise's Foreleg Plate" {
-        from how="boss-part" id="The Elder Tortoise"
-        harvest part="forelegs" state="broken"
+    key "Kamavu's Mane" {
+        from how="boss-part" id="Kamavu The Middle Bull"
+        harvest part="head" state="broken"
         chance 1000
     }
 
@@ -834,7 +834,7 @@ world {
         in-book "Tooth and Pinion"
     }
 
-    item "Bowl-Plate Maul" {
+    item "Mane-Wrapped Maul" {
         rarity "epic"
         kind "weapon"
         weapon-type "maul"
@@ -846,19 +846,19 @@ world {
         sell-price 0
     }
 
-    recipe "make-bowl-plate-maul" {
+    recipe "make-mane-wrapped-maul" {
         craft "carpentry"
         station "bench"
         tier "epic"
-        makes "Bowl-Plate Maul" qty=1
+        makes "Mane-Wrapped Maul" qty=1
         difficulty 950
         minutes 480
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Elder Tortoise's Foreleg Plate" 1
+        key "Kamavu's Mane" 1
         key "Glass Mullet Scale" 1
-        in-book "The Elder's Plate"
+        in-book "The Mane and the Scale"
     }
 
     item "Crown-Plate Shield" {
@@ -1049,7 +1049,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "bowl-plate-maul" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Bowl-Plate Maul" {
+    equipment "mane-wrapped-maul" slot="main-hand" integrity=380 encumbrance=9 tags="able-to-parry" mirrors-item="Mane-Wrapped Maul" {
         weapon family="maul" power=37 channel="blunt" penetration=190 reach=0 hands=2 block=4
         modifier stat="accuracy" kind="flat" amount=0
     }
@@ -1103,7 +1103,7 @@ text {
     term "equipment" "pinion-hilted-rapier" "Pinion-Hilted Rapier"
     term "equipment" "awl-beak-pick" "Awl-Beak Pick"
     term "equipment" "bill-edged-hatchet" "Bill-Edged Hatchet"
-    term "equipment" "bowl-plate-maul" "Bowl-Plate Maul"
+    term "equipment" "mane-wrapped-maul" "Mane-Wrapped Maul"
     term "equipment" "crown-plate-shield" "Crown-Plate Shield"
     term "equipment" "coal-claw-vambraces" "Coal-Claw Vambraces"
     term "equipment" "neck-hide-cuirass" "Neck-Hide Cuirass"

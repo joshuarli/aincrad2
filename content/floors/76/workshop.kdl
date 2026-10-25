@@ -233,9 +233,9 @@ world {
         chance 1000
     }
 
-    key "Diving Matron's Lamp Bell" {
-        from how="boss-part" id="The Diving Matron"
-        harvest part="abdomen" state="broken"
+    key "Rairumi's Sky-Film" {
+        from how="boss-part" id="Rairumi The Round Tarn"
+        harvest part="core" state="broken"
         chance 1000
     }
 
@@ -882,7 +882,7 @@ world {
         in-book "Bell and Skin"
     }
 
-    item "Lamp-Bell Hook Staff" {
+    item "Sky-Film Hook Staff" {
         rarity "epic"
         kind "weapon"
         weapon-type "staff"
@@ -894,19 +894,19 @@ world {
         sell-price 0
     }
 
-    recipe "make-lamp-bell-hook-staff" {
+    recipe "make-sky-film-hook-staff" {
         craft "carpentry"
         station "bench"
         tier "epic"
-        makes "Lamp-Bell Hook Staff" qty=1
+        makes "Sky-Film Hook Staff" qty=1
         difficulty 950
         minutes 480
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "Diving Matron's Lamp Bell" 1
+        key "Rairumi's Sky-Film" 1
         key "Cord Eel's Fork Knot" 1
-        in-book "Knot and Bell"
+        in-book "Knot and Film"
     }
 }
 
@@ -991,7 +991,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=2
     }
 
-    equipment "lamp-bell-hook-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Lamp-Bell Hook Staff" {
+    equipment "sky-film-hook-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Sky-Film Hook Staff" {
         weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -1064,7 +1064,7 @@ text {
     term "equipment" "hide-bound-flail" "Hide-Bound Flail"
     term "equipment" "root-cord-sling" "Root-Cord Sling"
     term "equipment" "anchor-line-bow" "Anchor-Line Bow"
-    term "equipment" "lamp-bell-hook-staff" "Lamp-Bell Hook Staff"
+    term "equipment" "sky-film-hook-staff" "Sky-Film Hook Staff"
     term "equipment" "pitcher-lip-round" "Pitcher-Lip Round"
     term "equipment" "air-bell-hood" "Air-Bell Hood"
     term "equipment" "rim-flake-gaiters" "Rim-Flake Gaiters"

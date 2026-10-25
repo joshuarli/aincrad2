@@ -996,65 +996,65 @@
     },
     {
       "card": "boss",
-      "id": "the-water-reeve",
-      "title": "The Water-Reeve",
+      "id": "turnstripe-the-bowl-cat",
+      "title": "Turnstripe The Bowl Cat",
       "floor": 70,
       "room": "turn-room",
       "creature": {
-        "id": "the-water-reeve",
-        "name": "The Water-Reeve",
-        "plural": "Water-Reeves",
+        "id": "turnstripe-the-bowl-cat",
+        "name": "Turnstripe The Bowl Cat",
+        "plural": "Turnstripes",
         "floor": 70,
         "zones": [
           "turn-room"
         ],
         "level": 83,
         "role": "field-boss",
-        "body": "statue",
+        "body": "tailed-quadruped",
         "bulk": 11000,
         "attributes": {
-          "might": 20,
-          "agility": 10,
-          "endurance": 19,
+          "might": 19,
+          "agility": 15,
+          "endurance": 18,
           "perception": 15,
-          "will": 18,
+          "will": 16,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "the-water-reeve-rod",
-            "name": "bronze rod",
-            "type": "slam",
-            "power": 9,
-            "channel": "blunt",
+            "id": "turnstripe-the-bowl-cat-claws",
+            "name": "claws",
+            "type": "claw",
+            "power": 8,
+            "channel": "slash",
             "accuracy": 0,
-            "penetration": 230
+            "penetration": 200
           }
         ],
         "wears": [],
         "hide": {
-          "slash": 6,
-          "pierce": 7,
+          "slash": 4,
+          "pierce": 4,
           "blunt": 4,
-          "fire": 3
+          "fire": 0
         },
         "moves": [
-          "reeve-first-ring-tap",
-          "reeve-rod-rap",
-          "reeve-round-sweep",
-          "reeve-turn-tap",
-          "reeve-glaze-flick",
-          "reeve-reversed-sweep",
-          "reeve-last-tap",
-          "reeve-rod-rap-back",
-          "reeve-first-door-tap"
+          "turnstripe-the-bowl-cat-bowl-spring",
+          "turnstripe-the-bowl-cat-paw-warning",
+          "turnstripe-the-bowl-cat-flank-rake",
+          "turnstripe-the-bowl-cat-tail-lash",
+          "turnstripe-the-bowl-cat-scruff-bite",
+          "turnstripe-the-bowl-cat-stair-leap",
+          "turnstripe-the-bowl-cat-tower-roar",
+          "turnstripe-the-bowl-cat-forepaw-pin",
+          "turnstripe-the-bowl-cat-sleeping-spring"
         ],
         "behavior": {
-          "doctrine": "bold",
-          "boldness": 850,
+          "doctrine": "lurk",
+          "boldness": 800,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Stands in the Turn Room under the louvres and gives the raid its turns: a heavy tap on a drip of the master bowl at the fighter he has marked, a sweep of the whole ring on the round, and the rod between."
+          "notes": "Lies by the master bowl in the Turn Room and springs on whoever crosses the line of its drip, then rises and circles with the bowl at her flank, and in the last third fights with her back to the stair to the floor above."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1062,7 +1062,7 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "right-arm",
+            "part": "left-foreleg",
             "drop": "water-reeve-s-rod",
             "disables": []
           }
@@ -1075,33 +1075,33 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A clay figure taller than a man, glazed green where it has stood in the damp, with a bronze rod in one hand and a copper bowl bored through its base in the other, in the Turn Room at the top of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below the louvres. Every fighter who comes through the door is tapped once on the shoulder with the rod.",
-        "tell": "Watch the bowl: the glaze at its lip drips in time with the master bowl, and every heavy blow comes on a drip. His three turns have three shapes, a tap, a sweep round the ring and a harder tap, and the oasis story that he strikes the raid in the order it came through the door is only a story: he strikes the fighter he has marked. The right arm carries the rod; break it and the rod comes away whole.",
+        "lore": "A striped cat of the floor above, full grown and as long as a cart, that came down the stair through the roof and found the one cool, still, dripping room on the floor, the Turn Room at the top of the Wind Tower, where the master bowl stands in its jar and the whole oasis lies below the louvres. She lies by the bowl as she would by a pool, with a bronze rod held in the claws of one forepaw like a cub.",
+        "tell": "The tail and the ears are the tell: the tail lifts off the tiles and the ears go flat to the skull before every spring, and a cat that lies with her eyes shut is not asleep. She keeps the master bowl at her flank whatever she does, so the side of the room beyond it is the side she turns from. The bronze rod in the claws of her left forepaw is the part, and it comes away whole when the paw is broken.",
         "verbs": [
-          "tapped down",
-          "swept round",
-          "rang the rod on"
+          "sprang on",
+          "raked",
+          "pinned"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "Oldest First",
+          "pattern": "Lying By",
           "moves": [
-            "reeve-first-ring-tap",
-            "reeve-rod-rap"
+            "turnstripe-the-bowl-cat-bowl-spring",
+            "turnstripe-the-bowl-cat-paw-warning"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Taps the raid down on the drip of the master bowl, a heavy tap at the fighter he has marked and the rod between, as the oasis gives the oldest garden its turn."
+          "behavior": "Lies by the master bowl and springs only on whoever crosses the line of its drip, cuffing the nearest fighter back between springs."
         },
         {
           "below": 640,
-          "pattern": "Turn and Turn",
+          "pattern": "Circling",
           "moves": [
-            "reeve-round-sweep",
-            "reeve-turn-tap",
-            "reeve-glaze-flick"
+            "turnstripe-the-bowl-cat-flank-rake",
+            "turnstripe-the-bowl-cat-tail-lash",
+            "turnstripe-the-bowl-cat-scruff-bite"
           ],
           "adds": {
             "monster": "channel-keeper",
@@ -1109,26 +1109,26 @@
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "Sends the rod once round the whole ring of the raid and follows it with a heavy tap, the glaze flicking from the bowl between, while two keepers of the oldest gates lift their boards in the room beside him."
+          "behavior": "Rises and circles the room with the master bowl kept at her flank, raking the side she turns to, lashing the open floor with her tail and biting at the edge of the line, while two channel keepers come up the stair to the din."
         },
         {
           "below": 300,
-          "pattern": "Youngest First",
+          "pattern": "At Bay",
           "moves": [
-            "reeve-reversed-sweep",
-            "reeve-last-tap",
-            "reeve-rod-rap-back"
+            "turnstripe-the-bowl-cat-stair-leap",
+            "turnstripe-the-bowl-cat-forepaw-pin",
+            "turnstripe-the-bowl-cat-tower-roar"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Turns the round back the way it came, a reversed sweep of the ring and a last tap harder than the first, the glaze dripping faster than the master bowl."
+          "behavior": "Backs against the stair to the floor above and fights with nothing behind her: a leap the breadth of the room, a roar down the five bores and both forepaws on one fighter."
         }
       ],
       "rumor": {
-        "phase": 3,
-        "believed": "The Oldest First",
+        "phase": 1,
+        "believed": "The Sleeping Cat",
         "moves": [
-          "reeve-first-door-tap"
+          "turnstripe-the-bowl-cat-sleeping-spring"
         ]
       },
       "reward": "water-reeves-bronze-rod",
@@ -2385,19 +2385,19 @@
     },
     {
       "card": "move",
-      "id": "reeve-first-ring-tap",
-      "name": "first ring tap",
+      "id": "turnstripe-the-bowl-cat-bowl-spring",
+      "name": "bowl spring",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "blunt",
-      "damage": 3400,
+      "channel": "slash",
+      "damage": 3000,
       "accuracy": 0,
-      "startup": 30,
+      "startup": 28,
       "active": 3,
-      "recovery": 44,
+      "recovery": 42,
       "stamina": 18,
-      "cooldown": 340,
+      "cooldown": 300,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2409,74 +2409,136 @@
         },
         {
           "effect": "apply-status",
-          "status": "dazed",
-          "ticks": 100,
+          "status": "bleeding",
+          "ticks": 160,
           "on_self": false,
-          "chance": 600
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
+          "cue": "turnstripe-the-bowl-cat-tail-lifting-off-the-tiles",
+          "looks_like": "the tail lifting off the tiles",
           "specificity": 2
         },
         {
-          "at": 15,
-          "cue": "reeve-rod-lifting-from-the-shoulder",
-          "looks_like": "the bronze rod lifting from the shoulder it tapped",
+          "at": 14,
+          "cue": "turnstripe-the-bowl-cat-ears-flattening-to-the-skull",
+          "looks_like": "the ears flattening to the skull",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "tapped down",
-        "struck with the rod",
-        "rang the rod on"
+        "sprang on",
+        "raked",
+        "bore down on"
       ],
-      "description": "On a drip of the master bowl the rod comes down on the fighter the Water-Reeve has marked, with the weight of his whole figure behind it."
+      "description": "The cat springs from where she lies by the master bowl onto whoever has crossed the line of its drip, forepaws first, and rakes as she lands."
     },
     {
       "card": "move",
-      "id": "reeve-rod-rap",
-      "name": "rod rap",
+      "id": "turnstripe-the-bowl-cat-paw-warning",
+      "name": "paw warning",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
-      "damage": 1600,
+      "damage": 1500,
       "accuracy": 2,
-      "startup": 12,
+      "startup": 14,
       "active": 2,
-      "recovery": 24,
-      "stamina": 10,
+      "recovery": 26,
+      "stamina": 12,
       "cooldown": 100,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
-      "effects": [],
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "off-balance",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
-          "specificity": 1
+          "cue": "turnstripe-the-bowl-cat-one-forepaw-lifting-from-the-floor",
+          "looks_like": "one forepaw lifting from the floor",
+          "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "rapped",
-        "tapped",
-        "struck with the rod"
+        "cuffed",
+        "batted",
+        "knocked aside"
       ],
-      "description": "A shorter stroke of the rod between drips, at the nearest."
+      "description": "One forepaw comes up off the floor and cuffs the nearest fighter back from the bowl, claws sheathed, with the rest of the cat held still."
     },
     {
       "card": "move",
-      "id": "reeve-round-sweep",
-      "name": "round sweep",
+      "id": "turnstripe-the-bowl-cat-flank-rake",
+      "name": "flank rake",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3300,
+      "accuracy": 0,
+      "startup": 30,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 320,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 1
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 100,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turnstripe-the-bowl-cat-shoulders-rolling-as-she-rises",
+          "looks_like": "the shoulders rolling as she rises to her feet",
+          "specificity": 2
+        },
+        {
+          "at": 15,
+          "cue": "turnstripe-the-bowl-cat-bowl-turned-to-her-flank",
+          "looks_like": "the cat turning so that the master bowl is at her flank",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "raked the flank of",
+        "came round on",
+        "struck down"
+      ],
+      "description": "The cat rises and circles the room with the master bowl kept at her flank, and rakes with the near forepaw at whoever stands on the side she has turned to."
+    },
+    {
+      "card": "move",
+      "id": "turnstripe-the-bowl-cat-tail-lash",
+      "name": "tail lash",
       "known_as": null,
       "user": "natural",
       "kind": "area",
@@ -2486,58 +2548,8 @@
       "startup": 22,
       "active": 3,
       "recovery": 36,
-      "stamina": 14,
-      "cooldown": 300,
-      "aimable": false,
-      "area": true,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "apply-status",
-          "status": "off-balance",
-          "ticks": 80,
-          "on_self": false,
-          "chance": 700
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "reeve-bowl-turning-in-the-hand-once-round",
-          "looks_like": "the copper bowl turned once round in the hand",
-          "specificity": 2
-        },
-        {
-          "at": 11,
-          "cue": "reeve-rod-swung-out-in-a-ring",
-          "looks_like": "the rod swung out level in a ring",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "swept round",
-        "struck down the ring of",
-        "turned the rod over"
-      ],
-      "description": "The rod swings out level and goes once round the whole ring of the raid, tapping each in turn."
-    },
-    {
-      "card": "move",
-      "id": "reeve-turn-tap",
-      "name": "turn tap",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "blunt",
-      "damage": 3300,
-      "accuracy": 0,
-      "startup": 30,
-      "active": 3,
-      "recovery": 44,
-      "stamina": 18,
-      "cooldown": 340,
+      "stamina": 12,
+      "cooldown": 280,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
@@ -2545,8 +2557,8 @@
       "effects": [
         {
           "effect": "apply-status",
-          "status": "stunned",
-          "ticks": 90,
+          "status": "off-balance",
+          "ticks": 120,
           "on_self": false,
           "chance": 500
         }
@@ -2554,220 +2566,243 @@
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-at-the-bowl-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping in time with the master bowl",
+          "cue": "turnstripe-the-bowl-cat-shoulders-rolling-as-she-rises",
+          "looks_like": "the shoulders rolling as she rises to her feet",
           "specificity": 2
         },
         {
-          "at": 15,
-          "cue": "reeve-rod-lifting-from-the-shoulder",
-          "looks_like": "the bronze rod lifting from the shoulder it tapped",
+          "at": 11,
+          "cue": "turnstripe-the-bowl-cat-tail-whipping-round-at-knee-height",
+          "looks_like": "the tail whipping round at the height of a knee",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "tapped down",
-        "brought the rod down on",
-        "rang the rod on"
+        "lashed",
+        "swept the legs of",
+        "whipped across"
       ],
-      "description": "As the round comes to the next in it, the rod comes down on the fighter the Water-Reeve has marked."
+      "description": "Turning where she stands, the cat sends her tail round the tiles in a rope of muscle that clears the floor of every fighter not braced against the wall."
     },
     {
       "card": "move",
-      "id": "reeve-glaze-flick",
-      "name": "glaze flick",
+      "id": "turnstripe-the-bowl-cat-scruff-bite",
+      "name": "scruff bite",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "blunt",
+      "channel": "pierce",
       "damage": 1600,
       "accuracy": 2,
-      "startup": 12,
+      "startup": 14,
       "active": 2,
-      "recovery": 24,
-      "stamina": 10,
-      "cooldown": 100,
+      "recovery": 26,
+      "stamina": 12,
+      "cooldown": 120,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
-      "effects": [],
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "bleeding",
+          "ticks": 160,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-bowl-turning-in-the-hand-once-round",
-          "looks_like": "the copper bowl turned once round in the hand",
-          "specificity": 1
+          "cue": "turnstripe-the-bowl-cat-shoulders-rolling-as-she-rises",
+          "looks_like": "the shoulders rolling as she rises to her feet",
+          "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "flicked the glaze at",
-        "rapped",
-        "struck with the bowl"
+        "bit",
+        "took by the scruff",
+        "seized"
       ],
-      "description": "The green glaze of the bowl's lip flicks off in a spatter, and the bowl strikes with it."
+      "description": "A quick bite at the neck or shoulder of the fighter at the edge of the line, and the head is back at the bowl before the blow is answered."
     },
     {
       "card": "move",
-      "id": "reeve-reversed-sweep",
-      "name": "reversed sweep",
+      "id": "turnstripe-the-bowl-cat-stair-leap",
+      "name": "stair leap",
+      "known_as": null,
+      "user": "natural",
+      "kind": "heavy",
+      "channel": "slash",
+      "damage": 3500,
+      "accuracy": 0,
+      "startup": 34,
+      "active": 3,
+      "recovery": 44,
+      "stamina": 18,
+      "cooldown": 340,
+      "aimable": false,
+      "area": false,
+      "min_proficiency": 0,
+      "interruptible": true,
+      "effects": [
+        {
+          "effect": "push",
+          "bands": 2
+        },
+        {
+          "effect": "apply-status",
+          "status": "stunned",
+          "ticks": 168,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
+      "tells": [
+        {
+          "at": 0,
+          "cue": "turnstripe-the-bowl-cat-roar-filling-the-tower",
+          "looks_like": "a roar filling the tower from the Mother Well to the roof",
+          "specificity": 2
+        },
+        {
+          "at": 17,
+          "cue": "turnstripe-the-bowl-cat-haunches-gathered-under-her",
+          "looks_like": "the haunches gathered under her and the bowl left dripping",
+          "specificity": 3
+        }
+      ],
+      "lookalike_of": null,
+      "verbs": [
+        "leapt onto",
+        "bore to the floor",
+        "fell on"
+      ],
+      "description": "With the stair to the floor above at her back the cat gathers herself and leaps the whole breadth of the room onto the line of the raid."
+    },
+    {
+      "card": "move",
+      "id": "turnstripe-the-bowl-cat-tower-roar",
+      "name": "tower roar",
       "known_as": null,
       "user": "natural",
       "kind": "area",
       "channel": "blunt",
       "damage": 1500,
       "accuracy": 0,
-      "startup": 22,
+      "startup": 24,
       "active": 3,
       "recovery": 36,
       "stamina": 14,
       "cooldown": 300,
       "aimable": false,
-      "area": true,
+      "area": false,
       "min_proficiency": 0,
       "interruptible": true,
       "effects": [
         {
           "effect": "apply-status",
           "status": "off-balance",
-          "ticks": 100,
+          "ticks": 120,
           "on_self": false,
-          "chance": 700
-        }
-      ],
-      "tells": [
-        {
-          "at": 0,
-          "cue": "reeve-rod-swung-out-backwards-in-a-ring",
-          "looks_like": "the rod swung out and back round the ring",
-          "specificity": 2
-        },
-        {
-          "at": 11,
-          "cue": "reeve-bowl-lifted-and-tilted",
-          "looks_like": "the bowl lifted and tilted over",
-          "specificity": 3
-        }
-      ],
-      "lookalike_of": null,
-      "verbs": [
-        "swept back round",
-        "struck down the ring of",
-        "turned the rod on"
-      ],
-      "description": "The rod goes back round the ring the way it came, tapping each of the raid in reverse."
-    },
-    {
-      "card": "move",
-      "id": "reeve-last-tap",
-      "name": "last tap",
-      "known_as": null,
-      "user": "natural",
-      "kind": "heavy",
-      "channel": "blunt",
-      "damage": 3500,
-      "accuracy": 0,
-      "startup": 30,
-      "active": 3,
-      "recovery": 44,
-      "stamina": 18,
-      "cooldown": 340,
-      "aimable": false,
-      "area": false,
-      "min_proficiency": 0,
-      "interruptible": true,
-      "effects": [
-        {
-          "effect": "push",
-          "bands": 1
+          "chance": 500
         },
         {
           "effect": "apply-status",
-          "status": "stunned",
-          "ticks": 100,
+          "status": "dazed",
+          "ticks": 72,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-faster-at-the-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
+          "cue": "turnstripe-the-bowl-cat-roar-filling-the-tower",
+          "looks_like": "a roar filling the tower from the Mother Well to the roof",
           "specificity": 2
         },
         {
-          "at": 15,
-          "cue": "reeve-rod-lifting-from-the-far-shoulder",
-          "looks_like": "the rod lifting from the far shoulder",
+          "at": 12,
+          "cue": "turnstripe-the-bowl-cat-jaws-opening-to-the-full",
+          "looks_like": "the jaws opening to the full",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "tapped down",
-        "brought the rod down on",
-        "rang the rod on"
+        "roared at",
+        "deafened",
+        "shook the room over"
       ],
-      "description": "At the last turn the rod comes down on the fighter the Water-Reeve has marked, harder than at the first, and does not wait for any order."
+      "description": "The roar goes down the five bores and back, and the whole room rings with it, across every fighter in the Turn Room."
     },
     {
       "card": "move",
-      "id": "reeve-rod-rap-back",
-      "name": "rod rap back",
+      "id": "turnstripe-the-bowl-cat-forepaw-pin",
+      "name": "forepaw pin",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
       "channel": "blunt",
       "damage": 1700,
       "accuracy": 2,
-      "startup": 12,
+      "startup": 16,
       "active": 2,
-      "recovery": 24,
-      "stamina": 10,
-      "cooldown": 100,
+      "recovery": 28,
+      "stamina": 12,
+      "cooldown": 120,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
       "interruptible": true,
-      "effects": [],
+      "effects": [
+        {
+          "effect": "apply-status",
+          "status": "slowed",
+          "ticks": 192,
+          "on_self": false,
+          "chance": 500
+        }
+      ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-faster-at-the-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
-          "specificity": 1
+          "cue": "turnstripe-the-bowl-cat-both-forepaws-lifting-together",
+          "looks_like": "both forepaws lifting together",
+          "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "rapped",
-        "tapped back",
-        "struck with the rod"
+        "pinned",
+        "bore down on",
+        "held to the floor"
       ],
-      "description": "A short stroke of the rod back across the nearest, between the heavy taps."
+      "description": "Both forepaws come down together on one fighter and keep him on the tiles until she is ready to let him up."
     },
     {
       "card": "move",
-      "id": "reeve-first-door-tap",
-      "name": "first door tap",
+      "id": "turnstripe-the-bowl-cat-sleeping-spring",
+      "name": "sleeping spring",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
-      "channel": "blunt",
-      "damage": 3500,
+      "channel": "slash",
+      "damage": 3000,
       "accuracy": 0,
-      "startup": 30,
+      "startup": 28,
       "active": 3,
-      "recovery": 44,
+      "recovery": 42,
       "stamina": 18,
-      "cooldown": 340,
+      "cooldown": 300,
       "aimable": false,
       "area": false,
       "min_proficiency": 0,
-      "interruptible": false,
+      "interruptible": true,
       "effects": [
         {
           "effect": "push",
@@ -2775,33 +2810,33 @@
         },
         {
           "effect": "apply-status",
-          "status": "stunned",
-          "ticks": 100,
+          "status": "bleeding",
+          "ticks": 160,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "reeve-glaze-dripping-faster-at-the-lip",
-          "looks_like": "the glaze at the lip of his bowl dripping faster than the master bowl",
+          "cue": "turnstripe-the-bowl-cat-tail-lifting-off-the-tiles",
+          "looks_like": "the tail lifting off the tiles",
           "specificity": 2
         },
         {
-          "at": 15,
-          "cue": "reeve-rod-lifting-from-the-far-shoulder",
-          "looks_like": "the rod lifting from the far shoulder",
+          "at": 14,
+          "cue": "turnstripe-the-bowl-cat-ears-flattening-to-the-skull",
+          "looks_like": "the ears flattening to the skull",
           "specificity": 3
         }
       ],
-      "lookalike_of": "reeve-last-tap",
+      "lookalike_of": "turnstripe-the-bowl-cat-bowl-spring",
       "verbs": [
-        "tapped down",
-        "brought the rod down on",
-        "rang the rod on"
+        "sprang on",
+        "raked",
+        "bore down on"
       ],
-      "description": "The tap the raid expects, struck at the first through the door, with the same lift of the rod as the last tap."
+      "description": "The spring as a crew that waits out a cat it takes for asleep believes it to be, a leap from a cat that was never sleeping, with the eyes open a slit."
     }
   ]
 }

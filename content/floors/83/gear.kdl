@@ -29,7 +29,7 @@ world {
         sell-price 138500
     }
 
-    // A maul with a stem shaft and a head of a bull's skull bone as big as a man's chest, hooped with steel, whose weight comes down the way the Beachmaster's does when he falls.
+    // A maul with a stem shaft and a head of a bull's skull bone as big as a man's chest, hooped with steel, whose weight comes down the way Hauldrum's does when he falls.
     item "Bull-Skull Maul" {
         rarity "rare"
         kind "weapon"

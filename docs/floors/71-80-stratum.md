@@ -264,7 +264,7 @@ hook for each branch, and no hook is used twice.
 | Plants that hunt | 75 (t), 76 | The bait is wax and scent, and a trap that goes one way | 75: a pitcher that takes a foot. 76: a weed whose traps go only inward, and the pitcher that walks a party into it |
 | Frogs and newts | 76 | The pool, and nothing to leap from | A cluster that rolls off a ledge together |
 | Spiders | 76, 77, 79 | What the web is strung on, and what it is lit by | 76: a web that shuts the way back, and a spider under the water. 77: a web on thorns and a back of thorns. 79: a web of lit threads that dazes whoever watches |
-| Things that pass for something else | 76 | What a lost party trusts: a pool, a cairn, a husk | A skin on a hollow of rock; a heap of stones at a dead fork, and one as high as a house at the stair; a pod that cracks underfoot |
+| Things that pass for something else | 76 | What a lost party trusts: a pool, a cairn, a husk | A skin on a hollow of rock, and one that fills the Round; a heap of stones at a dead fork, and one as high as a house at the stair; a pod that cracks underfoot |
 | Cattle and goats | 77 (t), 78 | The herd, and the old one that stands apart; what a flock eats on an island | 77: a billy who charges the hurt. 78: a goat caked in gum and a goat that shakes the crown over the party |
 | Great birds | 79 | The deer and the wolves: flightless, and a bird's habits | A flock that kicks back as it bolts; a hunter that kicks and then stamps |
 | Ground birds | 78 (t), 79 | The drum and the display ground | A call that shakes the party and brings the hunters to it |
@@ -314,7 +314,7 @@ him. *False story, The Bare Crown:* a crown that has been stripped has nothing l
 the raid waits out the limbs. The last limb is the cue for the trunk: when a crown is bare he
 takes the tree.
 
-**Floor boss: The Knot** (serpents). Every flood drives the snakes of the flats up the Catch, and at
+**Floor boss: Senthal The Flood Knot** (serpents). Every flood drives the snakes of the flats up the Catch, and at
 the top, where the warm air rises out of the shaft, those that reach it do not leave: they have
 wound together into one ball as big as a cart, a swarm with a hundred snakes for its parts. A raid. In
 *Knotted* the ball turns slowly on the landing and takes whoever stands against it in its coils
@@ -350,7 +350,7 @@ bleeding, which is the time to kill him. *False story, The Wallow:* when his pla
 to the mud to renew it, so the raid drives him into the wash to be done with him. In the mud he is
 plated again in a few breaths, and the charge that comes out of it is the hardest of the fight.
 
-**Floor boss: The Bloom Master** (lizard-men). The master of the Stack, a lizard-man bigger than any
+**Floor boss: Ozrakh The Bloom Master** (lizard-men). The master of the Stack, a lizard-man bigger than any
 journeyman, in the top gallery at the tapping hole with long tongs and a hammer, who took the
 furnace for his own and will not give out the bloom. In *Banked* the furnace is dull and he works a
 billet on the anvil in slow heavy blows that crack armour; in *Blast* the bellows open and he draws
@@ -385,7 +385,7 @@ roll and drag; in *Low Water* she lies buried in the mud of the emptied pool wit
 and the raid is in mud to the knee (bogged) and she is not. *False story, The Ebb:* a crocodile at
 ebb is a log, so the raid goes at low water. At low water the pool is mud, and mud is hers.
 
-**Floor boss: The Drum Tiger** (cats). The tiger that took the Drum House when the drummers left
+**Floor boss: Khoruth The Drum Tiger** (cats). The tiger that took the Drum House when the drummers left
 it, dark as wet bark, asleep among the great drums on the top level. A raid. In *Behind* she takes
 the one fighter with his back turned and does not stop for the others; in *Among the Drums* she
 circles the ring so that every fighter has a drum at his back, and each blow that meets a drum
@@ -419,7 +419,7 @@ the tree and eats the mast, which mends her (mending). *False story, The Long Me
 back to her tree when she is hurt, so the raid draws her to a far clearing and fights her there.
 She goes back through the raid's own line, at a run.
 
-**Floor boss: The Seat Lord** (lizard-men). The lord of the lords: a lizard-man as big as a horse, in
+**Floor boss: Detkhul The Seat Lord** (lizard-men). The lord of the lords: a lizard-man as big as a horse, in
 the great seat at the head of the Seat Stair, a seat of dark stone cut for something his size, where a
 high window throws the noon sun and the bearers' stones keep the rest of the day. A raid. In *Cold
 Seat* he sits and reaches, a long blade across the width of the seat, heavy and not quick; in *Warm
@@ -458,7 +458,7 @@ butt of the staff. *False story, The Wedged Gate:* the beasts come through the g
 the raid wedges the gates shut with timber. The Marshal's beasts come up through the sand by the
 lifts, where the raid is standing.
 
-**Floor boss: The Skull Reaper** (centipedes; the name is the source's, †). The oldest centipede of
+**Floor boss: Exuvian The Skull Reaper** (centipedes; the epithet is the source's name, †). The oldest centipede of
 the undercroft, as long as the arena's outer wall is high, in the Hypogeum Crown under the roof where the cloud-water
 of 76 drips and the cast skins of its whole life lie in drifts like bones. It wears the husk of an
 old head on its own, pale as a skull, and its front legs are scythes. The largest raid of the
@@ -496,13 +496,14 @@ round the party that closes (netted). *False story, The Lee of the Cairn:* guide
 every cairn for shelter from the drip, so a raid sets its camp in the lee of this one. At this one the
 lee is its belly, and it wakes at the second rest.
 
-**Floor boss: The Diving Matron** (spiders). The oldest water spider of the floor, big as an ox, in the
-round chamber at the head of the Cloud Stair where the cloud pours in and a black pool fills the
-floor, her silk bell hanging under the surface like a lamp. A raid. In *In the Pool* she rushes the
-edge and drags a fighter under; in *On the Wall* she leaves the water and fights from the dripping
-wall and ceiling, dropping on the raid. *False story, The Held Breath:* she must return to her bell
-to breathe, so a spider kept from the water drowns in the air. She carries the bell for her prey's
-sake and not her own: she breathes air like any spider, and fights better dry.
+**Floor boss: Rairumi The Round Tarn** (oozes). A single black skin laid across the whole floor of the
+round chamber at the head of the Cloud Stair, with the open sky lying in it, the one skin on the table
+that had room to grow to the walls. A raid. In *Laid Flat* it lies as a pool and folds round the heel
+of whoever stands at the lip (pinned, poisoned); in *Drawn Up* it stands up the dripping wall and comes
+down on the head of the raid while two scraps of Tarn Skin creep in; in *Spread Thin* it covers the
+whole floor and runs at the nearest boots. *False story, The Dropped Stone:* a Tarn Skin takes a
+stone without a ring, so a pool that rings is water. The Round is open to the sky and a hand of rain
+lies on the skin, so a stone rings in it, and a raid that has waded in is held under to the knee.
 
 ### Floor 77: Vohar (levels 88 to 89)
 
@@ -529,13 +530,13 @@ claws, holding and stinging. *False story, The Drinking Scorpion:* a scorpion th
 swollen and slow, so the raid lets her drink first. Water is what she holds the ledge for, and a
 drink is armour to her: she comes up from it quicker.
 
-**Floor boss: The Hollow Hawk** (birds of prey). A harrier-hawk grown to the size of a calf, nesting
-in the crown of the Fat Tree where the stair comes out into the open. A raid. In *On the Branches* she
-makes low passes at the raid's backs, reaching past the shields; in *In the Hollow* she goes into
-the open crown of the trunk and pulls the raid's rear out of the stair; in *Over the Crown* she climbs
-and stoops once, to the raid's heart. *False story, The Shield Wall:* a bird cannot get through a
-wall of shields, so the raid locks them. Her leg bends both ways and goes round the wall, and the
-wall is a cage with the raid in it.
+**Floor boss: Talahar The Fat Tree** (plants). The Fat Tree itself, the hollow baobab on the lip of the Great Well,
+holding the floor's one year of rain in its wood; the stair climbs the inside of it, and in the open crown the tree
+stops being a stair. A raid. In *Full* the great limb of the bowl comes down on the rim (downed); in *Tapped* a seam
+opens and the cistern goes out over the rim in a sluice (soaked); in *Spent* the tree stands dry and throws its splintered
+heartwood while the hawk of the nest comes down. *False story, The Drawn Plug:* a tank tree is drained by drawing its
+plug, so the raid draws it. The roots run down to the Great Well and the tree drinks as fast as it is drawn, and holds
+the one who drew it.
 
 ### Floor 78: Mashrah (levels 89 to 90)
 
@@ -564,7 +565,7 @@ in it (disarmed) and his horns lock; in *Scraped* he has rubbed the gum off on t
 quick and bare. *False story, The Cut Grove:* his coat needs a bleeding tree, so the raid cuts the
 grove round the door to dry it. A cut tree is a bleeding tree.
 
-**Floor boss: The Basin Gecko** (lizards). The oldest fog gecko, the length of a boat, in the top basin
+**Floor boss: Rahmash The Basin Gecko** (lizards). The oldest fog gecko, the length of a boat, in the top basin
 of the Basin Tower where the mist pools between the shutters, pale and wet. A raid. In *In the Mist*
 the basin is full and she acts twice to a fighter's once; in *Mist Running Off* the basin drains with
 the wind dropped and she is a plain gecko; in *Mist Drawn* the wind turns and the basin fills again,
@@ -599,13 +600,15 @@ Hunters' Quarrel:* the striders hunt the boom birds, so a raid that lets him cal
 do its work. The striders come to the boom and take what is nearest standing, which is the raid; the
 cock they came for is behind it.
 
-**Floor boss: The Lamp Mother** (spiders). The oldest glow spider, in the domed cavern at the head of the Root
-Cave, whose ceiling hangs with her lit threads like a sky. A raid.
-In *Stars* the lights beat slow and every fighter who watches is dazed; in *Falling Lights* she lets
-threads down onto the raid (netted); in *Dark* she cuts the lights and fights by touch. *False story,
-The Dark Room:* put out the lamps and she is helpless without her lights. The lights are the lure
-and not her eyes: in the dark she fights by the threads, and a fighter who cannot see her is as good
-as netted.
+**Floor boss: Tarapar The Dome Hatch** (swarms). The midges that breed over the one warm pool of the
+domed cavern at the head of the Root Cave, risen together on the one night of the year they are ready,
+under the Glow Spiders' lit threads. A raid. In *Wrigglers* the larvae rope up out of the pool round
+the legs of whoever stands at the lip (pinned, fly-bitten); in *The Hatch* the column stands up toward
+the nearest lamp and comes down on whoever carries it, and its wings close across the raid and daze
+whoever looks (dazed); in *Settling* the haze sags onto the raid and dusts it with wing (dust-choked)
+while two Glow Spiders come down for the midges. *False story, The Snuffed Lamps:* put out the lamps
+and the hatch loses its way. It goes to light on the wing and to breath when it settles, and in the
+dark it comes down on the raid's own breathing.
 
 ### Floor 80: Paruvu (levels 90 to 91)
 
@@ -634,13 +637,15 @@ the Water* he is twice as fast, if he has been drawn in. *False story, The Wet L
 the wet sand and will not come above it, so the raid stands dry. He holds the wet sand when nothing
 stands on the dry; with the raid on it he comes up the whole beach, faster than anyone can turn.
 
-**Floor boss: The Elder Tortoise** (crabs and turtles). A tortoise as long as a boat in the crater of
-the Cone, in the nesting bowl of warm sand where the lava cooled round her, the oldest thing on the
-floor. A raid, and nothing on the floor is fast. In *Drawn In* she is a wall and presses against
-whoever is nearest; in *Walking* she walks the bowl and each step crushes; in *On the Nests* she
-rears when anything comes near the nests and strikes down. *False story, The Drawn Head:* a tortoise with her
-head drawn in is blind and helpless, so the raid takes her flank while she is in. She draws in to
-let the raid close, and the foreleg is out before the head.
+**Floor boss: Kamavu The Middle Bull** (seals and sea-lions). The middle bull of the oldest three
+bachelors on the floor, on the warm sand of the nesting bowl in the crater of the Cone, with a bull on
+either side of him. A raid, and nothing has ever hunted them. In *Three in Turn* the bulls go up the
+sand in turn on the middle bull's bark, each hitting the front fighter once and rolling clear
+(off-balance); in *The Bark* the bark shakes the raid (shaken) and the three roll through its front
+(downed); in *Held Ground* he fights alone with his back to the rim and breaks the lips of the nest
+pits under it (bogged). *False story, The Right Bull First:* the left-hand bull always goes first, so
+the raid stands to the right. It is so on the Bachelor Sand; in the bowl the right-hand bull comes
+on the same bark.
 
 ## 5. The First Company
 
@@ -744,7 +749,7 @@ removes no move: the book says the kick is the legs and the codex says no more.
 
 | Doctrine | First | Fires, in order | Why no existing doctrine fits |
 |---|---|---|---|
-| stalk | 71 | picks up a dropped weapon; flees below its retreat threshold (500); throws `heavy` at the nearest until a blow of its own has landed; then `basic` at the nearest; otherwise waits | `lurk` throws a heavy, area and skill blow every time, and `opportunist` goes for the weakest. The Teak Tiger, Creek Tiger and Drum Tiger open once with the heaviest move and then trade plainly, and a cat's own moves must be heavy or basic to be reached |
+| stalk | 71 | picks up a dropped weapon; flees below its retreat threshold (500); throws `heavy` at the nearest until a blow of its own has landed; then `basic` at the nearest; otherwise waits | `lurk` throws a heavy, area and skill blow every time, and `opportunist` goes for the weakest. The Teak Tiger, Creek Tiger and Khoruth open once with the heaviest move and then trade plainly, and a cat's own moves must be heavy or basic to be reached |
 | unafraid | 79 | picks up a dropped weapon; once it has been struck or an enemy stands in its engaged band, throws `heavy`, `area` (two or more enemies), `skill` and `basic` at the highest threat; otherwise waits; no flee and no guard | `warden` guards when hurt and `lurk` strikes whatever is in reach, so neither is a creature that does nothing until crossed. It serves the six natives of 80 and the Stair Iguana of 79 |
 
 `stalk` cannot pick its man. The sketch has the cats choose the first fighter who is not guarding
@@ -822,8 +827,8 @@ Each is a change to the card importer or the engine, not to content, and none is
    nor keep a target. Needs engine code: a predicate over the enemy's stance and a selector that
    holds its pick.
 4. **`mist` as sight and as a clock.** Needs engine code: a core ground state or a zone state that
-   dims sight, and a predicate over the zone state the actor stands in, for the Fog Gecko and the
-   Basin Gecko.
+   dims sight, and a predicate over the zone state the actor stands in, for the Fog Gecko and
+   Rahmash.
 5. **The Rain Hornet has no break-off.** `hornet-sting` carries the sting and nothing to break off
    with, and the sketch's retreat under its stem to dry is the Rain Hornet's own move and its
    cooldown. A hornet family with a break-off would cost a family.
@@ -842,9 +847,9 @@ The five new families:
 
 | Family | First | Channel | Basic blow | Break-off | Used by |
 |---|---|---|---|---|---|
-| `great-cat-claws` | 71 | slash | claws raked from the pounce | no | Teak Tiger, Creek Tiger, Arena Lion, Drum Tiger |
-| `lizard-snap` | 71 | pierce | snap of the small jaws | yes | Vent Skink, Fog Gecko, Flue Gecko, Basin Gecko |
-| `smith-hammer` | 72 | blunt | swing of the long hammer | no | Bloom Hammerer, Bloom Master |
+| `great-cat-claws` | 71 | slash | claws raked from the pounce | no | Teak Tiger, Creek Tiger, Arena Lion, Khoruth |
+| `lizard-snap` | 71 | pierce | snap of the small jaws | yes | Vent Skink, Fog Gecko, Flue Gecko, Rahmash |
+| `smith-hammer` | 72 | blunt | swing of the long hammer | no | Bloom Hammerer, Ozrakh |
 | `stone-blade` | 74 | slash | cut of the stone sword | no | Gate Warden, Niche Champion |
 | `runner-feet` | 78 | blunt | kick of the running bird | no | Stair Boomer, Fern Runner, Boom Bird, Gaunt Strider, Old Boomer |
 

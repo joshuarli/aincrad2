@@ -160,7 +160,7 @@ world {
         sell-price 284390
     }
 
-    item "Bloom Master's Tongs" {
+    item "Ozrakh's Tongs" {
         rarity "epic"
         kind "key"
         buy-price 0

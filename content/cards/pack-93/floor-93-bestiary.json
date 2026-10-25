@@ -230,12 +230,12 @@
     {
       "card": "boss",
       "id": "unhunted-stag",
-      "title": "The Unhunted Stag",
+      "title": "Spareling The Unhunted Stag",
       "floor": 93,
       "room": "winter-hall",
       "creature": {
         "id": "unhunted-stag",
-        "name": "The Unhunted Stag",
+        "name": "Spareling The Unhunted Stag",
         "plural": "Unhunted Stags",
         "floor": 93,
         "zones": [

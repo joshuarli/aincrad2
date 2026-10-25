@@ -289,9 +289,9 @@ world {
         chance 1000
     }
 
-    key "The Hollow Hawk's Knee-Bone" {
-        from how="boss-part" id="The Hollow Hawk"
-        harvest part="legs" state="broken"
+    key "Talahar's Bung" {
+        from how="boss-part" id="Talahar The Fat Tree"
+        harvest part="roots" state="broken"
         chance 1000
     }
 
@@ -792,7 +792,7 @@ world {
         in-book "Sting and Spine"
     }
 
-    item "Knee-Bone Staff" {
+    item "Bung-Wood Staff" {
         rarity "epic"
         kind "weapon"
         weapon-type "staff"
@@ -804,19 +804,19 @@ world {
         sell-price 0
     }
 
-    recipe "make-knee-bone-staff" {
+    recipe "make-bung-wood-staff" {
         craft "carpentry"
         station "bench"
         tier "epic"
-        makes "Knee-Bone Staff" qty=1
+        makes "Bung-Wood Staff" qty=1
         difficulty 950
         minutes 480
         fuel "wood" 1296
         fuel "bone" 215
         part "grip" 1
-        key "The Hollow Hawk's Knee-Bone" 1
+        key "Talahar's Bung" 1
         key "Tank Elder's Brown Scale" 1
-        in-book "The Hollow Knee"
+        in-book "The Cool Bung"
     }
 
     item "Spine-Plate Targe" {
@@ -1012,7 +1012,7 @@ battle {
         modifier stat="accuracy" kind="flat" amount=1
     }
 
-    equipment "knee-bone-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Knee-Bone Staff" {
+    equipment "bung-wood-staff" slot="main-hand" integrity=380 encumbrance=7 tags="able-to-parry" mirrors-item="Bung-Wood Staff" {
         weapon family="staff" power=37 channel="blunt" penetration=140 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=3
     }
@@ -1123,7 +1123,7 @@ text {
     term "equipment" "tongue-club-mace" "Tongue-Club Mace"
     term "equipment" "hawk-knee-billhook" "Hawk-Knee Billhook"
     term "equipment" "billy-horn-hammer" "Billy-Horn Hammer"
-    term "equipment" "knee-bone-staff" "Knee-Bone Staff"
+    term "equipment" "bung-wood-staff" "Bung-Wood Staff"
     term "equipment" "spine-plate-targe" "Spine-Plate Targe"
     term "equipment" "coil-plate-cap" "Coil-Plate Cap"
     term "equipment" "keeled-scale-leg-wraps" "Keeled-Scale Leg Wraps"

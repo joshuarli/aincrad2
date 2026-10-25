@@ -29,7 +29,7 @@ world {
         sell-price 136667
     }
 
-    // A bristlecone haft carrying a back-plate of the Standing Beetle as big as a man's chest, dimpled like a thimble and hooped with steel, whose weight comes down the way the beetle's back does when it lets go.
+    // A bristlecone haft carrying a back-plate of the Loft's standing rows as big as a man's chest, dimpled like a thimble and hooped with steel, whose weight comes down the way the rows do when they let go.
     item "Dimple-Plate Maul" {
         rarity "rare"
         kind "weapon"

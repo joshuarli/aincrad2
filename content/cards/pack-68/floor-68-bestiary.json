@@ -1006,65 +1006,65 @@
     },
     {
       "card": "boss",
-      "id": "the-choragus",
-      "title": "The Choragus",
+      "id": "sweetdamp-the-cleft-breath",
+      "title": "Sweetdamp The Cleft Breath",
       "floor": 68,
       "room": "tripod-platform",
       "creature": {
-        "id": "the-choragus",
-        "name": "The Choragus",
-        "plural": "Choraguses",
+        "id": "sweetdamp-the-cleft-breath",
+        "name": "Sweetdamp The Cleft Breath",
+        "plural": "Sweetdamps",
         "floor": 68,
         "zones": [
           "tripod-platform"
         ],
         "level": 80,
         "role": "field-boss",
-        "body": "statue",
+        "body": "ooze",
         "bulk": 11000,
         "attributes": {
-          "might": 20,
+          "might": 18,
           "agility": 12,
           "endurance": 19,
-          "perception": 15,
-          "will": 18,
+          "perception": 12,
+          "will": 16,
           "experience": 20
         },
         "natural_weapons": [
           {
-            "id": "the-choragus-staff",
-            "name": "staff",
-            "type": "slam",
-            "power": 9,
+            "id": "sweetdamp-the-cleft-breath-breath",
+            "name": "breath",
+            "type": "pseudopod",
+            "power": 8,
             "channel": "blunt",
             "accuracy": 0,
-            "penetration": 260
+            "penetration": 100
           }
         ],
         "wears": [],
         "hide": {
-          "slash": 7,
-          "pierce": 8,
-          "blunt": 3,
+          "slash": 4,
+          "pierce": 4,
+          "blunt": 2,
           "fire": 0
         },
         "moves": [
-          "the-choragus-left-sweep",
-          "the-choragus-open-hand-lead",
-          "the-choragus-right-sweep",
-          "the-choragus-return-step",
-          "the-choragus-answering-clasp",
-          "the-choragus-centre-stone-blow",
-          "the-choragus-staff-turn",
-          "the-choragus-last-measure",
-          "the-choragus-mark-rest"
+          "sweetdamp-the-cleft-breath-giddy-surge",
+          "sweetdamp-the-cleft-breath-light-head",
+          "sweetdamp-the-cleft-breath-slow-surge",
+          "sweetdamp-the-cleft-breath-return-drift",
+          "sweetdamp-the-cleft-breath-warm-column",
+          "sweetdamp-the-cleft-breath-sleeper-fall",
+          "sweetdamp-the-cleft-breath-flat-pour",
+          "sweetdamp-the-cleft-breath-last-sigh",
+          "sweetdamp-the-cleft-breath-sill-settle"
         ],
         "behavior": {
           "doctrine": "bold",
           "boldness": 800,
           "retreat_below": 0,
           "focus": "threat",
-          "notes": "Stands on the Platform at the top of the Tripod Tower and fights in the three parts of an ode: a sweep to the left round the circle, the same sweep to the right with the ring answering, and then standing, the staff brought down on the centre stone."
+          "notes": "Pools on the Platform at the top of the Tripod Tower and goes round the five marked places and the centre stone in three rounds: giddy to the left, slow to the right with the ring answering, and then asleep, poured down on the centre stone."
         },
         "group_min": 1,
         "group_max": 1,
@@ -1072,13 +1072,8 @@
         "weak_to": [],
         "breakable": [
           {
-            "part": "left-arm",
-            "drop": "choragus-s-staff-head",
-            "disables": []
-          },
-          {
-            "part": "right-arm",
-            "drop": null,
+            "part": "core",
+            "drop": "sweetdamp-s-mark-knob",
             "disables": []
           }
         ],
@@ -1090,33 +1085,33 @@
           "attack": 0,
           "defense": 0
         },
-        "lore": "A bronze figure a man and a half high on the Platform at the top of the Tripod Tower, a staff in one hand and the other hand open, who led the chorus when there was a chorus to lead. The Platform is the orchestra made small, with a stone at its centre and five places marked round it.",
-        "tell": "The open hand leads every sweep, so the hand is the first thing a fighter sees of the next blow. The ode runs in three parts and the third is struck from the mark the second ends on, at whoever is standing there. The staff arm is the part with something in it, and a staff-head comes away from a broken arm.",
+        "lore": "The gas of the Cleft as one body, pooled to the depth of a man on the Platform at the top of the Tripod Tower, where no wind comes and the drum holds it like a cup. It is a shimmer over the paving with a heart of thick sweet air, and it goes round the five marked places and the stone at the centre as the chorus did, giddy, then slow, then asleep.",
+        "tell": "The smell is the first of every surge: the sweet smell thickens before a blow, and which place of the ring the shimmer leans over says where the surge will go. The round runs in three parts and the last is poured from the mark the second ends on, at whoever is standing there. The Hollow's rule that the gas does not climb a hand's height does not hold in the drum, and the raised centre stone is no refuge. The heart of the breath is the part: broken, a bronze mark-knob is found under it.",
         "verbs": [
-          "swept",
-          "struck down",
-          "brought the staff down on"
+          "surged over",
+          "poured down on",
+          "sighed over"
         ]
       },
       "phases": [
         {
           "below": 1000,
-          "pattern": "Strophe",
+          "pattern": "Giddy Round",
           "moves": [
-            "the-choragus-left-sweep",
-            "the-choragus-open-hand-lead"
+            "sweetdamp-the-cleft-breath-giddy-surge",
+            "sweetdamp-the-cleft-breath-light-head"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Goes round the circle to his left with the open hand leading, a heavy sweep with the staff held back, and between sweeps puts out the open hand ahead of him to push aside whoever is in the way."
+          "behavior": "Rolls round the circle to the left with a thin wash of giddiness going ahead of it, a heavy surge with the weight of the drum behind it."
         },
         {
           "below": 680,
-          "pattern": "Antistrophe",
+          "pattern": "Slow Round",
           "moves": [
-            "the-choragus-right-sweep",
-            "the-choragus-return-step",
-            "the-choragus-answering-clasp"
+            "sweetdamp-the-cleft-breath-slow-surge",
+            "sweetdamp-the-cleft-breath-return-drift",
+            "sweetdamp-the-cleft-breath-warm-column"
           ],
           "adds": {
             "monster": "chorus-dancers",
@@ -1124,29 +1119,29 @@
             "per_raiders": 0
           },
           "status": null,
-          "behavior": "Goes round the circle to his right in the same sweep while the ring comes up the stair and takes its places, and at the end of the sweep walks back to the mark he began on."
+          "behavior": "Rolls round the circle to the right in the same surge while the ring comes up the stair and takes its places, draws back at the end of the round to the place it began in and lifts a warm column over the nearest fighter."
         },
         {
           "below": 330,
-          "pattern": "Epode",
+          "pattern": "Last Sleep",
           "moves": [
-            "the-choragus-centre-stone-blow",
-            "the-choragus-staff-turn",
-            "the-choragus-last-measure"
+            "sweetdamp-the-cleft-breath-sleeper-fall",
+            "sweetdamp-the-cleft-breath-flat-pour",
+            "sweetdamp-the-cleft-breath-last-sigh"
           ],
           "adds": null,
           "status": null,
-          "behavior": "Stands on the mark the second part ended on and brings the staff down on the centre stone at whoever is there, turning the staff flat across the circle between blows and dragging its foot over the paving in the last measure."
+          "behavior": "Stands up to the roof of the drum and pours down on the centre stone at whoever is on the mark the round ended on, spilling flat across the circle between pourings and draining down the steps in the last sigh."
         }
       ],
       "rumor": {
         "phase": 2,
-        "believed": "The Return",
+        "believed": "The Raised Stone",
         "moves": [
-          "the-choragus-mark-rest"
+          "sweetdamp-the-cleft-breath-sill-settle"
         ]
       },
-      "reward": "epode-mace",
+      "reward": "five-mark-mace",
       "recommended_party": 21,
       "recommended_level": 80
     },
@@ -2414,8 +2409,8 @@
     },
     {
       "card": "move",
-      "id": "the-choragus-left-sweep",
-      "name": "left sweep",
+      "id": "sweetdamp-the-cleft-breath-giddy-surge",
+      "name": "giddy surge",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2435,37 +2430,37 @@
         {
           "effect": "apply-status",
           "status": "staggered",
-          "ticks": 100,
+          "ticks": 140,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-open-hand-turning-outward",
-          "looks_like": "the open hand turning outward at the end of the arm",
+          "cue": "sweetdamp-the-cleft-breath-sweet-smell-thickening",
+          "looks_like": "the sweet smell thickening on the still air",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "the-choragus-left-foot-leading-the-circle",
-          "looks_like": "the left foot leading round the edge of the circle",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-left-place",
+          "looks_like": "the shimmer leaning out over the left-hand place of the ring",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept",
-        "struck down",
-        "carried round the circle"
+        "surged over",
+        "rolled onto",
+        "knocked giddy"
       ],
-      "description": "The Choragus walks the edge of the Platform to his left with the open hand leading, and the arm comes round with the whole weight of the figure behind it at whoever stands on the circle."
+      "description": "The breath pools at the left-hand place of the ring and rolls round the circle with the whole depth of the drum behind it, and takes the legs of whoever stands on the edge."
     },
     {
       "card": "move",
-      "id": "the-choragus-open-hand-lead",
-      "name": "open hand lead",
+      "id": "sweetdamp-the-cleft-breath-light-head",
+      "name": "light head",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2493,29 +2488,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-open-hand-turning-outward",
-          "looks_like": "the open hand turning outward at the end of the arm",
+          "cue": "sweetdamp-the-cleft-breath-sweet-smell-thickening",
+          "looks_like": "the sweet smell thickening on the still air",
           "specificity": 1
         },
         {
           "at": 7,
-          "cue": "the-choragus-staff-lowered-to-the-paving",
-          "looks_like": "the staff lowered until its foot touches the paving",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-thinning-at-the-edge-of-sight",
+          "looks_like": "the shimmer thinning at the edge of sight",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "pushed aside",
-        "swatted",
-        "turned away"
+        "lightened the head of",
+        "swayed",
+        "turned the feet of"
       ],
-      "description": "The open hand goes out first, palm up, before every sweep, and pushes aside whoever is in the way of the foot that follows."
+      "description": "A thin wash of the breath goes ahead of every surge and makes whoever it reaches light in the head, so that the feet are no longer where they were put."
     },
     {
       "card": "move",
-      "id": "the-choragus-right-sweep",
-      "name": "right sweep",
+      "id": "sweetdamp-the-cleft-breath-slow-surge",
+      "name": "slow surge",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2535,37 +2530,37 @@
         {
           "effect": "apply-status",
           "status": "staggered",
-          "ticks": 100,
+          "ticks": 140,
           "on_self": false,
-          "chance": 700
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-open-hand-turning-outward",
-          "looks_like": "the open hand turning outward at the end of the arm",
+          "cue": "sweetdamp-the-cleft-breath-sweet-smell-thickening",
+          "looks_like": "the sweet smell thickening on the still air",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "the-choragus-right-foot-leading-the-circle",
-          "looks_like": "the right foot leading round the edge of the circle",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-leaning-over-the-right-place",
+          "looks_like": "the shimmer leaning out over the right-hand place of the ring",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swept",
-        "struck down",
-        "carried round the circle"
+        "surged back over",
+        "rolled the other way onto",
+        "weighed down"
       ],
-      "description": "The same sweep the other way: the Choragus turns on the centre stone and goes round the circle to his right with the open hand leading, and the arm comes round at whoever has moved to the side he just left."
+      "description": "The same surge the other way: the breath turns on the centre stone and goes round the circle to the right, at whoever has moved to the side it just left."
     },
     {
       "card": "move",
-      "id": "the-choragus-return-step",
-      "name": "return step",
+      "id": "sweetdamp-the-cleft-breath-return-drift",
+      "name": "return drift",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2593,29 +2588,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-open-hand-turning-outward",
-          "looks_like": "the open hand turning outward at the end of the arm",
+          "cue": "sweetdamp-the-cleft-breath-sweet-smell-thickening",
+          "looks_like": "the sweet smell thickening on the still air",
           "specificity": 1
         },
         {
           "at": 8,
-          "cue": "the-choragus-heel-turning-back-toward-the-mark",
-          "looks_like": "the heel turning back toward the mark the ode began on",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-drawing-back-to-the-first-place",
+          "looks_like": "the shimmer drawing back to the place it began in",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "walked back through",
-        "shouldered aside",
-        "trampled"
+        "drifted back over",
+        "dragged across",
+        "passed over"
       ],
-      "description": "At the end of the antistrophe he walks back to the mark on which he began, and puts a shoulder into whoever he finds on the way."
+      "description": "At the end of its round the breath draws back to the place it began in, and lies for a breath on whoever it finds on the way."
     },
     {
       "card": "move",
-      "id": "the-choragus-answering-clasp",
-      "name": "answering clasp",
+      "id": "sweetdamp-the-cleft-breath-warm-column",
+      "name": "warm column",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
@@ -2643,29 +2638,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-hand-lifted-to-call-the-ring",
-          "looks_like": "the open hand lifted to call the ring",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-rising-in-a-column",
+          "looks_like": "the shimmer rising in a column from the paving",
           "specificity": 1
         },
         {
           "at": 8,
-          "cue": "the-choragus-bronze-heel-ringing-on-the-paving",
-          "looks_like": "a bronze heel ringing on the paving",
+          "cue": "sweetdamp-the-cleft-breath-column-bending-over-the-nearest-fighter",
+          "looks_like": "the column bending over the nearest fighter",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "clasped",
-        "closed on",
-        "caught"
+        "closed over",
+        "made merry",
+        "wrapped warm round"
       ],
-      "description": "He lifts the open hand to call the ring and, as a dancer comes into its place, closes the hand on whoever is nearest it."
+      "description": "A warm column of the breath goes up from the paving by the nearest fighter and bends over him, and he laughs and loses the thread of what he was doing."
     },
     {
       "card": "move",
-      "id": "the-choragus-centre-stone-blow",
-      "name": "centre stone blow",
+      "id": "sweetdamp-the-cleft-breath-sleeper-fall",
+      "name": "sleeper fall",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2685,37 +2680,37 @@
         {
           "effect": "apply-status",
           "status": "downed",
-          "ticks": 100,
+          "ticks": 160,
           "on_self": false,
-          "chance": 800
+          "chance": 500
         }
       ],
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-staff-lifted-to-the-full-reach",
-          "looks_like": "the staff lifted to the full reach of the arm",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum",
+          "looks_like": "the shimmer standing up to the full height of the drum",
           "specificity": 2
         },
         {
           "at": 20,
-          "cue": "the-choragus-feet-set-either-side-of-the-stone",
-          "looks_like": "the feet set apart either side of the centre stone",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-pouring-down-on-the-centre-stone",
+          "looks_like": "the shimmer pouring down on the centre stone",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "brought the staff down on",
-        "crushed",
-        "struck down"
+        "poured down on",
+        "laid out",
+        "put to sleep"
       ],
-      "description": "Standing, the Choragus lifts the staff to the full reach of the arm and brings it down on the stone at the centre of the Platform, and the blow is struck at whoever is on the mark he last stood on."
+      "description": "The breath stands up to the roof of the drum and comes down all at once on the centre stone, and whoever stands on the mark it last rested on is laid out flat."
     },
     {
       "card": "move",
-      "id": "the-choragus-staff-turn",
-      "name": "staff turn",
+      "id": "sweetdamp-the-cleft-breath-flat-pour",
+      "name": "flat pour",
       "known_as": null,
       "user": "natural",
       "kind": "area",
@@ -2743,33 +2738,33 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-staff-lifted-to-the-full-reach",
-          "looks_like": "the staff lifted to the full reach of the arm",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum",
+          "looks_like": "the shimmer standing up to the full height of the drum",
           "specificity": 2
         },
         {
           "at": 12,
-          "cue": "the-choragus-staff-swung-flat-at-the-knee",
-          "looks_like": "the foot of the staff swung flat at the height of a knee",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-pouring-flat-across-the-ring",
+          "looks_like": "the shimmer pouring flat across the whole breadth of the ring",
           "specificity": 3
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "swung the staff round",
-        "swept off their feet",
-        "cleared"
+        "poured across",
+        "swept the legs of",
+        "spilled over"
       ],
-      "description": "The staff comes round flat at knee height, once, across the whole breadth of the circle and the party standing in it."
+      "description": "The breath pours once across the breadth of the circle at the height of a knee, over the whole of the party standing in it."
     },
     {
       "card": "move",
-      "id": "the-choragus-last-measure",
-      "name": "last measure",
+      "id": "sweetdamp-the-cleft-breath-last-sigh",
+      "name": "last sigh",
       "known_as": null,
       "user": "natural",
       "kind": "skill",
-      "channel": "blunt",
+      "channel": "fire",
       "damage": 1800,
       "accuracy": 1,
       "startup": 16,
@@ -2793,29 +2788,29 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-staff-lifted-to-the-full-reach",
-          "looks_like": "the staff lifted to the full reach of the arm",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-standing-to-the-height-of-the-drum",
+          "looks_like": "the shimmer standing up to the full height of the drum",
           "specificity": 2
         },
         {
           "at": 9,
-          "cue": "the-choragus-staff-foot-dragging-on-the-stone",
-          "looks_like": "the foot of the staff dragged across the paving",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-draining-down-the-steps",
+          "looks_like": "the shimmer draining down the steps of the drum",
           "specificity": 2
         }
       ],
       "lookalike_of": null,
       "verbs": [
-        "dragged the staff across",
-        "ground down",
-        "pinned"
+        "sighed over",
+        "burned the lungs of",
+        "slowed"
       ],
-      "description": "The staff foot is dragged across the paving in a slow line, in time with nothing, and leaves whoever it crosses slow to get clear of the stone."
+      "description": "The breath drains out of the ring down the steps in a long line that burns where it touches and leaves whoever it crosses slow to get clear of the stone."
     },
     {
       "card": "move",
-      "id": "the-choragus-mark-rest",
-      "name": "mark rest",
+      "id": "sweetdamp-the-cleft-breath-sill-settle",
+      "name": "sill settle",
       "known_as": null,
       "user": "natural",
       "kind": "heavy",
@@ -2843,24 +2838,24 @@
       "tells": [
         {
           "at": 0,
-          "cue": "the-choragus-open-hand-turning-outward",
-          "looks_like": "the open hand turning outward at the end of the arm",
+          "cue": "sweetdamp-the-cleft-breath-sweet-smell-thickening",
+          "looks_like": "the sweet smell thickening on the still air",
           "specificity": 1
         },
         {
           "at": 14,
-          "cue": "the-choragus-both-feet-settling-on-the-first-mark",
-          "looks_like": "both feet settling together on the first mark",
+          "cue": "sweetdamp-the-cleft-breath-shimmer-settling-on-the-centre-stone",
+          "looks_like": "the shimmer settling flat on the centre stone",
           "specificity": 3
         }
       ],
-      "lookalike_of": "the-choragus-right-sweep",
+      "lookalike_of": "sweetdamp-the-cleft-breath-slow-surge",
       "verbs": [
-        "settled onto",
-        "stood down on",
-        "rested on"
+        "settled on",
+        "lay on",
+        "closed over"
       ],
-      "description": "A sweep that comes to rest on the first mark with both feet together and the arm hanging, and a long still before anything more; the Choragus never does it, and it is what the old story says he does."
+      "description": "The surge as a crew that stands on the raised centre stone believes it to be, a slow settling that does not climb a hand's height and so leaves the stone clear; the breath here climbs it, and does not hurry."
     },
     {
       "card": "armor",

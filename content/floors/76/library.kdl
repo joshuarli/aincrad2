@@ -148,16 +148,16 @@ book "Root and Line" {
     from how="quest" id="hides-for-the-steep"
 }
 
-item "Knot and Bell" {
+item "Knot and Film" {
     rarity "epic"
     kind "book"
     buy-price 0
     sell-price 0
 }
 
-book "Knot and Bell" {
+book "Knot and Film" {
     craft "carpentry"
-    teaches "make-lamp-bell-hook-staff"
+    teaches "make-sky-film-hook-staff"
     min-proficiency 890
     from how="find" id="The Round"
     copies 1

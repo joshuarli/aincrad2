@@ -1,5 +1,5 @@
 // Imported from content cards.
-// The Quench Wyvern, lord of floor 96. A barn-sized wyvern burnished by the armourer's stones, kept in the Forge and quenched for a hundred winters in the Great Trough.
+// Brandling The Quench Wyvern, lord of floor 96. A barn-sized wyvern burnished by the armourer's stones, kept in the Forge and quenched for a hundred winters in the Great Trough.
 
 world {
     pattern "The Forge" {
@@ -14,7 +14,7 @@ world {
     pattern "The Brittle Blue" {
     }
 
-    boss "The Quench Wyvern" {
+    boss "Brandling The Quench Wyvern" {
         location "The Quench Gallery"
         sentinel "Mail Hound"
         reward "Quench Wyvern's Steel-Blue Plume"
@@ -223,7 +223,7 @@ battle {
         boldness 1000
     }
 
-    boss mirrors-boss="The Quench Wyvern" species="quench-wyvern" sentinel="mail-hound" {
+    boss mirrors-boss="Brandling The Quench Wyvern" species="quench-wyvern" sentinel="mail-hound" {
         phase below=1000 doctrine="quench-wyvern-phase-1" {
         }
         phase below=650 doctrine="quench-wyvern-phase-2" {
@@ -257,5 +257,5 @@ text {
     term "ability" "quench-wyvern-stoke-the-flue" "stoke the flue"
     term "ability" "quench-wyvern-iron-sweep" "iron sweep"
     term "equipment" "quench-wyvern-jaws" "jaws"
-    term "species" "quench-wyvern" "the quench wyvern" plural="quench wyverns"
+    term "species" "quench-wyvern" "brandling the quench wyvern" plural="quench wyverns"
 }
