@@ -19,6 +19,10 @@ Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequen
 
 `make help` lists targets; `make check` runs static determinism checks; `make quick` is the test subset; `make test` runs all Rust tests; `make determinism` checks replay; `make ci` is the complete gate. See [local operations](docs/OPERATIONS.md) for focused commands, release and realm procedures.
 
+## Memory
+
+A 500-person, five-floor world holds about 4 to 5.5 GiB at day 60 and grows through the run, and `worldlab batch` runs several at once (`A2_WORKERS`). Memory is a shared, finite resource on this host: stay at or under about 80 percent of RAM counting everything else running, and never let swap grow. Before starting any batch, run or test sweep, size the workers from free memory and a measured per-worker figure; while it runs, watch the resident size of every aincrad process (`ps -axo rss,etime,args | rg 'worldlab|a2-server|cargo'`) and swap (`sysctl vm.swapusage`), not only the exit status. If resident size is still climbing past the figure you sized for, or swap moves, stop your own runs first and find out why. A run you left unwatched is a run you did not verify.
+
 ## Topics
 
 | Topic | Owner |
