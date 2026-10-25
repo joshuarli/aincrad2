@@ -22,7 +22,7 @@ world {
         xp 500
         col 36000
         raid-min-level 3
-        raid-min-size 3
+        raid-min-size 2
         phase 1 below-hp=1000 pattern="The King's Measure" hp=1190
         phase 2 below-hp=650 pattern="Guard of the Throne" hp=1190
         phase 3 below-hp=300 pattern="Wrath of Taurus" hp=1020

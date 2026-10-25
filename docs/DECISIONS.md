@@ -1771,3 +1771,14 @@ fell 1, 3 and 2 days earlier at the median (paired intervals touch zero), and me
 of every lord (`LORD_RAID_SIZE`), so the ease stops at floor 5 in the shipped pack. This changes run
 hashes and the content fingerprint. *Reversed by* restoring `raid-min-size 3` in
 `content/floors/3/boss.kdl`, `4` and `5`.
+
+### D203 — Ask a company of two of the floor 2 lord as well
+Progression qualification, 2026-10-25; class: difficulty, the next step of the owner's direction in
+D202. Floor 2's lord, Asterius, now asks two (`raid-min-size 2`) like the lords of floors 3 to 5;
+only Illfang on floor 1 still asks three. Nothing else changes. Floor 2 is the longest floor (about
+18 days; its muster-to-door step was the largest block in the progression decomposition). On sixteen
+seeds (3 to 18, 500 people, 5 floors, 60 days) against D202 alone, floor 5 was cleared in 60 days in
+14 against 11 (D202 alone against the tree before it: 11 against 8); floors 2, 3 and 4 fell 2, 2.5 and
+3 days earlier at the median (paired intervals for floors 2 and 4 exclude zero); median deaths rose
+from 59.5 to 61.5 of 500, floor 2 deaths fell. This changes run hashes and the content fingerprint.
+*Reversed by* restoring `raid-min-size 3` in `content/floors/2/boss.kdl`.
