@@ -22,7 +22,7 @@ world {
         xp 500
         col 55200
         raid-min-level 5
-        raid-min-size 3
+        raid-min-size 2
         phase 1 below-hp=1000 pattern="Platforms in Reach" hp=1680
         phase 2 below-hp=680 pattern="Sluice Wake" hp=1732
         phase 3 below-hp=350 pattern="Tail at the Rim" hp=1836

@@ -22,7 +22,7 @@ world {
         xp 600
         col 64800
         raid-min-level 6
-        raid-min-size 3
+        raid-min-size 2
         phase 1 below-hp=1000 pattern="Empty Seat" hp=1948
         phase 2 below-hp=680 pattern="Stone Measure" hp=2008
         phase 3 below-hp=350 pattern="The Vacant Reach" hp=2130

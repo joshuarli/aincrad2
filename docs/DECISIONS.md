@@ -1757,3 +1757,17 @@ failed an invariant. D201 alone first exposed a defect in the expedition log, fi
 newly missed (death rate per fight alone against in a group, day 14, which the control missed at
 day 7 and did not read at day 14) and one newly met; misses fell from 32 to 30. This changes run
 hashes. *Reversed by* restoring the guild-only form of `raid_resolve`.
+
+### D202 — Ask a smaller company of the later floor bosses
+Progression qualification, 2026-10-25; class: difficulty, by the owner's direction to make the game
+a little easier as the floors rise. The floor bosses of floors 3, 4 and 5 asked a raid of at least
+three (`raid-min-size 3`) like floors 1 and 2; they now ask two. Boss vitality, damage, levels asked,
+experience and encounter rates are untouched. First attempts already win on 52 of 63 floors, so the
+strength of the lords was not what slowed the climb; assembling a company was. On sixteen seeds
+(3 to 18, 500 people, 5 floors, 60 days) against the tree with D200 and D201, asking two from floor
+3 cleared floor 5 in 11 against 8 (asking two only from floor 4: 6 against 8), floors 3, 4 and 5
+fell 1, 3 and 2 days earlier at the median (paired intervals touch zero), and median deaths rose from
+56 to 59.5 of 500, about three of them on floors 4 and 5. The floors 11 to 100 generator still asks three
+of every lord (`LORD_RAID_SIZE`), so the ease stops at floor 5 in the shipped pack. This changes run
+hashes and the content fingerprint. *Reversed by* restoring `raid-min-size 3` in
+`content/floors/3/boss.kdl`, `4` and `5`.

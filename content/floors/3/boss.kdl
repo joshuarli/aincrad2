@@ -22,7 +22,7 @@ world {
         xp 500
         col 45600
         raid-min-level 4
-        raid-min-size 3
+        raid-min-size 2
         phase 1 below-hp=1000 pattern="The Roots Wake" hp=1540
         phase 2 below-hp=650 pattern="The Saplings Rise" hp=1540
         phase 3 below-hp=300 pattern="The Heartwood Shows" hp=1320
