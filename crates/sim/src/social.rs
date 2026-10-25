@@ -691,10 +691,11 @@ impl World {
 
     pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
-        let kinds=[FactName::RaidMeeting,FactName::RaidMeetingLocation].map(|name|self.content.runtime.fact(name).expect("raid fact kind exists"));
         let posted:Vec<(BossId,PlayerId)>=self.live_commitments.may_be_open(&self.standing.commitments)
             .filter(|call|call.phase==CPhase::Open&&call.location==Some(location))
             .filter_map(|call|match call.proposal {Proposal::RaidSignup {boss}=>Some((boss,call.created_by)),_=>None}).collect();
+        if posted.is_empty() {return;}
+        let kinds=[FactName::RaidMeeting,FactName::RaidMeetingLocation].map(|name|self.content.runtime.fact(name).expect("raid fact kind exists"));
         for (boss,organizer) in posted {
             for kind in kinds {
                 let key=FactKey {kind,a:u32::from(boss.0),b:organizer.0};
