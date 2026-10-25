@@ -430,12 +430,39 @@ fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
     for person in [reader,stranger] {
         assert!(world.knowledge_of(person,&key(&world,FactName::RaidMeeting)).is_none(),"nobody knows of the call before they look");
     }
-    world.observe_facts(reader);world.observe_facts(stranger);
+    world.read_raid_board(reader);world.read_raid_board(stranger);
     let held=|world:&World,person,name|world.knowledge_of(person,&key(world,name)).map(|belief|belief.value);
     assert_eq!(held(&world,reader,FactName::RaidMeeting),Some(600));
     assert_eq!(held(&world,reader,FactName::RaidMeetingLocation),Some(i32::from(town.0)));
     assert_eq!(held(&world,stranger,FactName::RaidMeeting),None);
     assert_eq!(held(&world,stranger,FactName::RaidMeetingLocation),None);
+}
+
+/// Someone coming home from the field to the place a call musters reads it as a person at home, not as
+/// part of the outing they have just ended: the learning is no line in the outing's log.
+#[test]
+fn a_call_read_on_coming_home_from_an_outing_belongs_to_nobody_s_outing() {
+    use a2_content::runtime::FactName;
+    let walker=PlayerId(2);
+    let mut world=town_world();
+    let town=world.players[0].body.location;let boss=world.content.bosses[0].id;
+    let afield=world.content.locations.iter().find(|place|!place.safe&&world.edge_between(place.id,town).is_some()).expect("a field joins the town").id;
+    for person in &mut world.players {person.body.level=30;}
+    world.players[walker.index()].body.location=afield;
+    world.begin_expedition(walker,&[walker],town);
+    let window=a2_protocol::Window {start:a2_base::SimTime(5000),end:a2_base::SimTime(5300)};
+    world.announce_raid(PlayerId(0),boss,town,window).unwrap();
+    assert_eq!(world.apply(walker,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Travel {to:town}}).action_failure,None);
+    world.queue.clear();
+    world.time=world.players[walker.index()].activity.as_ref().expect("the walk is under way").ends;
+    world.complete_episode(walker);
+    assert_eq!(world.players[walker.index()].body.location,town);
+    assert_eq!(world.players[walker.index()].expedition,None,"the outing is over");
+    let key=crate::FactKey {kind:world.content.runtime.fact(FactName::RaidMeeting).unwrap(),a:u32::from(boss.0),b:0};
+    assert_eq!(world.knowledge_of(walker,&key).map(|belief|belief.value),Some(5000));
+    let learned=world.content.runtime.chronicle(a2_content::runtime::ChronicleName::FactLearned).expect("learning is chronicled");
+    let reading=world.chronicle.iter().filter(|event|event.kind==learned&&event.actors.contains(&walker)).last().expect("reading the call was chronicled");
+    assert_eq!(reading.expedition,None,"the reading is not a line of the outing");
 }
 
 /// What the teller said stays what they take the hearer to hold, whatever the hearer did with it: the

@@ -656,7 +656,7 @@ impl World {
                 if first_steps&&!self.content.locations[to.index()].safe {for outing in self.outings_of(&members) {self.expedition_first_steps(outing,arrived);}}
                 // What the place has waiting for whoever walks in: its traps, and what chance brings.
                 if !self.content.locations[to.index()].safe {self.walk_into(&members,to,activity.id);}
-                if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
+                if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);if self.players[member.index()].is_alive() {self.read_raid_board(member);}}}},
             Action::Relationship {..}=>unreachable!("shared episode completed separately"),
             Action::CareForSpouse=>{let result=self.care_spouse(id);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::Picnic {moment,food,grade,with}=>{let result=self.complete_picnic(id,moment,food,grade,with);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},

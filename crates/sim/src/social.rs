@@ -679,9 +679,6 @@ impl World {
                 Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
                 Some(FactName::TavernStanding)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
                 Some(FactName::TavernGuild)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
-                Some(FactName::RaidMeeting|FactName::RaidMeetingLocation)=>for call in self.live_commitments.may_be_open(&self.standing.commitments).filter(|call|call.phase==CPhase::Open&&call.location==Some(location)) {
-                    if let Proposal::RaidSignup {boss}=call.proposal {keys.push(FactKey {kind:def.id,a:u32::from(boss.0),b:call.created_by.0});}
-                },
                 _=>{},
             }
         }
@@ -690,6 +687,20 @@ impl World {
         self.forget_neutral_tavern(player,location);
         self.forget_empty_dwellings(player,location);
         self.read_registry(player);
+    }
+
+    pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
+        let location=self.players[player.index()].body.location;
+        let kinds=[FactName::RaidMeeting,FactName::RaidMeetingLocation].map(|name|self.content.runtime.fact(name).expect("raid fact kind exists"));
+        let posted:Vec<(BossId,PlayerId)>=self.live_commitments.may_be_open(&self.standing.commitments)
+            .filter(|call|call.phase==CPhase::Open&&call.location==Some(location))
+            .filter_map(|call|match call.proposal {Proposal::RaidSignup {boss}=>Some((boss,call.created_by)),_=>None}).collect();
+        for (boss,organizer) in posted {
+            for kind in kinds {
+                let key=FactKey {kind,a:u32::from(boss.0),b:organizer.0};
+                if let Some(value)=self.truth(&key) {self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+            }
+        }
     }
 
     pub(crate) fn social_can_talk(&self,from:PlayerId,to:PlayerId)->bool {
