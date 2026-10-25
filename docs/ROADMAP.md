@@ -51,7 +51,7 @@ with its boundaries and remaining obligations in
    participants can recount an unscripted story.
 4. **Expand depth before population and floor count.** Add unbuilt mechanics when a
    demonstrated gap calls for them, then judge society at 1,000 people before pursuing
-   2,000–10,000. Floor content already extends beyond the runtime pack; authored floor
+   2,000–10,000 ([SCALING](SCALING.md) records the limits and the order to remove them). Floor content already extends beyond the runtime pack; authored floor
    books do not establish calibration or an accepted playable ascent.
 
 Qualification repairs the weakest causal link: preparation, knowledge, cooperation,
