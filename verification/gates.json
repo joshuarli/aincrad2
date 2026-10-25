@@ -216,6 +216,16 @@
             "oracle": "restored snapshot has the same world hash",
             "prepare_timeout_seconds": 240,
             "execute_timeout_seconds": 30
+          },
+          {
+            "id": "sim/party-leader-killed",
+            "package": "a2-sim",
+            "target": "lib",
+            "selector": "violence::tests::a_party_whose_leader_is_killed_by_a_player_still_finishes_its_wait",
+            "fixture": "shipped content, three players, two in a waiting party whose leader a third kills",
+            "oracle": "the surviving member's wait completes and no living player's activity is overdue",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 60
           }
         ]
       }
