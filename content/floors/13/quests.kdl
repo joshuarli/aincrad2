@@ -6,3 +6,23 @@ quest "The Mender's Mattock" {
     quantity 1
     reward "Tusk-Headed Mattock"
 }
+
+errand "the-coping-left-on-the-ground" {
+    title "The Coping Left on the Ground"
+    giver "Lisle's Wall"
+    summary "A coping lies dressed and unset on the strip below the Wall, because the mender who cut it was buried in the bedding and the bar ends that seat it went with her. A wall fails first at a coping that is missing, and the strip below it with the next wall down. The menders pay for two bar ends and three mason wasp stings to pick the pitted cells of the Flights clean of grit, and lend the book of what the baskets held, since a mender is paid by the strip and the basket is how a strip is counted."
+    needs "Mender's Bar End" 2
+    needs "Mason Wasp Sting" 3
+    reward-book "What the Baskets Held"
+    reward-col 8000
+}
+
+errand "the-ruined-tray-reckoned" {
+    title "The Ruined Tray Reckoned"
+    giver "Venn's Yard"
+    summary "The dryers say the fruit bats of the oldest crowns strip the split figs from their trays, and the pressmen of the Orsley House say it is the moths in the vat loft that spoil them, and the Tray Room has had the argument across its tables since the first wet week. Its keeper pays for five fig moth scales and two pieces of flying-fox fur to lay on a spoiled tray and see whose mark is on it, and sends a string of smoked figs with the carrier whichever way it comes out."
+    needs "Fig Moth Scale" 5
+    needs "Flying-Fox Fur" 2
+    reward-ingredient "Venn Smoked Fig"
+    reward-col 6600
+}

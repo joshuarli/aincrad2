@@ -6,3 +6,21 @@ quest "The Smith's Horn Maul" {
     quantity 1
     reward "Ash-Horn Maul"
 }
+errand "soap-year-at-the-wallow" {
+    title "The Soap Year at the Wallow"
+    giver "Bluestem"
+    summary "Tilda Wallowmark boils the year's soap at Bluestem from tallow and the leached ash of the Black, and the Ashgreen burners have sent word that no ash leaves the Flint Belt until the works stops rendering upwind of the burn line. She will pay for fresh bison tallow and a bull's hide to render and tan on the far side of the wallow, and the book she gives back is the burners' own tally of how far a rendering fire throws."
+    needs "Bison Tallow" 3
+    needs "Bluestem Bull Hide" 1
+    reward-book "Hide and Wire"
+    reward-col 23388
+}
+errand "white-down-on-the-ring" {
+    title "White Down on the Ring"
+    giver "Ashgreen"
+    summary "Hale Cindermarch, who keeps the burn count at Ashgreen, fires the pasture in one week and fires it only after the dogs have gone below, and the dogs go below at a white flash they take for the first dog's tail. He sews kettle-vulture down and falcon feather into the ring flags so that every mound on the Copper Pasture sees the warning before the smoke, and he lends The Sixth Bark to whoever brings the down."
+    needs "Kettle Vulture Down" 3
+    needs "Prairie Falcon Feather" 2
+    reward-book "The Sixth Bark"
+    reward-col 31184
+}

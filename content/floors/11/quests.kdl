@@ -6,3 +6,22 @@ quest "The Smith's Maul" {
     quantity 1
     reward "Tup Horn Maul"
 }
+
+errand "the-tenants-half" {
+    title "The Tenant's Half"
+    giver "Taft"
+    summary "The Gorleys split a hazel stick for every debt and kept their half racked in the Tally Rooms, and the tenants' halves went with the tenants, so Taft still counts its rents against sticks no one holds. The keeper of the Strap Room pays for three split tallies carried out of the barrow, to lay beside the Gorley halves on the long board and learn which debts were ever paid. He lends the Reeve's Account, written from the same sticks, to read them against."
+    needs "Split Tally" 3
+    reward-book "The Reeve's Account"
+    reward-col 7200
+}
+
+errand "gut-for-the-beam" {
+    title "Gut for the Beam"
+    giver "Ferrar's Fold"
+    summary "The cord that hangs the weighing beam under the Fold's fleece-barn was gnawed through in the dry year by the gaunt curs that killed the last of the flock, and the Fold will not hang a fleece on a beam the curs have had. The weigher pays for three lengths of cur gut to twist a new cord and four larder thorns to pin each weighed fleece to its tally, and sends down a side of down mutton with the carrier."
+    needs "Cur Gut" 3
+    needs "Larder Thorn" 4
+    reward-ingredient "Down Mutton"
+    reward-col 5400
+}

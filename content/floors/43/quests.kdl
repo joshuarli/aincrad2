@@ -6,3 +6,21 @@ quest "The Smith's Tusk Club" {
     quantity 1
     reward "Tusk-Knobbed Boma Club"
 }
+errand "paper-for-the-singing-thorn" {
+    title "Paper for the Singing Thorn"
+    giver "Saffron Well"
+    summary "The bark-cutters and the lac-scrapers of Saffron Well both want the new hurdles set on the north side, and the cutters say the thorn there has gone quiet and the scrapers say it still sings. Wanjiru Lacmark settles it by hanging a scrap of whistle wasp paper in the hookthorn and a square of window-bee wax under it, and she builds only where the paper whistles, then hands over the sealed gall she was keeping for the dispute."
+    needs "Whistle Wasp Paper" 3
+    needs "Window Bee Wax" 2
+    reward-key "Whistle Wasp's Sealed Gall"
+    reward-col 34380
+}
+errand "honey-at-the-stair-for-the-fence-day" {
+    title "Honey at the Stair"
+    giver "Yellowbark"
+    summary "On the one day the old fence is burned the smoke of it drives the window bees off their ledge, and Yellowbark has always left comb on the stair for them after. Kibet Daughterless, who holds the grove's fire that day, asks for stair honey and waxfall comb to lay out again, and gives Gum and Gourd to the one who carries it up before the last ember is out."
+    needs "Stair Honey" 2
+    needs "Waxfall Comb" 3
+    reward-book "Gum and Gourd"
+    reward-col 25785
+}

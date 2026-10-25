@@ -6,3 +6,22 @@ quest "The Smith's Heart Coil Pick" {
     quantity 1
     reward "Coil-Hafted Pick"
 }
+
+errand "a-rope-for-the-sill" {
+    title "A Rope for the Sill"
+    giver "The Pit Lip"
+    summary "A new knotted rope is hung from the peg in the sill each year, and this year's has been drawn up the pit by the Rope Apes with the ladder after it. The household that holds the Lip wants hair taken from the apes as proof the ledge is clear again, and splints to mend the ledge box, since whoever goes down for the box with no rope goes down once."
+    needs "Rope Ape Hair" 3
+    needs "Ledge Box Splint" 2
+    reward-book "The Rung and the Rope"
+    reward-col 12828
+}
+errand "lime-for-the-slab-road" {
+    title "Lime for the Slab Road"
+    giver "Pitless"
+    summary "The Whitener goes round the lip stones at dusk with a pot of limewash, and the lime of Pitless is his only pay. A Pavement Snail has stopped across the slab road at the only level place and the stones behind it are dark, so he asks for a snail's rasp to show whose trail it is and lime from the Lime Row to wash the stones the snail has smeared."
+    needs "Pavement Snail Rasp" 1
+    needs "Shell Lime" 4
+    reward-ingredient "Kiln Ash"
+    reward-col 22449
+}

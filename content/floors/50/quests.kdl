@@ -6,3 +6,21 @@ quest "The Armourer's Bell Helm" {
     quantity 1
     reward "Bell-Brass Helm"
 }
+errand "quills-for-the-weighmans-band" {
+    title "Quills for the Weighman's Band"
+    giver "Algade"
+    summary "A weighman's word is worth what his birds have brought back, and the crows of Pepper Row have been robbing Amrit Lofthand's pigeons on the way in. He wants black kite feathers and house crow quills to fletch a leg-band the crows will take for their own, and gives Lane and Courtyard to the bearer."
+    needs "Black Kite Feather" 3
+    needs "House Crow Quill" 3
+    reward-book "Lane and Courtyard"
+    reward-col 48376
+}
+errand "offal-for-the-bund-rats" {
+    title "Offal for the Bund Rats"
+    giver "Greenwall"
+    summary "Greenwall pays its rats: a measure of offal at the Bund sluice every week keeps them out of the lotus ponds, and Lalitha of the Cart Lamp is behind on it. She asks for rat offal bait by the half dozen and two squab, and hands over a jar of lotus paste to whoever sets them out at the sluice."
+    needs "Rat Offal Bait" 6
+    needs "Squab" 2
+    reward-ingredient "Lotus Paste Bait"
+    reward-col 36282
+}

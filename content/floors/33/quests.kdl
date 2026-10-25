@@ -6,3 +6,22 @@ quest "The Smith's Ring-Bound Maul" {
     quantity 1
     reward "Ring-Bound Maul"
 }
+
+errand "a-thread-across-the-landing" {
+    title "A Thread Across the Landing"
+    giver "The Fern Lip"
+    summary "The bark-cloth rope along the lip is knotted once for every ladder, and a splitter counts the knots with his palm in the dark. A grey thread has been found drawn taut across the third landing at ankle height, and the lip-warden wants the silk and a fang of the Catch Spider that strung it laid on the cedar stump, so that no one is told the thread is a line."
+    needs "Catch Spider Silk" 4
+    needs "Catch Spider Fang" 1
+    reward-book "The Heads and the Lip"
+    reward-col 10552
+}
+errand "a-meal-for-the-unheard-billet" {
+    title "A Meal for the Unheard Billet"
+    giver "Floorless"
+    summary "A splitter at Floorless leaned out to set a billet on a rail and went after it, and his platform did not hear either land. His kin keep the salt groove round his post and ask that his end of the cutting be given the first supper of the camp, cured cheek and pith, cooked at the fly-fire where he used to sit."
+    needs "Cured Pig Cheek" 2
+    needs "Fern Pith" 2
+    reward-ingredient "Pig Lard"
+    reward-col 18466
+}

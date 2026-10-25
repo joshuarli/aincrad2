@@ -6,3 +6,22 @@ quest "The Guide's Ringing Staff" {
     quantity 1
     reward "Ringing Limb Staff"
 }
+
+errand "a-knot-that-is-not-a-tie" {
+    title "A Knot That Is Not a Tie"
+    giver "Mishe"
+    summary "A party out of Mishe tied on at a cedar blaze, found the silk gave way in the hand, and had to be called back by the Great Lookout. The guides' hearing board wants the silk of the Tie Worm that made the false tie and the quill of the Crier that called them off the true line, so that the next novice learns what a tie is before he trusts one."
+    needs "Tie Worm Silk" 3
+    needs "Crier Neck Quill" 1
+    reward-book "The Hearing Board"
+    reward-col 11634
+}
+errand "oil-for-the-cut-cedar" {
+    title "Oil for the Cut Cedar"
+    giver "The Last Glade"
+    summary "On the last cedar, under a palm-long cut, every guide who has lost a party out here ties a strip of cloth, and the bitter rain eats the older cuts back to bare wood. The widow of a guide asks for camellia oil to keep the cut legible and pale bark to blaze his name beside the others, so that those who walk out of the last glade are not the last to see it."
+    needs "Camellia Seed Oil" 2
+    needs "Peeled Pale Bark" 2
+    reward-book "The Calls and the Pools"
+    reward-col 20360
+}

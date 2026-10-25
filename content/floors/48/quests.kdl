@@ -6,3 +6,21 @@ quest "The Smith's Piper Spear" {
     quantity 1
     reward "Piper's Eel-Spear"
 }
+errand "clean-cress-for-the-four-heads" {
+    title "Clean Cress for the Four Heads"
+    giver "Cressbeds"
+    summary "The voles carry the fluke that the cress takes up, and the Brownbrook beds are stained and sell for less, so Perrin Fourheads will not mark a basket clean until he has seen the vole count on each wall. He pays for four water vole pelts and two portions of chalk crayfish meat out of the seeps, and gives Brooks, Pond and Carriers to the bearer."
+    needs "Water Vole Pelt" 4
+    needs "Chalk Crayfish Meat" 2
+    reward-book "Brooks, Pond and Carriers"
+    reward-col 32910
+}
+errand "bell-wheel-of-the-fourth-mill" {
+    title "The Bell Wheel of the Fourth Mill"
+    giver "Lindarth"
+    summary "The second wheel of the fourth mill on the Sack Road grinds nothing and turns the bell that must ring before the sluice opens, and mill wasps have built in its beam so that the bell does not strike. Hobb Sweetmeal owes the weir people the warning and asks for mill wasp paper and the stings to clear the beam, and gives the weir people's chain back to the one who does it."
+    needs "Mill Wasp Paper" 3
+    needs "Mill Wasp Sting" 2
+    reward-key "Weed Cutter's Chain"
+    reward-col 65820
+}

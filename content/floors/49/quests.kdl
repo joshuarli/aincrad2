@@ -6,3 +6,20 @@ quest "The Tailor's Silk Mantle" {
     quantity 1
     reward "Gland-Silk Mantle"
 }
+errand "casings-for-the-broker" {
+    title "Casings for the Broker"
+    giver "Fireleaf"
+    summary "The eleven firing sheds pay one broker, and the pickers say the firers are leaving looper casings in the leaf and the firers say the pickers are shaking the bushes. The broker will grade no lot until he has weighed five tea looper casings taken off a terrace by hand, and he puts a jar of gold tea in front of whoever brings them."
+    needs "Tea Looper Casing" 5
+    reward-ingredient "Gold Tea"
+    reward-col 34554
+}
+errand "red-cape-for-the-mites" {
+    title "A Red Cape for the Mites"
+    giver "Myujen"
+    summary "The pickers read the mist by colour, and on the days the mist goes rust the red mites are up and nobody should be on the bushes. Odalys Waxcape stitches a wax cape of that red so a picker on the far terrace sees it before the mist arrives, and asks for red mite dust and net-caster silk, giving Cups of the Four Mists in return."
+    needs "Red Mite Dust" 3
+    needs "Net-Caster Silk" 2
+    reward-book "Cups of the Four Mists"
+    reward-col 46072
+}

@@ -6,3 +6,22 @@ quest "The Smith's Green-Strip Hood" {
     quantity 1
     reward "Green-Strip Hood"
 }
+
+errand "a-stride-for-the-stair-reach" {
+    title "A Stride for the Stair Reach"
+    giver "Blindpath"
+    summary "The town cuts the Stair Reach in common, a stride a day, because a wage cannot rest on a road that has one way. A Thicket Coil has plugged the tunnel from wall to wall at the fourth hook, and the cutters will not put an axe to it until the tail ring and a rib are brought back to show it is the coil and not a leaf grown over."
+    needs "Thicket Coil Rib" 1
+    needs "Thicket Coil Hide" 1
+    reward-book "The Long Tunnel"
+    reward-col 12216
+}
+errand "who-knocked-at-the-seventh-turn" {
+    title "Who Knocked at the Seventh Turn"
+    giver "Afterturn"
+    summary "A keeper behind a fresh cut face answered a knock at the seventh turn and found nobody on the other side, only a rustle in the leaf. The hamlet wants down and silk from the Shriek Moth and the Sheet Spider that worked the face, since a knock that is not a keeper's is the thing the tunnels are cut to refuse."
+    needs "Shriek Moth Down" 3
+    needs "Sheet Spider Silk" 2
+    reward-ingredient "Jarred Whitefish Oil"
+    reward-col 21378
+}

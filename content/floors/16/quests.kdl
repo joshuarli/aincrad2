@@ -6,3 +6,23 @@ quest "The Smith's Edge" {
     quantity 1
     reward "Tooth-Edged Knife"
 }
+
+errand "a-patch-for-the-coat" {
+    title "A Patch for the Coat"
+    giver "Nesbit's Granary"
+    summary "The scarecrow in Pargeter's Bay wears a coat of grain sacks with a household's mark on every patch, so that the Granary can be read off its back, and the patch on the left shoulder has rotted away. The tally-clerk will not guess whose it was. He pays for three lengths of hob sackcloth and three hanks of goat hair to stitch a blank patch in its place, where the first household to come home may put its mark, and lends the Granary Account, which is read off the same coat."
+    needs "Hob Sackcloth" 3
+    needs "Goat Hair" 3
+    reward-book "The Granary Account"
+    reward-col 9300
+}
+
+errand "husk-in-the-loaf" {
+    title "Husk in the Loaf"
+    giver "Kemble"
+    summary "The bakers of Oven Row say the Head Mill's flour is full of locust husk, the millers say it comes in on the flailers' straw, and the sack-sewers of Sieve Street say nothing and sieve twice. The market-keeper pays for six locust husks to set against a sample from every street in the order a grain is worked, and two flakes of lime crust from the bin walls to show what is mould and what is wing. He lends the bakers' book of crumbs and crust to whichever Oven Row house is proved right."
+    needs "Locust Husk" 6
+    needs "Lime Crust" 2
+    reward-book "Crumbs and the Crust"
+    reward-col 7600
+}

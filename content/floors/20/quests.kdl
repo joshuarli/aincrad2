@@ -6,3 +6,23 @@ quest "The Smith's Tusk Spear" {
     quantity 1
     reward "Tusk-Set Spear"
 }
+
+errand "notches-without-names" {
+    title "Notches without Names"
+    giver "Dunstan's Glade"
+    summary "The Trough Room keeps a board of ear-notches, one for each drove that ever fed under the oaks, and half the notches cut in the gateposts of Quilter's Pound agree with no name on it. The keeper of the board pays for three mast pigskins and two mastiff hides, whose ears and collars carry the drove's own cut, to lay against the board, and gives the head of a Pound gatepost to whichever house finds its name there."
+    needs "Mast Pigskin" 3
+    needs "Mastiff Hide" 2
+    reward-key "Quilter's Gatepost Head"
+    reward-col 11200
+}
+
+errand "a-dam-above-the-pits" {
+    title "A Dam Above the Pits"
+    giver "Lorimer's Corkyard"
+    summary "The beavers have dammed the small glade below the Yard, and the corkers say the pond runs clear for the first time since the boiling spoiled it, while the tanners say it has backed into the steeping pits and ruined a season's pigskin. Neither will move until they know how far up the dam goes. The yard-master pays for three beaver incisors from the dam's builders and four gnawed birch roots from its upper end, and lends the book of the cork to whichever trade proves right."
+    needs "Beaver Incisor" 3
+    needs "Gnawed Birch Root" 4
+    reward-book "Under the Cork"
+    reward-col 9600
+}

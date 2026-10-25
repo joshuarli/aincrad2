@@ -6,3 +6,23 @@ quest "The Smith's Iron-Cap Pole" {
     quantity 1
     reward "Iron-Cap Ferry Pole"
 }
+
+errand "bunks-for-the-line-walkers" {
+    title "Supper for the Line-Walkers"
+    giver "Farbank"
+    summary "After a shift the board is left blank and nobody pays, and the town eats only when word comes up the line that a thread has gone over a notch of the sill. Marrin Teld of the Last Fare lays the table for the household walkers who have been probing the new gravel since dark, and needs fish, oil and a crock of cranberries to feed a line of forty."
+    needs "Dried Whitefish" 3
+    needs "Whitefish Oil" 2
+    needs "Cranberry Crock" 1
+    reward-book "The Last Fare Board"
+    reward-col 9572
+}
+errand "the-tenth-notch" {
+    title "The Tenth Notch"
+    giver "Overbar"
+    summary "Overbar has hauled its skids nine times, and the post in the middle of the camp has nine notches to show for it. Dorrel Hask, who cuts the next one, will not move the huts onto the new apron until a willow bear and the glutton that follows its leavings are known to be off the ground, and wants a claw and a pelt laid on the post as proof."
+    needs "Willow Bear Claw" 2
+    needs "Glutton Pelt" 1
+    reward-book "The Heap and the Claw"
+    reward-col 16751
+}

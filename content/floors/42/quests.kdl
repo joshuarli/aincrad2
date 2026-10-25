@@ -6,3 +6,21 @@ quest "The Tanner's Slab Jerkin" {
     quantity 1
     reward "Slab-Plated Jerkin"
 }
+errand "carton-for-the-cut-mound" {
+    title "Carton for the Cut Mound"
+    giver "Dunwatch"
+    summary "A Redwash brick crew took a face off a mound short of the Tallest and left it open to the next rain, and the reader who sits the Watch House day will not weigh their clay on the Beam until the face is patched. Hethek the reader asks for chewer carton and soldier resin so the termites will build the cut closed from the inside before the wet comes, and he gives Plaster and Hide to the crew that carries them."
+    needs "Chewer Carton" 3
+    needs "Soldier Resin Cake" 2
+    reward-book "Plaster and Hide"
+    reward-col 24558
+}
+errand "count-the-flight-wings" {
+    title "Wings of the Flight, Counted"
+    giver "Redwash"
+    summary "Odile Kilnwarden of the Chimney House swears every household eats the winged ones in the flight and sells none, and the Ridge families want it shown before the next brick tally. She pays for eight alate wings dropped on the Combed Rings and two jars of winged ones from the cellar, and the wings are weighed against the jars on the Beam, one pan of each, in front of the Noon Mound."
+    needs "Alate Wing" 8
+    needs "Jarred Winged Ones" 2
+    reward-ingredient "Mound Fowl Egg"
+    reward-col 16372
+}

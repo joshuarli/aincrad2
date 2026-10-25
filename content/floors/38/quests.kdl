@@ -6,3 +6,22 @@ quest "The Smith's Fang Gig" {
     quantity 1
     reward "Fang-Barbed Gig"
 }
+
+errand "the-hitch-in-the-knock" {
+    title "The Hitch in the Knock"
+    giver "Bottomless"
+    summary "Each yard of Bottomless is known by its dusk knock on a hull, and a knock without a hitch belongs to a reed. The Knocker, who carries the stake roll and the key of the boom, heard a plain knock off the Two-Tine a night after a boat failed to come in, and wants a hollow reed stem and the Mallet Reed's own bone laid before the yards to show what answered."
+    needs "Hollow Reed Stem" 3
+    needs "Bullfrog Thigh Bone" 1
+    reward-book "The Turned Hull Board"
+    reward-col 13468
+}
+errand "withy-for-a-drifted-raft" {
+    title "Withy for a Drifted Raft"
+    giver "Landless"
+    summary "A raft of Landless drifted a boat's length in the night and woke moored to a Quake Mat, ground that looked dry and moved. The raftsmen want the root-felt of the mat laid by their cables as a warning and withy to re-lash the tier, since in Landless the only fixed thing is a cable made fast to a living cypress."
+    needs "Quake Mat Root-Felt" 3
+    needs "Pollard Withy" 2
+    reward-book "The Lanes and the Throats"
+    reward-col 23569
+}

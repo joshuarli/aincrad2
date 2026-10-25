@@ -6,3 +6,23 @@ quest "The Cooper's Racking Knife" {
     quantity 1
     reward "Racking Knife"
 }
+
+errand "marks-for-the-pavement" {
+    title "Marks for the Pavement"
+    giver "Stannard's Cellars"
+    summary "A sink opened in Swale's Pavement in the wet week, overnight and with the sound of a cart emptied, under the slab Stannard's had always crossed, and the town walks it roped now and tells a stranger to keep to the thick lichen. The cellar-masters pay for three plates of salt crust to lay flat at the edge of every slab that has been known to move and three crust lizard hides to bind the ropes' ends, and send up a cheese from the first gallery of Carrick's Hollow."
+    needs "Salt Crust Plate" 3
+    needs "Crust Lizard Hide" 3
+    reward-ingredient "Cave Cheese"
+    reward-col 8000
+}
+
+errand "the-skins-and-the-pool" {
+    title "The Skins and the Pool"
+    giver "Voss's Sink"
+    summary "The presses throw their skins over the lip and the goats of the Sink eat well on them, but the skins fall into the Shelf Pool, where the village washes, and the goatherds and the washers have each blamed the other for the green on the water. The headman of the stair pays for three olm gill plumes, which go grey in fouled water and nowhere else, to hang in the pool and settle it, and three toad sinews to tie the pen gates, and lends the book of the olm's hide."
+    needs "Olm Gill Plume" 3
+    needs "Toad Sinew" 3
+    reward-book "The Olm Hide"
+    reward-col 8400
+}

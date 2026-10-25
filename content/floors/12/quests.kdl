@@ -6,3 +6,23 @@ quest "The Smith's Billhook" {
     quantity 1
     reward "Sett-Claw Billhook"
 }
+
+errand "a-bowl-at-the-foot" {
+    title "A Bowl at the Foot"
+    giver "Quarrie's Press"
+    summary "On the morning of the laying the Press sets a bowl of hot cider and a crust at the foot of every length of bank in its orchard, and the hob that keeps the length takes it when the work is done and not before. By dusk the cider has gone cold in the open bowl, and a cold bowl is a bowl refused. The presser pays for four hanks of moth down to pad the carrying baskets and two sheets of hornet paper to cover each bowl, and sends back a flask of verjuice from the first pressing."
+    needs "Moth Down" 4
+    needs "Hornet Paper" 2
+    reward-ingredient "Verjuice"
+    reward-col 6800
+}
+
+errand "a-stroke-for-the-second-gate" {
+    title "A Stroke for the Second Gate"
+    giver "Sedley's Cross"
+    summary "Two gates now hang across Leat Lane and the gate-post counts one: the carters say the hedgers hung the second, the hedgers say no one did, and the keeper of the Mark Room will not burn a stroke on the bar for a gate nobody owns. He pays for two sett claws to cut the stroke into the post where an iron would only char it and three marten brushes to wipe the old counts clean, and lends the book of the bank both trades keep their lengths on."
+    needs "Sett Claw" 2
+    needs "Marten Brush" 3
+    reward-book "The Sett and the Bank"
+    reward-col 7600
+}

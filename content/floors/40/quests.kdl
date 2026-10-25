@@ -6,3 +6,22 @@ quest "The Smith's Talon Axe" {
     quantity 1
     reward "Talon-Edged Cut-Axe"
 }
+
+errand "tar-for-the-long-hoist" {
+    title "Tar for the Long Hoist"
+    giver "Stairless"
+    summary "The tar-keep has no stair so that a fire in the kettles can be cut away from the rope, and the rope it tars is the Long Hoist. Bast Moths have bred in the store, and the keeper wants cocoons from the rope store and tallow for the kettles before the dry months, so that the first fire of the season is not lit on a rope already eaten."
+    needs "Bast Moth Cocoon" 3
+    needs "Goat Tallow" 2
+    reward-book "Tarred Hide and Cord"
+    reward-col 14850
+}
+errand "the-empty-basket-and-the-pole" {
+    title "The Empty Basket and the Pole"
+    giver "The Rope Gaps"
+    summary "The first basket of the day goes out empty with a pole to clear the threads of the Gap Weavers before anyone rides. A weaver's line has been cast across the third gap in the night and the pole came back wound, so the gap-keeper asks for silk and a fang from the Gap Weaver that spun it to show the web is the weaver's and not a cut rope."
+    needs "Gap Weaver Silk" 3
+    needs "Gap Weaver Fang" 1
+    reward-book "Hair and Quill"
+    reward-col 25988
+}

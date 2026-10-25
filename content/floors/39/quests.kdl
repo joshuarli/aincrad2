@@ -6,3 +6,22 @@ quest "The Smith's Brow-Tine Pike" {
     quantity 1
     reward "Brow-Tine Pike"
 }
+
+errand "bark-with-a-peg" {
+    title "Bark with a Peg"
+    giver "Nolfret"
+    summary "The Tan-Yard outside the wall takes its bark from the pollards, and the foresters of Wallless allow a pollard to be stripped only where a tally is pegged in the cull-book. The tanner and the forester have been at the water-gate for a week over a load stripped without a peg, and the Yard will settle it by bringing the bark with the tally pegged to it."
+    needs "Pollard Bark" 4
+    needs "Pegged Cull Tally" 1
+    reward-book "Oak-Bark Tanning"
+    reward-col 14142
+}
+errand "bays-from-the-old-kennels" {
+    title "Bays from the Old Kennels"
+    giver "Old Kennels"
+    summary "The hounds turned out of the kennels still answer one another at dusk, and Nolfret tells the hour by it. A bay has begun from the third yard that no hound answers, and the keeper of the walls wants a hound's fang and a herd wolf's fang laid side by side to know which of the voices is the park's."
+    needs "Hound Fang" 3
+    needs "Herd Wolf Fang" 1
+    reward-book "The Park and the Waters"
+    reward-col 24748
+}

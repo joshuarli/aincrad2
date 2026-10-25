@@ -6,3 +6,20 @@ quest "The Smith's Jaw Billhook" {
     quantity 1
     reward "Anchor-Jaw Billhook"
 }
+errand "petals-for-the-cracks" {
+    title "Petals for the Cracks"
+    giver "Redwalk"
+    summary "Each Redwalk door has a crack over it that a crack lily petal fits, and the petal is what tells the column on the road that the house is a guest and not food. Dorrit Polehand has buried two guides this quarter and lets the doors of the Cold Cut lapse, so she asks for four fresh petals and pays with a jar of sour ants from her own cellar."
+    needs "Crack Lily Petal" 4
+    reward-ingredient "Jarred Sour Ant"
+    reward-col 29850
+}
+errand "spent-comb-for-the-yard-kerb" {
+    title "Spent Comb for the Yard Kerb"
+    giver "Sourpost"
+    summary "The Post Keeper wants the yard at Sourpost laid with a kerb that smells of the hill, because the column will cross only a road that smells of itself and the guides of the Tower Road have been walking off it. He asks for spent comb crumb and cutter leaf discs gathered on the Barn Plazas, and gives Under the Plate to the guide who brings them in a single load."
+    needs "Spent Comb Crumb" 3
+    needs "Cutter Leaf Disc" 4
+    reward-book "Under the Plate"
+    reward-col 39800
+}

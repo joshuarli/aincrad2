@@ -6,3 +6,22 @@ quest "The Hafter's Cut-Pelt Coat" {
     quantity 1
     reward "Cut-Pelt Coat"
 }
+
+errand "a-peg-too-many" {
+    title "A Peg Too Many"
+    giver "Nextbridge"
+    summary "The board by the door of Nextbridge has a peg for each porter in the order of his coming, and for three mornings a knock-cane has hung on the last peg that no porter owns. The keeper of the camp believes a Pack Walker has been following the file in the cloud and wants the moss from its hump and a knuckle as proof before she clears the board."
+    needs "Walker Hump Moss" 2
+    needs "Walker Knuckle" 1
+    reward-book "The Answer's Board"
+    reward-col 10050
+}
+errand "the-last-post-of-the-line" {
+    title "The Last Post of the Line"
+    giver "The Noon Racks"
+    summary "The hand-line ends at a hollowed stump of old redpeel, the last post, and the damp has opened its seam so that the rope slips in the grain. The rack-keepers want the seam stopped with resin and the last stretch of line re-laid in spider thread before the dry weeks, since the only people who walk to the Racks without a rope are the ones who do not come back."
+    needs "Redpeel Resin" 3
+    needs "Dew Spider Thread" 2
+    reward-ingredient "Shade Bean"
+    reward-col 17588
+}

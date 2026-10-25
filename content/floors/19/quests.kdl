@@ -6,3 +6,22 @@ quest "The Sexton's Spade" {
     quantity 1
     reward "Sexton Lip-Spade"
 }
+
+errand "a-shroud-for-the-swept-niche" {
+    title "A Shroud for the Swept Niche"
+    giver "Ralberg"
+    summary "The niche at the end of the far row in Pettifer's Room is empty and swept, and no leaf has drifted onto it, as though someone were expected. Ralberg will not bury a neighbour in a bed kept for another and will not leave it bare. The keeper of the lych-gate pays for four hanks of grave silk and a mourning hood to dress the bed, and gives the sexton's own account of what the beds held when they were opened."
+    needs "Grave Silk" 4
+    needs "Mourning Hood" 1
+    reward-book "What the Sextons Left"
+    reward-col 9400
+}
+
+errand "combs-for-the-watch-hut" {
+    title "Combs for the Watch Hut"
+    giver "Thorne's Clamp"
+    summary "A wolf's death starts the keeners, and the keening goes round the Hills from one to the next until the whole fell is wailing and no watcher can sleep out his turn at the clamp. The burners pay for three keening combs to hang over the door of the Watch Hut, so that the keeners take the Clamp for a grave already mourned, and send back a flask of mast oil for the lamp of whoever brings them."
+    needs "Keening Comb" 3
+    reward-ingredient "Mast Oil"
+    reward-col 10400
+}

@@ -6,3 +6,21 @@ quest "The Quilter's Gland Coat" {
     quantity 1
     reward "Gland-Silk Quilted Coat"
 }
+errand "moths-of-the-set-aside-basket" {
+    title "Moths of the Set-Aside Basket"
+    giver "Palebank"
+    summary "Every spring a basket of cocoons is set aside on Cocoon Row so the moths may fly, and Ysolde Tallybowl will not start the boiling until someone shows that they did. She wants the scales of the week moth and the down of the egg moth from the Dyke End, taken from wings that flew, and she lends the reeling book she keeps by the boiling room, so that next spring's basket is set aside by the same count."
+    needs "Week Moth Scale" 3
+    needs "Egg Moth Down" 2
+    reward-book "Silk and Gauze"
+    reward-col 28428
+}
+errand "fish-for-the-drawn-pond" {
+    title "Fish for the Drawn Pond"
+    giver "Sweetmud"
+    summary "When the Pit Pond is drawn down and its mud dug in a day, the fish are netted and the keeper of the Last Pond holds the one office on the floor that is held for life. Sweetmud owes him a restocking before the mud sours, so the diggers ask for milk carp and pupa bream from the chain and send a brined duck egg back with the one who carries them."
+    needs "Milk Carp" 3
+    needs "Pupa Bream" 2
+    reward-ingredient "Brined Duck Egg"
+    reward-col 47380
+}

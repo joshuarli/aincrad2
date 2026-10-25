@@ -6,3 +6,21 @@ quest "The Smith's Gaff" {
     quantity 1
     reward "Snapper Hook Gaff"
 }
+
+errand "two-pegs-in-the-stack" {
+    title "Two Pegs in the Stack"
+    giver "Carew's Stack"
+    summary "Every house in the Stack hangs the household's cutting spade on a peg over the hearth, and two pegs hang empty because the cutters were drowned at the face with their spades in their hands. The Stack will not take the pegs down and will not leave them bare. It pays for two spade blades from the dead who still cut, to hang there and close the account, and lends the book written from the Stack's own walls."
+    needs "Spade Blade" 2
+    reward-book "Beneath the Stacks"
+    reward-col 8800
+}
+
+errand "traps-back-from-the-pool" {
+    title "Traps Back from the Pool"
+    giver "Wyke's Landing"
+    summary "The eelers set their hoop traps in the flooded cuttings off the Planks, and the crayfish of the pits cut the withies and tangle the netting until a trap is a knot that will not close. The Long Shelf has had no smoked eel from the cuttings since the last thaw. The weigher pays for five crayfish claws as proof a pit is cleared and three hanks of bladderwort thread, the one thread on the moss that does not rot in the water, to knit the traps again."
+    needs "Crayfish Claw" 5
+    needs "Bladderwort Thread" 3
+    reward-col 7000
+}

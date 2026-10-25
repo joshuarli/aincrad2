@@ -6,3 +6,21 @@ quest "The Smith's Guard-Limb Sword" {
     quantity 1
     reward "Guard-Limb Sword"
 }
+errand "grub-for-the-feeding-pool" {
+    title "Grub for the Feeding Pool"
+    giver "Floria"
+    summary "In the weeks of the bloom the stills go cold and the dyers stop, because the town has agreed to feed the pool where the giant flowers stand and to keep the work out of their scent. Marisol Bluefast, whose step is banded in bluefall black, asks for grub bait and drowned mayfly bait to throw in at the pool's rim and pays with Vat and Cord."
+    needs "Grub Bait" 6
+    needs "Drowned Mayfly Bait" 4
+    reward-book "Vat and Cord"
+    reward-col 31341
+}
+errand "rot-for-the-gallery-mouth" {
+    title "Rot for the Gallery Mouth"
+    giver "Copperbed"
+    summary "In the bloom the flies come down off the Rotyard wind and into the galleries at Copperbed, where the diggers are working a green seam at the water line. Gorse Paytable, who keeps the camp's table, wants corpse bloom carpels and carrion petals burned at the mouth of the working to lead the flies off the shafts, and he sets Copper and Steel on the table for the one who brings them."
+    needs "Corpse Bloom Carpel" 2
+    needs "Carrion Petal" 3
+    reward-book "Copper and Steel"
+    reward-col 52235
+}

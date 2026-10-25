@@ -6,3 +6,23 @@ quest "The Keepers' Mace" {
     quantity 1
     reward "Smoke-Pot Mace"
 }
+
+errand "a-cord-for-the-burn-count" {
+    title "A Cord for the Burn Count"
+    giver "Fenwick's Stone"
+    summary "The burn-keepers of the Stone keep the order of the six lengths on a knotted cord in the Brand Shed, one knot a year, and the Beacon's rats have gnawed it through at the third knot, so that no one can say whether this year's length is the fourth or the first. They pay for two lengths of coiler gut to splice it and three rat pelts to show the shed is cleared, and lend the Warden's Reckoning, kept at the Beacon, to count the knots against."
+    needs "Coiler Gut" 2
+    needs "Beacon Pelt" 3
+    reward-book "The Warden's Reckoning"
+    reward-col 9500
+}
+
+errand "a-word-on-the-board" {
+    title "A Word on the Board"
+    giver "Jessop's Green"
+    summary "The board over the gate of Beesley's Garth is the one board on the heath with the word bee on it, and the Green takes it for a family. An old skepper at the Green has built skeps all her life with one low door, made for something small enough to live in them, and has seen only wasps. She pays for three pieces of grey comb and two hornet wings to lay side by side and see what the skeps were for, and lends Bells, Bran and Honey, the one book on the shelf that uses the word."
+    needs "Grey Comb" 3
+    needs "Hornet Wing" 2
+    reward-book "Bells, Bran and Honey"
+    reward-col 7400
+}

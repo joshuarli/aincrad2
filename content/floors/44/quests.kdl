@@ -6,3 +6,21 @@ quest "The Smith's Marshal Maul" {
     quantity 1
     reward "Marshal-Capped Ladder Maul"
 }
+errand "propolis-for-the-ninth-pit" {
+    title "Propolis for the Ninth Pit"
+    giver "Smokewatch"
+    summary "Imre Hearthward keeps the ninth of the forty fire pits, and in the hornet weeks his smoke has gone thin, so the bees on his stretch of the lip fan and sting instead of settling. Burnt with smokewort, the nurse bees' propolis makes the heavy white smoke that quiets a comb, and he sets aside a jar of red honey for the one who brings it."
+    needs "Nurse Bee Propolis" 3
+    needs "Hive Hornet Head-Shell" 1
+    reward-ingredient "Redbell Honey"
+    reward-col 18050
+}
+errand "guard-wax-for-the-rail" {
+    title "Guard Wax for the Platform Rail"
+    giver "Brightwax"
+    summary "Orla Candlestamp of the Ladderhead waxes every tread and the Platform rail so the street shines, and the town will use only wax from guards that died at the comb, never from a cell cut below the lowest third. She pays for guard wax and the propolis to bind it, and lends Wax and Gauze so the cutters can see how a day's rail is mixed."
+    needs "Comb Guard Wax" 5
+    needs "Nurse Bee Propolis" 2
+    reward-book "Wax and Gauze"
+    reward-col 36100
+}

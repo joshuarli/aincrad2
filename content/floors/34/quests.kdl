@@ -6,3 +6,22 @@ quest "The Smith's Borer-Jaw Billhook" {
     quantity 1
     reward "Borer-Jaw Billhook"
 }
+
+errand "a-share-gone-hollow" {
+    title "A Share Gone Hollow"
+    giver "Sunless"
+    summary "After the first autumn rain a household sounds its share of the Trunk Road from one jar to the next, and the stretch below the ninth jar rang hollow: a Log Borer has emptied the trunk under the road. The household needs the borer's jaw plate laid on the Sorting Board as proof the rot was a beast and not neglect, and punk to relight the jars, since a light at the knee is not the road."
+    needs "Borer Jaw Plate" 2
+    needs "Glowrot Punk" 3
+    reward-book "The Jar and the Hook"
+    reward-col 11080
+}
+errand "caps-for-the-noon-bar" {
+    title "Caps for the Noon Bar"
+    giver "Crownless"
+    summary "Every colour on the floor is read in the hour of the yellow bar, and a basket from Crownless that is sorted wrong is a basket that goes in the bar once only. The stump's pickers want clean table caps and a bolete laid out on the Board at noon, so the sorter can set the true ones beside the pale Bloodpore that looks like them."
+    needs "Table Cap" 4
+    needs "Knoll Bolete" 2
+    reward-ingredient "Knoll Truffle"
+    reward-col 19390
+}

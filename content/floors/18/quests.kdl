@@ -6,3 +6,23 @@ quest "The Smith's Claw" {
     quantity 1
     reward "Claw-Edged Knife"
 }
+
+errand "sherds-for-the-split-core" {
+    title "Sherds for the Split Core"
+    giver "Ingram's Dyke"
+    summary "The oldest stretch of the Rakers' Wall was laid with a clay core before it was faced, and the core has split in the dry, so that the cracks run in toward the carters' road along the crest. The carters will not fill them with clay, which is what split. They pay for six salt-pot sherds from the Redheaps, made to be salt-proof, to pack the cracks, and two red pot rims to show the mender which pots were the Garrards', and lend the book of tamarisk and trestle that the first mending followed."
+    needs "Salt-Pot Sherd" 6
+    needs "Red Pot Rim" 2
+    reward-book "Tamarisk and Trestle"
+    reward-col 9800
+}
+
+errand "a-pot-boiled-once-more" {
+    title "A Pot Boiled Once More"
+    giver "Garrard's Wich"
+    summary "On the day the pipe first ran the oldest house in the Wich boils one pot of salt in the old way, in a coarse pot over a reed fire, and breaks the pot for the cake, as the Garrards did every morning before the sun took the work. The house has the reed and the pot and not brine strong enough to set the cake in a single boiling. It pays for four brine glands to strengthen it and three pan crab shells to clear it, and gives the first dried shrimp of the pans."
+    needs "Brine Gland" 4
+    needs "Pan Crab Shell" 3
+    reward-ingredient "Pan Shrimp"
+    reward-col 7600
+}
