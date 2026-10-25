@@ -1717,3 +1717,15 @@ to 40 and 41 to 50 gain two errands each whose asker, reason and reward come fro
 country. No errand rewards a tempering key. None of this changes floors 1 to 10 or the shipped
 pack's content fingerprint. The new fights have not been exercised. *Reversed by* restoring the
 earlier lords and quest files from the commit before this change.
+
+### D199 — Post a raid call at its meeting place
+Progression qualification, 2026-10-24. A raid call was known only to its organizer and to the few
+people the organizer told, so 79% of sign-up candidacies refused on `unknown-meeting` and a
+three-floor, 200-person, 60-day run stalled before the muster in seven of eight screen seeds. The
+call is now posted where it musters: observing that place while the call is open teaches
+`raid-meeting` and `raid-meeting-location` first-hand, as a quest on a board is learned. Nothing
+else changes: calling, telling, sign-up gates, level asks and notice length are as they were. On the
+eight screen seeds (3 to 10) the baseline cleared all three floors in one and the candidate in all
+eight, with no gate marker worse and four better. This changes run hashes, so the freeze packet and
+the acceptance in D196, which bind code identity, no longer describe this tree. *Reversed by*
+removing the board arm in `observe_facts`.

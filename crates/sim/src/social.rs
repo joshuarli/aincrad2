@@ -679,6 +679,9 @@ impl World {
                 Some(FactName::DwellingHolder)=>keys.extend(self.held_dwellings(def.id,location)),
                 Some(FactName::TavernStanding)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
                 Some(FactName::TavernGuild)=>if self.tavern_at(location).is_some() {keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0});},
+                Some(FactName::RaidMeeting|FactName::RaidMeetingLocation)=>for call in self.live_commitments.may_be_open(&self.standing.commitments).filter(|call|call.phase==CPhase::Open&&call.location==Some(location)) {
+                    if let Proposal::RaidSignup {boss}=call.proposal {keys.push(FactKey {kind:def.id,a:u32::from(boss.0),b:call.created_by.0});}
+                },
                 _=>{},
             }
         }

@@ -824,7 +824,10 @@ rejected). Heuristic organizers set the meeting `raid-notice-minutes` ahead (`tu
 by the calibration `pacing.raid_notice`) with a window of `max-episode-minutes`. The organizer observes
 `raid-meeting` and `raid-meeting-location`; the boss and organizer keys identify that organizer's
 current call, so concurrent organizers keep separate appointments even at the same place, and a
-later direct notice from the same organizer revises an earlier one (§3).
+later direct notice from the same organizer revises an earlier one (§3). A call is also posted at
+its meeting place, like a quest on a board: whoever observes that place while the call is open
+learns both facts first-hand, with no telling and no conversation channel. A call is posted nowhere
+else, so a person who never passes the meeting place learns of it only by being told.
 
 **Signing up.** A signup needs sufficiently confident time and location facts for the same
 organizer, a conversation channel to them, and a held route arriving before the start (equally

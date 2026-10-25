@@ -413,6 +413,31 @@ fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
     });
 }
 
+/// A raid call is posted where its company musters: whoever stands there reads it, and whoever is
+/// elsewhere has no way to know of it.
+#[test]
+fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
+    use a2_content::runtime::FactName;
+    let (reader,stranger)=(PlayerId(2),PlayerId(3));
+    let mut world=town_world();
+    let town=world.players[0].body.location;let boss=world.content.bosses[0].id;
+    let afield=world.content.locations.iter().find(|place|place.id!=town).unwrap().id;
+    for person in &mut world.players {person.body.level=30;}
+    world.players[stranger.index()].body.location=afield;
+    let window=a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)};
+    world.announce_raid(PlayerId(0),boss,town,window).unwrap();
+    let key=|world:&World,name|crate::FactKey {kind:world.content.runtime.fact(name).unwrap(),a:u32::from(boss.0),b:0};
+    for person in [reader,stranger] {
+        assert!(world.knowledge_of(person,&key(&world,FactName::RaidMeeting)).is_none(),"nobody knows of the call before they look");
+    }
+    world.observe_facts(reader);world.observe_facts(stranger);
+    let held=|world:&World,person,name|world.knowledge_of(person,&key(world,name)).map(|belief|belief.value);
+    assert_eq!(held(&world,reader,FactName::RaidMeeting),Some(600));
+    assert_eq!(held(&world,reader,FactName::RaidMeetingLocation),Some(i32::from(town.0)));
+    assert_eq!(held(&world,stranger,FactName::RaidMeeting),None);
+    assert_eq!(held(&world,stranger,FactName::RaidMeetingLocation),None);
+}
+
 /// What the teller said stays what they take the hearer to hold, whatever the hearer did with it: the
 /// hearer lost it, or was told otherwise by someone else, and the teller saw neither. The teller's
 /// own decision is the same, and so is what they still presume of the hearer.
