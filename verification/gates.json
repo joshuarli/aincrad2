@@ -505,7 +505,6 @@
         "docs/",
         "AGENTS.md",
         "README.md",
-        "aincrad2-tiered-verification-performance-campaign.md",
         "experiments/README.md"
       ],
       "tier": "edit",

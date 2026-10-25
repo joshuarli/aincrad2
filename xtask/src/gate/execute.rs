@@ -984,7 +984,7 @@ fn execute_document_check(root: &Path, gate: &Gate, source: &SourceSnapshot, run
         reason: None,
     };
     let (log_path, log_relative) = run_dir.log_path(&gate.id, "diff-check")?;
-    let args = vec![OsString::from("diff"), OsString::from("--check"), OsString::from("--"), OsString::from("docs"), OsString::from("AGENTS.md"), OsString::from("README.md"), OsString::from("aincrad2-tiered-verification-performance-campaign.md")];
+    let args = vec![OsString::from("diff"), OsString::from("--check"), OsString::from("--"), OsString::from("docs"), OsString::from("AGENTS.md"), OsString::from("README.md")];
     let process = process::run(CommandSpec {
         root,
         program: OsStr::new("git"),

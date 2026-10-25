@@ -105,8 +105,7 @@ encoded and hashed whole, every read would walk a chain, and plain compression n
 dependency); dense tables for the work ledger's per-place and per-person counts; a kind index
 for the four kinds `Tab::events` looks for; parallel life-story candidates (the same CPU);
 Lesson settlement clone bypass, terminal-obligation clone removal, lazy settlement cloning,
-and chronicle schema scan consolidation (paired timings were inconclusive or showed no gain;
-see the [performance campaign](../aincrad2-tiered-verification-performance-campaign.md)).
+and chronicle schema scan consolidation (paired timings were inconclusive or showed no gain).
 
 ### The history render
 

@@ -10,8 +10,8 @@ must choose and qualify a new explicit reference revision.
 **Close richer-world and performance readiness before progression qualification.**
 The accepted 100-person history page is complete. See
 [BACKLOG](BACKLOG.md#storytelling-and-release-readiness) for current readiness evidence.
-The [cost-aware verification and performance campaign](../aincrad2-tiered-verification-performance-campaign.md)
-has integrated its memory-audit measurement. Qualification policy is unchanged.
+The cost-aware verification and performance campaign is closed with release speed recorded
+as a known red ([D196](DECISIONS.md#d196--accept-the-diagnostic-biographies-and-stop-the-speed-campaign)). Qualification policy is unchanged.
 Its local gate catalogue is in [VERIFICATION-GATES](VERIFICATION-GATES.md).
 
 The original Deep Simulation implementation closed in October 2026, and the text-client
@@ -22,11 +22,12 @@ with its boundaries and remaining obligations in
 ## Then
 
 1. **Evaluate the richer world.** After the final binary and content freeze, generate
-   a 100-life review packet from ten matching runs and obtain the required owner grade;
-   bring release speed within its existing budget. The current ten-seed 90-day
+   a 100-life review packet from ten matching runs and obtain the required owner grade.
+   Release speed misses its existing budget and stays a known red; D196 stops speed work
+   on this workload. The current ten-seed 90-day
    diagnostic has matching code/content identities and a passing scripted replay
-   witness. Its delegated AI reading fails at median 6/12; human review remains
-   unestablished. The three P3 prose checks pass, but the overall prose command
+   witness. Its delegated AI reading fails at median 6/12; the owner accepted the packet
+   as the human review in D196. The three P3 prose checks pass, but the overall prose command
    found two vague referents. Their template fixes pass focused render/lint tests;
    the complete saved-world prose rerun is deferred. Sampled state allocation and encoded chronicle
    budgets pass. `audit-memory` measures validation decoded-page peaks and tuning-observer
