@@ -99,6 +99,49 @@ boss; a solo clear does not count toward that goal.
 The blunt sever threshold sits well above the edged ones (`channel` rows in
 `content/rules/battle/rules.kdl`) so blunt and edged injury profiles stay distinct.
 
+## Where floors 2 to 5 spend their days
+
+Control for progression work: commit `189e7588` (the D199 raid board plus the party-leader wake
+fix), shipped pack, no overlay, 500 people, 5 floors, 60 days, seeds 3 to 18. Floor 5 was cleared in
+2 of 16 (seeds 10 and 15). Days are counted from the day the floor below fell, within each seed;
+medians over the seeds that reached both ends of the step, with the number of seeds in brackets and
+seeds that reached the first end but not the second by day 60 in braces. "Route" is the first
+daily checkpoint at which `stuck` reports a level-ready person on the floor who knows a usable route
+to the floor boss. "Call" and "muster" are the first `raid-announced` and `raid-formed` for the floor
+boss. The first attempt and the clear fall on the same day on 52 of the 63 floors (1 to 5) that
+have both, so the two share a column; the clear came later on floor 4 in four seeds.
+
+| floor | opens to field boss | field boss to route | route to call | call to muster | muster to attempt | floor total |
+|---|---|---|---|---|---|---|
+| 2 | 2.5 [16] | 4.0 [16] | 0 [16] | 3.0 [16] | **7.0 [16]** | 18.0 (mean 17.8) |
+| 3 | 1.0 [16] | 2.0 [16] | 0 [16] | 3.0 [16] | **4.0 [16]** | 10.0 (mean 10.2) |
+| 4 | 2.5 [16] | 2.0 [16] | 0 [16] | 4.0 [16] | **4.5 [14]** {2} | 15.0 [13] |
+| 5 | 3.0 [13] | 2.0 [11] {2} | 0 [10] {1} | 6.0 [7] {3} | 1.0 [3] {4} | 13.5 [2] |
+
+The largest share on floors 2 to 4 is the step from the first muster to the first attempt: 7.0 of
+18 days on floor 2, 4.0 of 10 on floor 3 and 4.5 of 15 on floor 4. Knowing the way (field boss to
+route) is second on floor 2 (4.0 days) and 2.0 on floors 3 to 5; calling follows the route the same day. Floor 5 is not slow in itself: it opens on day 46 on
+average (floors 1 to 4 take about 7, 18, 10 and 15 days), so only 14 of its days are left, and four of
+its seven musters had not reached the door by day 60.
+
+What happens between the muster and the door: over the 16 seeds floor 2 mustered 279 companies and
+the floor boss's door was opened 16 times; of 1,441 people mustered 799 abandoned the raid at the
+muster town (floor 3: 98 musters, 16 attempts, 226 of 442; floor 4: 373, 19, 460 of 1,060; floor 5:
+28, 3, 39 of 97). A raid in seed 15 mustered ten times between days 20 and 25 and each company came
+apart within minutes of forming. The reason is in `leaves_group`: on six diagnostic seeds
+(500 people, 5 floors, 30 days) 1,415 of 3,725 follower evaluations ended in leaving; 1,321 of those
+were because the follower's own plan outweighed staying, and the exits for emergency, appointment,
+hazard and unwillingness together were 94. The leader's first action after the
+muster decides it: the leaders of formed raids chose `continue-formed-raid` travel in 735 of 2,752
+decisions, cooked a meal (`Make`) in 291, rested to heal in 373 and kept a wake for the dead in 333
+(the wake and 280 of the rests with no intention held). A follower whose plan is not the raid's
+leaves over the leader's meal because only a hop toward the boss room, the fight, or rest for a
+visibly hurt leader counts as raid progress.
+
+Not measured: whether the same leaders would have been ready sooner had they eaten before calling;
+the labyrinth's own exploring (the first push into its top level falls near the muster, 11 days after
+floor 2 opened, and is not on the critical path as defined here).
+
 ## Open
 
 - No candidate has passed the population qualification stages in [ROADMAP.md](ROADMAP.md). The raid
@@ -106,15 +149,8 @@ The blunt sever threshold sits well above the edged ones (`channel` rows in
   fresh seeds (201 to 220) with 200 people it cleared all three floors in 60 days in 18 (interval 70
   to 97 percent), where the unchanged tree cleared one of eight screen seeds. With 500 people and
   five floors it cleared floor 5 in 60 days in 2 of 20 (interval 3 to 30 percent) against the 18
-  asked; the 1,000-person stage was not run. Every seed that fell short had cleared floors 1 to 4
-  and run out of days or sign-ups on floor 5. Floor 2 takes about 18 days where later floors take
-  about 11, and few people know a route to its boss room early (none at day 12, a third at day 20).
-  That is not the cause: posting the way to a boss room in every town once anyone had stood in it
-  left floor 2 at day 24.5 against 25.5 on sixteen seeds and was dropped. Shorter raid notice and
-  longer dungeon episodes were also tried on sixteen seeds and did not help; a notice of 360
-  minutes also fails the wait invariant (`living player activity Wait ended before`), which is
-  open. What does bind floor 2 and the later floors is not yet found; closing the gap needs that
-  diagnosis first, then a pacing decision, and is not a tuning pass.
+  asked; the 1,000-person stage was not run. Where the days go on floors 2 to 5 is measured in
+  [the next section](#where-floors-2-to-5-spend-their-days).
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
