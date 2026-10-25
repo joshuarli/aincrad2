@@ -39,7 +39,7 @@ pub struct Plan {
 
 pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
     if request.tier == Tier::Manual {
-        return Err("manual-only work requires `cargo xtask gate manual --case ID --owner-invoked`".into());
+        return Err("manual-only work runs by name with `cargo xtask gate manual --case ID`".into());
     }
     if request.paths.is_empty() && request.cases.is_empty() && request.components.is_empty() {
         return Err("choose --changed, --path, --component, or --case".into());

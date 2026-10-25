@@ -42,10 +42,9 @@ struct Options {
     base: Option<String>,
     json: bool,
     explain: bool,
-    owner_invoked: bool,
 }
 
-fn parse_options(args: &[String], allow_manual: bool) -> Result<Options, String> {
+fn parse_options(args: &[String]) -> Result<Options, String> {
     let mut options = Options::default();
     let mut index = 0;
     while index < args.len() {
@@ -69,7 +68,6 @@ fn parse_options(args: &[String], allow_manual: bool) -> Result<Options, String>
             }
             "--json" => options.json = true,
             "--explain" => options.explain = true,
-            "--owner-invoked" if allow_manual => options.owner_invoked = true,
             _ => return Err(format!("unknown option {option:?}\n{}", usage())),
         }
         index += 1;
@@ -88,7 +86,7 @@ fn parse_tier(value: &str) -> Result<Tier, String> {
         "edit" => Ok(Tier::Edit),
         "change" => Ok(Tier::Change),
         "scenario" => Ok(Tier::Scenario),
-        "manual" => Err("manual is not an automatic tier; use `gate manual --case ID --owner-invoked`".into()),
+        "manual" => Err("manual is not an automatic tier; use `gate manual --case ID`".into()),
         _ => Err(format!("unknown automatic tier {value:?}; expected edit, change, or scenario")),
     }
 }
@@ -112,7 +110,7 @@ struct PlanOutput<'a> {
 }
 
 fn plan_command(root: &Path, args: &[String]) -> Result<(), String> {
-    let options = parse_options(args, false)?;
+    let options = parse_options(args)?;
     let manifest = Manifest::load(root)?;
     let (request, source) = make_request(root, &options)?;
     let plan = plan::select(&manifest, &request)?;
@@ -126,7 +124,7 @@ fn plan_command(root: &Path, args: &[String]) -> Result<(), String> {
 }
 
 fn run_command(root: &Path, args: &[String]) -> Result<(), String> {
-    let options = parse_options(args, false)?;
+    let options = parse_options(args)?;
     let manifest = Manifest::load(root)?;
     let (request, source_before) = make_request(root, &options)?;
     let plan = plan::select(&manifest, &request)?;
@@ -203,9 +201,9 @@ fn source_applicability(summary: &serde_json::Value, current_fingerprint: &str) 
 }
 
 fn manual_command(root: &Path, args: &[String]) -> Result<(), String> {
-    let options = parse_options(args, true)?;
-    if !options.owner_invoked || options.cases.len() != 1 || options.changed || !options.paths.is_empty() || !options.components.is_empty() || options.tier.is_some() || options.base.is_some() {
-        return Err("manual execution requires exactly `--case manual/ID --owner-invoked`; no command overrides are accepted".into());
+    let options = parse_options(args)?;
+    if options.cases.len() != 1 || options.changed || !options.paths.is_empty() || !options.components.is_empty() || options.tier.is_some() || options.base.is_some() {
+        return Err("manual execution takes exactly `--case manual/ID`; no command overrides are accepted".into());
     }
     let manifest = Manifest::load(root)?;
     let gate = manifest.gates.iter().find(|gate| gate.id == options.cases[0]).ok_or_else(|| format!("unknown manual gate {}", options.cases[0]))?;
@@ -213,7 +211,7 @@ fn manual_command(root: &Path, args: &[String]) -> Result<(), String> {
         let source = source::snapshot(root, &[], None)?;
         let run_dir = store::RunDirectory::create(root)?;
         let cancellation = process::CancellationFlag::register()?;
-        let command = format!("cargo xtask gate manual --case {} --owner-invoked", gate.id);
+        let command = format!("cargo xtask gate manual --case {}", gate.id);
         let execution = execute::run_manual(root, gate, source, run_dir, &cancellation, command)?;
         if options.json {
             println!("{}", serde_json::to_string_pretty(&execution.summary).map_err(|error| error.to_string())?);
@@ -398,7 +396,7 @@ fn summary_issue(summary: &record::RunSummary) -> Option<String> {
     });
     case.map(|case| {
         let reproduction = if summary.tier == Tier::Manual {
-            format!("cargo xtask gate manual --case {} --owner-invoked", case.gate_id)
+            format!("cargo xtask gate manual --case {}", case.gate_id)
         } else {
             format!("cargo xtask gate run --case {} --tier {}", case.gate_id, format!("{:?}", summary.tier).to_lowercase())
         };
@@ -413,7 +411,7 @@ fn short_text(value: &str, limit: usize) -> String {
 }
 
 fn usage() -> String {
-    "usage: cargo xtask gate <plan|run> (--changed | --path PATH | --component NAME | --case ID) [--tier edit|change|scenario] [--base REV] [--json] [--explain]\n       cargo xtask gate status [--json]\n       cargo xtask gate manual --case manual/ID --owner-invoked [--json]".into()
+    "usage: cargo xtask gate <plan|run> (--changed | --path PATH | --component NAME | --case ID) [--tier edit|change|scenario] [--base REV] [--json] [--explain]\n       cargo xtask gate status [--json]\n       cargo xtask gate manual --case manual/ID [--json]".into()
 }
 
 #[cfg(test)]
@@ -752,10 +750,10 @@ mod tests {
     }
 
     #[test]
-    fn path_parser_rejects_traversal_and_manual_consent_cannot_be_implied() {
+    fn path_parser_rejects_traversal_and_manual_runs_take_one_named_case() {
         assert!(source::validate_repo_path("../Makefile").is_err());
-        assert!(parse_options(&["--case".into(), "manual/ci".into()], true).unwrap().owner_invoked == false);
-        assert!(parse_options(&["--case".into(), "manual/ci".into(), "--owner-invoked".into()], true).unwrap().owner_invoked);
+        assert!(parse_options(&["--case".into(), "manual/ci".into(), "--owner-invoked".into()]).is_err());
+        assert_eq!(parse_options(&["--case".into(), "manual/ci".into()]).unwrap().cases, vec!["manual/ci".to_string()]);
     }
 
     #[test]

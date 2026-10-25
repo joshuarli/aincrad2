@@ -1151,7 +1151,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked full-release verification using the existing release workflow"
+        "command": "full-release verification using the existing release workflow"
       }
     },
     {
@@ -1166,7 +1166,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked all-seed worldlab batch with explicit inputs"
+        "command": "all-seed worldlab batch with explicit inputs"
       }
     },
     {
@@ -1181,7 +1181,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked 1000-person, multi-floor, long-horizon scenario with explicit inputs"
+        "command": "1000-person, multi-floor, long-horizon scenario with explicit inputs"
       }
     },
     {
@@ -1211,7 +1211,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked three paired diagnostic seeds under docs/TUNING.md; not qualification"
+        "command": "three paired diagnostic seeds under docs/TUNING.md; not qualification"
       }
     },
     {
@@ -1226,7 +1226,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked eight-seed candidate screen under docs/TUNING.md; not confirmation"
+        "command": "eight-seed candidate screen under docs/TUNING.md; not confirmation"
       }
     },
     {
@@ -1241,7 +1241,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked twenty fresh confirmation seeds after candidate freeze under docs/TUNING.md"
+        "command": "twenty fresh confirmation seeds after candidate freeze under docs/TUNING.md"
       }
     },
     {
@@ -1256,7 +1256,7 @@
       "runner": {
         "kind": "manual",
         "target": "owner-procedure",
-        "command": "owner-invoked long-running realm validation using the operations procedure"
+        "command": "long-running realm validation using the operations procedure"
       }
     }
   ]

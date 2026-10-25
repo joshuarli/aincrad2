@@ -168,7 +168,7 @@ pub fn run_manual(
         id: gate.id.clone(),
         gate_id: gate.id.clone(),
         verdict: CaseVerdict::ManualCompleted,
-        fixture: "owner-invoked manual target".into(),
+        fixture: "manual target".into(),
         oracle: "command completion is recorded without claiming qualification".into(),
         scenario: None,
         seed_selection: Vec::new(),
