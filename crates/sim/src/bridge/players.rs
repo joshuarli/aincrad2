@@ -118,7 +118,7 @@ impl World {
             // Active impairment and injury history are not evicted for presentation.
         }
         for (slot,&id) in pair.iter().enumerate() {if dead[slot] {
-            if self.players[id.index()].is_alive() {self.die(id,location,&[],&[],&[crate::receipt::event_reason(fought)],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));}
+            if self.players[id.index()].is_alive() {self.die(id,location,&[],&[],&[crate::receipt::event_reason(fought)],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));self.hand_party_to_survivor(id);}
             if let Some(origin)=death_origins[slot].filter(|origin|origin.episode!=battle.episode||origin.index!=0) {
                 let crate::state::Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};
                 self.delayed_player_killing(id,origin,event,witnesses);

@@ -1627,6 +1627,15 @@ impl World {
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[player.index()].wake_gen;self.schedule(ends,EventKind::Wake {player,generation});
     }
 
+    pub(crate) fn hand_party_to_survivor(&mut self,dead:PlayerId) {
+        let Some(party)=self.players[dead.index()].party else {return;};
+        let state=&self.parties[party.index()];
+        if !state.active||state.suspended||state.leader!=dead {return;}
+        let Some(heir)=state.members.iter().copied().find(|member|self.players[member.index()].is_alive()) else {return;};
+        self.parties[party.index()].leader=heir;
+        self.reschedule_group_episode(heir);
+    }
+
     fn respected_leader(&self,members:&[PlayerId])->PlayerId {
         members.iter().copied().max_by_key(|candidate|{let respect:u32=members.iter().filter(|p|*p!=candidate).map(|p|self.players[p.index()].relations.iter().find(|r|r.to==*candidate).map_or(0,|r|u32::from(r.respect.get()))).sum();(respect,std::cmp::Reverse(*candidate))}).expect("group has members")
     }

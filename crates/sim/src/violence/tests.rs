@@ -95,6 +95,27 @@ fn delayed_bleed_keeps_original_law_context_and_only_teaches_joint_witnesses() {
     }
 }
 
+#[test]
+fn a_party_whose_leader_is_killed_by_a_player_still_finishes_its_wait() {
+    let mut world=world();let (killer,leader,follower)=(PlayerId(0),PlayerId(1),PlayerId(2));
+    evil(&mut world,killer);world.setup_external(killer,0).unwrap();world.players[killer.index()].policy.fights=a2_protocol::FightMode::ByHand;
+    world.join_party(leader,follower).unwrap();
+    assert_eq!(world.apply(leader,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:60}}).action_failure,None);
+    assert!(world.players[follower.index()].activity.is_some());
+    world.attack_player(killer,leader,AttackSituation::Evil).unwrap();
+    let blood=world.battle.core.blood.unwrap();
+    let pending=world.violence.pending.as_mut().unwrap();pending.battle.setup.combatants[1].start_gauges.push((blood,1));
+    finish_with_offered_choices(&mut world,true);
+    assert!(!world.players[leader.index()].is_alive());
+    loop {
+        world.run_until(SimTime(61));
+        let Some(pending)=world.pending_decision() else {break};
+        assert_eq!(world.submit_external(pending.player,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:300}}).action_failure,None);
+    }
+    assert_eq!(world.time,SimTime(61));
+    world.validate_invariants().unwrap();
+}
+
 fn finish_with_offered_choices(world:&mut World,attack:bool) {
     for _ in 0..10000 {
         if world.violence.pending.is_none() {return;}
