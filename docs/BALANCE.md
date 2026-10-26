@@ -181,8 +181,16 @@ floor 2 opened, and is not on the critical path as defined here).
   20 on fresh seeds also shows. A screen that small cannot rank levers whose effect is a seed or two.
 - The stages above ran on the tree before the name pool, the location index and
   [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches); those change run hashes
-  and what the chronicle holds but not, on the runs compared, the inputs or the metrics, and they were
-  not re-run (see [BACKLOG](BACKLOG.md#scaling-follow-ups)).
+  and what the chronicle holds but not, on the runs compared, the inputs or the metrics (see
+  [BACKLOG](BACKLOG.md#scaling-follow-ups)). Re-run on 2026-10-26 on the tree at `04862780`, which adds
+  [D208](DECISIONS.md#d208--witnesses-of-one-act-presume-it-of-each-other-as-one-audience) and
+  [D209](DECISIONS.md#d209--a-person-sees-the-leisure-only-of-those-they-know), on fresh seeds 361 to 380
+  (`batch --screen`, 60 days, shipped pack, no overlay): 200 people and three floors cleared all three in
+  20 of 20; 500 people and five floors cleared floor 5 in 15 of 20 (Wilson 95 percent interval 53 to 89
+  percent) against the 18 asked. Median clear days for floors 1 to 4 were 7, 19, 29 and 39, and floor 5
+  fell on a median of day 56 (45 to 58); the five that stalled cleared floor 4 on days 37 to 44 and ran out
+  of days, so the shortfall is still pacing, not a regression. The 11 of 20 before (seeds 341 to 360) is a
+  different seed set on a different tree, so 15 of 20 is not evidence of a gain.
 - Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
   takes further (boss vitality, encounter rate or experience), or ask two of Illfang as well. The company
   asked is no longer the lever that moves the clear count.
