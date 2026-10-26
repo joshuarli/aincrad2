@@ -67,7 +67,7 @@ impl World {
     /// keep their surviving inhabitants after securing the authored frontier.
     pub(crate) fn boss_fell(&mut self,boss:BossId,by:PlayerId) {
         self.bosses[boss.index()].fallen=Some((self.time,by));self.bosses[boss.index()].engaged_by=None;
-        self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
+        self.unschedule(|event|matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
         let calls:Vec<CommitmentId>=self.standing.commitments.iter().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
         for id in calls {
             if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Proposed {let commitment=self.standing.commitments.get_mut(id.index()).expect("proposed commitment remains mutable");commitment.phase=CPhase::Expired;for duty in &mut commitment.obligations {duty.status=OStatus::Void;}continue;}

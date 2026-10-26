@@ -296,7 +296,7 @@ impl World {
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.
             self.bosses[boss.id.index()].engaged_by=None;
-            self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss.id));
+            self.unschedule(|event|matches!(event,EventKind::BossReset {boss:pending} if *pending==boss.id));
             self.schedule(SimTime(self.time.0.checked_add(u32::from(self.content.tuning.boss_reset_minutes)).expect("reset time fits")),EventKind::BossReset {boss:boss.id});
         }
         // Everything the attempt left in the chronicle belongs to the kept fight: whoever

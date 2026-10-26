@@ -1644,7 +1644,7 @@ impl World {
             if matches!(activity.action,Action::HangOut {..}){return;}activity.ends.max(self.time)
         }else{
             let generation=self.players[player.index()].wake_gen;
-            if self.decision_queue.contains(&player)||self.queue.iter().any(|((at,_),event)|*at>=self.time&&matches!(event,EventKind::Wake {player:who,generation:held} if *who==player&&*held==generation)){return;}
+            if self.decision_queue.contains(&player)||self.wake_pending(player,generation){return;}
             let interval=self.content.tuning.max_episode_minutes;assert!(interval>0,"idle group review interval must be positive");self.time.plus_minutes(u32::from(interval))
         };
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[player.index()].wake_gen;self.schedule(ends,EventKind::Wake {player,generation});

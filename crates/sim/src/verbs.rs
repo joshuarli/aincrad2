@@ -500,7 +500,7 @@ impl World {
             let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;
             // Recovery requires uninterrupted time alone. A prior attempt's reset
             // must not restore HP or release the room during this accepted episode.
-            self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
+            self.unschedule(|event|matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
             self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;
         }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");

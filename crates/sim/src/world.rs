@@ -113,6 +113,7 @@ pub struct World {
     #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
     #[serde(skip)] pub(crate) presence:crate::presence::Presence,
     #[serde(skip)] pub(crate) episode_company:crate::attribution::EpisodeCompany,
+    #[serde(skip)] pub(crate) pending_wakes:PendingWakes,
     #[serde(skip)] pub(crate) replay_checks:crate::bridge::ReplayChecks,
     #[serde(skip)] pub(crate) waiting_parties:crate::social::WaitingParties,
     pub combat_metrics:CombatMetrics,
@@ -218,7 +219,7 @@ impl World {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
         let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
-        let mut world=Self {presence:Default::default(),episode_company:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {presence:Default::default(),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -349,6 +350,7 @@ impl World {
         validate_content_functions(content)?;Self::restore_bound(content,battle,world)
     }
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
+        world.pending_wakes=PendingWakes::of(&world.queue);
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
         let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
@@ -407,7 +409,14 @@ impl World {
             self.fight_by_habit(waiting);self.resume_player_violence();
         }
     }
-    pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
+    pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.pending_wakes.queued(&event);self.queue.insert((time,self.seq),event);}
+    /// Removes the queued events `drop` names, keeping the pending wakes in step.
+    pub(crate) fn unschedule(&mut self,drop:impl Fn(&EventKind)->bool) {let before=self.queue.len();self.queue.retain(|_,event|!drop(event));self.pending_wakes.tracked=self.pending_wakes.tracked.saturating_sub(before-self.queue.len());}
+    /// Whether a wake of `player`'s current generation `generation` is queued from now on.
+    pub(crate) fn wake_pending(&self,player:PlayerId,generation:u32)->bool {
+        if self.pending_wakes.tracked==self.queue.len()&&self.queue.first_key_value().is_none_or(|((at,_),_)|*at>=self.time) {return self.pending_wakes.counts.contains_key(&(player,generation));}
+        self.queue.iter().any(|((at,_),event)|*at>=self.time&&matches!(event,EventKind::Wake {player:who,generation:held} if *who==player&&*held==generation))
+    }
     pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);self.standing.commitments.seal_all_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
     }
@@ -480,7 +489,7 @@ impl World {
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
             if time>until {self.move_clock(until);break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.move_clock(time);
+            work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.pending_wakes.dequeued(&event);self.move_clock(time);
             // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
             let skip_rest=crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
@@ -498,7 +507,7 @@ impl World {
                             // Its frozen setup follows those already finished events, so keep
                             // that prefix and resume the duel without replaying the outing.
                             if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();return true;}
-                            self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
+                            self.pending_wakes.queued(&EventKind::Wake {player,generation});self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
                             // Only a controller outside the world can be asked. Anyone else who
                             // fights by hand has habit for a hand.
                             if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player:waiting.player,seq:event_seq,attempt:0});self.pending_battle=Some(waiting);}
@@ -1065,7 +1074,7 @@ fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {as
 pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";let mut s=String::with_capacity(64);for b in bytes {s.push(char::from(DIGITS[usize::from(b>>4)]));s.push(char::from(DIGITS[usize::from(b&15)]));}s}
 
 #[cfg(test)]
-mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn a_world_hashes_as_the_bytes_of_its_snapshot(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.hash(),*blake3::hash(&w.snapshot()).as_bytes());let wide:Vec<(u64,String)>=(0..40_000u64).map(|i|(i.wrapping_mul(0x9e37_79b9_7f4a_7c15),"x".repeat(usize::try_from(i%7).unwrap()))).collect();let bytes=postcard::to_allocvec(&wide).unwrap();assert!(bytes.len()>3*SNAPSHOT_HASH_CHUNK,"the bytes span several chunks");assert_eq!(postcard::serialize_with_flavor::<_,_,_>(&wide,SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::new()}).unwrap(),blake3::hash(&bytes));}#[test]fn a_snapshot_is_as_long_as_counted(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.snapshot_len(),w.snapshot().len());assert_eq!(encoded_len(&w.chronicle),postcard::to_allocvec(&w.chronicle).unwrap().len());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn a_world_hashes_as_the_bytes_of_its_snapshot(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.hash(),*blake3::hash(&w.snapshot()).as_bytes());let wide:Vec<(u64,String)>=(0..40_000u64).map(|i|(i.wrapping_mul(0x9e37_79b9_7f4a_7c15),"x".repeat(usize::try_from(i%7).unwrap()))).collect();let bytes=postcard::to_allocvec(&wide).unwrap();assert!(bytes.len()>3*SNAPSHOT_HASH_CHUNK,"the bytes span several chunks");assert_eq!(postcard::serialize_with_flavor::<_,_,_>(&wide,SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::new()}).unwrap(),blake3::hash(&bytes));}#[test]fn a_snapshot_is_as_long_as_counted(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.snapshot_len(),w.snapshot().len());assert_eq!(encoded_len(&w.chronicle),postcard::to_allocvec(&w.chronicle).unwrap().len());}#[test]fn pending_wakes_answer_as_the_queue_does(){let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");let (c,battle)=(a2_cardinal::compile(&directory).unwrap(),a2_cardinal::battle::compile_battle(&directory).unwrap());let mut w=World::new(&c,&battle,9);assert!(!w.players.is_empty());for day in 1..=3u32 {w.run_until(SimTime(day*1440));assert_eq!(w.pending_wakes.tracked,w.queue.len());for person in &w.players {let generation=person.wake_gen;let walked=w.queue.iter().any(|((at,_),event)|*at>=w.time&&matches!(event,EventKind::Wake {player,generation:held} if *player==person.id&&*held==generation));assert_eq!(w.wake_pending(person.id,generation),walked);}}let restored=World::restore(&c,&battle,&w.snapshot()).unwrap();assert_eq!(restored.pending_wakes.tracked,restored.queue.len());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
 
 #[cfg(test)]
 mod replay_pack_identity_tests {
@@ -1659,4 +1668,25 @@ impl postcard::ser_flavors::Flavor for ByteCount {
     fn try_push(&mut self,_:u8)->postcard::Result<()> {self.0+=1;Ok(())}
     fn try_extend(&mut self,data:&[u8])->postcard::Result<()> {self.0+=data.len();Ok(())}
     fn finalize(self)->postcard::Result<usize> {Ok(self.0)}
+}
+
+/// How many wakes of each person and generation the queue holds, counted through every
+/// change the simulation makes to it; trusted only while the queue is as long as counted.
+#[derive(Clone,Debug,Default)]
+pub(crate) struct PendingWakes {tracked:usize,counts:BTreeMap<(PlayerId,u32),u32>}
+impl PartialEq for PendingWakes {fn eq(&self,_:&Self)->bool {true}}
+impl Eq for PendingWakes {}
+impl PendingWakes {
+    fn of(queue:&BTreeMap<(SimTime,u64),EventKind>)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes}
+    fn queued(&mut self,event:&EventKind) {
+        self.tracked+=1;
+        if let EventKind::Wake {player,generation}=event {*self.counts.entry((*player,*generation)).or_insert(0)+=1;}
+    }
+    fn dequeued(&mut self,event:&EventKind) {
+        self.tracked=self.tracked.saturating_sub(1);
+        if let EventKind::Wake {player,generation}=event && let Some(count)=self.counts.get_mut(&(*player,*generation)) {
+            *count-=1;
+            if *count==0 {self.counts.remove(&(*player,*generation));}
+        }
+    }
 }
