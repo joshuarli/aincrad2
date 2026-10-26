@@ -27,20 +27,25 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 2. **Remove what grows faster than the world.** Done when the cost of a player-day is flat from 1,000 to
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
-   Status, 2026-10-26: `batch --screen --chronicle-window 2`
-   ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
-   [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)) stops a screen's
-   resident size growing with its length: 4,000 people over 40 days peak at 1.19 GiB against 2.69, and 16 seeds of 500
-   people and 8 of 1,000 over 10 floors and 120 days make the same metrics as a whole-chronicle run. At 10,000 people
-   over 10 floors (seed 3) the peak is 2.9 GiB at day 20, 3.6 at day 30 and 4.2 from day 40 to 60 in steps and then
-   level, so the size is bounded but not yet shown flat past 60 days; what stays resident is the events the state names
-   (about 260 a person), then messages, beliefs and commitments. The cost of a player-day is not flat: 2.6 ms over the
-   first 20 days and 3.6 ms over 60 (user CPU, one run each, host load not gated), against 1.9 ms at 500. Per
-   [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores) the next step is coarser
-   resolution for people away from the front, not parallel decisions; [SCALING](SCALING.md#order-of-work) 4a's layers
-   are bounded near a fifth. Stage B is 20 of 20 at 90 days on seeds 381 to 400 and 401 to 420
-   ([D213](DECISIONS.md#d213--judge-stage-b-at-90-days)). Branches `fix/memory-audit-lifecycle` and
-   `park/visual-acceptance-review` predate this work.
+   Status, paused 2026-10-26 (prompt: "resume the campaign"), `main` green at the commit after `62fc0e01`
+   (`cargo test -p a2-sim --lib` passes; `make check` fails in `lint-floats` on `held_events.rs`, which this work did
+   not touch). A screen's resident size no longer grows with its length ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
+   [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)); the
+   cost of a player-day is now close to flat in the population: 10 floors, 60 days, `--chronicle-window 2`, seed 3,
+   1.86 ms at 1,000 people, 1.72 at 2,500 and 5,000, 2.30 at 10,000 (user CPU, one run each, host load not
+   gated), against 3.7 at 10,000 before `62fc0e01`. Peak resident size is about 0.45 MB a person (2.2 GiB at 5,000;
+   10,000 was 4.2 GiB before the decoded-commitment cache was widened and has not been measured since).
+   Still growing with the crowd: the observation closure (10 percent), `attended_players` (6),
+   `ensure_relationship` (4). Census of the first million decisions at 10,000 people (about day 9): 40 percent of decisions carry no
+   act and no unread message, but they are only about a quarter of decision time, so skipping them alone is
+   worth at most 1.3x; [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores) needs
+   that weighed before anything is built. Stage B is 20 of 20 at 90 days
+   ([D213](DECISIONS.md#d213--judge-stage-b-at-90-days)). Parked: `fix/memory-audit-lifecycle` and
+   `park/visual-acceptance-review` predate this work and are untouched.
+   Next slice: measure the 10,000-person peak on the current tree (`/usr/bin/time -l worldlab batch --screen
+   --players 10000 --floors 10 --day-cap 60 --seeds 3 --chronicle-window 2 -o .work/qual/r`, 23 minutes), then
+   take `ensure_relationship` and `attended_players` by profile (`sample <pid> 30`), then census a later day
+   before choosing the D214 layer.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
