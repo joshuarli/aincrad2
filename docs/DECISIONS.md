@@ -1753,3 +1753,14 @@ buys. The pace is a property of the 10,000-player world, not of the smaller stag
 The death band, the size of the front and the time budget in [ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)
 are proposals made with this decision. *Reversed by* an owner decision on the pace.
 
+
+### D208 — Witnesses of one act presume it of each other as one audience
+Speed, 2026-10-26; class: mechanical, at lower fidelity under D206. Each direct witness of an act took the others
+it knew to hold it only where it was attending to them, which rebuilt that witness's whole attention (its friends,
+commitments, inbox and a draw of strangers) once per witness per act: 5.7 percent of a 500-person run's simulation.
+The witnesses are already one audience, gathered at the act's place, so each now presumes it of every other witness
+it has a relationship with. Presumptions decide only what is left out of a telling. Seed 3 (500 people, five floors,
+60 days): 930.1 G to 864.0 G instructions. On seeds 3 to 10 against the tree before it, floors 1 to 5 fell 0, -1.5,
+0, 2 and 2.5 days later at the paired median (seed spread 1 to 3.5 days), all eight cleared floor 5, and deaths moved
+by a paired median of 5.5 (spread 9). This changes run hashes. *Reversed by* restoring the attention check in
+`presume_from_witnessing`.

@@ -41,16 +41,13 @@ impl World {
         if !said_by_them&&ring.iter().any(|held|held.key()==key&&held.when==when) {return;}
         presume(ring,Presumed {what,when},limit);
     }
-    /// Each of these direct witnesses of one event, with the act as they hold it, takes the others to
-    /// hold it too where they know them and the other was among the people they were attending to.
+    /// Each of these direct witnesses of one event, with the act as they hold it, takes the others it
+    /// knows to hold it too: they saw it together, as one audience.
     pub(crate) fn presume_from_witnessing(&mut self,witnessed:&[(PlayerId,IncidentRef)]) {
         if self.content.tuning.presumed_limit==0||witnessed.len()<2 {return;}
         for (holder,held) in witnessed {
-            if !self.players[holder.index()].relations.iter().any(|edge|witnessed.iter().any(|(other,_)|*other==edge.to)) {continue;}
-            let attended=self.attended_players(&self.players[holder.index()]);
-            for (other,_) in witnessed {
-                if other!=holder&&attended.binary_search(other).is_ok() {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
-            }
+            let known:Vec<PlayerId>=witnessed.iter().map(|(other,_)|*other).filter(|other|other!=holder&&tie(&self.players[holder.index()].relations,*other).is_some()).collect();
+            for other in known {self.presume_of(*holder,other,PresumedWhat::Incident {incident:held.clone()},false);}
         }
     }
     /// Whether `holder` takes `other` to hold `what`, as the holder's own entries have it. A fact counts
