@@ -86,6 +86,9 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
 - **Fewer events.** D204: no separate learning event for a deed tally a person watches. The
   chronicle falls from 8.6 to 1.5 million events at 500 players over 60 days, and a worker's peak by
   about 75 percent, with the same inputs and the same metrics apart from event counts.
+- **Fewer refused decisions.** D210: a mourner is not offered a wake the world just refused, and a person
+  waiting to join a party is not woken by messages. Decision attempts in a 500-person run fell from
+  450,000 to 345,000 and instructions by 5.5 percent.
 - **Measurement.** `--metrics-only` for screens, per-phase and per-stage memory, and the 80 percent
   memory rule for sizing workers (see `AGENTS.md`).
 
@@ -135,6 +138,23 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    waiting; a vigil kept without a new decision. Renown and trust are sensitive: witnessing kept words
    among actors only, or giving meals no public deed, moved deaths and floor 5 clears beyond the seed
    spread and were not kept.
+   Measured on 2026-10-26 (seed 3, 500 people, five floors, 60 days, after
+   [D210](DECISIONS.md#d210--do-not-spend-a-decision-on-what-the-world-will-refuse-or-defer), which took
+   the refused attempts from 14 to 4 percent: 345,000 attempts) these layers have a low ceiling, because
+   most decisions do real social work. Of the accepted turns, 33 percent carry a reply, 31 a proposal,
+   23 nothing at all and 21 some other act (purchases, tellings, belts, meals). A follower's decision
+   carries an act in two cases of three, so a follower who did not deliberate would stop answering
+   its messages and buying. The ceilings: followers 8.7 percent of attempts, leaders waiting 5.6; solo
+   travel 20, of which 23,600 hops (6.8 percent) carry no act and are the only ones a journey runner
+   could drop; waits that only reply 12.5. Inside the simulation 78 percent of the time is in
+   `decide_player` (the world applying the turn 34 percent of that, the agent's decision 29, offers 17,
+   view and review 20), and the single largest chain is a reply opening a meal commitment that settles at
+   once and spreads its deed (9 percent of the run). Of 115,000 commitments in the run, 43,700 are
+   meal invitations (56 percent expire unanswered) and 41,000 party invitations (46 percent refused).
+   All three layers together are bounded at roughly a fifth of decision cost, not four times. Getting
+   to 0.45 ms needs either simultaneous decisions on frozen views run on several cores (at most 2x on
+   half the work, and a change to what a person sees within a minute) or coarser resolution for people
+   away from the front, which is a fidelity decision for the owner.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
