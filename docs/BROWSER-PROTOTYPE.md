@@ -1,5 +1,8 @@
 # Browser prototype
 
+**Frozen** by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out: change it only to keep the
+build and its existing tests passing.
+
 The browser in [game/](../game/README.md) is a local, scripted prototype.
 It plays captured scenarios through JavaScript state; it does not connect to the
 Rust simulator or a live realm. Current development priority is in

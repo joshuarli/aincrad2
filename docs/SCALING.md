@@ -1,8 +1,8 @@
 # Scaling to 10,000 players and 100 floors
 
 The product direction is a persistent realm of 10,000 players over 100 floors
-([VISION](VISION.md)); the [roadmap](ROADMAP.md#later) takes it up after the playable slice
-([D205](DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)). Today the largest world that runs is 10,000
+([VISION](VISION.md)); it is the [roadmap](ROADMAP.md#now-a-fast-simulation)'s current work
+([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). Today the largest world that runs is 10,000
 players over 3 floors for a few days, the largest one run for weeks is 1,000 players over 5 floors,
 and the largest one qualified is 200 players over 3 floors. This page records what was measured on
 2026-10-25 and 26, what that implies at the target, what has been done about it, and the order in

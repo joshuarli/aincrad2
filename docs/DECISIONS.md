@@ -1608,7 +1608,7 @@ change credibly closing the 4.36× release-speed gap, and the parallel-decision 
 near 1.6× while keeping behavior (parallel decisions with serial remake) or change behavior and
 invalidate this acceptance (simultaneous turns, shards). The acceptance binds this packet's
 identities; a freeze regenerates runs and must re-establish the binding before reusing the
-reading. *Reversed by* an owner re-grade on a new packet.
+reading. *Reversed by* an owner re-grade on a new packet. The stop on speed work is reversed by D206.
 
 ### D197 — Name the Islands' lords and re-conceive four of them
 Content campaign, 2026-10-24. The ten lords of floors 81 to 90 carry a coined name and an epithet,
@@ -1719,7 +1719,7 @@ changes run hashes and what the chronicle holds. *Reversed by* removing the `see
 ### D205 — Build the playable slice before qualifying at scale
 Owner decision, 2026-10-25. The next milestone is a person playing a 200-person realm on floors 1 to 3 of the
 shipped pack, from the Town of Beginnings to a floor boss or their death, with the history page telling that
-life among the simulated ones ([ROADMAP](ROADMAP.md#now-the-playable-slice)). Three floors with 200 people
+life among the simulated ones ([ROADMAP](ROADMAP.md) at the time). Three floors with 200 people
 already clear in 20 of 20 seeds. Progression at 500 and 1,000 people, scaling to 10,000 players and 100 floors,
 the release-speed budget, owner-graded biography packets, memory-audit certificates and freeze packets no longer
 gate the roadmap; each is taken up when a person playing, or a later step, needs it. The Lean verification
@@ -1728,4 +1728,17 @@ gate catalogue moves to `xtask/gates.json`. A measurement is recorded in its com
 changes when the contract or current state it owns changes. Reason: in a month of about 4,200 commits, the last
 two weeks added six times as many lines to docs, experiments and verification as to the crates, every balance experiment needed twenty multi-GiB runs, and
 nothing anyone could play pulled the work forward. This replaces the sequencing of D196 and D192; D196's stop on
-speed work stands. *Reversed by* an owner decision to qualify a larger world first.
+speed work stands. *Reversed by* an owner decision to qualify a larger world first. Its milestone is
+replaced by D206; the Lean retirement, the gate catalogue's move and the rule on records stand.
+
+### D206 — Make the simulation fast and freeze the clients
+Owner decision, 2026-10-25. The owner is content with the playable slice as it stands and wants the simulation
+itself made much faster and leaner: first so the balance loop turns over in minutes, then step by step toward
+10,000 players over 100 floors ([ROADMAP](ROADMAP.md#now-a-fast-simulation)). This replaces D205's milestone and
+reverses D196's stop on speed work. The browser client in `game/`, the SDK in `packages/sdk/` and the history page
+(`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until 10,000 players over 100 floors are worked
+out: they change only to keep the workspace building and their existing tests passing. A speedup that changes run
+hashes is allowed when, on paired seeds, the balance metrics stay within the spread between seeds, as D204 did;
+each is recorded as its own decision. Reason: a stage B seed takes 113 s to screen and 290 s to confirm, and a
+worker's memory limits how many run at once, so each balance question costs tens of minutes, and the 10,000-player,
+100-floor target is out of reach at today's per-player cost. *Reversed by* an owner decision to resume client work.

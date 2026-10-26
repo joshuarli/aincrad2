@@ -58,9 +58,11 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   limit was adopted. Other recognition and telling work belongs to [STORY](STORY.md#8-open).
 - **Body-plan sheets** should show a wireframe with named parts and where blows land, not only a list.
 - **Release speed** misses its budget (about 24,000,000 µs against 5,000,000); [PERF](PERF.md) owns the
-  measurement. It does not gate the roadmap ([D205](DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)).
+  measurement. Speed is the current priority ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)).
 
 ## Browser prototype
+
+Frozen by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out.
 
 `game/` is a captured prototype, not proof that a live browser client supports these
 contracts. Verify the current protocol before implementing its old findings:

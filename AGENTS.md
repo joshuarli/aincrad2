@@ -2,7 +2,7 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Now:** the playable slice ([ROADMAP](docs/ROADMAP.md#now-the-playable-slice), [D205](docs/DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)): a person plays a 200-person realm on floors 1 to 3 through the text client, then the browser client over the gateway. Progression at 500 and 1,000 people, scaling, release speed (a known red), biography grades and certificates do not gate it; take one up only when playing needs it.
+**Now:** make the simulation fast ([ROADMAP](docs/ROADMAP.md#now-a-fast-simulation), [D206](docs/DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)): first the balance loop (a 500-person, five-floor, 60-day seed screened in under 30 s and under 1 GiB), then cost per player-day flat to 10,000 players, then 100 floors. `game/`, `packages/sdk/` and the history page (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen: change them only to keep the build and their existing tests passing.
 
 Record a measurement in its commit body. Change a doc only when the contract or current state it owns changes; do not add a doc, section or row per experiment.
 

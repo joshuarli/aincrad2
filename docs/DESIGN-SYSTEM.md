@@ -1,5 +1,8 @@
 # Design system for the history page
 
+**Frozen** by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out: change it only to keep the
+build and its existing tests passing.
+
 The history page is read, not operated. It tells one simulated world to someone who wants to
 understand what happened and to whom. This is the contract every surface (a tab's front page,
 a destination, a sheet) is drawn from.
