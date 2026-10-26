@@ -187,7 +187,7 @@ or option is an error).
 
 - Simulate: `run` (prints the final world hash), `world` (run, then write `history.html`), `probe`
   (campaign smoke), `exercise` (campaign counters and budgets), `batch` (`--metrics-only` saves the
-  runs and metrics and skips the review and evaluation), `play` (the text client; `--json` prints
+  runs and metrics and skips the review and evaluation; `--screen` writes only the metrics), `play` (the text client; `--json` prints
   the observation as the protocol carries it, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
@@ -536,7 +536,10 @@ cognition.
 per seed (`s<seed>`) plus `metrics.json` (per seed: metrics, storylets matched, timing, peak state,
 final hash, invariant error), `metrics.csv`, `biographies.txt`, `biography-grades.csv`,
 `qualitative-review.json` and `evaluation.json` (§8). `--metrics-only` stops after the metrics and
-runs none of the evaluation's replays. `--seeds` is a range `A..B` (inclusive, ascending, at most
+runs none of the evaluation's replays. `--screen` writes `metrics.json` and `metrics.csv` and no run
+directories: no snapshots, floor worlds or final save, and still a daily invariant check. Its metrics
+equal a saved batch's apart from timings and the observer's share of the allocation bound; rerun a seed
+with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
 

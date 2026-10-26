@@ -13,9 +13,9 @@ history page (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen u
 
 The unit of the balance loop is one stage B seed: 500 people, five floors, 60 days. Today it takes
 83 s of simulation, 113 s with `--metrics-only` and a 1.8 GiB peak, and 290 s and 3.4 GiB as a full
-batch worker ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
+batch worker. `batch --screen` (metrics only, nothing saved) takes 75 s and 1.25 GiB on this host ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 
-1. **Make the balance loop fast.** Done when that seed screens in under 30 s with `--metrics-only` and a
+1. **Make the balance loop fast.** Done when that seed screens in under 30 s with `--screen` and a
    worker peaks under 1 GiB, so a sixteen-seed screen runs in a few minutes on this host. Profile it by
    phase first. The candidates are the evaluation (metrics and replay are two thirds of a full worker,
    and each rebuilds the whole history), the chronicle held in memory, the size of an event, and the

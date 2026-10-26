@@ -118,7 +118,7 @@ Commands:
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   exercise [RUN OPTIONS]
   probe [RUN OPTIONS]
-  batch [--seeds <SEEDS>] [--metrics-only] [RUN OPTIONS]
+  batch [--seeds <SEEDS>] [--metrics-only|--screen] [RUN OPTIONS]
   ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
   sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
   compare <A> <B>
@@ -213,7 +213,7 @@ enum Cmd {
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
     Why { run:PathBuf, event:u32, deep:bool, roles:bool, effects:bool, limits:history::WalkLimits, retell:Retell },
     Trace { run:PathBuf, player:String, from:String, to:String },
-    Batch { seeds:String, options:RunOptions, metrics_only:bool },
+    Batch { seeds:String, options:RunOptions, scope:BatchScope },
     Exercise { options:RunOptions },
     Probe { options:RunOptions },
     Ablate { seeds:String, options:RunOptions, only:Option<String> },
@@ -283,7 +283,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     };
     if name=="help" {return Ok(Parsed::Help);}
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
-    let mut values=Vec::new();let mut metrics_only=false;
+    let mut values=Vec::new();let mut scope=BatchScope::Full;
     let mut options=RunOptions::default();
     let mut source_flags=Vec::new();
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
@@ -313,7 +313,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle"|"episodes"|"why"|"motive")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
-            Long("metrics-only") if name=="batch"=>metrics_only=true,
+            Long("metrics-only") if name=="batch"=>scope=batch_scope(scope,BatchScope::MetricsOnly)?,
+            Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen)?,
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
@@ -437,7 +438,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,metrics_only}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,scope}}
         "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
         #[cfg(feature="authoring")]
         "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
@@ -734,7 +735,7 @@ fn execute(cmd:Cmd)->Result<()> {
             }
             if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
-        Cmd::Batch { seeds,options,metrics_only } => batch(&seeds,&options,metrics_only)?,
+        Cmd::Batch { seeds,options,scope } => batch(&seeds,&options,scope)?,
         #[cfg(feature="authoring")]
         Cmd::Exercise { options } => exercise::run(&options)?,
         #[cfg(feature="authoring")]
@@ -905,7 +906,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
         // A due checkpoint validates the same state itself.
-        if options.output.is_some()&&!storage::daily_snapshot_due(day,&world) {timed(&mut stages.validation,||unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}"))))?;}
+        if !(options.output.is_some()&&storage::daily_snapshot_due(day,&world)) {timed(&mut stages.validation,||unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}"))))?;}
         peak.sample(&world);
         if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}"))))?;}}
         if let Some(weekly)=&mut weekly {timed(&mut stages.weekly,||unmeasured(|| weekly.sample_if_due(&world)))?;}
@@ -1331,14 +1332,24 @@ fn seeds(value:&str)->Result<Vec<u64>> {
         Ok((start..=end).collect())
     }else{value.split(',').map(|s|s.parse().map_err(Into::into)).collect()}
 }
-fn batch(seed_text:&str,options:&RunOptions,metrics_only:bool)->Result<()> {
+/// How much of a batch is kept: everything, the saved runs and their metrics, or the metrics alone.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+enum BatchScope { Full, MetricsOnly, Screen }
+fn batch_scope(current:BatchScope,asked:BatchScope)->ParseResult<BatchScope> {
+    if current!=BatchScope::Full&&current!=asked {return Err("--metrics-only and --screen exclude each other".into());}
+    Ok(asked)
+}
+fn batch(seed_text:&str,options:&RunOptions,scope:BatchScope)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
     let seeds=experiment_seeds(seed_text)?;
     let release=load_input(options)?;
-    let rows=batch_release_kernel(&seeds,options,&release)?;
+    let rows=if scope==BatchScope::Screen {
+        new_output_root(root)?;
+        batch_release_kernel(&seeds,&RunOptions {output:None,..options.clone()},&release)?
+    } else {batch_release_kernel(&seeds,options,&release)?};
     write_batch_metrics(root,&rows)?;
     // Saved runs and invariant-checked measurements are complete; narrative review is optional.
-    if metrics_only {return Ok(());}
+    if scope!=BatchScope::Full {return Ok(());}
     biography_review(root,&rows)?;
     evaluation(root,&rows,release.packs().story())
 }
@@ -1358,7 +1369,7 @@ fn batch_kernel(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&B
 fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::LoadedRelease)->Result<Vec<BatchRow>> {
     let packs=release.packs();
     let narration=packs.narration();
-    if let Some(root)=&options.output {if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(root)?;}
+    if let Some(root)=&options.output {new_output_root(root)?;}
     let operation=|&seed:&u64| -> Result<(BatchRow,String)> {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
         let run=run_with_release_progress(&per_run,release,false)?;
@@ -1377,6 +1388,10 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
     let mut rows=Vec::with_capacity(results.len());
     for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
     Ok(rows)
+}
+fn new_output_root(root:&Path)->Result<()> {
+    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
+    fs::create_dir(root)?;Ok(())
 }
 fn write_batch_metrics(root:&Path,rows:&[BatchRow])->Result<()> {
     fs::write(root.join("metrics.json"),serde_json::to_vec_pretty(&rows)?)?;
@@ -1932,10 +1947,26 @@ mod tests {
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
         let options=RunOptions {release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
-        batch("42,1",&options,false).unwrap();let rows=read_rows(&root).unwrap();
+        batch("42,1",&options,BatchScope::Full).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
         for row in rows {let mut world=World::new(&content,&battle_rules().pack,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn a_screen_measures_what_a_saved_batch_does_and_saves_no_runs() {
+        let root=std::env::temp_dir().join(format!("a2-batch-screen-{}",std::process::id()));
+        let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let options=|output:PathBuf|RunOptions {seed:1,content:shipped.clone(),players:Some(6),battle_content:shipped.clone(),battle_text:shipped.clone(),day_cap:2,output:Some(output),..RunOptions::default()};
+        batch("1,2",&options(root.join("saved")),BatchScope::MetricsOnly).unwrap();
+        batch("1,2",&options(root.join("screen")),BatchScope::Screen).unwrap();
+        assert!(!root.join("screen/s1").exists()&&!root.join("screen/s2").exists());
+        let observed=|name:&str|matches!(name,"elapsed_micros"|"decisions_per_second"|"ns_per_decision"|"story.recognition_micros"|"peak_allocation_bound_bytes"|"peak_allocation_bound.observer_bytes"|"peak_allocation_bound.other_bytes"|"peak_allocation_bound.minute");
+        for (saved,screened) in read_rows(&root.join("saved")).unwrap().into_iter().zip(read_rows(&root.join("screen")).unwrap()) {
+            assert_eq!((saved.seed,&saved.final_hash,&saved.invariant_error),(screened.seed,&screened.final_hash,&screened.invariant_error));
+            let kept=|row:&BatchRow|row.metrics.values.iter().filter(|(name,_)|!observed(name)).map(|(name,value)|(name.clone(),*value)).collect::<BTreeMap<_,_>>();
+            assert_eq!(kept(&saved),kept(&screened));
+        }
         fs::remove_dir_all(root).unwrap();
     }
     #[cfg(feature="allocation-audit")]
@@ -1993,7 +2024,7 @@ mod tests {
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
         let options=RunOptions {release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
-        assert!(batch("1,1",&options,false).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
+        assert!(batch("1,1",&options,BatchScope::Full).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
@@ -2256,15 +2287,18 @@ mod tests {
         let Cmd::Run {options}=command(&["run"]) else {panic!("not run")};
         assert_eq!((options.seed,options.day_cap,options.players,options.output,options.overlay.len()),(1,365,None,None,0));
         assert_eq!((options.content,options.battle_content,options.battle_text),(PathBuf::from("content"),PathBuf::from("content"),PathBuf::from("content")));
-        let Cmd::Batch {seeds,options,metrics_only}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
+        let Cmd::Batch {seeds,options,scope}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
         assert_eq!(seeds,"1..3");
         let Cmd::Incident {kind,doer,target,day,holder,..}=command(&["incident","runs/s1","stole","Kirito","--target","4","--day","12"]) else {panic!("not incident")};
         assert_eq!((kind.as_str(),doer.as_str(),target.as_deref(),day,holder),("stole","Kirito",Some("4"),Some(12),None));
-        assert!(!metrics_only);
-        let Cmd::Batch {metrics_only,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
-        assert!(metrics_only);
+        assert_eq!(scope,BatchScope::Full);
+        let Cmd::Batch {scope,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
+        assert_eq!(scope,BatchScope::MetricsOnly);
+        let Cmd::Batch {scope,..}=command(&["batch","--screen"]) else {panic!("not batch")};
+        assert_eq!(scope,BatchScope::Screen);
+        assert!(parsed(&["batch","--screen","--metrics-only"]).is_err());
     }
     #[test]
     fn packet_takes_a_rule_and_a_directory_and_nothing_else_unasked() {
