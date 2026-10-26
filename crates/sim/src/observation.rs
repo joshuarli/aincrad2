@@ -98,6 +98,7 @@ impl World {
         required.extend(observer.relations.iter().filter(|relation|relation.friend).map(|friend|friend.to));
         let mut commitments=self.standing.commitments.reader();
         for id in observer.standing.commitments.iter().copied().chain(observer.group.map(|member|member.commitment)) {
+            if !self.standing.commitments.is_pending(id.index()).expect("commitment ID is valid") {continue;}
             let commitment=commitments.get(id.index()).expect("commitment ID is valid");
             if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open) {continue;}
             required.push(commitment.created_by);required.push(commitment.recipient);

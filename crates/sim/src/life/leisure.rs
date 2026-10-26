@@ -121,7 +121,7 @@ impl World {
         if !player.is_alive()||self.content.pastimes.is_empty() {return LocalLeisure::default();}
         let here=player.body.location;
         let (mut withdrawn,mut at_leisure)=(Vec::new(),Vec::new());
-        for other in self.players.iter().filter(|other|other.id!=player.id&&other.is_alive()&&other.body.location==here) {
+        for other in self.players_at(here).iter().map(|id|&self.players[id.index()]).filter(|other|other.id!=player.id&&other.is_alive()) {
             if self.withdrawn(other) {withdrawn.push(other.id);}
             if let Some(pastime)=other.activity.as_ref().and_then(|activity|self.pastime_of(&activity.action)) {at_leisure.push(AtLeisure {player:other.id,pastime});}
         }

@@ -79,10 +79,13 @@ impl CommitmentStore {
     fn open(&self)->impl Iterator<Item=&Commitment> {
         self.pages.iter().flat_map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}).filter(|commitment|commitment.phase==CPhase::Open)
     }
-    fn is_open(&self,index:usize)->Option<bool> {
+    fn is_open(&self,index:usize)->Option<bool> {self.in_phase(index,|phase|*phase==CPhase::Open)}
+    /// Whether the commitment is proposed or open, read without decoding: a sealed page holds only settled ones.
+    pub(crate) fn is_pending(&self,index:usize)->Option<bool> {self.in_phase(index,|phase|matches!(phase,CPhase::Proposed|CPhase::Open))}
+    fn in_phase(&self,index:usize,live:impl Fn(&CPhase)->bool)->Option<bool> {
         if index>=self.len {return None;}
         match &self.pages[index/COMMITMENT_PAGE_RECORDS] {
-            CommitmentPage::Live(records)=>Some(records[index%COMMITMENT_PAGE_RECORDS].phase==CPhase::Open),
+            CommitmentPage::Live(records)=>Some(live(&records[index%COMMITMENT_PAGE_RECORDS].phase)),
             CommitmentPage::Sealed(_)=>Some(false),
         }
     }
@@ -1168,7 +1171,8 @@ impl World {
     }
 
     fn settle_one(&mut self,id:CommitmentId) {
-        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
+        if !self.standing.commitments.is_open(id.index()).expect("commitment ID is valid") {return;}
+        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
         if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::Membership|Proposal::RaidSignup {..}|Proposal::Friend) {return;}
         if !crate::relationships::romantic(&c.proposal)&&[c.created_by,c.recipient].into_iter().any(|player|self.players[player.index()].romance.episode.is_some()) {return;}
         if !self.players[c.created_by.index()].is_alive()||!self.players[c.recipient.index()].is_alive() {
