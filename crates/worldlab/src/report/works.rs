@@ -353,9 +353,10 @@ impl<'a> Ctx<'a> {
         let in_lede=|target:Ref|lede.contains(&format!("data-ref=\"{}\"",target.key()));
         let mut sheet=Skeleton::new(&lede);
         let unsaid:Vec<String>=event.actors.iter().filter(|actor|!in_lede(Ref::Player(**actor))).map(|actor|self.mention(Ref::Player(*actor))).collect();
-        if !unsaid.is_empty() {sheet=sheet.highlight("Who",unsaid.join(" · "));}
-        if !in_lede(Ref::Location(event.location)) {sheet=sheet.highlight("Where",self.mention(Ref::Location(event.location)));}
-        sheet=sheet.highlight("When",day_and_hour(event.time));
+        let mut figures:Vec<(String,String)>=Vec::new();
+        if !unsaid.is_empty() {figures.push(("Who".into(),unsaid.join(" · ")));}
+        if !in_lede(Ref::Location(event.location)) {figures.push(("Where".into(),self.mention(Ref::Location(event.location))));}
+        figures.push(("When".into(),day_and_hour(event.time)));
         let commitment=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index()));
         // A sale tells how rare it was as a place on a line from nothing to its own price, under a claim that names what was sold and
         // how many there were; every other work says it in a sentence.
@@ -363,16 +364,17 @@ impl<'a> Ctx<'a> {
         let track=sold_noun.zip(work.largest).filter(|(_,(came,_))|*came>0);
         // The road a sale was of is drawn as the route itself, which says what was agreed and what the rest of its story told.
         let road=if work.kind==N::FactSold {commitment.as_ref().map(|commitment|self.sold_road(commitment)).filter(|places|places.len()>1)} else {None};
-        if track.is_none() {sheet=sheet.highlight("How rare",capital(&rarity));}
         let sale=matches!(work.kind,N::FactSold)&&road.is_some();
+        if track.is_none()&&!sale {figures.push(("How rare".into(),capital(&rarity)));}
         if sale {
             if let Some(who)=event.actors.first() {
-                sheet=sheet.highlight(format!("Seller's purse {}",self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet));
+                figures.push((format!("Seller's purse {}",self.moment.when(&saved.world.telling)),col(saved.world.players[who.index()].wallet)));
             }
             if let Some((stands,tone))=commitment.as_ref().map(|commitment|self.commitment_stands(commitment)) {
-                sheet=sheet.highlight("How it stands",format!("<span class=\"tag{}\">{}</span>",if tone.is_empty() {String::new()} else {format!(" {tone}")},escape(&stands)));
+                figures.push(("How it stands".into(),format!("<span class=\"tag{}\">{}</span>",if tone.is_empty() {String::new()} else {format!(" {tone}")},escape(&stands))));
             }
         }
+        for (label,value) in figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
         if let Some(places)=&road {
             let stops:Vec<Value>=places.iter().map(|place|context! {ground=>super::timeline::ground(saved.content.locations[place.index()].kind),place=>html(self.mention(Ref::Location(*place)))}).collect();
             sheet=sheet.section("route","What was sold: the road, one leg at a time",None,self.assets.render("work-parts.html",context! {view=>"route",stops}));

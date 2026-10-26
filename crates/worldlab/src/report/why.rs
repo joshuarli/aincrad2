@@ -434,10 +434,7 @@ impl<'a> Ctx<'a> {
             Some(ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::BossCleared|ChronicleName::Saved|ChronicleName::MomentFound)));
         let known=self.biographies.lines(id).iter().filter(|line|!line.tally&&line.evidence.iter().all(|event|*event!=story.event)&&line.evidence.first().is_some_and(remembered))
             .max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0))?;
-        let line=match known.text.split_once(' ') {
-            Some(("Married"|"Was"|"Saved"|"Found",rest))=>format!("{} {rest}",known.text.chars().next()?.to_lowercase()),
-            _=>known.text.clone(),
-        };
+        let line=lowered_lead(&known.text)?;
         Some(self.say_html("obit-known",&[("{line}",self.told(&line,&known.mentions))]))
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.
@@ -447,5 +444,38 @@ impl<'a> Ctx<'a> {
             Ref::Death(id)=>match self.saved.world.players[id.index()].life {Life::Dead {at,..}=>self.say_plain("why-row-died-day",&[("{day}",(at.day()).to_string())]),Life::Alive=>"alive".into()},
             _=>unreachable!("only a why or a death is named here"),
         }
+    }
+}
+
+/// A biography line read after "remembered for": its leading verb in lower case, every other byte as it was,
+/// so the mentions recorded against the line still point at the words they name.
+fn lowered_lead(text:&str)->Option<String> {
+    match text.split_once(' ') {
+        Some(("Married"|"Was"|"Saved"|"Found",_))=>{
+            let first=text.chars().next()?;
+            let lowered=first.to_lowercase().collect::<String>();
+            (lowered.len()==first.len_utf8()).then(||format!("{lowered}{}",&text[first.len_utf8()..]))
+        }
+        _=>Some(text.to_owned()),
+    }
+}
+
+#[cfg(test)]
+mod lowered_lead_tests {
+    use super::lowered_lead;
+
+    #[test]
+    fn a_lowered_verb_keeps_every_other_byte_where_the_mentions_point() {
+        let line="Married Ana Ito at Tolbana";
+        let lowered=lowered_lead(line).unwrap();
+        assert_eq!(lowered,"married Ana Ito at Tolbana");
+        assert_eq!(lowered.len(),line.len());
+        assert_eq!(&lowered[8..],&line[8..]);
+    }
+
+    #[test]
+    fn a_line_without_one_of_those_verbs_is_left_alone() {
+        assert_eq!(lowered_lead("Rescued Ana Ito").unwrap(),"Rescued Ana Ito");
+        assert_eq!(lowered_lead("Was").unwrap(),"Was");
     }
 }
