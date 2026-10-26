@@ -181,7 +181,7 @@ impl World {
         self.record(Receipt::RelationshipInterrupted {withdrawer:who,companion,promise:id},self.players[who.index()].body.location);
         for duty in &mut self.standing.commitments.get_mut(id.index()).expect("withdrawn commitment remains mutable").obligations {duty.status=OStatus::Withdrawn;}
         self.standing.commitments.get_mut(id.index()).expect("withdrawn commitment remains mutable").phase=CPhase::Closed;
-        let messages:Vec<_>=self.standing.messages.iter().filter(|message|message.commitment==id&&!message.read).map(|message|(message.id,message.to)).collect();
+        let messages:Vec<_>=self.messages_since(invitation.created).iter().filter(|message|message.commitment==id&&!message.read).map(|message|(message.id,message.to)).collect();
         for (message,to) in messages {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|held|*held!=message);}
         self.release_romantic(id,crate::tuning_trace::EpisodeEnd::Interrupted);
     }

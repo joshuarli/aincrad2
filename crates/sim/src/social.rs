@@ -946,6 +946,10 @@ impl World {
         Ok(())
     }
 
+    /// The messages sent at or after `from`, in the order they were sent: none about a commitment precedes it.
+    pub(crate) fn messages_since(&self,from:a2_base::SimTime)->&[Message] {
+        let messages=&self.standing.messages;&messages[messages.partition_point(|message|message.created<from)..]
+    }
     pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.standing.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
@@ -1240,22 +1244,22 @@ impl World {
     }
 
     pub(crate) fn deadline(&mut self,id:CommitmentId) {
-        if crate::relationships::romantic(&self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal) {let player=self.standing.commitments.get(id.index()).expect("commitment ID is valid").created_by;if self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)&&activity.ends<=self.time) {self.complete_romantic(id);}else {self.interrupt_romantic(player,id);}return;}
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Open&&let Proposal::GuildPact {group,..}=self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal {self.guild_stance_review(group);return;}
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Open&&matches!(self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}) {return;}
-        let pending:Vec<(MessageId,PlayerId)>=self.standing.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
+        let due=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
+        if crate::relationships::romantic(&due.proposal) {let player=due.created_by;if self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)&&activity.ends<=self.time) {self.complete_romantic(id);}else {self.interrupt_romantic(player,id);}return;}
+        if due.phase==CPhase::Open&&let Proposal::GuildPact {group,..}=due.proposal {self.guild_stance_review(group);return;}
+        if due.phase==CPhase::Open&&matches!(due.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}) {return;}
+        let pending:Vec<(MessageId,PlayerId)>=self.messages_since(due.created).iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
         for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Proposed {
+        if due.phase==CPhase::Proposed {
             // Nobody answered before the window closed. A reply is never due the one who proposed to themself.
-            let (proposer,recipient,proposal)=(self.standing.commitments.get(id.index()).expect("commitment ID is valid").created_by,self.standing.commitments.get(id.index()).expect("commitment ID is valid").recipient,self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal.clone());
-            self.note_answer(proposer,recipient,&proposal,Answer::Unanswered);
+            self.note_answer(due.created_by,due.recipient,&due.proposal,Answer::Unanswered);
             let commitment=self.standing.commitments.get_mut(id.index()).expect("expired commitment remains mutable");commitment.phase=CPhase::Expired;for o in &mut commitment.obligations {o.status=OStatus::Void;}return;
         }
         // Final-grace attendance precedes no-show penalties even when the
         // deadline event was queued before the formation event at this time.
-        if matches!(self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
-        if matches!(self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal,Proposal::Commission {..}) {self.wind_up_commission(id);}
-        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
+        if matches!(due.proposal,Proposal::RaidSignup {..}) {self.open_commitment(id);}else{self.settle_one(id);}
+        if matches!(due.proposal,Proposal::Commission {..}) {self.wind_up_commission(id);}
+        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
         if c.phase!=CPhase::Open{return;}
         // An agreement to be somewhere together: whoever is there when its time runs out
         // came. Someone who came did not fail to show, whatever else failed: with the
