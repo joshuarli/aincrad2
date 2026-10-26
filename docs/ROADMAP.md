@@ -21,6 +21,9 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    phase first. The candidates are the evaluation (metrics and replay are two thirds of a full worker,
    and each rebuilds the whole history), the chronicle held in memory, the size of an event, and the
    per-person cost of view, decision, apply and event recording.
+   Status, 2026-10-26: a worker peaks at 0.9 GiB and sixteen seeds screen in 96 s, so the loop's purpose
+   is met; one seed alone still takes about 57 s of CPU. What is left is the per-person decision and
+   social cost, which [SCALING](SCALING.md#order-of-work) step 4a proposes to take in layers.
 2. **Remove what grows faster than the world.** Done when the cost of a player-day is flat from 1,000 to
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
