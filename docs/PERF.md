@@ -60,15 +60,19 @@ same peak, so the allocator is not holding freed pages.
 | Metrics after the run: restores the daily checkpoints and rebuilds the chronicle (8.6M events) and propagation history in memory (`restore_checkpoint_bytes`, `CommitmentChunk::decode`, `PropagationChunk::decode`, `chronicle_storage::encode`) | about 15 s | jumps to 7.5 GiB |
 | Replay verification (`replay` in `evaluation`): a second run from the input log whose world keeps its whole history, with `World::hash` serialising the whole world into one buffer | about 170 s | climbs to 11.8 GiB |
 
-The simulation's own state stays near its budget (`peak-state-bytes.txt` 0.11 GiB); the run drains
-its chronicle and propagation to disk at each checkpoint, which neither later phase does. A full
+The simulation's own state stays near its budget (`peak-state-bytes.txt` 0.11 GiB); the rest of its
+resident size is the chronicle and propagation history, which the running world keeps in memory for
+the whole run (a checkpoint takes them out only to encode the body, then puts them back): 8.6M events
+at 112 bytes inline plus a heap block for actors and each cause, about 220 bytes an event, is the
+1.9 GiB it grows by. The later phases hold the same history again. A full
 `batch` worker therefore needs about 12 GiB at its peak and a `--metrics-only` worker about 7.5 GiB,
 not the 2 GiB the simulation suggests; size workers from those figures and the host's free memory.
 `--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 metrics (the four others are
 wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
-for confirmation. The remaining avoidable memory is the two full histories in the evaluation; draining
-the replay at checkpoints as the run does, and hashing through a streaming writer instead of a
-`snapshot()` buffer, are the changes that would remove it. Neither is made.
+for confirmation. The memory is the history itself: one copy in the run, a second in the evaluation's
+loaded run, a third in its replay. Keeping the history out of memory (a smaller event, fewer events,
+or paged storage read back on demand) is the change that removes it; hashing through a streaming
+writer instead of a `snapshot()` buffer removes a transient copy. Neither is made.
 
 ## Profiling a run
 

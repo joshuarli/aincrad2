@@ -19,7 +19,7 @@ seconds; the host was shared, so wall times are indicative.
 | Simulation RSS, 10 days | 0.27, 0.70, 1.04 and 1.41 GiB for 100, 250, 500 and 1,000 players |
 | Simulation RSS, 500 players, 5 floors | 0.19 GiB at day 1, 1.5 GiB at day 32, 2.1 GiB at day 58 |
 | Simulation RSS, 1,000 players, 5 floors, day 30 | 1.81 GiB |
-| Owned-state bound the budget measures | 0.115 GiB at 500 players, day 60 |
+| Owned-state bound the budget measures | 0.115 GiB at 500 players, day 60 (chronicle not counted) |
 | Events recorded, 500 players, 60 days | 8.6 million, of which 7.3 million (85 percent) are `fact-learned` |
 | Disk per player-day, 500 players, 60 days | chronicle 1.6 KB, daily snapshots about 28 KB |
 | Evaluation after the run, 500 players, 60 days | 7.5 GiB peak with `--metrics-only`, 11.8 GiB with replay ([PERF](PERF.md#where-a-batch-workers-memory-goes)) |
@@ -35,17 +35,19 @@ days across 100 to 1,000 players) and about 2.5 ms per player-day. Extrapolated,
 simulated millisecond per wall millisecond, so it needs about 30 seconds of compute for each day of
 86,400 seconds. The cost is in batch qualification, which wants many seeds quickly, not in play.
 
-**The simulation's resident size is mostly not per player.** Doubling the population from 500 to
-1,000 at about day 30 raised RSS from about 1.5 to 1.8 GiB, a marginal 0.6 to 0.8 MB per player
-(extrapolated: about 7 GiB at 10,000), on top of a fixed 0.65 GiB and a growth of about 35 MB a day
-that does not follow the population. What that growth is, is unknown: the owned-state bound accounts
-for 0.115 GiB of the 2.1 GiB at day 60, and the allocation-audit counters count requests, not live
-bytes. Until it is attributed, the age term cannot be extrapolated to 1,000 days.
+**The simulation's resident size is its own chronicle.** Doubling the population from 500 to 1,000 at
+about day 30 raised RSS from about 1.5 to 1.8 GiB, because the world keeps its whole chronicle and
+propagation history in memory for the entire run: a checkpoint takes them out only to encode the
+body and puts them back. One `ChronicleEvent` is 112 bytes plus a heap block for its actors and one
+40-byte `Reason` per cause, about 220 bytes, and a 500-person run records 8.6 million of them, which is
+the 1.9 GiB the process grows by (the owned-state bound of 0.115 GiB does not count them). That is
+about 70 KB per player-day (extrapolated: 10,000 players for 1,000 days is about 640 GiB resident),
+on top of a fixed 0.65 GiB and a marginal 0.6 to 0.8 MB per player.
 
 **Evaluation is what does not scale.** After the run, the metrics step and the replay each hold the
 whole chronicle and propagation history in memory. At 287 events per player-day and about 250 bytes
 an event, 10,000 players for 1,000 days is about 2.9 billion events and roughly 700 GiB per copy
-(extrapolated). The run itself avoids this by draining history to disk at each checkpoint.
+(extrapolated), and the run itself holds one copy for its whole length, so even one is too many.
 
 **Disk is large but possible.** At the measured rates, 10 million player-days is about 16 GB of
 chronicle and about 280 GB of daily snapshots. Snapshots dominate by a factor of 17.
@@ -60,10 +62,8 @@ runtime pack stops at floor 10; and the replay and metrics steps cannot hold the
    building a `snapshot()` buffer. Done when a `batch` worker's peak is within a small multiple of the
    simulation's, and the replay still proves the same final hash. This removes the only term that
    grows with events.
-2. **Attribute the simulation's resident growth.** Add a live-heap breakdown to the memory-audit
-   build, so the resident size and the owned-state bound can be reconciled, and read it at 30, 60 and
-   120 days for 500 and 1,000 players. Done when the 2.1 GiB at day 60 is explained and the age term
-   has a fitted rate. Without it nothing past a few hundred days can be sized.
+2. **Attribute the simulation's resident growth.** Done by measurement above: it is the in-memory
+   chronicle (and propagation). The work is therefore item 4, and it is the largest single item.
 3. **Lift the name cap.** Generate names from enough parts that 10,000 are unique and seeded, or
    permit disambiguating suffixes for the overflow. A small content-compiler change that gates the
    population stages above 1,000.
