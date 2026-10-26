@@ -88,6 +88,7 @@ impl World {
         let duration=self.romantic_duration(&invitation.proposal);let ends=self.time.plus_minutes(duration);
         if ends>invitation.window.end {return Err(Failure::TargetUnavailable);}
         let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
+        self.episode_started_for(episode,&[invitation.created_by,invitation.recipient]);
         for player in [invitation.created_by,invitation.recipient] {
             if matches!(self.players[player.index()].activity.as_ref().map(|held|&held.action),Some(Action::Wait {..})) {self.finish_wait(player);}
             let person=&mut self.players[player.index()];person.wake_gen=person.wake_gen.checked_add(1).expect("wake generation fits");

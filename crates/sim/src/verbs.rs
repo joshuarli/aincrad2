@@ -504,6 +504,7 @@ impl World {
             self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;
         }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
+        self.episode_started_for(episode,&members);
         // Whoever goes out, to bed or after game leaves the table: what they did not eat there is lost.
         if Self::leaves_the_table(&action) {for &member in &members {self.end_sitting(member);}}
         // Whoever travels goes from the counter they keep.

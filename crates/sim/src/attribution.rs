@@ -22,10 +22,11 @@ impl World {
             let key=FactKey::from(&used.fact);self.tuning_belief_used(actor,key);
             if let Some(actual)=self.truth(&key) && actual!=used.value {causes.push(self.record_wrong_use(actor,key,used.value,actual));}
         }
-        for index in 0..self.players.len() {
-            if self.players[index].activity.as_ref().is_some_and(|activity|activity.id==episode) {
+        let company:Vec<PlayerId>=if self.episode_company.episode==Some(episode) {self.episode_company.members.clone()} else {self.players.iter().map(|player|player.id).collect()};
+        for member in company {
+            if self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode) {
                 #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-                let activity=self.players[index].activity.as_mut().expect("matching activity");
+                let activity=self.players[member.index()].activity.as_mut().expect("matching activity");
                 activity.attribution.known=true;activity.attribution.wrong_belief_causes=causes.clone();
             }
         }
@@ -147,4 +148,17 @@ mod tests {
         world.validate_invariants().unwrap();
     }
 
+}
+
+/// Who an episode was last started for, in id order: those who share the episode a decision
+/// has just begun hold it from that start.
+#[derive(Clone,Debug,Default)]
+pub(crate) struct EpisodeCompany {pub(crate) episode:Option<EpisodeId>,pub(crate) members:Vec<PlayerId>}
+impl PartialEq for EpisodeCompany {fn eq(&self,_:&Self)->bool {true}}
+impl Eq for EpisodeCompany {}
+impl World {
+    pub(crate) fn episode_started_for(&mut self,episode:EpisodeId,members:&[PlayerId]) {
+        self.episode_company.episode=Some(episode);
+        self.episode_company.members.clear();self.episode_company.members.extend_from_slice(members);self.episode_company.members.sort_unstable();self.episode_company.members.dedup();
+    }
 }

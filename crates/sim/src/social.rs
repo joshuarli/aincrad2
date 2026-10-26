@@ -1551,6 +1551,7 @@ impl World {
         if let Some(activity)=self.players[party_leader.index()].activity.as_ref() && activity.ends>self.time {
             let ends=activity.ends;self.finish_wait(member);
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episode IDs exhausted");
+            self.episode_started_for(episode,&[member]);
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default(),expedition:p.expedition});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
