@@ -455,7 +455,7 @@ mod tests {
 
     fn guild(world:&mut World,rule:GuildRule) {
         accept(world,PlayerId(0),PlayerId(1));accept(world,PlayerId(0),PlayerId(2));
-        world.groups[0].guild.level=1;world.groups[0].guild.rule=Some(rule);world.groups[0].guild.open_admission=true;
+        world.groups[0].guild.level=1;world.charter(GroupId(0));world.groups[0].guild.rule=Some(rule);world.groups[0].guild.open_admission=true;
     }
 
     fn backing(world:&mut World,challenger:PlayerId,member:PlayerId,bribe:u32)->CommitmentId {
@@ -551,7 +551,7 @@ mod tests {
 
     #[test]
     fn each_member_accepts_a_merger_for_themselves() {
-        let mut world=world(5);guild(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(3),PlayerId(4));world.groups[1].guild.level=1;world.groups[1].guild.rule=Some(GuildRule::Founder);
+        let mut world=world(5);guild(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(3),PlayerId(4));world.groups[1].guild.level=1;world.charter(GroupId(1));world.groups[1].guild.rule=Some(GuildRule::Founder);
         world.propose(PlayerId(0),PlayerId(3),Proposal::GuildMerger {group:GroupId(1)},None).unwrap();let message=*world.players[3].standing.inbox.last().unwrap();world.reply(PlayerId(3),message,true).unwrap();
         assert_eq!(world.groups[0].members,[PlayerId(0),PlayerId(1),PlayerId(2)]);
         world.propose(PlayerId(3),PlayerId(1),Proposal::GuildMerger {group:GroupId(1)},None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();world.reply(PlayerId(1),message,true).unwrap();
@@ -562,7 +562,7 @@ mod tests {
 
     #[test]
     fn a_pact_needs_two_leaders_and_ends_at_the_agreed_time() {
-        let mut world=world(5);guild(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(3),PlayerId(4));world.groups[0].guild.level=4;world.groups[1].guild.level=4;world.groups[1].guild.rule=Some(GuildRule::Founder);
+        let mut world=world(5);guild(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(3),PlayerId(4));world.groups[0].guild.level=4;world.groups[1].guild.level=4;world.charter(GroupId(1));world.groups[1].guild.rule=Some(GuildRule::Founder);
         let until=world.time.plus_minutes(60);let before=world.snapshot();
         assert_eq!(world.set_guild_stance(PlayerId(0),GroupId(1),GuildStance::Pact,until),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
         world.propose(PlayerId(0),PlayerId(3),Proposal::GuildPact {group:GroupId(1),until},None).unwrap();let message=*world.players[3].standing.inbox.last().unwrap();world.reply(PlayerId(3),message,true).unwrap();

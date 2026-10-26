@@ -297,7 +297,7 @@ fn two_guilds(content:&Content,feud:bool)->(World,GroupId,GroupId) {
     for (from,to) in [(A,B),(C,PlayerId(3))] {crate::guilds::tests::accept(&mut world,from,to);}
     let (first,second)=(world.players[A.index()].group.unwrap().group,world.players[C.index()].group.unwrap().group);
     // A guild of any level is a registered one, which has a rule.
-    for group in [first,second] {let guild=&mut world.groups[group.index()].guild;guild.level=4;guild.rule=Some(a2_protocol::GuildRule::Founder);}
+    for group in [first,second] {let guild=&mut world.groups[group.index()].guild;guild.level=4;guild.rule=Some(a2_protocol::GuildRule::Founder);world.charter(group);}
     if feud {world.groups[second.index()].guild.stances.push(a2_protocol::GuildRelation {group:first,stance:a2_protocol::GuildStance::Feud,until:SimTime(1_000_000),promise:None});}
     world.queue.clear();
     (world,first,second)

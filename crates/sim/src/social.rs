@@ -43,6 +43,7 @@ pub(crate) const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
 const COMMITMENT_PAGE_RESERVE:usize=64;
 pub(crate) const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
+const PEOPLE_PER_DECODED_PAGE:usize=20;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
@@ -55,10 +56,10 @@ struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitmen
 enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
 
 #[derive(Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
 
 impl Clone for CommitmentStore {
-    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
+    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
 }
 
 impl std::fmt::Debug for CommitmentStore {
@@ -75,6 +76,8 @@ impl FromIterator<Commitment> for CommitmentStore {
 
 impl CommitmentStore {
     pub fn len(&self)->usize {self.len}
+    pub(crate) fn size_decoded_cache(&mut self,people:usize) {self.decoded_pages=(people/PEOPLE_PER_DECODED_PAGE).max(COMMITMENT_DECODED_PAGE_CACHE);}
+    fn decoded_limit(&self)->usize {self.decoded_pages.max(COMMITMENT_DECODED_PAGE_CACHE)}
     pub fn is_empty(&self)->bool {self.len==0}
     fn open(&self)->impl Iterator<Item=&Commitment> {
         self.pages.iter().flat_map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}).filter(|commitment|commitment.phase==CPhase::Open)
@@ -118,14 +121,14 @@ impl CommitmentStore {
         }
         let records=Arc::new(chunk.decode());decoded.push_back((page,Arc::clone(&records)));
         #[cfg(feature="memory-audit")]
-        let overflow_resident=(decoded.len()>COMMITMENT_DECODED_PAGE_CACHE).then(||decoded_resident_bytes(&decoded));
-        let overflow=decoded.len()>COMMITMENT_DECODED_PAGE_CACHE;
+        let overflow_resident=(decoded.len()>self.decoded_limit()).then(||decoded_resident_bytes(&decoded));
+        let overflow=decoded.len()>self.decoded_limit();
         drop(decoded);
         #[cfg(feature="memory-audit")]
         if let Some(resident)=overflow_resident {self.note_decoded_high_water(resident);}
         if overflow {
             let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
-            if decoded.len()>COMMITMENT_DECODED_PAGE_CACHE {decoded.pop_front();}
+            if decoded.len()>self.decoded_limit() {decoded.pop_front();}
         }
         records
     }
@@ -330,7 +333,7 @@ impl<'de> serde::Deserialize<'de> for CommitmentStore {
 /// drops stays dropped and none open is missed. It is derived from the history alone, so
 /// snapshots omit it, comparisons ignore it, and a restored world reads it afresh.
 #[derive(Default, Clone)]
-pub(crate) struct LiveCommitments {read:usize,ids:Vec<CommitmentId>}
+pub(crate) struct LiveCommitments {read:usize,ids:Vec<CommitmentId>,raid_read:usize,raid_ids:Vec<CommitmentId>}
 impl PartialEq for LiveCommitments {fn eq(&self,_other:&Self)->bool {true}}
 impl Eq for LiveCommitments {}
 impl std::fmt::Debug for LiveCommitments {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("LiveCommitments")}}
@@ -343,7 +346,22 @@ impl LiveCommitments {
         self.ids.retain(|id|reader.get(id.index()).is_some_and(|commitment|matches!(commitment.phase,CPhase::Proposed|CPhase::Open)));
         &self.ids
     }
-    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
+    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)+crate::memory::vec_backing(&self.raid_ids)}
+    pub(crate) fn refresh_raid_calls(&mut self,commitments:&CommitmentStore) {
+        assert!(self.raid_read<=commitments.len(),"the commitment history only grows");
+        let mut reader=commitments.reader();
+        for index in self.raid_read..commitments.len() {
+            let commitment=reader.get(index).expect("commitment slot exists");
+            if matches!(commitment.proposal,Proposal::RaidSignup {..}) {self.raid_ids.push(commitment.id);}
+        }
+        self.raid_read=commitments.len();
+        self.raid_ids.retain(|id|reader.get(id.index()).is_some_and(|commitment|matches!(commitment.phase,CPhase::Proposed|CPhase::Open)));
+    }
+    pub(crate) fn raid_calls<'a>(&'a self,commitments:&'a CommitmentStore)->impl Iterator<Item=CommitmentRef<'a>>+'a {
+        assert!(self.raid_read<=commitments.len(),"the commitment history only grows");
+        let ids=self.raid_ids.iter().copied().chain((self.raid_read..commitments.len()).map(|index|CommitmentId(u32::try_from(index).expect("commitment ID fits"))));let mut reader=commitments.reader();
+        ids.map(move |id|reader.get(id.index()).expect("raid call slot exists")).filter(|commitment|matches!(commitment.proposal,Proposal::RaidSignup {..}))
+    }
     /// Every commitment of `commitments` that may still be open, ascending, read without
     /// bringing the list up to date: those listed when it was last brought up, then each
     /// made since. Any commitment not among them is closed, refused or expired.
@@ -648,8 +666,8 @@ impl World {
             },
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
-            Truth::RaidMeeting=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
-            Truth::RaidMeetingLocation=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
+            Truth::RaidMeeting=>self.live_commitments.raid_calls(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
+            Truth::RaidMeetingLocation=>self.live_commitments.raid_calls(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::TavernStanding=>self.tavern_standing(LocationId(u16::try_from(key.a).ok()?)),
             Truth::TavernGuild=>self.tavern_at(LocationId(u16::try_from(key.a).ok()?)).and_then(|index|self.taverns[index].guild).map(|group|i32::try_from(group.0).expect("a group fits a fact")),
@@ -699,7 +717,8 @@ impl World {
     pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
         let mut posted:Vec<(BossId,PlayerId)>=Vec::new();let mut first_call_of:BTreeMap<(BossId,PlayerId),(a2_base::SimTime,Option<LocationId>)>=BTreeMap::new();
-        for call in self.live_commitments.may_be_open(&self.standing.commitments).filter(|call|call.phase==CPhase::Open) {
+        self.live_commitments.refresh_raid_calls(&self.standing.commitments);
+        for call in self.live_commitments.raid_calls(&self.standing.commitments).filter(|call|call.phase==CPhase::Open) {
             let Proposal::RaidSignup {boss}=call.proposal else {continue;};
             first_call_of.entry((boss,call.created_by)).or_insert((call.window.start,call.location));
             if call.location==Some(location) {posted.push((boss,call.created_by));}

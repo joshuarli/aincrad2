@@ -24,7 +24,7 @@ pub(crate) struct GuildBattleSupport {
         }
         content.resolve_runtime().unwrap();world.dwellings.push(Default::default());
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
-        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));world.groups[0].purse=100;
+        world.groups[0].guild.level=3;world.charter(GroupId(0));world.groups[0].guild.halls.push(DwellingId(0));world.groups[0].purse=100;
         world
     }
     #[test] fn hall_beds_and_stations_stop_at_the_door_and_go_dark_without_upkeep() {
@@ -130,7 +130,7 @@ pub(crate) struct GuildBattleSupport {
         content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
         world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
-        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));world.groups[0].purse=100;
+        world.groups[0].guild.level=3;world.charter(GroupId(0));world.groups[0].guild.halls.push(DwellingId(0));world.groups[0].purse=100;
         world.build_work(LEADER,GuildWork::Mess,DwellingId(0)).unwrap();
         world.add_graded(LEADER,table.bread,2,2,Some(crate::ledger::Source::Birth)).unwrap();
         world.group_stow(LEADER,&a2_protocol::Bundle {goods:vec![a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:2}]}).unwrap();
@@ -153,7 +153,7 @@ pub(crate) struct GuildBattleSupport {
         content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
         world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
-        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));
+        world.groups[0].guild.level=3;world.charter(GroupId(0));world.groups[0].guild.halls.push(DwellingId(0));
         world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);world.give_purse(LEADER,100).unwrap();
         world.build_work(LEADER,GuildWork::Mess,DwellingId(0)).unwrap();
         // Bread that keeps in the store, and the leader's pot of chowder cooked for the table.
@@ -183,7 +183,7 @@ pub(crate) struct GuildBattleSupport {
         content.dishes.iter_mut().find(|dish|dish.item==table.bread).unwrap().keeps=true;content.resolve_runtime().unwrap();
         world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
-        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));
+        world.groups[0].guild.level=3;world.charter(GroupId(0));world.groups[0].guild.halls.push(DwellingId(0));
         world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);
         world.give_purse(LEADER,100).unwrap();
         world.build_work(LEADER,GuildWork::Mess,DwellingId(0)).unwrap();

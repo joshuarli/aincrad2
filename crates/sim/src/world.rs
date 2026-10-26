@@ -115,6 +115,7 @@ pub struct World {
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
+    #[serde(skip)] pub(crate) chartered:Vec<GroupId>,
     #[serde(skip)] pub(crate) presence:crate::presence::Presence,
     #[serde(skip)] pub(crate) episode_company:crate::attribution::EpisodeCompany,
     #[serde(skip)] pub(crate) pending_wakes:PendingWakes,
@@ -229,7 +230,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_window:None,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Vec::new(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
@@ -288,6 +289,7 @@ impl World {
         self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
             policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:self.content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),impressions:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
         self.goal_events.push([None;3]);self.career_events.push(None);
+        self.standing.commitments.size_decoded_cache(self.players.len());
         let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
         let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id,crate::ledger::Source::Birth);self.players[id.index()].weapon=Some(weapon);
         self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
@@ -376,6 +378,7 @@ impl World {
     }
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         world.pending_wakes=PendingWakes::of(&world.queue);
+        world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
         world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
@@ -390,6 +393,7 @@ impl World {
         world.validate_invariants()?;world.validate_live_encounters()?;
         // Readers of a restored world ask after open commitments; list them once, not per question.
         world.live_commitments.refresh(&world.standing.commitments);
+        world.live_commitments.refresh_raid_calls(&world.standing.commitments);world.standing.commitments.size_decoded_cache(world.players.len());
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     /// Group authority never grants a leader permission to begin new danger for an absent controller.

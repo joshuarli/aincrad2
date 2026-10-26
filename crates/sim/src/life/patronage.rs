@@ -56,8 +56,7 @@ impl World {
     /// The guilds that keep a lit soup kitchen where a person stands, ascending.
     pub(crate) fn observe_soup_kitchens(&self, player: &Player) -> Vec<GroupId> {
         let at = player.body.location;
-        let mut kept: Vec<GroupId> = self.groups.iter().filter(|group| group.dissolved.is_none() && group.guild.level > 0
-            && group.guild.works.iter().any(|work| work.kind == GuildWork::SoupKitchen && work.lit && self.content.dwellings[work.hall.index()].location == at))
+        let mut kept: Vec<GroupId> = self.chartered_groups().filter(|group| group.guild.works.iter().any(|work| work.kind == GuildWork::SoupKitchen && work.lit && self.content.dwellings[work.hall.index()].location == at))
             .map(|group| group.id).collect();
         kept.sort_unstable();
         kept
@@ -98,7 +97,7 @@ impl World {
     pub(crate) fn soup_kitchens(&mut self) {
         if self.content.fare.is_none() { return; }
         let places = self.content.guilds.works.get(GuildWork::SoupKitchen as usize).map_or(0, |def| usize::try_from(def.effect.max(0)).expect("places fit"));
-        let mut kitchens: Vec<(GroupId, LocationId)> = self.groups.iter().filter(|group| group.dissolved.is_none() && group.guild.level > 0)
+        let mut kitchens: Vec<(GroupId, LocationId)> = self.chartered_groups()
             .flat_map(|group| group.guild.works.iter().filter(|work| work.kind == GuildWork::SoupKitchen && work.lit).map(move |work| (group.id, work.hall)))
             .map(|(group, hall)| (group, self.content.dwellings[hall.index()].location)).collect();
         kitchens.sort_unstable();

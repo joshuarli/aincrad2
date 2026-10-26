@@ -53,6 +53,7 @@ impl World {
         let fame=self.guild_prestige(group);if fame<rules.registration_fame{return Err(Failure::InvalidParams);}
         let fee=rules.registration_fee;let probation=rules.probation_days;
         self.guild_charge(group,who,fee)?;
+        self.charter(group);
         let guild=&mut self.groups[group.index()].guild;guild.level=1;guild.rule=Some(rule);guild.prestige=fame;guild.probation_days=probation;guild.open_admission=true;
         let event=self.guild_event(who,group,0,None,i32::from(rule as u8));
         if let Some(deed)=self.content.deeds.iter().find(|deed|deed.name=="guild-founder").map(|deed|deed.id) {self.witness_deed(event,who,deed);}
@@ -95,7 +96,13 @@ impl World {
         self.groups[group.index()].guild.heir=Some(heir);self.guild_event(who,group,8,Some(heir),0);Ok(())
     }
     pub(crate) fn guild_hall_owner(&self,dwelling:DwellingId)->Option<GroupId> {
-        self.groups.iter().find(|group|group.dissolved.is_none()&&group.guild.halls.contains(&dwelling)).map(|group|group.id)
+        self.chartered_groups().find(|group|group.guild.halls.contains(&dwelling)).map(|group|group.id)
+    }
+    pub(crate) fn charter(&mut self,group:GroupId) {
+        if let Err(at)=self.chartered.binary_search(&group) {self.chartered.insert(at,group);}
+    }
+    pub(crate) fn chartered_groups(&self)->impl Iterator<Item=&Group> {
+        self.chartered.iter().map(|group|&self.groups[group.index()]).filter(|group|group.dissolved.is_none()&&group.guild.level>0)
     }
     pub(crate) fn lease_guild_hall(&mut self,who:PlayerId,dwelling:DwellingId)->Result<(),Failure> {
         let group=self.guild_power(who,GuildPower::Steward)?;

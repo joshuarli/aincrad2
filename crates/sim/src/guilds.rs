@@ -246,6 +246,7 @@ impl World {
         let mut taken=vec![0u32;self.content.bands.names.len()];
         for (index,group) in self.groups.iter().enumerate() {
             self.validate_guild_state(group)?;
+            if group.guild.level>0&&self.chartered.binary_search(&group.id).is_err() {return Err("a guild is missing from the chartered index".into());}
             // Titles are unique: each band holds the next unused serial of its bank name.
             if let Some(held)=taken.get_mut(group.name.index()) {if group.name_serial!=*held {return Err("group title is not the next of its name".into());}*held+=1;}
             if group.id.index()!=index||group.name.index()>=self.content.bands.names.len()||group.members.len()>self.guild_capacity(group.id)||group.members.windows(2).any(|pair|pair[0]>=pair[1])||group.ledger.len()>LEDGER_ENTRIES||group.store.len()>a2_model::reckon::MAX_STORE||group.address.index()>=self.locations.len(){return Err("group bounds violated".into());}

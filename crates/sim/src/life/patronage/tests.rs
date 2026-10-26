@@ -147,7 +147,7 @@ fn kitchen(places: i16) -> Kitchen {
     let mut world = World::new(&content, &a2_battle::BattlePack::default(), 7);
     crate::guilds::tests::accept(&mut world, LEADER, MEMBER);
     // A guild above the first level is always under some rule; its purse is the leader's col given.
-    world.groups[0].guild.level = 3; world.groups[0].guild.rule = Some(a2_protocol::GuildRule::Founder); world.groups[0].guild.halls.push(DwellingId(0));
+    world.groups[0].guild.level = 3; world.charter(GroupId(0)); world.groups[0].guild.rule = Some(a2_protocol::GuildRule::Founder); world.groups[0].guild.halls.push(DwellingId(0));
     world.give_purse(LEADER, 100).unwrap();
     for work in [a2_protocol::GuildWork::Mess, a2_protocol::GuildWork::SoupKitchen] { world.build_work(LEADER, work, DwellingId(0)).unwrap(); }
     // Two loaves that keep in the common store.

@@ -594,7 +594,8 @@ impl World {
             if let Some(owner)=owner {self.record_with_evidence(Receipt::LootAfterDeath {heir:owner,deceased:id,piece:item},location,vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);}
         }
         for survivor in survivors {self.apply_drift(survivor,DriftName::PartyMemberDied);self.relation_effect(survivor,id,RelRuleName::PartyMemberDied,event,None);self.learn_death(survivor,id);self.strain(survivor,a2_content::stats::StressCauseName::SawDeath);}
-        let commitments:Vec<_>=self.standing.commitments.iter().filter(|c|!matches!(c.proposal,a2_protocol::Proposal::Membership)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
+        let mut reader=self.standing.commitments.reader();
+        let commitments:Vec<_>=self.live_commitments.refresh(&self.standing.commitments).iter().filter_map(|open|reader.get(open.index())).filter(|c|!matches!(c.proposal,a2_protocol::Proposal::Membership)&&c.obligations.iter().any(|o|o.who==id)).map(|c|c.id).collect();
         for cid in commitments {let signup=matches!(self.standing.commitments.get(cid.index()).expect("commitment ID is valid").proposal,a2_protocol::Proposal::RaidSignup {..});let indices:Vec<_>=self.standing.commitments.get(cid.index()).expect("commitment ID is valid").obligations.iter().enumerate().filter(|(_,o)|o.status==OStatus::Pending&&(!signup||o.who==id)).map(|(index,_)|index).collect();for index in indices {self.terminal_obligation(cid,index,OStatus::Void);}}
         self.life_death(id);
         // Last, so that everything their death set going is told as part of the outing they died on.

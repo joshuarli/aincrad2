@@ -102,7 +102,7 @@ mod tests {
         let town=world.content.locations.iter().find(|location|location.safe).unwrap().id;
         for player in &mut world.players {player.activity=None;player.body.location=town;player.conditions.clear();player.sheet.traits.clear();player.sheet.budget=u8::try_from(a2_content::sheet::cost(&world.content,&player.sheet)).unwrap();}
         crate::guilds::tests::accept(&mut world,PlayerId(0),PlayerId(1));crate::guilds::tests::accept(&mut world,PlayerId(0),PlayerId(2));
-        world.groups[0].guild.level=3;world.groups[0].guild.standards=vec![GuildStandard::ShieldWall,GuildStandard::Fellowship];world
+        world.groups[0].guild.level=3;world.charter(GroupId(0));world.groups[0].guild.standards=vec![GuildStandard::ShieldWall,GuildStandard::Fellowship];world
     }
     fn setup(world:&World,party:&[PlayerId])->Setup {world.encounter_setup(party,world.content.monsters[0].id,1,EpisodeId(0),0)}
     fn standard(world:&World,kind:GuildStandard)->StatusId {world.links.conditions[world.content.guilds.standards[kind as usize].condition.unwrap().index()].unwrap()}
