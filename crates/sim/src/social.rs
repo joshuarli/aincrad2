@@ -697,15 +697,25 @@ impl World {
 
     pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
-        let posted:Vec<(BossId,PlayerId)>=self.live_commitments.may_be_open(&self.standing.commitments)
-            .filter(|call|call.phase==CPhase::Open&&call.location==Some(location))
-            .filter_map(|call|match call.proposal {Proposal::RaidSignup {boss}=>Some((boss,call.created_by)),_=>None}).collect();
+        let mut posted:Vec<(BossId,PlayerId)>=Vec::new();let mut first_call_of:BTreeMap<(BossId,PlayerId),(a2_base::SimTime,Option<LocationId>)>=BTreeMap::new();
+        for call in self.live_commitments.may_be_open(&self.standing.commitments).filter(|call|call.phase==CPhase::Open) {
+            let Proposal::RaidSignup {boss}=call.proposal else {continue;};
+            first_call_of.entry((boss,call.created_by)).or_insert((call.window.start,call.location));
+            if call.location==Some(location) {posted.push((boss,call.created_by));}
+        }
         if posted.is_empty() {return;}
         let kinds=[FactName::RaidMeeting,FactName::RaidMeetingLocation].map(|name|self.content.runtime.fact(name).expect("raid fact kind exists"));
         for (boss,organizer) in posted {
+            let (start,at)=first_call_of[&(boss,organizer)];
             for kind in kinds {
                 let key=FactKey {kind,a:u32::from(boss.0),b:organizer.0};
-                if let Some(value)=self.truth(&key) {self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+                if !self.valid_world_fact(&key.into()) {continue;}
+                let value=match self.content.runtime.truth(kind) {
+                    Some(a2_content::runtime::Truth::RaidMeeting)=>Some(i32::try_from(start.0).expect("meeting time fits fact")),
+                    Some(a2_content::runtime::Truth::RaidMeetingLocation)=>at.map(|at|i32::from(at.0)),
+                    _=>unreachable!("raid board facts are raid meetings"),
+                };
+                if let Some(value)=value {self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
             }
         }
     }
