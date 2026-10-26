@@ -182,7 +182,9 @@ table of `profile-phases.txt` first, then by `report-timings`.
   large worlds with every saved causal artifact identical. The `allocation-audit`
   feature wraps it with counters (`a2-allocation-audit`, the workspace's one crate
   that may use `unsafe`); bench and phase measurements are in [worldlab.md](worldlab.md).
-- **Tried and not adopted:** profile-guided builds (a few percent, doubled build time),
+- **Tried and not adopted:** fat LTO (2026-10-26, seed 3, 500 people, five floors, 60 days,
+  `--screen`: 796.1 G instructions and 58.1 s of CPU against 787.3 G and 56.5 s with thin LTO, though the
+  executable is 8 percent smaller), profile-guided builds (a few percent, doubled build time),
   CPU-specific flags, rebuilt standard-library memory routines, geometric history growth
   (no gain, larger state bound), a streaming snapshot hash (slower history), view, stat
   and consideration caches (no repeatable gain), a faster hasher (about 1% on report
