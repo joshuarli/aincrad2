@@ -75,6 +75,7 @@ pub fn measure_retired(world:&World,content:&Content)->Metrics {
     values.insert("deaths".into(),world.players.iter().filter(|player|!player.is_alive()).count() as i64);
     values.insert("wealth_gini_permille".into(),i64::from(gini_permille(&world.players.iter().map(|player|player.wallet).collect::<Vec<_>>())));
     for definition in &content.chronicle_kinds {values.insert(format!("events.{}",definition.name),0);}
+    for definition in &content.locations {values.insert(format!("deaths.zone.{}",definition.name),0);}
     for (kind,count) in world.chronicle.retired_by_kind().iter().enumerate() {
         if *count>0 {values.insert(format!("events.{}",content.chronicle_kinds[kind].name),i64::try_from(*count).expect("event count fits"));}
     }

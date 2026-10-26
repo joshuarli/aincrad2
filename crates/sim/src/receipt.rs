@@ -230,7 +230,7 @@ impl World {
         if let Some(commitment)=commitment {
             let mut commitments=self.standing.commitments.reader();
             let prior=commitments.get(commitment.index()).expect("commitment ID is valid").receipt;
-            if prior.is_none_or(|prior|(self.chronicle[prior.index()].time,prior)>(self.time,id)) {
+            if prior.is_none_or(|prior|self.chronicle.get(prior.index()).is_some_and(|known|(known.time,prior)>(self.time,id))) {
                 self.standing.commitments.get_mut(commitment.index()).expect("an earlier receipt requires a mutable commitment").receipt=Some(id);
             }
         }
