@@ -115,6 +115,7 @@ impl World {
     }
     /// The incidents `holder` has on another's word that their own sight of `seen` shows to name the wrong doer.
     fn contradicted_by(&self,holder:PlayerId,seen:IncidentKey)->Vec<IncidentKey> {
+        if !self.content.incidents[seen.0.index()].lie_allowed {return Vec::new();}
         let store=&self.players[holder.index()].incidents;
         if !store.get(seen).is_some_and(|own|own.source.distance()<WORD) {return Vec::new();}
         store.held().iter().filter(|held|held.source.distance()>=WORD&&held.status!=IncidentStatus::Withdrawn&&self.same_act_other_doer(seen,held.key())).map(Incident::key).collect()
