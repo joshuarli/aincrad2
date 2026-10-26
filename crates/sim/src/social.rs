@@ -39,10 +39,10 @@ pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Vec<Message>}
 
-const COMMITMENT_PAGE_RECORDS:usize=256;
+pub(crate) const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
 const COMMITMENT_PAGE_RESERVE:usize=64;
-const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
+pub(crate) const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
@@ -1944,7 +1944,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     #[test]
     fn decoded_page_excess_is_folded_once() {
-        let count=u32::try_from(6*COMMITMENT_PAGE_RECORDS).unwrap();
+        let count=u32::try_from((COMMITMENT_DECODED_PAGE_CACHE+1)*COMMITMENT_PAGE_RECORDS).unwrap();
         let records:Vec<_>=(0..count).map(|raw| Commitment {
             id:CommitmentId(raw), created:SimTime(raw), created_by:PlayerId(0), recipient:PlayerId(0),
             proposal:Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(0),end:SimTime(1)}},

@@ -1132,6 +1132,7 @@ fn pack_meta_backing(value: &a2_content::PackMeta) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::social::{COMMITMENT_DECODED_PAGE_CACHE, COMMITMENT_PAGE_RECORDS};
     use crate::state::*;
     use a2_base::ids::*;
     use a2_base::{Permille, SimTime, Signed};
@@ -1679,7 +1680,7 @@ mod tests {
         let mut world = world();
         let base = world.standing.commitments.len();
         let events = u32::try_from(world.chronicle.len()).unwrap();
-        let count = 6 * 256;
+        let count = (COMMITMENT_DECODED_PAGE_CACHE + 1) * COMMITMENT_PAGE_RECORDS;
         let kind = world.content.chronicle_kinds.iter().find(|kind| kind.name == "commitment-kept").expect("fixture declares commitment-kept").id;
         for offset in 0..count {
             let id = u32::try_from(base + offset).unwrap();
@@ -1705,7 +1706,7 @@ mod tests {
             valid
         });
         let settled = state_allocation_bound(&world);
-        let page = u64::try_from(size_of::<Commitment>() * 256).unwrap();
+        let page = u64::try_from(size_of::<Commitment>() * COMMITMENT_PAGE_RECORDS).unwrap();
         assert!(audit.peak_bytes.saturating_sub(settled) >= page, "peak {} settled {settled} page {page} validation {valid:?}", audit.peak_bytes);
     }
 }

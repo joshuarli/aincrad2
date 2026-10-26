@@ -93,7 +93,7 @@ fn value(row:&BatchRow,name:&str)->Option<i64> {
     if boss.is_some_and(|boss|i64::from(boss)>=bosses) {return None;}
     match count {Count::Attempts|Count::Passed|Count::Refused=>Some(0)}
 }
-fn timing_metric(name:&str)->bool {name=="elapsed_micros"||name=="story.recognition_micros"||name=="decisions_per_second"||name.starts_with("ns_per_")||name.ends_with(".elapsed_nanos")||name.ends_with(".exclusive_nanos")||name.ends_with(".ns_per_invocation")}
+pub(crate) fn timing_metric(name:&str)->bool {name=="elapsed_micros"||name=="story.recognition_micros"||name=="decisions_per_second"||name.starts_with("ns_per_")||name.ends_with(".elapsed_nanos")||name.ends_with(".exclusive_nanos")||name.ends_with(".ns_per_invocation")}
 fn outcome(name:&str)->bool {name=="deaths"||name=="day"||name.starts_with("clear_day")||name.ends_with(".fallen_day")}
 fn rate(name:&str)->bool {name.starts_with("funnel.")&&name.ends_with("_permille")}
 /// Scale the measured bootstrap half-width by the square root of the pair count.

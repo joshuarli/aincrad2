@@ -1961,7 +1961,7 @@ mod tests {
         batch("1,2",&options(root.join("saved")),BatchScope::MetricsOnly).unwrap();
         batch("1,2",&options(root.join("screen")),BatchScope::Screen).unwrap();
         assert!(!root.join("screen/s1").exists()&&!root.join("screen/s2").exists());
-        let observed=|name:&str|matches!(name,"elapsed_micros"|"decisions_per_second"|"ns_per_decision"|"story.recognition_micros"|"peak_allocation_bound_bytes"|"peak_allocation_bound.observer_bytes"|"peak_allocation_bound.other_bytes"|"peak_allocation_bound.minute");
+        let observed=|name:&str|experiments::timing_metric(name)||name=="day100_ns_per_decision"||name.starts_with("peak_allocation_bound")||name.starts_with("allocation.total.");
         for (saved,screened) in read_rows(&root.join("saved")).unwrap().into_iter().zip(read_rows(&root.join("screen")).unwrap()) {
             assert_eq!((saved.seed,&saved.final_hash,&saved.invariant_error),(screened.seed,&screened.final_hash,&screened.invariant_error));
             let kept=|row:&BatchRow|row.metrics.values.iter().filter(|(name,_)|!observed(name)).map(|(name,value)|(name.clone(),*value)).collect::<BTreeMap<_,_>>();
