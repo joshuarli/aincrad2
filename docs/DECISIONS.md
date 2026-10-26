@@ -1773,3 +1773,16 @@ relationship with. The native controller reads them only of people it holds warm
 its decisions and every run hash are unchanged; an external controller sees fewer strangers. 10,000 people, three
 floors, three days: 1,009.6 G to 937.2 G instructions. *Reversed by* walking the place's people again in
 `observe_leisure_here`.
+
+### D210 — Do not spend a decision on what the world will refuse or defer
+Speed, 2026-10-26; class: mechanical, at lower fidelity under D206. Of 450,000 decision attempts in a 500-person,
+five-floor, 60-day run, 14 percent were refused by the world and retried up to three times. Two causes. A mourner
+offered a wake again after the world had refused it (nobody else there grieved the same person): 8.6 percent of all
+attempts; a refused `NotAllowedHere` now keeps the offer out of the next choice. A person waiting to join a party was
+woken by every proposal sent to them, and then offered any action, all but `Wait` refused until the party's episode
+ended: 11 percent of attempts were theirs; a message no longer interrupts that wait, and is read when the party
+starts. Replies to a joiner therefore come up to one episode (at most six hours) later. Twenty fresh seeds (361 to
+380, 500 people, five floors, 60 days) against the tree before: 14.90 T to 14.08 T instructions (-5.5 percent);
+paired medians of clear days 0 to -1 on floors 1 to 5 (intervals within +-3), deaths -4 (-10 to 3); floor 5 cleared
+in 17 of 20 against 15. This changes run hashes. *Reversed by* removing the `waiting_to_join` test in
+`send_proposal_message` and the `NotAllowedHere` test in the wake offer of `leisure::candidates`.

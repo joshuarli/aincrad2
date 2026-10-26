@@ -965,7 +965,7 @@ impl World {
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
         crate::world::room_for_one(&mut self.standing.messages);
         self.standing.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].standing.inbox.push(id);
-        if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})).map(|activity|activity.id) {
+        if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})&&!self.waiting_to_join(to)).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
             let leader=self.group_leader(to).unwrap_or(to);waiting.sort_by_key(|&member|(member!=leader,member));
             for &member in &waiting {
@@ -3140,6 +3140,19 @@ mod tests {
     #[test]
     fn deferred_party_join_attaches_only_after_current_episode_and_accounts_wait() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();assert!(w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();assert_eq!(w.players[2].party,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].cognition.waking_minutes,50);assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});assert!(w.parties[0].pending_members.is_empty());
+    }
+    #[test]
+    fn a_message_does_not_wake_who_waits_to_join_a_party() {
+        let mut w=fixture();w.announce_raid(PlayerId(2),BossId(0),LocationId(0),window()).unwrap();
+        w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();
+        w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);
+        w.join_party(PlayerId(0),PlayerId(2)).unwrap();assert!(w.waiting_to_join(PlayerId(2)));
+        let generation=w.players[2].wake_gen;w.decision_queue.clear();
+        w.send_proposal_message(PlayerId(1),PlayerId(2),CommitmentId(0));
+        assert!(w.players[2].activity.is_some(),"the wait for the party goes on");
+        assert_eq!(w.players[2].wake_gen,generation);
+        assert!(w.decision_queue.is_empty());
+        assert!(w.players[2].standing.inbox.len()==1,"the message waits to be read");
     }
     #[test]
     fn who_waits_to_join_a_party_is_read_from_the_listed_parties_as_from_them_all() {

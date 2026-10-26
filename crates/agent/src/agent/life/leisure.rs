@@ -125,7 +125,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if view.me.nerve.wandering_until.is_some()&&!safe {return only(promise+urge,Some(Action::Wait {minutes:u16::try_from(session).expect("session fits")}));}
     if !safe&&view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id)&&view.me.nerve.level>=3 {return vec![Candidate {score:promise+urge,acts:if view.me.nerve.level>=4 {vec![Act::LeaveParty]} else if !view.me.nerve.asked_turnback {vec![Act::AskTurnBack]} else {Vec::new()},action:None}];}
     if !safe&&(view.me.nerve.level>=3||view.here.players.iter().any(|other|(other.asked_turnback||other.nerve_band>=2)&&view.me.party.as_ref().is_some_and(|party|other.party==Some(party.id)))) {return safe_town(view,content,false).and_then(|town|route(view,content,town)).map_or(Vec::new(),|(to,_)|only(promise+urge,Some(Action::Travel {to})));}
-    if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).max_by_key(|tie|(tie.affinity,view.me.nerve.losses.iter().find(|loss|loss.deceased==tie.player).map_or(0,|loss|loss.acute_until),std::cmp::Reverse(tie.player))).map(|tie|tie.player) {return only(promise+urge,Some(Action::KeepWake {dead}));}}
+    if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&!view.failures.contains(&a2_protocol::Failure::NotAllowedHere)&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).max_by_key(|tie|(tie.affinity,view.me.nerve.losses.iter().find(|loss|loss.deceased==tie.player).map_or(0,|loss|loss.acute_until),std::cmp::Reverse(tie.player))).map(|tie|tie.player) {return only(promise+urge,Some(Action::KeepWake {dead}));}}
     if content.nerve.levels.len()==5&&safe&&stress>=rules.relax_from&&view.me.nerve.confided_day.is_none_or(|day|now(view).day()>=day+u32::from(content.nerve.confide_days)) {if let Some(to)=view.here.players.iter().filter(|other|view.relationships.with(other.player).is_some_and(|tie|tie.trust>=content.nerve.trust_from)).max_by_key(|other|(view.relationships.with(other.player).map_or(0,|tie|i32::from(tie.reliability[2])+i32::from(tie.affinity)+i32::from(tie.trust)),std::cmp::Reverse(other.player))).map(|other|other.player) {return only(promise+urge,Some(Action::Confide {to}));}}
     if let Some(action)=picnic(view,content) {return only(promise+urge,Some(action));}
     // An outing both came to is had while it can be, whatever else was meant.
@@ -543,6 +543,26 @@ mod tests {
         idle.time.minute_of_day = 200;
         idle.me.stress = 40;
         assert_eq!(offered(&idle), only(1400, relax(BATH)), "a strained one seeks ease at any hour they have free");
+    }
+
+    #[test]
+    fn a_wake_the_world_refused_is_not_asked_for_again() {
+        let dead = PlayerId(2);
+        let mut actor = person(0);
+        knows(&mut actor, FRIEND, 400);
+        knows(&mut actor, dead, 400);
+        actor.here.players.pop();
+        actor.relationships.last_mut().unwrap().dead = true;
+        actor.me.leisure.mourning_until = Some(actor.time.day + 1);
+        let keeps_wake = |actor: &Observation| {
+            let mut content = content();
+            content.nerve.levels = (1..=5).map(|level| a2_content::NerveLevelDef {at: level * 20, title: String::new(), modifiers: Vec::new()}).collect();
+            let observed = subjective(actor, &mut content);
+            candidates(&Deliberation::new(&observed, &content), &content).iter().any(|choice| choice.action == Some(Action::KeepWake {dead}))
+        };
+        assert!(keeps_wake(&actor), "a mourner with company offers a wake");
+        actor.failures = vec![Failure::NotAllowedHere];
+        assert!(!keeps_wake(&actor), "the world has just refused it");
     }
 
     #[test]
