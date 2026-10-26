@@ -118,7 +118,14 @@ owner reads one history (`make run SEED=1`) in which the new part reads clearly.
 **A balance judgment** uses the shipped pack without an easing overlay; a profile or overlay
 run is a labeled diagnostic variant. `worldlab health` labels a run canonical when it has
 1,000 players, floors 1 to 3, a cap of 7, 14, 30 or 180 days and no profile: the
-configuration the markers are written for. Stages: [ROADMAP.md](ROADMAP.md).
+configuration the markers are written for.
+
+**Progression stages** use the shipped pack, no easing overlay and the stall rule. Stage A: three floors
+with 200 people. Stage B: at least 18 of 20 seeds clear floor 5 in 60 days with 500 people. Then floor 10
+in 120 days with 1,000 people and a viable surviving front. Freeze reference-party battle bands at each
+stage. Classify each change as a mechanical fix, coordination, economy, pacing or difficulty; a pass
+obtained mainly by lowering difficulty is not qualification, and ablations show what each subsystem
+contributes. Status is in [BALANCE](BALANCE.md#open); sequencing in [ROADMAP](ROADMAP.md).
 
 - Three seeds smoke-test a change and judge nothing. Eight paired seeds screen a candidate.
   Twenty fresh seeds judge a gate, with the completion-proportion interval and its method

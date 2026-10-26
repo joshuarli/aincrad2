@@ -12,8 +12,7 @@ new `Incidents` variant. There is no external API, protocol, saved-state or
 incident-format change.
 
 The original deep-simulation implementation closed on 2026-10-12. Aincrad3 is paused.
-The unfinished Lean verification work is not a prerequisite; retain the existing
-verification, determinism and subjective-view guards.
+Retain the existing determinism and subjective-view guards.
 
 The original deep-simulation implementation closed on 2026-10-12. Incidents,
 impressions, presumed knowledge, expected answers, causal attribution, raid roster
@@ -96,7 +95,7 @@ release build or a population-performance claim.
 **Done means:** a human can inspect a held incident, select it from the displayed
 fields, queue it, submit it with an action and see the existing resolver's result.
 The implementation is complete; current sequencing and qualification prerequisites
-are owned by the [roadmap](ROADMAP.md#next).
+are owned by the [roadmap](ROADMAP.md).
 
 ## Deferred simulation work
 

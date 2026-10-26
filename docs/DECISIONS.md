@@ -1801,3 +1801,17 @@ worker's (with replay) from 11.78 to 3.35 GiB. The history page no longer says "
 that X kept word" for what a person saw for themselves; it still says it for what they were told. This
 changes run hashes and what the chronicle holds. *Reversed by* removing the `seen_tally` condition in
 `learn_belief_with_causes` and restoring the chronicle scan in `crime_evidence`.
+
+### D205 — Build the playable slice before qualifying at scale
+Owner decision, 2026-10-25. The next milestone is a person playing a 200-person realm on floors 1 to 3 of the
+shipped pack, from the Town of Beginnings to a floor boss or their death, with the history page telling that
+life among the simulated ones ([ROADMAP](ROADMAP.md#now-the-playable-slice)). Three floors with 200 people
+already clear in 20 of 20 seeds. Progression at 500 and 1,000 people, scaling to 10,000 players and 100 floors,
+the release-speed budget, owner-graded biography packets, memory-audit certificates and freeze packets no longer
+gate the roadmap; each is taken up when a person playing, or a later step, needs it. The Lean verification
+workspace is deleted (Aincrad3 owns the successor package; D122 to D127 and D129 to D132 are retired) and the
+gate catalogue moves to `xtask/gates.json`. A measurement is recorded in its commit body, not in a doc; a doc
+changes when the contract or current state it owns changes. Reason: in a month of about 4,200 commits, the last
+two weeks added six times as many lines to docs, experiments and verification as to the crates, every balance experiment needed twenty multi-GiB runs, and
+nothing anyone could play pulled the work forward. This replaces the sequencing of D196 and D192; D196's stop on
+speed work stands. *Reversed by* an owner decision to qualify a larger world first.

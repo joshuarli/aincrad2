@@ -2,7 +2,9 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Next task:** none is queued; take the work the user names. The cost-aware verification and performance campaign is closed and its record deleted: do not resume it, rerun its proofs, or reopen rejected speed trials. Release speed stays a known red at about 24.0M µs against 5,000,000 µs, and closing it is a requalification campaign, not a continuation. The biography packet is accepted by [D196](docs/DECISIONS.md#d196--accept-the-diagnostic-biographies-and-stop-the-speed-campaign), and the freeze packet is certified for seeds 1–3 under the owner's scope cut. Progression qualification is under way: three floors with 200 people pass (20 of 20) and five floors with 500 people do not (9 of 20), per [BALANCE](docs/BALANCE.md#open). Run its stages and the manual gates whenever the work needs them. The roadmap owns the separate storytelling prerequisites. The [text-client incident feature](docs/DEEP-SIMULATION.md) and history page-size target are complete; visual acceptance is out of scope. The original deep-simulation implementation is complete; Lean qualification is [paused and incomplete](docs/VERIFICATION-STATUS.md).
+**Now:** the playable slice ([ROADMAP](docs/ROADMAP.md#now-the-playable-slice), [D205](docs/DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)): a person plays a 200-person realm on floors 1 to 3 through the text client, then the browser client over the gateway. Progression at 500 and 1,000 people, scaling, release speed (a known red), biography grades and certificates do not gate it; take one up only when playing needs it.
+
+Record a measurement in its commit body. Change a doc only when the contract or current state it owns changes; do not add a doc, section or row per experiment.
 
 Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
 
@@ -21,7 +23,7 @@ Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequen
 
 ## Memory
 
-A 500-person, five-floor world holds about 4 to 5.5 GiB at day 60 and grows through the run, and `worldlab batch` runs several at once (`A2_WORKERS`). Memory is a shared, finite resource on this host: stay at or under about 80 percent of RAM counting everything else running, and never let swap grow. Before starting any batch, run or test sweep, size the workers from free memory and a measured per-worker figure; while it runs, watch the resident size of every aincrad process (`ps -axo rss,etime,args | rg 'worldlab|a2-server|cargo'`) and swap (`sysctl vm.swapusage`), not only the exit status. If resident size is still climbing past the figure you sized for, or swap moves, stop your own runs first and find out why. A run you left unwatched is a run you did not verify.
+A 500-person, five-floor batch worker peaks at about 1.8 GiB with `--metrics-only` and 3.4 GiB with replay over 60 days, grows through the run, and `worldlab batch` runs several at once (`A2_WORKERS`). Memory is a shared, finite resource on this host: stay at or under about 80 percent of RAM counting everything else running, and never let swap grow. Before starting any batch, run or test sweep, size the workers from free memory and a measured per-worker figure; while it runs, watch the resident size of every aincrad process (`ps -axo rss,etime,args | rg 'worldlab|a2-server|cargo'`) and swap (`sysctl vm.swapusage`), not only the exit status. If resident size is still climbing past the figure you sized for, or swap moves, stop your own runs first and find out why. A run you left unwatched is a run you did not verify.
 
 ## Topics
 
@@ -43,8 +45,6 @@ A 500-person, five-floor world holds about 4 to 5.5 GiB at day 60 and grows thro
 | Content authoring, cards, floors, level and price ladder, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [LADDER](docs/LADDER.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor import hazards](docs/floors/FLOOR-BRIEF.md), [floor guides](docs/floors/) |
 | Scaling to 10,000 players and 100 floors: measured limits and the order of work | [SCALING](docs/SCALING.md) |
 | Tuning, balance, performance, instrumentation and tiered verification | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md), [VERIFICATION-GATES](docs/VERIFICATION-GATES.md) |
-| Development-only formal verification | [workspace](verification/README.md), [status](docs/VERIFICATION-STATUS.md), [contracts](docs/VERIFICATION-CONTRACTS.md), [operations](docs/VERIFICATION-OPERATIONS.md), [matrix captures](docs/VERIFICATION-MATRIX.md), [trust boundaries](docs/VERIFICATION-TRUST.md) |
-| Retained review and reading records | [verification source review](docs/VERIFICATION-REVIEW.md), [verification report](verification/REPORT.md), [story reading](docs/story-reading/reader-1.md) |
 
 ## Crates
 

@@ -144,7 +144,8 @@ floor 2 opened, and is not on the critical path as defined here).
 
 ## Open
 
-- Stage B of [ROADMAP.md](ROADMAP.md) still fails. With the raid board of
+- Stage B ([TUNING](TUNING.md)) still fails. It does not gate the playable slice
+  ([D205](DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
   [D200](DECISIONS.md#d200--a-raider-waits-out-the-leaders-cooking) and
   [D201](DECISIONS.md#d201--any-formed-raids-leader-holds-to-it), frozen at commit `18a918d5`, on

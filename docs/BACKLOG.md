@@ -45,103 +45,20 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   `park/visual-acceptance-review` (parked on purpose), and the remotes `campaign-webgame` and
   `prototype/vendored-minisearch`.
 
-## Storytelling and release readiness
+## Storytelling
 
-The retained ten-seed review diagnostic uses 100 people, five floors, 90 days and
-`exercise.kdl`, with code identity
-`3484c694db2e049be9bc270a8746588d19d6df18e89cae7d21183c95df5b98a1` and content
-fingerprint `bf7a6a0b2dc50b8de6f25232bf8e822acee1fddec30b387b2d95e1ad7569f885`.
-All ten runs pass invariants, native determinism and replay. The matching scripted
-external-input witness also passes with four input frames and no paid calls.
-Sampled owned state peaks at 39,249,766 B total, or 392,498 B/player rounded up,
-against 393,216. Encoded chronicle peaks at 2,011 B/player-day against 2,048.
-The release memory gate's sampled daily bound remains a sample, not allocator RSS.
-The initial audit replay omitted daily validation and checkpoint cache allocations,
-and initialized packs through a different ownership path. Those lifecycle differences
-are corrected, and the audit now measures validation decoded-page peaks and tuning
-observer finalization. It writes `memory-audit.json` only when that measured peak
-covers the saved sample and is under 393,216 bytes per player. The earlier lower
-peak reports are not certificates for the original workload. The current tree has
-no new certificate for that workload.
-The normal executable must be frozen again before current-tree qualification.
-The observer sampled
-4,784,259,072 B of process-tree RSS during the complete batch and evaluation;
-that is a separate memory scope. Release speed fails at 21,817,781 µs against
-5,000,000. The performance lease and interval host checks covered the command.
-This overlay batch is a 90-day review diagnostic, not full release acceptance or
-progression qualification. Its retained worlds have a current review-validation
-consumer under `.work/tmp/frozen-review-bindable/`.
-
-The [current delegated AI review](../experiments/review-3484c694db2e/README.md)
-contains 100 completed biographies with validated source identities. It fails at
-median 6/12 against 8/12. Five percent score 4 or below, satisfying that separate
-limit. The owner asked the assistant to do the reading. This assessment does not
-establish the human review required by the existing acceptance contract. Owner decision,
-2026-10-24 (D196): the owner accepts this 100-life packet as the human review. The acceptance
-binds the code and content identities recorded above; reuse after a freeze must re-establish
-matching runs and review text. Repeated
-betrayals, money losses and mourning often lack a continuing pursuit or a causal
-connection. The stronger entries show goals, skills or belief-led choices.
-Cognition acceptance has not passed. The earlier ungraded review packets and
-advisory scores remain historical inputs.
-
-The release profile now uses one codegen unit. Five additional valid interleaved pairs on the
-same seed-10 workload measured a baseline median of 26,674,159 µs and a candidate median of
-25,833,873 µs. All five pairs favored the candidate by 751,921–1,112,349 µs, with a median
-paired difference of -875,574 µs. Final hashes and the 39,184,158-byte owned-state bound were
-unchanged. The worldlab executable is now 36,809,352 bytes, down from 53,258,632 bytes. The
-`a2-server` binary is 15,283,256 bytes, down from 23,330,392 bytes. The Linux x86_64 gateway
-binary size gate is unavailable on this macOS arm64 host. The speed gate still fails; one run
-of the normal Cargo artifact took 25,078,652 µs. These seed-10
-comparisons remain diagnostic and are not the ten-seed review packet.
-
-The current frozen seed-1 rendered `worldlab prose --no-decisions` report passes
-the three P3 prose checks: 5.0% shared lines, 80 sentence shapes per 100 lines,
-and mean life-story length 580 characters in the world measure and 556 rendered.
-The overall command fails on two vague referents: an unnamed guild on floor 4
-and a promise without terms on floor 5. Watch measures remain diagnostic.
-The authored templates now name the bound guild and describe the refusal as
-turning down an offer. Both focused render/lint regression tests pass. The saved
-world's complete prose command has not been rerun with the revised packs.
-The earlier 4.0%, 78 and 558/552 results belong to an older diagnostic world.
-
-The cost-aware gate runner is documented in
-[tiered verification gates](VERIFICATION-GATES.md). Its bounded checks do not replace the
-release-speed budget or make progression qualification ready. Gate-command durations are
-observational and do not provide paired release measurements. No simulator optimization
-was selected from the gate-runner work. The current performance candidate reuses a
-`CommitmentReader` in the `attended_player_mask` loop, caches up to four decoded sealed pages,
-and uses bounded zstd level-1 decoding for propagation and commitment history. Five valid
-paired seed-10 release runs favored the commitment codec by 1,751,726–3,142,732 µs, with a
-median paired difference of -2,376,304 µs and identical world hashes. Owned state is
-39,184,158 bytes (391,842 B/player against 393,216), and the worldlab executable is
-36,809,352 bytes after the release profile change, down from 53,258,632 bytes. The
-release-speed gate remains failed. The current matching packet and failed delegated review are recorded above. A later
-performance candidate requires matching runs and review text before reusing that reading.
-This comparison does not qualify progression.
-
-The seed-1, 100-person, five-floor, 90-day history page is 8,919,115 bytes and has
-2,244 sheets. The user accepted this page despite its size being above the
-former 8.5 MB target. Keep this as the accepted 100-person reference; the separate
-200-person page is diagnostic only. The report shares unchanged gear through a
-represented item-kind sheet and omits item-kind sheets with no run representation.
-Inventory, lots, equipment, fight rewards, kept cooking or fishing bouts, and first
-dish, fish or plant records keep their item-kind sheets.
-
-The theft story names an amount only when its optional amount span is present.
-Remaining historical questions are whether battle narration needs spouse or errand
-context and whether insect head, damaging-graze and bleeding-death wording reads
-correctly in current fights. Daily theft streaks were observed, but no rate-limit
-policy was adopted. Other recognition and telling work belongs to
-[STORY](STORY.md#8-open).
-
-## Qualification status
-
-Progression qualification is not ready. The [roadmap](ROADMAP.md#next) owns its
-prerequisites and sequence.
-
-Later addition: body-plan sheets should show a wireframe with named parts and where
-blows land, rather than only a list or strip.
+- **Lives without a thread.** In the 100-life reading accepted by
+  [D196](DECISIONS.md#d196--accept-the-diagnostic-biographies-and-stop-the-speed-campaign), repeated
+  betrayals, money losses and mourning often lack a continuing pursuit or a causal connection; the
+  stronger lives show goals, skills or belief-led choices.
+- **Prose.** Two vague referents (an unnamed guild on floor 4, a promise without terms on floor 5) have
+  template fixes with passing render and lint tests; `worldlab prose` has not been rerun on a saved world.
+- **Open wording.** Whether battle narration needs spouse or errand context, and whether insect head,
+  damaging-graze and bleeding-death wording reads correctly. Daily theft streaks were observed; no rate
+  limit was adopted. Other recognition and telling work belongs to [STORY](STORY.md#8-open).
+- **Body-plan sheets** should show a wireframe with named parts and where blows land, not only a list.
+- **Release speed** misses its budget (about 24,000,000 µs against 5,000,000); [PERF](PERF.md) owns the
+  measurement. It does not gate the roadmap ([D205](DECISIONS.md#d205--build-the-playable-slice-before-qualifying-at-scale)).
 
 ## Browser prototype
 
@@ -172,4 +89,3 @@ Cooking's poorest-tenth guard and demonstrated use of each extension remain in
 [COOKING](COOKING.md); battle findings and the old morale-cascade bound need current
 evidence under [battle status](battle/STATUS.md). SDK/gateway/Harbor implementation is
 complete; its closeout did not run full workspace CI or optional model trials.
-Formal-verification obligations belong to [verification status](VERIFICATION-STATUS.md).
