@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A24",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a24-projectile-after-release.jsonl",
-  "case": "a24-launched-projectile-source-lost",
-  "control": "a24-launched-projectile-opponent-source-loss-control",
-  "contrast_field": "/steps/9/input/destroy/actor",
-  "scope": "Launched projectile after its source is lost versus opponent-source loss; bounded to this launched ability."
-}

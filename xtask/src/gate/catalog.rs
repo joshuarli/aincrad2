@@ -115,7 +115,7 @@ pub struct RustCase {
 
 impl Manifest {
     pub fn load(root: &Path) -> Result<Self, String> {
-        let path = root.join("verification/gates.json");
+        let path = root.join("xtask/gates.json");
         let text = fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
         let manifest: Self = serde_json::from_str(&text).map_err(|error| format!("{}: {error}", path.display()))?;
         manifest.validate()?;

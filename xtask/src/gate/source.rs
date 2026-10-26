@@ -45,7 +45,7 @@ pub fn snapshot(root: &Path, explicit_paths: &[String], base: Option<&str>) -> R
     add_field(&mut hasher, b"a2-source-snapshot-v1");
     add_field(&mut hasher, head.as_bytes());
     add_field(&mut hasher, compare.as_bytes());
-    for input in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain", ".cargo/config.toml", ".cargo/config", "verification/gates.json"] {
+    for input in ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "rust-toolchain", ".cargo/config.toml", ".cargo/config", "xtask/gates.json"] {
         hash_path(root, &mut hasher, input)?;
     }
     add_field(&mut hasher, content_fingerprint.as_bytes());

@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A24",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a24-projectile-pre-release.jsonl",
-  "case": "a24-projectile-source-lost-before-release",
-  "control": "a24-projectile-source-lost-after-release-control",
-  "contrast_field": "/steps/8/input/advance/to",
-  "scope": "Source loss at tick 11 before projectile release versus after release at tick 13; only this projectile timing boundary is covered."
-}

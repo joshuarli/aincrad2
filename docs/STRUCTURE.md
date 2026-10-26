@@ -1,7 +1,6 @@
 # Repository structure and contracts
 
-aincrad2 is a Rust monorepo for the simulation, native tools and local realm server.
-The development-only `verification/` tree is a separate Lean and Rust workspace. This
+aincrad2 is a Rust monorepo for the simulation, native tools and local realm server. This
 document owns the crate list, dependency boundaries, formats, versions and change
 checklists.
 
@@ -65,15 +64,12 @@ aincrad2/
 │   ├── apothecary/ cast/ garden/ icons/ larder/ whimsy/   floor-independent definitions
 │   └── cards/            content-card packs as received (JSON); not compiled
 ├── experiments/          content overlays, batch configs and report scripts
-├── verification/         separate Lean specification, Rust adapter and bounded evidence corpus
 ├── tests/
 │   ├── battle/           test layer over the battle rules (content/), scenarios/, floors/
 │   ├── cards/sample/     a small card pack for the card checker's tests and the pack prompt
 │   └── conformance/      protocol wire fixtures the protocol tests round-trip
 └── docs/
 ```
-
-The verification workspace and its limits are described in [verification/README.md](../verification/README.md).
 
 ## 3. Dependency boundaries
 

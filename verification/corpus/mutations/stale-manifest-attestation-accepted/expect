@@ -1,5 +1,0 @@
-class harness
-paths verification/adapter/src
-# The mutant accepts an old attestation when only the manifest bytes have changed.
-# Detector: the focused driver self-test no longer sees a stale-manifest-digest refusal.
-selftest ops::release::tests::stale_attestation_reuse_is_refused

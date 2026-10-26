@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A11",
-  "trace_source": "verification/corpus/matrix/world-time-pairs/a11-stale-wake.jsonl",
-  "case": "t-a11-stale-wake-after-supersede-case",
-  "control": "t-a11-current-wake-after-supersede-control",
-  "contrast_field": "/params/queue/7/generation",
-  "scope": "This pair contrasts stale and current wake generations after a superseding wait, before a decision is scheduled; it does not exercise restore."
-}

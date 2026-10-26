@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A20",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a20-neck-sever.jsonl",
-  "case": "a20-neck-sever",
-  "control": "a20-head-sever-control",
-  "contrast_field": "/params/script/0/effect/sever/tag",
-  "scope": "Same linked anatomy with the sever target changed from neck tag 3 to head tag 1; no broader target preference claim."
-}

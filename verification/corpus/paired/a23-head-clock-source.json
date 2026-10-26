@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A23",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a23-head-clock-source.jsonl",
-  "case": "a23-surviving-head-clock",
-  "control": "a23-submitted-clock-source-lost-control",
-  "contrast_field": "/steps/1/input/destroy/part",
-  "scope": "One head loss leaves the separately submitted head clock live versus removing that clock's source; no other ability slots are covered."
-}

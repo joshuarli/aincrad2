@@ -1,7 +1,7 @@
 # Tiered verification gates
 
 Use the gate catalogue to choose a bounded correctness check for a change. The catalogue
-is [`verification/gates.json`](../verification/gates.json). `cargo xtask gate` applies it.
+is [`xtask/gates.json`](../xtask/gates.json). `cargo xtask gate` applies it.
 The gates do not replace Make targets or progression owner procedures.
 
 ## Plan and run a bounded check
@@ -67,5 +67,5 @@ progression or another gate. Existing Make commands keep their current behavior.
 
 Recorded command durations are local verification observations. They are not paired
 performance results. Release-speed decisions still use the uninstrumented `worldlab batch`
-gate described in [PERF](PERF.md). The catalogue does not change progression seed counts,
-qualification evidence or the pending biography owner grade.
+gate described in [PERF](PERF.md). The catalogue does not change progression seed counts
+or qualification evidence.

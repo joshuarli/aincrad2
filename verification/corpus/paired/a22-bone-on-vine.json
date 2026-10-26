@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A22",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a22-bone-on-vine.jsonl",
-  "case": "a22-bone-wound-on-vine",
-  "control": "a22-vine-wound-on-vine-control",
-  "contrast_field": "/params/wounds/1/tissues/0",
-  "scope": "One bone-only wound on a vine-tissue part versus the same wound definition changed to vine tissue; only tissue compatibility is covered."
-}

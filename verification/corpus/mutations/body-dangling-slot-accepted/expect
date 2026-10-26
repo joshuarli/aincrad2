@@ -1,8 +1,0 @@
-class semantic
-paths crates/battle
-# A dangling body slot reaches admission when the body-local slot check is removed. Detector: the initial result class.
-detector result
-cases body-dangling-slot
-command conform
-corpus verification/corpus/battle/anatomy.trace.jsonl
-mode trace

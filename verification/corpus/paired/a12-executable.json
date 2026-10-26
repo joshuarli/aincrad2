@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A12",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a12-mutual-lethal.jsonl",
-  "case": "a12-mutual-lethal",
-  "control": "a12-single-survivor-control",
-  "contrast_field": "/params/anatomy/actors/1/vitality",
-  "scope": "Same-tick first lethal strike and reply with actor 1 vitality 15 versus 1000; no general settlement or projectile claim."
-}

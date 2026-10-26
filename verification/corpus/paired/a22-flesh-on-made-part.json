@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A22",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a22-flesh-on-made-part.jsonl",
-  "case": "a22-flesh-on-prosthetic",
-  "control": "a22-biological-part-control",
-  "contrast_field": "/params/actors/1/injuries/0/prosthetic",
-  "scope": "Same sound part and flesh-wound input with prosthetic ID 0 versus no prosthetic ID (-1); the made part blocks the wound and the biological part is eligible. No fabrication transition."
-}

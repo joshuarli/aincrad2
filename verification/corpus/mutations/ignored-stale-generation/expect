@@ -1,9 +1,0 @@
-# A wake whose generation is not the person's current one is processed as if it were current.
-# Detector: the world answers with a request or an ended episode the model does not state.
-class semantic
-paths crates/sim
-command conform
-mode trace
-detector divergence:result
-corpus verification/corpus/time/mutation.jsonl
-cases mt-stale

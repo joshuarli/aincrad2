@@ -1,8 +1,0 @@
-class semantic
-paths crates/battle
-# A blow whose chosen part cannot be struck falls back to the weighted draw instead of finding nothing: an aimed head blow lands on the torso. Detector: the events of the step.
-detector events
-cases f-same-tick-aimed-part-lost-is-a-miss
-command conform
-corpus verification/corpus/battle/fight.trace.jsonl
-mode trace

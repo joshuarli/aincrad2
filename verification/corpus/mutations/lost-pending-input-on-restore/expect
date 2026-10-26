@@ -1,9 +1,0 @@
-# A restored world forgets the request it was waiting on.
-# Detector: the restored state differs from the checkpointed one in its pending request.
-class semantic
-paths crates/sim
-command conform
-mode trace
-detector divergence:post
-corpus verification/corpus/time/mutation.jsonl
-cases mt-restore-request

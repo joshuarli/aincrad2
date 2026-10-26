@@ -8,6 +8,3 @@ __pycache__/
 /.claude/worktrees/
 tools/protocol-export/target
 
-# Verification layer
-/verification/lean/.lake/
-/verification/adapter/target/

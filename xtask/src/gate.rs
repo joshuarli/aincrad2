@@ -676,9 +676,9 @@ mod tests {
     #[test]
     fn process_supervision_source_selects_cleanup_cases() {
         let manifest = Manifest::load(&root()).unwrap();
-        let plan = plan::select(&manifest, &Request { paths: vec!["xtask/src/gate/process.rs".into(), "verification/gates.json".into()], cases: Vec::new(), components: Vec::new(), tier: Tier::Edit }).unwrap();
+        let plan = plan::select(&manifest, &Request { paths: vec!["xtask/src/gate/process.rs".into(), "xtask/gates.json".into()], cases: Vec::new(), components: Vec::new(), tier: Tier::Edit }).unwrap();
         let selected = plan.selected.iter().find(|selection| selection.gate_id == "tooling/process-supervision").unwrap();
-        assert_eq!(selected.reasons, vec!["changed path verification/gates.json", "changed path xtask/src/gate/process.rs"]);
+        assert_eq!(selected.reasons, vec!["changed path xtask/gates.json", "changed path xtask/src/gate/process.rs"]);
         let gate = manifest.gates.iter().find(|gate| gate.id == selected.gate_id).unwrap();
         assert!(matches!(&gate.runner, catalog::Runner::RustTests { cases } if cases.iter().any(|case| case.selector == "gate::process::tests::normal_parent_exit_stops_remaining_processes_in_its_group") && cases.iter().any(|case| case.selector == "gate::process::tests::timeout_terminates_and_reaps_the_process_group") && cases.iter().any(|case| case.selector == "gate::process::tests::cancellation_terminates_and_reaps_the_process_group") && cases.iter().any(|case| case.selector == "gate::process::tests::libtest_selector_listing_requires_the_exact_name_and_marks_ignored") && cases.iter().any(|case| case.selector == "gate::process::tests::libtest_run_summary_requires_one_started_and_completed_expected_test")));
     }

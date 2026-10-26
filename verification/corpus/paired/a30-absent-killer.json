@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A30",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a30-absent-killer.jsonl",
-  "case": "a30-absent-killer-credited",
-  "control": "a30-killer-present-control",
-  "contrast_field": "/steps/7/input/medical-death/actor",
-  "scope": "Remove the recorded killer versus another ally before tick 60; only this delayed-death attribution path is covered."
-}

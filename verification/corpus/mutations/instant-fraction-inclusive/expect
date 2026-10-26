@@ -1,6 +1,0 @@
-class semantic
-paths crates/base
-# The constructor admits the first noncanonical millisecond fraction.
-detector result-mismatch
-cases fnd-hard-0002 fnd-hard-0006 fnd-hard-0018
-cases-file verification/corpus/foundation/hardening.jsonl

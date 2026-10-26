@@ -1,8 +1,0 @@
-# Without the alive guard, a dead actor can start the same Wait episode as the live control.
-class semantic
-paths crates/sim
-detector divergence:result
-cases dead-actor-new-action
-command conform
-corpus verification/corpus/mutations/dead-actor-new-action/cases.jsonl
-mode trace

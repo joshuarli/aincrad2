@@ -1,6 +1,0 @@
-{"v":1,"id":"fx-mw-001","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"9223372036854775807"}}}
-{"v":1,"id":"fx-mw-002","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"quotient-overflow"}}}
-{"v":1,"id":"fx-mw-003","profile":"reference-v1","impl":"IMPL","result":{"refused":{"class":"quotient-overflow"}}}
-{"v":1,"id":"fx-mw-004","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"-1"}}}
-{"v":1,"id":"fx-mw-005","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"divisor-not-positive"}}}
-{"v":1,"id":"fx-mw-006","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"divisor-not-positive"}}}

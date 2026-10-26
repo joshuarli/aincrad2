@@ -1,7 +1,0 @@
-# A mutated engine makes a refusal depend on another person's hidden purse.
-# Detector: paired-view-differs. Command: the information-boundary paired-world run.
-detector paired-view-differs
-class semantic
-paths crates/sim
-command info
-cases refusal-with-another-purse

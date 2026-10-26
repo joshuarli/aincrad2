@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A30",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a30-downed-boss.jsonl",
-  "case": "a30-downed-boss",
-  "control": "a30-fatal-boss-control",
-  "contrast_field": "/params/anatomy/species/downed",
-  "scope": "Same boss strike with downed behavior enabled versus disabled; settlement and loot are not represented."
-}

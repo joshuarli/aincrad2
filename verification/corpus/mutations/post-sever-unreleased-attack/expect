@@ -1,8 +1,0 @@
-class semantic
-paths crates/battle
-# Losing the source of an action still in startup no longer cancels it: the severed tail still lashes. Detector: the events of the step.
-detector events
-cases f-projectile-cut-before-release f-tail-lash-cut-in-startup
-command conform
-corpus verification/corpus/battle/fight.trace.jsonl
-mode trace

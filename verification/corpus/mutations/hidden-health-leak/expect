@@ -1,7 +1,0 @@
-# A mutated engine lets a person's unseen health show on a stranger's view.
-# Detector: paired-view-differs. Command: the information-boundary paired-world run.
-detector paired-view-differs
-class semantic
-paths crates/sim
-command info
-cases health-of-another

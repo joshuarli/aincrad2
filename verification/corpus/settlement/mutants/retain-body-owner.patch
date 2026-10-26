@@ -1,7 +1,0 @@
---- a/crates/sim/src/encounters.rs
-+++ b/crates/sim/src/encounters.rs
-@@ -587,3 +587,3 @@
-                         encounter.settled=true;
--                        for &player in &encounter.participants {self.encounter_owners[player.index()]=None;}
-+                        for &player in &encounter.participants {self.encounter_owners[player.index()].as_mut().expect("body binding exists").terminal=true;}
-                         assert!(!self.encounter_boundaries.iter().any(|boundary|boundary.id==encounter.id),"terminal encounter has unconsumed world changes");

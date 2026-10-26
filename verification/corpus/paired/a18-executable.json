@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A18",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a18-ward-timing.jsonl",
-  "case": "a18-active-ward",
-  "control": "a18-expired-ward-control",
-  "contrast_field": "/params/fight/abilities/4/effects/0/protect/ticks",
-  "scope": "Active 12-tick ward versus a 3-tick ward in the same restricted-blow sequence; no general interception policy."
-}

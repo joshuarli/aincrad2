@@ -1,7 +1,0 @@
-class semantic
-paths crates/battle
-detector post
-cases f-same-side-helper-credited
-command conform
-corpus verification/corpus/battle/fight.trace.jsonl
-mode trace

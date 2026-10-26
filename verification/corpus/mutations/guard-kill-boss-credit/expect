@@ -1,8 +1,0 @@
-class semantic
-paths crates/battle
-# A kill is credited whatever side the killer is on: a guard that strikes its own boss down is credited the kill. Detector: the post state (kills, last hit).
-detector post
-cases f-friendly-fire-kill-no-credit f-guard-strikes-the-boss-down
-command conform
-corpus verification/corpus/battle/fight.trace.jsonl
-mode trace

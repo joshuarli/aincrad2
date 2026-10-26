@@ -697,7 +697,7 @@
       "paths": [
         "xtask/src/gate/",
         "xtask/src/gate.rs",
-        "verification/gates.json"
+        "xtask/gates.json"
       ],
       "tier": "edit",
       "impact": "verification-selection",
@@ -958,7 +958,7 @@
       "owner": "xtask/src/gate/process.rs",
       "paths": [
         "xtask/src/gate/process.rs",
-        "verification/gates.json"
+        "xtask/gates.json"
       ],
       "tier": "edit",
       "impact": "child-timeout-cancellation-and-reaping",

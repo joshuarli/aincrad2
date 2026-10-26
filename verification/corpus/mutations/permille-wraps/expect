@@ -1,6 +1,0 @@
-class semantic
-paths crates/base
-# Permille::new wraps modulo 1001 instead of clamping into 0..=1000.
-detector result-mismatch
-cases fnd-00603 fnd-00607 fnd-00609 fnd-00619 fnd-00621
-cases-file verification/corpus/foundation/requests.jsonl

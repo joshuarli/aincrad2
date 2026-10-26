@@ -1068,61 +1068,22 @@ value to defend. *Reversed by* moving the ones that stay into `crates/base/src/c
 checked-in baseline when the experiments end, and deleting those that do not.
 
 ### D122 — The verification layer lives in its own workspace, so the engine identity does not move
-Lean verification campaign, 2026-10-12. `verification/` at the repository root holds a Lean package and a separate
-Cargo workspace (`verification/adapter`, its own `[workspace]` and `Cargo.lock`) that depends on the production
-crates by path. It is not a member of `crates/*`. The engine semantics ID hashes every `.rs`/`.toml` of the causal
-crates plus root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml`, `docs/NUMERIC-ENVELOPE.md`,
-`tools/engine_identity.rs` and `.cargo/config.toml` (`tools/engine_identity.rs:80-94`); a member crate changes
-`Cargo.lock` and so every release's identity. A nested workspace calling `a2-base`, `a2-content`, `a2-protocol`,
-`a2-sim`, `a2-battle`, `a2-runtime` and `a2-release` built cold in 2 m 20 s and left the root `Cargo.toml` and
-`Cargo.lock` byte-identical. The adapter's `verif` profile mirrors `iteration` (overflow checks on); its only
-dependencies are `serde`, `serde_json`, `blake3` and `lexopt`; its tool is Rust, not Python. The adapter-linked
-engine is a distinct build from the shipped executable and is recorded as such. *Reversed by* an owner decision
-that accepts an identity change for a `crates/verification` member.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D123 — Lean policy: core only, two gates
-Lean 4.34.1, core library only (no Mathlib, no Batteries), an empty Lake manifest. Two gates are both required
-because each misses what the other catches: an audit executable running `Lean.collectAxioms` on every registered
-theorem, allowing exactly `propext`, `Classical.choice` and `Quot.sound` and failing on `sorryAx`, any other axiom,
-`Lean.ofReduceBool` (the `native_decide`/`bv_decide` footprint) and a missing theorem, direct or transitive; and
-`leanchecker --fresh` for kernel replay, which exits 0 on a module that uses `sorry` or a custom axiom. No
-independent external checker is qualified. Statements are frozen by their reviewer; review independence is a fresh
-review lane that sees only the contract, the elaborated statement and its definitions. *Reversed by* a qualified
-independent checker joining the gate, or by moving the toolchain pin.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D124 — The adapter drives the public surface; read-only hooks arrive once
-Conformance transitions go through `World::apply`, `submit_external`, `apply_external_policy`, `run_until`,
-`advance_bounded`, snapshot/restore and `GameSession`. The `pub(crate)` primitives (`propose`, `reply`, `record`,
-`schedule`, `create_item`, `transfer_item`, `destroy_item`, `consume`, `pay_sink`) are specified in Lean and
-exercised through the `Act` that reaches them; one that no `Act` reaches gets an owner-crate test driver. One
-integrator commit adds read-only `pub fn` accessors with parity tests (money and ownership checks split out of
-`validate_invariants`, `GameSession` input and plan state, future-causal `World` fields, battle counters); it
-changes the semantics ID once and earlier evidence is regenerated. *Reversed by* making the primitives public.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D125 — Where the code and the documents disagree, the specification states the code and marks it `observed`
-`reference-v1` states what the code does where no decision settles it, marks the clause `observed`, and lists both
-readings in the debt register; it never changes the code to match its own reading. Mapped structures: `ItemOwner`
-has five variants and no escrow type; a source's generation is constant 0 and rebinding is by clock generation;
-the decisive-death tide is `max(relative + step, surging).min(bound)`; a grouped vital part skips the vital check
-and a subtree goes Gone without a per-child `PartLost`; a blind viewer keeps species and threat. A behavior a
-contract wants and the code lacks (regrowth, replacement) is `future-profile`, and `reference-v1` refuses it.
-Content reachable from decision code (`BossDef.phases`, the battle pack's `bridge` and `bosses`) is audited read by
-read, with paired-world content mutations. *Reversed by* an owner decision on each `observed` clause.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D126 — Engine defects found by the verification are fixed only when they are safety defects
-Owner, 2026-10-12. A disagreement where the engine is wrong is recorded with a minimal reproducer. The campaign
-fixes it only if it is a panic or overflow, a violated ownership or money-accounting invariant, an information
-leak, or a corrupted save/restore: test first, its own `fix:` commit, minimal, no tuning, then a three-seed batch
-and compare. Gameplay semantics, balance, content, calibration and pacing are never changed. The real recovery
-drills may run a local PostgreSQL 18 container from `crates/server/compose.yaml` on `127.0.0.1`, data under
-`.work/`, removed afterwards. *Reversed by* the owner widening or narrowing either permission.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D127 — Registers are sharded per domain and evidence lives outside the tree
-Contract, transition, extraction and surface registers are one file per domain, merged by the tool; evidence runs
-and logs go under `.work/evidence/<subject>/` and are referenced by BLAKE3 identity from the dossier; committed are
-generators, minimized regressions, literal wire fixtures, registers and the Lean source. The gates join `make ci`
-only at the close and only if their warm cost is under five minutes. The existing paired-world mechanism
-(`blindness_tests.rs`) is extended, not replaced. *Reversed by* merging the registers or committing evidence.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D128 — A combatant that has fallen lands nothing, and only the living retreat
 Owner, 2026-10-13. A blow released on a tick still landed after an earlier blow of that tick killed, downed or
@@ -1135,63 +1096,16 @@ such a fight, and reverses the reading that a released blow survives its source.
 that simultaneous lethal blows trade.
 
 ### D129 — Review subjects bind complete claims without granting approval
-Lean verification campaign, 2026-10-13. `contracts subjects` exports the exact
-current statement, profile-tree, formal-registry and reviewed-claim identity through
-the same computation as certificate validation. Export requires trusted, frozen
-inputs and refuses the complete report on invalid bindings; it does not execute
-proofs, authenticate reviewers, refresh stored hashes, or approve claims. Fresh
-independent reviews approve sixteen complete model claims and reject the remaining
-thirty-nine formal-pass candidates; accepted Lean declarations alone do not approve
-a larger public sentence. The independently reviewed `bridgeBossFault_none` is
-registered to resolve the missing binding without approving REL-02. The release
-model also carries a decoder-success witness in its staged World value and continues
-the exact pooled budget through the other five packs; this changes only verification
-types, not production formats or execution. *Reversed by* a separately reviewed
-evidence contract or a changed complete claim, never by silently narrowing premises.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D130 — Complete selection and executed pairs stay separate from qualification
-Lean verification campaign, 2026-10-13. Five new retention declarations close the
-always-empty-selection proof gap without changing definitions, statements or
-premises; a fresh reviewer approves the complete FND-08 model claim with those
-declarations added. Thirty contract registers had status keys absent from their
-evidence lists, and REL-02 lacked its required conformance status. Preserve every
-existing result, add those missing evidence obligations, and mark the absent result
-not-run; do not relax the exporter or turn a missing result into a pass. Typed pair
-reports distinguish actual server, adapter/oracle execution and supplied observations,
-bind complete captured conversations, and retain terminal worker failures even when
-their bounded queue is full. These verification-only `/4` reports remain developmental,
-not nominated-build qualification or runtime admission. *Reversed by* a fresh complete
-claim review or separately qualified execution capability, never by header relabeling.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D131 — Proof admission requires the same retained build, audit and kernel subject
-Lean verification campaign, 2026-10-13. Raw kernel replay accepts admitted results,
-so the breaking dossier `/5` replaces `kernel-replay` credit with `audited-proof`:
-fresh cache-free source build, fixed statement/axiom audit against a retained registry,
-then fresh replay with the retained Lean runtime. One deadline and before/after byte
-checks bind the source, compiled closure, audit executable and runtime to that subject.
-Reproduction also checks the exact input roster and each copied destination against
-the independent nomination; a new immutable baseline cannot legitimize altered copies.
-Independent review closes both admission findings without authenticating the unsigned
-reports or qualifying the Rust implementation. Subprocess supervision and actual
-closing execution remain separate gates. *Reversed by* a separately reviewed proof
-capability, never by accepting raw checker success or silently upgrading old dossiers.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D132 — Cleanup authority ends before exclusive invocation shutdown
-Lean verification campaign, 2026-10-13. A reaped child ID can name an unrelated
-process group, so verification supervisors reserve group identity with an unreaped
-same-driver anchor and consume numeric signaling authority once. A real status-
-collection probe, one outstanding signal-helper permit and retained pending
-children/workers prevent failed cleanup from granting another effectful phase.
-Shutdown requires a mutable owner borrow: a live guard or reserved group makes the
-old shutdown-then-signal sequence a compiler error. Independent helper review and
-the exact compiler-negative regression close that module's finding; consumer and
-CLI adoption are separate obligations. Initial configuration supports Linux only;
-macOS is refused until descriptor-spawn ordering is audited. Linux requires a
-trusted kernel proc mount; helpers launch the executing inode through
-`/proc/self/exe`, including after a nested build replaces its pathname.
-No unsafe code, new
-dependency or production contract changes. *Reversed by* an independently reviewed
-reservation mechanism or target audit, not a numeric-ID fallback or implicit retry.
+Retired by D205: the Lean verification workspace is deleted.
 
 ### D133 — One ladder sets the levels and money of floors 1 to 100
 Ascent content campaign, 2026-10-16. `a2_content::ladder` is the one source of what a floor's creatures are
@@ -1654,7 +1568,7 @@ look-alikes without an ingredient group.
 Owner decision, 2026-10-21. Continue development in aincrad2 while aincrad3 is paused
 for Goose development. The immediate task is [incident inspection and sharing in the
 text client](DEEP-SIMULATION.md); the original deep-simulation implementation is complete.
-Lean qualification remains [paused and incomplete](VERIFICATION-STATUS.md), and neither
+Lean qualification remains paused and incomplete (retired by D205), and neither
 finishing it nor completing the port is a prerequisite for this client follow-up.
 This replaces the port-first sequencing in D84–D85 without changing simulation rules,
 qualification criteria or the meaning of retained evidence. Later balancing and broader

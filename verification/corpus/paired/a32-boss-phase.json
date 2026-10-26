@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A32",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a32-boss-phase.jsonl",
-  "case": "a32-boss-phase-skipped",
-  "control": "a32-boss-phase-continues-control",
-  "contrast_field": "/params/fight/abilities/5/effects/0/strike/power",
-  "scope": "Case kills the decisive boss before the scheduled phase; control reaches the bounded doctrine-1 phase with active visual observer IDs recorded. This covers that phase record only, not an unobserved-phase case or any observer knowledge/belief update."
-}

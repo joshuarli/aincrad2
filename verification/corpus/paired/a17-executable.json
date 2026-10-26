@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A17",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a17-preferred-head.jsonl",
-  "case": "a17-preferred-head",
-  "control": "a17-explicit-second-head-control",
-  "contrast_field": "/steps/1/input/submit/part",
-  "scope": "Preferred-head target versus an explicit eligible second head in this fight; headless target refusal is outside this pair."
-}

@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A07",
-  "trace_source": "verification/corpus/matrix/world-time-pairs/a06-a10-world.jsonl",
-  "case": "w-a07-owned-item-stow-case",
-  "control": "w-a07-other-owner-stow-control",
-  "contrast_field": "/steps/0/input/turn/acts/0/group-stow/items/0",
-  "scope": "This pair contrasts successful group stow of the actor's item with refusal to stow another member's item; it does not cover equipping, trading, dropping, or interrupted transfer."
-}

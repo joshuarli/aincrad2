@@ -1,7 +1,0 @@
---- a/crates/sim/src/bridge.rs
-+++ b/crates/sim/src/bridge.rs
-@@ -654,3 +654,3 @@
-     pub(crate) fn retain_carried_injuries(&mut self,id:PlayerId,carry:&Carryover,origins:&[WoundOrigin]) {
--        self.players[id.index()].fighting.life=Some(carry.status);self.players[id.index()].fighting.blood=Some(carry.blood);self.players[id.index()].fighting.next_injury=carry.next_injury;self.players[id.index()].fighting.stabilized_ticks=carry.stabilized_ticks;self.players[id.index()].fighting.stabilization_checked=self.time;
-+        self.players[id.index()].fighting.life=Some(carry.status);self.players[id.index()].fighting.blood=Some(carry.blood);self.players[id.index()].fighting.next_injury=0;self.players[id.index()].fighting.stabilized_ticks=carry.stabilized_ticks;self.players[id.index()].fighting.stabilization_checked=self.time;
-         let mut returned=carry.injuries.clone();

@@ -1,6 +1,0 @@
-# The mutation makes the trace comparison blind to an `unsupported` result, so a model
-# that does not state a feature would "agree" with a production refusal.
-# Detector: the self-test that states this rule, which passes on the unpatched adapter.
-class harness
-paths verification/adapter/src
-selftest trace_tests::an_unsupported_side_never_agrees_with_a_refusal

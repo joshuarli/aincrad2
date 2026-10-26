@@ -1,4 +1,0 @@
-{"id":"ctr-t-add","profile":"reference-v1","domain":"synthetic-counter","params":{"limit":"10","schema":"synthetic-counter.params/1","start":"3"},"steps":[{"input":{"add":{"n":"4"}},"random":[]}]}
-{"id":"ctr-t-over","profile":"reference-v1","domain":"synthetic-counter","params":{"limit":"10","schema":"synthetic-counter.params/1","start":"3"},"steps":[{"input":{"add":{"n":"8"}},"random":[]}]}
-{"id":"ctr-t-roll","profile":"reference-v1","domain":"synthetic-counter","params":{"limit":"10","schema":"synthetic-counter.params/1","start":"3"},"steps":[{"input":{"roll":{"bound":"10"}},"random":["37"]}]}
-{"id":"ctr-t-checkpoint","profile":"reference-v1","domain":"synthetic-counter","params":{"limit":"10","schema":"synthetic-counter.params/1","start":"3"},"steps":[{"input":{"checkpoint":{}},"random":[]}]}

@@ -1,8 +1,0 @@
-class semantic
-paths crates/battle
-# A side can win the field while enemy combatants are downed; omission of their deaths must diverge.
-detector events
-cases f-held-field-ends-the-downed
-command conform
-corpus verification/corpus/battle/fight.trace.jsonl
-mode trace

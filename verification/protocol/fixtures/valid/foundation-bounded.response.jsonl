@@ -1,5 +1,0 @@
-{"v":1,"id":"fx-bou-001","profile":"reference-v1","impl":"IMPL","result":{"applied":{"length":"3"}}}
-{"v":1,"id":"fx-bou-002","profile":"reference-v1","impl":"IMPL","result":{"refused":{"class":"too-long"}}}
-{"v":1,"id":"fx-bou-003","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"capacity-exceeded"}}}
-{"v":1,"id":"fx-bou-004","profile":"reference-v1","impl":"IMPL","result":{"refused":{"class":"push-rejected"}}}
-{"v":1,"id":"fx-bou-005","profile":"reference-v1","impl":"IMPL","result":{"applied":{"length":"3"}}}

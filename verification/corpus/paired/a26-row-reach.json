@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A26",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a26-row-reach.jsonl",
-  "case": "a26-short-reach-row",
-  "control": "a26-longer-reach-row-control",
-  "contrast_field": "/params/fight/abilities/7/reach",
-  "scope": "Same row attack with reach 1 versus reach 3; only this placement and secondary-target boundary are covered."
-}

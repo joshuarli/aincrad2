@@ -1,9 +1,0 @@
-{
-  "schema": "a2-r8-paired-operation-inputs/2",
-  "row": "A19",
-  "trace_source": "verification/corpus/matrix/battle-pairs/a19-head-lost-startup.jsonl",
-  "case": "a19-target-head-lost-startup",
-  "control": "a19-alternate-head-lost-control",
-  "contrast_field": "/steps/4/input/destroy/part",
-  "scope": "Explicitly targeted head lost during startup versus the other head lost; bounded to this two-head fight and no body fallback."
-}

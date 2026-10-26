@@ -1,6 +1,0 @@
-# A refusal code now reveals the stranger's otherwise hidden purse in a paired world.
-class semantic
-paths crates/sim
-detector paired-view-differs
-cases refusal-with-another-purse
-command info
