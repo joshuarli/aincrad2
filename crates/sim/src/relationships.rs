@@ -203,7 +203,7 @@ impl World {
         for (accused,lover) in [(pair[0],pair[1]),(pair[1],pair[0])] {
             let Some(spouse)=self.spouse(accused).filter(|spouse|*spouse!=lover) else {continue;};
             let location=self.players[accused.index()].body.location;
-            let observers:Vec<_>=self.players.iter().filter(|person|person.is_alive()&&!pair.contains(&person.id)&&person.body.location==location&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}))&&(person.id==spouse||person.relations.iter().any(|tie|tie.to==spouse&&tie.friend))).map(|person|person.id).collect();
+            let observers:Vec<_>=self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|person|person.is_alive()&&!pair.contains(&person.id)&&person.body.location==location&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}))&&(person.id==spouse||person.relations.iter().any(|tie|tie.to==spouse&&tie.friend))).map(|person|person.id).collect();
             for observer in observers {self.keep_affair(observer,AffairBelief {incident:None,accused,lover,claim:true,confidence:Permille::new(i32::from(self.content.relationships.accusation_confidence)),source:AffairSource::Observation {event},learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
         }
     }

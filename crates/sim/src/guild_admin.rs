@@ -308,7 +308,7 @@ impl crate::World {
         let increment=match definition.unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(self.chronicle[event.index()].value).expect("deed units nonnegative")};
         let location=self.chronicle[event.index()].location;
         let mut audience:Vec<_>=match definition.witness {
-            a2_content::DeedWitness::AllPresent=>self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
+            a2_content::DeedWitness::AllPresent=>self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
             a2_content::DeedWitness::LocalAudience=>{let mut audience=self.attended_players(&self.players[person.index()]);audience.extend(self.chronicle[event.index()].actors.iter().copied());audience.push(person);audience.retain(|id|self.players[id.index()].is_alive()&&self.players[id.index()].body.location==location);audience},
         };

@@ -158,7 +158,7 @@ impl World {
     pub(crate) fn witness_luck(&mut self,event:EventId,person:PlayerId,amount:i16) {
         let Some(kind)=self.content.runtime.fact(FactName::Luck) else{return;};
         let location=self.chronicle[event.index()].location;
-        let witnesses:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect();
+        let witnesses:Vec<_>=self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect();
         for witness in witnesses {
             let key=FactKey {kind,a:person.0,b:0};let old=self.players[witness.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
@@ -192,7 +192,7 @@ impl World {
         let count=i32::try_from(a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every))).expect("deed count fits");
 
         let mut witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
-            a2_content::DeedWitness::AllPresent=>self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
+            a2_content::DeedWitness::AllPresent=>self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
             a2_content::DeedWitness::LocalAudience=> {
                 // One performer-relative audience is frozen before anyone learns.

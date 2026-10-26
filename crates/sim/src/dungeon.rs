@@ -282,7 +282,7 @@ impl World {
                 },
                 // Another group standing in the same place: each tells the other what it holds of the place's traps and rooms.
                 ChanceKind::Meeting=>{
-                    let met:Vec<PlayerId>=self.players.iter().filter(|player|player.is_alive()&&player.body.location==location&&!living.contains(&player.id)).map(|player|player.id).collect();
+                    let met:Vec<PlayerId>=self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|player|player.is_alive()&&player.body.location==location&&!living.contains(&player.id)).map(|player|player.id).collect();
                     let Some(&other)=met.first() else {continue;};
                     let traps:Vec<u16>=content.traps_at(location).map(|trap|trap.id.0).collect();let rooms:Vec<u16>=content.rooms_at(location).map(|room|room.id.0).collect();
                     let mut passed=0;

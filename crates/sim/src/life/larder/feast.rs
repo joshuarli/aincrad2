@@ -109,7 +109,7 @@ impl World {
     /// Nothing a cook knows harms is dealt.
     fn share_feast(&mut self,cook_off:&CookOff) {
         let at=cook_off.at;
-        let mut diners:Vec<PlayerId>=self.players.iter().filter(|person|person.is_alive()&&person.body.location==at&&self.cooked_held(person.id)==0).map(|person|person.id).collect();
+        let mut diners:Vec<PlayerId>=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.is_alive()&&person.body.location==at&&self.cooked_held(person.id)==0).map(|person|person.id).collect();
         diners.retain(|id|!cook_off.entries.iter().any(|entry|entry.cook==*id));
         let mut cooks:Vec<PlayerId>=Vec::new();
         let mut dealt=0usize;

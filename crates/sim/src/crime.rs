@@ -63,8 +63,10 @@ impl World {
     }
     fn theft_witnesses(&self,id:PlayerId,base:u16)->Vec<PlayerId> {
         let at=self.players[id.index()].body.location;let attempt=u64::try_from(self.crimes.ledger.len()).expect("crimes fit");
-        let crowd=u32::try_from(self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).count()).expect("crowd fits").max(1);
-        self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).filter(|person|{
+        let present=self.players_at(at);
+        let others=||present.iter().map(|other|&self.players[other.index()]).filter(|person|person.id!=id&&person.is_alive());
+        let crowd=u32::try_from(others().count()).expect("crowd fits").max(1);
+        others().filter(|person|{
             let notice=self.rate(person.id,a2_content::stats::Stat::Notice);
             let watch=self.rate(person.id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Perception));
             let hand=self.rate(id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Agility)).max(1);
@@ -181,7 +183,7 @@ impl World {
         let fear=name.standing.saturating_neg().max(0) as u32;
         if fear<u32::from(self.content.crime.robbery_fear) {return Err(Failure::TargetUnavailable);}
         let at=self.players[id.index()].body.location;
-        let witnesses=self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect();
+        let witnesses=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect();
         self.steal_person_goods(id,from,&goods)?;self.record_theft(id,TheftTarget::Person(from),goods,witnesses,true);Ok(())
     }
     pub fn caught_thief(&self,defender:PlayerId,thief:PlayerId)->bool {self.crimes.ledger.iter().rev().any(|crime|crime.thief==thief&&crime.witnesses.contains(&defender)&&self.chronicle[crime.event.index()].time==self.time)}
@@ -245,7 +247,7 @@ impl World {
         self.crimes.postings[posting.index()].fell=Some(event);
         let mut fallen=Vec::new();
         for entry in &mut self.crimes.accusations {if entry.person==posted.person&&entry.location==at&&entry.withdrawn.is_none() {entry.withdrawn=Some(event);fallen.push((entry.accuser,entry.fact));}}
-        let witnesses=self.players.iter().filter(|person|person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
+        let witnesses=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
         // Whoever stands there no longer takes an accuser's word for the acts they charged the accused with.
         for (accuser,charge) in fallen {if let Ok(deed)=u16::try_from(charge.b).map(DeedKindId) {for &witness in &witnesses {self.withdraw_word_of(witness,accuser,posted.person,deed);}}}
         for accuser in posted.accusers {self.teach_crime(event,accuser,"false-accuser",&witnesses);}
@@ -318,7 +320,7 @@ impl World {
     }
     fn paid_testimony(&mut self,id:PlayerId,key:FactKey,value:i32,event:EventId) {
         let at=self.players[id.index()].body.location;
-        let listeners=self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
+        let listeners=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
         for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
     }
     pub fn can_tell_crime_fact(&self,person:PlayerId,key:FactKey)->bool {self.crimes.bribes.iter().all(|bribe|bribe.taker!=person||bribe.broken.is_some()||!matches!(&bribe.purpose,BribePurpose::Silence {fact} if FactKey::from(fact)==key))}
@@ -400,7 +402,7 @@ impl World {
         for (index,crime) in self.crimes.ledger.iter().enumerate() {
             for good in &crime.goods.goods {let Good::Item {item}=good else {continue;};let held=&self.items[item.index()];let ItemOwner::Player(carrier)=held.owner else {continue;};if crime.victim==Some(carrier) {continue;}
                 let at=self.players[carrier.index()].body.location;
-                for witness in self.players.iter().filter(|person|person.id!=carrier&&person.is_alive()&&person.body.location==at) {
+                for witness in self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.id!=carrier&&person.is_alive()&&person.body.location==at) {
                     // An item in a private pack is hidden. Its known maker and prior
                     // owners recognise it when its new carrier wears it in public.
                     if self.players[carrier.index()].weapon!=Some(*item)&&!self.players[carrier.index()].armor.contains(*item) {continue;}

@@ -1779,7 +1779,7 @@ impl World {
     }
 
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
-        let mut attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
+        let mut attendees:Vec<PlayerId>=self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         attendees.sort_unstable();
         let exchange_facts=self.content.tuning.gossip_facts>0&&self.content.tuning.withhold_gossip==0;
         self.slips(location,&attendees);

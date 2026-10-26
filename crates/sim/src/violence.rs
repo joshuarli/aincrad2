@@ -77,7 +77,7 @@ impl World {
     fn player_fight_witnesses(&self,pair:[PlayerId;2],public:bool)->Vec<PlayerId> {
         let here=self.players[pair[0].index()].body.location;
         let mut witnesses=pair.to_vec();
-        if public {witnesses.extend(self.players.iter().filter(|person|person.is_alive()&&person.body.location==here&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}))).map(|person|person.id));}
+        if public {witnesses.extend(self.players_at(here).iter().map(|present|&self.players[present.index()]).filter(|person|person.is_alive()&&person.body.location==here&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}))).map(|person|person.id));}
         else {
             for participant in pair {witnesses.extend(self.group_members(participant).into_iter().filter(|member|self.players[member.index()].is_alive()&&self.players[member.index()].body.location==here));}
         }
