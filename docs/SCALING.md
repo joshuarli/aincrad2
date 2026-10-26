@@ -120,9 +120,21 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    over the floors (the start town on day 1 is the worst case), and take the next scan: the
    `observe_projection` closure, `attended_players` (it builds every stranger to draw a few, which
    needs a way to draw the same few without listing the crowd), the crime board and
-   `capture_decision_evidence` (it scans all players for a shared episode; limiting it to the actor's
-   place changed output, so some sharers do not stand with the actor and that needs understanding
-   first).
+   `capture_decision_evidence` (done: the episode's company is remembered where it is started), the
+   counter keepers, booked medics, leisure company, raid board and guild prestige (done, 2026-10-26).
+   What is left there scales with the crowd one person attends to, not the population.
+4a. **Resolve trivial decisions in layers.** A person costs about 2 ms of CPU a day at 500 and at
+   10,000 alike, against the 0.45 ms the final acceptance needs, and it is spread over the decision
+   (view, review, offers, daily life) and the social settling it starts, so exact work alone will not
+   close it. Through day 40 of a 500-person run, of about 320,000 decisions 27,000 continued a
+   journey with nothing else done, 20,000 waited with nothing to read, 11,000 kept a vigil, and about
+   70,000 waited and only answered proposals. Candidate layers, each its own decision, screened on
+   eight paired seeds against clear days, deaths and careers: a journey travelled hop by hop by the
+   engine, the traveller woken only at its end, on danger, need or a message; followers who wait out
+   the leader's episode without deliberating; proposals answered by the reply rule alone while
+   waiting; a vigil kept without a new decision. Renown and trust are sensitive: witnessing kept words
+   among actors only, or giving meals no public deed, moved deaths and floor 5 clears beyond the seed
+   spread and were not kept.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
