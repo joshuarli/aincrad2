@@ -233,8 +233,11 @@ pub fn death_cause(world:&World,content:&Content,player:PlayerId)->Option<DeathC
     // A death in a fight cites the fight first (and then the decision that sent them in), which say where it was fought and not what it
     // was of: that is the creature or the boss. A death outside a fight cites the event that tells what it was of.
     let cited:Vec<EventId>=record.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
-    let in_a_fight=cited.first().is_some_and(|first|world.chronicle.get(first.index()).filter(|known|known.id==*first).is_some_and(|known|name(known)==Some(ChronicleName::FightFought)));
-    if let Some(of)=cited.first().copied().filter(|_|!in_a_fight) {return Some(DeathCause::Event(of));}
+    let fought=|cause:&EventId|world.chronicle.get(cause.index()).filter(|known|known.id==*cause).is_some_and(|known|name(known)==Some(ChronicleName::FightFought));
+    // A death the record gives a cause outside a fight (bleeding out after one, say) is of what that event tells, however many fights it cites.
+    let outside=usize::try_from(record.value).is_ok_and(|value|value>=content.monsters.len()+content.bosses.len());
+    let in_a_fight=!outside&&cited.first().is_some_and(fought);
+    if !in_a_fight&&let Some(of)=cited.iter().find(|cause|!fought(cause)).copied() {return Some(DeathCause::Event(of));}
     // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.
     let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
     if let Some(boss)=kept.and_then(|fight|fight.boss) {return Some(DeathCause::Boss(boss));}
