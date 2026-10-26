@@ -611,8 +611,10 @@ mod tests {
     fn with_the_cast_off_a_world_is_the_one_a_pack_with_nobody_written_makes() {
         let (content,battle)=shipped();
         let mut off=content.clone();off.population.cast=false;
-        // The same pack had nobody been written: no cast, and none of their names, which come after everyone's.
-        let mut bare=content.clone();bare.names.truncate(bare.names.len()-bare.cast.len());bare.cast.clear();
+        // The same pack had nobody been written: no cast, and their names retired where they stand among everyone's.
+        let mut bare=content.clone();
+        bare.retired.extend(bare.cast.iter().map(|member|a2_content::RetiredId::from(member.handle)));bare.retired.sort();bare.retired.dedup();
+        bare.cast.clear();
         // The seeds are separate worlds over the same packs, so they play side by side.
         let (content,battle,off,bare)=(&content,&battle,&off,&bare);
         std::thread::scope(|scope| {

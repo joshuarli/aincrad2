@@ -761,6 +761,12 @@ rejected. At spawn the keyed `Names` stream (`RngTag::Names`) shuffles the candi
 without replacement, so equal seeds reproduce names. The authored cast takes the population's first
 places (`cast #true`; the extended cast only from `cast-extended-from` people).
 
+`population` may add `more-given-names` and `more-family-names`. They only append: the pairs of the
+first two lists keep their IDs, the cast's handles follow them, and every pair that involves a `more-`
+component follows the handles, so a locked name ID never moves when a pool grows. All four lists
+together are checked as one pool (no duplicate component, no duplicate complete name) and may make
+at most 65,535 names. The shipped pack has 100 given and 105 family names, 10,500 pairs.
+
 ## 6. Validation (every error is one line, `path:line: message`)
 
 - Every reference resolves (locations, items, monsters, facts, curves, goals, methods,

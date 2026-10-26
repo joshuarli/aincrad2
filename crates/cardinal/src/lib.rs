@@ -299,14 +299,21 @@ fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
 fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
     let source=nodes.iter().find(|source|source.category()=="population").ok_or_else(||Error::new("exactly one population block is required"))?;
     let given=name_pool(source,"given-names")?;let family=name_pool(source,"family-names")?;
-    let count=given.len().checked_mul(family.len()).filter(|count|*count<=usize::from(u16::MAX)).ok_or_else(||source.error("name ID capacity exhausted"))?;
-    let mut names=HashSet::new();let mut generated=Vec::with_capacity(count);
-    for surname in &family {
-        for first in &given {
+    let more_given=optional_name_pool(source,"more-given-names")?;let more_family=optional_name_pool(source,"more-family-names")?;
+    let mut every_given=given.clone();every_given.extend(more_given);let mut every_family=family.clone();every_family.extend(more_family);
+    for (label,pool) in [("given-names",&every_given),("family-names",&every_family)] {
+        let mut seen=HashSet::new();
+        if let Some(repeated)=pool.iter().find(|component|!seen.insert(component.as_str())) {return Err(source.error(format!("duplicate {label} component {repeated}")));}
+    }
+    every_given.len().checked_mul(every_family.len()).filter(|count|*count<=usize::from(u16::MAX)).ok_or_else(||source.error("name ID capacity exhausted"))?;
+    let mut names=HashSet::new();let mut base=Vec::new();let mut appended=Vec::new();
+    for (family_at,surname) in every_family.iter().enumerate() {
+        for (given_at,first) in every_given.iter().enumerate() {
             let name=format!("{first} {surname}");
             if !names.insert(name.clone()) {return Err(source.error(format!("duplicate generated name {name}")));}
             let mut node=Node::new("name");node.push(name);
-            generated.push(SourceNode {node,path:source.path.clone(),line:source.line});
+            let generated=SourceNode {node,path:source.path.clone(),line:source.line};
+            if family_at<family.len()&&given_at<given.len() {base.push(generated);} else {appended.push(generated);}
         }
     }
     // An authored person goes by a name of their own, and it is theirs alone: nobody generated can be given it.
@@ -317,7 +324,11 @@ fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
         let mut node=Node::new("name");node.push(handle);
         handles.push(SourceNode {node,path:member.path.clone(),line:member.line});
     }
-    nodes.extend(generated);nodes.extend(handles);Ok(())
+    nodes.extend(base);nodes.extend(handles);nodes.extend(appended);Ok(())
+}
+
+fn optional_name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
+    if children(&source.node).iter().any(|node|node.name()==field_name) {name_pool(source,field_name)} else {Ok(Vec::new())}
 }
 
 fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
@@ -394,7 +405,7 @@ mod tests {
     impl Fixture {
         fn name_pools(&self,given:Option<&[&str]>,family:Option<&[&str]>) {
             let path=self.file("population.kdl");
-            let source=std::fs::read_to_string(&path).unwrap().lines().filter(|line|!line.trim_start().starts_with("given-names ") && !line.trim_start().starts_with("family-names ")).collect::<Vec<_>>().join("\n");
+            let source=std::fs::read_to_string(&path).unwrap().lines().filter(|line|!["given-names ","family-names ","more-given-names ","more-family-names "].iter().any(|field|line.trim_start().starts_with(field))).collect::<Vec<_>>().join("\n");
             let mut fields=String::new();
             for (name,pool) in [("given-names",given),("family-names",family)] {
                 if let Some(pool)=pool {fields.push_str(&format!("    {name}{}\n",pool.iter().map(|value|format!(" {value:?}")).collect::<String>()));}
@@ -498,12 +509,27 @@ mod tests {
     }
     #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
-        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),10_500+pack.cast.len(),"every generated name, and every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());
         assert_eq!(pack.names[0],"Haruto Sato");assert_eq!(pack.names[999],"Akira Yamazaki");
         let names=|seed|a2_sim::World::new(&pack,&a2_battle::BattlePack::default(),seed).players.iter().map(|player|player.name).collect::<Vec<_>>();
         let first=names(1);assert_eq!(first,names(1));assert_ne!(first,names(2));
         assert_eq!(first.iter().collect::<BTreeSet<_>>().len(),usize::from(pack.population.count));
+    }
+
+    #[test]
+    fn more_name_pools_append_after_the_handles_and_never_move_a_locked_name_id() {
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let handles=pack.cast.len();
+        let handle_ids:BTreeSet<usize>=pack.cast.iter().map(|member|member.handle.index()).collect();
+        assert_eq!(handle_ids,(1000..1000+handles).collect(),"the handles follow the first thousand pairs");
+        assert_eq!(pack.names[1000+handles],"Hiroto Sato","the first appended pair is the first family with the first more-given name");
+        assert!(pack.names[1000+handles..].iter().all(|name|name.contains(' ')),"everything after the handles is a generated pair");
+        assert_eq!(pack.names.len(),1000+handles+9500);
+        let capped:Vec<_>=(0..300).map(|value|format!("More{value}")).collect();let borrowed:Vec<_>=capped.iter().map(String::as_str).collect();
+        let base=Fixture::new();base.name_pools(Some(&["Haruto"]),Some(&["Sato"]));
+        let path=base.file("population.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path,source.replacen("\n}",&format!("\n    more-given-names{}\n    more-family-names{}\n}}",borrowed.iter().map(|value|format!(" {value:?}")).collect::<String>(),borrowed.iter().map(|value|format!(" {value:?}")).collect::<String>()),1)).unwrap();
+        assert!(compile(&base.dir).unwrap_err().to_string().contains("name ID capacity exhausted"));
     }
 
     #[test]
