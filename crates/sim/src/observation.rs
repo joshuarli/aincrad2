@@ -86,40 +86,38 @@ impl World {
         same_group&&members.contains(&observer.id)&&members.contains(&candidate.id)&&shares_episode(candidate)&&shares_episode(&self.players[leader.index()])
     }
     pub(crate) fn attended_players(&self,observer:&Player)->Vec<PlayerId> {
-        self.attended_player_mask(observer).into_iter().enumerate().filter_map(|(index,attended)|attended.then_some(self.players[index].id)).collect()
-    }
-    pub(crate) fn attended_player_mask(&self,observer:&Player)->Vec<bool> {
-        if !observer.is_alive() {return vec![false;self.players.len()];}
-        let mut required=vec![false;self.players.len()];
-        if let Some(spouse)=self.spouse(observer.id) {required[spouse.index()]=true;}
+        if !observer.is_alive() {return Vec::new();}
+        let mut required:Vec<PlayerId>=Vec::new();
+        if let Some(spouse)=self.spouse(observer.id) {required.push(spouse);}
         if let Some(party)=observer.party.map(|id|&self.parties[id.index()]).filter(|party|party.active&&!party.suspended) {
-            for member in &party.members {required[member.index()]=true;}
+            required.extend(party.members.iter().copied());
         }
         if let Some(raid)=observer.raid.map(|id|&self.raids[id.index()]).filter(|raid|raid.active) {
-            for member in &raid.members {required[member.index()]=true;}
+            required.extend(raid.members.iter().copied());
         }
-        for friend in observer.relations.iter().filter(|relation|relation.friend) {required[friend.to.index()]=true;}
+        required.extend(observer.relations.iter().filter(|relation|relation.friend).map(|friend|friend.to));
         let mut commitments=self.standing.commitments.reader();
         for id in observer.standing.commitments.iter().copied().chain(observer.group.map(|member|member.commitment)) {
             let commitment=commitments.get(id.index()).expect("commitment ID is valid");
             if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open) {continue;}
-            required[commitment.created_by.index()]=true;required[commitment.recipient.index()]=true;
-            for obligation in &commitment.obligations {required[obligation.who.index()]=true;}
+            required.push(commitment.created_by);required.push(commitment.recipient);
+            required.extend(commitment.obligations.iter().map(|obligation|obligation.who));
         }
         for id in &observer.standing.inbox {
             let message=&self.standing.messages[id.index()];
-            if !message.read {required[message.from.index()]=true;}
+            if !message.read {required.push(message.from);}
         }
-        let mut attended=0usize;let mut strangers=Vec::new();
-        for candidate in &self.players {
-            let index=candidate.id.index();
-            if candidate.id==observer.id||!candidate.is_alive()||candidate.body.location!=observer.body.location
-                ||matches!(candidate.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))&&!self.traveling_together(observer,candidate) {required[index]=false;continue;}
+        required.sort_unstable();required.dedup();
+        let mut attended_ids=Vec::new();let mut strangers=Vec::new();
+        for &candidate_id in self.players_at(observer.body.location).iter() {
+            let candidate=&self.players[candidate_id.index()];
+            if candidate.id==observer.id||!candidate.is_alive()
+                ||matches!(candidate.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))&&!self.traveling_together(observer,candidate) {continue;}
             let same_group=observer.group.is_some_and(|member|candidate.group.is_some_and(|other|other.group==member.group));
-            if required[index]||same_group {required[index]=true;attended+=1;}else{strangers.push(candidate.id);}
+            if required.binary_search(&candidate.id).is_ok()||same_group {attended_ids.push(candidate.id);}else{strangers.push(candidate.id);}
         }
         let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
-        let company=i32::try_from(attended+strangers.len()).expect("local company fits");
+        let company=i32::try_from(attended_ids.len()+strangers.len()).expect("local company fits");
         let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
         if strangers.len()>quota {
             let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
@@ -130,8 +128,7 @@ impl World {
             }
             strangers.truncate(quota);
         }
-        for stranger in strangers {required[stranger.index()]=true;}
-        required
+        attended_ids.extend(strangers);attended_ids.sort_unstable();attended_ids
     }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies

@@ -718,8 +718,9 @@ impl World {
         if !rules.on()||!self.content.locations[location.index()].safe {return LocalCare::default();}
         let stages=0..rules.stages.len();
         let healer=self.content.healer_at(location).then(||CareQuote {visit:rules.town_fee(false,None),staunch:u32::from(rules.staunch_fee),cures:stages.clone().map(|stage|rules.town_fee(false,Some(stage))-rules.town_fee(false,None)).collect(),quality:rules.town_quality});
-        let booked=self.booked_practitioners(player.id);
-        let practices=self.players.iter().filter(|medic|medic.id!=player.id&&self.practice_available(medic,location,&booked)).map(|medic|PracticeQuote {medic:medic.id,
+        let nearby:Vec<&Player>=self.players_at(location).iter().map(|id|&self.players[id.index()]).filter(|medic|medic.id!=player.id&&self.practising(medic,location)).collect();
+        let booked=if nearby.is_empty() {Vec::new()} else {self.booked_practitioners(player.id)};
+        let practices=nearby.into_iter().filter(|medic|self.practice_available(medic,location,&booked)).map(|medic|PracticeQuote {medic:medic.id,
             supports_closed_wound:player.fighting.injuries.iter().any(|wound|self.support_until(wound,medic.id).is_some()),
             quote:CareQuote {visit:rules.practice_fee(false,None),staunch:rules.practice_fee(true,None)-rules.practice_fee(false,None),cures:stages.clone().map(|stage|rules.practice_fee(false,Some(stage))-rules.practice_fee(false,None)).collect(),quality:0}}).collect();
         LocalCare {healer,practices}

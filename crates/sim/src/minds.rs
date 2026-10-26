@@ -47,9 +47,9 @@ impl World {
         if self.content.tuning.presumed_limit==0||witnessed.len()<2 {return;}
         for (holder,held) in witnessed {
             if !self.players[holder.index()].relations.iter().any(|edge|witnessed.iter().any(|(other,_)|*other==edge.to)) {continue;}
-            let attended=self.attended_player_mask(&self.players[holder.index()]);
+            let attended=self.attended_players(&self.players[holder.index()]);
             for (other,_) in witnessed {
-                if other!=holder&&attended[other.index()] {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
+                if other!=holder&&attended.binary_search(other).is_ok() {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
             }
         }
     }

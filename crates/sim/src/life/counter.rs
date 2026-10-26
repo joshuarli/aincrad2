@@ -413,7 +413,8 @@ impl World {
         if !self.counters_on() || !player.is_alive() { return Vec::new(); }
         let at = player.body.location;
         let stall_grade = self.content.counters.stall_grade;
-        self.players.iter().filter(|keeper| keeper.id != player.id && keeper.counter.as_ref().is_some_and(|counter| counter.at == at) && self.serving_now(keeper.id)).map(|keeper| {
+        let here = self.players_at(at);
+        here.iter().map(|id| &self.players[id.index()]).filter(|keeper| keeper.id != player.id && keeper.counter.as_ref().is_some_and(|counter| counter.at == at) && self.serving_now(keeper.id)).map(|keeper| {
             let counter = keeper.counter.as_ref().expect("filtered");
             let mut servings: Vec<CounterServing> = counter.menu.iter().flat_map(|line| keeper.larder.pantry.iter().filter(move |held| held.kind == line.kind && (counter.kind != CounterKind::Stall || held.grade <= stall_grade))
                 .map(move |held| CounterServing { kind: held.kind, grade: held.grade, qty: held.qty, price: line.price, mixed: false })).collect();

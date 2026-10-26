@@ -1,0 +1,85 @@
+use crate::state::Player;
+use crate::World;
+use a2_base::ids::{LocationId,PlayerId};
+use std::borrow::Cow;
+
+#[derive(Clone,Debug,Default)]
+pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,running:u32}
+
+impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
+impl Eq for Presence {}
+
+impl Presence {
+    fn rebuilt(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {
+        let mut at=vec![Vec::new();locations];
+        for player in players {at[player.body.location.index()].push(player.id);}
+        at
+    }
+    fn bucket(&mut self,location:LocationId)->&mut Vec<PlayerId> {
+        if location.index()>=self.at.len() {self.at.resize_with(location.index()+1,Vec::new);}
+        &mut self.at[location.index()]
+    }
+}
+
+impl World {
+    pub(crate) fn players_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {
+            return Cow::Borrowed(self.presence.at.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));
+        }
+        Cow::Owned(self.players.iter().filter(|player|player.body.location==location).map(|player|player.id).collect())
+    }
+    pub(crate) fn place_player(&mut self,id:PlayerId,to:LocationId) {
+        let from=self.players[id.index()].body.location;
+        if from==to {return;}
+        if self.presence.running>0 {
+            let leaving=self.presence.bucket(from);
+            if let Ok(place)=leaving.binary_search(&id) {leaving.remove(place);}
+            let joining=self.presence.bucket(to);
+            if let Err(place)=joining.binary_search(&id) {joining.insert(place,id);}
+        }
+        self.players[id.index()].body.location=to;
+    }
+    pub(crate) fn begin_presence(&mut self) {
+        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len());}
+        self.presence.running+=1;
+    }
+    pub(crate) fn end_presence(&mut self) {
+        self.presence.running-=1;
+        debug_assert!(self.presence.running>0||self.validate_presence().is_ok(),"presence differs from where players stand");
+    }
+    pub(crate) fn validate_presence(&self)->Result<(),String> {
+        let expected=Presence::rebuilt(&self.players,self.content.locations.len());
+        for (at,bucket) in expected.iter().enumerate() {
+            if self.presence.at.get(at).map_or(&[][..],|held|held.as_slice())!=bucket.as_slice() {return Err(format!("presence at location {at} differs from where players stand"));}
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::World;
+    use a2_base::ids::{LocationId,PlayerId};
+
+    #[test]
+    fn who_is_here_follows_every_move_in_id_order_and_is_rebuilt_from_where_people_stand() {
+        let content=crate::tests::fixture();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let (here,there)=(LocationId(0),LocationId(1));
+        world.players[0].body.location=there;
+        world.begin_presence();
+        assert!(world.players_at(there).contains(&PlayerId(0)),"a player moved by hand before the clock runs is found where they stand");
+        world.place_player(PlayerId(1),there);
+        world.place_player(PlayerId(0),here);
+        world.place_player(PlayerId(0),there);
+        let scan=|location:LocationId|world.players.iter().filter(|player|player.body.location==location).map(|player|player.id).collect::<Vec<_>>();
+        assert_eq!(world.players_at(here).to_vec(),scan(here));
+        assert_eq!(world.players_at(there).to_vec(),vec![PlayerId(0),PlayerId(1)]);
+        assert_eq!(world.players_at(there).to_vec(),scan(there));
+        assert!(world.players_at(there).windows(2).all(|pair|pair[0]<pair[1]),"people are listed in id order");
+        world.validate_presence().unwrap();
+        world.end_presence();
+        world.players[1].body.location=here;
+        assert!(world.players_at(here).contains(&PlayerId(1))&&!world.players_at(there).contains(&PlayerId(1)),"outside the clock a hand-moved player is still found");
+    }
+}
