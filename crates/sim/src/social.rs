@@ -42,7 +42,7 @@ pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Vec<M
 const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
 const COMMITMENT_PAGE_RESERVE:usize=64;
-const COMMITMENT_DECODED_PAGE_CACHE:usize=5;
+const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
@@ -1144,8 +1144,8 @@ impl World {
     }
 
     pub(crate) fn open_commitment(&mut self,id:CommitmentId) {
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase!=CPhase::Open{return;}
-        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid").clone();
+        if !self.standing.commitments.is_open(id.index()).expect("commitment ID is valid") {return;}
+        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
         if matches!(c.proposal,Proposal::RaidSignup {..}) {
             let grace=self.content.commitment_kinds[self.content.runtime.commitment(CommitmentName::RaidSignUp).expect("raid commitment kind exists")].grace_minutes;
             let formation=c.window.start.plus_minutes(u32::from(grace)).min(c.window.end);
