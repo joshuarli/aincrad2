@@ -332,7 +332,13 @@ impl World {
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
         if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end,None);}
     }
-    pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
+    pub fn hash(&self)->[u8;32] {
+        let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};
+        hashed.hasher.update(&SNAPSHOT_MAGIC);hashed.hasher.update(&SAVE_FORMAT.to_le_bytes());
+        *postcard::serialize_with_flavor::<Self,_,_>(self,hashed).expect("world serialization cannot fail").as_bytes()
+    }
+    /// The length of `snapshot()`, counted without building it.
+    pub fn snapshot_len(&self)->usize {SNAPSHOT_MAGIC.len()+std::mem::size_of_val(&SAVE_FORMAT)+encoded_len(self)}
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
     /// Rebind and validate a world decoded from the current save format. Its owner
@@ -1059,7 +1065,7 @@ fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {as
 pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";let mut s=String::with_capacity(64);for b in bytes {s.push(char::from(DIGITS[usize::from(b>>4)]));s.push(char::from(DIGITS[usize::from(b&15)]));}s}
 
 #[cfg(test)]
-mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn a_world_hashes_as_the_bytes_of_its_snapshot(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.hash(),*blake3::hash(&w.snapshot()).as_bytes());let wide:Vec<(u64,String)>=(0..40_000u64).map(|i|(i.wrapping_mul(0x9e37_79b9_7f4a_7c15),"x".repeat(usize::try_from(i%7).unwrap()))).collect();let bytes=postcard::to_allocvec(&wide).unwrap();assert!(bytes.len()>3*SNAPSHOT_HASH_CHUNK,"the bytes span several chunks");assert_eq!(postcard::serialize_with_flavor::<_,_,_>(&wide,SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::new()}).unwrap(),blake3::hash(&bytes));}#[test]fn a_snapshot_is_as_long_as_counted(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.snapshot_len(),w.snapshot().len());assert_eq!(encoded_len(&w.chronicle),postcard::to_allocvec(&w.chronicle).unwrap().len());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
 
 #[cfg(test)]
 mod replay_pack_identity_tests {
@@ -1622,4 +1628,35 @@ mod handoff_boundary_tests {
         let result=World::restore(&world.content,&world.battle,&world.snapshot());
         assert_eq!(result.err().as_deref(),Some("chronicle actor cardinality violates schema"));
     }
+}
+
+const SNAPSHOT_HASH_CHUNK:usize=1<<16;
+/// Hashes a snapshot's bytes as they are serialized, in chunks, without holding the snapshot.
+struct SnapshotHasher {hasher:blake3::Hasher,pending:Vec<u8>}
+impl SnapshotHasher {
+    fn flush(&mut self) {self.hasher.update(&self.pending);self.pending.clear();}
+}
+impl postcard::ser_flavors::Flavor for SnapshotHasher {
+    type Output=blake3::Hash;
+    fn try_push(&mut self,data:u8)->postcard::Result<()> {
+        self.pending.push(data);
+        if self.pending.len()==SNAPSHOT_HASH_CHUNK {self.flush();}
+        Ok(())
+    }
+    fn try_extend(&mut self,data:&[u8])->postcard::Result<()> {
+        if self.pending.len()+data.len()>SNAPSHOT_HASH_CHUNK {self.flush();}
+        if data.len()>=SNAPSHOT_HASH_CHUNK {self.hasher.update(data);} else {self.pending.extend_from_slice(data);}
+        Ok(())
+    }
+    fn finalize(mut self)->postcard::Result<blake3::Hash> {self.flush();Ok(self.hasher.finalize())}
+}
+
+/// The length of `value`'s postcard encoding, counted without building it.
+pub fn encoded_len<T:Serialize+?Sized>(value:&T)->usize {postcard::serialize_with_flavor::<T,_,_>(value,ByteCount(0)).expect("serialization cannot fail")}
+struct ByteCount(usize);
+impl postcard::ser_flavors::Flavor for ByteCount {
+    type Output=usize;
+    fn try_push(&mut self,_:u8)->postcard::Result<()> {self.0+=1;Ok(())}
+    fn try_extend(&mut self,data:&[u8])->postcard::Result<()> {self.0+=data.len();Ok(())}
+    fn finalize(self)->postcard::Result<usize> {Ok(self.0)}
 }

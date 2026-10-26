@@ -361,7 +361,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             values.insert(format!("beliefs.kind_most.{}",kind.name),living.iter().map(held).max().unwrap_or(0));
         }
     }
-    let chronicle_bytes = postcard::to_allocvec(&world.chronicle).expect("chronicle serializes").len() as i64;
+    let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
     let chronicle_storage_bytes = crate::chronicle_storage::encode(&world.chronicle,&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
@@ -369,7 +369,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
         values.insert("chronicle_storage_bytes_per_player_day".into(), mul_div_wide(chronicle_storage_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
     }
-    values.insert("snapshot_bytes".into(), world.snapshot().len() as i64);
+    values.insert("snapshot_bytes".into(), world.snapshot_len() as i64);
     for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
     }
