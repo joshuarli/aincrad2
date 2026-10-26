@@ -144,7 +144,7 @@ floor 2 opened, and is not on the critical path as defined here).
 
 ## Open
 
-- Stage B ([TUNING](TUNING.md)) still fails. Balance work continues on the faster loop
+- Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
   [D200](DECISIONS.md#d200--a-raider-waits-out-the-leaders-cooking) and
@@ -191,9 +191,11 @@ floor 2 opened, and is not on the critical path as defined here).
   fell on a median of day 56 (45 to 58); the five that stalled cleared floor 4 on days 37 to 44 and ran out
   of days, so the shortfall is still pacing, not a regression. The 11 of 20 before (seeds 341 to 360) is a
   different seed set on a different tree, so 15 of 20 is not evidence of a gain.
-- Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
-  takes further (boss vitality, encounter rate or experience), or ask two of Illfang as well. The company
-  asked is no longer the lever that moves the clear count.
+- Stage B is judged at 90 days ([D213](DECISIONS.md#d213--judge-stage-b-at-90-days)). Frozen at `31f3572b` and
+  run once on fresh seeds 381 to 400 and again on 401 to 420 (`batch --screen --chronicle-window 2`, 500 people, five
+  floors, shipped pack, no overlay): floor 5 fell in 20 of 20 and 20 of 20 (Wilson 95 percent interval 84 to 100
+  percent on each set), the latest on day 75. The 60-day horizon on the same seeds would have passed 17 of 20 and 12
+  of 20, so the clears sit at its edge, not in the middle.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current

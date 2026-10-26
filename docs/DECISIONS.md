@@ -1815,3 +1815,15 @@ before, and the determinism seeds' hashes are the same. With a window of 2 days,
 of 1,000 people with 10 floors over 120 days make the same 510 and 534 compared metrics as whole-chronicle runs. 4,000 people
 over 40 days peak at 1.19 GiB against 2.69 whole and 1.51 with 8 days, in 164 s against 195 s. *Reversed by* reading the
 chronicle in `weekly_guild_standing` again and restoring the 8-day minimum.
+
+### D213 — Judge stage B at 90 days
+Balance, 2026-10-26; class: pacing, decided for the owner under D206. Five floors take what they take with 500 people:
+floors 1 to 4 clear on medians of about days 7, 19, 29 and 39 and floor 5 on about day 56, and D207 judges the ascent's pace
+only at 10,000 players. Stage B exists to qualify mechanisms, so it now asks 18 of 20 fresh seeds to clear floor 5 within 90
+days instead of 60; the content, the asks and the difficulty are unchanged and the run still ends at the clear. Frozen at
+`31f3572b`, fresh seeds 381 to 400 and 401 to 420 cleared floor 5 in 20 of 20 each (latest day 75); the same seeds at 60 days
+pass 17 and 12 of 20. A change that only lengthens the horizon proves nothing about pacing, so it is not a lever for later
+stages: floor 10 is still asked in 120 days with 1,000 people. *Reversed by* restoring 60 days in [TUNING](TUNING.md).
+
+### D214 — Cut the cost of people away from the front, not the cores
+Scaling, 2026-10-26; class: fidelity, decided for the owner under D206. A player-day costs 2.6 ms of CPU over the first 20 days at 10,000 people and 3.6 ms over 60 (10 floors, seed 3), against the 0.45 ms the final acceptance needs for a seed's ascent in under an hour. Decisions on frozen views across cores are at most 2× on half the work, change what a person sees within a minute and widen the determinism surface; with the layers of SCALING step 4a (about a fifth) they still stop at about 2.5×. They are not built. The path that can reach the target is a coarser resolution for people nothing is happening near (the crafting, leisure and waiting majority of 10,000), designed so a person's day is resolved whole when nothing reaches them and woken exactly when something does. It is screened on eight paired seeds against clear days, deaths and careers before it is kept, and it changes run hashes, so it is its own decision when built. *Reversed by* choosing parallel decisions or a lower target.

@@ -121,7 +121,7 @@ run is a labeled diagnostic variant. `worldlab health` labels a run canonical wh
 configuration the markers are written for.
 
 **Progression stages** use the shipped pack, no easing overlay and the stall rule. Stage A: three floors
-with 200 people. Stage B: at least 18 of 20 seeds clear floor 5 in 60 days with 500 people. Then floor 10
+with 200 people. Stage B: at least 18 of 20 seeds clear floor 5 in 90 days with 500 people ([D213](DECISIONS.md#d213--judge-stage-b-at-90-days)). Then floor 10
 in 120 days with 1,000 people and a viable surviving front. Freeze reference-party battle bands at each
 stage. Classify each change as a mechanical fix, coordination, economy, pacing or difficulty; a pass
 obtained mainly by lowering difficulty is not qualification, and ablations show what each subsystem

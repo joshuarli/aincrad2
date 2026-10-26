@@ -158,7 +158,7 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    All three layers together are bounded at roughly a fifth of decision cost, not four times. Getting
    to 0.45 ms needs either simultaneous decisions on frozen views run on several cores (at most 2x on
    half the work, and a change to what a person sees within a minute) or coarser resolution for people
-   away from the front, which is a fidelity decision for the owner.
+   away from the front, which D214 chooses.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
@@ -171,7 +171,7 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    resource and soundness, not completion statistics. Use `--metrics-only` for screens and the full
    batch (replay) for confirmation.
 
-Parallel decisions are deferred: the gain is bounded below 2× and changes behaviour.
+Parallel decisions are rejected ([D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores)): the gain is bounded below 2× and changes behaviour.
 
 ## Not decided
 
