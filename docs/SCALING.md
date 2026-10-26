@@ -140,7 +140,7 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    spread and were not kept.
    Measured on 2026-10-26 (seed 3, 500 people, five floors, 60 days, after
    [D210](DECISIONS.md#d210--do-not-spend-a-decision-on-what-the-world-will-refuse-or-defer), which took
-   the refused attempts from 14 to 4 percent: 345,000 attempts) these layers have a low ceiling, because
+   the refused attempts from 14 to 6 percent: 345,000 attempts) these layers have a low ceiling, because
    most decisions do real social work. Of the accepted turns, 33 percent carry a reply, 31 a proposal,
    23 nothing at all and 21 some other act (purchases, tellings, belts, meals). A follower's decision
    carries an act in two cases of three, so a follower who did not deliberate would stop answering
