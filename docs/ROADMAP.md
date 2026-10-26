@@ -24,7 +24,29 @@ batch worker. `batch --screen` (metrics only, nothing saved) takes 75 s and 1.25
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
-   give a floor nobody is on no scheduled work, and run 10,000 players across them.
+   give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
+   are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
+   and memory figures below before the next is built.
+
+## Final acceptance: 10,000 players, 100 floors
+
+[D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace) sets the pace. Ten thousand players are a great
+deal of firepower: a front of a few hundred does little but clear floors, so they fall far faster than
+the 500-person stages do. The pace is judged only at 10,000 players.
+
+- **The ascent.** Floor 100 falls on day 760 ± 30 (two years and a month) in at least 18 of 20 fresh
+  seeds, with the shipped pack and no easing overlay.
+- **The curve.** Floor 1 takes about a week (median 5 to 9 days) while everyone works things out; floor 2
+  about a week; floors 3 to 28 three to five days each, about four on average and quickening; from floor 29
+  the floors slow gradually, about nine days each on average, with no floor's median over 30 days.
+- **Who clears.** A front of a few hundred players (about 200 to 500) fights most floor bosses.
+- **Who dies.** About 4,000 of the 10,000 by the last clear (canon has 3,853), between 3,000 and 5,000.
+- **Lives stay full.** Every floor's few days are busy: the anti-flatness targets in
+  [agents](agents.md#13-anti-flatness-metrics) hold over the whole ascent.
+- **It runs.** One seed's full ascent screens in under an hour on this host (about 0.45 ms of CPU per
+  player-day, against 2.3 to 6.1 ms today) and peaks under 8 GiB, flat in the run's length, so an
+  eight-seed screen of the whole ascent finishes overnight. Determinism and the invariants hold
+  throughout.
 
 Balance work continues on the faster loop: stage B and the later stages are defined in
 [TUNING](TUNING.md), and their status is in [BALANCE](BALANCE.md#open).

@@ -1742,3 +1742,14 @@ hashes is allowed when, on paired seeds, the balance metrics stay within the spr
 each is recorded as its own decision. Reason: a stage B seed takes 113 s to screen and 290 s to confirm, and a
 worker's memory limits how many run at once, so each balance question costs tens of minutes, and the 10,000-player,
 100-floor target is out of reach at today's per-player cost. *Reversed by* an owner decision to resume client work.
+
+### D207 — Clear Aincrad at canon's pace
+Owner decision, 2026-10-26. With 10,000 players over 100 floors the last floor falls about two years and a month
+after the start (day 760 ± 30), staying true to Sword Art Online. Floor 1 takes about a week rather than canon's
+month, floor 2 about a week, floors 3 to 28 three to five days each (canon averaged about four through floor 28,
+with a few hundred high-level players clearing as fast as they could), and later floors slow to about nine days
+on average. Canon ended at floor 75 in the same time; a hundred floors in it is what the larger front's firepower
+buys. The pace is a property of the 10,000-player world, not of the smaller stages, whose own targets stand.
+The death band, the size of the front and the time budget in [ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)
+are proposals made with this decision. *Reversed by* an owner decision on the pace.
+
