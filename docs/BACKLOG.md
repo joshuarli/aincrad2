@@ -18,6 +18,9 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
   outing number it also makes up by hand, the second expects a lasting-injury event on an outing whose
   tally counts wounds, and the third compares counts over a seeded world (1,552 told by the goal
   against 1,625 by temperament). Find each cause before changing an expectation.
+- **One `a2-worldlab` test fails on `HEAD`.** `tests::peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak`
+  pushes a propagation record and then expects the world's snapshot unchanged; it fails the same way at
+  `b1fe6728`, before the 2026-10-26 speed work. Decide which half of the test is wrong.
 - **The SDK fixture was edited, not run.** The one name in
   `tests/conformance/paired-hidden-worlds-v43.json` changed with the larger name pool
   ([content-cardinal §5](content-cardinal.md)); `packages/sdk/tests/bot/helpers.test.ts` reads the file
