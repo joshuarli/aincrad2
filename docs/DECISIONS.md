@@ -1801,3 +1801,17 @@ cannot be saved, replayed or told: the snapshot refuses, the story pass is skipp
 8 days makes the same decisions, clears and deaths (decision count 345,497, floors cleared on days 8, 19, 28, 36 and 49,
 52 deaths, every `events.*` count) and peaks at 0.42 GiB against 0.81. Determinism seeds' hashes are unchanged. *Reversed
 by* omitting the flag, which is the default.
+
+### D212 — Keep a week of the halls' services apart, and let a window be two days
+Scaling, 2026-10-26; class: mechanical. D211's window could not be shorter than 8 days because the guilds' weekly reckoning
+scanned the last week of the chronicle for what the halls served. The world now keeps those events (rests, reading, making,
+mending, treating, fine meals: place, kind, value, actors) in a log of their own, one week long, noted as they are recorded and
+rebuilt from the chronicle on restore, so the reckoning reads that and the chronicle needs hold only a day (the day's reading of
+what happened to people). A window may now be 2 days. A kind is retired only if it happens more than once in a hundred days for
+each person (it was forty), and never if the simulation searches the whole chronicle for its latest (`fidelity-breached`,
+`room-found`, `penance-done`, `attacked-player`, `pushed-on`). A windowed run no longer records the propagation history, which
+only analysis reads. Whole-chronicle runs are unchanged: 16 seeds of 500 people over 60 days make the same 8,949 metrics as
+before, and the determinism seeds' hashes are the same. With a window of 2 days, 16 seeds of 500 people over 60 days and 8 seeds
+of 1,000 people with 10 floors over 120 days make the same 510 and 534 compared metrics as whole-chronicle runs. 4,000 people
+over 40 days peak at 1.19 GiB against 2.69 whole and 1.51 with 8 days, in 164 s against 195 s. *Reversed by* reading the
+chronicle in `weekly_guild_standing` again and restoring the 8-day minimum.

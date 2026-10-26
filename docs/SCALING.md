@@ -90,8 +90,9 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
   waiting to join a party is not woken by messages. Decision attempts in a 500-person run fell from
   450,000 to 345,000 and instructions by 5.5 percent.
 - **A window of the chronicle.** D211: `batch --screen --chronicle-window DAYS` retires old events of the commonest kinds, so a
-  run's resident size stops growing with its length. The same 500-person seed peaks at 0.42 GiB against 0.81, with the same
-  decisions, clears and deaths. What it gives up is the whole-history metrics, the story pass and saving.
+  run's resident size stops growing with its length. D212 let the window be two days. 4,000 people over 40 days peak at 1.19
+  GiB against 2.69, with the same decisions, clears and deaths; what stays resident is mostly the events the state names (about
+  260 a person). What it gives up is the whole-history metrics, the story pass, the propagation history and saving.
 - **Measurement.** `--metrics-only` for screens, per-phase and per-stage memory, and the 80 percent
   memory rule for sizing workers (see `AGENTS.md`).
 

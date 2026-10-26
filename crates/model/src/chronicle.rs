@@ -67,15 +67,7 @@ impl ChronicleLog {
         if self.recent.capacity() > 2 * self.recent.len().max(1024) { self.recent.shrink_to(self.recent.len() + self.recent.len() / 4); }
     }
 
-    fn rebuilt(events: Vec<ChronicleEvent>) -> Self {
-        let mut start = events.len();
-        while start > 0 && (start == events.len() || events[start - 1].id.index() + 1 == events[start].id.index()) { start -= 1; }
-        let first_recent = events.get(start).map_or(0, |event| event.id.index());
-        if start == 0 { return Self { kept: Vec::new(), recent: events, first_recent, retired: Vec::new() }; }
-        let mut kept = events;
-        let recent = kept.split_off(start);
-        Self { kept, recent, first_recent, retired: Vec::new() }
-    }
+    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, retired: Vec::new() } }
 
     fn at(&self, index: usize) -> usize {
         index.checked_sub(self.first_recent).unwrap_or_else(|| panic!("event {index} was retired from the chronicle, which holds from {} on", self.first_recent))
@@ -100,7 +92,7 @@ impl Serialize for ChronicleLog {
     }
 }
 impl<'de> Deserialize<'de> for ChronicleLog {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> { Vec::<ChronicleEvent>::deserialize(deserializer).map(Self::rebuilt) }
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> { Vec::<ChronicleEvent>::deserialize(deserializer).map(Self::positional) }
 }
 
 impl Index<usize> for ChronicleLog {
@@ -122,14 +114,14 @@ impl Index<RangeFrom<usize>> for ChronicleLog { type Output = [ChronicleEvent]; 
 impl Index<RangeTo<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: RangeTo<usize>) -> &[ChronicleEvent] { &self.recent[..self.at(range.end)] } }
 impl Index<RangeInclusive<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: RangeInclusive<usize>) -> &[ChronicleEvent] { &self.recent[self.at(*range.start())..=self.at(*range.end())] } }
 impl Index<RangeFull> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, _: RangeFull) -> &[ChronicleEvent] { self.all() } }
-impl FromIterator<ChronicleEvent> for ChronicleLog { fn from_iter<I: IntoIterator<Item = ChronicleEvent>>(events: I) -> Self { Self::rebuilt(events.into_iter().collect()) } }
+impl FromIterator<ChronicleEvent> for ChronicleLog { fn from_iter<I: IntoIterator<Item = ChronicleEvent>>(events: I) -> Self { Self::positional(events.into_iter().collect()) } }
 impl<'a> IntoIterator for &'a ChronicleLog {
     type Item = &'a ChronicleEvent;
     type IntoIter = Events<'a>;
     fn into_iter(self) -> Self::IntoIter { self.iter() }
 }
 impl Extend<ChronicleEvent> for ChronicleLog { fn extend<I: IntoIterator<Item = ChronicleEvent>>(&mut self, events: I) { self.recent.extend(events); } }
-impl From<Vec<ChronicleEvent>> for ChronicleLog { fn from(events: Vec<ChronicleEvent>) -> Self { Self::rebuilt(events) } }
+impl From<Vec<ChronicleEvent>> for ChronicleLog { fn from(events: Vec<ChronicleEvent>) -> Self { Self::positional(events) } }
 
 #[cfg(test)]
 mod tests {

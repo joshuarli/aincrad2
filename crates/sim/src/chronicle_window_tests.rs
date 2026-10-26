@@ -15,7 +15,7 @@ fn world(window: Option<u32>, days: u32) -> World {
 #[test]
 fn retiring_old_events_changes_nothing_the_world_does() {
     let whole = world(None, 34);
-    let retired = world(Some(8), 34);
+    let retired = world(Some(2), 34);
     assert!(retired.chronicle.is_retired(), "thirty-four days is past twice the window");
     assert!(retired.chronicle.resident() * 2 < whole.chronicle.len(), "{} of {} held", retired.chronicle.resident(), whole.chronicle.len());
     assert_eq!(retired.chronicle.len(), whole.chronicle.len());
@@ -26,6 +26,15 @@ fn retiring_old_events_changes_nothing_the_world_does() {
         for e in retired.chronicle.iter().filter(|e|e.id.index()+40>=event.id.index()&&e.id.index()<=event.id.index()+3) {eprintln!("  near {} {:?}",name(e),e);}
     }
     for event in retired.chronicle.iter() { assert_eq!(event, &whole.chronicle[event.id.index()]); }
-    let without_chronicle = |mut world: World| { world.chronicle.clear(); world.hash() };
+    let without_chronicle = |mut world: World| { world.chronicle.clear(); world.propagation = Default::default(); world.hash() };
     assert_eq!(without_chronicle(whole), without_chronicle(retired), "the world is the same but for what it remembers");
+}
+
+#[test]
+fn the_services_the_halls_read_back_are_what_the_chronicle_holds_of_them() {
+    let world = world(None, 12);
+    let from = SimTime(world.time.0.saturating_sub(crate::service_log::REACH_MINUTES));
+    let rebuilt = crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(), &world.content.runtime, world.time);
+    assert!(rebuilt.since(from).count() > 0, "a week of a town's days holds services");
+    assert_eq!(world.services.since(from).collect::<Vec<_>>(), rebuilt.since(from).collect::<Vec<_>>());
 }

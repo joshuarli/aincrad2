@@ -227,6 +227,7 @@ impl World {
         let expedition=actors.iter().find_map(|actor|self.players[actor.index()].expedition);
         self.validate_record_schema(kind,&actors,item,commitment,fact,value,second,&reasons);
         self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,fact,value,second,expedition});
+        if let Some(recorded)=self.chronicle.last() {self.services.note(recorded.time,name,recorded.location,recorded.value,&recorded.actors);}
         if let Some(commitment)=commitment {
             let mut commitments=self.standing.commitments.reader();
             let prior=commitments.get(commitment.index()).expect("commitment ID is valid").receipt;

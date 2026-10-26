@@ -61,7 +61,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
-        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, chronicle_window: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, chronicle_window: _, services: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,

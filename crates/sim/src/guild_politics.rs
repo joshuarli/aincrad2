@@ -37,10 +37,9 @@ impl World {
         let members=state.members.clone();
         let last_week=self.time.0.saturating_sub(7*a2_base::time::MINUTES_PER_DAY);
         let mut services=vec![0u16;members.len()];
-        let start=self.chronicle.partition_point(|event|event.time.0<last_week);
-        for event in &self.chronicle[start..] {
+        for event in self.services.since(SimTime(last_week)) {
             if !state.guild.halls.iter().any(|hall|self.content.dwellings[hall.index()].location==event.location) {continue;}
-            let kind=self.content.runtime.chronicle_name(event.kind);
+            let kind=Some(event.kind);
             let station=if kind==Some(ChronicleName::Made) {self.content.recipes.get(crate::life::lots::made_of_value(event.value).0.index()).map(|recipe|recipe.station)}else{None};
             let mut used=if kind==Some(ChronicleName::Rest) {1u16<<15}else{0};
             for work in state.guild.works.iter().filter(|work|work.lit&&self.content.dwellings[work.hall.index()].location==event.location) {
