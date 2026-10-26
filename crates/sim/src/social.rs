@@ -1615,7 +1615,8 @@ impl World {
             self.leave_raid(player,raid);return;
         }
         let Some(id)=self.players[player.index()].party.take() else {
-            for party in &mut self.parties {party.pending_members.retain(|p|*p!=player);}return;
+            let waited:Vec<PartyId>=self.waiting_parties.listed(&self.parties).filter(|party|party.pending_members.contains(&player)).map(|party|party.id).collect();
+            for id in waited {self.parties[id.index()].pending_members.retain(|p|*p!=player);}return;
         };
         let old_leader=self.parties[id.index()].leader;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
