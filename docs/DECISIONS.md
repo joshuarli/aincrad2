@@ -1764,3 +1764,12 @@ it has a relationship with. Presumptions decide only what is left out of a telli
 0, 2 and 2.5 days later at the paired median (seed spread 1 to 3.5 days), all eight cleared floor 5, and deaths moved
 by a paired median of 5.5 (spread 9). This changes run hashes. *Reversed by* restoring the attention check in
 `presume_from_witnessing`.
+
+### D209 — A person sees the leisure only of those they know
+Speed, 2026-10-26; class: mechanical. The leisure part of an observation listed everyone at the place who was at a
+pastime or keeping to themselves, so every view in a crowded town walked the crowd: in a 10,000-person world, part
+of the 15 percent the local view took. `at_leisure` and `withdrawn` now list only those the observer has a
+relationship with. The native controller reads them only of people it holds warm, which needs a relationship, so
+its decisions and every run hash are unchanged; an external controller sees fewer strangers. 10,000 people, three
+floors, three days: 1,009.6 G to 937.2 G instructions. *Reversed by* walking the place's people again in
+`observe_leisure_here`.

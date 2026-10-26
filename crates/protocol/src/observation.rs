@@ -219,12 +219,13 @@ contract! {
     /// comfortable the place it is had in is.
     pub struct PastimeOffer { pub pastime: PastimeId, pub fee: u32, pub comfort: u8 }
 
-    /// Someone here who is at a pastime.
+    /// Someone here the person knows who is at a pastime.
     pub struct AtLeisure { pub player: PlayerId, pub pastime: PastimeId }
 
     /// What leisure finds at a place: whether its market is on, the feast day being kept,
-    /// the pastimes to be had, ascending, who is at one, who is plainly keeping to
-    /// themselves because their nerve has broken, and the cook-off of the feast while it is open.
+    /// the pastimes to be had, ascending, who of the people they know is at one and who of them
+    /// is plainly keeping to themselves because their nerve has broken, and the cook-off of the
+    /// feast while it is open.
     #[derive(Default)]
     pub struct LocalLeisure { pub market_day: bool, pub feast: Option<FeastDayId>, pub pastimes: Vec<PastimeOffer>, pub at_leisure: Vec<AtLeisure>, pub withdrawn: Vec<PlayerId>,
         pub cook_off: Option<CookOffStatus> }

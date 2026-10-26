@@ -121,7 +121,7 @@ impl World {
         if !player.is_alive()||self.content.pastimes.is_empty() {return LocalLeisure::default();}
         let here=player.body.location;
         let (mut withdrawn,mut at_leisure)=(Vec::new(),Vec::new());
-        for other in self.players_at(here).iter().map(|id|&self.players[id.index()]).filter(|other|other.id!=player.id&&other.is_alive()) {
+        for other in player.relations.iter().map(|edge|&self.players[edge.to.index()]).filter(|other|other.id!=player.id&&other.is_alive()&&other.body.location==here) {
             if self.withdrawn(other) {withdrawn.push(other.id);}
             if let Some(pastime)=other.activity.as_ref().and_then(|activity|self.pastime_of(&activity.action)) {at_leisure.push(AtLeisure {player:other.id,pastime});}
         }
@@ -916,7 +916,9 @@ mod tests {
         assert!(holds(&world,P[0],BROKEN)&&!holds(&world,P[0],WORN));
         assert_eq!(told(&world,ChronicleName::NerveBroken),[(vec![P[0]],i32::from(top))]);
         assert_eq!(world.observe(P[0]).me.leisure.withdrawn_until,Some(3));
-        assert_eq!(world.observe(P[1]).here.life.leisure.withdrawn,[P[0]],"whoever is with them sees it");
+        assert_eq!(world.observe(P[1]).here.life.leisure.withdrawn,Vec::<PlayerId>::new(),"a stranger keeping to themselves is one of the crowd");
+        tie(&mut world,P[1],P[0],0);
+        assert_eq!(world.observe(P[1]).here.life.leisure.withdrawn,[P[0]],"whoever knows them and is with them sees it");
         world.strain(P[0],StressCauseName::Betrayed);
         assert_eq!(told(&world,ChronicleName::NerveBroken).len(),1,"a nerve already broken is not told of again");
         for day in 1..=2 {
@@ -1096,7 +1098,9 @@ mod tests {
         assert_eq!(offers(&world).pastimes,[PastimeOffer {pastime:BATH,fee:15,comfort:2},PastimeOffer {pastime:DRINKING,fee:24,comfort:2}]);
         assert_eq!((offers(&world).market_day,offers(&world).feast,offers(&world).at_leisure),(false,None,Vec::new()));
         begin(&mut world,P[1],relax(DRINKING,1));
-        assert_eq!(offers(&world).at_leisure,[AtLeisure {player:P[1],pastime:DRINKING}]);
+        assert_eq!(offers(&world).at_leisure,Vec::new(),"a stranger at a pastime is one of the crowd");
+        tie(&mut world,P[0],P[1],0);
+        assert_eq!(offers(&world).at_leisure,[AtLeisure {player:P[1],pastime:DRINKING}],"someone known is seen at it");
         world.time=SimTime(5*MINUTES_PER_DAY);
         assert!(offers(&world).market_day);
         world.time=SimTime(20*MINUTES_PER_DAY);
