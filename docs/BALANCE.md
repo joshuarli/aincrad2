@@ -178,6 +178,10 @@ floor 2 opened, and is not on the critical path as defined here).
   control is itself the reading: the sixteen-seed screen moves by several seeds between trajectories
   that differ in nothing the setting touches, as the control's own 14 of 16 on the screen and 11 of
   20 on fresh seeds also shows. A screen that small cannot rank levers whose effect is a seed or two.
+- The stages above ran on the tree before the name pool, the location index and
+  [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches); those change run hashes
+  and what the chronicle holds but not, on the runs compared, the inputs or the metrics, and they were
+  not re-run (see [BACKLOG](BACKLOG.md#scaling-follow-ups)).
 - Proposal needing a decision: allow more than 60 days for five floors, or shorten the days a floor
   takes further (boss vitality, encounter rate or experience), or ask two of Illfang as well. The company
   asked is no longer the lever that moves the clear count.

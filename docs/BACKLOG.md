@@ -10,6 +10,41 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
   in `crates/analysis/src/knowledge.rs` (`travels`, `board`). Deduplicating the legs on
   a person's sheet does not establish a per-fact price. Define the recorded allocation
   before presenting per-fact proceeds or ranking facts by money earned.
+- **Three `a2-analysis` tests fail on `HEAD`.** `expeditions::tests::a_life_tells_an_outing_by_how_they_went_how_far_and_how_it_went`,
+  `verdicts::tests::each_verdict_is_reached_by_what_decides_it_and_missed_without_it` and
+  `motive::tests::a_plan_whose_goal_was_taken_up_for_temperament_alone_is_told_by_the_goal_not_by_the_temperament`
+  fail on commits that predate the 2026-10-25 and 26 work (checked at `3c563a39`), and no gate runs
+  them (the suite takes about 35 minutes). The first reads real chronicle events stamped with the
+  outing number it also makes up by hand, the second expects a lasting-injury event on an outing whose
+  tally counts wounds, and the third compares counts over a seeded world (1,552 told by the goal
+  against 1,625 by temperament). Find each cause before changing an expectation.
+- **The SDK fixture was edited, not run.** The one name in
+  `tests/conformance/paired-hidden-worlds-v43.json` changed with the larger name pool
+  ([content-cardinal §5](content-cardinal.md)); `packages/sdk/tests/bot/helpers.test.ts` reads the file
+  and its tests were not run.
+
+## Scaling follow-ups
+
+Measured limits and the order of work are in [SCALING](SCALING.md); what is not done:
+
+- **An `EventLog` type** behind the roughly 700 reads of the chronicle, backed first by a `Vec`, then by
+  sealed segments, so a run's resident size stops growing with its length; the evaluation then streams.
+- **A smaller event.** 168 to 220 bytes today (`Reason` carries a `String`); 40 to 60 is the aim.
+- **Battle content for floors 11 to 100.** The runtime pack stops at floor 10 because lords, named
+  fish and monsters beyond it have no battle counterpart (floors 11 to 20 alone lack 20 lords, 20 fish
+  and 130 monsters). Generate the declarations from the floor tables and review a sample.
+- **Quadratic terms that remain at 10,000 players.** The local-attention draw of strangers, the
+  `observe_projection` closure, the crime board, and `capture_decision_evidence` (narrowing it to the
+  actor's place changed output; find who shares the episode and stands elsewhere first).
+- **Qualification after the 2026-10-26 changes.** The names ([content-cardinal](content-cardinal.md#generated-player-names)), the location
+  index and [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches) change run
+  hashes. Inputs and propagation were byte-identical on the runs compared, so stage results should
+  stand, but stages A and B ([BALANCE](BALANCE.md#open)) were not re-run on the final tree.
+- **Branches left unmerged.** `fix/memory-audit-lifecycle` (conflicts in seven places; it removes a
+  memory capture that `main` has since added, and its own message calls it incomplete),
+  `park/visual-acceptance-review` (parked on purpose), and the remotes `campaign-webgame` and
+  `prototype/vendored-minisearch`.
+
 ## Storytelling and release readiness
 
 The retained ten-seed review diagnostic uses 100 people, five floors, 90 days and
