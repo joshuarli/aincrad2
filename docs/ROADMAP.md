@@ -27,6 +27,18 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 2. **Remove what grows faster than the world.** Done when the cost of a player-day is flat from 1,000 to
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
+   Status, paused 2026-10-26, `main` green at `0d5ef533`: `batch --screen --chronicle-window 2`
+   ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
+   [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)) stops a screen's
+   resident size growing with its length: 4,000 people over 40 days peak at 1.19 GiB against 2.69, and 16 seeds of 500
+   people and 8 of 1,000 over 10 floors and 120 days make the same metrics as a whole-chronicle run. Resume by
+   screening 10,000 people for 20 days with the window (`worldlab batch --screen --players 10000 --floors 3
+   --day-cap 20 --seeds 3 --chronicle-window 2 -o .work/qual/x`) and checking the size is flat in days; what stays
+   resident is the events the state names (about 260 a person), then messages, beliefs and commitments. The cost of a
+   player-day (about 2 ms) is not closed: [SCALING](SCALING.md#order-of-work) 4a bounds the layers near a fifth, and
+   the rest waits on the owner choosing same-minute decisions on frozen views across cores (at most 2x) or coarser
+   resolution away from the front. Stage B is 15 of 20 on seeds 361 to 380; its pacing is open in
+   [BALANCE](BALANCE.md#open). Branches `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
