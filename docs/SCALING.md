@@ -97,6 +97,15 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    sealed on-disk segments with an in-memory tail and a decode cache. The evaluation, replay and the
    running world all benefit; without it nothing beyond a few hundred days of 10,000 people fits.
    Done when a run's resident size stops growing with its length.
+   Measured on 2026-10-26 at 10,000 players and day 10: 7.5 million events, about 1.65 GB in memory,
+   291 MB as postcard and 38.9 MB in the chronicle storage encoding, so sealed segments compressed in
+   memory, as the propagation and commitment histories already are, would shrink the running history
+   about 40 times without touching disk; 760 days would be about 3 GB instead of about 125 GB. About
+   1,000 sites in `sim`, `analysis` and `worldlab` read it; indexed reads can keep returning
+   `&ChronicleEvent` from a per-segment decode cache cleared at day start. This step cannot land alone:
+   the end of a run scans the whole chronicle a hundred or more times (metrics, recognition), so a
+   cached iteration brings the whole history back into memory at the end, and a streaming one decodes
+   it again for every scan (about a second each at that size). It lands with step 3.
 2. **Make the event smaller.** D204 took the one dominant source; what is left has no single kind to
    remove (`fact-learned` 13 percent, `conversation` 13, `intention-change` 8.5, `commitment-proposed`
    8.5, `commitment-kept` 7, `travel-arrived` 7). At 51 events and about 11 KB per player-day, 10,000
