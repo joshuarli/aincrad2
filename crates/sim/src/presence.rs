@@ -4,7 +4,7 @@ use a2_base::ids::{LocationId,PlayerId};
 use std::borrow::Cow;
 
 #[derive(Clone,Debug,Default)]
-pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,keepers:Vec<PlayerId>,running:u32}
+pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,keepers:Vec<PlayerId>,treating:Vec<PlayerId>,running:u32}
 
 impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for Presence {}
@@ -16,11 +16,14 @@ impl Presence {
         at
     }
     fn keepers(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.counter.is_some()).map(|player|player.id).collect()}
+    fn treating(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|under_a_medic(player)).map(|player|player.id).collect()}
     fn bucket(&mut self,location:LocationId)->&mut Vec<PlayerId> {
         if location.index()>=self.at.len() {self.at.resize_with(location.index()+1,Vec::new);}
         &mut self.at[location.index()]
     }
 }
+
+fn under_a_medic(player:&Player)->bool {matches!(player.activity.as_ref().map(|activity|&activity.action),Some(a2_protocol::Action::Treat {care:a2_protocol::Care::Medic {..},..}))}
 
 impl World {
     pub(crate) fn players_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
@@ -33,6 +36,15 @@ impl World {
     pub(crate) fn counter_keepers(&self)->Cow<'_,[PlayerId]> {
         if self.presence.running>0 {return Cow::Borrowed(&self.presence.keepers);}
         Cow::Owned(Presence::keepers(&self.players))
+    }
+    /// Everyone who may be under a medic's care, in id order: all who are, and perhaps some whose course has ended.
+    pub(crate) fn maybe_under_a_medic(&self)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {return Cow::Borrowed(&self.presence.treating);}
+        Cow::Owned(Presence::treating(&self.players))
+    }
+    pub(crate) fn medic_course_started(&mut self,patients:&[PlayerId]) {
+        if self.presence.running==0 {return;}
+        for &id in patients {if let Err(place)=self.presence.treating.binary_search(&id) {self.presence.treating.insert(place,id);}}
     }
     pub(crate) fn kept_counter(&mut self,id:PlayerId,keeps:bool) {
         if self.presence.running==0 {return;}
@@ -50,7 +62,7 @@ impl World {
         self.players[id.index()].body.location=to;
     }
     pub(crate) fn begin_presence(&mut self) {
-        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len());self.presence.keepers=Presence::keepers(&self.players);}
+        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len());self.presence.keepers=Presence::keepers(&self.players);self.presence.treating=Presence::treating(&self.players);}
         self.presence.running+=1;
     }
     pub(crate) fn end_presence(&mut self) {
@@ -63,6 +75,7 @@ impl World {
             if self.presence.at.get(at).map_or(&[][..],|held|held.as_slice())!=bucket.as_slice() {return Err(format!("presence at location {at} differs from where players stand"));}
         }
         if self.presence.keepers!=Presence::keepers(&self.players) {return Err("counter keepers differ from who keeps a counter".into());}
+        if Presence::treating(&self.players).iter().any(|id|self.presence.treating.binary_search(id).is_err()) {return Err("someone under a medic's care is not among those who may be".into());}
         Ok(())
     }
 }

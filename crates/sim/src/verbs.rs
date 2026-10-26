@@ -517,6 +517,7 @@ impl World {
             if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted,None);}
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         for &member in &members {self.begin_shift(member,&action,duration);}
+        if matches!(action,Action::Treat {care:a2_protocol::Care::Medic {..},..}) {self.medic_course_started(&members);}
         for &member in &members {self.tuning_episode_started(member);}
         self.begin_live_episode(id);
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}

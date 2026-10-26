@@ -356,7 +356,7 @@ impl World {
     /// copies of that same episode while waiting; those copies are not extra patients.
     fn booked_practitioners(&self,requester:PlayerId)->Vec<PlayerId> {
         let completing=self.players[requester.index()].activity.as_ref().map(|activity|activity.id);
-        let mut booked:Vec<PlayerId>=self.players.iter().filter(|player|player.id!=requester&&player.is_alive()).filter_map(|player|match player.activity.as_ref().map(|activity|&activity.action) {
+        let mut booked:Vec<PlayerId>=self.maybe_under_a_medic().iter().map(|id|&self.players[id.index()]).filter(|player|player.id!=requester&&player.is_alive()).filter_map(|player|match player.activity.as_ref().map(|activity|&activity.action) {
             Some(a2_protocol::Action::Treat {care:Care::Medic {medic},..}) if player.activity.as_ref().map(|activity|activity.id)!=completing=>Some(*medic),_=>None,
         }).collect();
         booked.sort_unstable();booked.dedup();booked

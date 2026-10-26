@@ -422,8 +422,8 @@ impl World {
                 .map(move |held| CounterServing { kind: held.kind, grade: held.grade, qty: held.qty, price: line.price, mixed: false })).collect();
             if self.pours(keeper.id, counter.kind) {
                 for line in &counter.menu {
-                    let Some((recipe, grade, _)) = self.mixable(keeper.id, line.kind, 1) else { continue; };
-                    let Some((_, _, count)) = self.mixable(keeper.id, line.kind, counter.shift / self.mix_places(recipe)) else { continue; };
+                    let Some(recipe) = self.content.mixed_to_order(line.kind).map(|def| def.id) else { continue; };
+                    let Some((_, grade, count)) = self.mixable(keeper.id, line.kind, counter.shift / self.mix_places(recipe)) else { continue; };
                     match servings.iter_mut().find(|serving| (serving.kind, serving.grade) == (line.kind, grade)) {
                         Some(stocked) => stocked.qty = stocked.qty.saturating_add(count),
                         None => servings.push(CounterServing { kind: line.kind, grade, qty: count, price: line.price, mixed: true }),
