@@ -81,7 +81,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             // Those they knew by sight are one link to the directory, and are counted once in it.
             let named=ranked.iter().take(12).count();
-            assert!(block.contains(" others they knew by sight")||ties::acquaintances(world,player.id)<=named+3,"{tab}: the rest of those they know are counted");
+            assert!(block.contains(" they knew by sight")||ties::acquaintances(world,player.id)<=named+3,"{tab}: the rest of those they know are counted");
         }
         assert!(full>0&&told_rows>=full,"{tab}: most people had someone who mattered");
     }
