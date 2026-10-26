@@ -62,6 +62,43 @@ pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwne
 /// how whole it left the piece, permille of full durability.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Mend { pub time:SimTime, pub by:Option<PlayerId>, pub quality:u16, pub count:u16 }
+/// Everything that happened, in order, indexed by event id. The events are all held; `as_slice` is the whole of them.
+#[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct ChronicleLog(Vec<ChronicleEvent>);
+impl ChronicleLog {
+    pub fn new()->Self {Self(Vec::new())}
+    pub fn len(&self)->usize {self.0.len()}
+    pub fn is_empty(&self)->bool {self.0.is_empty()}
+    pub fn capacity(&self)->usize {self.0.capacity()}
+    pub fn reserve_exact(&mut self,additional:usize) {self.0.reserve_exact(additional);}
+    pub fn push(&mut self,event:ChronicleEvent) {self.0.push(event);}
+    pub fn get(&self,index:usize)->Option<&ChronicleEvent> {self.0.get(index)}
+    pub fn last(&self)->Option<&ChronicleEvent> {self.0.last()}
+    pub fn last_mut(&mut self)->Option<&mut ChronicleEvent> {self.0.last_mut()}
+    pub fn iter(&self)->std::slice::Iter<'_,ChronicleEvent> {self.0.iter()}
+    pub fn iter_mut(&mut self)->std::slice::IterMut<'_,ChronicleEvent> {self.0.iter_mut()}
+    pub fn truncate(&mut self,len:usize) {self.0.truncate(len);}
+    pub fn pop(&mut self)->Option<ChronicleEvent> {self.0.pop()}
+    pub fn clear(&mut self) {self.0.clear();}
+    pub fn partition_point(&self,before:impl FnMut(&ChronicleEvent)->bool)->usize {self.0.partition_point(before)}
+    pub fn as_slice(&self)->&[ChronicleEvent] {&self.0}
+    pub fn insert(&mut self,index:usize,event:ChronicleEvent) {self.0.insert(index,event);}
+    pub fn sort_by_key<K:Ord>(&mut self,key:impl FnMut(&ChronicleEvent)->K) {self.0.sort_by_key(key);}
+    pub fn chunks(&self,size:usize)->std::slice::Chunks<'_,ChronicleEvent> {self.0.chunks(size)}
+}
+impl std::ops::Index<usize> for ChronicleLog {type Output=ChronicleEvent;fn index(&self,index:usize)->&ChronicleEvent {&self.0[index]}}
+impl std::ops::IndexMut<usize> for ChronicleLog {fn index_mut(&mut self,index:usize)->&mut ChronicleEvent {&mut self.0[index]}}
+impl std::ops::Index<std::ops::Range<usize>> for ChronicleLog {type Output=[ChronicleEvent];fn index(&self,range:std::ops::Range<usize>)->&[ChronicleEvent] {&self.0[range]}}
+impl std::ops::Index<std::ops::RangeFrom<usize>> for ChronicleLog {type Output=[ChronicleEvent];fn index(&self,range:std::ops::RangeFrom<usize>)->&[ChronicleEvent] {&self.0[range]}}
+impl std::ops::Index<std::ops::RangeTo<usize>> for ChronicleLog {type Output=[ChronicleEvent];fn index(&self,range:std::ops::RangeTo<usize>)->&[ChronicleEvent] {&self.0[range]}}
+impl std::ops::Index<std::ops::RangeInclusive<usize>> for ChronicleLog {type Output=[ChronicleEvent];fn index(&self,range:std::ops::RangeInclusive<usize>)->&[ChronicleEvent] {&self.0[range]}}
+impl std::ops::Index<std::ops::RangeFull> for ChronicleLog {type Output=[ChronicleEvent];fn index(&self,_:std::ops::RangeFull)->&[ChronicleEvent] {&self.0[..]}}
+impl FromIterator<ChronicleEvent> for ChronicleLog {fn from_iter<I:IntoIterator<Item=ChronicleEvent>>(events:I)->Self {Self(events.into_iter().collect())}}
+impl<'a> IntoIterator for &'a ChronicleLog {type Item=&'a ChronicleEvent;type IntoIter=std::slice::Iter<'a,ChronicleEvent>;fn into_iter(self)->Self::IntoIter {self.0.iter()}}
+impl Extend<ChronicleEvent> for ChronicleLog {fn extend<I:IntoIterator<Item=ChronicleEvent>>(&mut self,events:I) {self.0.extend(events);}}
+impl From<Vec<ChronicleEvent>> for ChronicleLog {fn from(events:Vec<ChronicleEvent>)->Self {Self(events)}}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub fact:Option<FactKey>, pub value:i32, pub second:Option<i32>,
     /// The expedition it happened on: the one its first actor who was out on any was out on.

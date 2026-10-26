@@ -426,7 +426,7 @@ pub fn restore_snapshot_sharing(content:&Content,battle:&a2_battle::BattlePack,p
 /// `restore_snapshot` against a loaded run's histories, reusing the prefix digests its world keeps.
 fn restore_run_snapshot(run:&SavedRun,path:&Path)->Result<World> {
     let world=&run.world;
-    restore_snapshot_from(&run.content,&run.battle,path,Prefix::Borrowed(&world.chronicle,Some(&world.digests.chronicle)),PropagationPrefix::Borrowed(&world.propagation,Some(&world.digests.propagation)))
+    restore_snapshot_from(&run.content,&run.battle,path,Prefix::Borrowed(world.chronicle.as_slice(),Some(&world.digests.chronicle)),PropagationPrefix::Borrowed(&world.propagation,Some(&world.digests.propagation)))
 }
 fn restore_snapshot_from(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:Prefix<'_,a2_sim::ChronicleEvent>,propagation:PropagationPrefix<'_>)->Result<World> {
     let bytes=fs::read(path)?;
@@ -453,7 +453,7 @@ fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:
     let (mut world,tail):(World,&[u8])=postcard::take_from_bytes(body)?;
     if !tail.is_empty() {return Err("trailing bytes in checkpoint".into());}
     if !world.chronicle.is_empty()||!world.propagation.is_empty() {return Err("checkpoint duplicates the run's stored histories".into());}
-    world.chronicle=chronicle.prefix(head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?;
+    world.chronicle=chronicle.prefix(head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?.into();
     world.propagation=propagation.prefix(head.propagation_len,&head.propagation,"propagation").map_err(|error|format!("{}: {error}",path.display()))?;
     Ok((World::restore_decoded(content,battle,world)?,digest))
 }
@@ -478,7 +478,7 @@ pub fn write_floor(root: &Path, clear: &Clear, world: &mut World, digests: &Hist
 /// The entry for the run's metadata of a floor already stored, restored against the
 /// histories of `world`, a world that has gone on from it.
 pub fn stored_floor_meta(root: &Path, clear: &Clear, world: &World) -> Result<FloorMeta> {
-    let (floor,checkpoint)=restore_shared_checkpoint(&world.content,&world.battle,&floor_path(root,clear.floor),Prefix::Borrowed(&world.chronicle,None),PropagationPrefix::Borrowed(&world.propagation,None))?;
+    let (floor,checkpoint)=restore_shared_checkpoint(&world.content,&world.battle,&floor_path(root,clear.floor),Prefix::Borrowed(world.chronicle.as_slice(),None),PropagationPrefix::Borrowed(&world.propagation,None))?;
     Ok(floor_meta(clear, &floor, checkpoint))
 }
 
@@ -542,7 +542,7 @@ pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World
 pub fn write_histories(root:&Path,world:&World)->Result<()> {
     std::thread::scope(|scope| {
         let propagation=scope.spawn(|| write_binary(&root.join("propagation.bin"),&world.propagation).map_err(|error|error.to_string()));
-        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(&world.chronicle,&world.content_fp)?)?;Ok(())})();
+        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(world.chronicle.as_slice(),&world.content_fp)?)?;Ok(())})();
         let propagation=propagation.join().expect("propagation writer panicked");
         chronicle?;propagation?;Ok(())
     })
@@ -635,7 +635,7 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
     let mut stored = Vec::with_capacity(meta.floors.len());
     for listed in &meta.floors {
         let mismatch = |what: &str| format!("stored snapshot of floor {} {what}", listed.floor);
-        let (mut snapshot,checkpoint) = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),Prefix::Borrowed(&world.chronicle,Some(&world.digests.chronicle)),PropagationPrefix::Borrowed(&world.propagation,Some(&world.digests.propagation)))
+        let (mut snapshot,checkpoint) = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),Prefix::Borrowed(world.chronicle.as_slice(),Some(&world.digests.chronicle)),PropagationPrefix::Borrowed(&world.propagation,Some(&world.digests.propagation)))
             .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
         snapshot.set_telling(telling.clone());
         if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
@@ -748,7 +748,7 @@ pub fn read_saved_days<R:Send>(run:&SavedRun,days:&[u32],read:impl Fn(&World)->R
         let head=read_checkpoint_head(&path).map_err(|error|format!("saved snapshot for day {day}: {error}"))?;
         if let Some(head)=&head {
             let what=|error:Box<dyn std::error::Error+Send+Sync>|format!("saved snapshot for day {day}: {}: {error}",path.display());
-            check_prefix(&world.chronicle,Some(&world.digests.chronicle),usize::try_from(head.chronicle_len)?,&head.chronicle,"chronicle").map_err(what)?;
+            check_prefix(world.chronicle.as_slice(),Some(&world.digests.chronicle),usize::try_from(head.chronicle_len)?,&head.chronicle,"chronicle").map_err(what)?;
             check_propagation_prefix(&world.propagation,Some(&world.digests.propagation),usize::try_from(head.propagation_len)?,&head.propagation,"propagation").map_err(what)?;
         }
         stored.push((day,minute,path,head));
@@ -856,7 +856,7 @@ mod snapshot_tests {
         let root=std::env::temp_dir().join(format!("a2-daily-checkpoint-{}",std::process::id()));fs::create_dir_all(&root).unwrap();
         let before=world.hash();write_checkpoint(&root.join("d030.bin"),&mut world).unwrap();
         assert_eq!(world.hash(),before);
-        assert_eq!(restore_snapshot(&content,&world.battle,&root.join("d030.bin"),&world.chronicle,&world.propagation).unwrap().hash(),before);
+        assert_eq!(restore_snapshot(&content,&world.battle,&root.join("d030.bin"),world.chronicle.as_slice(),&world.propagation).unwrap().hash(),before);
         world.time=SimTime(30*1440-1);assert!(!daily_snapshot_due(30,&world));
         world.time=SimTime(30*1440);world.ended=Some(a2_sim::state::EndReason::AllDead);assert!(!daily_snapshot_due(30,&world));
         assert!(!daily_snapshot_due(u32::MAX,&world));fs::remove_dir_all(root).unwrap();
@@ -888,10 +888,10 @@ mod snapshot_tests {
             let stored:World=postcard::from_bytes(body).unwrap();
             assert!(stored.chronicle.is_empty()&&stored.propagation.is_empty(),"a checkpoint stores neither history");
             // The writer's digests were fed day by day; the reader digests the whole prefix at once.
-            let restored=restore_snapshot(&content,battle,path,&world.chronicle,&world.propagation).unwrap();
+            let restored=restore_snapshot(&content,battle,path,world.chronicle.as_slice(),&world.propagation).unwrap();
             assert_eq!(restored.hash(),*hash);
         }
-        let mut replayed=restore_snapshot(&content,battle,&days[0].0,&world.chronicle,&world.propagation).unwrap();
+        let mut replayed=restore_snapshot(&content,battle,&days[0].0,world.chronicle.as_slice(),&world.propagation).unwrap();
         replayed.run_until(world.time);
         assert_eq!(replayed.hash(),world.hash(),"replay from a checkpoint arrives where the run did");
         fs::remove_dir_all(root).unwrap();
@@ -903,7 +903,7 @@ mod snapshot_tests {
         let mut shared=SharedWorld::from(world);
         for index in [1,2,0,2] {
             let head=&heads[index];
-            let restored=Prefix::Borrowed(&shared.chronicle,Some(&shared.digests.chronicle)).prefix(head.chronicle_len,&head.chronicle,"chronicle").unwrap();
+            let restored=Prefix::Borrowed(shared.chronicle.as_slice(),Some(&shared.digests.chronicle)).prefix(head.chronicle_len,&head.chronicle,"chronicle").unwrap();
             assert_eq!(restored.len(),days[index].2);
             let mut wrong=head.propagation;wrong[0]^=1;
             assert!(PropagationPrefix::Borrowed(&shared.propagation,Some(&shared.digests.propagation)).prefix(head.propagation_len,&wrong,"propagation").is_err(),"a known length does not vouch for another digest");
@@ -911,7 +911,7 @@ mod snapshot_tests {
         assert_eq!(shared.digests.chronicle.lock().unwrap().keys().copied().collect::<Vec<_>>(),days.iter().map(|day|day.2).collect::<Vec<_>>());
         shared.chronicle[0].value+=1;
         assert!(shared.digests.chronicle.lock().unwrap().is_empty(),"digests of the world before a change are dropped");
-        assert!(Prefix::Borrowed(&shared.chronicle,Some(&shared.digests.chronicle)).prefix(heads[0].chronicle_len,&heads[0].chronicle,"chronicle").is_err());
+        assert!(Prefix::Borrowed(shared.chronicle.as_slice(),Some(&shared.digests.chronicle)).prefix(heads[0].chronicle_len,&heads[0].chronicle,"chronicle").is_err());
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -939,15 +939,15 @@ mod snapshot_tests {
         let (path,_,chronicle_len,propagation_len)=&days[1];
         let restore=|chronicle:&[a2_sim::ChronicleEvent],propagation:&PropagationHistory|restore_snapshot(&content,battle,path,chronicle,propagation).err().expect("refused").to_string();
         let mut propagation:PropagationHistory=world.propagation.iter().collect();let mut altered:Vec<_>=propagation.iter().collect();altered[propagation_len-1].value+=1;propagation=altered.into_iter().collect();
-        assert!(restore(&world.chronicle,&propagation).contains("propagation prefix differs from the stored history"));
+        assert!(restore(world.chronicle.as_slice(),&propagation).contains("propagation prefix differs from the stored history"));
         let mut chronicle=world.chronicle.clone();chronicle[0].value+=1;
-        assert!(restore(&chronicle,&world.propagation).contains("chronicle prefix differs from the stored history"));
-        assert!(restore(&world.chronicle[..chronicle_len-1],&world.propagation).contains("chronicle prefix exceeds the stored history"));
+        assert!(restore(chronicle.as_slice(),&world.propagation).contains("chronicle prefix differs from the stored history"));
+        assert!(restore(&world.chronicle.as_slice()[..chronicle_len-1],&world.propagation).contains("chronicle prefix exceeds the stored history"));
         let original=fs::read(path).unwrap();
         let mut flipped=original.clone();*flipped.last_mut().unwrap()^=1;fs::write(path,&flipped).unwrap();
-        assert!(restore(&world.chronicle,&world.propagation).contains("body digest"));
+        assert!(restore(world.chronicle.as_slice(),&world.propagation).contains("body digest"));
         let mut retired=original.clone();retired[..4].copy_from_slice(RETIRED_CHECKPOINT_MAGIC);fs::write(path,&retired).unwrap();
-        assert!(restore(&world.chronicle,&world.propagation).contains("retired A2CP layout"));
+        assert!(restore(world.chronicle.as_slice(),&world.propagation).contains("retired A2CP layout"));
         // A writer follows one append-only world; a history that shrinks is refused and the world is left whole.
         let mut writer=CheckpointWriter::default();writer.submit(&root.join("again.bin"),&mut world).unwrap();
         world.propagation=world.propagation.prefix(world.propagation.len()-1).unwrap();let before=world.snapshot();
@@ -1117,7 +1117,7 @@ mod snapshot_tests {
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());
         let shared=fs::read(root.join("chronicle.bin")).unwrap();
-        assert_eq!(a2_analysis::chronicle_storage::decode(&shared,&content.fingerprint()).unwrap(),world.chronicle);
+        assert_eq!(a2_analysis::chronicle_storage::decode(&shared,&content.fingerprint()).unwrap().as_slice(),world.chronicle.as_slice());
         let checkpoint=fs::read(root.join("snapshots/final.bin")).unwrap();
         assert!(checkpoint.starts_with(CHECKPOINT_MAGIC));
         let (head,body):(CheckpointHead,&[u8])=postcard::take_from_bytes(&checkpoint[CHECKPOINT_MAGIC.len()..]).unwrap();

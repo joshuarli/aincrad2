@@ -1241,7 +1241,7 @@ mod tests {
             Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:1000},
             Reason {reference:ReasonRef::Event(goal.id),weight:1000},
         ];
-        world.chronicle=vec![goal,choice];
+        world.chronicle=vec![goal,choice].into();
         let lives=everything(&world,&content);
         let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the choice is told with its evidence");
         assert!(line.text.contains("belief about")&&line.text.contains(&content.methods[method.id.index()].says),"{}",line.text);
@@ -1256,7 +1256,7 @@ mod tests {
         let mut choice=recorded(&content,1,4320,"intention-change",&[0],0);
         choice.second=Some(i32::from(method.id.0));
         choice.reasons=vec![Reason {reference:ReasonRef::Event(adopted.id),weight:1000}];
-        world.chronicle=vec![adopted,choice];
+        world.chronicle=vec![adopted,choice].into();
         let lives=everything(&world,&content);
         let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the pursuit is told with its evidence");
         assert!(line.text.contains("since day 1")&&line.text.contains("then chose to")&&line.text.contains(&content.methods[method.id.index()].says),"{}",line.text);
@@ -1270,7 +1270,7 @@ mod tests {
         let adopted=recorded(&content,0,1440,"goal-adopted",&[0],i32::from(goal.id.0));
         let mut achieved=recorded(&content,1,4*1440,"goal-achieved",&[0],i32::from(goal.id.0));
         achieved.reasons=vec![Reason {reference:ReasonRef::Event(adopted.id),weight:1000}];
-        world.chronicle=vec![adopted,achieved];
+        world.chronicle=vec![adopted,achieved].into();
         let lives=everything(&world,&content);
         let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the achieved pursuit is told with its evidence");
         assert!(line.text.contains("pursued coin from day 1 until day 4")&&line.text.contains("achieved it"),"{}",line.text);
@@ -1306,7 +1306,7 @@ mod tests {
         let place=&content.dwellings[0].name;
         world.players[1].life=Life::Dead {at:SimTime(3000),event:EventId(2)};
         world.chronicle=vec![recorded(&content,0,100,"home-taken",&[1],0),recorded(&content,1,200,"household-formed",&[2,1],0),recorded(&content,2,3000,"death",&[1],0),
-            recorded(&content,3,3000,"home-inherited",&[0,1],0),recorded(&content,4,4000,"evicted",&[2],0)];
+            recorded(&content,3,3000,"home-inherited",&[0,1],0),recorded(&content,4,4000,"evicted",&[2],0)].into();
         let lives=index(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.evidence[0]).collect::<Vec<_>>();
         // Someone who died is told that, and where they lived is bookkeeping beside it.
@@ -1399,7 +1399,7 @@ mod tests {
         let cause=content.stress_causes.iter().find(|cause|cause.name=="friend-died").unwrap();
         world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(0),second_spouse:PlayerId(1),began:SimTime(12*1440),ended:None});
         let mut broke=recorded(&content,2,18*1440+10,"broke",&[0],i32::from(entry.id.0));broke.second=Some(i32::from(cause.id.0));
-        world.chronicle=vec![recorded(&content,0,12*1440,"wedding",&[0,1],0),recorded(&content,1,18*1440,"widowed",&[0,1],0),broke];world.time=SimTime(20*1440);
+        world.chronicle=vec![recorded(&content,0,12*1440,"wedding",&[0,1],0),recorded(&content,1,18*1440,"widowed",&[0,1],0),broke].into();world.time=SimTime(20*1440);
         let lives=BiographyIndex::new(&world,&content,&[1000,1000,1000]);
         let widowed=lives.lines(PlayerId(0)).iter().find(|line|line.evidence.first()==Some(&EventId(1))).expect("the widowing is told");
         assert!(widowed.text.contains("and they were widowed. Around then their nerve broke, under the death of their spouse;"),"{}",widowed.text);
@@ -1436,7 +1436,7 @@ mod tests {
         let mut trapped=recorded(&content,4,120,"death",&[1],i32::try_from(outside).unwrap());trapped.reasons.push(Reason {reference:ReasonRef::Event(EventId(3)),weight:100});
         world.players[0].life=Life::Dead {at:SimTime(120),event:EventId(2)};
         world.players[1].life=Life::Dead {at:SimTime(120),event:EventId(4)};
-        world.chronicle=vec![trap,fought,killed,snare,trapped];
+        world.chronicle=vec![trap,fought,killed,snare,trapped].into();
         let lives=index(&world,&content);
         let death=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.iter().any(|id|matches!(id,EventId(2)|EventId(4)))).map(|line|line.text.clone()).expect("the death is told");
         let first=death(0);
@@ -1469,7 +1469,7 @@ mod tests {
         assert!(count.text.starts_with("Were let down, most often by ")&&count.text.contains(&history::player_name(&world,&content,PlayerId(5))),"{}",count.text);
         // The same person with nothing else to tell is told how their days went.
         let (content,mut world)=fixture();
-        world.chronicle=vec![recorded(&content,0,1440,"conversation",&[0,1],0),recorded(&content,1,2*1440,"conversation",&[0,2],0)];world.time=SimTime(30*1440);
+        world.chronicle=vec![recorded(&content,0,1440,"conversation",&[0,1],0),recorded(&content,1,2*1440,"conversation",&[0,2],0)].into();world.time=SimTime(30*1440);
         let own=BiographyIndex::new(&world,&content,&[10,10]).lines(PlayerId(0)).to_vec();
         assert_eq!(own.len(),1,"{own:?}");assert!(own[0].evidence.is_empty());
     }
@@ -1498,7 +1498,7 @@ mod tests {
     fn a_boss_brought_down_is_told_alone_or_with_a_company() {
         let (content,mut world)=fixture();
         let boss=content.bosses[0].id;
-        world.chronicle=vec![recorded(&content,0,1440,"boss-cleared",&[0],i32::from(boss.0)),recorded(&content,1,2*1440,"boss-cleared",&[1,2],i32::from(boss.0))];
+        world.chronicle=vec![recorded(&content,0,1440,"boss-cleared",&[0],i32::from(boss.0)),recorded(&content,1,2*1440,"boss-cleared",&[1,2],i32::from(boss.0))].into();
         world.time=SimTime(30*1440);
         let lives=everything(&world,&content);
         let text=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.first().is_some_and(|id|id.0<2)).map(|line|line.text.clone()).expect("the clear is told");
@@ -1512,7 +1512,7 @@ mod tests {
     #[test]
     fn an_accusation_and_a_death_the_next_day_are_told_together_in_the_accusers_life() {
         let (content,mut world)=fixture();
-        world.chronicle=vec![recorded(&content,0,17*1440,"affair-accused",&[0,1,2],0),recorded(&content,1,18*1440,"death",&[1],0)];
+        world.chronicle=vec![recorded(&content,0,17*1440,"affair-accused",&[0,1,2],0),recorded(&content,1,18*1440,"death",&[1],0)].into();
         world.players[1].life=Life::Dead {at:SimTime(18*1440),event:EventId(1)};world.time=SimTime(30*1440);
         let lives=index(&world,&content);
         let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
@@ -1529,7 +1529,7 @@ mod tests {
     #[test]
     fn a_top_three_percent_affair_is_told_to_each_person_involved() {
         let (content,mut world)=fixture();
-        world.chronicle=vec![recorded(&content,0,1440,"affair-discovered",&[0,1,2],0)];
+        world.chronicle=vec![recorded(&content,0,1440,"affair-discovered",&[0,1,2],0)].into();
         world.chronicle.extend((1..34).map(|id|recorded(&content,id,1440+id,"forage-found",&[1],0)));
         world.time=SimTime(30*1440);
         let scores=std::iter::once(100).chain(std::iter::repeat_n(0,33)).collect::<Vec<_>>();
@@ -1547,7 +1547,7 @@ mod tests {
         let mut first=recorded(&content,0,1440,"moment-found",&[0],0);first.second=Some(0);
         let mut again=recorded(&content,1,2*1440,"moment-found",&[1],0);again.second=Some(0);
         // Each also has a wedding, which a life tells before a find that scored nothing.
-        world.chronicle=vec![first,again,recorded(&content,2,3*1440,"wedding",&[0,3],0),recorded(&content,3,3*1440,"wedding",&[1,4],0)];
+        world.chronicle=vec![first,again,recorded(&content,2,3*1440,"wedding",&[0,3],0),recorded(&content,3,3*1440,"wedding",&[1,4],0)].into();
         world.moments[0].first_finder=Some(PlayerId(0));world.moments[0].found=Some(SimTime(1440));
         world.time=SimTime(30*1440);
         // Scored as nothing in a world where it is common, which would leave it out of any life that has anything else.
@@ -1668,7 +1668,7 @@ mod tests {
             recorded(&content,2,2*1440,"hunt",&[0],1),recorded(&content,3,3*1440,"buy",&[0],50),
             recorded(&content,4,6*1440,"level-up",&[0],10),recorded(&content,5,6*1440,"goal-achieved",&[0],i32::from(level_goal.0)),
             recorded(&content,6,0,"goal-achieved",&[0],i32::from(discover_goal.0)),drift,recorded(&content,8,7*1440,"retreated",&[0],0),
-            recorded(&content,9,8*1440,"commitment-refused",&[0,1],0),recorded(&content,10,9*1440,"death",&[0],0)];
+            recorded(&content,9,8*1440,"commitment-refused",&[0,1],0),recorded(&content,10,9*1440,"death",&[0],0)].into();
         world.players[0].life=Life::Dead {at:SimTime(9*1440),event:EventId(10)};world.time=SimTime(30*1440);
         let biography=index(&world,&content);
         // The one fight and the one conversation are what the days went on, told as one line resting on no event. Nothing else of the
@@ -1702,7 +1702,7 @@ mod tests {
         let asked=promised(&content,0,720,"commitment-proposed",&[1,0],0);
         let broken=promised(&content,1,1440,"commitment-broken",&[1,0],0);
         let mut refusal=promised(&content,2,2*1440,"commitment-refused",&[0,1],1);
-        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(1)),weight:-100});world.chronicle=vec![asked,broken,refusal];world.time=SimTime(3*1440);
+        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(1)),weight:-100});world.chronicle=vec![asked,broken,refusal].into();world.time=SimTime(3*1440);
         let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
         // The refusal over a broken promise is one line that rests on the break too, which put something at stake, so the break is neither told nor counted again.
         assert_eq!(lines.len(),1,"{lines:?}");assert_eq!(lines[0].evidence,[0,1,2].map(EventId));
@@ -1742,7 +1742,7 @@ mod tests {
         let fish=content.items[0].name.clone();
         world.chronicle=vec![recorded(&content,0,1440,"career-change",&[0],angler),recorded(&content,1,2*1440,"hidden-water-found",&[0],i32::from(pool.id.0)),
             recorded(&content,2,3*1440,"rare-catch",&[0],0),recorded(&content,3,4*1440,"named-fish-lost",&[0],0),recorded(&content,4,5*1440,"named-fish-landed",&[0],0),
-            recorded(&content,5,6*1440,"water-secret-sold",&[0,1],80),recorded(&content,6,6*1440,"trophy-catch",&[2],0)];
+            recorded(&content,5,6*1440,"water-secret-sold",&[0,1],80),recorded(&content,6,6*1440,"trophy-catch",&[2],0)].into();
         world.players[0].larder.angling=a2_sim::life::Angling {hours:120,caught:40,traded:5,to_cooks:5,sold:30,earned:200,records:Vec::new()};
         world.players[2].larder.angling.caught=3;
         world.time=SimTime(8*1440);
@@ -1775,7 +1775,7 @@ mod tests {
         }};
         world.chronicle=vec![recorded(&content,0,1440,"nerve-broken",&[0],100),recorded(&content,1,2*1440,"grief",&[1,3],30),recorded(&content,2,3*1440,"lifestyle-earned",&[0],id("trait","bath-regular")),
             recorded(&content,3,4*1440,"outing-kept",&[0,1],id("pastime","bath")),recorded(&content,4,5*1440,"outing-broken",&[2,1],id("pastime","meal-out")),recorded(&content,5,6*1440,"nerve-mended",&[0],40),
-            recorded(&content,6,7*1440,"spar",&[2,0],1),recorded(&content,7,8*1440,"vista-found",&[2],0)];
+            recorded(&content,6,7*1440,"spar",&[2,0],1),recorded(&content,7,8*1440,"vista-found",&[2],0)].into();
         world.time=SimTime(9*1440);
         let evidence=|lives:&BiographyIndex,player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.evidence.clone()).collect::<Vec<_>>();
         let lives=everything(&world,&content);
@@ -1796,7 +1796,7 @@ mod tests {
     #[test]
     fn a_turning_back_is_told_of_the_person_who_could_not_go_on() {
         let (content,mut world)=fixture();
-        world.chronicle=vec![recorded(&content,0,1440,"turned-back",&[0,1],0)];
+        world.chronicle=vec![recorded(&content,0,1440,"turned-back",&[0,1],0)].into();
         world.time=SimTime(3*1440);
         let lives=everything(&world,&content);
         let names:Vec<String>=(0..3).map(|player|history::player_name(&world,&content,PlayerId(player)).to_owned()).collect();
@@ -1807,7 +1807,7 @@ mod tests {
         // The nerve chapter tells it of the same person, and of no one else.
         assert_eq!(lives.nerve(PlayerId(1)).len(),1);assert!(lives.nerve(PlayerId(0)).is_empty());
         // Pushing on past someone is likewise theirs to tell who was pushed past.
-        world.chronicle=vec![recorded(&content,0,1440,"pushed-on",&[2,1],0)];
+        world.chronicle=vec![recorded(&content,0,1440,"pushed-on",&[2,1],0)].into();
         let lives=everything(&world,&content);
         assert!(lives.lines(PlayerId(2)).is_empty());
         assert!(lives.lines(PlayerId(1))[0].text.contains("Asked to turn back")&&lives.lines(PlayerId(1))[0].text.contains(&names[2]),"{}",lives.lines(PlayerId(1))[0].text);
@@ -1845,7 +1845,7 @@ mod tests {
         let (content,mut world)=fixture();
         let way=|name:&str|i32::from(content.traits.iter().find(|def|def.name==name).unwrap().id.0);
         world.chronicle=vec![recorded(&content,0,1440,"lifestyle-earned",&[0],way("bath-regular")),recorded(&content,1,2*1440,"lifestyle-earned",&[0],way("angler")),
-            recorded(&content,2,5*1440,"lifestyle-lost",&[0],way("bath-regular")),recorded(&content,3,6*1440,"lifestyle-earned",&[0],way("bath-regular"))];
+            recorded(&content,2,5*1440,"lifestyle-lost",&[0],way("bath-regular")),recorded(&content,3,6*1440,"lifestyle-earned",&[0],way("bath-regular"))].into();
         world.time=SimTime(9*1440);
         let lives=everything(&world,&content);
         // The bath was a habit from the first day to the fifth, which is one turn told from the one day to the other and not two; a life
@@ -1859,7 +1859,7 @@ mod tests {
         let (mut content,mut world)=fixture();
         world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
-        world.chronicle=vec![recorded(&content,0,3*1440,"saved",&[0,1],0)];world.time=SimTime(4*1440);
+        world.chronicle=vec![recorded(&content,0,3*1440,"saved",&[0,1],0)].into();world.time=SimTime(4*1440);
         let biography=index(&world,&content);
         let saved=biography.lines(PlayerId(0));let rescuer=biography.lines(PlayerId(1));
         assert_eq!(saved.len(),1);assert_eq!(rescuer.len(),1);
@@ -1890,7 +1890,7 @@ mod tests {
     fn routine_hunts_are_counted_once_and_equipment_receipts_stay_out_of_life_stories() {
         let (content,mut world)=fixture();
         world.chronicle=vec![recorded(&content,0,60,"hunt",&[0,1],2),recorded(&content,1,60,"party-hunt",&[0,1],1),recorded(&content,2,60,"hunt",&[0,1],1),
-            recorded(&content,3,70,"upgrade",&[0],2),recorded(&content,4,80,"npc-upgrade",&[0],-3)];
+            recorded(&content,3,70,"upgrade",&[0],2),recorded(&content,4,80,"npc-upgrade",&[0],-3)].into();
         world.time=SimTime(90);let biography=index(&world,&content);
         // Two fights won are one line of a working life naming who they were won beside. A party's outing is the same fights again, and a receipt is nothing.
         let lines=biography.lines(PlayerId(0));
@@ -1904,7 +1904,7 @@ mod tests {
         let death=recorded(&content,0,10,"death",&[1],0);
         let mut career=recorded(&content,1,10,"career-change",&[0],0);
         career.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
-        world.chronicle=vec![death,career];world.time=SimTime(20);
+        world.chronicle=vec![death,career].into();world.time=SimTime(20);
         let biography=index(&world,&content);let linked=biography.lines(PlayerId(0)).iter().find(|line|line.text.contains("profession")).unwrap();
         assert!(linked.text.contains("death"));assert_eq!(linked.evidence,vec![EventId(1),EventId(0)]);
         world.chronicle[1].reasons=vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-100}];
@@ -1943,7 +1943,7 @@ mod tests {
     #[test]
     fn repeated_wealth_losses_are_told_as_a_pattern() {
         let (content,mut world)=fixture();
-        world.chronicle=vec![recorded(&content,0,10,"wealth-loss",&[0],157),recorded(&content,1,20,"wealth-loss",&[0],40)];world.time=SimTime(30);
+        world.chronicle=vec![recorded(&content,0,10,"wealth-loss",&[0],157),recorded(&content,1,20,"wealth-loss",&[0],40)].into();world.time=SimTime(30);
         let biography=BiographyIndex::new(&world,&content,&[9999,9000]);
         let told=biography.lines(PlayerId(0));
         assert_eq!(told.len(),1);
@@ -1991,7 +1991,7 @@ mod tests {
         let mut after=recorded(&content,2,10,"retreated",&[1,0],0);after.location=boss;
         let earlier=recorded(&content,3,20,"boss-retreat",&[2,0],0);
         let later_death=recorded(&content,4,30,"death",&[2],0);
-        world.chronicle=vec![before,death,after,earlier,later_death];
+        world.chronicle=vec![before,death,after,earlier,later_death].into();
         world.players[1].life=Life::Dead {at:SimTime(10),event:EventId(1)};
         world.players[2].life=Life::Dead {at:SimTime(30),event:EventId(4)};world.time=SimTime(40);
         let biography=everything(&world,&content);
@@ -2014,7 +2014,7 @@ mod tests {
         let mut close_call=recorded(&content,3,25,"near-death",&[0],10);close_call.reasons.push(Reason {reference:ReasonRef::Event(EventId(2)),weight:100});
         // The floor's boss falls to two others: the clear is in the chronicle, as it is in every run that had one.
         let boss=content.floors[0].boss.expect("the first floor has a boss");
-        world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm,close_call,recorded(&content,4,30,"boss-cleared",&[1,2],i32::from(boss.0))];
+        world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm,close_call,recorded(&content,4,30,"boss-cleared",&[1,2],i32::from(boss.0))].into();
         world.time=SimTime(30);world.ended=Some(a2_sim::state::EndReason::FloorCleared {boss});
         let biography=index(&world,&content);let text=biography.lines(PlayerId(0)).iter().map(|line|line.render(true)).collect::<Vec<_>>().join("\n");
         assert!(text.contains("misinformation"));assert!(!text.contains("floor"),"they were not in the room, and did not miss it");
@@ -2030,7 +2030,7 @@ mod tests {
         content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
         // One clears the first floor alone, and another misses it; the first dies on the second and the third clears it.
         world.chronicle=vec![recorded(&content,0,5,"near-death",&[0],10),recorded(&content,1,5,"near-death",&[2],10),
-            recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,2*1440,"clear-missed",&[0],i32::from(first.0)),recorded(&content,4,4*1440,"death",&[2],0),recorded(&content,5,6*1440,"boss-cleared",&[0],i32::from(second.0))];
+            recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,2*1440,"clear-missed",&[0],i32::from(first.0)),recorded(&content,4,4*1440,"death",&[2],0),recorded(&content,5,6*1440,"boss-cleared",&[0],i32::from(second.0))].into();
         world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(4)};world.time=SimTime(6*1440);
         let lives=index(&world,&content);
         // A clear is told in whichever wording the pack gives it, with the boss it was; here that is "helped".
@@ -2054,7 +2054,7 @@ mod tests {
         let lord=content.floors[0].boss.unwrap();
         let field=content.bosses.iter().find(|boss|boss.field).expect("the pack has a field boss").id;
         world.chronicle=vec![recorded(&content,0,2*1440,"boss-cleared",&[0,1],i32::from(lord.0)),recorded(&content,1,3*1440,"boss-cleared",&[2],i32::from(field.0)),
-            recorded(&content,2,4*1440,"boss-cleared",&[3,4],i32::from(field.0)),recorded(&content,3,5*1440,"boss-cleared",&[5],i32::from(lord.0))];
+            recorded(&content,2,4*1440,"boss-cleared",&[3,4],i32::from(field.0)),recorded(&content,3,5*1440,"boss-cleared",&[5],i32::from(lord.0))].into();
         world.time=SimTime(6*1440);
         let lives=everything(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.text.clone()).find(|text|text.contains("brought down")||text.contains("Brought down")).expect("a clear is told");
@@ -2092,7 +2092,7 @@ mod tests {
         let kind=moment.keepsake.unwrap();
         let mut item=world.items[0].clone();item.id=a2_base::ids::ItemId(u32::try_from(world.items.len()).unwrap());item.kind=kind;
         let item_id=item.id;world.items.push(item);
-        let mut gift=recorded(&content,0,1440,"keepsake-given",&[0,1],i32::from(moment.id.0));gift.item=Some(item_id);world.chronicle=vec![gift];world.time=SimTime(2*1440);
+        let mut gift=recorded(&content,0,1440,"keepsake-given",&[0,1],i32::from(moment.id.0));gift.item=Some(item_id);world.chronicle=vec![gift].into();world.time=SimTime(2*1440);
         let before=world.snapshot();let lives=everything(&world,&content);
         for player in [PlayerId(0),PlayerId(1)] {
             let line=lives.lines(player).iter().find(|line|line.evidence==vec![EventId(0)]).unwrap();
@@ -2108,7 +2108,7 @@ mod tests {
         for kind in ["named-find","look-alike-taken","look-alike-spotted","treat-taken","treat-wasted","creature-driven-off","creature-enraged"] {
             let mut world=world.clone();let mut event=recorded(&content,0,1440,kind,&[0],i32::from(thing.id.0));
             let creature=kind.starts_with("treat-")||kind.starts_with("creature-");if creature {event.second=Some(i32::from(monster.id.0));}
-            world.chronicle=vec![event];world.time=SimTime(2*1440);let before=world.snapshot();let lives=everything(&world,&content);
+            world.chronicle=vec![event].into();world.time=SimTime(2*1440);let before=world.snapshot();let lives=everything(&world,&content);
             let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==vec![EventId(0)]).unwrap();
             assert!(line.text.contains(&thing.name),"{}",line.text);if creature {assert!(line.text.contains(&monster.name),"{}",line.text);}
             assert_eq!(world.snapshot(),before);
@@ -2138,7 +2138,7 @@ mod tests {
         let mut broke=recorded(&content,1,5010,"broke",&[0],i32::from(entry.id.0));broke.location=boss.location;broke.second=Some(i32::from(cause.id.0));
         let mut other=recorded(&content,2,5010,"broke",&[1],i32::from(entry.id.0));other.location=boss.location;other.second=Some(i32::from(cause.id.0));
         let mut surprise=recorded(&content,3,5000,"clear-missed",&[0],0);surprise.location=boss.location;
-        world.chronicle=vec![boss,broke,other,surprise];world.time=SimTime(6000);
+        world.chronicle=vec![boss,broke,other,surprise].into();world.time=SimTime(6000);
         let lives=BiographyIndex::new(&world,&content,&[1000,1000,1000,1000]);
         let felt:Vec<&BiographyLine>=lives.lines(PlayerId(0)).iter().filter(|line|line.felt.is_some()).collect();
         assert_eq!(felt.len(),1,"{:?}",lives.lines(PlayerId(0)));
@@ -2156,7 +2156,7 @@ mod tests {
         let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
         let (dark,betrayal)=(content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap(),content.stress_causes.iter().find(|cause|cause.name=="betrayed").unwrap());
         let broke=|id:u32,minute:u32,cause:&a2_content::StressCauseDef|{let mut event=recorded(&content,id,minute,"broke",&[0],i32::from(entry.id.0));event.second=Some(i32::from(cause.id.0));event};
-        world.chronicle=vec![broke(0,5000,dark),broke(1,6000,betrayal),broke(2,7000,dark)];world.time=SimTime(9000);
+        world.chronicle=vec![broke(0,5000,dark),broke(1,6000,betrayal),broke(2,7000,dark)].into();world.time=SimTime(9000);
         let lives=BiographyIndex::new(&world,&content,&[1000;3]);
         let told:Vec<&BiographyLine>=lives.lines(PlayerId(0)).iter().filter(|line|line.evidence.len()==3).collect();
         assert_eq!(told.len(),1,"{:?}",lives.lines(PlayerId(0)));
@@ -2174,7 +2174,7 @@ mod tests {
         let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
         let dark=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
         let broke=|id:u32,minute:u32|{let mut event=recorded(&content,id,minute,"broke",&[0],i32::from(entry.id.0));event.second=Some(i32::from(dark.id.0));event};
-        world.chronicle=vec![broke(0,5000),broke(1,6000),broke(2,7000)];world.time=SimTime(9000);
+        world.chronicle=vec![broke(0,5000),broke(1,6000),broke(2,7000)].into();world.time=SimTime(9000);
         let lives=BiographyIndex::new(&world,&content,&[1000;3]);
         assert!(lives.lines(PlayerId(0)).iter().any(|line|line.evidence.len()==3&&line.text.contains("mark")),"the breaks are told once, with their mark: {:?}",lives.lines(PlayerId(0)));
         let course=lives.nerve(PlayerId(0));
@@ -2188,7 +2188,7 @@ mod tests {
         let (content,mut world)=fixture();
         let collapse=recorded(&content,0,5000,"fight-collapse",&[0,1],0);
         let death=recorded(&content,1,5005,"death",&[0],0);
-        world.chronicle=vec![collapse,death];world.time=SimTime(9000);
+        world.chronicle=vec![collapse,death].into();world.time=SimTime(9000);
         world.players[0].life=Life::Dead {at:SimTime(5005),event:EventId(1)};
         let lives=BiographyIndex::new(&world,&content,&[1000;2]);
         assert!(lives.lines(PlayerId(0)).iter().all(|line|!line.text.contains("upper hand")),"{:?}",lives.lines(PlayerId(0)));
@@ -2204,7 +2204,7 @@ mod tests {
         let eased=|id:u32,minute:u32,who:u32,location:a2_base::ids::LocationId|{let mut event=recorded(&content,id,minute,"nerve-eased",&[who],5);event.location=location;event.second=Some(i32::from(cause.id.0));event};
         let (here,elsewhere)=(LocationId(0),LocationId(1));
         // A close call and a relief in the same place at the same time; the relief a street away; and a clear missed, which names no place.
-        world.chronicle=vec![recorded(&content,0,5000,"near-death",&[0],10),eased(1,5020,0,here),recorded(&content,2,9000,"near-death",&[2],10),eased(3,9020,2,elsewhere),recorded(&content,4,12000,"clear-missed",&[4],0),eased(5,12020,4,here)];
+        world.chronicle=vec![recorded(&content,0,5000,"near-death",&[0],10),eased(1,5020,0,here),recorded(&content,2,9000,"near-death",&[2],10),eased(3,9020,2,elsewhere),recorded(&content,4,12000,"clear-missed",&[4],0),eased(5,12020,4,here)].into();
         world.time=SimTime(14000);
         let lives=BiographyIndex::at_floor(&world,&content,&[1000;6],i32::MIN);
         let felt=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.felt.is_some()).map(|line|line.text.clone()).unwrap_or_else(||panic!("player {player}: {:?}",lives.lines(PlayerId(player))));

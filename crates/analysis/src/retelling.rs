@@ -53,7 +53,7 @@ struct WeddingPast {
 impl Landmarks {
     pub fn of(world: &World) -> Self {
         let in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+            && world.chronicle.as_slice().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
         let mut landmarks = Self { first_death: None, in_order, weddings: BTreeMap::new() };
         let mut dates: BTreeMap<(PlayerId, PlayerId), usize> = BTreeMap::new();
         // The first widowing each person was the survivor of, as the slot it was recorded at.
@@ -696,7 +696,7 @@ mod tests {
         events.extend(fight);
         let cleared = recorded(&content, 9, 460, "boss-cleared", roster, 0, None);
         events.push(cleared.clone());
-        world.chronicle = events;
+        world.chronicle = events.into();
         (world, cleared)
     }
 
@@ -785,7 +785,7 @@ mod tests {
         let mut accusation = recorded(&content, 2, 120, "accused", &[2, 3], 600, None);
         accusation.fact = Some(a2_sim::state::FactKey { kind: deed, a: 3, b: u32::from(thief.0) });
         accusation.reasons = vec![cause(1)];
-        world.chronicle = vec![theft, learned, accusation.clone()];
+        world.chronicle = vec![theft, learned, accusation.clone()].into();
         let (thief_name, victim, accuser) = (world.player_name(PlayerId(3)).to_owned(), world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
         let told = retold(&world, &accusation).expect("a theft stands behind the accusation");
         assert!(told.contains(&format!("{accuser} named {thief_name}")) && told.contains(&format!("taken 20 col from {victim}.")), "{told}");
@@ -806,7 +806,7 @@ mod tests {
         let theft = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
         let mut seen = recorded(&content, 1, 110, "caught-stealing", &[2, 3], 0, None);
         seen.reasons = vec![cause(0)];
-        world.chronicle = vec![theft, seen.clone()];
+        world.chronicle = vec![theft, seen.clone()].into();
         let (thief, victim, witness) = (world.player_name(PlayerId(3)).to_owned(), world.player_name(PlayerId(1)).to_owned(), world.player_name(PlayerId(2)).to_owned());
         let told = retold(&world, &seen).expect("a theft stands behind the sighting");
         assert!(told.starts_with(&format!("{witness} saw {thief} holding 20 col taken from {victim}")), "{told}");
@@ -824,7 +824,7 @@ mod tests {
         let first = recorded(&content, 0, 100, "stole", &[3, 1], 20, None);
         let again = recorded(&content, 1, 200, "stole", &[3, 1], 20, None);
         let other = recorded(&content, 2, 300, "stole", &[3, 2], 20, None);
-        world.chronicle = vec![first.clone(), again.clone(), other.clone()];
+        world.chronicle = vec![first.clone(), again.clone(), other.clone()].into();
         let thief = world.player_name(PlayerId(3)).to_owned();
         assert_eq!(retold(&world, &first), None, "a first theft is the kind's own sentence");
         let told = retold(&world, &again).unwrap();
@@ -837,7 +837,7 @@ mod tests {
         let (content, mut world) = fixture();
         let accusation = recorded(&content, 0, 100, "affair-accused", &[2, 3, 4], 0, None);
         let forgave = recorded(&content, 1, 200, "forgave-incident", &[2, 3], 0, None);
-        world.chronicle = vec![accusation, forgave.clone()];
+        world.chronicle = vec![accusation, forgave.clone()].into();
         let name = |at: u32| world.player_name(PlayerId(at)).to_owned();
         assert_eq!(retold(&world, &forgave).unwrap(), format!("{} privately forgave {}, whom they had accused of an affair with {}.", name(2), name(3), name(4)));
         // The forgiver had accused someone else: nothing the record holds says what was forgiven.
@@ -849,9 +849,9 @@ mod tests {
     fn a_wedding_is_told_for_the_dates_and_the_loss_the_record_holds() {
         let (content, mut world) = fixture();
         let wedding = recorded(&content, 3, 500, "wedding", &[0, 1], 0, None);
-        world.chronicle = vec![wedding.clone()];
+        world.chronicle = vec![wedding.clone()].into();
         assert_eq!(retold(&world, &wedding), None, "two strangers' wedding is the kind's own sentence");
-        world.chronicle = vec![recorded(&content, 0, 100, "date-kept", &[0, 1], 0, None), recorded(&content, 1, 200, "date-kept", &[1, 0], 0, None), recorded(&content, 2, 250, "date-kept", &[0, 2], 0, None), wedding.clone()];
+        world.chronicle = vec![recorded(&content, 0, 100, "date-kept", &[0, 1], 0, None), recorded(&content, 1, 200, "date-kept", &[1, 0], 0, None), recorded(&content, 2, 250, "date-kept", &[0, 2], 0, None), wedding.clone()].into();
         let told = retold(&world, &wedding).unwrap();
         assert!(told.contains("after 2 dates together"), "{told}");
         world.chronicle[1].actors = vec![PlayerId(5), PlayerId(6)];
@@ -875,7 +875,7 @@ mod tests {
             recorded(&content, 7, 80, "date-kept", &[3, 5], 0, None),
             recorded(&content, 8, 90, "wedding", &[3, 5], 0, None),
         ];
-        world.chronicle = events.clone();
+        world.chronicle = events.clone().into();
         let outside: Vec<_> = events.iter().map(|event| retold(&world, event)).collect();
         let inside = with_landmarks(&world, || events.iter().map(|event| retold(&world, event)).collect::<Vec<_>>());
         assert_eq!(outside, inside);
@@ -886,7 +886,7 @@ mod tests {
         assert!(inside[8].as_ref().unwrap().contains("after a date together"));
         // Another world read inside the scope is read from its own chronicle.
         let (_, mut other) = fixture();
-        other.chronicle = vec![events[4].clone()];
+        other.chronicle = vec![events[4].clone()].into();
         assert_eq!(with_landmarks(&world, || retold(&other, &events[4])), None);
     }
 
@@ -919,7 +919,7 @@ mod tests {
     fn a_reconciliation_is_told_for_the_accusation_it_settled() {
         let (content, mut world) = fixture();
         let accusation = recorded(&content, 0, 100, "affair-accused", &[2, 0, 3], 1, None);
-        world.chronicle = vec![accusation];
+        world.chronicle = vec![accusation].into();
         let promise = world.standing.commitments.len();
         let window = a2_protocol::Window { start: a2_base::SimTime(0), end: a2_base::SimTime(500) };
         world.standing.commitments.push(a2_sim::state::Commitment { id: a2_base::ids::CommitmentId(u32::try_from(promise).unwrap()), created: a2_base::SimTime(0), created_by: PlayerId(0), recipient: PlayerId(1), proposal: a2_protocol::Proposal::Reconcile { incident: EventId(0), at: LocationId(0), window: window.clone() }, window, location: None, obligations: Vec::new(), phase: a2_sim::state::CPhase::Closed, via: None, receipt: None });
@@ -958,7 +958,7 @@ mod tests {
         for (harm, said) in kinds {
             let Some(trap) = content.traps.iter().find(|trap| { let own = content.trap_kind(trap.kind).unwrap().harm; if harm == 0 { own == 0 } else if harm == GRAZE_PERMILLE { (1..=GRAZE_PERMILLE).contains(&own) } else { own > GRAZE_PERMILLE } }) else { continue };
             let sprung = recorded(&content, 0, 100, "trap-sprung", &[1], i32::from(trap.id.0), None);
-            world.chronicle = vec![sprung.clone()];
+            world.chronicle = vec![sprung.clone()].into();
             let told = retold(&world, &sprung).unwrap();
             assert!(told.contains(said) && !told.contains("killed"), "{told}");
         }
@@ -967,7 +967,7 @@ mod tests {
         let sprung = recorded(&content, 0, 100, "trap-sprung", &[1], i32::from(trap.id.0), None);
         let mut death = recorded(&content, 1, 100, "death", &[1], by_a_trap, None);
         death.reasons = vec![a2_protocol::Reason { reference: a2_protocol::ReasonRef::Event(sprung.id), weight: 1000 }];
-        world.chronicle = vec![sprung.clone(), death.clone()];
+        world.chronicle = vec![sprung.clone(), death.clone()].into();
         died(&mut world, 1, &death);
         assert!(retold(&world, &sprung).unwrap().contains("was killed by it"));
         world.chronicle[1].value = 0;
@@ -979,7 +979,7 @@ mod tests {
         let (content, mut world) = fixture();
         let first = recorded(&content, 0, 100, "death", &[1], 0, None);
         let second = recorded(&content, 1, 200, "death", &[2], 0, None);
-        world.chronicle = vec![first.clone(), second.clone()];
+        world.chronicle = vec![first.clone(), second.clone()].into();
         assert_eq!(retold(&world, &first), None, "the first death is the kind's own sentence, which says there is no coming back");
         let told = retold(&world, &second).unwrap();
         assert!(told.contains("was killed by a ") && !told.contains("respawn"), "{told}");
@@ -1002,12 +1002,12 @@ mod tests {
         let named = recorded(&content, 5, 300, "heir-named", &[1, 2], 0, None);
         assert_eq!(retold(&world, &named), None, "an owner the record does not put in a home is told by the kind's own sentence");
         let taken = recorded(&content, 3, 200, "home-taken", &[1], 0, None);
-        world.chronicle = vec![taken.clone(), named.clone()];
+        world.chronicle = vec![taken.clone(), named.clone()].into();
         let told = retold(&world, &named).unwrap();
         assert!(told.contains(&inline_name(&content.dwellings[0].name)), "{told}");
         // Having left the home since, they are in none.
         let left = recorded(&content, 4, 250, "household-split", &[1], 0, None);
-        world.chronicle = vec![taken, left, named.clone()];
+        world.chronicle = vec![taken, left, named.clone()].into();
         assert_eq!(retold(&world, &named), None);
     }
 

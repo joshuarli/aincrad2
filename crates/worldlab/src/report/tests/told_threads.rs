@@ -60,7 +60,7 @@ fn guild_story_history_names_the_bound_guild() {
         leader:None,members:Vec::new(),purse:0,address:saved.content.population.start,
         loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:saved.content.bands.dues,loot:saved.content.bands.loot,last_dues_week:0,guild:Default::default(),
     });
-    for event in &mut saved.world.chronicle {event.value=0;event.second=Some(0);}
+    for event in saved.world.chronicle.iter_mut() {event.value=0;event.second=Some(0);}
     recognise_again(&mut saved);
     let pattern=u16::try_from(saved.story.definition.patterns.iter().position(|pattern|pattern.name=="guild-aim-then-pact").unwrap()).unwrap();
     let matched=saved.recognised.matches.iter().find(|matched|matched.pattern==pattern).expect("the aim and pact share their guild");

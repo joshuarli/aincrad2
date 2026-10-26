@@ -1167,7 +1167,7 @@ fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resul
     const REPLAYED_AT_ONCE:usize=4;
     storage::map_worlds(&clears,REPLAYED_AT_ONCE,|clear|{
         let path=storage::floor_path(root,clear.floor);
-        let restore=|path:&Path|->Result<World> {storage::restore_snapshot_sharing(content,&world.battle,path,&world.chronicle,&world.propagation,digests).map(|restored|restored.told_in(world.telling.clone()))};
+        let restore=|path:&Path|->Result<World> {storage::restore_snapshot_sharing(content,&world.battle,path,world.chronicle.as_slice(),&world.propagation,digests).map(|restored|restored.told_in(world.telling.clone()))};
         if path.exists() {return storage::stored_floor_meta(root,clear,world);}
         let mut at=restore(&storage::preceding_day_path(root,clear.time)?)?;
         if at.time>clear.time {return Err(format!("no stored state precedes the fall of floor {}'s boss at minute {}",clear.floor,clear.time.0).into());}
@@ -1176,7 +1176,7 @@ fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resul
             return Err(format!("replaying to minute {} does not arrive at the fall of floor {}'s boss",clear.time.0,clear.floor).into());
         }
         // The floor's checkpoint digests its histories from the run's, so the replay's must be the run's own.
-        if world.chronicle.get(..at.chronicle.len())!=Some(&at.chronicle[..])||!world.propagation.prefix_eq(&at.propagation,at.propagation.len()) {
+        if world.chronicle.as_slice().get(..at.chronicle.len())!=Some(&at.chronicle[..])||!world.propagation.prefix_eq(&at.propagation,at.propagation.len()) {
             return Err(format!("replaying to the fall of floor {}'s boss does not reproduce the run's histories",clear.floor).into());
         }
         storage::write_floor(root,clear,&mut at,digests)
@@ -1830,7 +1830,7 @@ mod tests {
         assert!(!a2_worldlab::decisions::path(root).exists());
         let saved=storage::load(root).unwrap();assert!(saved.decisions.is_empty());
         let recorded=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin")).unwrap(),&saved.content.fingerprint()).unwrap();
-        assert_eq!(saved.world.chronicle,recorded);
+        assert_eq!(saved.world.chronicle.as_slice(),recorded.as_slice());
         assert!(recorded.iter().any(|event|!event.reasons.is_empty()),"native decisions retain their reasons");
         let original=fs::read(&page).unwrap();
         let offline=root.join("offline.html");
@@ -2141,12 +2141,12 @@ mod tests {
         // Keep weekly boundaries to exercise replay when exact daily states are absent.
         for day in 1..=15 {if day%7!=0 {fs::remove_file(root.join(format!("snapshots/d{day:03}.bin"))).unwrap();}}
         let at=storage::nearest_snapshot(&saved,SimTime(9*1440)).unwrap();assert_eq!(at.time,SimTime(7*1440));
-        assert_eq!(at.chronicle,saved.world.chronicle[..at.chronicle.len()]);
+        assert_eq!(at.chronicle.as_slice(),&saved.world.chronicle[..at.chronicle.len()]);
         let mut fresh=World::new(&saved.content,&saved.battle,42);fresh.run_until(at.time);assert_eq!(at.hash(),fresh.hash());
         assert_eq!(replay(&saved,Some(SimTime(9*1440)),saved.world.time).unwrap().hash(),measured.world.hash());
         require_reproduction(&saved,SimTime(9*1440),SimTime(10*1440)).unwrap();
         let mut wrong=saved.world.chronicle.clone();wrong[0].value+=1;
-        assert!(storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d007.bin"),&wrong,&saved.world.propagation).unwrap_err().to_string().contains("chronicle prefix differs from the stored history"));
+        assert!(storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d007.bin"),wrong.as_slice(),&saved.world.propagation).unwrap_err().to_string().contains("chronicle prefix differs from the stored history"));
         let hash=measured.world.hash();assert!(storage::write_checkpoint(&root.join("missing/day.bin"),&mut measured.world).is_err());assert_eq!(measured.world.hash(),hash,"an IO failure restores the borrowed chronicle");
         fs::remove_dir_all(root).unwrap();
     }
@@ -2164,7 +2164,7 @@ mod tests {
         test_support::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
         advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly,&mut world).unwrap();
         assert_eq!({let loaded=storage::load(&interactive).unwrap();weekly::read(&interactive,&loaded.world,&loaded.world.hash())}.unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
-        let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle,&world.propagation).unwrap();assert_eq!(day.time,SimTime(7*1440));
+        let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),world.chronicle.as_slice(),&world.propagation).unwrap();assert_eq!(day.time,SimTime(7*1440));
         fs::remove_dir_all(interactive).unwrap();
     }
     #[test]
@@ -2234,7 +2234,7 @@ mod tests {
         assert_eq!((floor.floor,floor.time,saved.meta.floors[0].minute,saved.meta.floors[0].day),(1,SimTime(500),500,SimTime(500).day()));
         assert_eq!(saved.meta.floors[0].hash,a2_sim::world::hex(&floor.world.hash()));
         // Neither the end of that day nor the end of the run: the world of that minute.
-        let day_end=storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d001.bin"),&saved.world.chronicle,&saved.world.propagation).unwrap();
+        let day_end=storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d001.bin"),saved.world.chronicle.as_slice(),&saved.world.propagation).unwrap();
         assert_eq!(day_end.time,SimTime(1440));
         assert!(floor.world.chronicle.len()<day_end.chronicle.len()&&day_end.chronicle.len()<saved.world.chronicle.len());
         assert_ne!(floor.world.hash(),saved.world.hash());
@@ -2265,7 +2265,7 @@ mod tests {
         let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
         let recorded=|id:u32,name:&str,causes:&[u32]|a2_sim::state::ChronicleEvent {id:EventId(id),time:SimTime(id),kind:kind(name),actors:vec![PlayerId(0)],location:world.players[0].body.location,
             reasons:causes.iter().map(|cause|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(*cause)),weight:1000}).collect(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
-        world.chronicle=vec![recorded(0,"conversation",&[]),recorded(1,"fact-learned",&[0]),recorded(2,"intention-change",&[1]),recorded(3,"lie",&[2,0])];
+        world.chronicle=vec![recorded(0,"conversation",&[]),recorded(1,"fact-learned",&[0]),recorded(2,"intention-change",&[1]),recorded(3,"lie",&[2,0])].into();
         let causes=history::Causes::new(&world);
         let lines=|id:usize|why_role_lines(&world,&content,&causes,&world.chronicle[id]);
         assert_eq!(lines(0),Vec::<String>::new());

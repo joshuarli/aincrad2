@@ -54,7 +54,7 @@ mod tests {
         let broke=content.runtime.chronicle(a2_content::runtime::ChronicleName::Broke).unwrap();
         let held=content.runtime.chronicle(a2_content::runtime::ChronicleName::Held).unwrap();
         let entry=|level,holding|i32::from(content.nerve_entries.iter().find(|entry|entry.level==level&&entry.held==holding).unwrap().id.0);
-        world.chronicle=vec![ChronicleEvent {id:EventId(0),time:SimTime(1440),kind:broke,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(1,false),second:Some(0),expedition:None},ChronicleEvent {id:EventId(1),time:SimTime(2880),kind:held,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(3,true),second:Some(0),expedition:None}];
+        world.chronicle=vec![ChronicleEvent {id:EventId(0),time:SimTime(1440),kind:broke,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(1,false),second:Some(0),expedition:None},ChronicleEvent {id:EventId(1),time:SimTime(2880),kind:held,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(3,true),second:Some(0),expedition:None}].into();
         world.time=SimTime(3000);world.players[0].nerve.course.marks.clear();
         let index=BiographyIndex::new(&world,&content,&[100,100]);let chapter=index.nerve(PlayerId(0));assert_eq!(chapter.len(),1);
         // The life's own lines tell the break and the hold, so the course is the level they reached and not the count again.

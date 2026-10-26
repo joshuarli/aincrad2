@@ -234,7 +234,7 @@ impl CauseShape {
             true
         });
         shape.in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+            && world.chronicle.as_slice().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
         // In an ordered chronicle an ID is its own position, so the table that finds it would never be read.
         if shape.in_order { shape.positions = Vec::new(); }
         shape
@@ -449,7 +449,7 @@ mod tests {
         let mut content=Content::empty("query");
         content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,schema:crate::test_run::shipped_schema("death"),consequences:Vec::new()});
         let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
-        world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)];
+        world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)].into();
         let matches=query(&world,&content,&ChronicleFilter{kind:Some("death"),actor:Some(PlayerId(1)),from:Some(SimTime(10)),to:Some(SimTime(20))});
         assert_eq!(matches.iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0)]);
         assert!(query(&world,&content,&ChronicleFilter{kind:Some("upgrade"),..Default::default()}).is_empty());
@@ -664,7 +664,7 @@ mod tests {
         chose.second = Some(0);
         let theft = of_kind(&content, "stole", 4, 10, &[1, 0], 20);
         let cause = a2_protocol::Reason { reference: ReasonRef::Event(EventId(4)), weight: 1000 };
-        world.chronicle = vec![event(0, 0, 0, None), event(1, 0, 0, None), event(2, 0, 0, None), event(3, 0, 0, None), theft, event(5, 30, 0, None)];
+        world.chronicle = vec![event(0, 0, 0, None), event(1, 0, 0, None), event(2, 0, 0, None), event(3, 0, 0, None), theft, event(5, 30, 0, None)].into();
         world.chronicle[5] = chose.clone();
         assert_eq!(sentence(&world, &chose, &[cause]), format!("Shun Ito chose to {} at Town of Beginnings: after Riku Sasaki stole 20 col from Shun Ito at Town of Beginnings.", method.says));
         chose.value = 0;
@@ -705,7 +705,7 @@ mod tests {
     #[test]
     fn a_wound_names_who_it_was_set_against_from_the_cause_the_record_cites_and_guesses_nothing() {
         let (content, mut world) = two_people();
-        world.chronicle = vec![of_kind(&content, "duel-lost", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80), of_kind(&content, "bleeding-stopped", 2, 140, &[0], 80), of_kind(&content, "bleeding-stopped", 3, 410, &[1], 80)];
+        world.chronicle = vec![of_kind(&content, "duel-lost", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80), of_kind(&content, "bleeding-stopped", 2, 140, &[0], 80), of_kind(&content, "bleeding-stopped", 3, 410, &[1], 80)].into();
         citing(&mut world, 1, 0);
         let told = sentence(&world, &world.chronicle[1], &[]);
         let (_, clash) = told.split_once(", after a clash with ").unwrap_or_else(|| panic!("a duel the record cites is a clash: {told}"));
@@ -719,7 +719,7 @@ mod tests {
     #[test]
     fn a_wound_after_a_fight_in_the_same_place_does_not_restate_the_fight_in_its_sentence() {
         let (content, mut world) = two_people();
-        world.chronicle = vec![of_kind(&content, "fight-fought", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80)];
+        world.chronicle = vec![of_kind(&content, "fight-fought", 0, 100, &[0, 1], 0), of_kind(&content, "bleeding-stopped", 1, 130, &[0], 80)].into();
         citing(&mut world, 1, 0);
         let told = sentence(&world, &world.chronicle[1], &[]);
         assert!(!told.contains("fought") && !told.contains("after"), "{told}");
@@ -761,7 +761,7 @@ mod tests {
     #[test]
     fn causal_references_survive_cycles_without_duplicate_events() {
         let content=Content::empty("causes");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
-        world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))];
+        world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))].into();
         assert_eq!(causal_chain(&world,EventId(1)).iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0),EventId(1)],"in the order they happened, each once");
     }
     #[test]
@@ -774,7 +774,7 @@ mod tests {
         let mut last=event(u32::MAX-1,30,0,Some(middle.id));
         last.reasons.push(Reason {reference:ReasonRef::Commitment(commitment),weight:100});
         let mut future=event(9,40,0,None);future.commitment=Some(commitment);
-        world.chronicle=vec![first,middle,last,future];
+        world.chronicle=vec![first,middle,last,future].into();
         let causes=Causes::new(&world);
         assert_eq!(causes.direct(&world.chronicle[2]),[EventId(u32::MAX),EventId(7)]);
         assert_eq!(causes.chain(EventId(u32::MAX-1)).iter().map(|event|event.id).collect::<Vec<_>>(),[EventId(u32::MAX),EventId(7),EventId(u32::MAX-1)]);
@@ -810,7 +810,7 @@ mod tests {
         let content=Content::empty("fan");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         // Three events at the same minute are each a cause of the fourth, and each of those has one effect more.
         let mut last=event(3,20,0,None);last.reasons=(0..3).map(|id|Reason {reference:ReasonRef::Event(EventId(id)),weight:1}).collect();
-        world.chronicle=vec![event(0,10,0,None),event(1,10,0,None),event(2,10,0,None),last,event(4,30,0,Some(EventId(0)))];
+        world.chronicle=vec![event(0,10,0,None),event(1,10,0,None),event(2,10,0,None),last,event(4,30,0,Some(EventId(0)))].into();
         let causes=Causes::new(&world);
         let ids=|walk:&Walk|walk.events.iter().map(|event|event.id.0).collect::<Vec<_>>();
         let room=causes.walk(EventId(3),Toward::Causes,WalkLimits {max_hops:usize::MAX,max_nodes:3});
@@ -840,7 +840,7 @@ mod tests {
             recorded(6,"goal-abandoned",cites(&[3,2]),false),
             // Named outright and also carried by the promise it names: read by its kind.
             recorded(7,"commitment-broken",vec![ReasonRef::Commitment(promise),ReasonRef::Event(EventId(4))],true),
-        ];
+        ].into();
         let causes=Causes::new(world);
         let edges=|id:usize|causes.direct_edges(&world.chronicle[id]).into_iter().map(|edge|(edge.cause.0,edge.role.name())).collect::<Vec<_>>();
         assert_eq!(edges(0),Vec::new());
@@ -883,7 +883,7 @@ mod tests {
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
         refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-1});
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
-        world.chronicle=vec![small,large,refusal,positive];
+        world.chronicle=vec![small,large,refusal,positive].into();
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
     }
 

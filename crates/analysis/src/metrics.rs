@@ -363,7 +363,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
-    let chronicle_storage_bytes = crate::chronicle_storage::encode(&world.chronicle,&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
+    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.as_slice(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
@@ -1101,7 +1101,7 @@ mod tests {
         world.players[1].larder.angling=Angling {hours:15,caught:3,traded:0,to_cooks:0,sold:3,earned:9,records:Vec::new()};
         let kind=|name:&str|content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id;
         let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1,expedition:None,fact:None,second:None};
-        world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])];
+        world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])].into();
         let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
         let learned=|learner:u32,source|PropagationRecord::new(a2_base::SimTime(10),PlayerId(learner),secret,1,a2_base::Permille::ONE,source,1);
         // Found by one, told to two, one of whom heard it twice.
@@ -1161,7 +1161,7 @@ mod tests {
             actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None};
         // A retreat from the first floor's boss; the stray boss beaten on day 2; the first floor
         // cleared on day 5; two retreats from the second floor's boss, which falls on day 9.
-        world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)];
+        world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)].into();
         world.time=SimTime(10*1440);
         let both=measure(&world,&content);
         assert_eq!((both.values["clear_day"],both.values["clear_day.floor1"],both.values["clear_day.floor2"],both.values["floors_cleared"]),(5,5,9,2));

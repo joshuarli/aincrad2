@@ -5,7 +5,7 @@ use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_content::Content;
 use a2_protocol::*;
-use crate::state::{Belief, ChronicleEvent, ItemInstance, Relationship, Source};
+use crate::state::{Belief, ChronicleLog, ItemInstance, Relationship, Source};
 
 /// What of one person's own state a view borrows in place. The world fills this from the
 /// person deciding and from nobody else, which is why it names fields and not a person.
@@ -54,7 +54,7 @@ impl<'a> AgentView<'a> {
             relationships:Relationships {source:RelationshipProjection::Owned(&observation.relationships)},inbox:Cow::Borrowed(&observation.inbox),
             commitments:Cow::Borrowed(&observation.commitments),opportunities:Cow::Borrowed(&observation.opportunities),failures:Cow::Borrowed(&observation.failures),battle:observation.battle.as_ref().map(Cow::Borrowed)}
     }
-    pub fn borrowed(projection: Observation, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a [ChronicleEvent]) -> Self {
+    pub fn borrowed(projection: Observation, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a ChronicleLog) -> Self {
         let Observation {protocol,run_end,time,me,mind,here,last_outcome,map:_,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
         Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),map:MapView {source:MapProjection::Borrowed {map:player.map,content}},
             beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items,retrieval_share:player.retrieval_share}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
@@ -62,7 +62,7 @@ impl<'a> AgentView<'a> {
     }
     /// Derived perception stays frozen locally across world mutations. The deciding
     /// person's subjective sets are borrowed anew, and their mind moves separately.
-    pub fn borrowed_projection(projection: &'a Observation, mind: MindStatus, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a [ChronicleEvent]) -> Self {
+    pub fn borrowed_projection(projection: &'a Observation, mind: MindStatus, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a ChronicleLog) -> Self {
         Self {protocol:projection.protocol,run_end:projection.run_end.clone(),time:projection.time.clone(),
             me:SelfView::borrowed_projection(&projection.me,player,content,items),mind,here:Cow::Borrowed(&projection.here),
             last_outcome:projection.last_outcome.as_ref().map(Cow::Borrowed),map:MapView {source:MapProjection::Borrowed {map:player.map,content}},
@@ -291,7 +291,7 @@ pub struct Relationships<'a> { source: RelationshipProjection<'a> }
 #[derive(Clone, Copy)]
 enum RelationshipProjection<'a> {
     Owned(&'a [RelationshipStatus]),
-    Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a [ChronicleEvent] },
+    Borrowed { relationships: &'a [Relationship], content: &'a Content, chronicle: &'a ChronicleLog },
 }
 impl<'a> Relationships<'a> {
     fn get(&self, index: usize) -> Option<RelationshipView<'a>> {
@@ -366,7 +366,7 @@ pub struct Memories<'a> { source: MemoryProjection<'a> }
 #[derive(Clone, Copy)]
 enum MemoryProjection<'a> {
     Owned(&'a [MemoryStatus]),
-    Borrowed { memories: &'a [crate::state::Memory], content: &'a Content, chronicle: &'a [ChronicleEvent] },
+    Borrowed { memories: &'a [crate::state::Memory], content: &'a Content, chronicle: &'a ChronicleLog },
 }
 impl<'a> Memories<'a> {
     /// The weight of each memory, in the order `iter` gives them. It reads no event, so a

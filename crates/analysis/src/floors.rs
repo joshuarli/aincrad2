@@ -62,7 +62,7 @@ mod tests {
         assert!(clears(&world,&content).is_empty());
         assert_eq!(frontier(&content,&[]).map(|floor|floor.number),Some(1));
         // The boss of no floor falls first, then the first floor's twice, then the second's.
-        world.chronicle=vec![cleared(0,10,1),cleared(1,20,0),cleared(2,30,0),cleared(3,40,2)];
+        world.chronicle=vec![cleared(0,10,1),cleared(1,20,0),cleared(2,30,0),cleared(3,40,2)].into();
         let found=clears(&world,&content);
         assert_eq!(found,vec![Clear {floor:1,boss:BossId(0),time:SimTime(20),event:EventId(1)},Clear {floor:2,boss:BossId(2),time:SimTime(40),event:EventId(3)}]);
         assert_eq!(frontier(&content,&found[..1]).map(|floor|floor.number),Some(2));
