@@ -178,7 +178,8 @@
       ],
       "owner": "crates/sim/src/world.rs",
       "paths": [
-        "crates/sim/src/"
+        "crates/sim/src/",
+        "tests/conformance/paired-hidden-worlds-v43.json"
       ],
       "tier": "edit",
       "impact": "causal-state-and-order",
@@ -216,6 +217,16 @@
             "oracle": "restored snapshot has the same world hash",
             "prepare_timeout_seconds": 240,
             "execute_timeout_seconds": 30
+          },
+          {
+            "id": "sim/paired-hidden-worlds",
+            "package": "a2-sim",
+            "target": "lib",
+            "selector": "blindness_tests::paired_hidden_worlds_preserve_observation_and_decision_after_restore",
+            "fixture": "tests/conformance/paired-hidden-worlds-v43.json: two worlds that differ only in hidden truths",
+            "oracle": "the observation is identical across the worlds, equals the stored one, and survives a restore",
+            "prepare_timeout_seconds": 240,
+            "execute_timeout_seconds": 120
           },
           {
             "id": "sim/party-leader-killed",
