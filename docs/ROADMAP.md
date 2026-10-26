@@ -11,9 +11,10 @@ toward 10,000 players over 100 floors. The browser client in `game/`, the SDK in
 history page (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until the 10,000-player,
 100-floor world is worked out.
 
-The unit of the balance loop is one stage B seed: 500 people, five floors, 60 days. Today it takes
-83 s of simulation, 113 s with `--metrics-only` and a 1.8 GiB peak, and 290 s and 3.4 GiB as a full
-batch worker. `batch --screen` (metrics only, nothing saved) takes 75 s and 1.25 GiB on this host ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
+The unit of the balance loop is one stage B seed: 500 people, five floors, 60 days. On 2026-10-26 it
+screens (`batch --screen`, metrics only, nothing saved) in about 58 s of CPU and 0.9 GiB; sixteen seeds
+on sixteen workers take 96 s and 8.5 GiB, eight on eight 80 s. A full batch worker with replay remains
+the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 
 1. **Make the balance loop fast.** Done when that seed screens in under 30 s with `--screen` and a
    worker peaks under 1 GiB, so a sixteen-seed screen runs in a few minutes on this host. Profile it by

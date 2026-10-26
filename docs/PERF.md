@@ -72,8 +72,13 @@ memory. `--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 
 are wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
 for confirmation. What remains is the history itself: one copy in the run, a second in the evaluation's
 loaded run, a third in its replay. Keeping it out of memory (a smaller event, fewer events, or paged
-storage read back on demand) is the change that removes it; hashing through a streaming writer
-instead of a `snapshot()` buffer removes a transient copy. Neither is made.
+storage read back on demand) is the change that removes it.
+
+`batch --screen` saves nothing, so it has no checkpoint restores and no floor replays: on the same
+seed it simulates to 0.64 GiB, story recognition takes it to 0.9 GiB, and the metrics add little now
+that `snapshot_bytes` and `chronicle_bytes` are counted without building the bytes and `World::hash`
+is fed the serialised world in chunks (each had held a whole copy, about 300 MB together). Its peak is
+0.9 GiB against 1.24 before.
 
 ## Profiling a run
 

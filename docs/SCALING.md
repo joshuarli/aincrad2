@@ -19,6 +19,8 @@ seconds.
 |---|---|
 | Simulation time, 10 days, 3 floors | 100 players 1.5 s, 250 players 4.3 s, 500 players 8.4 s, 1,000 players 18.7 s |
 | Steady cost of a simulated day (days 2 and 3), before the location index | 2,000 players 4.6 s, 5,000 players 16.9 s, 10,000 players 60.7 s: 2.3, 3.4 and 6.1 ms per player-day |
+| 10,000 players, 3 floors, seed 3, `--screen`, 2026-10-26 | days 1 to 3: 1,499 G instructions before the work of that day, 937 G after; days 1 to 10: 3,845 G to 3,427 G (before the last two of those changes), about 3.0 ms of CPU per player-day; peak 4.7 GiB |
+| 1,000 players, 10 floors, 120 days, seed 3, `--screen` | 266 s of simulation, peak 3.7 GiB; floor 7 fell on day 73, then the run stalled with 500 dead |
 | Where a day goes, 1,000 players, 10 days (`allocation-audit` build) | view 18.5%, review 9.6%, offers 3.8%, decision 18.6%, apply 21.1%, event 18.9%, fight 2.9%, day start 1.3%, other 4.9% |
 | Simulation RSS, 10 days | 0.27, 0.70, 1.04 and 1.41 GiB for 100, 250, 500 and 1,000 players; 2.1 GiB for 10,000 at day 3 |
 | Simulation RSS, 500 players, 5 floors | 0.19 GiB at day 1, 1.5 GiB at day 32, 2.1 GiB at day 58 |
