@@ -26,6 +26,12 @@ impl World {
     pub(crate) fn knowledge_of(&self,player:PlayerId,key:&FactKey)->Option<Belief> {
         self.map_states(player,key).or_else(||{let beliefs=&self.players[player.index()].beliefs;beliefs.binary_search_by_key(key,|belief|belief.key).ok().map(|at|beliefs[at].clone())})
     }
+    /// The value and the observed remainder of what `player` holds of a tally, without a copy of the belief.
+    pub(crate) fn tally_held(&self,player:PlayerId,key:&FactKey)->Option<(i32,u32)> {
+        if let Some(belief)=self.map_states(player,key) {return Some((belief.value,belief.evidence.observed_remainder));}
+        let beliefs=&self.players[player.index()].beliefs;
+        beliefs.binary_search_by_key(key,|belief|belief.key).ok().map(|at|(beliefs[at].value,beliefs[at].evidence.observed_remainder))
+    }
     /// Whether what arrives as a belief is something the map already answers, and so is not kept.
     pub(crate) fn map_answers(&self,player:PlayerId,key:&FactKey)->bool {self.map_states(player,key).is_some()}
 

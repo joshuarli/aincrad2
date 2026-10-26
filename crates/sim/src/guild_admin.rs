@@ -327,8 +327,8 @@ impl crate::World {
 
         let key=FactKey {kind,a:member.group.0,b:u32::from(deed.0)};
         for &holder in witnesses {if self.players[holder.index()].is_alive(){
-            let old=self.knowledge_of(holder,&key);let units=old.as_ref().map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed guild units fit");
-            let value=old.map_or(0,|belief|belief.value.max(0)).checked_add(i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(every))).expect("observed guild increment fits")).expect("known guild deeds fit");
+            let old=self.tally_held(holder,&key);let units=old.map_or(0,|(_,remainder)|remainder).checked_add(increment).expect("observed guild units fit");
+            let value=old.map_or(0,|(value,_)|value.max(0)).checked_add(i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(every))).expect("observed guild increment fits")).expect("known guild deeds fit");
             let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%u32::from(every);
             self.learn_with_causes(holder,Belief {learned_event:None,origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
     }
