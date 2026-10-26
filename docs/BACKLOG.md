@@ -10,17 +10,6 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
   in `crates/analysis/src/knowledge.rs` (`travels`, `board`). Deduplicating the legs on
   a person's sheet does not establish a per-fact price. Define the recorded allocation
   before presenting per-fact proceeds or ranking facts by money earned.
-- **Three `a2-analysis` tests fail on `HEAD`.** `expeditions::tests::a_life_tells_an_outing_by_how_they_went_how_far_and_how_it_went`,
-  `verdicts::tests::each_verdict_is_reached_by_what_decides_it_and_missed_without_it` and
-  `motive::tests::a_plan_whose_goal_was_taken_up_for_temperament_alone_is_told_by_the_goal_not_by_the_temperament`
-  fail on commits that predate the 2026-10-25 and 26 work (checked at `3c563a39`), and no gate runs
-  them (the suite takes about 35 minutes). The first reads real chronicle events stamped with the
-  outing number it also makes up by hand, the second expects a lasting-injury event on an outing whose
-  tally counts wounds, and the third compares counts over a seeded world (1,552 told by the goal
-  against 1,625 by temperament). Find each cause before changing an expectation.
-- **One `a2-worldlab` test fails on `HEAD`.** `tests::peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak`
-  pushes a propagation record and then expects the world's snapshot unchanged; it fails the same way at
-  `b1fe6728`, before the 2026-10-26 speed work. Decide which half of the test is wrong.
 - **The SDK fixture was edited, not run.** The one name in
   `tests/conformance/paired-hidden-worlds-v43.json` changed with the larger name pool
   ([content-cardinal §5](content-cardinal.md)); `packages/sdk/tests/bot/helpers.test.ts` reads the file

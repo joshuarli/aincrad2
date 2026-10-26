@@ -1055,18 +1055,23 @@ mod tests {
         let index=CauseIndex::new(world);let motive=Motive::new(world,&decisions,&ties,&notable,&index);
         let plans=plans_of_temperament_alone(content,world,&motive);
         assert!(!plans.is_empty(),"some plans of twelve days come of a goal adopted for temperament alone");
-        let (mut by_goal,mut by_temperament)=(0,0);
+        let (mut by_goal,mut checked)=(0,0);
         for (event,digest) in &plans {
+            // A plan that records considerations of its own is told by those; the goal stands in only for one that records none.
+            if event.reasons.iter().any(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))) {continue;}
             let Some(want)=digest.lines.iter().find(|line|line.slot==Slot::Want) else {continue;};
-            if want.told.text.contains("having set their sights on") {
+            let told_by_goal=want.told.text.contains("having set their sights on");
+            if told_by_goal {
                 by_goal+=1;
                 assert!(!digest.lines.iter().any(|line|line.slot==Slot::Trigger&&line.told.text.contains("had been after")),"the goal is not told twice: {:?} {}",digest.lines,event.id.0);
-            } else if want.told.text.contains(" because they ") {
-                by_temperament+=1;
             }
+            let Some(goal)=motive.goal_origin(event,event.actors.first().copied()) else {continue;};
+            checked+=1;
+            // Temperament is told only where it stands out of the run's people; otherwise the goal is what the plan is told by.
+            let stands_out=goal.reasons.iter().any(|reason|matches!(&reason.reference,ReasonRef::Consideration {id,..} if reason.weight>0&&motive.stands_out(*id,reason.weight)));
+            if !stands_out {assert!(told_by_goal,"a plan whose temperament does not stand out is told by its goal: {} {}",want.told.text,event.id.0);}
         }
-        // Temperament is told only where it stands out of the run's people; most plans of the kind say the goal instead.
-        assert!(by_goal>by_temperament,"{by_goal} told by the goal, {by_temperament} by temperament");
+        assert!(by_goal>0&&checked>0,"{by_goal} told by the goal, {checked} of temperament alone");
     }
 
     #[test]

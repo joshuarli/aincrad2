@@ -1674,8 +1674,8 @@ mod tests {
         let mut peak=PeakState::default();peak.sample(&world);
         assert_eq!(peak.bytes,state_bytes(&world));
         assert_eq!(peak.observer_bytes,0);
-        let snapshot=world.snapshot();
         world.enable_tuning_trace();world.propagation.push(a2_sim::PropagationRecord::new(SimTime::ZERO,PlayerId(0),a2_sim::state::FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},0,a2_base::Permille::ZERO,a2_sim::Source::Observed,0));
+        let snapshot=world.snapshot();
         peak.sample(&world);
         assert_eq!(peak.bytes,state_bytes(&world));
         assert_eq!(peak.observer_bytes,a2_sim::memory::observer_allocation_bound(&world));

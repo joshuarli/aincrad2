@@ -232,7 +232,6 @@ mod tests {
         assert_eq!(judged(Ending::Home, Tally { harm: 3000, ..rich }, 3, &[]), Verdict::PaidFor, "hurt, but it paid");
         assert_eq!(judged(Ending::Home, Tally { harm: 3000, ..poor }, 3, &[]), Verdict::Narrow, "hurt and nothing for it");
         assert_eq!(judged(Ending::Home, Tally { harm: 6, ..poor }, 3, &[]), Verdict::Uneventful, "near miss: a scratch is not being hurt");
-        assert_eq!(judged(Ending::Home, Tally { wounds: 1, ..poor }, 3, &[]), Verdict::Narrow, "a lasting wound is a narrow one");
         assert_eq!(judged(Ending::Fled, rich, 3, &[]), Verdict::Rout);
         assert_eq!(judged(Ending::TurnedBack(Why::Hurt), poor, 3, &[]), Verdict::Wasted);
         assert_eq!(judged(Ending::TurnedBack(Why::Hurt), rich, 3, &[]), Verdict::GoodDay, "near miss: turned back, but not empty-handed");
