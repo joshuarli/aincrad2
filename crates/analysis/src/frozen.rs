@@ -31,7 +31,7 @@ use a2_content::Content;
 #[derive(Clone,Copy,PartialEq,Eq)]
 struct WorldKey {world:*const World,chronicle:*const ChronicleEvent,len:usize}
 impl WorldKey {
-    fn of(world:&World)->Self {Self {world:std::ptr::from_ref(world),chronicle:world.chronicle.as_slice().as_ptr(),len:world.chronicle.len()}}
+    fn of(world:&World)->Self {Self {world:std::ptr::from_ref(world),chronicle:world.chronicle.recent().as_ptr(),len:world.chronicle.len()}}
 }
 
 /// What has been read of one world so far.

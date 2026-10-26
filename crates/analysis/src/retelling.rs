@@ -53,7 +53,7 @@ struct WeddingPast {
 impl Landmarks {
     pub fn of(world: &World) -> Self {
         let in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.as_slice().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+            && world.chronicle.all().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
         let mut landmarks = Self { first_death: None, in_order, weddings: BTreeMap::new() };
         let mut dates: BTreeMap<(PlayerId, PlayerId), usize> = BTreeMap::new();
         // The first widowing each person was the survivor of, as the slot it was recorded at.

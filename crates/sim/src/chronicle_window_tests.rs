@@ -1,0 +1,31 @@
+use crate::World;
+use a2_base::SimTime;
+use a2_base::time::MINUTES_PER_DAY;
+
+fn world(window: Option<u32>, days: u32) -> World {
+    let mut content = crate::tests::shipped_pack().clone();
+    content.population.count = 150;
+    content.resolve_runtime().unwrap();
+    let mut world = World::new(&content, crate::combat::tests::battle_pack(), 7);
+    if let Some(days) = window { world.retire_chronicle_older_than(days).unwrap(); }
+    world.run_until(SimTime(days * MINUTES_PER_DAY));
+    world
+}
+
+#[test]
+fn retiring_old_events_changes_nothing_the_world_does() {
+    let whole = world(None, 34);
+    let retired = world(Some(8), 34);
+    assert!(retired.chronicle.is_retired(), "thirty-four days is past twice the window");
+    assert!(retired.chronicle.resident() * 2 < whole.chronicle.len(), "{} of {} held", retired.chronicle.resident(), whole.chronicle.len());
+    assert_eq!(retired.chronicle.len(), whole.chronicle.len());
+    retired.validate_invariants().unwrap();
+    if let Some(event)=retired.chronicle.iter().find(|event|*event!=&whole.chronicle[event.id.index()]) {
+        let name=|e:&crate::state::ChronicleEvent|retired.content.chronicle_kinds[e.kind.index()].name.clone();
+        eprintln!("FIRST DIFFERENCE {} day {} first_recent {}\n retired {:?}\n whole   {:?}",name(event),event.time.day(),retired.chronicle.first_recent(),event,whole.chronicle[event.id.index()]);
+        for e in retired.chronicle.iter().filter(|e|e.id.index()+40>=event.id.index()&&e.id.index()<=event.id.index()+3) {eprintln!("  near {} {:?}",name(e),e);}
+    }
+    for event in retired.chronicle.iter() { assert_eq!(event, &whole.chronicle[event.id.index()]); }
+    let without_chronicle = |mut world: World| { world.chronicle.clear(); world.hash() };
+    assert_eq!(without_chronicle(whole), without_chronicle(retired), "the world is the same but for what it remembers");
+}

@@ -121,7 +121,7 @@ impl World {
         if let Some(kind)=kind {
             if let Some(held)=self.players[person.index()].beliefs.iter().find(|belief|belief.key.kind==kind&&belief.value>0&&match situation {AttackSituation::Bounty=>belief.key.a==target.0,_=>belief.key.b==target.0}) {
                 let mut reasons=vec![Reason {reference:ReasonRef::Belief(held.key.into()),weight:1000}];
-                if let Some(event)=self.chronicle.iter().rev().find(|event|event.fact==Some(held.key)&&event.actors.first()==Some(&person)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned") {reasons.push(Reason {reference:ReasonRef::Event(event.id),weight:1000});}
+                if let Some(event)=held.learned_event {reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
                 return reasons;
             }
         }

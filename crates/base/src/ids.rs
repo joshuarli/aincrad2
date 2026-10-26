@@ -31,6 +31,33 @@ macro_rules! define_id {
     };
 }
 
+thread_local! { static EVENTS_HELD_WALK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
+/// Whether this thread is walking a world to find the events its state holds: an `EventId` then serializes as a newtype
+/// named `EventId`, so a walker can tell it from any other integer, and the chronicle itself serializes as nothing.
+pub fn events_held_walk() -> bool { EVENTS_HELD_WALK.with(|walking| walking.get()) }
+pub fn walking_events_held<R>(walk: impl FnOnce() -> R) -> R {
+    EVENTS_HELD_WALK.with(|walking| walking.set(true));
+    let result = walk();
+    EVENTS_HELD_WALK.with(|walking| walking.set(false));
+    result
+}
+
+/// An event ID: a bare integer to every serializer except a walk for the events a world holds.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, serde::Deserialize)]
+#[serde(transparent)]
+#[repr(transparent)]
+pub struct EventId(pub u32);
+impl EventId {
+    /// Index into the entity table this ID belongs to.
+    #[inline]
+    pub const fn index(self) -> usize { self.0 as usize }
+}
+impl serde::Serialize for EventId {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if events_held_walk() { serializer.serialize_newtype_struct("EventId", &self.0) } else { serializer.serialize_u32(self.0) }
+    }
+}
+
 // ── content IDs (u16, from ids.lock) ──────────────────────────────────────────
 define_id!(LocationId(u16));
 define_id!(EdgeId(u16));
@@ -113,7 +140,6 @@ define_id!(CommitmentId(u32));
 define_id!(MarriageId(u32));
 define_id!(MessageId(u32));
 define_id!(EpisodeId(u32));
-define_id!(EventId(u32));
 define_id!(FightId(u32));
 define_id!(WorkBoutId(u32));
 define_id!(

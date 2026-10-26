@@ -5,6 +5,7 @@ pub mod chance;
 pub mod renown;
 mod incidents;
 mod presence;
+mod held_events;
 mod impressions;
 mod minds;
 pub mod crime;
@@ -59,6 +60,7 @@ pub use sheet::Sheet;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)] mod chronicle_window_tests;
 
 
 #[cfg(test)]

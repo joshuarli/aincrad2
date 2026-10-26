@@ -65,6 +65,41 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 }
 
 /// A world's metrics, with what a story program recognised in it counted and told.
+/// The metrics of a world that retired the old events of its commonest kinds, which are those that read the world's state, the events
+/// it kept and its count of every kind, and none of the many that read the whole chronicle.
+pub fn measure_retired(world:&World,content:&Content)->Metrics {
+    let mut metrics=Metrics::default();
+    let values=&mut metrics.values;
+    values.insert("players".into(),world.players.len() as i64);
+    values.insert("day".into(),i64::from(world.time.day()));
+    values.insert("deaths".into(),world.players.iter().filter(|player|!player.is_alive()).count() as i64);
+    values.insert("wealth_gini_permille".into(),i64::from(gini_permille(&world.players.iter().map(|player|player.wallet).collect::<Vec<_>>())));
+    for definition in &content.chronicle_kinds {values.insert(format!("events.{}",definition.name),0);}
+    for (kind,count) in world.chronicle.retired_by_kind().iter().enumerate() {
+        if *count>0 {values.insert(format!("events.{}",content.chronicle_kinds[kind].name),i64::try_from(*count).expect("event count fits"));}
+    }
+    for event in &world.chronicle {*values.entry(format!("events.{}",content.chronicle_kinds[event.kind.index()].name)).or_default()+=1;}
+    values.insert("chronicle.events".into(),world.chronicle.len() as i64);
+    values.insert("chronicle.resident".into(),world.chronicle.resident() as i64);
+    values.insert("chronicle.first_recent".into(),world.chronicle.first_recent() as i64);
+    for event in world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="death") {
+        *values.entry(format!("deaths.zone.{}",content.locations[event.location.index()].name)).or_default()+=1;
+    }
+    let clears=crate::floors::clears(world,content);
+    values.insert("floors_cleared".into(),clears.len() as i64);
+    for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
+    if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
+    let sum=|count:fn(&a2_sim::Player)->u32|world.players.iter().map(|player|i64::from(count(player))).sum::<i64>();
+    values.insert("decision_count".into(),sum(|player|player.cognition.decisions));
+    values.insert("turn_attempt_count".into(),sum(|player|player.cognition.turn_attempts));
+    values.insert("rejected_action_count".into(),sum(|player|player.cognition.rejected_actions));
+    values.insert("voluntary_intention_switches".into(),sum(|player|player.cognition.voluntary_switches));
+    let friendships:BTreeSet<_>=world.players.iter().flat_map(|player|player.relations.iter().filter(|edge|edge.friend).map(move |edge|if player.id<edge.to {(player.id,edge.to)}else{(edge.to,player.id)})).collect();
+    values.insert("friendships".into(),friendships.len() as i64);
+    living_levels(world,content,values);
+    metrics
+}
+
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
@@ -363,7 +398,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
-    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.as_slice(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
+    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.all(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));

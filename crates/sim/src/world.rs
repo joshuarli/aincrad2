@@ -84,6 +84,8 @@ pub struct World {
     pub floors:Vec<FloorState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:ChronicleLog,
+    /// How many days of the chronicle a run keeps whole, when it retires the rest. A harness setting, not part of what a run is.
+    #[serde(skip)] pub chronicle_window:Option<u32>,
     pub registries:Vec<crate::renown::RegistryBoard>,
     pub(crate) fame_totals:Vec<u32>, pub(crate) fame_days:Vec<Vec<FameDay>>, pub(crate) fame_start_days:Vec<u32>,
     /// The adoption event for each live goal, by person.
@@ -223,7 +225,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_window:None,registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -333,6 +335,27 @@ impl World {
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
         if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end,None);}
     }
+    /// Retires the chronicle's old events once every `days` days, from the second such stretch on, so that it holds between
+    /// `days` and twice `days` of them: those of a kind rare enough to tell, and those the state of the world still names.
+    pub fn retire_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
+        if days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
+        self.chronicle_window=Some(days);Ok(())
+    }
+    pub fn retire_chronicle_when_due(&mut self) {
+        let Some(window)=self.chronicle_window else {return;};
+        let today=self.time.day();
+        if today<2*window||today%window!=0 {return;}
+        let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
+        if upto<=self.chronicle.first_recent() {return;}
+        let mut held=crate::held_events::held_events(self);
+        held.retain(|id|(*id as usize)<upto);held.sort_unstable();held.dedup();
+        let mut seen=vec![0u64;self.content.chronicle_kinds.len()];
+        for (kind,count) in self.chronicle.retired_by_kind().iter().enumerate() {seen[kind]+=count;}
+        for event in self.chronicle.iter() {seen[event.kind.index()]+=1;}
+        let person_days=u64::try_from(self.players.len()).expect("players fit")*u64::from(today.max(1));
+        let bulk:Vec<bool>=seen.iter().map(|count|count.saturating_mul(BULK_KIND_ONE_IN)>=person_days).collect();
+        self.chronicle.retire(upto,|event|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok());
+    }
     pub fn hash(&self)->[u8;32] {
         let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};
         hashed.hasher.update(&SNAPSHOT_MAGIC);hashed.hasher.update(&SAVE_FORMAT.to_le_bytes());
@@ -340,7 +363,7 @@ impl World {
     }
     /// The length of `snapshot()`, counted without building it.
     pub fn snapshot_len(&self)->usize {SNAPSHOT_MAGIC.len()+std::mem::size_of_val(&SAVE_FORMAT)+encoded_len(self)}
-    pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
+    pub fn snapshot(&self)->Vec<u8> {assert!(!self.chronicle.is_retired(),"a world that retired part of its chronicle cannot be saved");let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
     /// Rebind and validate a world decoded from the current save format. Its owner
     /// must check the encoded format and any enclosing checksum before calling this.
@@ -737,6 +760,7 @@ impl World {
     // active restrictions; the separate story history retains successful casts.
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        self.retire_chronicle_when_due();
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
         self.crime_day();
@@ -924,7 +948,9 @@ impl World {
         });
         // Each kind's actor bounds, reckoned once rather than for each of its events.
         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
-        for (index,event) in self.chronicle.iter().enumerate().skip(from) {
+        let first_recent=self.chronicle.first_recent();
+        if from==0&&!self.chronicle.kept_in_order() {return Err("retired chronicle events are out of order".into());}
+        for (index,event) in self.chronicle.recent().iter().enumerate().map(|(offset,event)|(first_recent+offset,event)).skip(from.saturating_sub(first_recent)) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
@@ -936,11 +962,11 @@ impl World {
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=index||!self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                    if !schema.caused||prior.index()>=index||!(prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_retired()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
@@ -953,7 +979,7 @@ impl World {
                 }
             }
         }
-        if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+        if !self.chronicle.is_retired()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
         let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
         self.money_conservation()?;
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
@@ -1661,6 +1687,10 @@ impl postcard::ser_flavors::Flavor for SnapshotHasher {
 }
 
 /// The length of `value`'s postcard encoding, counted without building it.
+/// A kind of event is bulk, and retired once old, when it happens more often than once in this many days for each person.
+const BULK_KIND_ONE_IN:u64=40;
+/// The fewest days of chronicle a run may keep whole: the guilds' weekly reckoning reads back a week of it.
+const MIN_CHRONICLE_WINDOW_DAYS:u32=8;
 pub fn encoded_len<T:Serialize+?Sized>(value:&T)->usize {postcard::serialize_with_flavor::<T,_,_>(value,ByteCount(0)).expect("serialization cannot fail")}
 struct ByteCount(usize);
 impl postcard::ser_flavors::Flavor for ByteCount {

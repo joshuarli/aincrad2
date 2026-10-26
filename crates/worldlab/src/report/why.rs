@@ -221,7 +221,7 @@ impl<'a> Ctx<'a> {
     fn decision_event(&self,decision:&Decision)->Option<EventId> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let from=usize::try_from(decision.recorded).expect("a chronicle position fits");
-        world.chronicle.as_slice().get(from..)?.iter().take_while(|event|event.time.0<=decision.time.0+LAST_MINUTES)
+        world.chronicle.all().get(from..)?.iter().take_while(|event|event.time.0<=decision.time.0+LAST_MINUTES)
             .find(|event|event.actors.first()==Some(&decision.player)&&is_decision(content,event)&&self.decisions.behind(content,event).is_some_and(|behind|behind.time==decision.time&&behind.recorded==decision.recorded))
             .map(|event|event.id)
     }

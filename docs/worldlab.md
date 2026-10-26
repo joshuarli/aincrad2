@@ -542,6 +542,11 @@ equal a saved batch's apart from timings and the observer's share of the allocat
 with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
+`--screen --chronicle-window DAYS` (at least 8) keeps a run's chronicle whole only for the last `DAYS` to twice `DAYS`
+days: older events of the kinds that happen more often than once in forty days for each person are counted by
+kind and dropped, unless the world's state still names them. The run's decisions, clears and deaths equal a
+whole-chronicle screen's; its metrics are the short set `measure_retired` reads (state, the events kept, the
+count of every kind), with no story recognition. Resident size stops growing with the chronicle.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in both it prints
 the median in A and B, the paired median difference (seed k against seed k; keyed RNG streams make

@@ -299,6 +299,7 @@ impl EncodedCommitments {
 impl serde::Serialize for CommitmentStore {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
         use serde::ser::SerializeSeq;
+        if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.live_records());}
         let mut sequence=serializer.serialize_seq(Some(self.len()))?;let mut reader=self.reader();
         for index in 0..self.len(){sequence.serialize_element(&reader.get(index).expect("commitment slot exists"))?;}
         sequence.end()

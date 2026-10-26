@@ -1786,3 +1786,18 @@ starts. Replies to a joiner therefore come up to one episode (at most six hours)
 paired medians of clear days 0 to -1 on floors 1 to 5 (intervals within +-3), deaths -4 (-10 to 3); floor 5 cleared
 in 17 of 20 against 15. This changes run hashes. *Reversed by* removing the `waiting_to_join` test in
 `send_proposal_message` and the `NotAllowedHere` test in the wake offer of `leisure::candidates`.
+
+### D211 — Screen a long run with a window of its chronicle
+Scaling, 2026-10-26; class: mechanical, at lower fidelity under D206. At 10,000 people the chronicle is the memory:
+4,000 people at day 20 held 3.6 million events, about 0.9 GB of a 2.4 GB peak, growing a million events a day, which is
+about 90 GB for 760 days, and 78 percent of events are named by nothing in the world's state. `batch --screen
+--chronicle-window DAYS` (`DAYS` at least 8, the week the guilds' reckoning reads back) retires events older than
+`DAYS` to twice `DAYS` days, every `DAYS` days: those of a kind that happens more than once in forty days for each
+person are counted by kind and dropped, unless the world's state still names them (found by walking the world for the
+`EventId`s it holds), and every other kind is kept. A retired id is not read as another: indexing it panics. Such a run
+cannot be saved, replayed or told: the snapshot refuses, the story pass is skipped, and its metrics are the short set of
+`measure_retired`. Two readers that asked the whole history for what state already held were changed to ask the state
+(`violence`: the event a belief was learned in is `learned_event`). A 500-person, five-floor, 60-day seed with a window of
+8 days makes the same decisions, clears and deaths (decision count 345,497, floors cleared on days 8, 19, 28, 36 and 49,
+52 deaths, every `events.*` count) and peaks at 0.42 GiB against 0.81. Determinism seeds' hashes are unchanged. *Reversed
+by* omitting the flag, which is the default.

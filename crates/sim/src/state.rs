@@ -343,6 +343,7 @@ impl FromIterator<PropagationRecord> for PropagationHistory {
 
 impl Serialize for PropagationHistory {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
+        if a2_base::ids::events_held_walk() {return serializer.collect_seq(std::iter::empty::<u8>());}
         let mut sequence=serializer.serialize_seq(Some(self.len))?;
         for record in self.iter() {sequence.serialize_element(&record)?;}
         sequence.end()
