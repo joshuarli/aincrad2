@@ -116,6 +116,7 @@ impl World {
         self.pay_sink(id, fee, crate::ledger::MoneySink::Service).expect("the pitch was checked");
         self.tuning_pitch(id, fee);
         self.players[id.index()].counter = Some(Counter { at, kind, menu, shift: 0, opened: self.time.day(), tally: CounterTally::default(), rumours: Vec::new() });
+        self.kept_counter(id, true);
         self.record(Receipt::CounterOpened { keeper: id, counter: kind as i32 }, at);
         self.menu_posted(id);
         Ok(())
@@ -140,6 +141,7 @@ impl World {
     /// its keeper's own and goes nowhere: what is cooked is lost with their sitting by its own rule.
     pub(crate) fn close_counter(&mut self, id: PlayerId, reason: Closed) {
         let Some(counter) = self.players[id.index()].counter.take() else { return; };
+        self.kept_counter(id, false);
         self.record(Receipt::CounterClosed { keeper: id, reason: reason as i32 }, counter.at);
     }
 
@@ -413,8 +415,8 @@ impl World {
         if !self.counters_on() || !player.is_alive() { return Vec::new(); }
         let at = player.body.location;
         let stall_grade = self.content.counters.stall_grade;
-        let here = self.players_at(at);
-        here.iter().map(|id| &self.players[id.index()]).filter(|keeper| keeper.id != player.id && keeper.counter.as_ref().is_some_and(|counter| counter.at == at) && self.serving_now(keeper.id)).map(|keeper| {
+        let keepers = self.counter_keepers();
+        keepers.iter().map(|id| &self.players[id.index()]).filter(|keeper| keeper.id != player.id && keeper.body.location == at && keeper.counter.as_ref().is_some_and(|counter| counter.at == at) && self.serving_now(keeper.id)).map(|keeper| {
             let counter = keeper.counter.as_ref().expect("filtered");
             let mut servings: Vec<CounterServing> = counter.menu.iter().flat_map(|line| keeper.larder.pantry.iter().filter(move |held| held.kind == line.kind && (counter.kind != CounterKind::Stall || held.grade <= stall_grade))
                 .map(move |held| CounterServing { kind: held.kind, grade: held.grade, qty: held.qty, price: line.price, mixed: false })).collect();

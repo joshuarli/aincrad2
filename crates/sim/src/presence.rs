@@ -4,7 +4,7 @@ use a2_base::ids::{LocationId,PlayerId};
 use std::borrow::Cow;
 
 #[derive(Clone,Debug,Default)]
-pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,running:u32}
+pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,keepers:Vec<PlayerId>,running:u32}
 
 impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for Presence {}
@@ -15,6 +15,7 @@ impl Presence {
         for player in players {at[player.body.location.index()].push(player.id);}
         at
     }
+    fn keepers(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.counter.is_some()).map(|player|player.id).collect()}
     fn bucket(&mut self,location:LocationId)->&mut Vec<PlayerId> {
         if location.index()>=self.at.len() {self.at.resize_with(location.index()+1,Vec::new);}
         &mut self.at[location.index()]
@@ -28,6 +29,15 @@ impl World {
         }
         Cow::Owned(self.players.iter().filter(|player|player.body.location==location).map(|player|player.id).collect())
     }
+    /// Everyone who keeps a counter, in id order.
+    pub(crate) fn counter_keepers(&self)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {return Cow::Borrowed(&self.presence.keepers);}
+        Cow::Owned(Presence::keepers(&self.players))
+    }
+    pub(crate) fn kept_counter(&mut self,id:PlayerId,keeps:bool) {
+        if self.presence.running==0 {return;}
+        match (self.presence.keepers.binary_search(&id),keeps) {(Err(place),true)=>self.presence.keepers.insert(place,id),(Ok(place),false)=>{self.presence.keepers.remove(place);},_=>{}}
+    }
     pub(crate) fn place_player(&mut self,id:PlayerId,to:LocationId) {
         let from=self.players[id.index()].body.location;
         if from==to {return;}
@@ -40,7 +50,7 @@ impl World {
         self.players[id.index()].body.location=to;
     }
     pub(crate) fn begin_presence(&mut self) {
-        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len());}
+        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len());self.presence.keepers=Presence::keepers(&self.players);}
         self.presence.running+=1;
     }
     pub(crate) fn end_presence(&mut self) {
@@ -52,6 +62,7 @@ impl World {
         for (at,bucket) in expected.iter().enumerate() {
             if self.presence.at.get(at).map_or(&[][..],|held|held.as_slice())!=bucket.as_slice() {return Err(format!("presence at location {at} differs from where players stand"));}
         }
+        if self.presence.keepers!=Presence::keepers(&self.players) {return Err("counter keepers differ from who keeps a counter".into());}
         Ok(())
     }
 }
