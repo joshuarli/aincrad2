@@ -1782,3 +1782,22 @@ seeds (3 to 18, 500 people, 5 floors, 60 days) against D202 alone, floor 5 was c
 3 days earlier at the median (paired intervals for floors 2 and 4 exclude zero); median deaths rose
 from 59.5 to 61.5 of 500, floor 2 deaths fell. This changes run hashes and the content fingerprint.
 *Reversed by* restoring `raid-min-size 3` in `content/floors/2/boss.kdl`.
+
+### D204 — Record no learning event for a deed tally a person watches
+Scaling to 10,000 players, 2026-10-26; class: mechanical. On a 500-person, five-floor, 60-day run the
+chronicle held 8.6 million events, 7.3 million of them `fact-learned`, and 97 percent of those were
+`Deed` and `GuildDeed` facts read first-hand: 590,000 distinct (learner, fact) pairs, 13 to 19 events
+each, one for every movement of a reputation tally someone watched. The chronicle is held in memory
+for the whole run, so it was the 1.9 GiB the simulation grew by. A first-hand observation
+(`Source::Observed`) of a `Deed` or `GuildDeed` fact now updates the belief and the propagation
+record as before and records no separate `fact-learned` event; the belief's `learned_event` stays at
+the deed it was watched at, which is where an accusation or a refusal should cite. An accusation
+finds its evidence in that field instead of scanning the chronicle backwards for the learner's last
+learning. Told, registry and every other fact are unchanged. On the same seed and 10 days the inputs
+and propagation are byte-identical and every metric but event counts, timings and state bytes is
+equal; over 60 days the chronicle falls from 8.6M to 1.5M events (45 to 14 MB), the simulation's
+resident peak from 2.14 to 0.61 GiB, a `--metrics-only` worker's from 7.47 to 1.78 GiB and a full batch
+worker's (with replay) from 11.78 to 3.35 GiB. The history page no longer says "learned of the report
+that X kept word" for what a person saw for themselves; it still says it for what they were told. This
+changes run hashes and what the chronicle holds. *Reversed by* removing the `seen_tally` condition in
+`learn_belief_with_causes` and restoring the chronicle scan in `crime_evidence`.

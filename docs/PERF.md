@@ -52,27 +52,28 @@ the seed directories likewise.
 Measured on one seed (500 people, 5 floors, 60 days, shipped pack, one worker) by sampling resident
 size every two seconds and taking stack samples with `sample` during each phase. The process is not
 leaking: the figures are bounded per seed and gone at exit, and `MIMALLOC_PURGE_DELAY=0` gave the
-same peak, so the allocator is not holding freed pages.
+same peak, so the allocator is not holding freed pages. The first column is before
+[D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches), the second after.
 
-| Phase | Wall | Resident |
-|---|---|---|
-| Simulation | 83 s | 0.2 GiB at day 1, 2.1 GiB at day 60 (about 35 MB a day) |
-| Metrics after the run: restores the daily checkpoints and rebuilds the chronicle (8.6M events) and propagation history in memory (`restore_checkpoint_bytes`, `CommitmentChunk::decode`, `PropagationChunk::decode`, `chronicle_storage::encode`) | about 15 s | jumps to 7.5 GiB |
-| Replay verification (`replay` in `evaluation`): a second run from the input log whose world keeps its whole history, with `World::hash` serialising the whole world into one buffer | about 170 s | climbs to 11.8 GiB |
+| Phase | Wall | Resident, before | Resident, after |
+|---|---|---|---|
+| Simulation | 83 s | 0.2 GiB at day 1, 2.1 GiB at day 60 (about 35 MB a day) | 0.6 GiB at day 60 |
+| Metrics after the run: restores the daily checkpoints and rebuilds the chronicle and propagation history in memory (`restore_checkpoint_bytes`, `CommitmentChunk::decode`, `PropagationChunk::decode`, `chronicle_storage::encode`) | about 15 s | jumps to 7.5 GiB | 1.8 GiB |
+| Replay verification (`replay` in `evaluation`): a second run from the input log whose world keeps its whole history, with `World::hash` serialising the whole world into one buffer | about 170 s | climbs to 11.8 GiB | 3.35 GiB |
 
 The simulation's own state stays near its budget (`peak-state-bytes.txt` 0.11 GiB); the rest of its
 resident size is the chronicle and propagation history, which the running world keeps in memory for
-the whole run (a checkpoint takes them out only to encode the body, then puts them back): 8.6M events
-at 112 bytes inline plus a heap block for actors and each cause, about 220 bytes an event, is the
-1.9 GiB it grows by. The later phases hold the same history again. A full
-`batch` worker therefore needs about 12 GiB at its peak and a `--metrics-only` worker about 7.5 GiB,
-not the 2 GiB the simulation suggests; size workers from those figures and the host's free memory.
-`--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 metrics (the four others are
-wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
-for confirmation. The memory is the history itself: one copy in the run, a second in the evaluation's
-loaded run, a third in its replay. Keeping the history out of memory (a smaller event, fewer events,
-or paged storage read back on demand) is the change that removes it; hashing through a streaming
-writer instead of a `snapshot()` buffer removes a transient copy. Neither is made.
+the whole run (a checkpoint takes them out only to encode the body, then puts them back). One event is
+112 bytes inline plus a heap block for actors and each cause, about 220 bytes. Before D204 a run
+recorded 8.6M events, 97 percent of the `fact-learned` ones being first-hand reads of reputation
+tallies (`Deed` and `GuildDeed`); now it records 1.5M. A `--metrics-only` worker needs about 1.8 GiB at
+its peak and a full `batch` worker about 3.4 GiB; size workers from those figures and the host's free
+memory. `--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 metrics (the four others
+are wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
+for confirmation. What remains is the history itself: one copy in the run, a second in the evaluation's
+loaded run, a third in its replay. Keeping it out of memory (a smaller event, fewer events, or paged
+storage read back on demand) is the change that removes it; hashing through a streaming writer
+instead of a `snapshot()` buffer removes a transient copy. Neither is made.
 
 ## Profiling a run
 

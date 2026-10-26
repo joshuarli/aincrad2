@@ -574,13 +574,16 @@ impl World {
         self.settle_fame(player,fame);
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&key,|b|b.key).is_ok() {
             self.propagation.push(PropagationRecord::new(self.time,player,key,value,confidence,source.clone(),hops));
-            let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
-            let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:key,value,hops:i32::from(hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
-            // The recorded learning is where the value was taken in. Not when the value was held already and this
-            // only made it surer, nor when this delivery lost to what was held and the record is of a doubt: then
-            // the earlier learning stands.
-            let beliefs=&mut self.players[player.index()].beliefs;
-            if value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&key,|b|b.key) {beliefs[at].learned_event=Some(event);}
+            let seen_tally=source==Source::Observed&&matches!(self.content.runtime.fact_name(kind_id),Some(FactName::Deed|FactName::GuildDeed));
+            if !seen_tally {
+                let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
+                let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:key,value,hops:i32::from(hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
+                // The recorded learning is where the value was taken in. Not when the value was held already and this
+                // only made it surer, nor when this delivery lost to what was held and the record is of a doubt: then
+                // the earlier learning stands.
+                let beliefs=&mut self.players[player.index()].beliefs;
+                if value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&key,|b|b.key) {beliefs[at].learned_event=Some(event);}
+            }
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.

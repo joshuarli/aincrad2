@@ -23,10 +23,10 @@ seconds.
 | Simulation RSS, 500 players, 5 floors | 0.19 GiB at day 1, 1.5 GiB at day 32, 2.1 GiB at day 58 |
 | Simulation RSS, 1,000 players, 5 floors, day 30 | 1.81 GiB |
 | Owned-state bound the budget measures | 0.115 GiB at 500 players, day 60 (chronicle not counted) |
-| Events recorded, 500 players, 60 days | 8.6 million, of which 7.3 million (85 percent) are `fact-learned`, each with one actor and one reason |
+| Events recorded, 500 players, 60 days | 8.6 million before D204, of which 7.3 million were `fact-learned` (97 percent of those first-hand reads of `Deed` and `GuildDeed` tallies); 1.5 million after |
 | One chronicle event in memory | 112 bytes inline, a heap block for its actors, 40 bytes for each reason: about 220 bytes |
 | Disk per player-day, 500 players, 60 days | chronicle 1.6 KB, daily snapshots about 28 KB |
-| Evaluation after the run, 500 players, 60 days | 7.5 GiB peak with `--metrics-only`, 11.8 GiB with replay ([PERF](PERF.md#where-a-batch-workers-memory-goes)) |
+| Evaluation after the run, 500 players, 60 days | before D204 7.5 GiB peak with `--metrics-only`, 11.8 GiB with replay; after 1.8 and 3.35 GiB ([PERF](PERF.md#where-a-batch-workers-memory-goes)) |
 | Population cap | was 1,000 (the name pool); now 10,500 names, 65,535 at most |
 | Floors in the runtime pack | 10; floors 11 to 20 fail to link: 20 lords, 20 named fish and 130 monsters have no battle counterpart |
 | Resident cost of floors | 5 to 10 floors adds about 0.01 GiB at startup, about 2 MB a floor |
@@ -47,13 +47,18 @@ seconds of work for each day of 86,400), but it is for batch qualification.
 
 **The simulation's resident size is its own chronicle.** The world keeps its whole chronicle and
 propagation history in memory for the entire run: a checkpoint takes them out only to encode the
-body and puts them back. At about 220 bytes an event and 287 events per player-day that is about 70 KB
-per player-day (extrapolated: 10,000 players for 1,000 days is about 640 GiB resident), on top of a
-fixed 0.65 GiB and a marginal 0.6 to 0.8 MB per player. The owned-state bound does not count it.
+body and puts them back. At about 220 bytes an event it was 70 KB per player-day (287 events per
+player-day), 640 GiB extrapolated for 10,000 players over 1,000 days. Counting what the events were
+found the lever: 97 percent of the `fact-learned` ones, and 84 percent of all events, were first-hand
+reads of reputation tallies, 13 to 19 per (learner, fact) pair. [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches)
+stops recording them: 51 events per player-day instead of 287 at 500 players over 60 days, the run's
+peak from 2.14 to 0.61 GiB. Extrapolated, that is about 100 GiB for 10,000 players over 1,000 days, so
+the history still has to leave memory, but the order of the problem fell by a factor of six.
 
 **Evaluation holds the history two more times.** The metrics step and the replay each rebuild the
 whole chronicle and propagation history, and the replay's `World::hash` serialises the whole world
-into one buffer, so a 500-person batch worker peaks at 7.5 GiB (`--metrics-only`) or 11.8 GiB.
+into one buffer. A 500-person batch worker peaked at 7.5 GiB (`--metrics-only`) or 11.8 GiB; after
+D204 it peaks at 1.8 or 3.35 GiB.
 
 **Parallel decisions are not the lever.** View, review, offers and decision are about 50 percent of
 the time and are pure functions of a frozen view, so Amdahl allows at most 2× even with many cores
@@ -75,6 +80,9 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
 - **Location index.** `presence.rs`: people bucketed by place in id order while the clock runs,
   rebuilt on entry to `advance_bounded`, checked against a rebuild in debug builds. Output is
   byte-identical to the scan it replaces.
+- **Fewer events.** D204: no separate learning event for a deed tally a person watches. The
+  chronicle falls from 8.6 to 1.5 million events at 500 players over 60 days, and a worker's peak by
+  about 75 percent, with the same inputs and the same metrics apart from event counts.
 - **Measurement.** `--metrics-only` for screens, per-phase and per-stage memory, and the 80 percent
   memory rule for sizing workers (see `AGENTS.md`).
 
@@ -86,13 +94,13 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    sealed on-disk segments with an in-memory tail and a decode cache. The evaluation, replay and the
    running world all benefit; without it nothing beyond a few hundred days of 10,000 people fits.
    Done when a run's resident size stops growing with its length.
-2. **Make the event smaller and rarer.** `fact-learned` is 85 percent of events and each is a 168-byte
-   record of (time, learner, fact, cause). Store it in 24 to 32 bytes, either as a compact event
-   (inline actors and one reason, no `String` in `Reason`) or as a column keyed by event ID.
-   Whether to keep one event per fact learned is a product decision: biographies, `why` and the
-   reason chains read them. Thin the daily snapshots at the same time (daily for the first week, then
-   weekly, plus one at each floor's fall): `stuck --at DAY` reads a named day, so the cadence is a
-   contract to change deliberately.
+2. **Make the event smaller.** D204 took the one dominant source; what is left has no single kind to
+   remove (`fact-learned` 13 percent, `conversation` 13, `intention-change` 8.5, `commitment-proposed`
+   8.5, `commitment-kept` 7, `travel-arrived` 7). At 51 events and about 11 KB per player-day, 10,000
+   players over 1,000 days is about 110 GiB, so the event itself must shrink (inline actors and one
+   reason, no `String` in `Reason`, 168 bytes to 40 to 60) as well as leave memory. Thin the daily
+   snapshots at the same time (daily for the first week, then weekly, plus one at each floor's fall):
+   `stuck --at DAY` reads a named day, so the cadence is a contract to change deliberately.
 3. **Stream the evaluation.** After step 1 the metrics step and the replay read segments, not a
    resident history; hash through a writer instead of a `snapshot()` buffer. Done when a `batch`
    worker's peak is a small multiple of the simulation's.

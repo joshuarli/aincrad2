@@ -44,7 +44,7 @@ impl World {
         self.witness_incidents_by(event,witnesses,Some(person));
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
-        self.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned").map(|event|vec![cause(event.id)]).unwrap_or_default()
+        self.knowledge_of(id,&key).and_then(|held|held.learned_event).map(|event|vec![cause(event)]).unwrap_or_default()
     }
     fn validate_stolen(&self,goods:&Bundle)->Result<(),Failure> {
         if goods.goods.is_empty()||goods.goods.iter().any(|good|matches!(good,Good::Fact {..}|Good::Col {amount:0})) {return Err(Failure::InvalidParams);}
