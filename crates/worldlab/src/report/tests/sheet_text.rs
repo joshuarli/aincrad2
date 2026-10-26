@@ -109,7 +109,7 @@ fn a_bands_history_tells_the_most_notable_lines_and_counts_every_other_by_kind()
     if let Some(first) = events.iter().find(life) {assert!(shown.iter().any(|told|told.id==first.id),"the first to come is told");}
     let sheet=ctx.band_sheet(busiest.group).body;
     assert!(!sheet.contains("more lines between these")&&sheet.matches("<li>").count()<=16+usize::from(!counted.is_empty()),"{sheet}");
-    assert_eq!(sheet.contains("Not told line by line:"),!counted.is_empty());
+    assert_eq!(sheet.contains("Not told line by line:"),!ctx.sheet_ledger(&events).is_empty());
     assert!(!sheet.contains("refreshed")||!sheet.contains("removing vendor-price("),"no engine string is told");
 }
 

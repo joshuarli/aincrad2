@@ -283,6 +283,11 @@ impl Ctx<'_> {
         (drawn,beyond,dues,joined,left)
     }
 
+    /// The kinds of record a band's sheet counts instead of telling: all but those its lanes and facts already draw.
+    pub(super) fn sheet_ledger(&self,events:&[&ChronicleEvent])->Vec<(ChronicleKindId,usize)> {
+        let content=&self.saved.content;
+        self.log_split(events.iter().copied().filter(|event|!matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::BandFounded|ChronicleName::GroupJoined|ChronicleName::GroupLeft|ChronicleName::GroupDues|ChronicleName::GroupDissolved|ChronicleName::CommitmentProposed|ChronicleName::CommitmentWithdrawn|ChronicleName::CommitmentKept))).collect()).1
+    }
     pub(super) fn band_sheet(&self,id:GroupId)->Entry {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let group=&world.groups[id.index()];
@@ -312,7 +317,7 @@ impl Ctx<'_> {
         if joined+left>0 {facts=facts.add("Joined · left",format!("{joined} · {left}"));}
         if sworn+withdrawn+kept>0 {facts=facts.add("Promises sworn · withdrawn · kept",format!("{sworn} · {withdrawn} · {kept}"));}
         // What the lanes do not draw is counted by kind: the store, the purse, the guild's work and the rest are many and alike.
-        let (_,counted)=self.log_split(events.iter().copied().filter(|event|!matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::BandFounded|ChronicleName::GroupJoined|ChronicleName::GroupLeft|ChronicleName::GroupDues|ChronicleName::GroupDissolved|ChronicleName::CommitmentProposed|ChronicleName::CommitmentWithdrawn|ChronicleName::CommitmentKept))).collect());
+        let counted=self.sheet_ledger(&events);
         let mut entries:Vec<String>=counted.iter().take(LEDGER_KINDS).map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
         if counted.len()>LEDGER_KINDS {entries.push(format!("{} of other kinds",plural(i64::try_from(counted.len()-LEDGER_KINDS).expect("kinds fit"),"record","records")));}
         let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
