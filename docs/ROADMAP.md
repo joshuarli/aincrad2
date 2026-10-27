@@ -27,25 +27,25 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 2. **Remove what grows faster than the world.** Done when the cost of a player-day is flat from 1,000 to
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
-   Status, paused 2026-10-26 (prompt: "resume the campaign"), `main` green at the commit after `62fc0e01`
-   (`cargo test -p a2-sim --lib` passes; `make check` fails in `lint-floats` on `held_events.rs`, which this work did
-   not touch). A screen's resident size no longer grows with its length ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
-   [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)); the
-   cost of a player-day is now close to flat in the population: 10 floors, 60 days, `--chronicle-window 2`, seed 3,
-   1.86 ms at 1,000 people, 1.72 at 2,500 and 5,000, 2.30 at 10,000 (user CPU, one run each, host load not
-   gated), against 3.7 at 10,000 before `62fc0e01`. Peak resident size is about 0.45 MB a person (2.2 GiB at 5,000;
-   10,000 was 4.2 GiB before the decoded-commitment cache was widened and has not been measured since).
-   Still growing with the crowd: the observation closure (10 percent), `attended_players` (6),
-   `ensure_relationship` (4). Census of the first million decisions at 10,000 people (about day 9): 40 percent of decisions carry no
-   act and no unread message, but they are only about a quarter of decision time, so skipping them alone is
-   worth at most 1.3x; [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores) needs
-   that weighed before anything is built. Stage B is 20 of 20 at 90 days
-   ([D213](DECISIONS.md#d213--judge-stage-b-at-90-days)). Parked: `fix/memory-audit-lifecycle` and
-   `park/visual-acceptance-review` predate this work and are untouched.
-   Next slice: measure the 10,000-person peak on the current tree (`/usr/bin/time -l worldlab batch --screen
-   --players 10000 --floors 10 --day-cap 60 --seeds 3 --chronicle-window 2 -o .work/qual/r`, 23 minutes), then
-   take `ensure_relationship` and `attended_players` by profile (`sample <pid> 30`), then census a later day
-   before choosing the D214 layer.
+   Status, 2026-10-27 (prompt: "resume the campaign"), `main` green (`make check` and `cargo test -p a2-sim --lib`
+   pass). A screen's resident size no longer grows with its length ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
+   [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)), and the cost of a
+   player-day is flat from 1,000 to 10,000 people as this step words it: 10 floors, 60 days, `--chronicle-window 2`,
+   seed 3, 1.88 ms at 1,000, 1.66 at 2,500, 1.55 at 5,000 and 1.91 at 10,000 (user CPU, one run each, host not idle;
+   10,000 was 2.37 before carried fame, the settled-company draw and the open-commitment index). It still rises by a
+   quarter from 5,000 to 10,000. Peak resident size is about 0.45 MB a person (4.5 GiB at 10,000).
+   A census of every decision at 10,000 people puts the reach of skipping quiet ones at 1.35x: over days 30 to 59 half
+   the decisions carry no act and no unread message but take 26 percent of the time (travel hops with nothing done are
+   29 percent of decisions and 12.5 of the time); a decision costs 107 µs on average and a person makes 14.5 a day.
+   The 0.45 ms of the final acceptance therefore needs either decisions about 3.4 times cheaper or a coarser rule that
+   also resolves decisions that act, which is the owner's choice under
+   [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores). The largest block of decision
+   time is the view (24 percent of a 10,000-person profile), most of it the 32 or more people each person perceives,
+   built in full on every decision; perceiving them lazily changes the observation contract. Still growing with the
+   crowd: the guild-deed term of `guild_prestige` (2 percent, weekly) and the tavern partner search (about 2).
+   Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
+   Next slice: profile 5,000 and 10,000 people at the same day to find what still grows between them; the D214
+   choice waits for the owner.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
