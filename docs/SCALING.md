@@ -177,6 +177,16 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    while nothing reaches them is too narrow: live commitments leave 26 percent of decision time at 2,000 people
    and 3 percent at 500 to such a rule, so the layer settles a town's people together
    ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)).
+   A prototype on `exp/settled-day` settles one person at a time, screened on four paired seeds at 2,000 people,
+   10 floors, 30 days. Before it, decisions outside 06:00 to 20:00 are 43 percent of decisions and 48 percent of
+   their time. Settled people waiting in town with no credit save 44 percent and halve deaths, since nobody
+   progresses. Credited with what the same people earned at that moment of their day in full runs (XP, col and
+   skill a minute by career), deaths, clear days and careers hold while the saving stays near 20 percent: 12 to
+   19 percent across six variants, the best alternating one full decision with each settled stretch. Settling
+   also the days of people whose plan goes out saves 38 percent but leaves 206 more people on floor 1 at day 30,
+   because their one full decision of the day is often a chore and they never leave. Settling single decisions
+   therefore stops near a fifth; the rest needs the day of someone who goes out, their trip and its outcome,
+   settled as well.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
