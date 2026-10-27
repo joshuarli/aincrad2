@@ -521,7 +521,7 @@ impl World {
         if matches!(action,Action::Treat {care:a2_protocol::Care::Medic {..},..}) {self.medic_course_started(&members);}
         for &member in &members {self.tuning_episode_started(member);}
         self.begin_live_episode(id);
-        let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
+        let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.range((ends,0)..=(ends,u64::MAX)).any(|(_,event)|matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
     /// Takes one choice in the fight that is waiting: an offered option, aimed only where the
