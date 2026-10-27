@@ -55,11 +55,35 @@ struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitmen
 #[derive(Clone)]
 enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
 
+/// Every open commitment by who made and who received it, kept from the ids `push` and `get_mut` touch.
+#[derive(Clone,Default)]
+struct OpenCommitments {touched:Vec<u32>,filed:BTreeMap<CommitmentId,(PlayerId,PlayerId)>,by_person:Vec<Vec<CommitmentId>>}
+impl OpenCommitments {
+    fn refile(&mut self,id:CommitmentId,now:Option<(PlayerId,PlayerId)>) {
+        if let Some((created_by,recipient))=self.filed.remove(&id) {
+            for person in [created_by,recipient] {let held=&mut self.by_person[person.index()];if let Ok(at)=held.binary_search(&id) {held.remove(at);}}
+        }
+        if let Some((created_by,recipient))=now {
+            self.filed.insert(id,(created_by,recipient));
+            for person in [created_by,recipient] {
+                if person.index()>=self.by_person.len() {self.by_person.resize_with(person.index()+1,Vec::new);}
+                let held=&mut self.by_person[person.index()];if let Err(at)=held.binary_search(&id) {held.insert(at,id);}
+            }
+        }
+    }
+    fn backing_bytes(&self)->u64 {
+        allocation_bytes(self.touched.capacity(),std::mem::size_of::<u32>())
+            +u64::try_from(self.filed.len()*std::mem::size_of::<(CommitmentId,(PlayerId,PlayerId))>()).expect("index size fits")
+            +allocation_bytes(self.by_person.capacity(),std::mem::size_of::<Vec<CommitmentId>>())
+            +self.by_person.iter().map(|held|allocation_bytes(held.capacity(),std::mem::size_of::<CommitmentId>())).sum::<u64>()
+    }
+}
+
 #[derive(Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,open_index:OpenCommitments,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
 
 impl Clone for CommitmentStore {
-    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
+    fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,open_index:self.open_index.clone(),dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
 }
 
 impl std::fmt::Debug for CommitmentStore {
@@ -109,6 +133,7 @@ impl CommitmentStore {
         let CommitmentPage::Live(records)=&mut self.pages[page_index] else {unreachable!("the appended commitment page is live")};
         if records.capacity()<COMMITMENT_PAGE_RECORDS {records.try_reserve_exact(COMMITMENT_PAGE_RECORDS-records.len()).expect("live commitment page fits memory");}
         records.push(commitment);
+        self.open_index.touched.push(u32::try_from(self.len).expect("commitment ID fits"));
         self.len=self.len.checked_add(1).expect("commitment history length fits usize");
         self.mark_dirty(page_index);
     }
@@ -153,7 +178,37 @@ impl CommitmentStore {
         let page_index=index/COMMITMENT_PAGE_RECORDS;
         if matches!(self.pages.get(page_index),Some(CommitmentPage::Live(_))) {self.invalidate_decoded_page(page_index);self.mark_dirty(page_index);}
         let CommitmentPage::Live(records)=self.pages.get_mut(page_index)? else {return None;};
+        self.open_index.touched.push(u32::try_from(index).expect("commitment ID fits"));
         records.get_mut(index%COMMITMENT_PAGE_RECORDS)
+    }
+    /// The other party to each open commitment `who` made or received, read after bringing the index up to date.
+    pub(crate) fn open_counterparts(&mut self,who:PlayerId)->impl Iterator<Item=PlayerId>+'_ {
+        self.file_touched();
+        let open=&self.open_index;
+        open.by_person.get(who.index()).into_iter().flatten().map(move |id|{let (created_by,recipient)=open.filed[id];if created_by==who {recipient} else {created_by}})
+    }
+    /// Files each commitment touched since the last filing by whether it is open now.
+    fn file_touched(&mut self) {
+        let mut touched=std::mem::take(&mut self.open_index.touched);touched.sort_unstable();touched.dedup();
+        let mut reader=CommitmentReader {store:self,cached:None};let mut changes=Vec::new();
+        for &index in &touched {
+            let now=if self.is_open(index as usize)==Some(true) {let c=reader.get(index as usize).expect("touched commitment exists");Some((c.created_by,c.recipient))} else {None};
+            if self.open_index.filed.get(&CommitmentId(index)).copied()!=now {changes.push((CommitmentId(index),now));}
+        }
+        for (id,now) in changes {self.open_index.refile(id,now);}
+        touched.clear();self.open_index.touched=touched;
+    }
+    #[cfg(test)]
+    pub(crate) fn validate_open_index(&mut self)->Result<(),String> {
+        self.file_touched();
+        let expected:BTreeMap<CommitmentId,(PlayerId,PlayerId)>=self.open().map(|c|(c.id,(c.created_by,c.recipient))).collect();
+        if expected!=self.open_index.filed {return Err("the open commitment index differs from the open commitments".into());}
+        for (raw,ids) in self.open_index.by_person.iter().enumerate() {
+            let person=PlayerId(u32::try_from(raw).expect("person fits"));
+            let held:Vec<CommitmentId>=expected.iter().filter(|(_,(a,b))|*a==person||*b==person).map(|(id,_)|*id).collect();
+            if *ids!=held {return Err(format!("the open commitments filed under {raw} differ"));}
+        }
+        Ok(())
     }
     pub fn last(&self)->Option<Commitment> {self.len.checked_sub(1).and_then(|index|self.get(index))}
     pub fn last_mut(&mut self)->Option<&mut Commitment> {self.len.checked_sub(1).and_then(|index|self.get_mut(index))}
@@ -167,6 +222,7 @@ impl CommitmentStore {
         allocation_bytes(self.pages.capacity(),std::mem::size_of::<CommitmentPage>())
             +allocation_bytes(self.dirty.capacity(),std::mem::size_of::<u64>())
             +allocation_bytes(self.dirty_words.capacity(),std::mem::size_of::<usize>())
+            +self.open_index.backing_bytes()
             +self.pages.iter().map(|page|match page {
                 CommitmentPage::Live(records)=>allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>()),
                 CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.bytes().capacity(),1),
@@ -174,11 +230,13 @@ impl CommitmentStore {
             +decoded
     }
     pub(crate) fn seal_terminal(&mut self) {
+        self.file_touched();
         let eligible_pages=self.len.saturating_sub(COMMITMENT_MUTABLE_TAIL)/COMMITMENT_PAGE_RECORDS;
         while self.eligible_pages<eligible_pages {self.mark_dirty(self.eligible_pages);self.eligible_pages+=1;}
         self.seal_terminal_pages(eligible_pages);
     }
     pub(crate) fn seal_all_terminal(&mut self) {
+        self.file_touched();
         for page in 0..self.pages.len(){self.mark_dirty(page);}
         self.seal_terminal_pages(self.pages.len());
     }
@@ -797,13 +855,9 @@ impl World {
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
         if let Some(at)=a2_model::state::tie(&self.players[from.index()].relations,to) {return Some(at);}
         if self.players[from.index()].relations.len()>=limit {
-            // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
-            // may still be open are read, once here and not once per acquaintance.
-            let commitments=&self.standing.commitments;
-            let mut reader=commitments.reader();
-            let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().filter_map(|id|reader.get(id.index())).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
+            let bound_by_agreement:Vec<PlayerId>=self.standing.commitments.open_counterparts(from).collect();
             let edges=&mut self.players[from.index()].relations;
-            let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+            let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!bound_by_agreement.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
             if let Some(index)=eviction {edges.remove(index);}else{return None;}
         }
         let edges=&mut self.players[from.index()].relations;
@@ -1970,6 +2024,29 @@ mod tests {
         assert!(store.take_decoded_cache_extra()>=page);
         store.decoded.lock().expect("commitment page cache lock is not poisoned").clear();
         assert_eq!(store.take_decoded_cache_extra(),0);
+    }
+
+    #[test]
+    fn the_other_parties_to_open_commitments_follow_every_change_of_phase_and_a_restore() {
+        let record=|raw:u32,created_by:u32,recipient:u32,phase|Commitment {
+            id:CommitmentId(raw),created:SimTime(raw),created_by:PlayerId(created_by),recipient:PlayerId(recipient),
+            proposal:Proposal::Membership,window:Window {start:SimTime(0),end:SimTime(u32::MAX)},
+            location:Some(LocationId(0)),obligations:Vec::new(),phase,via:None,receipt:None,
+        };
+        let mut store:CommitmentStore=(0..300).map(|raw|record(raw,raw%5,5,if raw<290 {CPhase::Closed} else {CPhase::Proposed})).collect();
+        let parties=|store:&mut CommitmentStore,who:u32|{let mut held:Vec<u32>=store.open_counterparts(PlayerId(who)).map(|person|person.0).collect();held.sort_unstable();held};
+        assert_eq!(parties(&mut store,5),Vec::<u32>::new(),"a proposal binds nobody yet");
+        store.get_mut(290).unwrap().phase=CPhase::Open;store.get_mut(291).unwrap().phase=CPhase::Open;store.get_mut(297).unwrap().phase=CPhase::Open;
+        assert_eq!(parties(&mut store,5),vec![0,1,2]);
+        assert_eq!(parties(&mut store,2),vec![5]);
+        store.get_mut(291).unwrap().phase=CPhase::Closed;store.seal_all_terminal();
+        assert_eq!(parties(&mut store,5),vec![0,2]);assert_eq!(parties(&mut store,1),Vec::<u32>::new());
+        store.push(record(300,3,4,CPhase::Open));
+        assert_eq!(parties(&mut store,4),vec![3]);
+        store.validate_open_index().unwrap();
+        let mut restored:CommitmentStore=postcard::from_bytes(&postcard::to_allocvec(&store).unwrap()).unwrap();
+        assert_eq!(parties(&mut restored,5),vec![0,2]);assert_eq!(parties(&mut restored,3),vec![4]);
+        restored.validate_open_index().unwrap();
     }
 
     #[test]
