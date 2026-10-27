@@ -109,6 +109,28 @@ impl World {
             if !message.read {required.push(message.from);}
         }
         required.sort_unstable();required.dedup();
+        let travelling=matches!(observer.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}));
+        let (mut attended_ids,strangers)=if travelling {self.company_met_on_the_road(observer,&required)} else {self.company_settled_here(observer,&required)};
+        let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
+        let company=i32::try_from(attended_ids.len()+strangers.len()).expect("local company fits");
+        let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
+        let mut drawn:Vec<usize>=(0..strangers.len().min(quota)).collect();
+        if strangers.len()>quota {
+            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
+            let count=u32::try_from(strangers.len()).expect("local company fits");
+            let mut swapped:Vec<(usize,usize)>=Vec::with_capacity(2*quota);
+            let at=|swapped:&[(usize,usize)],slot:usize|swapped.iter().rev().find(|(held,_)|*held==slot).map_or(slot,|(_,stranger)|*stranger);
+            for slot in 0..quota {
+                let selected=usize::try_from(rng.range(u32::try_from(slot).expect("attention slot fits"),count)).expect("attention draw fits");
+                let (here,there)=(at(&swapped,slot),at(&swapped,selected));
+                swapped.push((slot,there));swapped.push((selected,here));
+            }
+            drawn=(0..quota).map(|slot|at(&swapped,slot)).collect();
+        }
+        attended_ids.extend(drawn.into_iter().map(|position|strangers.nth(position)));attended_ids.sort_unstable();attended_ids
+    }
+    /// A travelling observer's company: anyone alive at their location who is not on the road, or who travels with them.
+    fn company_met_on_the_road(&self,observer:&Player,required:&[PlayerId])->(Vec<PlayerId>,Strangers<'_>) {
         let mut attended_ids=Vec::new();let mut strangers=Vec::new();
         for &candidate_id in self.players_at(observer.body.location).iter() {
             let candidate=&self.players[candidate_id.index()];
@@ -117,19 +139,21 @@ impl World {
             let same_group=observer.group.is_some_and(|member|candidate.group.is_some_and(|other|other.group==member.group));
             if required.binary_search(&candidate.id).is_ok()||same_group {attended_ids.push(candidate.id);}else{strangers.push(candidate.id);}
         }
-        let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
-        let company=i32::try_from(attended_ids.len()+strangers.len()).expect("local company fits");
-        let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
-        if strangers.len()>quota {
-            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
-            let count=u32::try_from(strangers.len()).expect("local company fits");
-            for slot in 0..quota {
-                let selected=usize::try_from(rng.range(u32::try_from(slot).expect("attention slot fits"),count)).expect("attention draw fits");
-                strangers.swap(slot,selected);
-            }
-            strangers.truncate(quota);
+        (attended_ids,Strangers::Listed(strangers))
+    }
+    /// A settled observer's company: everyone settled at their location. Those they must attend to are found by name,
+    /// and the rest are left in place, to be counted and drawn from by position.
+    fn company_settled_here(&self,observer:&Player,required:&[PlayerId])->(Vec<PlayerId>,Strangers<'_>) {
+        let settled=self.settled_at(observer.body.location);
+        let present=|id:&PlayerId|*id!=observer.id&&settled.binary_search(id).is_ok();
+        let mut attended_ids:Vec<PlayerId>=required.iter().copied().filter(present).collect();
+        if let Some(member)=observer.group {
+            attended_ids.extend(self.groups[member.group.index()].members.iter().copied().filter(|id|present(id)&&self.players[id.index()].group.is_some_and(|other|other.group==member.group)));
         }
-        attended_ids.extend(strangers);attended_ids.sort_unstable();attended_ids
+        attended_ids.sort_unstable();attended_ids.dedup();
+        let mut passed_over:Vec<usize>=attended_ids.iter().chain(std::iter::once(&observer.id)).filter_map(|id|settled.binary_search(id).ok()).collect();
+        passed_over.sort_unstable();
+        (attended_ids,Strangers::Among {settled,passed_over})
     }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
@@ -718,5 +742,18 @@ mod tests {
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(4)],"the active raid also requires matching episode identity");
         world.raids[0].active=false;
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(4)],"a suspended party cannot replace an inactive raid");
+    }
+}
+
+/// The strangers in someone's company in id order: listed, or everyone settled at a place less those passed over.
+enum Strangers<'a> {Listed(Vec<PlayerId>),Among {settled:std::borrow::Cow<'a,[PlayerId]>,passed_over:Vec<usize>}}
+impl Strangers<'_> {
+    fn len(&self)->usize {match self {Self::Listed(listed)=>listed.len(),Self::Among {settled,passed_over}=>settled.len()-passed_over.len()}}
+    /// The stranger at `position` in id order.
+    fn nth(&self,position:usize)->PlayerId {
+        match self {
+            Self::Listed(listed)=>listed[position],
+            Self::Among {settled,passed_over}=>{let mut at=position;for &skipped in passed_over {if skipped<=at {at+=1;}else{break;}}settled[at]}
+        }
     }
 }

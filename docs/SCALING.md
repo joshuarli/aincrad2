@@ -125,8 +125,8 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    worker's peak is a small multiple of the simulation's.
 4. **Remove the remaining quadratic terms.** Re-profile at 10,000 players once people have spread
    over the floors (the start town on day 1 is the worst case), and take the next scan: the
-   `observe_projection` closure, `attended_players` (it builds every stranger to draw a few, which
-   needs a way to draw the same few without listing the crowd), the crime board and
+   `observe_projection` closure, `attended_players` (done, 2026-10-27: a settled observer draws the
+   same few strangers by position from who is settled there, without listing the crowd), the crime board and
    `capture_decision_evidence` (done: the episode's company is remembered where it is started), the
    counter keepers, booked medics, leisure company, raid board and guild prestige (done, 2026-10-26).
    What is left there scales with the crowd one person attends to, not the population.

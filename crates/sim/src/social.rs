@@ -1577,7 +1577,7 @@ impl World {
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default(),expedition:p.expedition});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
-            self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.waiting_parties.note(&self.parties,id);self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
+            self.activity_changed(member);self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.waiting_parties.note(&self.parties,id);self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
         }
         self.finish_wait(member);self.attach_party_member(id,member);
         self.players[member.index()].wake_gen=self.players[member.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
@@ -1594,7 +1594,7 @@ impl World {
     pub(crate) fn finish_wait(&mut self,player:PlayerId) {
         if !matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Wait {..}|Action::HangOut {..})){return;}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        let activity=self.players[player.index()].activity.take().expect("waiting activity");self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];
+        let activity=self.players[player.index()].activity.take().expect("waiting activity");self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];
         crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let p=&mut self.players[player.index()];
@@ -1632,7 +1632,7 @@ impl World {
         };
         let old_leader=self.parties[id.index()].leader;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        if let Some(activity)=self.players[player.index()].activity.take(){self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        if let Some(activity)=self.players[player.index()].activity.take(){self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         let party=&mut self.parties[id.index()];party.members.retain(|p|*p!=player);
         if party.members.len()<2 {party.active=false;for member in party.members.clone(){self.players[member.index()].party=None;}}else if party.leader==player {party.leader=party.members[0];}
@@ -1679,7 +1679,7 @@ impl World {
     pub(crate) fn leave_raid(&mut self,player:PlayerId,raid:RaidId) {
         let was_leader=self.raids[raid.index()].leader==player;self.players[player.index()].raid=None;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        if let Some(activity)=self.players[player.index()].activity.take(){self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
+        if let Some(activity)=self.players[player.index()].activity.take(){self.activity_changed(player);self.episode_ended(player,&activity,EpisodeEnd::Interrupted,None);let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
         let muster=self.raids[raid.index()].muster.map(crate::receipt::event_reason);
@@ -1886,7 +1886,7 @@ impl World {
             let outcome=a2_protocol::ActionOutcome {action:activity.action.clone(),minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]};
             self.players[player.index()].last_outcome=Some(outcome.clone());
             self.episode_ended(player,&activity,EpisodeEnd::Completed,Some(outcome));
-            self.players[player.index()].activity=None;self.tuning_activity_state(player);self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
+            self.players[player.index()].activity=None;self.activity_changed(player);self.tuning_activity_state(player);self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
     }
 }
 

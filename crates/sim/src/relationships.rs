@@ -93,7 +93,7 @@ impl World {
             if matches!(self.players[player.index()].activity.as_ref().map(|held|&held.action),Some(Action::Wait {..})) {self.finish_wait(player);}
             let person=&mut self.players[player.index()];person.wake_gen=person.wake_gen.checked_add(1).expect("wake generation fits");
             person.activity=Some(Activity {id:episode,action:Action::Relationship {commitment:id},started:self.time,ends,attribution:Default::default(),expedition:person.expedition});
-            self.tuning_episode_started(player);
+            self.activity_changed(player);self.tuning_episode_started(player);
         }
         self.decision_queue.retain(|player|*player!=invitation.created_by&&*player!=invitation.recipient);
         let generation=self.players[invitation.created_by.index()].wake_gen;self.schedule(ends,EventKind::Wake {player:invitation.created_by,generation});Ok(())
@@ -170,7 +170,7 @@ impl World {
             let participating=person.romance.episode==Some(id)||person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id));
             if !participating {continue;}
             if person.romance.episode==Some(id) {person.romance.episode=None;}
-            if person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)) {let activity=person.activity.as_ref().expect("shared activity").clone();crate::cognition_metrics::record_episode(&mut person.cognition,&activity,self.time,&person.mind,&self.content);let evidence=self.players[player.index()].last_outcome.clone();self.episode_ended(player,&activity,end,evidence);self.players[player.index()].activity=None;self.tuning_activity_state(player);}
+            if person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)) {let activity=person.activity.as_ref().expect("shared activity").clone();crate::cognition_metrics::record_episode(&mut person.cognition,&activity,self.time,&person.mind,&self.content);let evidence=self.players[player.index()].last_outcome.clone();self.episode_ended(player,&activity,end,evidence);self.players[player.index()].activity=None;self.activity_changed(player);self.tuning_activity_state(player);}
             let person=&mut self.players[player.index()];person.wake_gen=person.wake_gen.checked_add(1).expect("wake generation fits");
             if person.is_alive() {let generation=person.wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
         }

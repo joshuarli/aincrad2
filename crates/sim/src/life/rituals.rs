@@ -21,7 +21,7 @@ impl World {
         let location=self.players[with.index()].body.location;
         self.record(Receipt::PicnicSpoiled {host:id,companion:with,moment,food},location);
         self.current_episode_ended(with,crate::tuning_trace::EpisodeEnd::Interrupted);
-        self.players[with.index()].activity=None;
+        self.players[with.index()].activity=None;self.activity_changed(with);
         self.players[with.index()].wake_gen=self.players[with.index()].wake_gen.checked_add(1).expect("wake generation fits");
         self.tuning_activity_state(with);
         if !self.decision_queue.contains(&with) {self.decision_queue.push(with);}

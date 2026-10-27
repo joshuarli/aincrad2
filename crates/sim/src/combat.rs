@@ -585,7 +585,7 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.current_episode_ended(id,EpisodeEnd::Death);
         self.cancel_picnic_on_death(id);
-        self.players[id.index()].activity=None;self.tuning_activity_state(id);
+        self.players[id.index()].activity=None;self.activity_changed(id);self.tuning_activity_state(id);
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         let (survivors,heirs)=(self.living_members(members),self.living_members(heirs));
         for item in self.players[id.index()].unique_items.clone() {

@@ -516,6 +516,7 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted,None);}
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
+        for &member in &members {self.activity_changed(member);}
         for &member in &members {self.begin_shift(member,&action,duration);}
         if matches!(action,Action::Treat {care:a2_protocol::Care::Medic {..},..}) {self.medic_course_started(&members);}
         for &member in &members {self.tuning_episode_started(member);}
@@ -592,7 +593,7 @@ impl World {
             if matches!(activity.action,Action::RestToHeal {..}) {self.convalesce(id,elapsed);}
         }
         self.current_episode_ended(id,EpisodeEnd::Interrupted);
-        self.players[id.index()].activity=None;
+        self.players[id.index()].activity=None;self.activity_changed(id);
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         self.decision_queue.retain(|player|*player!=id);
         self.tuning_activity_state(id);
@@ -752,7 +753,7 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[member.index()].last_outcome=Some(outcome.clone());
             self.episode_ended(member,&activity,EpisodeEnd::Completed,Some(outcome));
-            self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);
+            self.players[member.index()].activity=None;self.activity_changed(member);self.tuning_activity_state(member);self.tuning_nerve_state(member);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         }
         let mut survivors:Vec<_>=members.into_iter().filter(|id|self.players[id.index()].is_alive()).collect();if let Some(party)=self.players[id.index()].party{survivors.extend(self.activate_party_joins(party));survivors.sort();survivors.dedup();}
