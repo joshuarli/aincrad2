@@ -32,4 +32,4 @@ pub struct CrimePosting {pub id:PostingId,pub person:PlayerId,pub location:Locat
 pub struct WantedEntry {pub person:PlayerId,pub mark:Mark,pub bounty:u32}
 #[derive(Clone,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrimeBoard {pub accused:Vec<FactRef>,pub attempted_today:bool,pub postings:Vec<CrimePosting>,pub wanted:Vec<WantedEntry>,pub thefts:Vec<TheftChoice>}
+pub struct CrimeBoard {pub accused:Vec<FactRef>,pub attempted_today:bool,pub postings:Vec<CrimePosting>,pub wanted:std::sync::Arc<[WantedEntry]>,pub thefts:Vec<TheftChoice>}

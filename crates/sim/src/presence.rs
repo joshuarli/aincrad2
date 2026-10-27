@@ -114,6 +114,7 @@ impl World {
     /// Sets the criminal mark `id` bears, keeping the marked in step.
     pub(crate) fn set_mark(&mut self,id:PlayerId,mark:a2_protocol::Mark) {
         self.players[id.index()].renown.mark=mark;
+        self.wanted_board.take();
         if self.presence.running==0 {return;}
         file(&mut self.presence.marked,id,mark!=a2_protocol::Mark::Clear);
     }

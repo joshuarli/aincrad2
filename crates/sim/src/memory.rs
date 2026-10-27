@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        presence: _, chartered: _, guild_deed_totals, episode_company: _, pending_wakes: _,
+        presence: _, wanted_board: _, chartered: _, guild_deed_totals, episode_company: _, pending_wakes: _,
         battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,

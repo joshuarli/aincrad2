@@ -344,7 +344,7 @@ impl World {
     }
     fn validate_bounty(&self,id:PlayerId,target:PlayerId,amount:u32)->Result<(),Failure> {self.crime_person(target)?;if id==target||amount==0||amount>i32::MAX as u32||self.players[target.index()].renown.mark==Mark::Clear {return Err(Failure::InvalidParams);}Ok(())}
     fn record_bounty(&mut self,payer:PlayerId,group:Option<GroupId>,target:PlayerId,amount:u32,at:LocationId) {
-        let event=self.record(Receipt::BountyPosted {payer,wanted:target,amount:i32::try_from(amount).expect("bounty fits")},at);self.crimes.bounties.push(Bounty {payer,group,target,amount,event,collected:None});
+        let event=self.record(Receipt::BountyPosted {payer,wanted:target,amount:i32::try_from(amount).expect("bounty fits")},at);self.crimes.bounties.push(Bounty {payer,group,target,amount,event,collected:None});self.wanted_board.take();
     }
     pub fn collect_bounty(&mut self,hunter:PlayerId,target:PlayerId,_fight:FightId,killed:EventId) {
         assert!(!self.players[target.index()].is_alive(),"a bounty is collected only for a death");
@@ -437,7 +437,7 @@ impl World {
     pub(crate) fn subjective_crime_among(&self,id:PlayerId,attended:&[PlayerId])->CrimeBoard {
         let person=&self.players[id.index()];let at=person.body.location;let registry=self.content.locations[at.index()].kind==LocationKind::Town;
         let postings=if registry {self.crimes.postings.iter().filter(|posting|posting.location==at&&posting.fell.is_none()&&posting.penance.is_none()).map(|posting|CrimePosting {id:posting.id,person:posting.person,location:posting.location,accusers:posting.accusers.clone(),weight:posting.weight}).collect()}else{Vec::new()};
-        let wanted=if registry {self.marked().iter().map(|id|&self.players[id.index()]).filter(|person|person.is_alive()).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()}else{
+        let wanted=if registry {self.wanted_board.get_or_init(||self.marked().iter().map(|id|&self.players[id.index()]).filter(|person|person.is_alive()).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()).clone()}else{
             let kind=self.content.runtime.fact(FactName::Bounty);
             attended.iter().copied().filter_map(|other| {
                 let marked=self.players[other.index()].renown.mark;if marked==Mark::Clear {return None;}
