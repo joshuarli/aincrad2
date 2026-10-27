@@ -214,7 +214,7 @@ impl World {
         let weight=self.accusation_weight(id,id,held.confidence);let causes=self.crime_evidence(id,key);
         let event=self.record_with_causes(Receipt::Accused {accuser:id,accused:person,what:key,weight:i32::try_from(weight).expect("accusation weight fits")},at,Some(vec![Reason {reference:ReasonRef::Belief(fact),weight:i32::try_from(weight).expect("evidence fits")}]),causes,None);
         self.note_crime_attempt(id);
-        self.crimes.accusations.push(Accusation {event,accuser:id,person,fact:key,weight,location:at,withdrawn:None});
+        self.crimes.accusations.push(Accusation {event,accuser:id,person,fact:key,weight,location:at,withdrawn:None});self.accusation_made();
         let entries:Vec<_>=self.crimes.accusations.iter().filter(|entry|entry.person==person&&entry.location==at&&entry.withdrawn.is_none()).collect();
         let mut accusers=Vec::new();let mut total=0u32;
         for entry in entries {if !accusers.contains(&entry.accuser) {accusers.push(entry.accuser);total=total.checked_add(entry.weight).expect("accusations fit");}}
@@ -457,7 +457,7 @@ impl World {
             for lot in &home.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Home(DwellingId(u16::try_from(raw).expect("dwellings fit"))),good:lot.good.clone()});}}
         }
         if let Some(membership)=person.group {let group=&self.groups[membership.group.index()];if group.address==at {for lot in &group.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Group(group.id),good:lot.good.clone()});}}}}
-        let accused=self.crimes.accusations.iter().filter(|entry|entry.accuser==id&&entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
+        let accused=self.accusations_by(id).iter().map(|index|&self.crimes.accusations[usize::try_from(*index).expect("accusations fit")]).filter(|entry|entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
     }
     pub fn validate_crime(&self)->Result<(),String> {

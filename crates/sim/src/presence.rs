@@ -4,7 +4,7 @@ use a2_base::ids::{LocationId,PlayerId};
 use std::borrow::Cow;
 
 #[derive(Clone,Debug,Default)]
-pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,settled:Vec<Vec<PlayerId>>,keepers:Vec<Vec<PlayerId>>,practices:Vec<Vec<PlayerId>>,marked:Vec<PlayerId>,treating:Vec<PlayerId>,running:u32}
+pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,settled:Vec<Vec<PlayerId>>,keepers:Vec<Vec<PlayerId>>,practices:Vec<Vec<PlayerId>>,marked:Vec<PlayerId>,accusing:Vec<Vec<u32>>,treating:Vec<PlayerId>,running:u32}
 
 impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for Presence {}
@@ -22,6 +22,11 @@ impl Presence {
     }
     fn keepers(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.counter.as_ref().map(|counter|counter.at))}
     fn practices(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.medicine.practice)}
+    fn accusing(crimes:&crate::crime::CrimeState,players:usize)->Vec<Vec<u32>> {
+        let mut by=vec![Vec::new();players];
+        for (index,accusation) in crimes.accusations.iter().enumerate() {by[accusation.accuser.index()].push(u32::try_from(index).expect("accusations fit"));}
+        by
+    }
     fn marked(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.renown.mark!=a2_protocol::Mark::Clear).map(|player|player.id).collect()}
     fn treating(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|under_a_medic(player)).map(|player|player.id).collect()}
 }
@@ -68,6 +73,19 @@ impl World {
         if self.presence.running>0 {return Cow::Borrowed(self.presence.practices.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));}
         Cow::Owned(self.players.iter().filter(|player|player.medicine.practice==Some(location)).map(|player|player.id).collect())
     }
+    /// Where in the crime records each accusation `id` has made stands, in the order they were made.
+    pub(crate) fn accusations_by(&self,id:PlayerId)->Cow<'_,[u32]> {
+        if self.presence.running>0 {return Cow::Borrowed(self.presence.accusing.get(id.index()).map_or(&[][..],|made|made.as_slice()));}
+        Cow::Owned(Presence::accusing(&self.crimes,self.players.len()).swap_remove(id.index()))
+    }
+    /// Files the accusation last added to the crime records under its accuser.
+    pub(crate) fn accusation_made(&mut self) {
+        if self.presence.running==0 {return;}
+        let index=self.crimes.accusations.len().checked_sub(1).expect("an accusation was made");
+        let accuser=self.crimes.accusations[index].accuser;
+        if accuser.index()>=self.presence.accusing.len() {self.presence.accusing.resize_with(accuser.index()+1,Vec::new);}
+        self.presence.accusing[accuser.index()].push(u32::try_from(index).expect("accusations fit"));
+    }
     /// Everyone who bears a criminal mark, in id order, alive or not.
     pub(crate) fn marked(&self)->Cow<'_,[PlayerId]> {
         if self.presence.running>0 {return Cow::Borrowed(&self.presence.marked);}
@@ -110,7 +128,7 @@ impl World {
         self.players[id.index()].body.location=to;
     }
     pub(crate) fn begin_presence(&mut self) {
-        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len(),|_|true);self.presence.settled=Presence::rebuilt(&self.players,self.content.locations.len(),settled);self.presence.keepers=Presence::keepers(&self.players,self.content.locations.len());self.presence.practices=Presence::practices(&self.players,self.content.locations.len());self.presence.marked=Presence::marked(&self.players);self.presence.treating=Presence::treating(&self.players);}
+        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len(),|_|true);self.presence.settled=Presence::rebuilt(&self.players,self.content.locations.len(),settled);self.presence.keepers=Presence::keepers(&self.players,self.content.locations.len());self.presence.practices=Presence::practices(&self.players,self.content.locations.len());self.presence.marked=Presence::marked(&self.players);self.presence.accusing=Presence::accusing(&self.crimes,self.players.len());self.presence.treating=Presence::treating(&self.players);}
         self.presence.running+=1;
     }
     pub(crate) fn end_presence(&mut self) {
@@ -130,6 +148,8 @@ impl World {
         if !filed(&self.presence.keepers,&Presence::keepers(&self.players,self.content.locations.len())) {return Err("counter keepers differ from who keeps a counter where".into());}
         if !filed(&self.presence.practices,&Presence::practices(&self.players,self.content.locations.len())) {return Err("practices differ from who keeps a practice where".into());}
         if self.presence.marked!=Presence::marked(&self.players) {return Err("the marked differ from who bears a mark".into());}
+        let accusing=Presence::accusing(&self.crimes,self.players.len());
+        if accusing.iter().enumerate().any(|(at,made)|self.presence.accusing.get(at).map_or(&[][..],|held|held.as_slice())!=made.as_slice())||self.presence.accusing.iter().skip(accusing.len()).any(|made|!made.is_empty()) {return Err("accusations filed by accuser differ from the crime records".into());}
         if Presence::treating(&self.players).iter().any(|id|self.presence.treating.binary_search(id).is_err()) {return Err("someone under a medic's care is not among those who may be".into());}
         Ok(())
     }
