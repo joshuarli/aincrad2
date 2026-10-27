@@ -193,7 +193,7 @@ impl World {
     pub fn mark_criminal(&mut self,id:PlayerId,mark:Mark) {
         let current=self.players[id.index()].renown.mark;
         if current==Mark::Red||mark==Mark::Clear {return;}
-        let renown=&mut self.players[id.index()].renown;renown.mark=mark;renown.harmed_at=self.time;
+        self.set_mark(id,mark);let renown=&mut self.players[id.index()].renown;renown.harmed_at=self.time;
         if mark==Mark::Orange {renown.restitution=renown.restitution.max(self.content.crime.restitution);}
         if current!=mark {self.record(Receipt::Marked {person:id,mark:match mark {Mark::Clear=>0,Mark::Orange=>1,Mark::Red=>2}},self.players[id.index()].body.location);}
     }
@@ -254,7 +254,7 @@ impl World {
             // An overturned posting clears only its own mark; an actual blow remains.
             let cleared=self.chronicle.iter().rev().find(|event|event.actors.first()==Some(&posted.person)&&self.content.chronicle_kinds[event.kind.index()].name=="penance-done").map_or(a2_base::SimTime::ZERO,|event|event.time);
             let violence=self.violence.fights.iter().any(|fight|fight.time>=cleared&&matches!(fight.kind,crate::violence::ViolenceKind::Attack {attacker,exempt:false,..} if attacker==posted.person)&&fight.harmed[usize::from(fight.pair[0]==posted.person)]);
-            if !violence {self.players[posted.person.index()].renown.mark=Mark::Clear;self.players[posted.person.index()].renown.restitution=0;}
+            if !violence {self.set_mark(posted.person,Mark::Clear);self.players[posted.person.index()].renown.restitution=0;}
         }
         Ok(())
     }
@@ -391,7 +391,7 @@ impl World {
             let id=PlayerId(u32::try_from(raw).expect("players fit"));let person=&self.players[raw];
             if !person.is_alive()||person.renown.mark!=Mark::Orange||self.time.day().saturating_sub(person.renown.harmed_at.day())<u32::from(self.content.crime.penance_days) {continue;}
             if self.pay_crime_restitution(id).is_err() {continue;}
-            self.players[raw].renown.mark=Mark::Clear;
+            self.set_mark(id,Mark::Clear);
             let event=self.record(Receipt::PenanceDone {person:id},self.players[raw].body.location);
             for posting in &mut self.crimes.postings {if posting.person==id&&posting.fell.is_none()&&posting.penance.is_none() {posting.penance=Some(event);}}
         }
@@ -437,7 +437,7 @@ impl World {
     pub(crate) fn subjective_crime_among(&self,id:PlayerId,attended:&[PlayerId])->CrimeBoard {
         let person=&self.players[id.index()];let at=person.body.location;let registry=self.content.locations[at.index()].kind==LocationKind::Town;
         let postings=if registry {self.crimes.postings.iter().filter(|posting|posting.location==at&&posting.fell.is_none()&&posting.penance.is_none()).map(|posting|CrimePosting {id:posting.id,person:posting.person,location:posting.location,accusers:posting.accusers.clone(),weight:posting.weight}).collect()}else{Vec::new()};
-        let wanted=if registry {self.players.iter().filter(|person|person.is_alive()&&person.renown.mark!=Mark::Clear).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()}else{
+        let wanted=if registry {self.marked().iter().map(|id|&self.players[id.index()]).filter(|person|person.is_alive()).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()}else{
             let kind=self.content.runtime.fact(FactName::Bounty);
             attended.iter().copied().filter_map(|other| {
                 let marked=self.players[other.index()].renown.mark;if marked==Mark::Clear {return None;}

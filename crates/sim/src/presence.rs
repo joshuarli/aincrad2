@@ -4,7 +4,7 @@ use a2_base::ids::{LocationId,PlayerId};
 use std::borrow::Cow;
 
 #[derive(Clone,Debug,Default)]
-pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,settled:Vec<Vec<PlayerId>>,keepers:Vec<PlayerId>,treating:Vec<PlayerId>,running:u32}
+pub(crate) struct Presence {at:Vec<Vec<PlayerId>>,settled:Vec<Vec<PlayerId>>,keepers:Vec<Vec<PlayerId>>,practices:Vec<Vec<PlayerId>>,marked:Vec<PlayerId>,treating:Vec<PlayerId>,running:u32}
 
 impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for Presence {}
@@ -15,7 +15,14 @@ impl Presence {
         for player in players.iter().filter(|player|counted(player)) {at[player.body.location.index()].push(player.id);}
         at
     }
-    fn keepers(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.counter.is_some()).map(|player|player.id).collect()}
+    fn by_place(players:&[Player],locations:usize,place:impl Fn(&Player)->Option<LocationId>)->Vec<Vec<PlayerId>> {
+        let mut at=vec![Vec::new();locations];
+        for player in players {if let Some(location)=place(player) {at[location.index()].push(player.id);}}
+        at
+    }
+    fn keepers(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.counter.as_ref().map(|counter|counter.at))}
+    fn practices(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.medicine.practice)}
+    fn marked(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.renown.mark!=a2_protocol::Mark::Clear).map(|player|player.id).collect()}
     fn treating(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|under_a_medic(player)).map(|player|player.id).collect()}
 }
 
@@ -51,10 +58,20 @@ impl World {
         }
         Cow::Owned(self.players.iter().filter(|player|player.body.location==location).map(|player|player.id).collect())
     }
-    /// Everyone who keeps a counter, in id order.
-    pub(crate) fn counter_keepers(&self)->Cow<'_,[PlayerId]> {
-        if self.presence.running>0 {return Cow::Borrowed(&self.presence.keepers);}
-        Cow::Owned(Presence::keepers(&self.players))
+    /// Everyone who keeps a counter at `location`, in id order, wherever they stand.
+    pub(crate) fn counter_keepers_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {return Cow::Borrowed(self.presence.keepers.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));}
+        Cow::Owned(self.players.iter().filter(|player|player.counter.as_ref().is_some_and(|counter|counter.at==location)).map(|player|player.id).collect())
+    }
+    /// Everyone who keeps a practice at `location`, in id order, wherever they stand and alive or not.
+    pub(crate) fn practices_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {return Cow::Borrowed(self.presence.practices.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));}
+        Cow::Owned(self.players.iter().filter(|player|player.medicine.practice==Some(location)).map(|player|player.id).collect())
+    }
+    /// Everyone who bears a criminal mark, in id order, alive or not.
+    pub(crate) fn marked(&self)->Cow<'_,[PlayerId]> {
+        if self.presence.running>0 {return Cow::Borrowed(&self.presence.marked);}
+        Cow::Owned(Presence::marked(&self.players))
     }
     /// Everyone who may be under a medic's care, in id order: all who are, and perhaps some whose course has ended.
     pub(crate) fn maybe_under_a_medic(&self)->Cow<'_,[PlayerId]> {
@@ -65,9 +82,22 @@ impl World {
         if self.presence.running==0 {return;}
         for &id in patients {if let Err(place)=self.presence.treating.binary_search(&id) {self.presence.treating.insert(place,id);}}
     }
-    pub(crate) fn kept_counter(&mut self,id:PlayerId,keeps:bool) {
+    pub(crate) fn kept_counter(&mut self,id:PlayerId,at:LocationId,keeps:bool) {
         if self.presence.running==0 {return;}
-        match (self.presence.keepers.binary_search(&id),keeps) {(Err(place),true)=>self.presence.keepers.insert(place,id),(Ok(place),false)=>{self.presence.keepers.remove(place);},_=>{}}
+        file(bucket(&mut self.presence.keepers,at),id,keeps);
+    }
+    /// Sets where `id` keeps a practice, keeping the practices by place in step.
+    pub(crate) fn set_practice(&mut self,id:PlayerId,practice:Option<LocationId>) {
+        let kept=std::mem::replace(&mut self.players[id.index()].medicine.practice,practice);
+        if self.presence.running==0 {return;}
+        if let Some(at)=kept {file(bucket(&mut self.presence.practices,at),id,false);}
+        if let Some(at)=practice {file(bucket(&mut self.presence.practices,at),id,true);}
+    }
+    /// Sets the criminal mark `id` bears, keeping the marked in step.
+    pub(crate) fn set_mark(&mut self,id:PlayerId,mark:a2_protocol::Mark) {
+        self.players[id.index()].renown.mark=mark;
+        if self.presence.running==0 {return;}
+        file(&mut self.presence.marked,id,mark!=a2_protocol::Mark::Clear);
     }
     pub(crate) fn place_player(&mut self,id:PlayerId,to:LocationId) {
         let from=self.players[id.index()].body.location;
@@ -80,7 +110,7 @@ impl World {
         self.players[id.index()].body.location=to;
     }
     pub(crate) fn begin_presence(&mut self) {
-        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len(),|_|true);self.presence.settled=Presence::rebuilt(&self.players,self.content.locations.len(),settled);self.presence.keepers=Presence::keepers(&self.players);self.presence.treating=Presence::treating(&self.players);}
+        if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len(),|_|true);self.presence.settled=Presence::rebuilt(&self.players,self.content.locations.len(),settled);self.presence.keepers=Presence::keepers(&self.players,self.content.locations.len());self.presence.practices=Presence::practices(&self.players,self.content.locations.len());self.presence.marked=Presence::marked(&self.players);self.presence.treating=Presence::treating(&self.players);}
         self.presence.running+=1;
     }
     pub(crate) fn end_presence(&mut self) {
@@ -96,7 +126,10 @@ impl World {
         for (at,bucket) in expected.iter().enumerate() {
             if self.presence.settled.get(at).map_or(&[][..],|held|held.as_slice())!=bucket.as_slice() {return Err(format!("who is settled at location {at} differs from who is alive there and not travelling"));}
         }
-        if self.presence.keepers!=Presence::keepers(&self.players) {return Err("counter keepers differ from who keeps a counter".into());}
+        let filed=|buckets:&[Vec<PlayerId>],expected:&[Vec<PlayerId>]|expected.iter().enumerate().all(|(at,bucket)|buckets.get(at).map_or(&[][..],|held|held.as_slice())==bucket.as_slice())&&buckets.iter().skip(expected.len()).all(Vec::is_empty);
+        if !filed(&self.presence.keepers,&Presence::keepers(&self.players,self.content.locations.len())) {return Err("counter keepers differ from who keeps a counter where".into());}
+        if !filed(&self.presence.practices,&Presence::practices(&self.players,self.content.locations.len())) {return Err("practices differ from who keeps a practice where".into());}
+        if self.presence.marked!=Presence::marked(&self.players) {return Err("the marked differ from who bears a mark".into());}
         if Presence::treating(&self.players).iter().any(|id|self.presence.treating.binary_search(id).is_err()) {return Err("someone under a medic's care is not among those who may be".into());}
         Ok(())
     }

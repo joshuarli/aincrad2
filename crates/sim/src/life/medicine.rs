@@ -582,7 +582,7 @@ impl World {
         let kept=self.players[id.index()].medicine.practice;
         if !open {
             let Some(at)=kept else {return Err(Failure::InvalidParams);};
-            self.players[id.index()].medicine.practice=None;
+            self.set_practice(id,None);
             self.record(Receipt::PracticeClosed {healer:id},at);
             return Ok(());
         }
@@ -590,7 +590,7 @@ impl World {
         if !place.safe||!matches!(place.kind,a2_content::LocationKind::Town|a2_content::LocationKind::Village) {return Err(Failure::NotAllowedHere);}
         if self.aid_level(id)<rules.practice_level.max(1) {return Err(Failure::MissingSkill);}
         if kept==Some(location) {return Err(Failure::InvalidParams);}
-        self.players[id.index()].medicine.practice=Some(location);
+        self.set_practice(id,Some(location));
         self.record(Receipt::PracticeOpened {healer:id,aid_level:i32::from(self.aid_level(id))},location);
         Ok(())
     }
@@ -718,7 +718,7 @@ impl World {
         if !rules.on()||!self.content.locations[location.index()].safe {return LocalCare::default();}
         let stages=0..rules.stages.len();
         let healer=self.content.healer_at(location).then(||CareQuote {visit:rules.town_fee(false,None),staunch:u32::from(rules.staunch_fee),cures:stages.clone().map(|stage|rules.town_fee(false,Some(stage))-rules.town_fee(false,None)).collect(),quality:rules.town_quality});
-        let nearby:Vec<&Player>=self.players_at(location).iter().map(|id|&self.players[id.index()]).filter(|medic|medic.id!=player.id&&self.practising(medic,location)).collect();
+        let nearby:Vec<&Player>=self.practices_at(location).iter().map(|id|&self.players[id.index()]).filter(|medic|medic.id!=player.id&&self.practising(medic,location)).collect();
         let booked=if nearby.is_empty() {Vec::new()} else {self.booked_practitioners(player.id)};
         let practices=nearby.into_iter().filter(|medic|self.practice_available(medic,location,&booked)).map(|medic|PracticeQuote {medic:medic.id,
             supports_closed_wound:player.fighting.injuries.iter().any(|wound|self.support_until(wound,medic.id).is_some()),
