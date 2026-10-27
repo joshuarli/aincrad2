@@ -66,12 +66,11 @@ impl World {
         let present=self.players_at(at);
         let others=||present.iter().map(|other|&self.players[other.index()]).filter(|person|person.id!=id&&person.is_alive());
         let crowd=u32::try_from(others().count()).expect("crowd fits").max(1);
+        let hand=self.rate(id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Agility)).max(1).checked_mul(1000).expect("hand fits");
         others().filter(|person|{
             let notice=self.rate(person.id,a2_content::stats::Stat::Notice);
             let watch=self.rate(person.id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Perception));
-            let hand=self.rate(id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Agility)).max(1);
             let watch=notice.checked_mul(watch).expect("watch fits");
-            let hand=hand.checked_mul(1000).expect("hand fits");
             // The hand divisor can offset a wide noticing product without reducing the odds.
             let notice=u32::try_from(mul_div_wide(i64::from(base),watch,hand)).expect("notice fits");
             // A crowd conceals each hand and supplies independent eyes. Scaling the
