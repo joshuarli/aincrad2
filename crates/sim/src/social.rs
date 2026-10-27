@@ -302,7 +302,7 @@ impl EncodedCommitments {
 impl serde::Serialize for CommitmentStore {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
         use serde::ser::SerializeSeq;
-        if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.live_records());}
+        if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.pages.iter().map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}));}
         let mut sequence=serializer.serialize_seq(Some(self.len()))?;let mut reader=self.reader();
         for index in 0..self.len(){sequence.serialize_element(&reader.get(index).expect("commitment slot exists"))?;}
         sequence.end()
@@ -361,14 +361,6 @@ impl LiveCommitments {
         assert!(self.raid_read<=commitments.len(),"the commitment history only grows");
         let ids=self.raid_ids.iter().copied().chain((self.raid_read..commitments.len()).map(|index|CommitmentId(u32::try_from(index).expect("commitment ID fits"))));let mut reader=commitments.reader();
         ids.map(move |id|reader.get(id.index()).expect("raid call slot exists")).filter(|commitment|matches!(commitment.proposal,Proposal::RaidSignup {..}))
-    }
-    /// Every commitment of `commitments` that may still be open, ascending, read without
-    /// bringing the list up to date: those listed when it was last brought up, then each
-    /// made since. Any commitment not among them is closed, refused or expired.
-    pub(crate) fn may_be_open<'a>(&'a self,commitments:&'a CommitmentStore)->impl Iterator<Item=CommitmentRef<'a>>+'a {
-        assert!(self.read<=commitments.len(),"the commitment history only grows");
-        let ids=self.ids.iter().copied().chain((self.read..commitments.len()).map(|index|CommitmentId(u32::try_from(index).expect("commitment ID fits"))));let mut reader=commitments.reader();
-        ids.map(move |id|reader.get(id.index()).expect("open commitment slot exists"))
     }
 }
 

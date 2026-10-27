@@ -351,7 +351,7 @@ impl World {
         if today<2*window||today%window!=0 {return;}
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
         if upto<=self.chronicle.first_recent() {return;}
-        let mut held=crate::held_events::held_events(self);
+        let mut held=a2_base::ids::events_held(||{encoded_len(self);});
         held.retain(|id|(*id as usize)<upto);held.sort_unstable();held.dedup();
         let mut seen=vec![0u64;self.content.chronicle_kinds.len()];
         for (kind,count) in self.chronicle.retired_by_kind().iter().enumerate() {seen[kind]+=count;}

@@ -31,18 +31,18 @@ macro_rules! define_id {
     };
 }
 
-thread_local! { static EVENTS_HELD_WALK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) }; }
-/// Whether this thread is walking a world to find the events its state holds: an `EventId` then serializes as a newtype
-/// named `EventId`, so a walker can tell it from any other integer, and the chronicle itself serializes as nothing.
-pub fn events_held_walk() -> bool { EVENTS_HELD_WALK.with(|walking| walking.get()) }
-pub fn walking_events_held<R>(walk: impl FnOnce() -> R) -> R {
-    EVENTS_HELD_WALK.with(|walking| walking.set(true));
-    let result = walk();
-    EVENTS_HELD_WALK.with(|walking| walking.set(false));
-    result
+thread_local! { static EVENTS_HELD: std::cell::RefCell<Option<Vec<u32>>> = const { std::cell::RefCell::new(None) }; }
+/// Whether this thread is walking a world to find the events its state holds: every `EventId` serialized then is
+/// collected, and the chronicle itself serializes as nothing.
+pub fn events_held_walk() -> bool { EVENTS_HELD.with(|held| held.borrow().is_some()) }
+/// The ids of every `EventId` that `walk` serializes on this thread, with repeats.
+pub fn events_held(walk: impl FnOnce()) -> Vec<u32> {
+    EVENTS_HELD.with(|held| assert!(held.replace(Some(Vec::new())).is_none(), "a walk for held events does not nest"));
+    walk();
+    EVENTS_HELD.with(|held| held.take()).expect("the walk's collection is still in place")
 }
 
-/// An event ID: a bare integer to every serializer except a walk for the events a world holds.
+/// An event ID: a bare integer to every serializer, and collected by a walk for the events a world holds.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, serde::Deserialize)]
 #[serde(transparent)]
 #[repr(transparent)]
@@ -54,7 +54,8 @@ impl EventId {
 }
 impl serde::Serialize for EventId {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        if events_held_walk() { serializer.serialize_newtype_struct("EventId", &self.0) } else { serializer.serialize_u32(self.0) }
+        EVENTS_HELD.with(|held| if let Some(found) = held.borrow_mut().as_mut() { found.push(self.0) });
+        serializer.serialize_u32(self.0)
     }
 }
 

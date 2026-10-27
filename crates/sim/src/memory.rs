@@ -1132,7 +1132,6 @@ fn pack_meta_backing(value: &a2_content::PackMeta) -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::social::{COMMITMENT_DECODED_PAGE_CACHE, COMMITMENT_PAGE_RECORDS};
     use crate::state::*;
     use a2_base::ids::*;
     use a2_base::{Permille, SimTime, Signed};
