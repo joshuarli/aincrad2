@@ -40,13 +40,16 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    The owner chose D214's coarse layer and delegated such choices ([D215](DECISIONS.md#d215--the-owner-takes-the-coarse-layer-and-delegates-fidelity-to-scaling)).
    Its first form, journeys walked without a decision, was screened and not kept ([SCALING](SCALING.md#order-of-work) 4a):
    travel is half of all decisions at 10,000 people, but they are not multi-hop plan journeys, and skipping the
-   reassessment at each hop killed people. What a view costs is now led by the nerve of each perceived person (4.5
-   percent, recomputed for 32 or more people a view; a test pins that an overflowing pack fails even at no stress, so
-   it cannot be short-cut) and local life (4.3, mostly every counter in a crowded town). The review is 11 percent and
-   the agent's meal search 5.
+   reassessment at each hop killed people. The review now scores a method only while it could still win, and a
+   witness rereads their impressions only for an incident some clause could count: each exact, each about 2.5 percent
+   at 2,000 people. Weighing a held plan against the others less often was screened and not kept (deaths rose and
+   it saved nothing). The nerve of each perceived person (3.5 percent) is memory reads of four lists a person, not
+   arithmetic, so only a level carried through every write of stress, conditions, lifestyle, ways and traits would
+   remove it. A coarse layer over the hunt-and-sell loop cannot pay ([SCALING](SCALING.md#order-of-work) 4a): hunting
+   is about a fifth of a run and most of its decisions carry acts.
    Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
-   Next slice: a coarse layer over the hunt-and-sell loop as a whole, not its hops; a review that does not rescore
-   every goal on every decision; and the perceived company's nerve carried rather than recomputed.
+   Next slice: undecided. What remains near the target is a coarse day for people away from the front that also
+   settles their proposals and replies, the largest change of fidelity D215 allows.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day

@@ -166,8 +166,14 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    reached them) was built and screened on eight paired 500-person seeds over 90 days: journeys rarely start,
    because an agent's hop is usually not the plain shortest route to its plan's end or not on a plan at all,
    it saved no time, and deaths rose by 11 (interval 5 to 22), since a traveller who does not reassess at each
-   hop walks into what they would have turned back from. It was not kept. A coarse layer has to resolve the
-   loop itself, not its hops.
+   hop walks into what they would have turned back from. It was not kept. A layer over the whole loop is bounded
+   too. Measured at 2,000 people on 2026-10-27 (10 floors, seed 3, 20 days, each decision and its turn timed):
+   decisions are 73 percent of the run, the hunting methods 30 percent of their time (about a fifth of the run),
+   and only 7 percent of their time is spent on hunting steps that carry no act: 69 percent of all decisions
+   carry one (proposals in 28 percent, replies in 20), and waits, nearly all of them answering or proposing, are
+   37 percent of decision time. A hunting layer that keeps every act saves at most about 5 percent; one that
+   removed hunting decisions entirely, at most about 22. A coarse layer that reaches the target has to settle
+   the social acts of people away from the front as well, across every kind of life.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
