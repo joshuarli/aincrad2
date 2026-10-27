@@ -181,12 +181,13 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    10 floors, 30 days. Before it, decisions outside 06:00 to 20:00 are 43 percent of decisions and 48 percent of
    their time. Settled people waiting in town with no credit save 44 percent and halve deaths, since nobody
    progresses. Credited with what the same people earned at that moment of their day in full runs (XP, col and
-   skill a minute by career), deaths, clear days and careers hold while the saving stays near 20 percent: 12 to
-   19 percent across six variants, the best alternating one full decision with each settled stretch. Settling
-   also the days of people whose plan goes out saves 38 percent but leaves 206 more people on floor 1 at day 30,
-   because their one full decision of the day is often a chore and they never leave. Settling single decisions
-   therefore stops near a fifth; the rest needs the day of someone who goes out, their trip and its outcome,
-   settled as well.
+   skill a minute by career), deaths, clear days and careers hold while the saving stays near a fifth. Settling
+   the days of people whose plan goes out saves 38 percent but leaves 206 more people on floor 1 at day 30,
+   because their one full decision of the day is often a chore and they never leave. Giving a person a full
+   decision whenever their last was 4, 8 or 12 hours ago saves 18, 25 or 27 percent, and keeping at full
+   detail anyone above the highest field level of their floor halves the stall (floor 1 +48 at 8 hours, clear
+   days and careers held, deaths -4, interval -42 to -2). The pool of people safe in town behind the front caps it
+   there; the rest needs a hunting trip, its hunts and its return, settled by measured outcomes as well.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
