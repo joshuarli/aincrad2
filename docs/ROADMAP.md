@@ -27,28 +27,26 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
 2. **Remove what grows faster than the world.** Done when the cost of a player-day is flat from 1,000 to
    10,000 players (2.3 and 6.1 ms today) and a run's resident size stops growing with its length.
    [SCALING](SCALING.md) records the measured limits and the order of work.
-   Status, 2026-10-27 (prompt: "resume the campaign"), `main` green (`make check` and `cargo test -p a2-sim --lib`
-   pass). A screen's resident size no longer grows with its length ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
+   Status, 2026-10-27, `main` green (`make check`, `make determinism`, `cargo test -p a2-sim --lib` pass). A screen's
+   resident size no longer grows with its length ([D211](DECISIONS.md#d211--screen-a-long-run-with-a-window-of-its-chronicle),
    [D212](DECISIONS.md#d212--keep-a-week-of-the-halls-services-apart-and-let-a-window-be-two-days)), and the cost of a
-   player-day is flat from 1,000 to 10,000 people as this step words it: 10 floors, 60 days, `--chronicle-window 2`,
-   seed 3, 1.88 ms at 1,000, 1.66 at 2,500, 1.55 at 5,000 and 1.91 at 10,000 (user CPU, one run each, host not idle;
-   10,000 was 2.37 before carried fame, the settled-company draw and the open-commitment index). It still rises by a
-   quarter from 5,000 to 10,000. Peak resident size is about 0.45 MB a person (4.5 GiB at 10,000).
-   A census of every decision at 10,000 people puts the reach of skipping quiet ones at 1.35x: over days 30 to 59 half
-   the decisions carry no act and no unread message but take 26 percent of the time (travel hops with nothing done are
-   29 percent of decisions and 12.5 of the time); a decision costs 107 µs on average and a person makes 14.5 a day.
-   The 0.45 ms of the final acceptance therefore needs either decisions about 3.4 times cheaper or a coarser rule that
-   also resolves decisions that act, which is the owner's choice under
-   [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores). The largest block of decision
-   time is the view (24 percent of a 10,000-person profile), most of it the 32 or more people each person perceives,
-   built in full on every decision; perceiving them lazily changes the observation contract. Profiled side by side,
-   what grows in share from 5,000 to 10,000 people is the weekly guild reckoning (carried since, 1 percent over 60
-   days), luck witnessed by everyone present (1.3 to 4.6 percent: each witness learns it, which is a rule, not a
-   scan) and thefts noticed by everyone present (0.6 to 2.9: each bystander's notice and perception are reckoned).
+   player-day is flat from 1,000 to 10,000 people as this step words it (1.88 ms at 1,000 and 1.91 at 10,000 before the
+   work below; 10 floors, 60 days, `--chronicle-window 2`, seed 3). Since then the views stopped reading the crowd for the
+   wanted board, local care, counters and accusations, and a theft's witnesses are drawn from it
+   ([D216](DECISIONS.md#d216--a-theft-is-seen-by-a-company-drawn-from-the-crowd-and-luck-by-the-lucky-ones-company)):
+   each change timed side by side with the build before it, together about a fifth less CPU at 10,000 people, now
+   1.64 ms a player-day with the host busy, and a peak of 2.95 GB (0.3 MB a person). D216 also removed a quarter of
+   the deaths of a 10,000-person run, which came from the crowd's size multiplying witnesses.
+   The owner chose D214's coarse layer and delegated such choices ([D215](DECISIONS.md#d215--the-owner-takes-the-coarse-layer-and-delegates-fidelity-to-scaling)).
+   Its first form, journeys walked without a decision, was screened and not kept ([SCALING](SCALING.md#order-of-work) 4a):
+   travel is half of all decisions at 10,000 people, but they are not multi-hop plan journeys, and skipping the
+   reassessment at each hop killed people. What a view costs is now led by the nerve of each perceived person (4.5
+   percent, recomputed for 32 or more people a view; a test pins that an overflowing pack fails even at no stress, so
+   it cannot be short-cut) and local life (4.3, mostly every counter in a crowded town). The review is 11 percent and
+   the agent's meal search 5.
    Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
-   Next slice: the D214 choice and the perceived company wait for the owner; without them, the theft and luck
-   witnesses are the remaining crowd terms, and a bystander's reckoning can only be skipped exactly with a bound on
-   their notice.
+   Next slice: a coarse layer over the hunt-and-sell loop as a whole, not its hops; a review that does not rescore
+   every goal on every decision; and the perceived company's nerve carried rather than recomputed.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day

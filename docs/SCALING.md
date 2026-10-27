@@ -159,6 +159,15 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    to 0.45 ms needs either simultaneous decisions on frozen views run on several cores (at most 2x on
    half the work, and a change to what a person sees within a minute) or coarser resolution for people
    away from the front, which D214 chooses.
+   Measured at 10,000 people on 2026-10-27 (10 floors, seed 3, days 20 to 39): people behind the front make
+   95 percent of decisions, travel is half of all decisions and a third of their time, and no one pattern
+   dominates; the commonest life is a hunt-and-sell loop decided step by step. A journey layer (a lone
+   traveller's later hops on their plan's shortest believed route walked without a decision while nothing
+   reached them) was built and screened on eight paired 500-person seeds over 90 days: journeys rarely start,
+   because an agent's hop is usually not the plain shortest route to its plan's end or not on a plan at all,
+   it saved no time, and deaths rose by 11 (interval 5 to 22), since a traveller who does not reassess at each
+   hop walks into what they would have turned back from. It was not kept. A coarse layer has to resolve the
+   loop itself, not its hops.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
