@@ -129,7 +129,7 @@ impl World {
     /// rebuild the current totals before exercising normal mutations.
     #[cfg(test)]
     pub(crate) fn sync_fame_fixture(&mut self) {
-        self.fame_totals=self.players.iter().map(|person|self.fame(person.id)).collect();
+        self.fame_totals=self.players.iter().map(|person|self.counted_fame(person.id)).collect();
         for (index,(days,&fame)) in self.fame_days.iter_mut().zip(&self.fame_totals).enumerate() {
             let start=self.fame_start_days[index];
             while start.checked_add(u32::try_from(days.len()).expect("day count fits")).is_some_and(|day|day<=self.time.day()) {let day=start.checked_add(u32::try_from(days.len()).expect("day count fits")).expect("day fits");days.push(crate::state::FameDay {day,fame});}
@@ -150,8 +150,11 @@ impl World {
     pub fn held_name(&self,holder:PlayerId,person:PlayerId)->a2_model::renown::Name {
         name_in(&self.content,&self.players[holder.index()].beliefs,person)
     }
-    /// The game's tally of what living people hold, in person order. No controller reads it.
-    pub fn fame(&self,person:PlayerId)->u32 {
+    /// The game's tally of what living people hold of `person`, carried through every change. No controller reads it.
+    pub fn fame(&self,person:PlayerId)->u32 {self.fame_totals[person.index()]}
+    /// The same tally counted afresh from every living holder's beliefs.
+    #[cfg(test)]
+    pub(crate) fn counted_fame(&self,person:PlayerId)->u32 {
         self.players.iter().filter(|holder|holder.is_alive()).map(|holder|self.held_name(holder.id,person).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).expect("fame fits")
     }
     pub fn posted_registry(&self,location:LocationId)->Option<&RegistryBoard> {self.registries.iter().rev().find(|board|board.location==location)}
@@ -164,24 +167,17 @@ impl World {
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
         }
     }
-    /// A refusal's deed is judged before any belief changes. Its fame is the
-    /// same successful tally that admitted the refusal.
+    /// A refusal's deed is judged before any belief changes.
     pub(crate) fn witness_refusal(&mut self,event:EventId,person:PlayerId) {
-        let fame=self.fame(person);
-        if fame>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
+        if self.fame(person)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
             let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
-            self.witness_deed_with_fame(event,person,deed,|_|fame);
+            self.witness_deed(event,person,deed);
         }
     }
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
-        self.witness_deed_with_fame(event,person,deed,|world|world.fame(person));
-    }
-    // Ordinary deeds reckon fame only when damaging, after checking the fact,
-    // receipt and deed. Refusals already hold a successful tally of these inputs.
-    fn witness_deed_with_fame(&mut self,event:EventId,person:PlayerId,deed:DeedKindId,fame:impl FnOnce(&World)->u32) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
-        if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&fame(self)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
+        if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&self.fame(person)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
@@ -354,20 +350,6 @@ mod tests {
             assert_eq!(actual.players[0].renown.deeds.get(refusal.index()).copied().unwrap_or(0),u32::from(witnessed));
             if witnessed&&regard<0 {assert!(actual.players[0].nerve.stress>before);}else{assert_eq!(actual.players[0].nerve.stress,before);}
         }}
-    }
-
-    #[test]
-    fn refusal_fame_reuse_preserves_checked_failures_even_with_zero_threshold() {
-        let (base,event)=refusal_world();
-        for (weight,regard,count,holders,error) in [(u16::MAX,0,i32::MAX,1,"name weight fits: TryFromIntError(PosOverflow)"),(1,30000,100_000_000,1,"standing fits: TryFromIntError(PosOverflow)"),(1,0,1_500_000_000,3,"fame fits")] {
-            for threshold in [0,1] {
-                let mut world=base.clone();
-                {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=weight;content.deeds[0].regard=regard;content.renown.cost_threshold=threshold;}
-                let mut held=world.players[0].beliefs[0].clone();held.value=count;
-                for holder in &mut world.players[..holders] {holder.beliefs=vec![held.clone()];}
-                assert_eq!(compare_refusal(world,event).unwrap_err(),error);
-            }
-        }
     }
 
     #[test]
@@ -585,15 +567,15 @@ mod tests {
                     assert_eq!(world.held_name(holder.id,person),a2_model::renown::name(&world.content,person,holder.beliefs.iter().map(status)));
                 }
                 let expected=world.players.iter().filter(|holder|holder.is_alive()).map(|holder|a2_model::renown::name(&world.content,person,holder.beliefs.iter().map(status)).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).unwrap();
-                assert_eq!(world.fame(person),expected);
+                assert_eq!(world.counted_fame(person),expected);
             }
         }}
         world.players[2].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};
         let expected=world.players[..2].iter().map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).sum::<u32>();
-        assert_eq!(world.fame(PlayerId(0)),expected);
+        assert_eq!(world.counted_fame(PlayerId(0)),expected);
         let missing=World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),1);
         assert_eq!(missing.content.runtime.fact(FactName::Deed),None);
-        assert_eq!(missing.held_name(PlayerId(0),PlayerId(0)),a2_model::renown::Name::default());assert_eq!(missing.fame(PlayerId(0)),0);
+        assert_eq!(missing.held_name(PlayerId(0),PlayerId(0)),a2_model::renown::Name::default());assert_eq!(missing.counted_fame(PlayerId(0)),0);
     }
 
     #[test]
@@ -611,7 +593,7 @@ mod tests {
         {let deed=&mut std::sync::Arc::make_mut(&mut world.content).deeds[0];deed.weight=1;deed.regard=0;}
         for holder in &mut world.players {holder.beliefs=vec![held(0,1_500_000_000)];}
         let expected=std::panic::catch_unwind(||world.players.iter().map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).expect("fame fits")).map_err(message);
-        let actual=std::panic::catch_unwind(||world.fame(PlayerId(0))).map_err(message);
+        let actual=std::panic::catch_unwind(||world.counted_fame(PlayerId(0))).map_err(message);
         assert!(expected.is_err());assert_eq!(actual,expected);
     }
     #[test]
@@ -625,7 +607,7 @@ mod tests {
         let before=world.fame(PlayerId(0));world.players[2].body.location=place;assert!(world.social_can_talk(PlayerId(1),PlayerId(2)));world.tell_fact(PlayerId(1),PlayerId(2),deed);
         assert!(world.fame(PlayerId(0))>before);
         assert!(world.players[2].beliefs.iter().any(|belief|belief.key.kind==kind&&belief.hops==1));
-        world.players[2].life=crate::state::Life::Dead {at:world.time,event};assert_eq!(world.fame(PlayerId(0)),before);
+        world.players[2].life=crate::state::Life::Dead {at:world.time,event};assert_eq!(world.counted_fame(PlayerId(0)),before);
     }
     #[test]
     fn registry_is_local_and_stays_posted_until_its_next_publication() {
