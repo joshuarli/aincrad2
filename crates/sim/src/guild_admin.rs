@@ -32,14 +32,7 @@ impl World {
     pub fn guild_prestige(&self,group:GroupId)->u32 {
         let group=&self.groups[group.index()];
         let personal=group.members.iter().try_fold(0u32,|sum,person|sum.checked_add(self.fame(*person))).expect("guild name fits");
-        let prestige=if let Some(kind)=self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed) {
-            let of_group=|beliefs:&'_ [Belief]|{let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<(kind,group.id.0));let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==(kind,group.id.0));start..end};
-            self.players.iter().filter(|holder|holder.is_alive()).flat_map(|holder|&holder.beliefs[of_group(&holder.beliefs)]).try_fold(personal,|sum,belief| {
-                let deed=&self.content.deeds[usize::try_from(belief.key.b).expect("deed fits")];
-                let weight=a2_base::fixed::mul_div(i64::from(deed.weight)*i64::from(belief.value.max(0)),i64::from(belief.confidence.get()),1000);
-                sum.checked_add(u32::try_from(weight).expect("guild fame fits"))
-            }).expect("guild prestige fits")
-        } else {personal};
+        let prestige=personal.checked_add(self.guild_deeds(group.id)).expect("guild prestige fits");
         prestige.saturating_sub(if group.guild.sheltered_marked {self.content.guilds.prestige_shelter_penalty}else{0})
     }
     fn at_registry(&self,who:PlayerId)->Result<(),Failure> {

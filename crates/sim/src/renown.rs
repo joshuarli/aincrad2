@@ -21,12 +21,41 @@ pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confi
 /// it: the subject of an incoming deed and the subject of any deed evicted to make room.
 /// A name no belief change touches keeps its weight, so only these are reckoned again.
 /// A dead holder holds no names, so their learning moves none.
-pub(crate) struct FameTouch {deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>}
+/// A guild's deeds are carried the same way, by the guild they are told of.
+pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>}
 impl FameTouch {
-    /// Notes the name `key` bears on, if it is a deed, before that belief is first changed or removed.
+    /// Notes the name `key` bears on, if it is a deed or a guild's deed, before that belief is first changed or removed.
     pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
+        if Some(key.kind)==self.guild_deed&&!self.guilds_before.iter().any(|(group,_)|group.0==key.a) {self.guilds_before.push((GroupId(key.a),guild_deeds_in(content,beliefs,GroupId(key.a))));}
         if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
         self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
+    }
+}
+/// What one holder's beliefs about `group`'s deeds lend its name: each deed's weight at the count held, taken at the
+/// holder's confidence.
+fn guild_deeds_in(content:&a2_content::Content,beliefs:&[Belief],group:GroupId)->u32 {
+    let Some(kind)=content.runtime.fact(FactName::GuildDeed) else {return 0;};
+    let subject=(kind,group.0);
+    let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
+    let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
+    beliefs[start..end].iter().try_fold(0u32,|sum,belief|{
+        let deed=&content.deeds[usize::try_from(belief.key.b).expect("deed fits")];
+        let weight=a2_base::fixed::mul_div(i64::from(deed.weight)*i64::from(belief.value.max(0)),i64::from(belief.confidence.get()),1000);
+        sum.checked_add(u32::try_from(weight).expect("guild fame fits"))
+    }).expect("guild prestige fits")
+}
+/// The names one holder lends, of people and of guilds, each with its weight.
+pub(crate) struct HeldNames {people:Vec<(PlayerId,u32)>,guilds:Vec<(GroupId,u32)>}
+/// Visits each subject of `held` and `now` once, in order, with what it weighed in each.
+fn each_change<K:Ord+Copy>(held:&[(K,u32)],now:&[(K,u32)],mut change:impl FnMut(K,u32,u32)) {
+    let (mut old,mut new)=(0,0);
+    while old<held.len()||new<now.len() {
+        let subject=match (held.get(old),now.get(new)) {
+            (Some(a),Some(b))=>a.0.min(b.0),(Some(a),None)=>a.0,(None,Some(b))=>b.0,(None,None)=>unreachable!(),
+        };
+        let removed=if held.get(old).is_some_and(|entry|entry.0==subject) {let weight=held[old].1;old+=1;weight} else {0};
+        let added=if now.get(new).is_some_and(|entry|entry.0==subject) {let weight=now[new].1;new+=1;weight} else {0};
+        change(subject,removed,added);
     }
 }
 /// One holder's reckoning of a person's name from the holder's sorted beliefs.
@@ -60,29 +89,51 @@ impl World {
 
     /// Only the holder's sorted deed range contributes. Normally this is bounded
     /// by the authored deed cap; protected beliefs remain subject to the memory bound.
-    pub(crate) fn held_fame(&self,holder:PlayerId)->Vec<(PlayerId,u32)> {
-        if !self.players[holder.index()].is_alive() {return Vec::new();}
-        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return Vec::new();};
+    pub(crate) fn held_fame(&self,holder:PlayerId)->HeldNames {
+        if !self.players[holder.index()].is_alive() {return HeldNames {people:Vec::new(),guilds:Vec::new()};}
         let beliefs=&self.players[holder.index()].beliefs;
-        let start=beliefs.partition_point(|belief|belief.key.kind<kind);
-        let end=beliefs.partition_point(|belief|belief.key.kind<=kind);
-        let mut names=Vec::new();
-        let mut at=start;
-        while at<end {
-            let person=PlayerId(beliefs[at].key.a);
-            names.push((person,self.held_name(holder,person).weight));
-            at+=beliefs[at..end].partition_point(|belief|belief.key.a==person.0);
+        let subjects=|kind:Option<FactKindId>|->Vec<u32> {
+            let Some(kind)=kind else {return Vec::new();};
+            let start=beliefs.partition_point(|belief|belief.key.kind<kind);
+            let end=beliefs.partition_point(|belief|belief.key.kind<=kind);
+            let mut subjects=Vec::new();let mut at=start;
+            while at<end {let subject=beliefs[at].key.a;subjects.push(subject);at+=beliefs[at..end].partition_point(|belief|belief.key.a==subject);}
+            subjects
+        };
+        HeldNames {
+            people:subjects(self.content.runtime.fact(FactName::Deed)).into_iter().map(|person|(PlayerId(person),self.held_name(holder,PlayerId(person)).weight)).collect(),
+            guilds:subjects(self.content.runtime.fact(FactName::GuildDeed)).into_iter().map(|group|(GroupId(group),guild_deeds_in(&self.content,beliefs,GroupId(group)))).collect(),
         }
-        names
     }
 
     /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
     pub(crate) fn fame_touch(&self,holder:PlayerId)->FameTouch {
-        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|self.players[holder.index()].is_alive()),before:Vec::new()}
+        let alive=self.players[holder.index()].is_alive();
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new()}
     }
     /// Commits the net change of each name a learning touched.
     pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
         for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
+        for (group,removed) in touch.guilds_before {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
+    }
+    fn change_guild_deeds(&mut self,group:GroupId,removed:u32,added:u32) {
+        if removed==added {return;}
+        if group.index()>=self.guild_deed_totals.len() {self.guild_deed_totals.resize(group.index()+1,0);}
+        let total=&mut self.guild_deed_totals[group.index()];
+        *total=if added>removed {total.checked_add(added-removed).expect("guild prestige fits")} else {total.checked_sub(removed-added).expect("held guild deeds were counted")};
+    }
+    /// What every living holder's beliefs lend `group`'s name, carried through every change.
+    pub(crate) fn guild_deeds(&self,group:GroupId)->u32 {self.guild_deed_totals.get(group.index()).copied().unwrap_or(0)}
+    /// What every living holder's beliefs lend each guild's name, counted afresh.
+    pub(crate) fn counted_guild_deeds(&self)->Vec<u32> {
+        let mut totals=Vec::new();
+        for holder in self.players.iter().filter(|holder|holder.is_alive()) {
+            for (group,weight) in self.held_fame(holder.id).guilds {
+                if group.index()>=totals.len() {totals.resize(group.index()+1,0u32);}
+                totals[group.index()]=totals[group.index()].checked_add(weight).expect("guild prestige fits");
+            }
+        }
+        totals
     }
     fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
         if removed==added {return;}
@@ -93,24 +144,19 @@ impl World {
 
     /// Commit each subject's net change once, so unchanged weights neither churn
     /// history nor risk overflow from subtracting and adding unchanged totals.
-    pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:Vec<(PlayerId,u32)>) {
+    pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:HeldNames) {
         let after=self.held_fame(holder);
-        let (mut old,mut new)=(0,0);
-        while old<before.len()||new<after.len() {
-            let person=match (before.get(old),after.get(new)) {
-                (Some(a),Some(b))=>a.0.min(b.0),(Some(a),None)=>a.0,(None,Some(b))=>b.0,(None,None)=>unreachable!(),
-            };
-            let removed=if before.get(old).is_some_and(|entry|entry.0==person) {let weight=before[old].1;old+=1;weight} else {0};
-            let added=if after.get(new).is_some_and(|entry|entry.0==person) {let weight=after[new].1;new+=1;weight} else {0};
-            self.change_fame(person,removed,added);
-        }
+        let mut people=Vec::new();each_change(&before.people,&after.people,|person,removed,added|people.push((person,removed,added)));
+        for (person,removed,added) in people {self.change_fame(person,removed,added);}
+        let mut guilds=Vec::new();each_change(&before.guilds,&after.guilds,|group,removed,added|guilds.push((group,removed,added)));
+        for (group,removed,added) in guilds {self.change_guild_deeds(group,removed,added);}
     }
 
     pub(crate) fn validate_fame_history(&self)->Result<(),String> {
         if self.fame_totals.len()!=self.players.len()||self.fame_days.len()!=self.players.len()||self.fame_start_days.len()!=self.players.len() {return Err("fame subject slots disagree".into());}
         let mut expected=vec![0u32;self.players.len()];
         for holder in self.players.iter().filter(|holder|holder.is_alive()) {
-            for (subject,weight) in self.held_fame(holder.id) {
+            for (subject,weight) in self.held_fame(holder.id).people {
                 let total=expected.get_mut(subject.index()).ok_or("held deed subject is outside the population")?;
                 *total=total.checked_add(weight).ok_or("held fame total overflow")?;
             }
@@ -122,6 +168,8 @@ impl World {
             let total=self.fame_totals[player.id.index()];
             if days.last().is_none_or(|sample|sample.fame!=total)||total!=expected[player.id.index()] {return Err("fame history disagrees with held deeds".into());}
         }
+        let guilds=self.counted_guild_deeds();
+        if (0..guilds.len().max(self.guild_deed_totals.len())).any(|at|guilds.get(at).copied().unwrap_or(0)!=self.guild_deeds(GroupId(u32::try_from(at).expect("group fits")))) {return Err("guild deed totals disagree with held guild deeds".into());}
         Ok(())
     }
 
@@ -130,6 +178,7 @@ impl World {
     #[cfg(test)]
     pub(crate) fn sync_fame_fixture(&mut self) {
         self.fame_totals=self.players.iter().map(|person|self.counted_fame(person.id)).collect();
+        self.guild_deed_totals=self.counted_guild_deeds();
         for (index,(days,&fame)) in self.fame_days.iter_mut().zip(&self.fame_totals).enumerate() {
             let start=self.fame_start_days[index];
             while start.checked_add(u32::try_from(days.len()).expect("day count fits")).is_some_and(|day|day<=self.time.day()) {let day=start.checked_add(u32::try_from(days.len()).expect("day count fits")).expect("day fits");days.push(crate::state::FameDay {day,fame});}

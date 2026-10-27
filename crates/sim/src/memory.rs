@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        presence: _, chartered: _, episode_company: _, pending_wakes: _,
+        presence: _, chartered: _, guild_deed_totals, episode_company: _, pending_wakes: _,
         battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,
@@ -83,7 +83,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(&violence.fights,|fight|vec_backing(&fight.witnesses))+vec_backing(&violence.guilt)+vec_backing(&violence.strikes)
         + violence.pending.as_ref().map_or(0,|pending|pending.battle.backing()+vec_backing(&pending.witnesses))
         + table(registries, |board| vec_backing(&board.names))
-        + vec_backing(fame_totals) + table(fame_days, |days|vec_backing(days)) + vec_backing(fame_start_days)
+        + vec_backing(fame_totals) + vec_backing(guild_deed_totals) + table(fame_days, |days|vec_backing(days)) + vec_backing(fame_start_days)
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + players_allocation(players)
         + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))

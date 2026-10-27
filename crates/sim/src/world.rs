@@ -116,6 +116,7 @@ pub struct World {
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
     #[serde(skip)] pub(crate) chartered:Vec<GroupId>,
+    #[serde(skip)] pub(crate) guild_deed_totals:Vec<u32>,
     #[serde(skip)] pub(crate) presence:crate::presence::Presence,
     #[serde(skip)] pub(crate) episode_company:crate::attribution::EpisodeCompany,
     #[serde(skip)] pub(crate) pending_wakes:PendingWakes,
@@ -224,7 +225,7 @@ impl World {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
         let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
-        let mut world=Self {presence:Default::default(),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {presence:Default::default(),guild_deed_totals:Vec::new(),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -383,6 +384,7 @@ impl World {
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
         let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        world.guild_deed_totals=world.counted_guild_deeds();
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
