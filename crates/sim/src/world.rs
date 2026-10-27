@@ -118,7 +118,6 @@ pub struct World {
     #[serde(skip)] pub(crate) chartered:Vec<GroupId>,
     #[serde(skip)] pub(crate) guild_deed_totals:Vec<u32>,
     #[serde(skip)] pub(crate) presence:crate::presence::Presence,
-    /// The wanted board every town's registry shows, built when first read after a mark, a bounty or a death changes it.
     #[serde(skip)] pub(crate) wanted_board:std::sync::OnceLock<std::sync::Arc<[a2_protocol::WantedEntry]>>,
     #[serde(skip)] pub(crate) episode_company:crate::attribution::EpisodeCompany,
     #[serde(skip)] pub(crate) pending_wakes:PendingWakes,

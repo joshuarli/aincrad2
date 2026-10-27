@@ -63,22 +63,18 @@ impl World {
         }
         Cow::Owned(self.players.iter().filter(|player|player.body.location==location).map(|player|player.id).collect())
     }
-    /// Everyone who keeps a counter at `location`, in id order, wherever they stand.
     pub(crate) fn counter_keepers_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
         if self.presence.running>0 {return Cow::Borrowed(self.presence.keepers.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));}
         Cow::Owned(self.players.iter().filter(|player|player.counter.as_ref().is_some_and(|counter|counter.at==location)).map(|player|player.id).collect())
     }
-    /// Everyone who keeps a practice at `location`, in id order, wherever they stand and alive or not.
     pub(crate) fn practices_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {
         if self.presence.running>0 {return Cow::Borrowed(self.presence.practices.get(location.index()).map_or(&[][..],|bucket|bucket.as_slice()));}
         Cow::Owned(self.players.iter().filter(|player|player.medicine.practice==Some(location)).map(|player|player.id).collect())
     }
-    /// Where in the crime records each accusation `id` has made stands, in the order they were made.
     pub(crate) fn accusations_by(&self,id:PlayerId)->Cow<'_,[u32]> {
         if self.presence.running>0 {return Cow::Borrowed(self.presence.accusing.get(id.index()).map_or(&[][..],|made|made.as_slice()));}
         Cow::Owned(Presence::accusing(&self.crimes,self.players.len()).swap_remove(id.index()))
     }
-    /// Files the accusation last added to the crime records under its accuser.
     pub(crate) fn accusation_made(&mut self) {
         if self.presence.running==0 {return;}
         let index=self.crimes.accusations.len().checked_sub(1).expect("an accusation was made");
@@ -86,7 +82,6 @@ impl World {
         if accuser.index()>=self.presence.accusing.len() {self.presence.accusing.resize_with(accuser.index()+1,Vec::new);}
         self.presence.accusing[accuser.index()].push(u32::try_from(index).expect("accusations fit"));
     }
-    /// Everyone who bears a criminal mark, in id order, alive or not.
     pub(crate) fn marked(&self)->Cow<'_,[PlayerId]> {
         if self.presence.running>0 {return Cow::Borrowed(&self.presence.marked);}
         Cow::Owned(Presence::marked(&self.players))
@@ -104,14 +99,12 @@ impl World {
         if self.presence.running==0 {return;}
         file(bucket(&mut self.presence.keepers,at),id,keeps);
     }
-    /// Sets where `id` keeps a practice, keeping the practices by place in step.
     pub(crate) fn set_practice(&mut self,id:PlayerId,practice:Option<LocationId>) {
         let kept=std::mem::replace(&mut self.players[id.index()].medicine.practice,practice);
         if self.presence.running==0 {return;}
         if let Some(at)=kept {file(bucket(&mut self.presence.practices,at),id,false);}
         if let Some(at)=practice {file(bucket(&mut self.presence.practices,at),id,true);}
     }
-    /// Sets the criminal mark `id` bears, keeping the marked in step.
     pub(crate) fn set_mark(&mut self,id:PlayerId,mark:a2_protocol::Mark) {
         self.players[id.index()].renown.mark=mark;
         self.wanted_board.take();
