@@ -513,23 +513,65 @@ fn scored_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore>
     candidates
 }
 
-fn utility_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore> {
-    let mut candidates = Vec::new();
-    for (slot, goal) in view.mind.goals.iter().enumerate() {
-        if content.is_retired(goal.kind) { continue; }
-        for &id in &content.goals[goal.kind.index()].methods {
-            if content.is_retired(id) { continue; }
-            let method = &content.methods[id.index()];
-            let (utility, allowed, refusal) = utility_gate(view, content, &method.considerations, goal.priority);
-            view.note(crate::instrumentation::Stage::MethodScore,None,refusal.map_or(Ok(()),Err));
-            if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {
-                view.note(crate::instrumentation::Stage::BossQualification,view.diagnostic_boss(content),refusal.map_or(Ok(()),Err));
+struct PartlyScored {ceiling:i32,sum:i32,slot:u8,id:MethodId,weighed:u8}
+
+struct RankedMethods<'d,'a,'v> {view:&'d Deliberation<'a,'v>,content:&'d Content,partly:Vec<PartlyScored>,scored:Vec<CandidateScore>}
+
+impl<'d,'a,'v> RankedMethods<'d,'a,'v> {
+    fn new(view:&'d Deliberation<'a,'v>,content:&'d Content)->Self {
+        let mut partly=Vec::new();
+        for (slot,goal) in view.mind.goals.iter().enumerate() {
+            if content.is_retired(goal.kind) {continue;}
+            for &id in &content.goals[goal.kind.index()].methods {
+                if content.is_retired(id) {continue;}
+                partly.push(PartlyScored {ceiling:utility_ceiling(content,&content.methods[id.index()].considerations,goal.priority),sum:goal.priority,slot:u8::try_from(slot).expect("bounded goals"),id,weighed:0});
             }
-            candidates.push(CandidateScore { id: id.0, goal: Some(u8::try_from(slot).expect("bounded goals")), utility,
-                allowed, terms: Vec::new() });
+        }
+        let mut ranked=RankedMethods {view,content,partly,scored:Vec::new()};
+        while let Some(index)=ranked.partly.iter().position(|partly|content.methods[partly.id.index()].considerations.is_empty()) {ranked.settle(index);}
+        ranked
+    }
+
+    fn note(&self,slot:u8,result:Result<(),crate::instrumentation::Reason>) {
+        let (view,content)=(self.view,self.content);
+        view.note(crate::instrumentation::Stage::MethodScore,None,result);
+        if content.runtime.goal_name(view.mind.goals[usize::from(slot)].kind)==Some(GoalName::ClearBoss) {
+            view.note(crate::instrumentation::Stage::BossQualification,view.diagnostic_boss(content),result);
         }
     }
-    candidates
+
+    fn weigh_next(&mut self,index:usize) {
+        let considerations=&self.content.methods[self.partly[index].id.index()].considerations;
+        let reference=&considerations[usize::from(self.partly[index].weighed)];
+        let weighed=weigh(self.view,self.content,reference);
+        let partly=&mut self.partly[index];
+        partly.sum=partly.sum.checked_add(weighed.contribution).expect("utility sum overflow");
+        partly.ceiling=partly.ceiling-contribution_ceiling(self.content,reference.consideration)+weighed.contribution;
+        partly.weighed+=1;
+        if let Some(refusal)=weighed.refusal {
+            let slot=self.partly.swap_remove(index).slot;
+            self.note(slot,Err(refusal));
+        } else if usize::from(partly.weighed)==considerations.len() {self.settle(index);}
+    }
+
+    fn settle(&mut self,index:usize) {
+        let PartlyScored {sum,slot,id,..}=self.partly.swap_remove(index);
+        self.note(slot,Ok(()));
+        self.scored.push(CandidateScore {id:id.0,goal:Some(slot),utility:sum,allowed:true,terms:Vec::new()});
+    }
+
+    fn next(&mut self,floor:Option<i32>)->Option<CandidateScore> {
+        loop {
+            let first=self.scored.iter().enumerate().min_by_key(|(_,c)|(std::cmp::Reverse(c.utility),c.id,c.goal)).map(|(index,c)|(index,c.utility));
+            let open=self.partly.iter().enumerate().max_by_key(|(_,partly)|partly.ceiling).map(|(index,partly)|(index,partly.ceiling))
+                .filter(|&(_,ceiling)|floor.is_none_or(|floor|ceiling>floor)&&first.is_none_or(|(_,utility)|ceiling>=utility));
+            match (open,first) {
+                (Some((index,_)),_)=>self.weigh_next(index),
+                (None,Some((index,_)))=>return Some(self.scored.swap_remove(index)),
+                (None,None)=>return None,
+            }
+        }
+    }
 }
 
 fn order_methods(candidates: &mut [CandidateScore]) {
@@ -564,14 +606,13 @@ pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<C
 /// Select the first viable candidate in the same score order without binding candidates
 /// that cannot outrank it. The winning bound steps are reused by the new intention.
 pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, minimum_utility: Option<i32>) -> Option<(CandidateScore, Vec<BoundStep>)> {
-    let mut candidates=utility_methods(view,content);order_methods(&mut candidates);
+    let mut candidates=RankedMethods::new(view,content);
     let rank=|candidate:&CandidateScore,result|{
         let goal=&view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
         let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};
         view.note(crate::instrumentation::Stage::MethodRank,boss,result);
     };
-    let mut candidates=candidates.into_iter();
-    while let Some(mut candidate)=candidates.next() {
+    while let Some(mut candidate)=candidates.next(minimum_utility) {
         if minimum_utility.is_some_and(|minimum|candidate.utility<=minimum) {
             rank(&candidate,Err(crate::instrumentation::Reason::Utility));
             break;
@@ -584,7 +625,7 @@ pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, mini
             // The visible roster tips a plan when, without what it adds, a rival or the plan in hand would stand.
             let roster=super::roster::weighed(view,content,&method.considerations);
             if roster!=0 {
-                let rival=candidates.find(|other|other.allowed).map_or(i32::MIN,|other|other.utility).max(minimum_utility.unwrap_or(i32::MIN));
+                let rival=std::iter::from_fn(||candidates.next(minimum_utility)).find(|other|other.allowed).map_or(i32::MIN,|other|other.utility).max(minimum_utility.unwrap_or(i32::MIN));
                 let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};
                 view.note(crate::instrumentation::Stage::RosterWeighed,boss,if candidate.utility-roster<=rival {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
             }
@@ -732,6 +773,41 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn methods_ranked_by_ceiling_choose_what_scoring_every_method_chooses() {
+        let mut content=pack();
+        for (id,curve,weight) in [(2,0,400),(3,1,700),(4,0,300),(5,1,250),(6,0,1000),(7,1,700)] {
+            content.considerations.push(ConsiderationDef {says:String::new(),id:ConsiderationId(id),name:format!("weighed-{id}"),input:"trait".into(),argument:Some(ConsiderationArgument::Trait(TraitId(1))),curve:CurveId(curve),weight});
+        }
+        let weighed=|ids:&[(u16,bool)]|ids.iter().map(|&(id,gate)|WeightedConsideration {consideration:ConsiderationId(id),gate}).collect::<Vec<_>>();
+        let unbound=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:None,argument:None,until:None}];
+        let methods=[(weighed(&[(0,true),(2,false)]),true),(weighed(&[(1,false),(3,false)]),false),(weighed(&[(4,false)]),true),(weighed(&[(3,true),(5,false)]),false),(weighed(&[(0,false),(1,false)]),true),(weighed(&[]),true),(weighed(&[(6,false)]),true),(weighed(&[(7,false)]),true)];
+        for (id,(considerations,binds)) in methods.into_iter().enumerate() {
+            let id=MethodId(u16::try_from(id+1).unwrap());
+            let steps=if binds {content.methods[0].steps.clone()} else {unbound.clone()};
+            content.methods.push(MethodDef {id,name:format!("method-{}",id.0),considerations,steps,..content.methods[0].clone()});
+            content.goals[0].methods.push(id);
+        }
+        let mut agree=|content:&mut Content|{
+            let mut actor=view();actor.mind=review(&actor,content);
+            for boldness in [0,250,500,1000] {for sociability in [0,1,250,405,600,999,1000] {
+                actor.mind.traits[0].value=Permille::new(boldness);
+                actor.mind.traits[1].value=Permille::new(sociability);
+                let seen=subjective(&actor,content);
+                let deliberation=Deliberation::new(&seen,content);
+                let every=method_candidates(&deliberation,content);
+                for minimum in [None,Some(-1000),Some(0),Some(600),Some(1000),Some(1300),Some(2000)] {
+                    let expected=every.iter().take_while(|candidate|minimum.is_none_or(|minimum|candidate.utility>minimum)).find(|candidate|candidate.allowed).map(|candidate|(candidate.id,candidate.goal,candidate.utility));
+                    let chosen=best_method_candidate(&deliberation,content,minimum).map(|(candidate,_)|(candidate.id,candidate.goal,candidate.utility));
+                    assert_eq!(chosen,expected,"boldness {boldness}, sociability {sociability}, minimum {minimum:?}");
+                }
+            }}
+        };
+        agree(&mut content);
+        content.goals[0].methods=vec![MethodId(7),MethodId(8)];
+        agree(&mut content);
+    }
 
     #[test]
     fn successive_instant_hub_journeys_finish_without_replaying_the_previous_destination() {

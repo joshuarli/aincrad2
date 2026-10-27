@@ -106,7 +106,7 @@ fn boss_navigation_needed(view: &Deliberation, content: &Content) -> i32 {
 
 pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
     let mut terms = Vec::new();
-    let (total, allowed, _) = evaluate_scores(view, content, refs, base, |id, weight| {
+    let (total, allowed) = evaluate_scores(view, content, refs, base, |id, weight| {
         terms.push(Reason { reference: ReasonRef::Consideration { id, name: content.considerations[id.index()].name.clone() }, weight });
     });
     (total, allowed, terms)
@@ -115,37 +115,48 @@ pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedCon
 // Utility comparisons do not retain explanations. Both paths share the exact
 // contribution and gate arithmetic so requesting a trace cannot change a choice.
 pub(super) fn utility(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool) {
-    let (value,allowed,_)=evaluate_scores(view, content, refs, base, |_, _| {});(value,allowed)
+    evaluate_scores(view, content, refs, base, |_, _| {})
 }
 
-pub(super) fn utility_gate(view:&Deliberation,content:&Content,refs:&[WeightedConsideration],base:i32)->(i32,bool,Option<crate::instrumentation::Reason>) {evaluate_scores(view,content,refs,base,|_,_|{})}
+pub(super) fn contribution_ceiling(content:&Content,consideration:ConsiderationId)->i32 {
+    let c=&content.considerations[consideration.index()];
+    content.curves[c.curve.index()].curve.points().iter().map(|&(_,shaped)|i32::try_from(mul_div(i64::from(c.weight),i64::from(shaped),1000)).expect("utility contribution fits")).max().expect("a curve has points")
+}
 
-fn evaluate_scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32, mut record: impl FnMut(ConsiderationId, i32)) -> (i32, bool, Option<crate::instrumentation::Reason>) {
+pub(super) fn utility_ceiling(content:&Content,refs:&[WeightedConsideration],base:i32)->i32 {
+    refs.iter().map(|reference|contribution_ceiling(content,reference.consideration)).fold(base,|total,contribution|total.checked_add(contribution).expect("utility sum overflow"))
+}
+
+pub(super) struct Weighed {pub(super) contribution:i32,pub(super) refusal:Option<crate::instrumentation::Reason>}
+
+pub(super) fn weigh(view:&Deliberation,content:&Content,reference:&WeightedConsideration)->Weighed {
+    let c=&content.considerations[reference.consideration.index()];
+    let value=input(view,content,content.runtime.input(c.id),c.argument.as_ref());
+    let shaped=content.curves[c.curve.index()].curve.eval(value);
+    let contribution=i32::try_from(mul_div(i64::from(c.weight),i64::from(shaped),1000)).expect("utility contribution fits");
+    use crate::instrumentation::Reason as R;
+    let refusal=(reference.gate&&shaped==0).then(||match content.runtime.input(c.id) {
+        Input::RaidLevelReady=>R::UnderLevel,
+        Input::BelievedTrainingDangerMinusRiskTolerance|Input::BelievedFrontierDangerMinusRiskTolerance|Input::BelievedZoneDangerMinusRiskTolerance=>R::Risk,
+        Input::KnowsLocation=>R::UnknownRoom,
+        Input::FormedRaidMember=>R::AlreadyGrouped,
+        Input::CanMake=>R::NoNeed,
+        Input::UpgradeMaterialDeficit=>R::MissingItems,
+        _=>R::Utility,
+    });
+    Weighed {contribution,refusal}
+}
+
+fn evaluate_scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32, mut record: impl FnMut(ConsiderationId, i32)) -> (i32, bool) {
     let mut total = base;
-    let mut allowed = true;
     let mut refusal=None;
     for reference in refs {
-        let c = &content.considerations[reference.consideration.index()];
-        let value = input(view, content, content.runtime.input(c.id), c.argument.as_ref());
-        let shaped = content.curves[c.curve.index()].curve.eval(value);
-        let contribution = i32::try_from(mul_div(i64::from(c.weight), i64::from(shaped), 1000)).expect("utility contribution fits");
-        if reference.gate&&shaped==0&&refusal.is_none() {
-            use crate::instrumentation::Reason as R;
-            refusal=Some(match content.runtime.input(c.id) {
-                Input::RaidLevelReady=>R::UnderLevel,
-                Input::BelievedTrainingDangerMinusRiskTolerance|Input::BelievedFrontierDangerMinusRiskTolerance|Input::BelievedZoneDangerMinusRiskTolerance=>R::Risk,
-                Input::KnowsLocation=>R::UnknownRoom,
-                Input::FormedRaidMember=>R::AlreadyGrouped,
-                Input::CanMake=>R::NoNeed,
-                Input::UpgradeMaterialDeficit=>R::MissingItems,
-                _=>R::Utility,
-            });
-        }
-        allowed &= !reference.gate || shaped != 0;
-        total = total.checked_add(contribution).expect("utility sum overflow");
-        record(c.id, contribution);
+        let weighed=weigh(view,content,reference);
+        refusal=refusal.or(weighed.refusal);
+        total = total.checked_add(weighed.contribution).expect("utility sum overflow");
+        record(reference.consideration, weighed.contribution);
     }
-    (total, allowed, refusal)
+    (total, refusal.is_none())
 }
 
 pub(super) fn top_reasons(mut terms: Vec<Reason>) -> Vec<Reason> {
