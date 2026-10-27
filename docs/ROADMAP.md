@@ -41,11 +41,14 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    also resolves decisions that act, which is the owner's choice under
    [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores). The largest block of decision
    time is the view (24 percent of a 10,000-person profile), most of it the 32 or more people each person perceives,
-   built in full on every decision; perceiving them lazily changes the observation contract. Still growing with the
-   crowd: the guild-deed term of `guild_prestige` (2 percent, weekly) and the tavern partner search (about 2).
+   built in full on every decision; perceiving them lazily changes the observation contract. Profiled side by side,
+   what grows in share from 5,000 to 10,000 people is the weekly guild reckoning (carried since, 1 percent over 60
+   days), luck witnessed by everyone present (1.3 to 4.6 percent: each witness learns it, which is a rule, not a
+   scan) and thefts noticed by everyone present (0.6 to 2.9: each bystander's notice and perception are reckoned).
    Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
-   Next slice: profile 5,000 and 10,000 people at the same day to find what still grows between them; the D214
-   choice waits for the owner.
+   Next slice: the D214 choice and the perceived company wait for the owner; without them, the theft and luck
+   witnesses are the remaining crowd terms, and a bystander's reckoning can only be skipped exactly with a bound on
+   their notice.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
