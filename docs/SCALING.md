@@ -173,7 +173,10 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    carry one (proposals in 28 percent, replies in 20), and waits, nearly all of them answering or proposing, are
    37 percent of decision time. A hunting layer that keeps every act saves at most about 5 percent; one that
    removed hunting decisions entirely, at most about 22. A coarse layer that reaches the target has to settle
-   the social acts of people away from the front as well, across every kind of life.
+   the social acts of people away from the front as well, across every kind of life. Settling one person alone
+   while nothing reaches them is too narrow: live commitments leave 26 percent of decision time at 2,000 people
+   and 3 percent at 500 to such a rule, so the layer settles a town's people together
+   ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)).
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content

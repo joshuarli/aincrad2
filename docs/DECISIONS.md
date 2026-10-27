@@ -1847,3 +1847,19 @@ caught-stealing events for 20,496 thefts, seven witnesses a theft, against 3,788
 and 1,328 deaths against 991, so a quarter of the deaths in a 10,000-person run came from the crowd's size, not from
 anything a 500-person stage tunes. The run takes 983 s of CPU against 1,083 and peaks at 2.95 GB against 4.48.
 *Reversed by* asking the whole crowd again.
+
+### D217 — The coarse layer settles a town's day together, not one person's
+Scaling, 2026-10-27; class: fidelity, under D215. Three shapes were weighed against the target (1.64 ms a player-day
+to 0.45, about 3.6x). Long turns, a person committing a day of episodes that the world still resolves one by one,
+save only the decision side: at 1,000 people view, review, offers and decision are about half the time and apply,
+events and fights the rest, so they stop near 2x. Cheaper exact decisions are worth about 2.5 percent a cut. Only a
+day settled whole, with no per-episode resolvers, can reach the target. Whom it can settle was measured on the
+decisions of seed 3 (2,000 people over 10 floors for 30 days; 500 over 5 for 60): those behind the front are 73 and 64
+percent of decision time, those also in no party or raid 52 and 45, but those also holding no accepted or active
+commitment only 26 and 3, since meals and party invitations are everywhere. A person settled alone when nothing
+reaches them is therefore too few to pay, and at 500 people too few for a screen to see. The coarse layer settles
+the people of one town behind the front together for a day: their work, food and rest by rates measured from full
+runs, and the meals, parties and promises among them by rule, with the deeds and ties those leave. Anyone at full
+detail who reaches one of them, a floor at or above the front, a party or raid, or a Clear Boss goal brings that
+person back to full detail. External controllers are never settled coarsely. It is screened on eight paired seeds
+before it is kept and changes run hashes. *Reversed by* a census showing a smaller unit pays, or by the screen.

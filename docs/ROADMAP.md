@@ -48,8 +48,9 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    remove it. A coarse layer over the hunt-and-sell loop cannot pay ([SCALING](SCALING.md#order-of-work) 4a): hunting
    is about a fifth of a run and most of its decisions carry acts.
    Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
-   Next slice: undecided. What remains near the target is a coarse day for people away from the front that also
-   settles their proposals and replies, the largest change of fidelity D215 allows.
+   Next slice: the coarse layer as [D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)
+   shapes it, a town behind the front settled for a day together, starting with the rates of work, food and rest per
+   career measured from full runs and a census of how often a settled town is reached.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
