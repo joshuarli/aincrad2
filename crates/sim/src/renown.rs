@@ -210,7 +210,9 @@ impl World {
     pub(crate) fn witness_luck(&mut self,event:EventId,person:PlayerId,amount:i16) {
         let Some(kind)=self.content.runtime.fact(FactName::Luck) else{return;};
         let location=self.chronicle[event.index()].location;
-        let witnesses:Vec<_>=self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect();
+        let mut witnesses=self.attended_players(&self.players[person.index()]);witnesses.push(person);
+        witnesses.retain(|holder|self.players[holder.index()].is_alive()&&self.players[holder.index()].body.location==location);
+        witnesses.sort_unstable();witnesses.dedup();
         for witness in witnesses {
             let key=FactKey {kind,a:person.0,b:0};let old=self.players[witness.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);

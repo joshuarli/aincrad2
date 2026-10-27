@@ -6,6 +6,8 @@ use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,
 use serde::{Deserialize,Serialize};
 use crate::{World,receipt::Receipt,state::{Belief,CPhase,Duty,FactKey,ItemOwner,OStatus,Source}};
 
+const THEFT_EYES:usize=32;
+
 #[derive(Clone,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct CrimeState {pub attempted:std::collections::BTreeMap<PlayerId,u32>,pub ledger:Vec<CrimeRecord>,pub accusations:Vec<Accusation>,pub postings:Vec<Posting>,pub bribes:Vec<BribeAgreement>,pub bounties:Vec<Bounty>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -63,8 +65,13 @@ impl World {
     }
     fn theft_witnesses(&self,id:PlayerId,base:u16)->Vec<PlayerId> {
         let at=self.players[id.index()].body.location;let attempt=u64::try_from(self.crimes.ledger.len()).expect("crimes fit");
-        let present=self.players_at(at);
-        let others=||present.iter().map(|other|&self.players[other.index()]).filter(|person|person.id!=id&&person.is_alive());
+        let settled=self.settled_at(at);
+        let thief=settled.binary_search(&id).ok();
+        let around=settled.len()-usize::from(thief.is_some());
+        let mut present:Vec<PlayerId>=crate::observation::drawn_positions(around,THEFT_EYES,||crate::rng::stream(self.seed,crate::rng::RngTag::Crime,attempt|(1<<34),u64::from(id.0)))
+            .into_iter().map(|position|settled[thief.map_or(position,|thief|if position>=thief {position+1} else {position})]).collect();
+        present.sort_unstable();
+        let others=||present.iter().map(|other|&self.players[other.index()]);
         let crowd=u32::try_from(others().count()).expect("crowd fits").max(1);
         let hand=self.rate(id,a2_content::stats::Stat::Fight(a2_content::stats::FightAttribute::Agility)).max(1).checked_mul(1000).expect("hand fits");
         others().filter(|person|{

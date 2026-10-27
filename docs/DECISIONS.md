@@ -1830,3 +1830,20 @@ Scaling, 2026-10-26; class: fidelity, decided for the owner under D206. A player
 
 ### D215 — The owner takes the coarse layer and delegates fidelity to scaling
 Owner decision, 2026-10-27. The owner confirms D214: people away from the front are resolved coarsely, and decisions that act are inside that layer's scope, not only quiet ones. The observation a controller receives may change shape when that is what makes a view cheap; a change to it still changes `PROTOCOL_VERSION` and the SDK's types only to keep the build passing. Scaling is the owner's first concern, so choices of this kind (a coarser rule, a view built differently, a balance shift within the seed spread) are made by whoever works the campaign, recorded as their own decisions and screened as D206 requires, without waiting for the owner. *Reversed by* an owner decision to take fidelity choices back.
+
+### D216 — A theft is seen by a company drawn from the crowd, and luck by the lucky one's company
+Scaling, 2026-10-27; class: fidelity, under D215. A theft asked every person present whether they noticed it, each
+with their own notice and perception stats, and a stroke of luck taught everyone present: both cost the crowd, and at
+10,000 people they were 4.9 and 2.7 percent of a 30-day profile, rising with the population. A theft is now seen by at
+most 32 eyes, drawn by a keyed shuffle from everyone settled where it happens, the thief's odds against each scaled by
+that sample as they were by the whole crowd; luck is seen by the company the lucky person attends to, as a local deed
+is. The expected witnesses of a theft are unchanged (0.124 a theft over a 500-person seed under both rules), but the
+old draw added the thief's karma lean as a share of the whole range, so in a crowd of hundreds a thief of ill repute
+was seen by several percent of everyone: the old rule drew 63 witnesses where its odds expected 28. On eight paired
+500-person seeds over 90 days, clear days, deaths and career changes stay within the seed spread; thieves are caught
+less (median 78 to 50 caught-stealing events) and accused less (37 to 22), the share the crowd's size had added.
+At 10,000 people (10 floors, 60 days, seed 3) that share was most of crime: the old rule recorded 143,632
+caught-stealing events for 20,496 thefts, seven witnesses a theft, against 3,788 for 17,055; 1,048 marks against 231;
+and 1,328 deaths against 991, so a quarter of the deaths in a 10,000-person run came from the crowd's size, not from
+anything a 500-person stage tunes. The run takes 983 s of CPU against 1,083 and peaks at 2.95 GB against 4.48.
+*Reversed by* asking the whole crowd again.

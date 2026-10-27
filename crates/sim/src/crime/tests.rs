@@ -306,3 +306,18 @@ fn the_resolver_weighs_a_lift_on_the_sight_the_deciding_thief_had() {
     assert!(other.weapon.is_some()&&view.here.players.len()>2);
     assert_eq!(theft::sight(&view,&world.content,&other),world.theft_sight(PlayerId(0),PlayerId(1)));
 }
+#[test]
+fn a_theft_in_a_crowd_is_seen_by_no_more_eyes_than_a_company_has() {
+    let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=120;content.population.cast=false;content.resolve_runtime().unwrap();
+    let mut world=World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),71);
+    let town=world.content.locations.iter().find(|location|location.kind==LocationKind::Town).unwrap().id;
+    for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;person.sheet.traits.clear();person.conditions.clear();}
+    std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=u16::MAX;
+    let (thief,victim)=(PlayerId(0),PlayerId(1));
+    world.lift(thief,victim,coins(10)).unwrap();
+    let witnesses=&world.crimes.ledger[0].witnesses;
+    assert_eq!(witnesses.len(),THEFT_EYES,"a sure notice is had by every eye drawn, and no more are drawn than a company holds");
+    assert!(witnesses.windows(2).all(|pair|pair[0]<pair[1])&&!witnesses.contains(&thief));
+    assert!(witnesses.iter().all(|witness|world.players[witness.index()].body.location==town));
+}

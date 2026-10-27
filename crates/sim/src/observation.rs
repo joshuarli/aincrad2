@@ -5,6 +5,21 @@ use a2_protocol::*;
 use crate::state::*;
 use crate::World;
 
+
+pub(crate) fn drawn_positions(count:usize,quota:usize,rng:impl FnOnce()->a2_base::rng::Pcg32)->Vec<usize> {
+    if count<=quota {return (0..count).collect();}
+    let mut rng=rng();
+    let total=u32::try_from(count).expect("drawn company fits");
+    let mut swapped:Vec<(usize,usize)>=Vec::with_capacity(2*quota);
+    let at=|swapped:&[(usize,usize)],slot:usize|swapped.iter().rev().find(|(held,_)|*held==slot).map_or(slot,|(_,position)|*position);
+    for slot in 0..quota {
+        let selected=usize::try_from(rng.range(u32::try_from(slot).expect("drawn slot fits"),total)).expect("draw fits");
+        let (here,there)=(at(&swapped,slot),at(&swapped,selected));
+        swapped.push((slot,there));swapped.push((selected,here));
+    }
+    (0..quota).map(|slot|at(&swapped,slot)).collect()
+}
+
 impl World {
     /// What a player is called. A view carries who, never what they are called: whoever shows
     /// a view to a person asks for the name then.
@@ -114,19 +129,7 @@ impl World {
         let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
         let company=i32::try_from(attended_ids.len()+strangers.len()).expect("local company fits");
         let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
-        let mut drawn:Vec<usize>=(0..strangers.len().min(quota)).collect();
-        if strangers.len()>quota {
-            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
-            let count=u32::try_from(strangers.len()).expect("local company fits");
-            let mut swapped:Vec<(usize,usize)>=Vec::with_capacity(2*quota);
-            let at=|swapped:&[(usize,usize)],slot:usize|swapped.iter().rev().find(|(held,_)|*held==slot).map_or(slot,|(_,stranger)|*stranger);
-            for slot in 0..quota {
-                let selected=usize::try_from(rng.range(u32::try_from(slot).expect("attention slot fits"),count)).expect("attention draw fits");
-                let (here,there)=(at(&swapped,slot),at(&swapped,selected));
-                swapped.push((slot,there));swapped.push((selected,here));
-            }
-            drawn=(0..quota).map(|slot|at(&swapped,slot)).collect();
-        }
+        let drawn=drawn_positions(strangers.len(),quota,||crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day())));
         attended_ids.extend(drawn.into_iter().map(|position|strangers.nth(position)));attended_ids.sort_unstable();attended_ids
     }
     /// A travelling observer's company: anyone alive at their location who is not on the road, or who travels with them.
