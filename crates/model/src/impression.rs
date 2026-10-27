@@ -22,6 +22,12 @@ impl Reading<'_> {
             &&i32::from(clause.min_confidence)<=i32::from(incident.confidence.get())&&self.today.saturating_sub(incident.day)<=u32::from(clause.within_days)
             &&match clause.target {ImpressionTarget::Any=>true,ImpressionTarget::Holder=>incident.target==Some(self.holder),ImpressionTarget::Friend=>incident.target.is_some_and(|target|(self.friend)(target))}
     }
+    /// Whether some clause of some impression could ever count `incident`, whatever its source,
+    /// confidence or day: one no clause takes by kind and target changes no reading by being held.
+    pub fn could_count(&self,incident:&Incident)->bool {
+        self.impressions.iter().flat_map(|definition|std::iter::once(&definition.count).chain(&definition.unless).chain(&definition.then)).any(|clause|clause.kinds.contains(&incident.kind)
+            &&match clause.target {ImpressionTarget::Any=>true,ImpressionTarget::Holder=>incident.target==Some(self.holder),ImpressionTarget::Friend=>incident.target.is_some_and(|target|(self.friend)(target))})
+    }
     /// Whether enough incidents are counted, going back to enough different people. An incident
     /// goes back to whoever first saw it and to everyone whose separate word supports it; copies
     /// of one person's word are that one person however many mouths they came by.
@@ -150,6 +156,30 @@ mod tests {
     }
     fn held(found:&[Impression])->Vec<(u32,u16)> {found.iter().map(|held|(held.about.0,held.impression.0)).collect()}
     fn let_down()->ImpressionDef {definition(0,count(&[BROKE],ImpressionTarget::Holder,FIRST_HAND,2,1))}
+
+    #[test]
+    fn an_incident_no_clause_could_count_changes_no_reading() {
+        const OTHER:PlayerId=PlayerId(3);
+        let let_down=ImpressionDef {unless:Some(count(&[KEPT],ImpressionTarget::Holder,FIRST_HAND,1,1)),..definition(0,count(&[BROKE],ImpressionTarget::Holder,FIRST_HAND,1,1))};
+        let for_a_friend=definition(1,count(&[STOLE],ImpressionTarget::Friend,FIRST_HAND,1,1));
+        let borne=ImpressionDef {then:Some(count(&[KEPT],ImpressionTarget::Holder,FIRST_HAND,1,1)),..definition(2,count(&[STOLE],ImpressionTarget::Any,TOLD,1,1))};
+        let definitions=[let_down,for_a_friend,borne];
+        let reading=Reading {impressions:&definitions,holder:HOLDER,friend:&|person|person==FRIEND,today:12,limit:8};
+        let every:Vec<Incident>=[BROKE,KEPT,STOLE].into_iter().flat_map(|kind|[THEM,FRIEND].into_iter().flat_map(move |doer|[None,Some(HOLDER),Some(FRIEND),Some(OTHER)].into_iter().flat_map(move |target|[(2,None),(5,Some(7)),(9,None)].into_iter().map(move |(day,root)|incident(kind,doer,target,day,root))))).collect();
+        let (bystanders,counted):(Vec<&Incident>,Vec<&Incident>)=every.iter().partition(|incident|!reading.could_count(incident));
+        assert!(!bystanders.is_empty()&&!counted.is_empty());
+        for size in [0,3,7,counted.len()] {
+            let mut held:Vec<Incident>=counted.iter().take(size).map(|incident|(*incident).clone()).collect();
+            held.sort_by_key(Incident::key);
+            let before=reading.read(&held);
+            for bystander in &bystanders {
+                let mut with=held.clone();
+                if with.binary_search_by_key(&bystander.key(),Incident::key).is_ok() {continue;}
+                with.push((*bystander).clone());with.sort_by_key(Incident::key);
+                assert_eq!(reading.read(&with),before,"{bystander:?} among {size}");
+            }
+        }
+    }
 
     #[test]
     fn an_impression_holds_when_its_count_is_met_and_keeps_the_newest_incidents_behind_it() {

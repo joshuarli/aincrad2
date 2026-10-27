@@ -19,9 +19,11 @@ impl World {
     pub(crate) fn hold_incident(&mut self,holder:PlayerId,incident:Incident,learned_event:Option<EventId>)->Kept {
         let content=&self.content;let today=self.time.day();
         let player=&mut self.players[holder.index()];
-        let kept=player.incidents.take_in(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations:&player.relations});
-        // Whatever was taken in, made surer or pushed out may change what the holder makes of someone.
-        if kept!=Kept::Dropped {self.read_impressions(holder);}
+        let (incidents,relations)=(&mut player.incidents,&player.relations);
+        let reading=a2_model::impression::Reading {impressions:&content.impressions,holder,friend:&|other|relations.iter().any(|tie|tie.friend&&tie.to==other),today,limit:usize::from(content.tuning.impression_limit)};
+        let mut counts=reading.could_count(&incident);
+        let kept=incidents.take_in_letting_go(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations},&mut |gone|counts|=reading.could_count(gone));
+        if kept!=Kept::Dropped&&counts {self.read_impressions(holder);}
         kept
     }
     /// The deed belief the same act adds to, where the incident's kind names one and the pack keeps deeds:

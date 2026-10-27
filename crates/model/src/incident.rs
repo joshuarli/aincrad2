@@ -77,7 +77,9 @@ impl IncidentStore {
     /// target and day is the incident already held: a root not heard from before supports it,
     /// and anything else is the same word again. A new incident may push another out, or be
     /// the one that goes.
-    pub fn take_in(&mut self,mut incoming:Incident,learned_event:Option<EventId>,keeping:&Keeping<'_>)->Kept {
+    pub fn take_in(&mut self,incoming:Incident,learned_event:Option<EventId>,keeping:&Keeping<'_>)->Kept {self.take_in_letting_go(incoming,learned_event,keeping,&mut |_|{})}
+    /// `take_in`, handing `let_go` each incident let go to make room before it goes.
+    pub fn take_in_letting_go(&mut self,mut incoming:Incident,learned_event:Option<EventId>,keeping:&Keeping<'_>,let_go:&mut dyn FnMut(&Incident))->Kept {
         if keeping.limit==0 {return Kept::Dropped;}
         let key=incoming.key();
         match self.slot(key) {
@@ -117,9 +119,9 @@ impl IncidentStore {
                 if let Some(cap)=keeping.kinds[kind.index()].cap {
                     let start=self.held.partition_point(|held|held.kind<kind);
                     let end=self.held.partition_point(|held|held.kind<=kind);
-                    if end-start>=usize::from(cap) && !self.make_room(start..end,&incoming,keeping) {return Kept::Dropped;}
+                    if end-start>=usize::from(cap) && !self.make_room(start..end,&incoming,keeping,let_go) {return Kept::Dropped;}
                 }
-                while self.held.len()>=keeping.limit {if !self.make_room(0..self.held.len(),&incoming,keeping) {return Kept::Dropped;}}
+                while self.held.len()>=keeping.limit {if !self.make_room(0..self.held.len(),&incoming,keeping,let_go) {return Kept::Dropped;}}
                 if self.held.len()==self.held.capacity() {
                     let more=(keeping.limit-self.held.len()).min(self.held.len().max(4));
                     self.held.reserve_exact(more);self.learned_events.reserve_exact(more);
@@ -132,9 +134,10 @@ impl IncidentStore {
     }
     /// Lets go of the first to go among the incidents in `range` and the arrival. False when
     /// that is the arrival itself, which is then not taken in.
-    fn make_room(&mut self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>)->bool {
+    fn make_room(&mut self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>,let_go:&mut dyn FnMut(&Incident))->bool {
         let gone=range.min_by_key(|at|keeping.order(&self.held[*at])).expect("a full store holds something");
         if keeping.order(incoming)<keeping.order(&self.held[gone]) {return false;}
+        let_go(&self.held[gone]);
         self.learned_events.remove(gone);self.held.remove(gone);true
     }
 }
