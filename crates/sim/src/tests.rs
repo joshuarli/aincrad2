@@ -815,3 +815,13 @@ fn running_to_an_earlier_time_leaves_the_clock_where_it_was() {
     let result=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||w.run_until(SimTime(5))));
     assert!(result.is_ok(),"the clock was asked to travel backward");
 }
+
+#[test]
+fn the_resolved_recipe_tables_answer_as_the_shipped_pack_reads_live() {
+    let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    assert!(content.recipes.iter().any(|recipe|content.plain_fare(recipe))&&content.recipes.iter().any(|recipe|!content.trade_recipe(recipe)));
+    for recipe in &content.recipes {
+        assert_eq!(content.runtime.is_plain_fare(recipe.id),Some(content.plain_fare(recipe)),"{}",recipe.name);
+        assert_eq!(content.runtime.taught_by_book(recipe.id),Some(!content.trade_recipe(recipe)),"{}",recipe.name);
+    }
+}

@@ -748,6 +748,7 @@ pub struct RuntimeRefs {
     /// order: what the price of cooking one's own meal is the cheapest of. Static pack facts, so
     /// worked out once instead of at every deliberation.
     plain_cooking_recipes: Option<Vec<RecipeId>>,
+    plain_fare: Option<Vec<bool>>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -783,7 +784,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, plain_cooking_recipes: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, plain_cooking_recipes: None, plain_fare: None,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -853,6 +854,7 @@ impl RuntimeRefs {
         for positions in [&self.book_teaching, &self.book_items, &self.temperings].into_iter().flatten() {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(groups)=&self.food_groups {bytes += backing(groups.capacity(), core::mem::size_of::<Option<crate::FoodGroup>>());}
         if let Some(ids)=&self.plain_cooking_recipes {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
+        if let Some(flags)=&self.plain_fare {bytes += backing(flags.capacity(), core::mem::size_of::<bool>());}
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -887,6 +889,9 @@ impl RuntimeRefs {
     pub fn recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
         self.recipes_by_skill.as_ref().expect("resolve content runtime before querying craft recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
     }
+    /// Whether a book teaches `recipe`, if the pack has been resolved: `None` when it has not.
+    #[inline]
+    pub fn taught_by_book(&self,recipe:RecipeId)->Option<bool> {self.book_recipe_ids.as_ref().map(|ids|ids.binary_search(&recipe).is_ok())}
     /// The sorted unique recipes taught by any book in a resolved pack.
     #[inline]
     pub fn book_taught_recipes(&self)->&[RecipeId] {
@@ -899,6 +904,9 @@ impl RuntimeRefs {
     }
     /// The cooking recipes of a resolved pack that make a plain meal, in source order.
     #[inline]
+    /// Whether `recipe` is plain fare, if the pack has been resolved: `None` when it has not.
+    #[inline]
+    pub fn is_plain_fare(&self,recipe:RecipeId)->Option<bool> {self.plain_fare.as_ref().map(|flags|flags[recipe.index()])}
     pub fn plain_cooking_recipes(&self) -> &[RecipeId] {
         self.plain_cooking_recipes.as_deref().expect("resolve content runtime before querying plain cooking recipes")
     }
@@ -1121,6 +1129,7 @@ impl Content {
             });
         }
         // A pack with no cooking craft has no plain meal to cook, which is an empty list, not an unresolved one.
+        runtime.plain_fare = Some(self.recipes.iter().map(|recipe| self.plain_fare(recipe)).collect());
         runtime.plain_cooking_recipes = Some(match runtime.skill(SkillName::Cooking) {
             Some(cooking) => runtime.recipes_for_skill(cooking).iter().copied().filter(|id| { let recipe = &self.recipes[id.index()]; self.makes_dish(recipe, false) && self.plain_fare(recipe) }).collect(),
             None => Vec::new(),

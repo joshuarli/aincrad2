@@ -23,7 +23,9 @@ pub fn own_craft(view: &AgentView<'_>, content: &Content) -> Option<SkillId> {
 /// handed it down to them, which need no slotted craft; and they know it or it is the craft's own trade.
 pub fn can_follow(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> bool {
     let handed_down = view.me.making.handed_down.iter().any(|handed| handed.recipe == recipe.id);
-    (craft_proficiency(view, recipe.craft).is_some() || content.plain_fare(recipe) || handed_down) && (view.me.making.recipes.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe))
+    let plain_fare = || content.runtime.is_plain_fare(recipe.id).unwrap_or_else(|| content.plain_fare(recipe));
+    let trade_recipe = || content.runtime.taught_by_book(recipe.id).map_or_else(|| content.trade_recipe(recipe), |taught| !taught);
+    (craft_proficiency(view, recipe.craft).is_some() || plain_fare() || handed_down) && (view.me.making.recipes.binary_search(&recipe.id).is_ok() || trade_recipe())
 }
 
 /// The recipe that would temper the weapon in hand once more, if it can take more.
