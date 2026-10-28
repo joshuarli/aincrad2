@@ -5,6 +5,7 @@ pub mod chance;
 pub mod renown;
 mod incidents;
 mod presence;
+mod settling;
 mod service_log;
 mod impressions;
 mod minds;

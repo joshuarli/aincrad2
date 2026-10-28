@@ -95,7 +95,7 @@ pub struct Player {
     pub id:PlayerId, pub name:NameId, pub gender:a2_base::Gender, pub controller:Controller, pub life:Life,
     pub body:Body, pub activity:Option<Activity>, pub wake_gen:u32,
     pub group:Option<crate::guilds::Membership>,
-    pub party:Option<PartyId>, pub raid:Option<RaidId>,
+    pub party:Option<PartyId>, pub raid:Option<RaidId>, pub settling:crate::settling::Settling,
     /// The expedition they are out on: none for someone standing in a safe place.
     pub expedition:Option<ExpeditionId>, pub wallet:u32,
     pub policy:Policy, pub inventory:BTreeMap<ItemKindId,u16>, pub unique_items:Vec<ItemId>,

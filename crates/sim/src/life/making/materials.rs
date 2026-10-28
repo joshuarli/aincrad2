@@ -593,7 +593,7 @@ pub(crate) mod tests {
     #[test]
     fn a_makers_known_recipe_reserves_its_key_before_the_loot_turn() {
         let mut content=pack();
-        content.careers.push(CareerDef {id:CareerId(0),name:"smith".into(),slot:Some(SMITHING),goals:Vec::new(),considerations:Vec::new()});
+        content.careers.push(CareerDef {id:CareerId(0),name:"smith".into(),slot:Some(SMITHING),goals:Vec::new(),considerations:Vec::new(),settled:None});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         let maker=PlayerId(0);
         world.players[maker.index()].slots[1]=Some(SMITHING);

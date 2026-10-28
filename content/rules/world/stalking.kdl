@@ -88,6 +88,7 @@ consideration "keeps-to-themselves" {
 // Someone who would sooner walk the hedges after hares than fight for a living. A good fighter
 // is no better at it for being one, and someone who cannot fight can live by it.
 career "stalker" {
+    settled xp=30 col=1 skill=17
     slot "stalking"
     goal "work-the-land" weight=900
     goal "keep-company" weight=300

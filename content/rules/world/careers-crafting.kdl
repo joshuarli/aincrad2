@@ -8,6 +8,7 @@ pack "world"
 // the forge or the counter. The brewer is drawn by missing home and is left out of that.
 
 career "tailor" {
+    settled xp=80 col=0 skill=2
     slot "tailoring"
     goal "practice-craft" weight=900
     goal "earn-col" weight=500
@@ -21,6 +22,7 @@ career "tailor" {
 }
 
 career "carpenter" {
+    settled xp=31 col=5 skill=1
     slot "carpentry"
     goal "practice-craft" weight=900
     goal "earn-col" weight=500
@@ -34,6 +36,7 @@ career "carpenter" {
 }
 
 career "cook" {
+    settled xp=25 col=0 skill=2
     slot "cooking"
     goal "practice-craft" weight=900
     goal "earn-col" weight=500
@@ -48,6 +51,7 @@ career "cook" {
 }
 
 career "brewer" {
+    settled xp=12 col=0 skill=0
     slot "mixing"
     goal "practice-craft" weight=900
     goal "earn-col" weight=600

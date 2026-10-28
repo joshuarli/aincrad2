@@ -492,7 +492,7 @@ mod tests {
     /// The fixture with a hunter's career and the facts by which one is known.
     fn hunting_scene()->Scene {
         let mut content=pack();
-        content.careers.push(CareerDef {id:CareerId(0),name:"hunter".into(),slot:None,goals:Vec::new(),considerations:Vec::new()});
+        content.careers.push(CareerDef {id:CareerId(0),name:"hunter".into(),slot:None,goals:Vec::new(),considerations:Vec::new(),settled:None});
         content.quests.push(a2_content::QuestDef {id:QuestId(0),name:"wanted".into(),location:TOWN,needs:AMBER,quantity:1,reward:ItemKindId(0),teaches:Vec::new()});
         Scene::new(content)
     }
@@ -571,7 +571,7 @@ mod tests {
     /// a dealer in bulk. A plain blade burns six of metal, and a stall holds three of a thing.
     fn trading_scene()->Scene {
         let mut content=pack();
-        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new()});}
+        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new(),settled:None});}
         content.crafting.stock_pieces=3;content.crafting.maker_discount=800;
         // Ten units of bulk go to a place of a pack, which is also what a small load is.
         content.household.places.stock=10;
@@ -723,7 +723,7 @@ mod tests {
     #[test]
     fn a_dealer_carries_a_load_to_the_town_that_pays_enough_more_for_it() {
         let mut content=pack();
-        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new()});}
+        for (id,name,slot) in [(0,"hunter",None),(1,"smith",Some(SMITHING)),(2,"merchant",None)] {content.careers.push(CareerDef {id:CareerId(id),name:name.into(),slot,goals:Vec::new(),considerations:Vec::new(),settled:None});}
         content.crafting.maker_discount=800;
         // The hollow is made a second town that deals in bulk, and pays half as much again for hide and a tenth more for metal.
         content.locations[HOLLOW.index()].safe=true;

@@ -103,6 +103,7 @@ definition!(#[derive(Default)] TuningDef {
     // and every fighter of a raid or a party goes in with the surest belief any of them holds. Not
     // calibrated, so that an overlay can set it.
     pooled_muster_briefing: u16,
+    settle_full_every: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,
@@ -323,7 +324,8 @@ definition!(
     /// decided it most was" and begin "weighed for it". Nothing in the simulation reads it.
     ConsiderationDef { id:ConsiderationId, name:String, says:String, input:String, argument:Option<ConsiderationArgument>, curve:CurveId, weight:u16 });
 definition!(WeightedConsideration { consideration:ConsiderationId, gate:bool });
-definition!(CareerDef { id:CareerId, name:String, slot:Option<SkillId>, goals:Vec<(GoalKindId,u16)>, considerations:Vec<WeightedConsideration> });
+definition!(CareerDef { id:CareerId, name:String, slot:Option<SkillId>, goals:Vec<(GoalKindId,u16)>, considerations:Vec<WeightedConsideration>, settled:Option<SettledRates> });
+definition!(SettledRates { xp:u16, col:u16, skill:u16 });
 definition!(GoalAbandonDef { condition:String, days:u16 });
 definition!(GoalDef { id:GoalKindId, name:String, complete:String, abandon_after_failures:u16, abandon_if:Vec<GoalAbandonDef>, methods:Vec<MethodId> });
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

@@ -281,7 +281,7 @@ fn player_backing(player: &Player) -> u64 {
     let Player {
         id: _, name: _, gender: _, controller: _, life: _, body: _, activity,
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {life:_,blood:_,stabilized_ticks:_,stabilization_checked:_,next_injury:_,injuries,build,equipment}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
-        wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
+        wake_gen: _, group: _, party: _, raid: _, settling: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, incidents, impressions, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
@@ -574,7 +574,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, presumed_limit: _, pooled_muster_briefing: _, answer_prior: _, approach_floor: _, expect_weight: _, impression_limit: _, gate_fee: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, presumed_limit: _, pooled_muster_briefing: _, settle_full_every: _, answer_prior: _, approach_floor: _, expect_weight: _, impression_limit: _, gate_fee: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
@@ -942,7 +942,7 @@ fn weighted_consideration_backing(value: &a2_content::WeightedConsideration) -> 
 
 fn career_def_backing(value: &a2_content::CareerDef) -> u64 {
     let a2_content::CareerDef {
-        id: _, name, slot: _, goals, considerations,
+        id: _, name, slot: _, goals, considerations, settled: _,
     } = value;
     string_backing(name)
         + vec_backing(goals)
@@ -1463,7 +1463,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4232,272,376,36,144,112,2,6,4,8,20),"a native player is 4,232 B inline, including the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4248,272,376,36,144,112,2,6,4,8,20),"a native player is 4,248 B inline, including the 16 B of settled-day times, the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

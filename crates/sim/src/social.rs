@@ -2669,7 +2669,7 @@ mod tests {
         let mut w=native_fixture();
         let c=std::sync::Arc::make_mut(&mut w.content);
         c.tuning.emergency_hp=200;c.tuning.emergency_fatigue=800;
-        c.careers=vec![CareerDef {id:CareerId(0),name:"frontliner".into(),slot:None,goals:vec![(GoalKindId(0),700)],considerations:vec![]}];
+        c.careers=vec![CareerDef {id:CareerId(0),name:"frontliner".into(),slot:None,goals:vec![(GoalKindId(0),700)],considerations:vec![],settled:None}];
         c.goals=vec![GoalDef {id:GoalKindId(0),name:"clear-boss".into(),complete:"boss-defeated".into(),abandon_after_failures:3,abandon_if:vec![],methods:vec![MethodId(0)]}];
         c.verbs=vec![VerbDef {id:VerbId(0),name:"travel".into(),kind:VerbKind::Action,resolver:"travel".into(),describe:String::new(),min_minutes:1,max_minutes:60,fatigue_per_hour:0,learns:vec![],chronicles:vec![]}];
         c.methods=vec![MethodDef {id:MethodId(0),name:"continue-formed-raid".into(),says:String::new(),goal:GoalKindId(0),min_minutes:60,considerations:vec![],steps:vec![StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("own-raid-boss-room".into()),argument:None,until:None}]}];

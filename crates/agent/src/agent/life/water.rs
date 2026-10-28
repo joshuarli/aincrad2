@@ -381,7 +381,7 @@ mod tests {
         let step = |verb, selector: &str| StepDef { operator: StepOperator::Verb(VerbId(verb)), selector: Some(selector.into()), argument: None, until: None };
         content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "fish-the-best-water".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![],
             steps: vec![step(0, "fishing-water"), StepDef { until: Some("creel-full".into()), ..step(2, "fishing-water") }, step(0, "nearest-safe-town")] });
-        content.careers.push(CareerDef { id: ANGLER, name: "angler".into(), slot: Some(FISHING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] });
+        content.careers.push(CareerDef { id: ANGLER, name: "angler".into(), slot: Some(FISHING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] ,settled:None});
         content
     }
     fn belief(kind: FactKindId, a: u32, b: u32, value: i32) -> BeliefStatus { BeliefStatus { fact: FactRef { kind, a, b }, value, ..zone_belief(0, 0) } }

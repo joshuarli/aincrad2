@@ -95,7 +95,7 @@ mod tests {
     fn four()->World {
         let mut content=crate::tests::fixture();
         content.population.count=4;content.names=vec!["One".into(),"Two".into(),"Three".into(),"Four".into()];
-        for (id,name) in [(SMITH,"smith"),(HUNTER,"hunter")] {content.careers.push(CareerDef {id,name:name.into(),slot:None,goals:Vec::new(),considerations:Vec::new()});}
+        for (id,name) in [(SMITH,"smith"),(HUNTER,"hunter")] {content.careers.push(CareerDef {id,name:name.into(),slot:None,goals:Vec::new(),considerations:Vec::new(),settled:None});}
         // A fact about a person, as reputation is: the one kind of thing still believed of people.
         content.facts.push(FactKindDef {id:FactKindId(0),name:"reputation".into(),args:vec![FactType::Player,FactType::Aspect],value:FactType::Opinion,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:100,cap:40});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);

@@ -321,6 +321,7 @@ consideration "medic-slot-cost" {
 }
 
 career "medic" {
+    settled xp=28 col=192 skill=7
     slot "first-aid"
     goal "keep-company" weight=800
     goal "earn-col" weight=500

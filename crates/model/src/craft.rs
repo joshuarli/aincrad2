@@ -79,7 +79,7 @@ mod tests {
     fn recipe_content()->Content {
         let mut content=Content::empty("craft-groups");
         for (raw,name) in [(0,"smithing"),(1,"mixing"),(2,"empty"),(3,"bespoke")] {content.skills.push(SkillDef {id:SkillId(raw),name:name.into()});}
-        for (raw,slot) in [(0,None),(1,Some(SkillId(0))),(2,Some(SkillId(1))),(3,Some(SkillId(2))),(4,Some(SkillId(3)))] {content.careers.push(CareerDef {id:CareerId(raw),name:format!("career-{raw}"),slot,goals:Vec::new(),considerations:Vec::new()});}
+        for (raw,slot) in [(0,None),(1,Some(SkillId(0))),(2,Some(SkillId(1))),(3,Some(SkillId(2))),(4,Some(SkillId(3)))] {content.careers.push(CareerDef {id:CareerId(raw),name:format!("career-{raw}"),slot,goals:Vec::new(),considerations:Vec::new(),settled:None});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Book),(2,ItemKind::Prosthetic)] {content.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("item-{raw}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:None});}
         let rows=[(0,Made::Part(Part::Grip),vec![(Stock::Hide,2),(Stock::Hide,3)],0),(1,Made::Part(Part::Cask),vec![(Stock::Metal,9)],0),(0,Made::Part(Part::Fittings),vec![(Stock::Hide,8)],0),(0,Made::Item(ItemKindId(2)),vec![(Stock::Wood,15)],0),(3,Made::Tempering {plus:1,success:Permille::ONE},vec![(Stock::Hide,20)],0),(0,Made::Part(Part::Fittings),vec![(Stock::Wood,4)],100),(0,Made::Part(Part::Cask),vec![(Stock::Hide,6)],80)];
         for (raw,(skill,makes,fuel,difficulty)) in rows.into_iter().enumerate() {content.recipes.push(RecipeDef {id:RecipeId(u16::try_from(raw).unwrap()),name:format!("recipe-{raw}"),craft:SkillId(skill),station:Station::Forge,tier:ItemRarity::Common,makes,quantity:1,difficulty,minutes:60,fuel,parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});}
@@ -121,7 +121,7 @@ mod tests {
     #[test]
     fn no_career_craft_needs_no_resolved_recipe_membership() {
         let mut content=Content::empty("no-career-craft");
-        content.careers.push(CareerDef {id:CareerId(0),name:"no craft".into(),slot:None,goals:Vec::new(),considerations:Vec::new()});
+        content.careers.push(CareerDef {id:CareerId(0),name:"no craft".into(),slot:None,goals:Vec::new(),considerations:Vec::new(),settled:None});
         let mut observed=observed();
         for career in [None,Some(CareerId(0))] {
             observed.mind.career=career;let view=AgentView::from_observation(&observed);

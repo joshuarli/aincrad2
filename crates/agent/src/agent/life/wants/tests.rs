@@ -37,7 +37,7 @@ fn brook() -> Brook {
     content.recipes.push(RecipeDef { id: RecipeId(u16::try_from(content.recipes.len()).unwrap()), name: "trout-supper".into(), craft: COOKING, station: Station::Kitchen, tier: ItemRarity::Uncommon, makes: Made::Item(supper), quantity: 1,
         difficulty: 0, minutes: 60, fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: vec![(IngredientNeed::Item(trout), 2), (IngredientNeed::Item(salt), 1)], servings: Some(4), batch_days: 0, ages: false, needs_cask: false });
     let angler = CareerId(u16::try_from(content.careers.len()).unwrap());
-    content.careers.push(CareerDef { id: angler, name: "angler".into(), slot: Some(FISHING), goals: Vec::new(), considerations: Vec::new() });
+    content.careers.push(CareerDef { id: angler, name: "angler".into(), slot: Some(FISHING), goals: Vec::new(), considerations: Vec::new() ,settled:None});
     content.verbs.push(VerbDef { id: VerbId(u16::try_from(content.verbs.len()).unwrap()), name: "fish".into(), kind: VerbKind::Action, resolver: "fish".into(), describe: String::new(), min_minutes: 60, max_minutes: 240, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
     content.angling.worth_by_grade = [700, 1000, 1300, 1700, 2500];
     content.patronage = PatronageDef { want_days: 2, want_markup: 1500, alms_below: 10, alms_wait: 180, out_of_season: 1500, ..Default::default() };

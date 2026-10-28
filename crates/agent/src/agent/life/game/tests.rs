@@ -44,7 +44,7 @@ fn fields() -> Content {
     let step = |verb, selector: &str| StepDef { operator: StepOperator::Verb(VerbId(verb)), selector: Some(selector.into()), argument: None, until: None };
     content.methods.push(MethodDef { says: String::new(), id: MethodId(1), name: "stalk-the-best-ground".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![],
         steps: vec![step(0, "stalking-ground"), StepDef { until: Some("game-bag-full".into()), ..step(2, "stalking-ground") }, step(0, "nearest-safe-town")] });
-    content.careers.push(CareerDef { id: STALKER, name: "stalker".into(), slot: Some(STALKING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] });
+    content.careers.push(CareerDef { id: STALKER, name: "stalker".into(), slot: Some(STALKING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] ,settled:None});
     content.leisure.day = a2_content::DayDef { wake: 360, night_from: 1380, late_per_level: 0, night_urge: 3000, work_urge: 3000, keep_days: 3, meals_a_day: 2 };
     content.leisure.evening_from = 1080;
     content.locations[0].inn_price = 10;

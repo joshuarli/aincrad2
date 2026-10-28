@@ -109,7 +109,7 @@ mod brewing_tests {
         let mixing = SkillId(u16::try_from(content.skills.len()).unwrap());
         content.skills.push(SkillDef { id: mixing, name: "mixing".into() });
         let career = CareerId(u16::try_from(content.careers.len()).unwrap());
-        content.careers.push(CareerDef { id: career, name: "brewer".into(), slot: Some(mixing), goals: vec![(GoalKindId(0), 600)], considerations: Vec::new() });
+        content.careers.push(CareerDef { id: career, name: "brewer".into(), slot: Some(mixing), goals: vec![(GoalKindId(0), 600)], considerations: Vec::new() ,settled:None});
         let ale = ItemKindId(u16::try_from(content.items.len()).unwrap());
         content.items.push(ItemKindDef { id: ale, name: "ale".into(), kind: ItemKind::Drink, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 12, sell_price: 3, weapon_type: None, armor_slot: None });
         let recipe = RecipeId(u16::try_from(content.recipes.len()).unwrap());

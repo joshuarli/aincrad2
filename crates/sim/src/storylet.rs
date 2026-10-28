@@ -605,7 +605,7 @@ mod tests {
         for id in 0..3 {content.locations.push(a2_content::LocationDef {id:LocationId(id),name:format!("place-{id}"),kind:if id==0 {a2_content::LocationKind::Town}else{a2_content::LocationKind::Field},safe:id==0,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});}
         content.bosses.push(a2_content::BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:vec![],sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:1,raid_min_size:1});
         content.facts.push(FactKindDef {id:FactKindId(1),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::new(300),news:Permille::new(900),decay_per_day:0,floor:0,cap:256,price:20,lie_allowed:false,truth:None,track:false});
-        for (id,name) in [(0,"smith"),(1,"frontliner")] {content.careers.push(a2_content::CareerDef {id:CareerId(id),name:name.into(),slot:None,goals:vec![],considerations:vec![]});}
+        for (id,name) in [(0,"smith"),(1,"frontliner")] {content.careers.push(a2_content::CareerDef {id:CareerId(id),name:name.into(),slot:None,goals:vec![],considerations:vec![],settled:None});}
         view.mind.career=Some(CareerId(0));view.beliefs.clear();view.map.places=vec![LocationId(0),LocationId(2)];
         view.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(1),minutes:20,open:true},MapWay {from:LocationId(1),to:LocationId(2),minutes:30,open:true}];
         view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
@@ -766,7 +766,7 @@ mod tests {
         content.storylets[0].roles.clear();
         content.storylets[0].requires = vec!["can-recruit-raid".into()];
         view.me.level = 8;
-        content.careers.push(a2_content::CareerDef { id: CareerId(0), name: "frontliner".into(), slot: None, goals: vec![], considerations: vec![] });
+        content.careers.push(a2_content::CareerDef { id: CareerId(0), name: "frontliner".into(), slot: None, goals: vec![], considerations: vec![] ,settled:None});
         view.mind.career = Some(CareerId(0));
         assert!(offers(&view, &content, 42).is_empty());
         for id in 0..8 {
@@ -950,7 +950,7 @@ mod tests {
     fn indexed_selectors_match_scanning_with_sparse_beliefs_in_a_crowd() {
         let (mut content, mut view) = fixture();
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
-            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
+            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] ,settled:None});
         }
         for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
@@ -987,7 +987,7 @@ mod tests {
     fn role_selectors_follow_subjective_occupations_and_remote_friends() {
         let (mut content, mut view) = fixture();
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
-            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
+            content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] ,settled:None});
         }
         for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });

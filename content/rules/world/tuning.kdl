@@ -161,6 +161,7 @@ tuning {
     // the earlier muster, which told every raider's pattern beliefs to all of them when the raid
     // formed and sent every fighter in with the surest belief any of the group held.
     pooled-muster-briefing 0
+    settle-full-every 480
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0

@@ -66,7 +66,7 @@ pub(super) fn pack() -> Content {
         content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(id), name: format!("risk-{id}"), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(0))), curve: CurveId(id), weight: 1000 });
     }
     for id in 0..2 {
-        content.careers.push(CareerDef { id: CareerId(id), name: format!("career-{id}"), slot: if id == 1 { Some(SkillId(1)) } else { None }, goals: vec![(GoalKindId(0), 600)], considerations: vec![WeightedConsideration { consideration: ConsiderationId(id), gate: false }] });
+        content.careers.push(CareerDef { id: CareerId(id), name: format!("career-{id}"), slot: if id == 1 { Some(SkillId(1)) } else { None }, goals: vec![(GoalKindId(0), 600)], considerations: vec![WeightedConsideration { consideration: ConsiderationId(id), gate: false }] ,settled:None});
     }
     content.goals.push(GoalDef { id: GoalKindId(0), name: "level-up".into(), complete: "level-at-least".into(), abandon_after_failures: 3, abandon_if: Vec::new(), methods: vec![MethodId(0)] });
     content.verbs.push(VerbDef { id: VerbId(0), name: "travel".into(), kind: VerbKind::Action, resolver: "travel".into(), describe: "Travel".into(), min_minutes: 20, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });

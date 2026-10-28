@@ -276,7 +276,7 @@ mod tests {
         assert!(!ends(&scene,PUPIL,MASTER)&&!ends(&scene,MASTER,PUPIL));
         scene.observers[PUPIL.index()].me.col=19;
         assert!(ends(&scene,PUPIL,MASTER));
-        scene.content.careers.push(CareerDef {id:CareerId(0),name:"scout".into(),slot:Some(SEARCHING),goals:Vec::new(),considerations:Vec::new()});
+        scene.content.careers.push(CareerDef {id:CareerId(0),name:"scout".into(),slot:Some(SEARCHING),goals:Vec::new(),considerations:Vec::new(),settled:None});
         scene.observers[MASTER.index()].mind.career=Some(CareerId(0));
         assert!(ends(&scene,MASTER,PUPIL));
     }
