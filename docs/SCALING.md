@@ -196,7 +196,11 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    at 10,000 people (10 floors, 20 days, seed 3) is 22 percent of the time people in a party or raid, 21 fighting
    careers in the front floor's town, 21 people in town due their full decision, 20 people out in a field, 9 those
    bound for the boss and 6 answering messages; settled turns are 23 percent of turns and 0.7 of the time. The
-   hunting life, alone or in a party, is most of what remains. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
+   hunting life, alone or in a party, is most of what remains. The owner kept fights at the front real. Settling
+   lone hunting below the front by measured outcomes (four 2,000-person seeds: about 14 XP and 5 col an hour,
+   four deaths in 94,000 hours) held sixteen 500-person seeds but saved 2 percent at 10,000 people while deaths
+   fell from 109 to 71 and floor 2 cleared three days later; it was not kept. Below the front, solo hunting is
+   neither costly nor safe enough to settle. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
    decisions still taken in full is 36 percent people at the front, 19 in a party or raid, 16 answering an unread
    message, 15 in town but due a full decision or a commitment, 9 out in a field and 4 bound for the boss; settled
    turns are 15 percent of turns and 0.3 of the time. Answering a message without a full decision and settling a
