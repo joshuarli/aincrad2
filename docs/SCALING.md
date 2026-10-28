@@ -193,7 +193,9 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    decisions still taken in full is 36 percent people at the front, 19 in a party or raid, 16 answering an unread
    message, 15 in town but due a full decision or a commitment, 9 out in a field and 4 bound for the boss; settled
    turns are 15 percent of turns and 0.3 of the time. Answering a message without a full decision and settling a
-   party behind the front are the next forms by size.
+   party behind the front are the next forms by size. Leaving a settled person's messages unread until their next
+   full decision saves 13 percent at 500 people but was not kept: kept commitments fell 14 percent and career
+   changes 3 percent beyond the seed spread.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
