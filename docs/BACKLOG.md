@@ -32,6 +32,11 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   index and [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches) change run
   hashes. Inputs and propagation were byte-identical on the runs compared, so stage results should
   stand, but stages A and B ([BALANCE](BALANCE.md#open)) were not re-run on the final tree.
+- **A by-hand fight probe clones the whole `World`.** For each finished travel, hunt, explore or boss
+  episode where someone in the group fights `ByHand`, `advance_bounded_within` in
+  `crates/sim/src/world.rs` clones the world to see whether a fight stops for a choice. Heuristic agents
+  spawn `Habit` and never reach it, so it costs nothing in the headless batch path; it matters for live
+  and external sessions. Probe without the clone when those return to scope.
 - **Branches left unmerged.** `fix/memory-audit-lifecycle` (conflicts in seven places; it removes a
   memory capture that `main` has since added, and its own message calls it incomplete),
   `park/visual-acceptance-review` (parked on purpose), and the remotes `campaign-webgame` and
