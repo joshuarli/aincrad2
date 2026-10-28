@@ -27,7 +27,7 @@ mod tests {
     fn profile_rejects_duplicate_unknown_missing_and_integer_overflow() {
         let profile=CalibrationProfile::baseline();
         let original=String::from_utf8(encoded(&profile)).unwrap();
-        for invalid in [original.replacen("\"format\":1","\"format\":1,\"format\":1",1),original.replacen("\"format\":1","\"format\":1,\"surprise\":1",1),original.replacen("\"parent_digest\":null,","",1),original.replacen("\"gossip_facts\":2,","",1),original.replacen("\"travel\":1000","\"travel\":4294967296",1)] {
+        for invalid in [original.replacen("\"format\":1","\"format\":1,\"format\":1",1),original.replacen("\"format\":1","\"format\":1,\"surprise\":1",1),original.replacen("\"parent_digest\":null,","",1),original.replacen("\"gossip_facts\":null,","",1),original.replacen("\"travel\":1000","\"travel\":4294967296",1)] {
             assert!(decode(invalid.as_bytes()).is_err(),"{invalid}");
         }
         let mut invalid=profile.clone(); invalid.controls.world_physics.treatment_min_time_share=0;
@@ -63,7 +63,7 @@ mod tests {
     fn complete_profile_serialization_lists_nullable_overrides_in_the_catalogue() {
         let value=serde_json::to_value(CalibrationProfile::baseline()).unwrap();
         assert!(value["parent_digest"].is_null(),"a root profile states its null parent explicitly");
-        assert!(value["controls"]["tuning"]["gossip_facts"].is_number());
+        assert!(value["controls"]["tuning"]["gossip_facts"].is_null(),"an unset override is listed as null");
         let catalogue=catalogue();
         assert!(catalogue.windows(2).all(|pair|pair[0].key<pair[1].key));
         assert!(catalogue.iter().all(|parameter|parameter.key.starts_with("controls.")));

@@ -109,7 +109,7 @@ tuning {
     obligation-relationship-weight 300
     // Social opportunity trait threshold in permille; raid meeting grace in minutes.
     offer-trait-threshold 600
-    raid-grace-minutes 60
+    raid-grace-minutes 180
     // A raid gives twelve hours for word, current work and travel to its meeting.
     raid-notice-minutes 720
     // Confidence multiplier per information hop in permille; daily relationship decay weights in points.

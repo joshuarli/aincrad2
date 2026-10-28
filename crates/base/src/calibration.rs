@@ -1136,11 +1136,7 @@ pub const CALIBRATION: Calibration<'static> = Calibration {
     world_policy: WorldPolicies::NONE,
     battle_policy: BattlePolicies::NONE,
     // Put exact scalar overrides here, for example raid_grace_minutes: Some(90).
-    tuning: TuningOverrides {
-        raid_grace_minutes: Some(180),
-        gossip_facts: Some(2),
-        ..TuningOverrides::NONE
-    },
+    tuning: TuningOverrides::NONE,
 };
 
 impl<'a> Calibration<'a> {

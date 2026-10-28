@@ -103,7 +103,7 @@ turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 | `join-announced-raid` | `occupation-frontliner`, `knows-boss` | `known-raid-organizer`, trustworthy | propose a raid sign-up, window two days |
 | `make-new-friend` | `loyal` | `nearby-player`, trustworthy | propose friendship |
 | `warn-a-friend` | none | `friend`; `impression-subject` of whom the actor holds `borne-out` | tell a friend standing by the incidents that impression rests on (the teller's own, as held), by the ordinary `Tell`; weight 600, cooldown a week for the same friend and subject |
-| `frontliner-organizes-raid` | `occupation-frontliner`, `can-recruit-raid`, `safe-town` | none | announce a raid at the current place, a safe place on the boss's floor, `window-minutes` (720) ahead, lasting `raid-grace-minutes` (authored 60; shipped 180 via the `Calibration::tuning` override, see [BALANCE](BALANCE.md#calibration-in-force)) |
+| `frontliner-organizes-raid` | `occupation-frontliner`, `can-recruit-raid`, `safe-town` | none | announce a raid at the current place, a safe place on the boss's floor, `window-minutes` (720) ahead, lasting `raid-grace-minutes` (180, authored in `tuning.kdl`) |
 
 **What the other is presumed to hold.** `share-useful-discovery` leaves out, for each listener, the facts the actor
 takes that listener to hold at the value the actor holds them at, and fills the `gossip-facts` from what is next;
