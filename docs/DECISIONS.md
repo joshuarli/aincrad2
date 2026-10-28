@@ -1862,4 +1862,9 @@ the people of one town behind the front together for a day: their work, food and
 runs, and the meals, parties and promises among them by rule, with the deeds and ties those leave. Anyone at full
 detail who reaches one of them, a floor at or above the front, a party or raid, or a Clear Boss goal brings that
 person back to full detail. External controllers are never settled coarsely. It is screened on eight paired seeds
-before it is kept and changes run hashes. *Reversed by* a census showing a smaller unit pays, or by the screen.
+before it is kept and changes run hashes. Its first form is kept: one person at a time, given a full decision every
+`settle-full-every` minutes (480) and otherwise passed by a wait credited with their career's measured day, or a
+night's rest (`crates/sim/src/settling.rs`). It holds the screen and saves a third at 10,000 people (1.21 to 0.83
+ms a player-day, seed 3, 20 days); at 720 minutes floors 2 and 4 cleared later beyond the spread. Settling a
+town's promises among its people is the next form. *Reversed by* a census showing a smaller unit pays, or by the
+screen.

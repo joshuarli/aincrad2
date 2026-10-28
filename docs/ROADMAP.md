@@ -49,9 +49,9 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    is about a fifth of a run and most of its decisions carry acts.
    Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
    Next slice: the coarse layer as [D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)
-   shapes it. A per-person prototype (`exp/settled-day`, [SCALING](SCALING.md#order-of-work) 4a) holds the screen
-   at about a quarter less CPU and no further; what remains is settling a hunting trip, its hunts and its return,
-   by measured outcomes.
+   shapes it. Its per-person form is kept: at 10,000 people a player-day falls from 1.21 to 0.83 ms (10 floors, 20
+   days, seed 3) and eight paired 500-person seeds hold deaths, clear days and careers. What remains toward 0.45 is
+   settling a hunting trip, its hunts and its return, by measured outcomes, and a town's promises among its people.
 3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
    give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
    are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day

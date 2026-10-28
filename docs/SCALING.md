@@ -188,6 +188,8 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    detail anyone above the highest field level of their floor halves the stall (floor 1 +48 at 8 hours, clear
    days and careers held, deaths -4, interval -42 to -2). The pool of people safe in town behind the front caps it
    there; the rest needs a hunting trip, its hunts and its return, settled by measured outcomes as well.
+   The kept form (`settle-full-every` 480) saves 6 percent at 500 people and 32 at 10,000, where more of the
+   population is behind the front.
 5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
    but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
    named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
