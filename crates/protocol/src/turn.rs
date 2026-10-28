@@ -423,6 +423,10 @@ contract! {
         PartyFull,
         BossEngaged,
         LieNotAllowed,
+        /// The turn was refused for a reason none of the other failures names: the actor is dead
+        /// or unknown, the turn has too many acts, an episode is still running, content has been
+        /// retired, or a budget or window does not allow it. It says nothing about whether trying
+        /// again later would work, so callers must not branch on it.
         InvalidParams,
         /// There is no room left where the thing was to be kept.
         NoRoom,
