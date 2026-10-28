@@ -1,7 +1,0 @@
-/* Layout of the floor 1 mock: its dated rows lead with a 72 px day column and a tag sits at the
-   row's middle. The navigation, row columns and floor map are in design.css. */
-/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
-   design.css does not set it. */
-.facts > div { min-width: 120px; }
-.row .when { flex: 0 0 72px; }
-.row .tag { align-self: center; }

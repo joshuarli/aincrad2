@@ -291,44 +291,6 @@ pub fn report(table: &Table) -> String {
     out
 }
 
-fn escape(text: &str) -> String { text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;") }
-
-/// The tables as one standalone page: a win-rate matrix each, coloured by who had the better of it.
-pub fn dashboard(tables: &[Table], budget: &[String]) -> String {
-    let mut out = String::from("<!doctype html><meta charset=\"utf-8\"><title>Battle dashboard</title><style>body{font:14px/1.4 system-ui,sans-serif;margin:2rem;color:#1c1b19;background:#faf8f3}h1{font-size:1.4rem}h2{font-size:1.1rem;margin-top:2.2rem}table{border-collapse:collapse;margin:.6rem 0}th,td{padding:.25rem .45rem;text-align:right;font-variant-numeric:tabular-nums}th{font-weight:600;white-space:nowrap}th.side{text-align:left}td{min-width:2.6rem}td.self{background:#e9e5da;color:#9a958a}p.note{max-width:60rem;color:#4d4a43}.flag{color:#a3261b;font-weight:600}pre{background:#f0ede4;padding:.8rem;overflow:auto}</style><h1>Battle dashboard</h1><p class=\"note\">Each cell is how often the row beats the column, in percent, over duels fought from both sides. Green rows have the better of that pairing, red the worse. Hover a cell for how long the fights ran and what they cost the row.</p>");
-    for table in tables {
-        let _ = write!(out, "<h2>{}</h2><p class=\"note\">{} fights a pairing.", escape(&table.title), table.seeds * 2);
-        let dominant = table.dominant();
-        if dominant.is_empty() { let _ = write!(out, " Nothing wins {}% against {}% of the field.", bounds::DOMINANT_WIN / 10, bounds::DOMINANT_SPREAD / 10); }
-        for (name, beaten, others) in &dominant { let _ = write!(out, " <span class=\"flag\">{} wins {}% or more against {beaten} of {others}.</span>", escape(name), bounds::DOMINANT_WIN / 10); }
-        out.push_str("</p><table><tr><th></th>");
-        for name in &table.names { let _ = write!(out, "<th>{}</th>", escape(name)); }
-        out.push_str("<th>all</th></tr>");
-        let standing = table.standing();
-        for (row, name) in table.names.iter().enumerate() {
-            let _ = write!(out, "<tr><th class=\"side\">{}</th>", escape(name));
-            for (column, cell) in table.cells[row].iter().enumerate() {
-                if row == column { out.push_str("<td class=\"self\">·</td>"); continue; }
-                let rate = cell.win_rate();
-                // From red at no wins through paper at even to green at every win.
-                let (hue, strength) = if rate >= 500 { (140, rate - 500) } else { (8, 500 - rate) };
-                let fights = cell.fights.max(1);
-                let _ = write!(out, "<td style=\"background:hsl({hue} 55% {}%)\" title=\"{} ticks a fight; row dies {}%, maimed {}%, breaks off {}%, unresolved {}%; {}% of its vitality left when it wins\">{}</td>",
-                    96 - strength * 34 / 500, cell.ticks / u64::from(fights), cell.deaths * 100 / fights, cell.maimed * 100 / fights, cell.fled * 100 / fights, cell.unresolved * 100 / fights, (cell.left / u64::from(cell.wins.max(1))) / 10, rate / 10);
-            }
-            let overall = standing.iter().find(|(known, _)| known == name).map_or(0, |(_, rate)| *rate);
-            let _ = write!(out, "<th>{}</th></tr>", overall / 10);
-        }
-        out.push_str("</table>");
-    }
-    if !budget.is_empty() {
-        out.push_str("<h2>What each technique is worth</h2><p class=\"note\">Expected damage a tick at nominal power, and what else each technique does.</p><pre>");
-        for line in budget { out.push_str(&escape(line)); out.push('\n'); }
-        out.push_str("</pre>");
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -368,8 +330,6 @@ mod tests {
         assert_eq!(table.standing()[0], ("tyrant".to_owned(), 800));
         assert_eq!((table.total(0).fights, table.total(0).wins, table.total(1).wins), (500, 400, 3 * 80 + 20 + 50));
         assert!(report(&table).contains("tyrant             wins  80.0% of its fights, dies in  0.0%, breaks off in  0.0%, 0 ticks a fight"), "{}", report(&table));
-        let page = dashboard(&[table], &["slash: 1.0 a tick".to_owned()]);
-        assert!(page.contains("tyrant wins 70% or more against 5 of 5") && page.contains("<td class=\"self\">") && page.contains("slash: 1.0 a tick"));
     }
 
     #[test]

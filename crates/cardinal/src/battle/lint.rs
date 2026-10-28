@@ -427,26 +427,6 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
     Ok(())
 }
 
-/// Expected damage per tick of every damaging ability at its nominal power, and which
-/// stand far above the rest. A report, not a rule: an outlier is a question, not an error.
-pub fn budget_report(pack: &BattlePack) -> Vec<String> {
-    let mut rows: Vec<(String, i64)> = Vec::new();
-    for ability in &pack.abilities {
-        let mut power: i64 = 0;
-        walk(&ability.effects, &mut |effect| if let Effect::Damage(spec) = effect {
-            let base = match spec.power { Power::Fixed(power) => i64::from(power), Power::Weapon => 14 };
-            power += base * i64::from(spec.scale) / 1000;
-        });
-        let ticks = i64::from(ability.startup + ability.active + ability.recovery).max(1);
-        if power > 0 && ability.reaction.is_none() { rows.push((ability.name.clone(), power * 1000 / ticks)); }
-    }
-    let mut sorted: Vec<i64> = rows.iter().map(|(_, rate)| *rate).collect();
-    sorted.sort_unstable();
-    let median = sorted.get(sorted.len() / 2).copied().unwrap_or(0).max(1);
-    rows.sort_by_key(|(name, rate)| (std::cmp::Reverse(*rate), name.clone()));
-    rows.into_iter().map(|(name, rate)| format!("{name}: {}.{:03} damage per tick{}", rate / 1000, rate % 1000, if rate > median * 2 { "  <-- more than twice the median" } else { "" })).collect()
-}
-
 #[cfg(test)]
 mod semantic_tests {
     use std::path::PathBuf;

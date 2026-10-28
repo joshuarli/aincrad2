@@ -1,8 +1,0 @@
-/* Layout shared by the group, location and expedition sheets: two lists of equal weight use
-   design.css's .cols and their sections sit flush at the top. */
-/* In these sheets a remark inside a row stands a step off the name. Other sheets are drawn flush, so
-   design.css does not set it. */
-.row .detail { margin-left: var(--s2); }
-.row > .detail:last-child { margin-left: 0; }
-.cols { align-items: start; margin-top: var(--s4); }
-.cols > .section, .cols > div > .section:first-child { margin-top: 0; }

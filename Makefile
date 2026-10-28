@@ -11,7 +11,7 @@ DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
-        content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental
+        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -96,9 +96,6 @@ battle-content: ## Compile the battle and narration packs from content/ and the 
 	cargo run --quiet --release -p a2-cardinal -- build-battle content --with tests/battle/content -o target/content/battle-test.pack
 	cargo run --quiet --release -p a2-cardinal -- build-scenarios tests/battle/scenarios \
 		--battle-pack target/content/battle-test.pack -o target/content/scenarios.pack
-
-battle-dashboard: ## battlelab tournament: who beats whom, as runs/battle-review/dashboard.html
-	cargo run --quiet --release -p a2-battlelab -- tournament --dashboard runs/battle-review/dashboard.html
 
 battle-check: ## battlelab check: the battle system's health suites (FULL=1 adds the heavy sweeps)
 	cargo run --quiet --release -p a2-battlelab -- check $(if $(FULL),--full,)

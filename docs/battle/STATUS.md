@@ -72,5 +72,4 @@ for every lint column on the fifteen standard scenarios.
    every sentence; `--tier headline` for the one-sentence form), then `narrate
    boss-floor1-veterans --seed 2 --cell 1`; `battlelab sweep <scenario>` for many seeds,
    `battlelab explain <scenario> --seed N --event ID` for one blow's calculation.
-3. `make battle-dashboard`: who beats whom, and the technique budget.
-4. `make battle-check` (`FULL=1` for the heavy suites).
+3. `make battle-check` (`FULL=1` for the heavy suites).

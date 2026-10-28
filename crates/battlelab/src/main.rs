@@ -45,11 +45,10 @@ Commands:
       Report the first event at which two saved runs diverge.
   bench <SCENARIO> [--fights <FIGHTS>]
       Time fights under each recorder. --fights defaults to 2000.
-  tournament [--seeds <SEEDS>] [--only <TITLE>] [--dashboard <HTML>] [--json]
+  tournament [--seeds <SEEDS>] [--only <TITLE>] [--json]
       Fight every weapon against every weapon and every doctrine against every doctrine; report
       who beats whom and whether anything beats nearly everything. --seeds is the number of
-      seeds a pairing is fought over, each from both sides (default 150). --dashboard also
-      writes the tables and the technique budget as a standalone HTML page. --json prints the
+      seeds a pairing is fought over, each from both sides (default 150). --json prints the
       tables as JSON instead of standings.
   check [--full] [--docs] [--only <SUITE>]
       Run the health suites; nonzero exit on any failure. --full includes the heavy sweeps,
@@ -91,7 +90,7 @@ enum Cmd {
     Html { scenario: String, seed: u64, viewpoint: String, cell: usize, out: PathBuf },
     TraceDiff { a: PathBuf, b: PathBuf },
     Bench { scenario: String, fights: u64 },
-    Tournament { seeds: u32, only: Option<String>, dashboard: Option<PathBuf>, json: bool },
+    Tournament { seeds: u32, only: Option<String>, json: bool },
     Check { full: bool, docs: bool, only: Option<String> },
 }
 
@@ -126,7 +125,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let mut values = Vec::new();
     let (mut seed, mut cell, mut fights, mut seed_count, mut event) = (None::<u64>, None::<usize>, None::<u64>, None::<u32>, None::<u32>);
     let (mut recorder_mode, mut tier, mut viewpoint, mut seeds, mut only) = (None, None, None, None, None);
-    let (mut out, mut dashboard, mut review) = (None::<PathBuf>, None::<PathBuf>, None::<PathBuf>);
+    let (mut out, mut review) = (None::<PathBuf>, None::<PathBuf>);
     let (mut json, mut explain, mut full, mut docs, mut audit_check, mut detail) = (false, false, false, false, false, false);
     while let Some(arg) = parser.next()? {
         // Sources and help are accepted anywhere: before the command they set the defaults for it, after it they override.
@@ -156,7 +155,6 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("explain"), Long("event")) => event = Some(number(&mut parser, "--event")?),
             (Some("bench"), Long("fights")) => fights = Some(number(&mut parser, "--fights")?),
             (Some("tournament"), Long("seeds")) => seed_count = Some(number(&mut parser, "--seeds")?),
-            (Some("tournament"), Long("dashboard")) => dashboard = Some(path(&mut parser)?),
             (Some("measure"), Long("detail")) => detail = true,
             (Some("check"), Long("full")) => full = true,
             (Some("check"), Long("docs")) => docs = true,
@@ -179,7 +177,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "html" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Html { scenario, seed, viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), cell, out: required(out, "--out")? } }
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
         "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
-        "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, dashboard, json } }
+        "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, json } }
         "audit" => {positionals(values,[])?;Cmd::Audit {check:audit_check,review:review.unwrap_or_else(||"docs/battle/semantic-review.json".into())}}
         "check" => {
             positionals(values, [])?;
@@ -280,18 +278,13 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path)?).map_err(Into::into) };
             println!("{}", diff::report(&load(&a)?.log, &load(&b)?.log));
         }
-        Cmd::Tournament { seeds, only, dashboard, json } => {
+        Cmd::Tournament { seeds, only, json } => {
             let lab = Lab::load(&cli.sources)?;
             let tables = a2_battlelab::tournament::standard(&lab, seeds, only.as_deref()).map_err(|error| error.to_string())?;
             if json { println!("{}", serde_json::to_string_pretty(&tables)?); }
             else {
                 for table in &tables { print!("{}", a2_battlelab::tournament::report(table)); }
                 if only.as_deref().is_none_or(|wanted| "Knacks".contains(wanted)) { print!("{}", a2_battlelab::tournament::knack_report(&lab, a2_battlelab::bounds::KNACK_SEEDS)?); }
-            }
-            if let Some(path) = dashboard {
-                if let Some(parent) = path.parent() { std::fs::create_dir_all(parent)?; }
-                std::fs::write(&path, a2_battlelab::tournament::dashboard(&tables, &a2_cardinal::battle::lint::budget_report(&lab.pack)))?;
-                println!("dashboard: {}", path.display());
             }
             let failures = a2_battlelab::tournament::failures(&tables);
             for failure in &failures { eprintln!("FAIL {failure}"); }
@@ -351,8 +344,8 @@ mod tests {
         let Cmd::Run { scenario, seed, recorder, cell, out } = cli.cmd else { panic!("not run") };
         assert_eq!((scenario.as_str(), seed, recorder.as_str(), cell, out), ("duel-mirror", 1, "log", 0, None));
         assert_eq!((cli.sources.content, cli.sources.layer), (PathBuf::from("content"), PathBuf::from("tests/battle/content")));
-        let Cmd::Tournament { seeds, only, dashboard, json } = self::cli(&["tournament"]).cmd else { panic!("not tournament") };
-        assert_eq!((seeds, only, dashboard, json), (a2_battlelab::bounds::TOURNAMENT_SEEDS, None, None, false));
+        let Cmd::Tournament { seeds, only, json } = self::cli(&["tournament"]).cmd else { panic!("not tournament") };
+        assert_eq!((seeds, only, json), (a2_battlelab::bounds::TOURNAMENT_SEEDS, None, false));
     }
 
     #[test]

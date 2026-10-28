@@ -755,8 +755,7 @@ or are dominated on every axis; natural weapons no part of the body can carry; a
 rule that aims a technique tag when an unaimable technique carrying it is held ahead of an
 aimable one; and a species tagged `boss` without a poise or shock gauge or with an ability
 that takes control-tagged statuses off its user (the two ways content could reach
-immunity, which the engine has no flag to forbid). Damage-per-tick outliers are a report
-(`make battle-dashboard`), not a rule.
+immunity, which the engine has no flag to forbid). Damage-per-tick outliers are a question, not a rule.
 
 Bosses are not special engines: they are large body plans with part graphs, several action
 clocks, doctrines the fight's script swaps as phases begin, and parts whose loss removes
@@ -980,8 +979,7 @@ authored minimum raid.
 Not a suite: `battlelab tournament` fights every weapon and every doctrine against every
 other, and the styles against each other with each weapon, and exits nonzero while
 anything wins `DOMINANT_WIN` or more against `DOMINANT_SPREAD` of the field or a style
-cannot be fought with a weapon people are handed (`HANDED_WEAPONS`). `make
-battle-dashboard` writes the tables as a page. Results: [battle/STATUS.md](battle/STATUS.md).
+cannot be fought with a weapon people are handed (`HANDED_WEAPONS`). Results: [battle/STATUS.md](battle/STATUS.md).
 
 ### Tuning a fight
 
@@ -1146,8 +1144,8 @@ Scenario files are in `tests/battle/scenarios/` (format: [battle/GRAMMAR.md](bat
 
 `battlelab --help` is the CLI reference; sources (`--content`, `--layer`, `--scenarios`,
 `--text`) go before or after the command. Cardinal's side is `a2-cardinal build-battle`,
-`build-battle-text`, `build-scenarios` and `check-bridge`; `make battle-content`, `make
-battle-check` and `make battle-dashboard` wrap the common ones.
+`build-battle-text`, `build-scenarios` and `check-bridge`; `make battle-content` and `make
+battle-check` wrap the common ones.
 
 ## Appendix D. Scenario format, and Appendix E. Content grammar
 
