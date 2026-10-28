@@ -1865,6 +1865,9 @@ person back to full detail. External controllers are never settled coarsely. It 
 before it is kept and changes run hashes. Its first form is kept: one person at a time, given a full decision every
 `settle-full-every` minutes (480) and otherwise passed by a wait credited with their career's measured day, or a
 night's rest (`crates/sim/src/settling.rs`). It holds the screen and saves a third at 10,000 people (1.21 to 0.83
-ms a player-day, seed 3, 20 days); at 720 minutes floors 2 and 4 cleared later beyond the spread. Settling a
-town's promises among its people is the next form. *Reversed by* a census showing a smaller unit pays, or by the
+ms a player-day, seed 3, 20 days); at 720 minutes floors 2 and 4 cleared later beyond the spread. Then the
+front floor too, for careers authored `at-the-front` (all but hunter, scout, broker and frontliner): at 10,000
+people 0.83 to 0.68 ms a player-day, since the front floor holds most of the population for a month; sixteen
+paired 500-person seeds hold deaths, clear days and careers. Settling a town's promises among its people is the
+next form. *Reversed by* a census showing a smaller unit pays, or by the
 screen.
