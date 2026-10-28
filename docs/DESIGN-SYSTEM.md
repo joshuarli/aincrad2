@@ -10,8 +10,7 @@ a destination, a sheet) is drawn from.
 The shipped stylesheet joins the partials listed by `STYLE_PARTS` in
 [report/assets.rs](../crates/worldlab/src/report/assets.rs) (see [worldlab.md](worldlab.md) §9).
 A surface may use only the tokens `tokens.css` defines; a need they do not meet changes this file
-and `tokens.css` first. The mocks in `experiments/visual/after` link `experiments/visual/design.css`;
-the page is compared to them in a browser (`scripts/visual/vis`).
+and `tokens.css` first.
 
 The page is light and serif, and nothing else: there is no dark scheme and no sans-serif.
 
@@ -68,15 +67,14 @@ All are custom properties on `:root` in `style/tokens.css`.
 | Width | prose at most `--measure` (72 ch); every sheet `--modal-width` (880 px); two columns only when each holds a list of equal weight |
 | Motion and focus | `--ease`, `--duration-1` (120 ms) and `--duration-2` (260 ms); `--scrim` behind a dialog; `--focus` for the keyboard ring |
 
-`experiments/visual/design.css`, which the mocks link, carries the colors, type sizes and spacing as
-custom properties and writes the radius, shadow, measure and dialog width as literals (4 px, 999 px,
-`0 8px 32px rgb(31 36 32 / .12)`, 72ch, 880 px); `tokens.css` names them. The values are the same.
+The values are the same: the tokens carry the colors, type sizes and spacing as
+custom properties and write the radius, shadow, measure and dialog width as literals (4 px, 999 px,
+`0 8px 32px rgb(31 36 32 / .12)`, 72ch, 880 px); `tokens.css` names them.
 
 `tokens.css` also keeps a block of legacy names (`--text-sm`, `--space-3`, `--font-sans`, `--bg`
 and the rest), each an alias of a token above or a value of the older design that has no token.
 A rule not yet rebuilt reads them; a new rule never does, and the block shrinks as rules are
-rebuilt. `experiments/visual/tokens.json` is the machine-readable form the conformance gate
-checks computed styles against.
+rebuilt.
 
 ## Components
 

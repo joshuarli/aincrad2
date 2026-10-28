@@ -157,10 +157,9 @@ test); per-life scans of the chronicle go through indexes (`OwnEvents`, `Landmar
 `Chronicled`); a digest is read once per event for all the surfaces and tabs of a world; the
 cause index is built once per tab and shared; and nothing computes `world.truth` per belief.
 
-The render's time gate is 1.1 times the pristine-binary figures in
-[`experiments/visual/baseline.json`](../experiments/visual/baseline.json): cold render CPU,
-page bytes and peak resident size at 30 and 90 days, read with `scripts/visual/vis page` and
-`vis gates --budget`, on a quiet host (`perf-gate-ready` exits 0 before and after). A render
+The render's time gate is 1.1 times the pristine-binary figures: cold render CPU,
+page bytes and peak resident size at 30 and 90 days, read with `scripts/visual/vis page`,
+on a quiet host (`perf-gate-ready` exits 0 before and after). A render
 with the run's derived caches dropped is the cold one, and the first render by any new build is
 cold. Where a render's time goes is printed by `crates/worldlab/examples/report-timings.rs`
 (`report-timings RUN`: the render without loading or writing); it reads the run's own telling

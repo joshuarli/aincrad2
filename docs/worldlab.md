@@ -820,15 +820,9 @@ re-encoded or changed.
 
 **Testing the page.** The report's own tests are `cargo test --profile iteration-test -p a2-worldlab --lib -- report::`
 (layout contract, no dropdowns, one scheme, offline, every sheet's shape) and `node --test
-crates/worldlab/src/report/search.test.cjs`. How the page looks is tested in a browser by `scripts/visual/vis`
-(Python standard library, headless Chrome and `odiff`; usage in its docstring): `vis page 90d` renders a reference run and
-prints render time and page size; `vis shots` captures the pinned surfaces (the tabs, and a busiest, a typical and where one exists a dead sheet of each kind,
-`experiments/visual/spec.json`) at 1440 px; `vis gates --spec` checks each captured surface against its mock for height,
-the numbers and names it must carry, and a pixel-difference budget that only ever goes down (`vis ratchet`);
-`vis gates --conformance` checks every surface's computed styles against the tokens (`experiments/visual/tokens.json`:
-serif only, four font sizes, the spacing scale, the radii, one border color, no disclosure widget); `vis gates --budget`
-checks render time and page size against the pristine build; `vis gates --browser` drives the search test in a browser; `vis
-pdf` writes the review sheets. The mocks in `experiments/visual/after/` are the approved drawings the gates compare to.
+crates/worldlab/src/report/search.test.cjs`. `scripts/visual/vis` (Python standard library, headless Chrome;
+usage in its docstring) renders a reference run and prints render time and page size (`vis page 90d`), lints a
+rendered page without a browser (`vis lint`), and drives the search test in a browser (`vis gates --browser`).
 
 **Derived files and replayed decisions.** The first render of a run decodes each kept day's state to
 reduce it to an economy and writes the reductions to `economy-days.bin`. A day is read for its live

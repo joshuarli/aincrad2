@@ -8,7 +8,7 @@ Preserve determinism, subjective information and ordinary game rules as aincrad2
 [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) makes the simulation's
 speed and memory the only priority: first so the balance loop turns over in minutes, then step by step
 toward 10,000 players over 100 floors. The browser client in `game/`, the SDK in `packages/sdk/` and the
-history page (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until the 10,000-player,
+history page (`crates/worldlab/src/report/`) are frozen until the 10,000-player,
 100-floor world is worked out.
 
 The unit of the balance loop is one stage B seed: 500 people, five floors, up to 90 days (the figures here were measured at 60). On 2026-10-26 it
