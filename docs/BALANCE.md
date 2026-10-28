@@ -19,8 +19,8 @@ Every multiplier in `CALIBRATION` is neutral except these:
   storylet announcements keep their authored start window.
 - **Guild coordination weights are doubled** (`guilds.coordination_weights`): held aim
   priority and membership and standing benefit, cost and grievance weights.
-- **Raid grace** is three hours and **gossip** two facts (`tuning.raid_grace_minutes`,
-  `tuning.gossip_facts`; the latter pins the authored value).
+- **Raid grace** is three hours and **gossip** two facts (effective `raid_grace_minutes` 180 via the
+  `Calibration::tuning` override of the authored 60, `gossip-facts` pins the authored 2).
 
 ## Character progression
 
