@@ -192,7 +192,11 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    population is behind the front. At 10,000 people the front floor itself holds 59 percent of the decision time
    left, so careers that do not fight there are settled on it as well (`at-the-front`): another 30 percent at
    10,000, 20 at 500. Exempting the first floor until its boss falls removed the whole saving at 10,000, where the
-   first week's crowd is most of the cost; sixteen pooled pairs showed it unneeded. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
+   first week's crowd is most of the cost; sixteen pooled pairs showed it unneeded. What is then decided in full
+   at 10,000 people (10 floors, 20 days, seed 3) is 22 percent of the time people in a party or raid, 21 fighting
+   careers in the front floor's town, 21 people in town due their full decision, 20 people out in a field, 9 those
+   bound for the boss and 6 answering messages; settled turns are 23 percent of turns and 0.7 of the time. The
+   hunting life, alone or in a party, is most of what remains. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
    decisions still taken in full is 36 percent people at the front, 19 in a party or raid, 16 answering an unread
    message, 15 in town but due a full decision or a commitment, 9 out in a field and 4 bound for the boss; settled
    turns are 15 percent of turns and 0.3 of the time. Answering a message without a full decision and settling a
