@@ -77,7 +77,7 @@ consideration "catch-for-buyer" {
 
 // Someone who would sooner sit by a water than fight for a living.
 career "angler" {
-    settled xp=26 col=50 skill=36
+    settled xp=26 col=50 skill=36 at-the-front=#true
     slot "fishing"
     goal "work-the-water" weight=900
     goal "keep-company" weight=300

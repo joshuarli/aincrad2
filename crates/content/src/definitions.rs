@@ -324,8 +324,8 @@ definition!(
     /// decided it most was" and begin "weighed for it". Nothing in the simulation reads it.
     ConsiderationDef { id:ConsiderationId, name:String, says:String, input:String, argument:Option<ConsiderationArgument>, curve:CurveId, weight:u16 });
 definition!(WeightedConsideration { consideration:ConsiderationId, gate:bool });
-definition!(CareerDef { id:CareerId, name:String, slot:Option<SkillId>, goals:Vec<(GoalKindId,u16)>, considerations:Vec<WeightedConsideration>, settled:Option<SettledRates> });
-definition!(SettledRates { xp:u16, col:u16, skill:u16 });
+definition!(CareerDef { id:CareerId, name:String, slot:Option<SkillId>, goals:Vec<(GoalKindId,u16)>, considerations:Vec<WeightedConsideration>, settled:Option<SettledDay> });
+definition!(SettledDay { xp:u16, col:u16, skill:u16, at_the_front:bool });
 definition!(GoalAbandonDef { condition:String, days:u16 });
 definition!(GoalDef { id:GoalKindId, name:String, complete:String, abandon_after_failures:u16, abandon_if:Vec<GoalAbandonDef>, methods:Vec<MethodId> });
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

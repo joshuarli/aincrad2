@@ -1,4 +1,4 @@
-//! The day of someone behind the front whom nothing reaches, passed without deciding it.
+//! The day of someone in town whom nothing reaches, passed without deciding it.
 use a2_base::{Permille,SimTime};
 use a2_base::ids::PlayerId;
 use a2_base::time::MINUTES_PER_HOUR;
@@ -41,13 +41,14 @@ impl World {
         let person=&self.players[player.index()];
         if every==0||person.settling.last_decided.is_none_or(|at|self.time.0-at.0>=every) {return None;}
         let career=&self.content.careers[person.mind.career?.index()];
-        career.settled.as_ref()?;
+        let day=career.settled.as_ref()?;
         let location=person.body.location;
         let floor=self.content.runtime.floor_of(location);
-        let front=self.content.floors.iter().find(|held|held.boss.is_none_or(|boss|self.bosses[boss.index()].fallen.is_none())).map_or(u8::MAX,|held|held.number);
         let fields_top=self.content.locations.iter().filter(|place|!place.safe&&self.content.runtime.floor_of(place.id)==floor).map(|place|place.level_max).max().unwrap_or(0);
         let goes_to_the_boss=person.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss));
-        if floor>=front||!self.content.locations[location.index()].safe||person.party.is_some()||person.raid.is_some()||goes_to_the_boss
+        let front=self.content.floors.iter().find(|held|held.boss.is_none_or(|boss|self.bosses[boss.index()].fallen.is_none())).map_or(u8::MAX,|held|held.number);
+        if floor>=front&&!day.at_the_front {return None;}
+        if !self.content.locations[location.index()].safe||person.party.is_some()||person.raid.is_some()||goes_to_the_boss
             ||u16::from(person.body.level)>u16::from(fields_top)
             ||person.standing.inbox.iter().any(|id|!self.standing.messages[id.index()].read) {return None;}
         let minute=self.time.minute_of_day();
@@ -85,9 +86,9 @@ impl World {
 mod tests {
     use super::*;
     use a2_base::ids::{CareerId,PartyId,SkillId,LocationId};
-    use a2_content::{CareerDef,SettledRates};
+    use a2_content::{CareerDef,SettledDay};
 
-    fn settled_world(rates:Option<SettledRates>)->World {
+    fn settled_world(rates:Option<SettledDay>)->World {
         let mut content=crate::tests::fixture();
         content.tuning.settle_full_every=720;
         content.careers.push(CareerDef {id:CareerId(0),name:"keeper".into(),slot:Some(SkillId(1)),goals:Vec::new(),considerations:Vec::new(),settled:rates});
@@ -95,14 +96,14 @@ mod tests {
         for person in &mut world.players {person.mind.career=Some(CareerId(0));person.settling.last_decided=Some(world.time);person.slots[1]=Some(SkillId(1));}
         world
     }
-    fn rates()->Option<SettledRates> {Some(SettledRates {xp:1440,col:1440,skill:1440})}
+    fn rates()->Option<SettledDay> {Some(SettledDay {xp:1440,col:1440,skill:1440,at_the_front:true})}
 
     #[test]
     fn a_settled_day_is_passed_without_a_decision_and_credited_by_the_minute() {
         let mut world=settled_world(rates());
         let (start,wallet)=(world.time,world.players[0].wallet);
         assert_eq!(start.minute_of_day(),18*MINUTES_PER_HOUR);
-        let turn=world.settle(PlayerId(0)).expect("a person behind the front with nothing to answer is settled");
+        let turn=world.settle(PlayerId(0)).expect("a person in town with nothing to answer is settled");
         assert_eq!(turn.action,Action::Wait {minutes:180},"the day's stretch ends at evening");
         world.run_until(SimTime(start.0+180));
         let person=&world.players[0];
@@ -110,6 +111,24 @@ mod tests {
         assert!(person.body.level>1||person.body.xp>0);
         assert!(person.wallet>=wallet+180-u32::from(world.content.locations[0].inn_price));
         assert!(matches!(person.activity.as_ref().map(|activity|&activity.action),Some(Action::Rest {hours:6})),"the night is a rest");
+    }
+
+    #[test]
+    fn the_front_floor_settles_only_careers_that_may_be_settled_there() {
+        use a2_base::ids::{BossId,ItemKindId,MonsterId};
+        for (fallen,at_the_front,settled) in [(false,false,false),(false,true,true),(true,false,false),(true,true,true)] {
+            let mut content=crate::tests::fixture();
+            content.tuning.settle_full_every=720;
+            content.careers.push(CareerDef {id:CareerId(0),name:"keeper".into(),slot:None,goals:Vec::new(),considerations:Vec::new(),settled:Some(SettledDay {xp:0,col:0,skill:0,at_the_front})});
+            content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Lord".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
+            let floor=|number,locations,boss|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+            content.floors=vec![floor(1,Vec::new(),Some(BossId(0))),floor(2,vec![LocationId(0),LocationId(1)],None)];
+            content.resolve_runtime().unwrap();
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+            world.players[0].mind.career=Some(CareerId(0));world.players[0].settling.last_decided=Some(world.time);
+            if fallen {world.bosses[0].fallen=Some((world.time,PlayerId(1)));}
+            assert_eq!(world.settle(PlayerId(0)).is_some(),settled,"first boss fallen {fallen}, may be settled at the front {at_the_front}");
+        }
     }
 
     #[test]

@@ -138,7 +138,8 @@ assigns. Being *known* as the best smith is emergent (reputation is beliefs othe
 smith is a cause, not an outcome.
 
 A career is a set of weighted goals, an optional skill slot, considerations that score it and, optionally, its
-settled day (`settled xp= col= skill=`, a day's measured gain, below). The careers, their
+settled day (`settled xp= col= skill= at-the-front=`, a day's measured gain and whether it is settled on the
+front floor too, below). The careers, their
 goal weights and their considerations are declared in `careers.kdl`, `careers-crafting.kdl`, `careers-water.kdl`,
 `stalking.kdl` and `medicine.kdl`: Frontliner, Hunter, Scout, Smith, Broker, Merchant, Townie, Tailor, Carpenter,
 Cook, Brewer, Angler, Stalker and Medic. A goal's weight is the priority it gets while the career holds it; a
@@ -425,8 +426,8 @@ has to be beaten, with the reason recorded.
 at each wake, for a heuristic player (an external player gets only the daily review):
   daily review (once per day): day mark, wealth and drift, belief and relationship decay,
     observe the place's facts and own skills
-  settled? (crates/sim/src/settling.rs, D217): someone behind the front, safe in town, in no
-    party or raid, with nothing unread, no Clear Boss goal, a career with a settled day, no
+  settled? (crates/sim/src/settling.rs, D217): someone safe in town, below the front floor or
+    on it with a career settled `at-the-front`, in no party or raid, with nothing unread, no Clear Boss goal, a career with a settled day, no
     higher level than the fields of their floor and a full decision within `settle-full-every`
     minutes is not asked: by day they wait until 21:00 or an hour before their next commitment,
     and are credited their career's settled day for the minutes waited when they wake; by night
