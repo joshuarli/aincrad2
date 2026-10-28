@@ -200,7 +200,12 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    lone hunting below the front by measured outcomes (four 2,000-person seeds: about 14 XP and 5 col an hour,
    four deaths in 94,000 hours) held sixteen 500-person seeds but saved 2 percent at 10,000 people while deaths
    fell from 109 to 71 and floor 2 cleared three days later; it was not kept. Below the front, solo hunting is
-   neither costly nor safe enough to settle. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
+   neither costly nor safe enough to settle. With fights at the front allowed to be simplified too, lone hunting
+   was measured at every scale (seed 3 at 10,000 people over 20 days, two 2,000-person and four 500-person seeds):
+   its stretches almost never end in death (none of 59,000 at 10,000), and a crowded front field yields about 3 XP an
+   hour, so the deaths lost by settling it come from the injuries, lost health and strain real fights leave. Keeping
+   the fights and only repeating a plain hunt hour without a decision held sixteen 500-person seeds and saved 6
+   percent there but nothing at 10,000 people, where few hunt hours are plain; it was not kept. After it, at 2,000 people (10 floors, 30 days, seed 3), the time of the
    decisions still taken in full is 36 percent people at the front, 19 in a party or raid, 16 answering an unread
    message, 15 in town but due a full decision or a commitment, 9 out in a field and 4 bound for the boss; settled
    turns are 15 percent of turns and 0.3 of the time. Answering a message without a full decision and settling a
