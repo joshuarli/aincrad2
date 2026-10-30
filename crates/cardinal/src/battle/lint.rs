@@ -17,7 +17,7 @@ fn walk<'a>(effects: &'a [Effect], visit: &mut dyn FnMut(&'a Effect)) {
     for effect in effects {
         visit(effect);
         match effect {
-            Effect::Damage(spec) => {walk(&spec.on_hit,visit);walk(&spec.on_contact,visit);walk(&spec.on_guard,visit);},
+            Effect::Damage(spec) => {walk(&spec.on_hit,visit);walk(&spec.on_contact,visit);walk(&spec.on_guard,visit);walk(&spec.on_miss,visit);},
             Effect::If { then, otherwise, .. } => { walk(then, visit); walk(otherwise, visit); }
             Effect::Repeat { effects, .. } => walk(effects, visit),
             _ => {}
@@ -28,7 +28,7 @@ fn walk<'a>(effects: &'a [Effect], visit: &mut dyn FnMut(&'a Effect)) {
 /// Triggered techniques inherit their caller's source, within the same runtime depth bound.
 fn needs_weapon(pack:&BattlePack,effects:&[Effect],depth:u8)->bool {
     effects.iter().any(|effect|match effect {
-        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||needs_weapon(pack,&spec.on_hit,depth)||needs_weapon(pack,&spec.on_contact,depth)||needs_weapon(pack,&spec.on_guard,depth),
+        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||needs_weapon(pack,&spec.on_hit,depth)||needs_weapon(pack,&spec.on_contact,depth)||needs_weapon(pack,&spec.on_guard,depth)||needs_weapon(pack,&spec.on_miss,depth),
         Effect::If {then,otherwise,..}=>needs_weapon(pack,then,depth)||needs_weapon(pack,otherwise,depth),
         Effect::Repeat {effects,..}=>needs_weapon(pack,effects,depth),
         Effect::Trigger {ability} if depth<a2_battle::engine::TRIGGER_DEPTH=>needs_weapon(pack,&pack.abilities[ability.index()].effects,depth+1),
@@ -96,6 +96,7 @@ fn effect_semantics(pack:&BattlePack,effects:&[Effect],tags:&[TagId],tissues:&[T
                 effect_semantics(pack,&spec.on_hit,&local_tags,&local_tissues,true)?;
                 effect_semantics(pack,&spec.on_contact,&local_tags,&local_tissues,true)?;
                 effect_semantics(pack,&spec.on_guard,tags,tissues,false)?;
+                effect_semantics(pack,&spec.on_miss,&local_tags,&local_tissues,false)?;
             }
             Effect::Wound {wound,part}=>{
                 let wound=&pack.wounds[wound.index()];

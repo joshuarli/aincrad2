@@ -46,7 +46,7 @@ impl Heap for Predicate {
 impl Heap for Effect {
     fn heap(&self) -> u64 {
         match self {
-            Effect::Damage(spec) => spec.on_hit.heap()+spec.on_contact.heap()+spec.on_guard.heap()+spec.local_tags.heap()+spec.local_tissues.heap(),
+            Effect::Damage(spec) => spec.on_hit.heap()+spec.on_contact.heap()+spec.on_guard.heap()+spec.on_miss.heap()+spec.local_tags.heap()+spec.local_tissues.heap(),
             Effect::Gauge { amount, .. } => amount.heap(),
             Effect::If { when, then, otherwise } => when.heap() + then.heap() + otherwise.heap(),
             Effect::Repeat { effects, .. } => effects.heap(),

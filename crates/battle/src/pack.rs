@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 18;
+pub const BATTLE_PACK_FORMAT: u32 = 19;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -916,6 +916,7 @@ pub struct DamageSpec {
     pub local_tissues:Vec<TagId>,
     pub on_contact: Vec<Effect>,
     pub on_guard: Vec<Effect>,
+    pub on_miss: Vec<Effect>,
     pub power: Power,
     /// Share of the power delivered, permille.
     pub scale: i32,
@@ -1319,11 +1320,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_18() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_19() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 18 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 19 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {

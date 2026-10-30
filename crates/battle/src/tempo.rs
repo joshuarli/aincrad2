@@ -396,7 +396,7 @@ mod first_blood_tests {
                 AbilityDef {name:"wait".into(),intents:vec![IntentKind::Idle],target:TargetKind::Own,..Default::default()},
                 AbilityDef {
                     name:"certain-cut".into(),intents:vec![IntentKind::Damage],target:TargetKind::Enemy,reach:Some(0),
-                    effects:vec![Effect::Damage(DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),power:Power::Fixed(10),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:true,on_hit:Vec::new()})],
+                    effects:vec![Effect::Damage(DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new(),power:Power::Fixed(10),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:true,on_hit:Vec::new()})],
                     ..Default::default()
                 },
             ],

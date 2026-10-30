@@ -58,7 +58,7 @@ integers elsewhere.
 | Selectors, bands, effects | the `Selector`, band and `Effect` forms of `crates/cardinal/src/battle.rs` and `crates/battle/src/pack.rs` (`row(front\|support\|rear\|n)`, `lane`, `cone`, `line`, `chain`, `zone`, `part(tag\|any)`, `lowest(q)`, `highest(q)`, `nearest`, ...; bands `engaged`, `close`, `far` or a number) |
 
 `damage` takes `channel scale power accuracy penetration unavoidable local-tags
-local-tissues guard-damage` and the blocks `on-hit on-contact on-guard`. A `fact` may carry
+local-tissues guard-damage` and the blocks `on-hit on-contact on-guard on-miss`. A `fact` may carry
 `contradicts="<fact>"`. The numbers the rules read (read and misread evasion, pattern
 reading, tempo, nerve, the margin ladder) are the `rules { }` block of
 `content/rules/battle/rules.kdl`, the authority on their names and values.
@@ -117,7 +117,9 @@ from anyone else it does nothing). A taunt is an `apply-status` of a status with
   and coverage.
 - Follow-ups: `on-hit` fires when the blow hit and damage got through (and, with
   `local-tags` / `local-tissues`, the struck part carries them); `on-contact` on any blow
-  that reached a body; `on-guard` when a guard met the blow; `guard-damage` wears the
+  that reached a body; `on-guard` when a guard met the blow; `on-miss` when the blow missed,
+  applied with the attacker as subject and the striking part (`source_part`) as contact, so
+  recoil damage, wounds and part-bound statuses land on the limb that missed; `guard-damage` wears the
   blocking equipment. `apply-status "<status>" scope="contact"` binds the status to the
   struck part's subtree (the default scope is the body) and must impair only capacities
   that subtree can supply; head control should also declare `local-tags="head"

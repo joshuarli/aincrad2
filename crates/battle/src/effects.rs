@@ -42,6 +42,12 @@ impl Battle<'_> {
                 if struck.guarded {self.apply_effects(&spec.on_guard,next,struck.target);}
                 let local=struck.part.is_some_and(|part|spec.local_tags.iter().all(|tag|pack.bodies[self.st.actors[struck.target].body.index()].parts[part.index()].tags.contains(tag))&&spec.local_tissues.iter().all(|tag|pack.bodies[self.st.actors[struck.target].body.index()].parts[part.index()].tissues.contains(tag)));
                 if struck.degree>=Degree::Hit && (struck.delivered>0||struck.transfer>0) && (spec.local_tags.is_empty()&&spec.local_tissues.is_empty()||local) {self.apply_effects(&spec.on_hit,next,struck.target);}
+                if struck.degree==Degree::Miss && !spec.on_miss.is_empty() {
+                    if ctx.depth < crate::engine::TRIGGER_DEPTH {
+                        let miss_ctx=Ctx {cause:struck.event,contact:ctx.source_part.or(ctx.part),part:ctx.source_part.or(ctx.part),depth:ctx.depth+1,..ctx};
+                        self.apply_effects(&spec.on_miss,miss_ctx,ctx.actor);
+                    }
+                }
                 let _=struck.vitality;
             }
             Effect::Gauge { gauge, amount, share, who } => {

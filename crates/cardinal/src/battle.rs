@@ -252,13 +252,14 @@ impl Names {
         let kind = at.arg_str(0)?;
         Ok(match kind {
             "damage" => {
-                at.allow(&["channel", "scale", "power", "accuracy", "penetration", "unavoidable", "local-tags", "local-tissues", "guard-damage"], &["on-hit", "on-contact", "on-guard"])?;
+                at.allow(&["channel", "scale", "power", "accuracy", "penetration", "unavoidable", "local-tags", "local-tissues", "guard-damage"], &["on-hit", "on-contact", "on-guard", "on-miss"])?;
                 let on_hit = match at.kid("on-hit")? { Some(block) => { block.allow(&[], &["effect"])?; self.effects(block)? } None => Vec::new() };
                 Effect::Damage(DamageSpec {guard_damage:at.int_or("guard-damage",0)?.max(0),
                     local_tags: self.tag_list(at.prop_str("local-tags")),
                     local_tissues:self.tag_list(at.prop_str("local-tissues")),
                     on_contact: match at.kid("on-contact")? {Some(block)=>self.effects(block)?,None=>Vec::new()},
                     on_guard: match at.kid("on-guard")? {Some(block)=>self.effects(block)?,None=>Vec::new()},
+                    on_miss: match at.kid("on-miss")? {Some(block)=>self.effects(block)?,None=>Vec::new()},
                     power: match at.prop_int::<i32>("power")? { Some(power) => Power::Fixed(power), None => Power::Weapon },
                     scale: at.int_or("scale", 1000)?,
                     channel: at.prop_str("channel").map(|channel| self.channel(at, channel)).transpose()?,

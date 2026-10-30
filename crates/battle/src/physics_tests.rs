@@ -202,7 +202,7 @@ fn packed_armor_wear_floor_changes_damage_through_worn_armor() {
     let mut pack=pack();
     let delivered=|pack:&BattlePack| {
         let mut battle=Battle::new(pack,&setup(),Recorder::Full);
-        let spec=DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),power:Power::Fixed(100),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:false,on_hit:Vec::new()};
+        let spec=DamageSpec {guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new(),power:Power::Fixed(100),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:false,on_hit:Vec::new()};
         battle.strike(&spec,context(&battle),1).delivered
     };
     assert_eq!(delivered(&pack),25);
@@ -298,7 +298,7 @@ mod completion {
         for actor in &mut setup.combatants {actor.equipment.clear();}
         pack.families.push(FamilyDef {name:"test-blade".into(),abilities:vec![AbilityId(1)]});
         pack.equipment.push(EquipmentDef {name:"test-blade".into(),slot:EquipSlot(0),kind:EquipKind::Weapon(WeaponDef {family:FamilyId(0),power:100,hands:0,channel:ChannelId(0),..Default::default()}),integrity:100,natural:true,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),mirrors:None});
-        pack.abilities.push(AbilityDef {name:"test-strike".into(),delivery,target:TargetKind::Enemy,aimable:true,startup:1,recovery:20,cooldown:100,charges:3,interrupt:Interrupt {refund:true,..Default::default()},costs:vec![(GaugeId(0),10)],effects:vec![Effect::Damage(DamageSpec {power:Power::Weapon,scale:1000,accuracy:10000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()})],..Default::default()});
+        pack.abilities.push(AbilityDef {name:"test-strike".into(),delivery,target:TargetKind::Enemy,aimable:true,startup:1,recovery:20,cooldown:100,charges:3,interrupt:Interrupt {refund:true,..Default::default()},costs:vec![(GaugeId(0),10)],effects:vec![Effect::Damage(DamageSpec {power:Power::Weapon,scale:1000,accuracy:10000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new()})],..Default::default()});
         setup.combatants[0].equipment=vec![Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(1),integrity:100,quality:500,provenance:1},Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(1),integrity:100,quality:1500,provenance:2}];
         (pack,setup)
     }
@@ -647,7 +647,7 @@ fn contact_fixture()->(BattlePack,Setup,DamageSpec) {
     let mut pack=pack();pack.tags.push("head".into());let mut head=pack.bodies[0].parts[0].clone();head.vital_share=0;head.tags.push(TagId(1));pack.bodies[0].parts.push(head);pack.rules.graze_band=10;pack.rules.graze_damage=500;
     for name in ["contact-marker","head-hit-marker","guard-marker"] {pack.statuses.push(StatusDef {name:name.into(),duration:100,..Default::default()});}
     let apply=|status,scope|Effect::ApplyStatus {status:StatusId(status),ticks:100,stacks:1,who:Who::Target,scope};
-    let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:100,local_tissues:Vec::new(),local_tags:vec![TagId(1)],on_hit:vec![apply(1,StatusScope::Contact)],on_contact:vec![apply(0,StatusScope::Contact)],on_guard:vec![apply(2,StatusScope::Body)]};
+    let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:100,local_tissues:Vec::new(),local_tags:vec![TagId(1)],on_hit:vec![apply(1,StatusScope::Contact)],on_contact:vec![apply(0,StatusScope::Contact)],on_guard:vec![apply(2,StatusScope::Body)],on_miss:Vec::new()};
     let mut setup=setup();setup.limits.max_events=1000;setup.combatants[1].equipment.clear();(pack,setup,damage)
 }
 
@@ -666,8 +666,25 @@ fn local_followups_distinguish_torso_head_graze_armor_and_transferred_force() {
 }
 
 #[test]
-fn shield_breaking_requires_actual_guard_contact_and_never_invents_a_body_hit() {
-    let (mut pack,setup,damage)=contact_fixture();pack.stats.push(StatDef {base:100,min:100,max:100,..Default::default()});pack.stat_order.push(StatId(1));pack.core.guard=Some(StatId(1));
+fn on_miss_recoil_hits_only_the_attacker_on_a_miss() {
+    let (mut pack, setup, _) = contact_fixture();
+    pack.statuses.push(StatusDef { name: "recoil-mark".into(), duration: 100, ..Default::default() });
+    let recoil = Effect::ApplyStatus { status: StatusId(3), ticks: 10, stacks: 1, who: Who::Target, scope: StatusScope::Body };
+    let present = |battle: &Battle<'_>, index: usize| battle.st.actors[index].statuses.iter().any(|status| status.status == StatusId(3));
+    let mut missed = DamageSpec { power: Power::Fixed(100), scale: 1000, accuracy: -100000, channel: Some(ChannelId(0)), penetration: 0, unavoidable: false, guard_damage: 0, local_tissues: Vec::new(), local_tags: Vec::new(), on_hit: Vec::new(), on_contact: Vec::new(), on_guard: Vec::new(), on_miss: vec![recoil.clone()] };
+    let mut battle = Battle::new(&pack, &setup, Recorder::Log);
+    battle.apply_effect(&Effect::Damage(missed.clone()), Ctx { part: Some(PartId(0)), ..context(&battle) }, 1);
+    assert!(present(&battle, 0), "a miss marks the attacker");
+    assert!(!present(&battle, 1), "a miss never marks the target");
+    missed.accuracy = 100000; missed.on_hit = vec![Effect::ApplyStatus { status: StatusId(0), ticks: 10, stacks: 1, who: Who::Target, scope: StatusScope::Body }];
+    let mut battle = Battle::new(&pack, &setup, Recorder::Log);
+    battle.apply_effect(&Effect::Damage(missed), Ctx { part: Some(PartId(0)), ..context(&battle) }, 1);
+    assert!(!present(&battle, 0), "a hit never runs the miss follow-up");
+    assert!(battle.st.actors[1].statuses.iter().any(|status| status.status == StatusId(0)));
+}
+
+#[test]
+fn shield_breaking_requires_actual_guard_contact_and_never_invents_a_body_hit() {    let (mut pack,setup,damage)=contact_fixture();pack.stats.push(StatDef {base:100,min:100,max:100,..Default::default()});pack.stat_order.push(StatId(1));pack.core.guard=Some(StatId(1));
     pack.families.push(FamilyDef::default());pack.equipment.push(EquipmentDef {name:"held-shield".into(),slot:EquipSlot(0),kind:EquipKind::Weapon(WeaponDef {family:FamilyId(0),block:1000,hands:0,channel:ChannelId(0),..Default::default()}),integrity:100,natural:false,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),mirrors:None});
     pack.statuses.push(StatusDef {name:"held-block".into(),duration:100,defend:Some(Defend {kind:GuardKind::Block,bonus:0,stamina:0,poise:0}),..Default::default()});
     for shield in [false,true] {
@@ -694,7 +711,7 @@ fn interception_redirects_local_wounds_and_control_to_the_actual_contact() {
 fn every_eligible_armor_layer_absorbs_and_wears_after_the_fourth_layer() {
     let mut pack=pack();let EquipKind::Armor(armor)=&mut pack.equipment[0].kind else {panic!("armor")};armor.protection[0].1=10;pack.channels[0].ablation=1000;
     let mut setup=setup();setup.limits.max_events=1000;setup.combatants[1].equipment=(0..8).map(|raw|Equipped {visor_open:false,part:Some(PartId(0)),slot:EquipSlot(0),equipment:EquipmentId(0),integrity:100,quality:1000,provenance:raw}).collect();
-    let mut battle=Battle::new(&pack,&setup,Recorder::Full);let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()};battle.apply_effect(&Effect::Damage(damage),Ctx {part:Some(PartId(0)),..context(&battle)},1);
+    let mut battle=Battle::new(&pack,&setup,Recorder::Full);let damage=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new()};battle.apply_effect(&Effect::Damage(damage),Ctx {part:Some(PartId(0)),..context(&battle)},1);
     assert_eq!((battle.st.impacts[0].penetration,battle.st.impacts[0].vitality),(20,20));assert!(battle.st.actors[1].gear.iter().all(|gear|gear.integrity==90));assert_eq!(battle.log().events.iter().filter(|event|matches!(event.kind,crate::record::EventKind::ArmorDamaged {amount:10,..})).count(),8);
 }
 
@@ -715,7 +732,7 @@ fn attack_trace_uses_the_physical_sources_accuracy_and_its_actual_contributors()
     let mut pack=pack();pack.core.accuracy=Some(StatId(0));
     pack.statuses.push(StatusDef {name:"impaired-source".into(),duration:100,modifiers:vec![Modifier {stat:StatId(0),kind:ModKind::Flat,amount:-500,category:0,per_stack:false}],..Default::default()});
     let mut battle=Battle::new(&pack,&setup(),Recorder::Full);battle.apply_status(0,crate::statuses::Applying {scope:crate::state::ControlScope::Part(PartId(0)),..crate::statuses::Applying::new(StatusId(0),Some(1))},battle.st.root);
-    let spec=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()};
+    let spec=DamageSpec {power:Power::Fixed(100),scale:1000,accuracy:1000,channel:Some(ChannelId(0)),penetration:0,unavoidable:false,guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new()};
     battle.strike(&spec,Ctx {source_part:Some(PartId(0)),..context(&battle)},1);
     assert_eq!(battle.st.actors[0].stats[0],1000,"body aggregate remains unchanged");
     let detail=battle.st.trace.records.iter().find_map(|record|match &record.detail {crate::record::Detail::Stat {actor:ActorId(0),stat:StatId(0),value,parts}=>Some((*value,parts)),_=>None}).expect("full trace describes attack accuracy");
@@ -744,7 +761,7 @@ mod literal_acceptance {
         loop {match battle.advance() {Step::Need(request)=>wait(battle,request),Step::Done(outcome)=>return *outcome}}
     }
     fn contact(power:i32,channel:ChannelId)->DamageSpec {
-        DamageSpec {power:Power::Fixed(power),scale:1000,accuracy:1000,channel:Some(channel),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new()}
+        DamageSpec {power:Power::Fixed(power),scale:1000,accuracy:1000,channel:Some(channel),penetration:0,unavoidable:false,guard_damage:0,local_tissues:Vec::new(),local_tags:Vec::new(),on_hit:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new()}
     }
 
     #[test]

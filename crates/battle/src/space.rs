@@ -320,7 +320,7 @@ impl Battle<'_> {
 
 fn effects_require_weapon(pack:&BattlePack,effects:&[Effect],depth:u8)->bool {
     effects.iter().any(|effect|match effect {
-        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||effects_require_weapon(pack,&spec.on_hit,depth)||effects_require_weapon(pack,&spec.on_contact,depth)||effects_require_weapon(pack,&spec.on_guard,depth),
+        Effect::Damage(spec)=>matches!(spec.power,Power::Weapon)||effects_require_weapon(pack,&spec.on_hit,depth)||effects_require_weapon(pack,&spec.on_contact,depth)||effects_require_weapon(pack,&spec.on_guard,depth)||effects_require_weapon(pack,&spec.on_miss,depth),
         Effect::If {then,otherwise,..}=>effects_require_weapon(pack,then,depth)||effects_require_weapon(pack,otherwise,depth),
         Effect::Repeat {effects,..}=>effects_require_weapon(pack,effects,depth),
         Effect::Trigger {ability} if depth<crate::engine::TRIGGER_DEPTH=>effects_require_weapon(pack,&pack.abilities[ability.index()].effects,depth+1),

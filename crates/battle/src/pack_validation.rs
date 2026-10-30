@@ -488,7 +488,7 @@ impl BattlePack {
 
     fn needs_weapon(&self, effects: &[Effect], depth: u8) -> bool {
         effects.iter().any(|effect| match effect {
-            Effect::Damage(spec) => matches!(spec.power, Power::Weapon) || self.needs_weapon(&spec.on_hit, depth) || self.needs_weapon(&spec.on_contact, depth) || self.needs_weapon(&spec.on_guard, depth),
+            Effect::Damage(spec) => matches!(spec.power, Power::Weapon) || self.needs_weapon(&spec.on_hit, depth) || self.needs_weapon(&spec.on_contact, depth) || self.needs_weapon(&spec.on_guard, depth) || self.needs_weapon(&spec.on_miss, depth),
             Effect::If { then, otherwise, .. } => self.needs_weapon(then, depth) || self.needs_weapon(otherwise, depth),
             Effect::Repeat { effects, .. } => self.needs_weapon(effects, depth),
             Effect::Trigger { ability } if depth < crate::engine::TRIGGER_DEPTH => self.needs_weapon(&self.abilities[ability.index()].effects, depth + 1),
@@ -509,6 +509,7 @@ impl BattlePack {
                     self.contact_effects(&spec.on_hit, &local_tags, &local_tissues, true)?;
                     self.contact_effects(&spec.on_contact, &local_tags, &local_tissues, true)?;
                     self.contact_effects(&spec.on_guard, tags, tissues, false)?;
+                    self.contact_effects(&spec.on_miss, &local_tags, &local_tissues, false)?;
                 }
                 Effect::Wound { wound, part } => {
                     let wound = &self.wounds[wound.index()];
@@ -544,7 +545,7 @@ impl BattlePack {
             };
             require(supported, "delivery contains an unsupported persistent or source-mutating effect")?;
             match effect {
-                Effect::Damage(spec) => { self.delivery_effects(&spec.on_hit, delivery)?; self.delivery_effects(&spec.on_contact, delivery)?; self.delivery_effects(&spec.on_guard, delivery)?; }
+                Effect::Damage(spec) => { self.delivery_effects(&spec.on_hit, delivery)?; self.delivery_effects(&spec.on_contact, delivery)?; self.delivery_effects(&spec.on_guard, delivery)?; self.delivery_effects(&spec.on_miss, delivery)?; }
                 Effect::If { then, otherwise, .. } => { self.delivery_effects(then, delivery)?; self.delivery_effects(otherwise, delivery)?; }
                 Effect::Repeat { effects, .. } => self.delivery_effects(effects, delivery)?,
                 _ => {},
@@ -769,7 +770,7 @@ mod tests {
         pack.abilities[0].delivery = Delivery::Sustained { interval_ticks: 0 };
         assert!(pack.validate_runtime().unwrap_err().contains("sustained"));
         let mut pack = fixture();
-        pack.abilities[0].effects.push(Effect::Damage(DamageSpec { guard_damage: 0, local_tags: Vec::new(), local_tissues: Vec::new(), on_contact: Vec::new(), on_guard: Vec::new(), power: Power::Fixed(i32::MAX), scale: 1000, channel: None, accuracy: 0, penetration: 0, unavoidable: true, on_hit: Vec::new() }));
+        pack.abilities[0].effects.push(Effect::Damage(DamageSpec { guard_damage: 0, local_tags: Vec::new(), local_tissues: Vec::new(), on_contact: Vec::new(), on_guard: Vec::new(), on_miss: Vec::new(), power: Power::Fixed(i32::MAX), scale: 1000, channel: None, accuracy: 0, penetration: 0, unavoidable: true, on_hit: Vec::new() }));
         assert!(pack.validate_runtime().unwrap_err().contains("headroom"));
     }
 
