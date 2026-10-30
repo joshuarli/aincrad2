@@ -389,8 +389,40 @@ mod completion {
     }
 
     #[test]
-    fn delivery_clock_bounds_reject_unrepresentable_travel_and_bound_sustain_interval() {
-        for sustained in [false,true] {
+    fn ranged_shot_travels_longer_and_suffers_engaged_penalty() {
+        let (mut pack, mut setup) = weapons(Delivery::Projectile { travel_ticks: 3 });
+        pack.tags.push("ranged".into());
+        pack.abilities[1].tags.push(TagId(1));
+        pack.rules.missile_travel_per_band = 4;
+        pack.abilities[1].reach = Some(2);
+        pack.rules.ranged_engaged_penalty = 5000;
+        pack.rules.missile_dim_penalty = 5000;
+        pack.rules.graze_band = 0;
+        setup.arena.bands = 3;
+        setup.combatants[1].placement.band = 2;
+        let mut battle = Battle::new(&pack, &setup, Recorder::Log);
+        let request = offered(&mut battle);
+        let selected = request.view.legal.iter().find(|legal| legal.ability==AbilityId(1)).unwrap();
+        battle.submit(request.actor, choose(selected)).unwrap();
+        let outcome = finish(&mut battle);
+        assert_eq!(outcome.impacts.len(), 1);
+        assert!(outcome.duration > 10, "travel grows with distance, got {}", outcome.duration);
+        let mut close = setup.clone();
+        close.combatants[1].placement.band = 0;
+        let mut battle = Battle::new(&pack, &close, Recorder::Full);
+        battle.st.actors[0].band = 0; battle.st.actors[1].band = 0;
+        let spec = DamageSpec { power: Power::Fixed(100), scale: 1000, accuracy: 0, channel: Some(ChannelId(0)), penetration: 0, unavoidable: false, guard_damage: 0, local_tissues: Vec::new(), local_tags: Vec::new(), on_hit: Vec::new(), on_contact: Vec::new(), on_guard: Vec::new(), on_miss: Vec::new() };
+        let struck = battle.strike(&spec, Ctx { ability: Some(AbilityId(1)), ..context(&battle) }, 1);
+        assert_eq!(struck.degree, crate::record::Degree::Miss);
+        pack.abilities[1].tags.clear();
+        let mut battle = Battle::new(&pack, &close, Recorder::Full);
+        battle.st.actors[0].band = 0; battle.st.actors[1].band = 0;
+        let struck = battle.strike(&spec, Ctx { ability: Some(AbilityId(1)), ..context(&battle) }, 1);
+        assert!(struck.degree >= crate::record::Degree::Hit);
+    }
+
+    #[test]
+    fn delivery_clock_bounds_reject_unrepresentable_travel_and_bound_sustain_interval() {        for sustained in [false,true] {
             let (mut pack,setup)=weapons(if sustained {Delivery::Sustained {interval_ticks:u32::MAX}}else {Delivery::Projectile {travel_ticks:u32::MAX}});if sustained {pack.abilities[1].active=3;}
             let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();
             let outcome=finish(&mut battle);assert!(outcome.stalled);assert_eq!(outcome.impacts.len(),usize::from(sustained));assert!(battle.st.queue.is_empty());assert!(battle.st.active_work.is_empty());

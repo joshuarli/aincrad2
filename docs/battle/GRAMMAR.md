@@ -125,9 +125,11 @@ from anyone else it does nothing). A taunt is an `apply-status` of a status with
   that subtree can supply; head control should also declare `local-tags="head"
   local-tissues="brain"`. Local constraints no part satisfies are refused.
 - `delivery` defaults to contact at the end of startup. `delivery "projectile"
-  travel-ticks=N` freezes the payload at launch and impacts later (damage, wound, sever,
-  repeat, `apply-status`, constant-amount gauge effects on the target, and `if` over target
-  facts only). `delivery "sustained" interval-ticks=N` needs a positive `active` phase and
+  travel-ticks=N` freezes the payload at launch and impacts `N + distance * missile-travel-per-band`
+  ticks later (damage, wound, sever, repeat, `apply-status`, constant-amount gauge effects on the target, and `if` over target
+  facts only). A `ranged`-tagged projectile is a missile: it shoots at a penalty when engaged
+  (`ranged-engaged-penalty`) and on dim ground (`missile-dim-penalty`), and guards work against it.
+  Reach 2 is a missile weapon (bow, crossbow, sling); thrown weapons reach close. `delivery "sustained" interval-ticks=N` needs a positive `active` phase and
   may own damage, gauge, `if`, `repeat` and `apply-status` effects whose status has no
   periodic or trigger effects. Neither supports a `reaction`; zones, source mutations,
   `regrow` and `replace-source` are refused.

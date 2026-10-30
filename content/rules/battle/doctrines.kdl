@@ -407,6 +407,20 @@ doctrine "strays" {
     boldness 400
 }
 
+// Holds its band and shoots, falls back a band when engaged if it has room, calls for the front line when it cannot.
+doctrine "skirmisher" {
+    rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
+    rule do="flee" target="self" when="cmp(gauge-share(vitality), lt, retreat-threshold)"
+    rule do="withdraw" target="self" when="in-range(engaged)"
+    rule do="tag:ranged" target="highest(threat)" when="not(in-range(engaged))"
+    rule do="tag:basic" target="nearest" when="in-range(engaged)"
+    rule do="advance" target="lowest(gauge-share(vitality))" when="and(cmp(tide, ge, const(25)), not(in-range(engaged)))"
+    rule do="wait"
+    utility damage=1000 escape=600 mobility=800 idle=100
+    retreat-below 250
+    boldness 500
+}
+
 doctrine "pile-on" {
     rule do="flee" target="self" when="cmp(count(allies), lt, const(2))"
     rule do="advance" target="lowest(gauge-share(vitality))" when="not(in-range(engaged))"

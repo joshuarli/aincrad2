@@ -824,7 +824,10 @@ impl<'p> Battle<'p> {
             crate::pack::Delivery::Contact=>self.deliver_action(actor,clock,action,None),
             crate::pack::Delivery::Projectile {travel_ticks}=>{
                 assert!(travel_ticks>0,"projectile travel is positive");
-                let Some(impact_at)=self.st.now.checked_add(travel_ticks) else {self.finish_battle(true);return;};
+                let distance = action.target.map(|target| self.st.actors[actor].band.abs_diff(self.st.actors[usize::from(target)].band) as u32).unwrap_or(0);
+                let travel = travel_ticks + distance.saturating_mul(pack.rules.missile_travel_per_band);
+                let travel = travel.max(1);
+                let Some(impact_at)=self.st.now.checked_add(travel) else {self.finish_battle(true);return;};
                 let index=u32::try_from(self.st.work.len()).expect("released work is bounded by the event limit");
                 self.st.active_work.push(index);
                 self.st.work.push(Some(ReleasedWork {actor:actor as u16,clock,action,until:impact_at,source_generation:generation}));

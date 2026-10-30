@@ -91,7 +91,10 @@ impl Battle<'_> {
         } else {
             let open = self.has_flag(target, |def| def.open);
             let aim = if ctx.aim.is_some() { rules.aim_penalty } else { 0 };
-            let attack = ctx.offense.map_or_else(||self.source_stat(attacker,ctx.source_part, pack.core.accuracy),|offense|offense.accuracy) + spec.accuracy + tuned_accuracy - aim;
+            let missile = ctx.ability.is_some_and(|ability| pack.abilities[ability.index()].tags.iter().any(|tag| pack.tags[tag.index()].as_str() == "ranged") && matches!(pack.abilities[ability.index()].delivery, crate::pack::Delivery::Projectile { .. }));
+            let engaged_penalty = if missile && self.distance(attacker, target) == 0 { rules.ranged_engaged_penalty } else { 0 };
+            let dim_penalty = if missile && self.on_ground(target, crate::tempo::Ground::Dim) { rules.missile_dim_penalty } else { 0 };
+            let attack = ctx.offense.map_or_else(||self.source_stat(attacker,ctx.source_part, pack.core.accuracy),|offense|offense.accuracy) + spec.accuracy + tuned_accuracy - aim - engaged_penalty - dim_penalty;
             let posture = if helpless { 0 } else { self.posture(target) };
             let slip = self.tuned(target, held, Tuned::Evasion);
             // Having timed the blow is worth a step out of its way; having timed it for

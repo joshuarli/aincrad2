@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 19;
+pub const BATTLE_PACK_FORMAT: u32 = 20;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -435,6 +435,12 @@ pub struct Rules {
     pub collision_poise: i32,
     /// Vitality one enemy must have cost a combatant to count as one step of threat.
     pub threat_step: i32,
+    /// Accuracy lost by a `ranged`-tagged ability when its target is engaged with the
+    /// attacker, extra travel ticks per band of distance at launch, and accuracy lost
+    /// by a `ranged` shot at a target on dim ground.
+    pub ranged_engaged_penalty: i32,
+    pub missile_travel_per_band: u32,
+    pub missile_dim_penalty: i32,
 }
 
 /// Ids of the pack entries the engine itself gives meaning to. Optional ones switch a
@@ -1320,11 +1326,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_19() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_20() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 19 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 20 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {

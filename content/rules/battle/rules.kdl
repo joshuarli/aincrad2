@@ -150,6 +150,9 @@ rules {
     collision-poise 15
     threshold-slack 60
     threat-step 10
+    ranged-engaged-penalty 250
+    missile-travel-per-band 4
+    missile-dim-penalty 150
     momentum-gain 12
     momentum-loss 8
     rage-hurt 600
