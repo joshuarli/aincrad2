@@ -73,6 +73,38 @@ swap doctrines by phase; the `Summon` effect and the `commander` flag exist; the
 surprised and whether a side may decline. Alpha monsters and several other dungeon ideas need little or no
 new engine code because of these.
 
+### Answers to the open facts (slice A0)
+
+Read from the source on 2026-10-30.
+
+1. **A projectile is judged at impact, aimed at launch.** `resolve_action` launches the payload and schedules
+   its impact `travel_ticks` later (`crates/battle/src/engine.rs`). At impact `deliver_action` rebuilds the
+   targets from the band and reach recorded at launch, and `strike` computes the margin then, so the target's
+   evasion and posture at impact decide the shot (`pipeline.rs`). A target that moves out of reach in flight is
+   still struck; one that has started a guard, or is recovering from a blow, is judged as such. Accuracy and
+   power are frozen at launch. Missiles therefore reward timing, not stepping aside.
+2. **A follow-up list is applied to an explicit subject.** `apply_effects(effects, ctx, target)` passes `target` to
+   each effect, and a nested `damage` strikes it. An `on-miss` list applied with the attacker as `target`
+   therefore needs no new subject machinery for damage; E1 must still check that `strike` accepts attacker and
+   target as one, and choose the part the recoil lands on (`ctx.source_part`).
+3. **A miss already has one hook.** The miss branch of `strike_inner` staggers a user of a slow move on soft
+   ground. `on-miss` generalizes that branch into content.
+4. **Falls are not implemented.** `heights` and `narrow` ground appear in world prose and as ground tags,
+   but nothing in the engine moves a fighter off a ledge or deals fall damage. Pattern 5 of §3.4 and idea 5 of
+   §3.5 are new work, not content.
+5. **The bridge already carries items both ways.** `World::links.consumables` maps a world item kind to a battle
+   `ItemRef`; `belt_carried` puts the belt in the setup; the engine's `consumed` comes back through
+   `encounter_consumed` (`crates/sim/src/bridge.rs`, `encounters.rs`). The item-stack form of ammunition (§3.2)
+   fits that path; the gauge form needs a conversion at both ends.
+6. **Variants have a hook.** `encounter_setup` builds each monster with `monster_combatant` and already adjusts it
+   per encounter (an enraged creature gets a starting status). A variant is the same kind of adjustment:
+   `attributes`, `start_shares` and `start_statuses` on the creature's `CombatantSetup`, drawn from a stream
+   keyed by episode and encounter index so the same encounter always draws the same fight. It needs a new
+   append-only `RngTag` and a species name for the dossier.
+7. **A monster's strength is its species.** `experience` and the other attributes are authored on the species
+   (`attribute "experience" 29` on the Branch Ape), not derived from a world level at fight time, so a variant
+   scales them through `attributes`.
+
 ## 3. Design
 
 ### 3.1 Ranged combat
@@ -323,7 +355,7 @@ that changes run hashes says so.
 
 | Slice | Work | Done when |
 |---|---|---|
-| A0 | Answer the open facts: is evasion judged at projectile launch or impact; can a damage or wound effect take the actor; is a fall from a ledge implemented; how the bridge passes items and consumables in and out; how a monster's world level maps to `Setup`. | Each answer is written down in this file with the file and line it came from |
+| A0 | Answer the open facts about projectiles, self-subject damage, falls, the item path and monster strength. | Done: §2, "Answers to the open facts" |
 | A1 | Baselines: `battlelab check`, `measure --seeds 1..20`, the standard sweeps, `bench` for fight cost, and one paired-seed world screen. | Numbers are recorded so every later slice diffs against them |
 | A2 | The risk-profile census and the register of §3.4. | Candidates are ranked and the exemplars chosen |
 
