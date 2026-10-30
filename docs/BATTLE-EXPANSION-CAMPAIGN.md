@@ -271,7 +271,7 @@ variant "alpha" prefix="Alpha" {
 - **Later: individuals that persist.** An Alpha that wins a fight and survives could be the *same* Alpha next
   time, wounded, scarred and known by name. The engine already returns a carryover for every combatant, but the
   bridge applies it only to people. This is the largest step and the most story-rich one; it is its own slice
-  and an owner decision.
+  and deferred (§7).
 
 #### Other mechanics
 
