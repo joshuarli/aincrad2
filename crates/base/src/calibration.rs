@@ -1074,7 +1074,7 @@ pub const CALIBRATION: Calibration<'static> = Calibration {
         encounter_frequency: 500,
         encounter_capacity: 1000,
         encounter_replenishment: 1000,
-        drop_quantity: 2000,
+        drop_quantity: 1000,
         vendor_stock: 1000,
         forage_yield: 1000,
         fishing_stock: 1000,

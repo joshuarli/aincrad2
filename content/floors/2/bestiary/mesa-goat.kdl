@@ -6,7 +6,7 @@ world {
         level 3
         col-min 450
         col-max 650
-        drop "Highland Hide" chance=500 quantity=5
+        drop "Highland Hide" chance=500 quantity=1
     }
 }
 

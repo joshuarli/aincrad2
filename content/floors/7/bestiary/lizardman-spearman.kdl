@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4460
         col-max 5860
-        drop "Lizardman Scale" chance=560 quantity=5
+        drop "Lizardman Scale" chance=560 quantity=1
     }
 }
 

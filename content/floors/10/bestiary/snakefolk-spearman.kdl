@@ -6,7 +6,7 @@ world {
         level 10
         col-min 17450
         col-max 18850
-        drop "White-Coil Fang" chance=560 quantity=5
+        drop "White-Coil Fang" chance=560 quantity=1
     }
 }
 

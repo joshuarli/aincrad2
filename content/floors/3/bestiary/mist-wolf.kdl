@@ -6,7 +6,7 @@ world {
         level 4
         col-min 700
         col-max 1100
-        drop "Mist Wolf Pelt" chance=600 quantity=5
+        drop "Mist Wolf Pelt" chance=600 quantity=1
     }
 }
 

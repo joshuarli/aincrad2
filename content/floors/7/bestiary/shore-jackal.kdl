@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4370
         col-max 5470
-        drop "Red-Dune Hide" chance=260 quantity=5
+        drop "Red-Dune Hide" chance=260 quantity=1
     }
 }
 

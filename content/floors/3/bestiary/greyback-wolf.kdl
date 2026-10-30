@@ -6,8 +6,8 @@ world {
         level 4
         col-min 800
         col-max 1250
-        drop "Greyback Fang" chance=600 quantity=5
-        drop "Mist Wolf Pelt" chance=450 quantity=5
+        drop "Greyback Fang" chance=600 quantity=1
+        drop "Mist Wolf Pelt" chance=450 quantity=1
     }
 }
 

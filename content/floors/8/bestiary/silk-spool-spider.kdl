@@ -6,7 +6,7 @@ world {
         level 9
         col-min 6965
         col-max 8315
-        drop "Mantis Blade" chance=260 quantity=5
+        drop "Mantis Blade" chance=260 quantity=1
     }
 }
 

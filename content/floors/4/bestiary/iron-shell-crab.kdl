@@ -6,7 +6,7 @@ world {
         level 5
         col-min 1245
         col-max 2040
-        drop "Iron-Shell Plate" chance=560 quantity=5
+        drop "Iron-Shell Plate" chance=560 quantity=1
     }
 }
 

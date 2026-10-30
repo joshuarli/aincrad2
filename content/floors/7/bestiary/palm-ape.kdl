@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4310
         col-max 5210
-        drop "Palm Ape Sinew" chance=560 quantity=5
+        drop "Palm Ape Sinew" chance=560 quantity=1
     }
 }
 

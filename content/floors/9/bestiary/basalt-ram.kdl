@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10890
         col-max 11890
-        drop "Basalt Horn" chance=260 quantity=5
+        drop "Basalt Horn" chance=260 quantity=1
     }
 }
 

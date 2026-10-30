@@ -6,7 +6,7 @@ world {
         level 6
         col-min 2845
         col-max 4095
-        drop "Scree Chitin" chance=260 quantity=5
+        drop "Scree Chitin" chance=260 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 6
         col-min 2815
         col-max 3965
-        drop "Cliff Vulture Quill" chance=560 quantity=5
+        drop "Cliff Vulture Quill" chance=560 quantity=1
     }
 }
 

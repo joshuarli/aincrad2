@@ -6,7 +6,7 @@ world {
         level 10
         col-min 17315
         col-max 18265
-        drop "Razorback Tusk" chance=260 quantity=5
+        drop "Razorback Tusk" chance=260 quantity=1
     }
 }
 

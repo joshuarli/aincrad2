@@ -6,7 +6,7 @@ world {
         level 7
         col-min 2800
         col-max 3900
-        drop "Warden Joint Pin" chance=260 quantity=5
+        drop "Warden Joint Pin" chance=260 quantity=1
     }
 }
 

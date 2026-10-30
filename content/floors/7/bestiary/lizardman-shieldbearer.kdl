@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4520
         col-max 6120
-        drop "Shieldbearer Rivet" chance=560 quantity=5
+        drop "Shieldbearer Rivet" chance=560 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 6
         col-min 1865
         col-max 3115
-        drop "Old Bronze Clasp" chance=560 quantity=5
+        drop "Old Bronze Clasp" chance=560 quantity=1
     }
 }
 

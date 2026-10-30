@@ -6,7 +6,7 @@ world {
         level 4
         col-min 1185
         col-max 2040
-        drop "Marsh Oil" chance=260 quantity=5
+        drop "Marsh Oil" chance=260 quantity=1
     }
 }
 

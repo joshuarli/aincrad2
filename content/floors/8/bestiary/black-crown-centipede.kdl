@@ -6,7 +6,7 @@ world {
         level 9
         col-min 7025
         col-max 8575
-        drop "Canopy Feather" chance=260 quantity=5
+        drop "Canopy Feather" chance=260 quantity=1
     }
 }
 

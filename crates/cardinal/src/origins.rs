@@ -96,13 +96,13 @@ mod tests {
 
     #[test]
     fn a_creature_that_drops_a_dish_is_refused() {
-        let error = refused("frenzy-boar.kdl", "drop \"Boar Hide\" chance=600 quantity=5", "drop \"Boar Hide\" chance=600 quantity=5\n        drop \"Black Bread\" chance=100 quantity=1");
+        let error = refused("frenzy-boar.kdl", "drop \"Boar Hide\" chance=600 quantity=1", "drop \"Boar Hide\" chance=600 quantity=1\n        drop \"Black Bread\" chance=100 quantity=1");
         assert!(error.contains("Frenzy Boar") && error.contains("Black Bread") && error.contains("a creature drops"), "{error}");
     }
 
     #[test]
     fn a_genuine_favourite_is_not_a_drop_either() {
-        let error = refused("frenzy-boar.kdl", "drop \"Boar Hide\" chance=600 quantity=5", "drop \"Boar Hide\" chance=600 quantity=5\n        drop \"Baked Beans on Thick Toast\" chance=100 quantity=1");
+        let error = refused("frenzy-boar.kdl", "drop \"Boar Hide\" chance=600 quantity=1", "drop \"Boar Hide\" chance=600 quantity=1\n        drop \"Baked Beans on Thick Toast\" chance=100 quantity=1");
         assert!(error.contains("Baked Beans on Thick Toast") && error.contains("dishes cannot be dropped or paid"), "{error}");
     }
 

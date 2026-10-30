@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10920
         col-max 12020
-        drop "Black Hound Hide" chance=560 quantity=5
+        drop "Black Hound Hide" chance=560 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 10
         col-min 17405
         col-max 18655
-        drop "Castle Rivet" chance=560 quantity=5
+        drop "Castle Rivet" chance=560 quantity=1
     }
 }
 

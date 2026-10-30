@@ -6,8 +6,8 @@ world {
         level 4
         col-min 640
         col-max 1000
-        drop "Glassweb Silk" chance=550 quantity=5
-        drop "Spider Venom Sac" chance=250 quantity=5
+        drop "Glassweb Silk" chance=550 quantity=1
+        drop "Spider Venom Sac" chance=250 quantity=1
     }
 }
 

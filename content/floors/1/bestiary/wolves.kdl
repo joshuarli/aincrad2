@@ -12,16 +12,16 @@ world {
         level 1
         col-min 40
         col-max 80
-        drop "Wolf Fang" chance=700 quantity=5
-        drop "Wolf Pelt" chance=300 quantity=5
+        drop "Wolf Fang" chance=700 quantity=1
+        drop "Wolf Pelt" chance=300 quantity=1
     }
 
     monster "Hill Wolf" {
         level 2
         col-min 140
         col-max 280
-        drop "Wolf Fang" chance=800 quantity=5
-        drop "Wolf Pelt" chance=400 quantity=5
+        drop "Wolf Fang" chance=800 quantity=1
+        drop "Wolf Pelt" chance=400 quantity=1
     }
 }
 

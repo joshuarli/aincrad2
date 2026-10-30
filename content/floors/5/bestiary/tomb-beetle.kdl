@@ -6,7 +6,7 @@ world {
         level 5
         col-min 1805
         col-max 2855
-        drop "Grave Bone" chance=560 quantity=5
+        drop "Grave Bone" chance=560 quantity=1
     }
 }
 

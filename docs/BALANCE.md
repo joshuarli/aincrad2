@@ -11,9 +11,9 @@ population qualification yet.
 
 Every multiplier in `CALIBRATION` is neutral except these:
 
-- **Encounter frequency is halved** and **ordinary drop quantities doubled**
-  (`supplies.encounter_frequency`, `supplies.drop_quantity`): fewer fights per hour make
-  each decision between fights count, and the doubled quantities offset the lost drops. Drop
+- **Encounter frequency is halved** (`supplies.encounter_frequency`): fewer fights per hour make
+  each decision between fights count. Drop quantities are authored (one at a time) and
+  unscaled. Drop
   chances, XP and col per fight, boss rewards and combat difficulty are unchanged.
 - **Raid notice is doubled** (`pacing.raid_notice`), so companies have a day to gather;
   storylet announcements keep their authored start window.

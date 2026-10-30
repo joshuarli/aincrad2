@@ -6,7 +6,7 @@ world {
         level 5
         col-min 1865
         col-max 3115
-        drop "Reaver Buckle" chance=260 quantity=5
+        drop "Reaver Buckle" chance=260 quantity=1
     }
 }
 

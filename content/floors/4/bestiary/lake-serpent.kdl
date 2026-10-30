@@ -6,7 +6,7 @@ world {
         level 5
         col-min 1200
         col-max 2040
-        drop "Lake Serpent Fang" chance=260 quantity=5
+        drop "Lake Serpent Fang" chance=260 quantity=1
     }
 }
 

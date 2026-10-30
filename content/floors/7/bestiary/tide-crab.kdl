@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4325
         col-max 5275
-        drop "Tide Shell" chance=260 quantity=5
+        drop "Tide Shell" chance=260 quantity=1
     }
 }
 

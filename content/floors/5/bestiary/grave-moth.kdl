@@ -6,7 +6,7 @@ world {
         level 6
         col-min 1790
         col-max 2790
-        drop "Gargoyle Stone" chance=560 quantity=5
+        drop "Gargoyle Stone" chance=560 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10950
         col-max 12150
-        drop "Iron-Jaw Fang" chance=560 quantity=5
+        drop "Iron-Jaw Fang" chance=560 quantity=1
     }
 }
 

@@ -6,8 +6,8 @@ world {
         level 4
         col-min 600
         col-max 800
-        drop "Ox Horn" chance=500 quantity=5
-        drop "Highland Hide" chance=450 quantity=5
+        drop "Ox Horn" chance=500 quantity=1
+        drop "Highland Hide" chance=450 quantity=1
     }
 }
 

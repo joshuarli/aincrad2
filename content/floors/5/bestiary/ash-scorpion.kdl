@@ -6,7 +6,7 @@ world {
         level 5
         col-min 1820
         col-max 2920
-        drop "Ash Scorpion Stinger" chance=260 quantity=5
+        drop "Ash Scorpion Stinger" chance=260 quantity=1
     }
 }
 

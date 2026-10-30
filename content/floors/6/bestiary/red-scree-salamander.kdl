@@ -6,7 +6,7 @@ world {
         level 7
         col-min 2920
         col-max 4420
-        drop "Redscale Plate" chance=560 quantity=5
+        drop "Redscale Plate" chance=560 quantity=1
     }
 }
 

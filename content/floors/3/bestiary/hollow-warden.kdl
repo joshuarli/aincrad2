@@ -6,8 +6,8 @@ world {
         level 5
         col-min 950
         col-max 1280
-        drop "Ironbark Knot" chance=350 quantity=5
-        drop "Glassweb Silk" chance=450 quantity=5
+        drop "Ironbark Knot" chance=350 quantity=1
+        drop "Glassweb Silk" chance=450 quantity=1
     }
 }
 

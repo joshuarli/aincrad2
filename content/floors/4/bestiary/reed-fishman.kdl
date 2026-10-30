@@ -6,7 +6,7 @@ world {
         level 4
         col-min 1200
         col-max 2040
-        drop "Fishman Cord" chance=260 quantity=5
+        drop "Fishman Cord" chance=260 quantity=1
     }
 }
 

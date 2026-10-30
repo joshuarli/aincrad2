@@ -5,35 +5,35 @@ world {
         level 2
         col-min 125
         col-max 250
-        drop "Kobold Iron" chance=650 quantity=5
+        drop "Kobold Iron" chance=650 quantity=1
     }
 
     monster "Ruin Kobold Guard" {
         level 2
         col-min 150
         col-max 300
-        drop "Kobold Iron" chance=700 quantity=5
+        drop "Kobold Iron" chance=700 quantity=1
     }
 
     monster "Ruin Kobold Trooper" {
         level 3
         col-min 175
         col-max 350
-        drop "Kobold Iron" chance=750 quantity=5
+        drop "Kobold Iron" chance=750 quantity=1
     }
 
     monster "Ruin Kobold Vanguard" {
         level 3
         col-min 200
         col-max 400
-        drop "Kobold Iron" chance=800 quantity=5
+        drop "Kobold Iron" chance=800 quantity=1
     }
 
     monster "Ruin Kobold Sentinel" {
         level 3
         col-min 400
         col-max 600
-        drop "Kobold Iron" chance=1000 quantity=5
+        drop "Kobold Iron" chance=1000 quantity=1
     }
 }
 

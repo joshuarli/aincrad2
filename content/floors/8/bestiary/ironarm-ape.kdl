@@ -6,7 +6,7 @@ world {
         level 8
         col-min 6875
         col-max 7925
-        drop "Ironarm Knuckle" chance=560 quantity=5
+        drop "Ironarm Knuckle" chance=560 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 8
         col-min 6890
         col-max 7990
-        drop "Resin Shell" chance=560 quantity=5
+        drop "Resin Shell" chance=560 quantity=1
     }
 }
 

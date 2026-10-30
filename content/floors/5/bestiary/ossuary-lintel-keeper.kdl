@@ -6,7 +6,7 @@ world {
         level 6
         col-min 1955
         col-max 3280
-        drop "Guardian Core" chance=260 quantity=5
+        drop "Guardian Core" chance=260 quantity=1
     }
 }
 

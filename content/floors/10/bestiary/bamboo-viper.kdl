@@ -6,7 +6,7 @@ world {
         level 10
         col-min 17360
         col-max 18460
-        drop "Bamboo Viper Venom" chance=260 quantity=5
+        drop "Bamboo Viper Venom" chance=260 quantity=1
     }
 }
 

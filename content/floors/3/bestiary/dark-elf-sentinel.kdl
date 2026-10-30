@@ -6,8 +6,8 @@ world {
         level 5
         col-min 960
         col-max 1600
-        drop "Elf-Tempered Rivet" chance=350 quantity=5
-        drop "Glassweb Silk" chance=450 quantity=5
+        drop "Elf-Tempered Rivet" chance=350 quantity=1
+        drop "Glassweb Silk" chance=450 quantity=1
     }
 }
 

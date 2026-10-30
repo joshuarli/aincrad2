@@ -6,7 +6,7 @@ world {
         level 11
         col-min 17450
         col-max 18850
-        drop "Samurai Mask Shard" chance=260 quantity=5
+        drop "Samurai Mask Shard" chance=260 quantity=1
     }
 }
 

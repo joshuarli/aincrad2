@@ -13,7 +13,7 @@ world {
         level 2
         col-min 125
         col-max 250
-        drop "Burrower Hide" chance=700 quantity=5
+        drop "Burrower Hide" chance=700 quantity=1
     }
 }
 

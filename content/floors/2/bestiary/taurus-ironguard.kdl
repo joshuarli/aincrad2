@@ -6,7 +6,7 @@ world {
         level 4
         col-min 550
         col-max 800
-        drop "Taurus Iron Ring" chance=200 quantity=5
+        drop "Taurus Iron Ring" chance=200 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10905
         col-max 11955
-        drop "Wyvern Membrane" chance=560 quantity=5
+        drop "Wyvern Membrane" chance=560 quantity=1
     }
 }
 

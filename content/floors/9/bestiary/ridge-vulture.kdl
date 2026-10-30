@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10935
         col-max 12085
-        drop "Ash-Wing Talon" chance=260 quantity=5
+        drop "Ash-Wing Talon" chance=260 quantity=1
     }
 }
 

@@ -6,7 +6,7 @@ world {
         level 8
         col-min 6980
         col-max 8380
-        drop "Tree Serpent Scale" chance=260 quantity=5
+        drop "Tree Serpent Scale" chance=260 quantity=1
     }
 }
 

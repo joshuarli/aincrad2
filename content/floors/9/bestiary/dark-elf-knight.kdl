@@ -6,7 +6,7 @@ world {
         level 9
         col-min 10965
         col-max 12215
-        drop "Dark Elf Rivet" chance=260 quantity=5
+        drop "Dark Elf Rivet" chance=260 quantity=1
     }
 }
 

@@ -454,7 +454,7 @@
     "supplies": {
       "chance_odds": 1000,
       "drop_chance": 1000,
-      "drop_quantity": 2000,
+      "drop_quantity": 1000,
       "encounter_capacity": 1000,
       "encounter_frequency": 500,
       "encounter_group_count": 1000,

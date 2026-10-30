@@ -6,7 +6,7 @@ world {
         level 4
         col-min 575
         col-max 800
-        drop "Redstone Core" chance=250 quantity=5
+        drop "Redstone Core" chance=250 quantity=1
     }
 }
 

@@ -13,8 +13,8 @@ world {
         level 2
         col-min 120
         col-max 240
-        drop "Wolf Fang" chance=500 quantity=5
-        drop "Wasp Chitin" chance=500 quantity=5
+        drop "Wolf Fang" chance=500 quantity=1
+        drop "Wasp Chitin" chance=500 quantity=1
     }
 }
 

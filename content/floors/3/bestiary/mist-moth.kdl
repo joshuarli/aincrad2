@@ -6,7 +6,7 @@ world {
         level 5
         col-min 900
         col-max 1280
-        drop "Glassweb Silk" chance=600 quantity=5
+        drop "Glassweb Silk" chance=600 quantity=1
     }
 }
 

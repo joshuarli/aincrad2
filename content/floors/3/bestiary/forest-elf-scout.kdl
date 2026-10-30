@@ -6,8 +6,8 @@ world {
         level 4
         col-min 750
         col-max 1200
-        drop "Mist Wolf Pelt" chance=500 quantity=5
-        drop "Elf-Tempered Rivet" chance=250 quantity=5
+        drop "Mist Wolf Pelt" chance=500 quantity=1
+        drop "Elf-Tempered Rivet" chance=250 quantity=1
     }
 }
 

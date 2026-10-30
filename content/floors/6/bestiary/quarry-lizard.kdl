@@ -6,7 +6,7 @@ world {
         level 6
         col-min 2815
         col-max 3965
-        drop "Quarry Scale" chance=560 quantity=5
+        drop "Quarry Scale" chance=560 quantity=1
     }
 }
 

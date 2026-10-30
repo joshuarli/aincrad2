@@ -6,7 +6,7 @@ world {
         level 7
         col-min 4415
         col-max 5665
-        drop "Crocodile Tooth" chance=260 quantity=5
+        drop "Crocodile Tooth" chance=260 quantity=1
     }
 }
 

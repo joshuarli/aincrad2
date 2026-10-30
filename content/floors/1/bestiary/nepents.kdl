@@ -20,17 +20,17 @@ world {
         level 1
         col-min 60
         col-max 120
-        drop "Wolf Fang" chance=300 quantity=5
-        drop "Nepent Stalk" chance=400 quantity=5
-        drop "Nepent Vine" chance=300 quantity=5
+        drop "Wolf Fang" chance=300 quantity=1
+        drop "Nepent Stalk" chance=400 quantity=1
+        drop "Nepent Vine" chance=300 quantity=1
     }
 
     monster "Flowering Nepent" {
         level 2
         col-min 100
         col-max 200
-        drop "Nepent Stalk" chance=600 quantity=5
-        drop "Nepent Vine" chance=500 quantity=5
+        drop "Nepent Stalk" chance=600 quantity=1
+        drop "Nepent Vine" chance=500 quantity=1
     }
 }
 

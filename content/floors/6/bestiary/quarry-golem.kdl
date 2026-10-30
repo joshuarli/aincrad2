@@ -6,7 +6,7 @@ world {
         level 6
         col-min 2800
         col-max 3900
-        drop "Golem Chiselstone" chance=260 quantity=5
+        drop "Golem Chiselstone" chance=260 quantity=1
     }
 }
 

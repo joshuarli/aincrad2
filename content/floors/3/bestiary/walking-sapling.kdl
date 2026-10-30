@@ -6,7 +6,7 @@ world {
         level 4
         col-min 650
         col-max 1050
-        drop "Ironbark Knot" chance=300 quantity=5
+        drop "Ironbark Knot" chance=300 quantity=1
     }
 }
 

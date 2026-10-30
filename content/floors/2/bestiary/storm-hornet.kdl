@@ -6,8 +6,8 @@ world {
         level 3
         col-min 550
         col-max 800
-        drop "Windwasp Wing" chance=450 quantity=5
-        drop "Hornet Venom Sac" chance=300 quantity=5
+        drop "Windwasp Wing" chance=450 quantity=1
+        drop "Hornet Venom Sac" chance=300 quantity=1
     }
 }
 

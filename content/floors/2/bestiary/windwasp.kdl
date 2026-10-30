@@ -6,7 +6,7 @@ world {
         level 3
         col-min 450
         col-max 650
-        drop "Windwasp Wing" chance=600 quantity=5
+        drop "Windwasp Wing" chance=600 quantity=1
     }
 }
 

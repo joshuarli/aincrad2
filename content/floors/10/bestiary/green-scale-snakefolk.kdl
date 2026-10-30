@@ -6,7 +6,7 @@ world {
         level 10
         col-min 17495
         col-max 19045
-        drop "Green-Scale Plate" chance=560 quantity=5
+        drop "Green-Scale Plate" chance=560 quantity=1
     }
 }
 

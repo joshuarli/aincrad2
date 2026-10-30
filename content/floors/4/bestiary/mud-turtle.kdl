@@ -6,7 +6,7 @@ world {
         level 4
         col-min 1170
         col-max 2040
-        drop "Reed Crab Shell" chance=560 quantity=5
+        drop "Reed Crab Shell" chance=560 quantity=1
     }
 }
 
