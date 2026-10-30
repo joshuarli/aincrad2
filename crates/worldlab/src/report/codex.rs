@@ -355,7 +355,7 @@ impl<'a> Ctx<'a> {
                 let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
                 let mut line=note(&opening);
                 if let Some(first)=line.get(..1).map(str::to_lowercase) {line.replace_range(..1,&first);}
-                if let Some(opposite)=def.opposite {line.push_str(&format!("; opposite of {}",escape(&content.traits[opposite.index()].title)));}
+                if let Some(opposite)=def.opposite {line.push_str(&format!("; opposite of {}",self.mention_as(Term::Trait(opposite),&content.traits[opposite.index()].title)));}
                 (line,format!("{holders} of {}",saved.world.players.len()))
             },
             _=>(note(&opening),String::new()),
@@ -1173,7 +1173,7 @@ impl<'a> Ctx<'a> {
         let places=a2_content::CarePlace::ALL.iter().map(|place|format!("{} {:+}",match place {a2_content::CarePlace::Fight=>"in a fight",a2_content::CarePlace::Road=>"on the road",a2_content::CarePlace::Town=>"in a town",a2_content::CarePlace::Practice=>"at a medic's practice"},rules.place_points[*place as usize])).collect::<Vec<_>>().join(" · ");
         match word {
             Word::Dressing=>{
-                let kits=rules.dressings.iter().map(|kit|format!("{} {}{}",content.items[kit.item.index()].name,kit.points,if kit.uses>1 {format!(" ({} uses)",kit.uses)} else {String::new()})).collect::<Vec<_>>().join(" · ");
+                let kits=rules.dressings.iter().map(|kit|format!("{} {}{}",self.mention(Ref::Kind(kit.item)),kit.points,if kit.uses>1 {format!(" ({} uses)",kit.uses)} else {String::new()})).collect::<Vec<_>>().join(" · ");
                 Explained::new("",title,Prose::new("A wound that broke the skin stays open until dressed. The dressing's quality, 1 to 5, sets how fast it heals and how likely it is to go bad."))
                     .fact("Quality",Prose::new(self.say_plain("codex-rule-per-points",&[("{quality_step}",(rules.quality_step).to_string())])))
                     .fact("Points: hand",Prose::new(self.say_plain("codex-rule-per-level-of-first-aid",&[("{hand_points}",(rules.hand_points).to_string())])))

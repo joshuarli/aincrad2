@@ -948,15 +948,13 @@ impl Context<'_> {
             }
             // The teacher is recorded before the pupil.
             "lesson-given" if event.actors.len()>=2&&(personal||event.actors[1]==player)=>{
-                let recipe=a2_sim::life::making::recipe_words(self.content,a2_base::ids::RecipeId(u16::try_from(event.value).expect("a lesson names its recipe")));
-                Some((self.point(event,if personal {"biography-lesson-taught"} else {"biography-lesson-learned"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Theme::Relationships))
+                Some((self.point(event,if personal {"biography-lesson-taught"} else {"biography-lesson-learned"},&[("{recipe}",self.made(event.value)),("{other}",self.player(if personal {event.actors[1]} else {primary}))]),Theme::Relationships))
             }
             // A recipe handed down in a family: the teacher is recorded before the pupil, with how many hands it has passed through.
             "recipe-handed-down" if event.actors.len()>=2&&(personal||event.actors[1]==player)=>{
-                let recipe=a2_sim::life::making::recipe_words(self.content,a2_base::ids::RecipeId(u16::try_from(event.value).expect("a hand-down names its recipe")));
                 let hands=event.second.unwrap_or(1);
                 let hands=format!("{hands} {}",if hands==1 {"hand"} else {"hands"});
-                Some((self.point(event,if personal {"biography-recipe-handed-on"} else {"biography-recipe-handed-down"},&[("{recipe}",recipe.into()),("{other}",self.player(if personal {event.actors[1]} else {primary})),("{hands}",hands.into())]),Theme::Relationships))
+                Some((self.point(event,if personal {"biography-recipe-handed-on"} else {"biography-recipe-handed-down"},&[("{recipe}",self.made(event.value)),("{other}",self.player(if personal {event.actors[1]} else {primary})),("{hands}",hands.into())]),Theme::Relationships))
             }
             "last-reader-died" if personal=>Some((self.point(event,"biography-last-reader",&[("{thing}",self.named_kind(event))]),Theme::Ending)),
             // A home. Whoever took the place, moved in, was put out or was left it is recorded first.

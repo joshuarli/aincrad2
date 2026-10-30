@@ -117,7 +117,7 @@ impl<'a> Ctx<'a> {
         for also in &making.also {
             let event=&world.chronicle[also.index()];
             match content.runtime.chronicle_name(event.kind) {
-                Some(ChronicleName::RecipeFirst)=>out.push_str(&self.say_plain("things-also-first",&[("{name}",escape(&content.items[kind.index()].name))])),
+                Some(ChronicleName::RecipeFirst)=>out.push_str(&self.say_plain("things-also-first",&[("{name}",self.mention(Ref::Kind(kind)))])),
                 Some(ChronicleName::FinestYet)=>out.push_str(&self.say_plain("things-also-finest",&[])),
                 Some(ChronicleName::MadeRare)=>out.push_str(&self.say_plain("things-also-rare",&[])),
                 Some(ChronicleName::Masterwork)=>out.push_str(&self.say_plain("things-also-masterwork",&[])),
@@ -151,7 +151,7 @@ impl<'a> Ctx<'a> {
                 Came::Found {by}=>{
                     if let Some(event)=step.event.map(|id|&world.chronicle[id.index()]).filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)) {
                         let moment=&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")];
-                        self.say_plain("things-moment",&[("{who}",self.who(*by)),("{title}",escape(&moment.title)),("{at}",at.clone()),("{describe}",escape(&moment.describe))])
+                        self.say_plain("things-moment",&[("{who}",self.who(*by)),("{title}",self.mention_as(Ref::Wonder(moment.id),&moment.title)),("{at}",at.clone()),("{describe}",escape(&moment.describe))])
                     }else {self.say_plain("things-came-on",&[("{who}",self.who(*by)),("{at}",at.clone())])}
                 },
                 Came::Written {by}=>self.say_plain("things-written",&[("{who}",self.who(*by)),("{at}",at.clone())]),

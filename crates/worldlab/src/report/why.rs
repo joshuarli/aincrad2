@@ -12,6 +12,7 @@ use a2_content::runtime::ChronicleName;
 use a2_protocol::ReasonRef;
 use a2_sim::state::{ChronicleEvent,Life};
 use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::codex::Term;
 use super::works::{capital,detail_row};
 use super::{escape,proper_name};
 
@@ -174,10 +175,10 @@ impl<'a> Ctx<'a> {
                 let told=if plain {a2_analysis::history::sentence(&self.saved.world,cause,&[])} else {self.told_event(cause)};
                 say("reason-event",&[("{day}",cause.time.day().to_string()),("{cause}",told.trim_end_matches('.').to_owned())])
             },
-            ReasonRef::Trait(kind)=>{let held=content.traits[kind.index()].name.to_lowercase();say("reason-trait",&[("{trait}",if plain {held} else {escape(&held)})])},
+            ReasonRef::Trait(kind)=>{let held=content.traits[kind.index()].name.to_lowercase();say("reason-trait",&[("{trait}",if plain {held} else {self.mention_as(Term::Trait(*kind),&held)})])},
             ReasonRef::Appeal(by)=>say("reason-appeal",&[("{other}",person(*by))]),
             ReasonRef::ExpectedAnswer {of,..}=>say("reason-expected-answer",&[("{other}",person(*of))]),
-            ReasonRef::Condition(kind)=>{let held=content.conditions[kind.index()].title.to_lowercase();say("reason-condition",&[("{condition}",if plain {held} else {escape(&held)})])},
+            ReasonRef::Condition(kind)=>{let held=content.conditions[kind.index()].title.to_lowercase();say("reason-condition",&[("{condition}",if plain {held} else {self.mention_as(Term::Condition(*kind),&held)})])},
             ReasonRef::Impression {impression,about}=>{let says=content.impressions[impression.index()].says.clone();say("reason-impression",&[("{other}",person(*about)),("{impression}",if plain {says} else {escape(&says)})])},
         }
     }

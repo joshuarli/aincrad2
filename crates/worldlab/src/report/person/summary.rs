@@ -12,8 +12,8 @@ impl Ctx<'_> {
         let world=&self.saved.world;
         let Life::Dead {..}=world.players[id.index()].life else {unreachable!("only the dead died")};
         let killer=a2_analysis::why::death_story(world,&self.saved.content,&self.decisions,id).and_then(|story|match (story.monster,story.boss) {
-            (Some(monster),_)=>Some(self.say_plain("sheet-killer-monster",&[("{monster}",self.label(Ref::Monster(monster)))])),
-            (None,Some(boss))=>Some(self.label(Ref::Boss(boss))),
+            (Some(monster),_)=>Some(self.say_plain("sheet-killer-monster",&[("{monster}",self.mention(Ref::Monster(monster)))])),
+            (None,Some(boss))=>Some(self.mention(Ref::Boss(boss))),
             (None,None)=>None,
         });
         let day=match world.players[id.index()].life {Life::Dead {at,..}=>at.day().to_string(),Life::Alive=>unreachable!("only the dead died")};

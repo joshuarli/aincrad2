@@ -224,14 +224,14 @@ impl<'a> Ctx<'a> {
             "made"=>match (event.item,self.things.lot_of(event.id)) {
                 (Some(item),_)=>held(item),
                 (None,Some(lot))=>{let made=&saved.world.lots[lot.index()];format!("{} of {}",made.count,self.mention_as(Ref::Lot(lot),&content.items[made.kind.index()].name))},
-                (None,None)=>escape(&content.made_name(content.recipes.get(a2_sim::life::lots::made_of_value(event.value).0.index())?)),
+                (None,None)=>{let recipe=content.recipes.get(a2_sim::life::lots::made_of_value(event.value).0.index())?;match recipe.makes {Made::Item(kind)=>self.mention_as(Ref::Kind(kind),&content.items[kind.index()].name),_=>escape(&content.made_name(recipe))}},
             },
             "lot"=>{let (lot,qty)=a2_sim::life::lots::lot_of_value(event.value);format!("{qty} of {}",self.mention(Ref::Lot(lot)))},
             "trait"=>{let held=content.traits.get(named?)?;self.mention_as(Term::Trait(held.id),&held.title)},
             "trap"=>{let trap=content.traps.get(named?)?;self.mention_as(Term::Trap(trap.kind),&a2_analysis::expeditions::trap_words(content,event.value))},
             "room"=>escape(&a2_analysis::expeditions::room_words(content,event.value)),
             "chest"=>escape(&a2_sim::life::making::chest_words(content,content.chests.get(named?)?.id)),
-            "recipe"=>escape(&content.recipe_word(event.value)),
+            "recipe"=>{let recipe=content.recipes.get(usize::try_from(event.value).ok()?)?;match recipe.makes {Made::Item(kind)=>self.mention_as(Ref::Kind(kind),&content.items[kind.index()].name),_=>escape(&content.made_name(recipe))}},
             "pastime"=>escape(&content.pastimes.get(named?)?.title),
             "feast"=>escape(&content.feast_days.get(named?)?.title),
             "gear-grade"=>escape(content.grade_word(ScaleName::GearGrade,event.value)),
@@ -434,7 +434,7 @@ impl<'a> Ctx<'a> {
                     let tally=&world.waters[water.id.index()].tally;
                     let landed:u32=tally.caught[fish.rarity as usize].iter().sum();
                     let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",grouped(u64::from(tally.empty))),("{landed}",self.say_counted("works-fish",landed,&[]))]);
-                    if water.named_fish==Some(fish.id) {kept.push_str(&self.say_plain("works-water-named",&[("{fish}",escape(&fish.name)),("{times}",self.say_counted("places-times",tally.hooked,&[])),("{lost}",tally.lost.to_string()),("{landed}",tally.landed.to_string())]));}
+                    if water.named_fish==Some(fish.id) {kept.push_str(&self.say_plain("works-water-named",&[("{fish}",thing(fish.id)),("{times}",self.say_counted("places-times",tally.hooked,&[])),("{lost}",tally.lost.to_string()),("{landed}",tally.landed.to_string())]));}
                     facts=facts.add("The water",kept);
                     if matches!(work.kind,N::RareCatch|N::TrophyCatch) {
                         facts=facts.add("How good a catch is",self.say_plain("works-catch-grade",&[("{step}",rules.grade_step.to_string()),("{level}",line.min_proficiency.to_string()),("{luck}",percent(i64::from(rules.grade_luck)))]));
@@ -451,7 +451,7 @@ impl<'a> Ctx<'a> {
                 } else if let (Some(id),Some(fishing))=(who,content.runtime.skill(SkillName::Fishing)) {
                     let best=world.players[id.index()].larder.angling.records.iter().find(|record|record.fish==fish.id).map(|record|record.grade);
                     let worth=|grade:u8|col(mul_div(i64::from(fish.sell_price),i64::from(rules.worth_by_grade[usize::from(grade.clamp(1,5))-1]),1000));
-                    facts=facts.add("Angler's hand",format!("{}{}",stands(id,fishing),best.map_or(String::new(),|grade|self.say_plain("works-hand-best",&[("{fish}",escape(&fish.name)),("{grade}",numeral(grade).to_string()),("{worth}",worth(grade))]))));
+                    facts=facts.add("Angler's hand",format!("{}{}",stands(id,fishing),best.map_or(String::new(),|grade|self.say_plain("works-hand-best",&[("{fish}",thing(fish.id)),("{grade}",numeral(grade).to_string()),("{worth}",worth(grade))]))));
                 }
             },
             N::HiddenWaterFound=>{
@@ -523,7 +523,7 @@ impl<'a> Ctx<'a> {
                 let mut how=self.say_plain("works-key-got",&[("{origin}",self.origin(key.from)),("{share}",percent(i64::from(key.chance.get())))]);
                 if let Some(harvest)=&key.harvest {how.push_str(&self.say_plain("works-key-harvest",&[("{part}",escape(&readable(&harvest.part))),("{state}",harvest.state.name().to_owned())]));}
                 facts=facts.add("The key",self.saved.codex.item(key.item).map_or_else(||thing(key.item),|said|self.say_plain("works-key-said",&[("{key}",thing(key.item)),("{said}",escape(said))]))).add("Where it comes from",self.chance_tip(a2_content::DrawKind::FindKey,how));
-                let asking:Vec<String>=content.recipes.iter().filter(|recipe|recipe.keys.iter().any(|(kind,_)|*kind==key.item)).map(|recipe|escape(&content.made_name(recipe))).collect();
+                let asking:Vec<String>=content.recipes.iter().filter(|recipe|recipe.keys.iter().any(|(kind,_)|*kind==key.item)).map(|recipe|match recipe.makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(recipe))}).collect();
                 if !asking.is_empty() {facts=facts.add("What asks for it",asking.join(" · "));}
             },
             N::ChestOpened|N::ChestEmpty=>{
@@ -650,8 +650,8 @@ impl<'a> Ctx<'a> {
         };
         let agreed=match &commitment.proposal {
             Proposal::Exchange {give,want,..}=>agreed("exchange",&[("{gave}",goods(give)),("{wanted}",goods(want))]),
-            Proposal::Commission {recipe,materials,payment,..}=>agreed("commission",&[("{made}",escape(&content.made_name(&content.recipes[recipe.index()]))),("{materials}",goods(materials)),("{payment}",goods(payment))]),
-            Proposal::Lesson {recipe,fee,..}=>agreed("lesson",&[("{made}",escape(&content.made_name(&content.recipes[recipe.index()]))),("{fee}",col(*fee))]),
+            Proposal::Commission {recipe,materials,payment,..}=>agreed("commission",&[("{made}",match content.recipes[recipe.index()].makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(&content.recipes[recipe.index()]))}),("{materials}",goods(materials)),("{payment}",goods(payment))]),
+            Proposal::Lesson {recipe,fee,..}=>agreed("lesson",&[("{made}",match content.recipes[recipe.index()].makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(&content.recipes[recipe.index()]))}),("{fee}",col(*fee))]),
             Proposal::Pay {amount,..}=>agreed("pay",&[("{amount}",col(*amount))]),
             Proposal::Loan {item,..}=>agreed("loan",&[("{item}",self.mention(Ref::Gear(*item)))]),
             Proposal::Outing {pastime,..}=>agreed("outing",&[("{pastime}",escape(&content.pastimes[pastime.index()].title.to_lowercase()))]),
@@ -709,7 +709,7 @@ impl<'a> Ctx<'a> {
         said.push(match book.copies {Some(copies)=>self.say_counted("works-book-copies",copies,&[]),None=>self.say_plain("works-book-any-copies",&[])});
         if let Some(price)=book.price {said.push(self.say_plain("works-book-price",&[("{price}",col(price))]));}
         facts=facts.add("The book",said.join(" · ")).add("Where it comes from",self.origin(book.from));
-        if !book.teaches.is_empty() {facts=facts.add("What it teaches",book.teaches.iter().map(|recipe|escape(&content.made_name(&content.recipes[recipe.index()]))).collect::<Vec<_>>().join(" · "));}
+        if !book.teaches.is_empty() {facts=facts.add("What it teaches",book.teaches.iter().map(|recipe|match content.recipes[recipe.index()].makes {Made::Item(kind)=>self.mention(Ref::Kind(kind)),_=>escape(&content.made_name(&content.recipes[recipe.index()]))}).collect::<Vec<_>>().join(" · "));}
         facts
     }
 }

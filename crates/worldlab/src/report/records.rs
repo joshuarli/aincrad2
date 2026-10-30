@@ -96,7 +96,7 @@ impl Ctx<'_> {
             .map(|clear|{
                 let raid=world.expeditions.iter().find(|outing|matches!(outing.ending,Ending::BossFell(boss) if boss==clear.boss)).map(|outing|outing.id);
                 let at=tenths(clear.time)-from*10;
-                context! {at=>format!("{}.{}",at/10,at%10),opens=>match raid {Some(id)=>self.label(Ref::Expedition(id)),None=>self.label(Ref::Boss(clear.boss))}}
+                context! {at=>format!("{}.{}",at/10,at%10),opens=>html(match raid {Some(id)=>self.mention(Ref::Expedition(id)),None=>self.mention(Ref::Boss(clear.boss))})}
             }).collect();
         let step=[1i64,2,5,10,20,50,100].into_iter().find(|step|(end-from)/step<=6).unwrap_or(100);
         let ticks:Vec<Value>=(0..=(end-from)).filter(|day|day%step==0).map(|day|context! {at=>day,day=>from+day}).collect();

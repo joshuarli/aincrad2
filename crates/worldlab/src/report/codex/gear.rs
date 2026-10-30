@@ -67,7 +67,7 @@ impl Ctx<'_> {
         for effect in effects {
             match effect {
                 Effect::Damage(spec)=>{
-                    if let Some(channel)=spec.channel {out.push(escape(&self.term_label(Term::Rule(Rule::Channel(channel))).to_lowercase()));}
+                    if let Some(channel)=spec.channel {out.push(self.mention_as(Rule::Channel(channel),&self.term_label(Term::Rule(Rule::Channel(channel))).to_lowercase()));}
                     self.effect_clauses(&spec.on_hit,out);
                 },
                 Effect::ApplyStatus {status,ticks,who,..}=>{

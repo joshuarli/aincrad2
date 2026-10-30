@@ -1687,6 +1687,89 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
     }
     assert!(checked>300,"every entry was read: {checked}");
 }
+/// A repeat mention opens nothing: the card already linked it. What the scan reads is
+/// first mentions, so repeats are taken out with their words.
+fn without_quiet(html:&str)->String {
+    let mut out=html.to_owned();
+    for open in ["<span class=\"ref quiet\"","<span class=\"quiet\""] {
+        while let Some(start)=out.find(open) {
+            let tag_end=start+out[start..].find('>').expect("a quiet mention opens")+1;
+            let close=tag_end+out[tag_end..].find("</span>").expect("a quiet mention closes");
+            out=format!("{}{}",&out[..start],&out[close+"</span>".len()..]);
+        }
+    }
+    out
+}
+/// Every item kind the run follows is linked wherever a sheet names it: a name that
+/// stands as plain text is a missing `mention`, which degrades to plain text on its
+/// own where the run follows no such kind. Titles, tooltips and repeat mentions are
+/// not prose and are taken out before reading.
+#[test]
+fn no_sheet_names_a_followed_item_kind_without_linking_it() {
+    use a2_analysis::works;
+    for seed in [1,2] {
+        let content=crate::test_support::content();let (pack,text)=battle();
+        let world=corpus(seed).clone();let (story,story_program,recognised)=story_runtime(&content,&world);
+        let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
+        let ctx=context(&run);
+        for term in every_term(&run) {ctx.mention(term);}
+        for work in works::notable(&run.world,&run.content) {ctx.mention(Ref::Work(work.event));}
+        let library=ctx.library();
+        // Every kind the run follows, by the words its sheet is headed by. A name two
+        // kinds share names neither of them. All kind names are read longest first,
+        // so a followed kind named inside an unfollowed kind's words is not blamed
+        // for the longer kind standing plainly: `mention` already degrades where the
+        // run follows no such kind.
+        let mut kinds:Vec<(String,String)>=run.content.items.iter().filter(|item|ctx.has_sheet(Ref::Kind(item.id))).map(|item|(proper_name(&item.name),ctx.key(Ref::Kind(item.id)))).collect();
+        let shared:Vec<String>=kinds.iter().filter(|(name,_)|kinds.iter().filter(|(other,_)|other==name).count()>1).map(|(name,_)|name.clone()).collect();
+        kinds.retain(|(name,_)|!shared.contains(name));
+        let mut all:Vec<String>=run.content.items.iter().map(|item|proper_name(&item.name)).collect();
+        all.retain(|name|!shared.contains(name));
+        all.sort();all.dedup();
+        all.sort_by(|left,right|right.len().cmp(&left.len()).then(left.cmp(right)));
+        let mut checked=0;let mut teaches=0;
+        for key in library.split("data-sheet=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).filter(|key|!key.starts_with("index-")&&!key.starts_with("directory-")) {
+            let whole=sheet_in(&library,key);
+            // A sheet's own heading names its subject plainly by design.
+            let whole=whole.split_once("<h1>").map_or(whole.to_owned(),|(before,rest)|format!("{before}{}",rest.split_once("</h1>").map_or(rest,|(_,after)|after)));
+            let text=without_tags(&without_quiet(&outside_links(&whole)));
+            let mut covered:Vec<(usize,usize)>=Vec::new();
+            for name in &all {
+                let own=kinds.iter().find(|(known,_)|known==name).map(|(_,key)|key.clone());
+                // A name inside a longer kind's words belongs to the longer kind, which is read first.
+                let mut at=0;let mut found_at=None;
+                while let Some(rel)=text[at..].find(name.as_str()) {
+                    let abs=at+rel;
+                    let bounded=!text[..abs].ends_with(|letter:char|letter.is_alphanumeric())&&!text[abs+name.len()..].starts_with(|letter:char|letter.is_alphanumeric());
+                    at=abs+name.len().max(1);
+                    if bounded&&!covered.iter().any(|(start,end)|abs>=*start&&abs+name.len()<=*end)&&own.as_deref().is_some_and(|own|own!=key) {found_at=Some(abs);break;}
+                }
+                for (start,_) in text.match_indices(name.as_str()) {covered.push((start,start+name.len()));}
+                assert!(found_at.is_none(),"seed {seed} sheet {key} says `{name}` without linking it: ...{}...",found_at.map(|at|text.get(at.saturating_sub(60)..(at+120).min(text.len())).unwrap_or("")).unwrap_or(""));
+            }
+            if whole.contains("What it teaches") {
+                teaches+=1;
+                let id=a2_base::ids::EventId(key[1..].parse().expect("a work sheet is keyed by its event"));
+                let event=&run.world.chronicle[id.index()];
+                if let Some(item)=event.item {
+                    let kind=run.world.items[item.index()].kind;
+                    if let Some(book)=run.content.books.iter().find(|book|book.item==kind) {
+                        for recipe in &book.teaches {
+                            if let a2_content::Made::Item(kind)=run.content.recipes[recipe.index()].makes {
+                                if ctx.has_sheet(Ref::Kind(kind)) {
+                                    assert!(whole.contains(&format!("data-ref=\"{}\"",ctx.key(Ref::Kind(kind)))),"seed {seed} sheet {key} teaches {} without linking it",run.content.items[kind.index()].name);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            checked+=1;
+        }
+        assert!(checked>50,"two eight-day runs write many sheets: {checked}");
+        assert!(teaches>0,"two eight-day runs lend, read or buy books that teach: {teaches}");
+    }
+}
 #[test]
 fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_carried() {
     let mut saved=fixture();

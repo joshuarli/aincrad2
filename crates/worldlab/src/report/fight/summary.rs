@@ -153,7 +153,7 @@ impl<'a> Ctx<'a> {
         let name=match fights::entity(&self.saved.world,fight,Mention::Species(row.species)).map(Ref::from) {
             Some(Ref::Term(term))=>self.mention_as(term,&proper_name(&self.term_label(term))),
             Some(known)=>self.mention(known),
-            None=>escape(&proper_name(&self.term_label(Term::Rule(Rule::Species(row.species))))),
+            None=>{let term=Term::Rule(Rule::Species(row.species));self.mention_as(term,&proper_name(&self.term_label(term)))},
         };
         let alike:Vec<ActorId>=rows.iter().filter(|other|other.species==row.species&&fight.player(other.actor).is_none()).map(|other|other.actor).collect();
         if alike.len()<=1 {return name;}

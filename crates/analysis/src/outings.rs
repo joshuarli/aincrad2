@@ -126,7 +126,7 @@ impl<'a> Outings<'a> {
             ChronicleName::ChestOpened => ("chest", vec![("{chest}", words(a2_content::ChronicleDomain::Chest))]),
             ChronicleName::RoomFound => ("room", vec![("{room}", Told::from(crate::expeditions::room_words(self.content, event.value).as_str())), ("{place}", place)]),
             ChronicleName::HiddenWaterFound => ("water", vec![("{water}", words(a2_content::ChronicleDomain::Water)), ("{place}", place)]),
-            ChronicleName::KeyTaken => ("key", vec![("{key}", words(a2_content::ChronicleDomain::ItemKind))]),
+            ChronicleName::KeyTaken => ("key", vec![("{key}", Told::naming(&words(a2_content::ChronicleDomain::ItemKind).text, Entity::Kind(a2_base::ids::ItemKindId(u16::try_from(event.value).expect("a taken key names its kind")))))]),
             ChronicleName::BookFound => ("book", vec![("{book}", Told::from(event.item.map_or_else(|| "a book".to_owned(), |item| self.content.items[self.world.items[item.index()].kind.index()].name.clone()).as_str())), ("{place}", place)]),
             // A place with one view has its name; one with several is only said to have a view.
             ChronicleName::VistaFound => {
