@@ -356,7 +356,7 @@ that changes run hashes says so.
 | Slice | Work | Done when |
 |---|---|---|
 | A0 | Answer the open facts about projectiles, self-subject damage, falls, the item path and monster strength. | Done: §2, "Answers to the open facts" |
-| A1 | Baselines: `battlelab check`, `measure --seeds 1..20`, the standard sweeps, `bench` for fight cost, and one paired-seed world screen. | Numbers are recorded so every later slice diffs against them |
+| A1 | Baselines: `battlelab check`, `measure --seeds 1..20`, the standard sweeps, `bench` for fight cost, and one paired-seed world screen. | Done 2026-10-30: check all ok (31 suites); measure 1..20 zero lint findings; bench floor1-hill-wolf-party 241µs off / 249µs log/full; tournament --seeds 20 exits nonzero with 48 FAILs; world 500p/5f/60d seeds 1..8 deaths 43–70, lasting-injury events 15–26, clear floor5 days 47–60 (seeds 5–6 stalled), career share aligned 888–905‰ |
 | A2 | The risk-profile census and the register of §3.4. | Candidates are ranked and the exemplars chosen |
 
 **Phase 1. Engine primitives (`battlelab` only).** Each ships with scenario fixtures, physics tests, the
