@@ -357,7 +357,7 @@ that changes run hashes says so.
 |---|---|---|
 | A0 | Answer the open facts about projectiles, self-subject damage, falls, the item path and monster strength. | Done: §2, "Answers to the open facts" |
 | A1 | Baselines: `battlelab check`, `measure --seeds 1..20`, the standard sweeps, `bench` for fight cost, and one paired-seed world screen. | Done 2026-10-30: check all ok (31 suites); measure 1..20 zero lint findings; bench floor1-hill-wolf-party 241µs off / 249µs log/full; tournament --seeds 20 exits nonzero with 48 FAILs; world 500p/5f/60d seeds 1..8 deaths 43–70, lasting-injury events 15–26, clear floor5 days 47–60 (seeds 5–6 stalled), career share aligned 888–905‰ |
-| A2 | The risk-profile census and the register of §3.4. | Candidates are ranked and the exemplars chosen |
+| A2 | The risk-profile census and the register of §3.4. | Done 2026-10-30: §8 register filled; top scale band 3500–3600 with rec 40–44 and no miss price; exemplars body-crush (E1) and charge/stoop (C1) |
 
 **Phase 1. Engine primitives (`battlelab` only).** Each ships with scenario fixtures, physics tests, the
 fast/full equivalence check and the conservation and determinism invariants.
@@ -433,3 +433,17 @@ the outcome. Removed with this file.
 | Creature or family | Pattern | Evidence | Outcome |
 |---|---|---|---|
 | `slam` family (`body-crush`) | 1: a miss costs nothing | 58 files; recovery 40, no failure follow-up | Exemplar for E1 |
+| charge family (`thorn-tusker-track-charge`, scale 3600, rec 44) | 1: a miss costs nothing | Highest scale band; startup 36, cooldown 340, no miss price | Candidate for C1 after E1 |
+| stoop / pounce family (`burn-hawk-long-stoop`, `khoruth pounce`, scale 3600) | 1: a miss costs nothing | Aerial commit, rec 44, accuracy -2..+3, no miss price | Candidate for C1 |
+| `ground-pound` (slam family) | 2/5: area slam risks nothing on guard/miss | Area, rec 38, on-hit off-balance only | Gets recoil with body-crush in C1 |
+| boar / horn charge | 2: a parry or block costs nothing | `on-guard` exists but unused on charge moves | C1: add stun on guarded charge |
+| tusk / beak stickers | 3: a hit never sticks | Status on attacker after hit exists, unused | C1: tusk stuck 2–4 ticks |
+| ultimates (scale 3500–3600, cooldown 300–400) | 4: no exhaustion after a flourish | Stamina cost only; no winded status | C1: winded status on exemplar bosses |
+| bridge / ledge fights | 5: the ground never bites back | Falls not implemented (A0); ground tags exist | Deferred: needs fall primitive, not content |
+| forelimb slam users | 6: moves survive the body | Natural weapons need working part; crippled arm untested | C1: verify crush requires forelimbs |
+| spore / swarm creatures | 7: no death throes | `kill` and `part-lost` triggers exist | C1: burst on death exemplar |
+| oil/fire, water/shock | 8: tiny reaction table | Zone states exist | C1: add 1–2 reactions, not a table rewrite |
+| screamers / callers | 9: no calls for help | `Summon` + `commander` exist | Covered by Chief in E5/C4 |
+| enraged-by-parts nerve | 10: fear of its own side | `NerveProfile` exists; no-flee binds floor 1 | C1: flee exemplar on floors 2+ only |
+| apes on heights, serpents in water | 11: no home advantage | Ground tags + statuses exist | C1: ape-quickness on heights |
+| hard-on-plate weapons | 12: weapons never wear | Wear exists; natural weapons excluded | C1: extend only if it changes a decision |
