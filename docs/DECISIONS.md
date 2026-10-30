@@ -1734,7 +1734,7 @@ replaced by D206; the Lean retirement, the gate catalogue's move and the rule on
 ### D206 — Make the simulation fast and freeze the clients
 Owner decision, 2026-10-25. The owner is content with the playable slice as it stands and wants the simulation
 itself made much faster and leaner: first so the balance loop turns over in minutes, then step by step toward
-10,000 players over 100 floors ([ROADMAP](ROADMAP.md#now-a-fast-simulation)). This replaces D205's milestone and
+10,000 players over 100 floors ([ROADMAP](ROADMAP.md#next-a-fast-simulation)). This replaces D205's milestone and
 reverses D196's stop on speed work. The browser client in `game/`, the SDK in `packages/sdk/` and the history page
 (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until 10,000 players over 100 floors are worked
 out: they change only to keep the workspace building and their existing tests passing. A speedup that changes run
@@ -1871,3 +1871,14 @@ people 0.83 to 0.68 ms a player-day, since the front floor holds most of the pop
 paired 500-person seeds hold deaths, clear days and careers. Settling a town's promises among its people is the
 next form. *Reversed by* a census showing a smaller unit pays, or by the
 screen.
+
+### D218 — Put the battle expansion ahead of the speed work
+Owner decision, 2026-10-30. The owner makes the battle expansion ([campaign](BATTLE-EXPANSION-CAMPAIGN.md)) the first
+priority: ranged combat and ammunition, dual roles, a richness audit of every move, and variants and dungeon mechanics.
+The speed work of D206 is paused, not dropped: its figures (a 500-person, five-floor, 60-day seed screens in about
+a minute of CPU under 1 GiB; a player-day costs about 1.6 ms at 10,000 people) become budgets each slice is measured
+against and may not exceed beyond the spread between seeds. The freeze of `game/`, `packages/sdk/` and the history
+page stands. The owner took the campaign's recommendations on its open questions: missile weapons reach the far band;
+a miss in the slam family costs the user damage on the striking part and a short off-balance window; fletching is
+not a new skill; variants begin on floor 2 with Alpha and Chief only; a surviving variant is not yet the same
+individual next time. *Reversed by* an owner decision to resume the speed work first.

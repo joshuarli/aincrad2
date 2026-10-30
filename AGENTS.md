@@ -2,7 +2,9 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Now:** make the simulation fast ([ROADMAP](docs/ROADMAP.md#now-a-fast-simulation), [D206](docs/DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)): first the balance loop (a 500-person, five-floor, 60-day seed screened in under 30 s and under 1 GiB), then cost per player-day flat to 10,000 players, then 100 floors. `game/`, `packages/sdk/` and the history page (`crates/worldlab/src/report/`) are frozen: change them only to keep the build and their existing tests passing.
+**Now:** the battle expansion ([campaign](docs/BATTLE-EXPANSION-CAMPAIGN.md), [D218](docs/DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work)): ranged combat and ammunition, dual roles, a richness audit and variants. Each slice stays within the speed budgets below.
+
+**Next:** make the simulation fast ([ROADMAP](docs/ROADMAP.md#next-a-fast-simulation), [D206](docs/DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)): first the balance loop (a 500-person, five-floor, 60-day seed screened in under 30 s and under 1 GiB), then cost per player-day flat to 10,000 players, then 100 floors. `game/`, `packages/sdk/` and the history page (`crates/worldlab/src/report/`) are frozen: change them only to keep the build and their existing tests passing.
 
 Record a measurement in its commit body. Change a doc only when the contract or current state it owns changes; do not add a doc, section or row per experiment.
 

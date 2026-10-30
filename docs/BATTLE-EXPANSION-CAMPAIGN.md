@@ -15,18 +15,18 @@ Five requests, one campaign:
 5. **Dungeons that are not formulaic**: anomalously strong monsters (an *Alpha* or *Chief* prefix) and other
    mechanics that make a floor surprising.
 
-## 1. Sequencing against D206
+## 1. Sequencing
 
-[D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) makes speed the only priority, and
-[BACKLOG](BACKLOG.md#scaling-follow-ups) still lacks battle content for floors 11 to 100. This campaign
-competes with both. The engine is built to be developed without the world (BATTLE §1, goal 5), so most of it
-can be built and measured in `battlelab` without touching the loop that D206 protects. That sets the
-phases in §5: phases 0 to 2 are `battlelab` and content for floors 1 to 10, and phases 3 and 4 change the
-world (items, decisions, spawning) and wait for the owner's go-ahead.
+[D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) puts this campaign first and pauses
+the speed work of [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients). The speed figures
+become budgets: no slice may raise the cost of a fight, a player-day or a worker's memory beyond the spread between
+seeds without saying so. Battle content for floors 11 to 100 ([BACKLOG](BACKLOG.md#scaling-follow-ups)) stays
+undone; floors 1 to 10 are this campaign's scope. The engine is still built and measured in `battlelab` first
+(BATTLE §1, goal 5), so the world changes of phases 3 and 4 land on engine primitives that are already proven.
 
-Every integrating slice changes the battle pack fingerprint and run hashes, so each is screened as D206 asks:
-paired seeds of the 500-person, five-floor stage, comparing deaths, clear days, careers and cost per
-player-day against the build before it.
+Every integrating slice changes the battle pack fingerprint and run hashes, so each is screened on paired seeds
+of the 500-person, five-floor stage, comparing deaths, clear days, careers and cost per player-day against the
+build before it.
 
 ## 2. What the code does today
 
@@ -118,8 +118,8 @@ Realistic means finite, typed, heavy, partly lost and partly recovered, and a re
   of those that missed are found, a smaller share of those that hit are whole, and none are found if the
   party fled. Recovery draws from a new keyed stream (`RngTag` is append-only, BATTLE §7) so it never shifts
   combat.
-- **Made and sold.** Fletching is craft work: shafts, heads and feathers. Whether it is a new skill or lives
-  inside Carpentry and Smithing is an owner decision (§7). Shops stock ammunition by floor and town.
+- **Made and sold.** Fletching is craft work: shafts, heads and feathers. It is no new skill: shafts and heads are Carpentry and
+  Smithing work (§7). Shops stock ammunition by floor and town.
 - **Conditions.** Rain slackens a bowstring; a wet quiver is a worse quiver. Dim and wooded ground cost
   accuracy rather than ammunition.
 - **Knowledge.** A fighter knows their own count. An enemy's quiver is observed qualitatively ("the quiver
@@ -143,7 +143,7 @@ per-type abilities may argue for the item form. Measure the pack size and the Ca
 
 The world side is separate work (phase 3): new item kinds, a recipe, shop stock, the weight, and an agent
 rule that packs ammunition for a hunt the way a person packs potions and meals today. That rule adds a
-decision term for every ranged career, so it is costed under D206 before it is kept.
+decision term for every ranged career, so it is costed against the speed budgets before it is kept.
 
 ### 3.3 Dual roles
 
@@ -220,8 +220,7 @@ the opponent or the user does next; patterns that only add numbers are dropped. 
 **The recoil example, specifically.** The first exemplar is `body-crush`, because the family reaches 58 files.
 Proposed: on a miss the user takes a small share of the move's own damage on the part that carries the weapon,
 and the user is `off-balance` for a short window. Authored at family level so every slam creature gets it,
-with any creature that should not (a boss) overriding. Whether it should be damage, a poise drain, or both is
-an owner decision (§7). Needs `on-miss` in the grammar and a damage or wound effect that can take the actor as
+with any creature that should not (a boss) overriding. Damage plus an off-balance window was chosen (§7). Needs `on-miss` in the grammar and a damage or wound effect that can take the actor as
 its subject (slice E1).
 
 ### 3.5 Dungeons that are not formulaic
@@ -264,8 +263,8 @@ variant "alpha" prefix="Alpha" {
   ([knowledge-and-social](knowledge-and-social.md)). People who hear it avoid the place, or hunt the beast.
   Nothing is scripted: a hunter career sees a bounty on a fact it believes, a guild sees a raid target. This
   makes rarity create stories and is the reason variants belong to the simulation, not to a loot table.
-- **Floor 1.** The injury calibration (BATTLE §8) needs lasting injuries to outnumber deaths on floor 1. The
-  first variants therefore start on floor 2 or take a weaker form on floor 1. The owner decides (§7).
+- **Floor 1.** The injury calibration (BATTLE §8) needs lasting injuries to outnumber deaths on floor 1, so variants
+  start on floor 2 (§7).
 - **Death budget.** A variant must not become the main way people die. The rate is tuned against the
   deaths attributable to variants in a paired-seed screen, with a stated cap set after the baseline is
   measured (the proposal is a few percent of deaths).
@@ -276,7 +275,7 @@ variant "alpha" prefix="Alpha" {
 
 #### Other mechanics
 
-Ordered by the value they add per unit of risk to the budget in D206. Each names its carrier.
+Ordered by the value they add per unit of risk to the speed budgets. Each names its carrier.
 
 | # | Idea | What the player meets | Carried by | Cost |
 |---|---|---|---|---|
@@ -349,7 +348,7 @@ fast/full equivalence check and the conservation and determinism invariants.
 | C4 | Alpha and Chief for the floors chosen in §7; their trophies and cues. |
 | C5 | Narration for all of it, to zero lint and `measure` findings. |
 
-**Phase 3. World integration (waits for the owner's go-ahead under D206).**
+**Phase 3. World integration.**
 
 | Slice | Work |
 |---|---|
@@ -382,20 +381,17 @@ Variants and roles on those floors wait for the battle declarations in
   told; storylet positive and near-miss fixtures.
 - **Performance:** time-based gates run only when `perf-gate-ready` exits 0; memory and size gates always run.
 
-## 7. Decisions for the owner
+## 7. Decisions taken
 
-1. **Sequencing.** Start phases 0 to 2 now in `battlelab` and hold phases 3 and 4 until the speed gates
-   (recommended), or wait for all of D206?
-2. **Reach 2 for missile weapons.** Bows outrange spears in the open and not in woods or labyrinths
-   (recommended). The alternative is to keep reach 1 and make range a matter of the opening distance only.
-3. **Recoil.** Self-damage on the striking part plus an off-balance window (recommended), a poise drain only,
-   or damage only; and family-wide on `slam` or per creature.
-4. **Fletching.** A new craft, or inside Carpentry and Smithing (recommended: no new skill until the loop shows
-   a need).
-5. **Alpha on floor 1.** Start at floor 2 (recommended) or include a weaker form on floor 1.
-6. **Persistent individuals.** Should a surviving Alpha be the same creature next time, scarred and named?
-   Recommended: not yet, after variants are measured.
-7. **Prefix family.** Alpha and Chief only, or the wider set of §3.5 at once (recommended: the two).
+Recorded in [D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) on 2026-10-30.
+
+1. **Sequencing.** This campaign first; the speed work is a budget (§1).
+2. **Reach 2 for missile weapons.** Bows, crossbows and slings reach the far band; thrown weapons the close band.
+3. **Recoil.** A miss in the slam family costs the user damage on the striking part and a short off-balance
+   window, authored at family level with per-creature overrides.
+4. **Fletching.** No new skill; shafts and heads are Carpentry and Smithing work.
+5. **Variants start on floor 2.** Alpha and Chief only, with the death budget of §3.5.
+6. **Persistent individuals.** Not yet; reconsider after variants are measured.
 
 ## 8. Register of findings
 

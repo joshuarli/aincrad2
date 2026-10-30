@@ -3,11 +3,19 @@
 **Aincrad2 is the active implementation. Aincrad3 is paused while Goose develops.**
 Preserve determinism, subjective information and ordinary game rules as aincrad2 changes.
 
-## Now: a fast simulation
+## Now: the battle expansion
 
-[D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) makes the simulation's
-speed and memory the only priority: first so the balance loop turns over in minutes, then step by step
-toward 10,000 players over 100 floors. The browser client in `game/`, the SDK in `packages/sdk/` and the
+[D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) makes the
+[battle expansion campaign](BATTLE-EXPANSION-CAMPAIGN.md) the first priority: ranged combat and ammunition, dual
+roles, a richness audit of every move (a miss should cost something), and Alpha and Chief variants and other
+dungeon mechanics. Its order of work, contracts and verification are in the campaign. The speed figures below are
+budgets for each slice, not the current task.
+
+## Next: a fast simulation
+
+[D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) made the simulation's
+speed and memory the only priority, first so the balance loop turns over in minutes, then step by step
+toward 10,000 players over 100 floors; [D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) paused it. The browser client in `game/`, the SDK in `packages/sdk/` and the
 history page (`crates/worldlab/src/report/`) are frozen until the 10,000-player,
 100-floor world is worked out.
 
