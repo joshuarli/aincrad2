@@ -169,7 +169,7 @@ edge "floor-4-route-0" {
     to "Sunken Chapel"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-1" {
@@ -177,7 +177,7 @@ edge "floor-4-route-1" {
     to "Usco"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-2" {
@@ -185,7 +185,7 @@ edge "floor-4-route-2" {
     to "Canal Reach"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-3" {
@@ -193,7 +193,7 @@ edge "floor-4-route-3" {
     to "Caldera Lake"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-4" {
@@ -201,7 +201,7 @@ edge "floor-4-route-4" {
     to "Reed Marsh"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-5" {
@@ -209,7 +209,7 @@ edge "floor-4-route-5" {
     to "Drowned Orchard"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-6" {
@@ -217,7 +217,7 @@ edge "floor-4-route-6" {
     to "Crab-Pot Grotto"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-route-7" {
@@ -225,7 +225,7 @@ edge "floor-4-route-7" {
     to "Sunken Chapel"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-4-labyrinth-door" {

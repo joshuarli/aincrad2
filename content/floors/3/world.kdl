@@ -169,7 +169,7 @@ edge "floor-3-route-0" {
     to "South Mistwood"
     minutes 10
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-1" {
@@ -177,7 +177,7 @@ edge "floor-3-route-1" {
     to "Dessel"
     minutes 8
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-2" {
@@ -185,7 +185,7 @@ edge "floor-3-route-2" {
     to "Rootway"
     minutes 13
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-3" {
@@ -193,7 +193,7 @@ edge "floor-3-route-3" {
     to "Elf Frontier"
     minutes 15
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-4" {
@@ -201,7 +201,7 @@ edge "floor-3-route-4" {
     to "Spider Glade"
     minutes 15
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-5" {
@@ -209,7 +209,7 @@ edge "floor-3-route-5" {
     to "South Mistwood"
     minutes 15
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-6" {
@@ -217,7 +217,7 @@ edge "floor-3-route-6" {
     to "Moonroot Grove"
     minutes 10
     hidden #true
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-route-7" {
@@ -225,7 +225,7 @@ edge "floor-3-route-7" {
     to "Queen Spider Cave"
     minutes 8
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-3-labyrinth-door" {

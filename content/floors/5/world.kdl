@@ -169,7 +169,7 @@ edge "floor-5-route-0" {
     to "Ash Hills"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-1" {
@@ -177,7 +177,7 @@ edge "floor-5-route-1" {
     to "Shiyaya"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-2" {
@@ -185,7 +185,7 @@ edge "floor-5-route-2" {
     to "Broken Forum"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-3" {
@@ -193,7 +193,7 @@ edge "floor-5-route-3" {
     to "Dry Wash"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-4" {
@@ -201,7 +201,7 @@ edge "floor-5-route-4" {
     to "Shiyaya"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-5" {
@@ -209,7 +209,7 @@ edge "floor-5-route-5" {
     to "Grave Field"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-6" {
@@ -217,7 +217,7 @@ edge "floor-5-route-6" {
     to "Sealed Ossuary"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-route-7" {
@@ -225,7 +225,7 @@ edge "floor-5-route-7" {
     to "Lower Catacombs"
     minutes 5
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-5-labyrinth-door" {

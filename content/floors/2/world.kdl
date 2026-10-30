@@ -169,7 +169,7 @@ edge "floor-2-route-0" {
     to "South Pasture"
     minutes 10
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-1" {
@@ -177,7 +177,7 @@ edge "floor-2-route-1" {
     to "Taran"
     minutes 8
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-2" {
@@ -185,7 +185,7 @@ edge "floor-2-route-2" {
     to "Windcut Shelf"
     minutes 13
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-3" {
@@ -193,7 +193,7 @@ edge "floor-2-route-3" {
     to "South Pasture"
     minutes 15
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-4" {
@@ -201,7 +201,7 @@ edge "floor-2-route-4" {
     to "Redstone Gully"
     minutes 10
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-5" {
@@ -209,7 +209,7 @@ edge "floor-2-route-5" {
     to "North Table"
     minutes 15
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-6" {
@@ -217,7 +217,7 @@ edge "floor-2-route-6" {
     to "Bullbous Den"
     minutes 10
     hidden #true
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-route-7" {
@@ -225,7 +225,7 @@ edge "floor-2-route-7" {
     to "Hornet Cave"
     minutes 8
     hidden #false
-    encounter-rate 0
+    encounter-rate 1
 }
 
 edge "floor-2-labyrinth-door" {

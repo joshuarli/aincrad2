@@ -62,6 +62,10 @@ company rather than walking.
   adjacent locations.
 - Each floor has its own compact graph (`edge` declarations in
   `content/floors/<n>/world.kdl`); on Floors 4 to 10 every edge is five minutes.
+- Overland routes on Floors 1 to 5 carry `encounter-rate 1` (a fight can find a traveler on the road);
+  routes on Floors 6 and up, stairs and labyrinth doors carry none. Eight paired seeds (500 people,
+  five floors, 60 days) with the rate on Floors 2 to 5: 6 of 8 cleared Floor 5 against 4, deaths 61
+  against 55 (inside noise), Floors 3 and 4 cleared 3 and 6 days sooner.
 - Exploration takes `explore-minutes` in the field and `dungeon-explore-minutes` in a
   labyrinth; exposure, fatigue and practice follow the time actually spent.
 
