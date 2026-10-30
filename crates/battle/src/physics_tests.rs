@@ -422,6 +422,26 @@ mod completion {
     }
 
     #[test]
+    fn ammo_is_spent_and_empty_quiver_forbids_the_shot() {
+        let (mut pack, mut setup) = weapons(Delivery::Contact);
+        pack.items.push(ItemDef { name: "arrow".into(), ability: AbilityId(0), mirrors: None });
+        pack.abilities[1].ammo.push((ItemRef(0), 1));
+        setup.combatants[0].consumables.push((ItemRef(0), 2));
+        let mut battle = Battle::new(&pack, &setup, Recorder::Log);
+        assert!(battle.unusable(0, 0, AbilityInstanceId(1)).is_none());
+        let request = offered(&mut battle);
+        let selected = request.view.legal.iter().find(|legal| legal.ability==AbilityId(1)).unwrap().clone();
+        battle.submit(request.actor, choose(selected)).unwrap();
+        assert_eq!(battle.st.actors[0].items.iter().find(|held| held.0==ItemRef(0)).unwrap().2, 1);
+        let outcome = finish(&mut battle);
+        assert_eq!(outcome.carryover[0].consumed, vec![(ItemRef(0), 1)]);
+        let mut empty = setup.clone();
+        empty.combatants[0].consumables = vec![(ItemRef(0), 0)];
+        let battle = Battle::new(&pack, &empty, Recorder::Off);
+        assert_eq!(battle.unusable(0, 0, AbilityInstanceId(1)), Some(crate::decide::LegalityReason::Unaffordable));
+    }
+
+    #[test]
     fn delivery_clock_bounds_reject_unrepresentable_travel_and_bound_sustain_interval() {        for sustained in [false,true] {
             let (mut pack,setup)=weapons(if sustained {Delivery::Sustained {interval_ticks:u32::MAX}}else {Delivery::Projectile {travel_ticks:u32::MAX}});if sustained {pack.abilities[1].active=3;}
             let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();

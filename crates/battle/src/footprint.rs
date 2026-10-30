@@ -67,7 +67,7 @@ owns!(PartDef { tissues, name, tags, capacities, slots });
 owns!(WoundDef { tissues, impairs, name, channels, part_tags, treat_tags });
 owns!(FamilyDef { name, abilities });
 owns!(ItemDef { name, mirrors });
-owns!(AbilityDef { name, tags, intents, costs, requires, target_requires, shape, effects, telegraph });
+owns!(AbilityDef { name, tags, intents, costs, ammo, requires, target_requires, shape, effects, telegraph });
 owns!(StatusDef { impairs,name, tags, modifiers, seals, periodic, triggers, bias, treat_tags, mirrors });
 owns!(StanceDef { name, modifiers });
 owns!(CueDef { name });

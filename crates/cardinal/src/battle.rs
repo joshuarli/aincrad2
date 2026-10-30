@@ -692,7 +692,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("ability") {
         let at = At::top(source);
-        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance", "restricted", "height", "delivery"])?;
+        at.allow(&["tags"], &["intent", "phases", "cost", "ammo", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance", "restricted", "height", "delivery"])?;
         let mut def = AbilityDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), ..AbilityDef::default() };
         if let Some(delivery)=at.kid("delivery")? {
             def.delivery=match delivery.arg_str(0)? {
@@ -719,6 +719,13 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             }
         }
         if def.costs.len() > a2_battle::state::MAX_COSTS { return Err(at.error(format!("an ability draws on at most {} gauges", a2_battle::state::MAX_COSTS))); }
+        for ammo in at.named("ammo") {
+            for entry in ammo.node.entries() {
+                let name = entry.name().ok_or_else(|| ammo.error("ammo takes item=count properties"))?;
+                let amount = entry.value().as_integer().and_then(|value| i32::try_from(value).ok()).filter(|value| *value >= 0).ok_or_else(|| ammo.error("ammo counts are non-negative integers"))?;
+                def.ammo.push((a2_battle::ids::ItemRef(names.get(ammo, "item", name)?), amount));
+            }
+        }
         def.overdraw = at.flag("overdraw")?;
         if let Some(selector) = at.kid("selector")? {
             selector.allow(&["range", "shape"], &[])?;

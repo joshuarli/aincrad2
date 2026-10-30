@@ -238,6 +238,7 @@ impl BattlePack {
             require(ability.target != TargetKind::Zone, "zone-target actions are unsupported")?;
             require(ability.costs.len() <= crate::state::MAX_COSTS, "ability costs exceed the runtime cost array")?;
             for &(gauge, amount) in &ability.costs { self.gauge(gauge)?; require(amount >= 0, "ability cost must be nonnegative")?; }
+            for &(item, amount) in &ability.ammo { reference(item.index(), self.items.len(), "ammo item")?; require(amount >= 0, "ammo count must be nonnegative")?; }
             require(ability.startup.checked_add(ability.active).and_then(|ticks| ticks.checked_add(ability.recovery)).is_some(), "action phases exceed ticks")?;
             match ability.delivery {
                 Delivery::Contact => {},

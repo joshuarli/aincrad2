@@ -100,6 +100,7 @@ impl Battle<'_> {
         if def.charges > 0 && known.uses >= def.charges { return Some(LegalityReason::Spent); }
         if let Some(item) = known.item && fighter.items.iter().find(|held| held.0 == item).is_none_or(|held| held.2 >= held.1) { return Some(LegalityReason::Spent); }
         if !def.overdraw && def.costs.iter().any(|&(gauge, amount)| fighter.gauges[gauge.index()].cur < amount) { return Some(LegalityReason::Unaffordable); }
+        if def.ammo.iter().any(|&(item, amount)| fighter.items.iter().find(|held| held.0 == item).is_none_or(|held| held.1.saturating_sub(held.2) < amount.max(0) as u16)) { return Some(LegalityReason::Unaffordable); }
         if let Some(gear) = known.via {
             let gear = &fighter.gear[usize::from(gear)];
             let equipment = &pack.equipment[gear.def.index()];

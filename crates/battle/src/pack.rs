@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 20;
+pub const BATTLE_PACK_FORMAT: u32 = 21;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -834,6 +834,8 @@ pub struct AbilityDef {
     /// May be aimed at a part.
     pub aimable: bool,
     pub stance: Option<StanceId>,
+    /// Ammunition spent at launch: items that are not the ability itself.
+    pub ammo: Vec<(ItemRef, i32)>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -1326,11 +1328,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_20() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_21() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 20 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 21 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {

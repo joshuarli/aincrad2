@@ -758,6 +758,7 @@ impl<'p> Battle<'p> {
         fighter.abilities[slot].ready_at = now + def.cooldown;
         fighter.abilities[slot].uses = fighter.abilities[slot].uses.saturating_add(1);
         if let Some(item) = item { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried item"); held.2 += 1; }
+        for &(item, amount) in &def.ammo { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried ammo"); held.2 = held.2.saturating_add(amount.max(0) as u16); }
         if let Some(stance) = intent.stance.or(def.stance) && fighter.stance != Some(stance) { fighter.stance = Some(stance); fighter.mods_dirty = true; }
         let mut paid = [(GaugeId(0), 0); MAX_COSTS];
         let mut debt = 0;
@@ -776,6 +777,7 @@ impl<'p> Battle<'p> {
         }
         if self.on_ground(actor,crate::tempo::Ground::Soft)&&def.startup>self.pack.rules.opening_ticks&&let Some(stamina)=self.pack.core.stamina {self.change_gauge(actor,stamina,-self.pack.rules.tempo_soft_toll,event,true);}
         if let Some(item) = item { self.emit(EventKind::ItemUsed { actor: id, item }, Some(event)); }
+        for &(item, _) in &def.ammo { self.emit(EventKind::ItemUsed { actor: id, item }, Some(event)); }
         for &(gauge, _) in &def.costs { self.gauge_thresholds(actor, gauge, event); }
         if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         let source_part=via.and_then(|via|self.st.actors[actor].gear[usize::from(via)].part).or(self.st.actors[actor].clocks[usize::from(clock)].part);
@@ -971,6 +973,7 @@ impl<'p> Battle<'p> {
         let event=self.emit(EventKind::ActionInterrupted {reason,started:action.event,source:self.action_source(actor,clock,&action),actor:id,ability:action.ability,by:None,refund:def.interrupt.refund},Some(cause));
         if def.interrupt.refund {for &(gauge,amount) in action.paid.iter().take(usize::from(action.costs)) {self.change_gauge(actor,gauge,amount,event,true);}
             let fighter=&mut self.st.actors[actor];if let Some(item)=action.item&&let Some(held)=fighter.items.iter_mut().find(|held|held.0==item) {held.2=held.2.saturating_sub(1);}
+            let ammo = self.pack.abilities[action.ability.index()].ammo.clone(); for (item, amount) in ammo { if let Some(held)=fighter.items.iter_mut().find(|held|held.0==item) {held.2=held.2.saturating_sub(amount.max(0) as u16);} }
             if let Some(known)=fighter.abilities.get_mut(action.instance.index()) {known.uses=known.uses.saturating_sub(1);known.ready_at=self.st.now;}
         }
         self.forget_intents(id,clock);
@@ -1005,6 +1008,7 @@ impl<'p> Battle<'p> {
                 let fighter = &mut self.st.actors[actor];
                 for &(gauge, amount) in &action.paid[..usize::from(action.costs)] { let state = &mut fighter.gauges[gauge.index()];let from=state.cur;state.cur = (state.cur + amount).min(state.max);if from!=state.cur {refunded.push((gauge,from,state.cur));} }
                 if let Some(item) = action.item { let held = fighter.items.iter_mut().find(|held| held.0 == item).expect("carried item"); held.2 -= 1; }
+                let ammo = pack.abilities[action.ability.index()].ammo.clone(); for (item, amount) in ammo { if let Some(held) = fighter.items.iter_mut().find(|held| held.0 == item) { held.2 = held.2.saturating_sub(amount.max(0) as u16); } }
                 let known = fighter.abilities.get_mut(action.instance.index()).expect("known ability");
                 known.uses -= 1;
                 known.ready_at = self.st.now;
