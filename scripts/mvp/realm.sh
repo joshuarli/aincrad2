@@ -28,6 +28,7 @@ feeder_pid="$state/feeder.pid"
 gateway_pid="$state/gateway.pid"
 gateway_url="http://127.0.0.1:$gateway_port"
 profile_url="$gateway_url/v1/realms/$realm/profiles/$profile"
+catalog="$root/client/public/scene/catalog.json"
 
 resolve_release() {
   if [ -n "$release_override" ]; then
@@ -263,6 +264,7 @@ claim_if_needed() {
 }
 
 require_realm() {
+  resolve_release
   realm_exists || die "realm $realm does not exist; run make mvp-setup"
   local expected actual
   expected=$(release_id)
@@ -304,7 +306,15 @@ dev() {
   start_gateway
   claim_if_needed
   status
-  say "client: the 2D client arrives in M2; the gateway is $gateway_url"
+  say "client: make mvp-client (Vite on 127.0.0.1:5173)"
+}
+
+scene() {
+  build_cardinal
+  resolve_release
+  [ -n "$release" ] && [ -f "$release/release.json" ] || die "no MVP release; run make mvp-release"
+  "$cardinal_bin" release verify "$release" >/dev/null || die "the release at $release does not verify"
+  "$cardinal_bin" scene export "$release" --out "$catalog"
 }
 
 status() {
@@ -316,6 +326,7 @@ status() {
 
 smoke() {
   ensure_paths
+  build_cardinal
   dev >/dev/null
   local before after actor status_code
   mkdir -p "$state/smoke"
@@ -345,6 +356,19 @@ smoke() {
   jaq -e --argjson location "$(printf '%s' "$before" | jaq --argjson actor "$actor" -r '.players[] | select(.id == $actor) | .location')" '.result.ok.observation.observation.self.location == $location' "$state/smoke/observation.json" >/dev/null || die "observation location differs from the roster"
   jaq -e '[.result.ok.observation.observation.here.players[].player] as $ids | ($ids | unique | length) == ($ids | length)' "$state/smoke/observation.json" >/dev/null || die "a visible actor is duplicated"
   jaq -e --argjson actor "$actor" '[.result.ok.observation.observation.here.players[].player] | index($actor) == null' "$state/smoke/observation.json" >/dev/null || die "the observer appears among visible actors"
+
+  local realm_release actor_location catalog_digest server_digest
+  realm_release=$(printf '%s' "$before" | jaq -r '.release')
+  actor_location=$(printf '%s' "$before" | jaq --argjson actor "$actor" -r '.players[] | select(.id == $actor) | .location')
+  "$cardinal_bin" scene export "$release" --out "$state/smoke/scene-catalog.json" >/dev/null
+  "$server_bin" scene "$db" "$realm" >"$state/smoke/scene.json"
+  jaq -e --arg release "$realm_release" '.release == $release and (.scenes | length) > 0' "$state/smoke/scene-catalog.json" >/dev/null || die "the scene catalog does not match the realm release"
+  jaq -e --arg release "$realm_release" '.release == $release and (.scenes | length) > 0' "$state/smoke/scene.json" >/dev/null || die "the server scene report does not match the realm release"
+  jaq -e 'all(.scenes[]; .reachable and (.targets | length) > 0)' "$state/smoke/scene.json" >/dev/null || die "a scene target is unreachable"
+  jaq -e --argjson location "$actor_location" 'any(.scenes[]; .location == $location)' "$state/smoke/scene-catalog.json" >/dev/null || die "the claimed actor's location has no compiled scene"
+  catalog_digest=$(jaq -r '.scenes[0].map_digest' "$state/smoke/scene-catalog.json")
+  server_digest=$(jaq -r '.scenes[0].scene.map_digest' "$state/smoke/scene.json")
+  [ "$catalog_digest" = "$server_digest" ] || die "the client catalog and the server report disagree on the map digest"
 
   printf 'checkpoint\n' >>"$commands"
   sleep 1
@@ -382,9 +406,10 @@ case "${1:-}" in
   release) build_cardinal; build_release ;;
   setup) setup ;;
   dev) dev ;;
+  scene) scene ;;
   smoke) smoke ;;
   reset) reset ;;
   roster) require_realm; status ;;
-  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|smoke|reset|roster>" ;;
-  *) die "unknown command $1; use release, setup, dev, smoke, reset or roster" ;;
+  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|scene|smoke|reset|roster>" ;;
+  *) die "unknown command $1; use release, setup, dev, scene, smoke, reset or roster" ;;
 esac

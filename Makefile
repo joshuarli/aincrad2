@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster
+        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -94,8 +94,17 @@ mvp-release: ## Freeze the 20-person Tolbana MVP release under target/mvp/releas
 mvp-setup: ## Initialize the isolated PostgreSQL realm and claim Kirito
 	@scripts/mvp/realm.sh setup
 
-mvp-dev: ## Start the MVP server and gateway (the 2D client follows in M2)
+mvp-dev: ## Start the MVP server and gateway (the client follows with make mvp-client)
 	@scripts/mvp/realm.sh dev
+
+mvp-scene: ## Export the current release's compiled scene catalog for the client
+	@scripts/mvp/realm.sh scene
+
+mvp-client: ## Export the scene catalog and run the Vite client on 127.0.0.1:5173
+	@scripts/mvp/client.sh dev
+
+mvp-client-build: ## Build the static Tolbana client
+	@scripts/mvp/client.sh build
 
 mvp-smoke: ## Prove the 20-person realm, the gateway observation and checkpoint recovery
 	@scripts/mvp/realm.sh smoke
