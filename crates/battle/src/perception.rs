@@ -44,6 +44,7 @@ pub struct SelfState {
     /// Which of the body's action clocks is deciding.
     pub clock: u8,
     pub doctrine: DoctrineId,
+    pub secondary_doctrine: Option<DoctrineId>,
     pub retreat_below: i32,
     pub potion_below: i32,
     /// `(current, maximum)` by gauge id; `(0, 0)` for gauges this body lacks.
@@ -268,6 +269,7 @@ impl Battle<'_> {
         own.species = me.species;own.body=me.body;
         own.clock = clock;
         own.doctrine = me.doctrine;
+        own.secondary_doctrine = me.secondary_doctrine;
         own.retreat_below = me.retreat_below;
         own.potion_below = me.potion_below;
         own.gauges.clear();

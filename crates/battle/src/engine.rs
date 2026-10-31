@@ -324,6 +324,7 @@ impl<'p> Battle<'p> {
             items: setup.consumables.iter().map(|&(item, count)| (item, count, 0)).collect(), qualities: setup.qualities.clone(), clocks,
             band: setup.placement.band.min(self.st.bands - 1), slot: setup.placement.slot, engaged: Vec::new(), stance: None,
             doctrine: setup.doctrine,
+            secondary_doctrine: setup.secondary_doctrine.or(species.secondary_doctrine),
             retreat_below: if setup.retreat_below > 0 { setup.retreat_below } else { doctrine.retreat_below },
             potion_below: if setup.potion_below > 0 { setup.potion_below } else { doctrine.potion_below },
             nodes: setup.build.nodes.clone(), proficiency: setup.build.proficiency.clone(), family_uses: Vec::new(),

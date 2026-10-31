@@ -137,6 +137,7 @@ pub struct CombatantSetup {
     pub bonds: Vec<Bond>,
     pub nerve: Option<NerveSetup>,
     pub doctrine: DoctrineId,
+    pub secondary_doctrine: Option<DoctrineId>,
     pub placement: Placement,
     /// The side's leader: their fall and their rallying weigh on everyone.
     pub leader: bool,

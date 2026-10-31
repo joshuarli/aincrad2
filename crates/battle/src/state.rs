@@ -273,6 +273,7 @@ pub struct Fighter {
     pub engaged: Vec<u16>,
     pub stance: Option<StanceId>,
     pub doctrine: DoctrineId,
+    pub secondary_doctrine: Option<DoctrineId>,
     pub retreat_below: i32,
     pub potion_below: i32,
     pub nodes: Vec<HeldNode>,

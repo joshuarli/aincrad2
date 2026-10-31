@@ -16,7 +16,7 @@ pub(super) fn fixture(blind:bool)->(BattlePack,Setup) {
         seed:7,limits:Limits {max_events:100,max_ticks:100},arena:Arena {bands:2,..Default::default()},
         sides:(0..2).map(|raw|SideSetup {id:SideId(raw),objective:Objective::Kill,orders:Vec::new()}).collect(),
         combatants:(0..3).map(|raw|CombatantSetup {
-            initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
+            initial_life:None,secondary_doctrine: None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
             order_scope:Default::default(),orders:Vec::new(),company:None,id:ActorId(raw),side:SideId(u8::from(raw!=0)),species:SpeciesId(0),body:BodyPlanId(0),
             attributes:Vec::new(),build:Default::default(),equipment:Vec::new(),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),
             start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:if raw==0&&blind {vec![(StatusId(0),1)]} else {Vec::new()},knowledge:Vec::new(),bonds:Vec::new(),nerve:None,

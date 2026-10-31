@@ -410,7 +410,7 @@ mod first_blood_tests {
         Setup {
             seed:7,limits:Limits {max_events:100,max_ticks:100},arena:Arena {bands:1,..Default::default()},
             sides:(0..2).map(|side|SideSetup {id:SideId(side),objective:Objective::FirstBlood,orders:Vec::new()}).collect(),
-            combatants:(0..count).map(|raw|CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
+            combatants:(0..count).map(|raw|CombatantSetup {initial_life:None,secondary_doctrine: None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                 order_scope:OrderScope::Side,orders:Vec::new(),company:None,
                 id:ActorId(u16::try_from(raw).unwrap()),side:SideId(if raw==1 {1} else {0}),species:SpeciesId(0),body:BodyPlanId(0),
                 attributes:Vec::new(),build:Default::default(),equipment:Vec::new(),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),

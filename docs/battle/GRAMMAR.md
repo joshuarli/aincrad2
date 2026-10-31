@@ -60,7 +60,9 @@ integers elsewhere.
 `damage` takes `channel scale power accuracy penetration unavoidable local-tags
 local-tissues guard-damage` and the blocks `on-hit on-contact on-guard on-miss`. An ability may carry
 `ammo item=count`: the items are spent at launch, the shot is illegal when the quiver is short,
-and the spent count leaves the fight in `Carryover.consumed` for recovery. A `fact` may carry
+and the spent count leaves the fight in `Carryover.consumed` for recovery. A role is a named doctrine;
+a combatant's primary doctrine runs first, then its `secondary-doctrine` duty rules each with its own
+trigger, then the primary's work rules. A `fact` may carry
 `contradicts="<fact>"`. The numbers the rules read (read and misread evasion, pattern
 reading, tempo, nerve, the margin ladder) are the `rules { }` block of
 `content/rules/battle/rules.kdl`, the authority on their names and values.

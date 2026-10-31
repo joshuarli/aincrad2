@@ -827,12 +827,12 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth", "damage-scale", "decisive", "commander"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale", "modifier"])?;
+        at.allow(&["body", "doctrine", "secondary-doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth", "damage-scale", "decisive", "commander"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale", "modifier"])?;
         let mut def = SpeciesDef {
             decisive: at.prop_bool("decisive")?, commander: at.prop_bool("commander")?,
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
             watch:at.int_or("watch",0)?, stealth:at.int_or("stealth",0)?, nerve: match at.prop_str("nerve").unwrap_or("ordinary") {"ordinary"=>a2_battle::tempo::NerveProfile::Ordinary,"undaunted"=>a2_battle::tempo::NerveProfile::Undaunted,"enraged-by-parts"=>a2_battle::tempo::NerveProfile::EnragedByParts,"sentinel"=>a2_battle::tempo::NerveProfile::Sentinel,other=>return Err(at.error(format!("unknown nerve profile {other}")))},
-            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
+            doctrine: DoctrineId(names.get(at, "doctrine", at.need_str("doctrine")?)?), secondary_doctrine: match at.prop_str("secondary-doctrine") { Some(name) => Some(DoctrineId(names.get(at, "doctrine", name)?)), None => None }, tags: names.tag_list(at.prop_str("tags")), downed: at.prop_bool("downed")?, bulk: at.int_or("bulk", 1000)?, mirrors: at.prop_str("mirrors-monster").map(str::to_owned), ..SpeciesDef::default()
         };
         for attribute in at.named("attribute") { def.attributes[usize::from(names.get(attribute, "attribute", attribute.arg_str(0)?)?)] = attribute.arg_int(1)?; }
         if let Some(gauges) = at.kid("gauges")? { for gauge in gauges.args_str()? { def.gauges.push(names.gauge(gauges, gauge)?); } }
@@ -1304,7 +1304,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             side.allow(&["objective"], &["combatant", "order"])?;
             let mut combatants = Vec::new();
             for combatant in side.named("combatant") {
-                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level", "boss", "company"], &["bond", "equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
+                combatant.allow(&["species", "doctrine", "secondary-doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level", "boss", "company"], &["bond", "equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
                 let species = names.species(combatant, combatant.need_str("species")?)?;
                 let body = &pack.bodies[pack.species[species.index()].body.index()];
                 let mut def = ScenarioCombatant {
@@ -1312,6 +1312,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     bonds:Vec::new(),
                     name: combatant.arg_str(0)?.to_owned(), species,
                     doctrine: match combatant.prop_str("doctrine") { Some(doctrine) => names.doctrine(combatant, doctrine)?, None => pack.species[species.index()].doctrine },
+                    secondary_doctrine: match combatant.prop_str("secondary-doctrine") { Some(doctrine) => Some(names.doctrine(combatant, doctrine)?), None => pack.species[species.index()].secondary_doctrine },
                     attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
                     placement: Placement { band: combatant.int_or("band", 0)?, slot: combatant.int_or("slot", 0)?, zone: None }, leader: combatant.prop_bool("leader")?,
                     retreat_below: combatant.int_or("retreat-below", 0)?, potion_below: combatant.int_or("potion-below", 0)?, count: combatant.int_or("count", 1)?, bindings: Vec::new(),

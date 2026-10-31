@@ -96,6 +96,7 @@ pub struct ScenarioCombatant {
     pub name: String,
     pub species: SpeciesId,
     pub doctrine: DoctrineId,
+    pub secondary_doctrine: Option<DoctrineId>,
     pub attributes: Vec<(AttributeId, i32)>,
     pub equipment: Vec<EquipmentId>,
     pub consumables: Vec<(ItemRef, u16)>,
@@ -262,7 +263,7 @@ impl Scenario {
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
                         equipment: combatant.equipment.iter().map(|&equipment| Equipped {visor_open:false,part:None, slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
                         consumables: combatant.consumables.clone(), qualities: combatant.qualities.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(), start_statuses: Vec::new(),
-                        bonds: Vec::new(), nerve: None, knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
+                        bonds: Vec::new(), nerve: None, knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, secondary_doctrine: combatant.secondary_doctrine, placement: combatant.placement, leader: combatant.leader,
                         retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,
                     });
                 }

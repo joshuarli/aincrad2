@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 21;
+pub const BATTLE_PACK_FORMAT: u32 = 22;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -158,7 +158,7 @@ impl BossPhase {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped {visor_open:false,part:None, slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 arrivals.push(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                     id: ActorId(*next), side, species: species_id, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
-                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, secondary_doctrine: species.secondary_doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
                 });
                 *next += 1;
             }
@@ -1162,6 +1162,7 @@ pub struct SpeciesDef {
     pub equipment: Vec<EquipmentId>,
     pub abilities: Vec<AbilityId>,
     pub doctrine: DoctrineId,
+    pub secondary_doctrine: Option<DoctrineId>,
     pub tags: Vec<TagId>,
     /// Falls unconscious at zero vitality instead of dying.
     pub downed: bool,
@@ -1180,7 +1181,7 @@ pub struct SpeciesDef {
 }
 
 impl Default for SpeciesDef {
-    fn default()->Self {Self {decisive:false,commander:false,damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
+    fn default()->Self {Self {decisive:false,commander:false,damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),secondary_doctrine:None,tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
 }
 
 /// Something a person has made their own beyond what their weapon teaches everyone. A
@@ -1328,11 +1329,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_21() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_22() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 21 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 22 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {

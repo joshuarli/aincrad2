@@ -214,6 +214,15 @@ impl Decider for Doctrine<'_> {
         let doctrine = &pack.doctrines[view.me.doctrine.index()];
         self.last = (None, 0, view.legal.len());
         let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
+        // Roles compose: the primary's first rule (survival) always runs first, then the
+        // secondary's duty rules each with its own trigger, then the primary's ordinary
+        // work rules. The fallback stays the primary's utility weights.
+        let mut composed: Vec<(usize, bool, &crate::pack::Rule)> = Vec::new();
+        if let Some(first) = doctrine.rules.first() { composed.push((0, false, first)); }
+        if let Some(secondary) = view.me.secondary_doctrine.and_then(|id| pack.doctrines.get(id.index())) {
+            for (index, rule) in secondary.rules.iter().enumerate() { composed.push((index, true, rule)); }
+        }
+        for (index, rule) in doctrine.rules.iter().enumerate().skip(1) { composed.push((index, false, rule)); }
         // An order to go for a part is followed with whatever blow can be placed: the chosen
         // technique if it can be aimed, or else a measured blow at the same target in its
         // stead. It outranks whatever the doctrine would have aimed at.
@@ -228,7 +237,7 @@ impl Decider for Doctrine<'_> {
                 None => (legal, None),
             }
         };
-        for (index, rule) in doctrine.rules.iter().enumerate() {
+        for (index, _secondary, rule) in composed {
             if !holds(&rule.when, &lens) { continue; }
             let wanted=match rule.ability {
                 AbilityRef::Id(ability)=>Some(ability),
@@ -275,6 +284,47 @@ mod tests {
         };
         let view=CombatView {legal:vec![LegalIntent {instance:AbilityInstanceId(0),generation:SourceGeneration(0),source:crate::record::ActionSource {instance:AbilityInstanceId(0),generation:SourceGeneration(0),clock:0,part:None,hands:0},ability:AbilityId(0),target:None},LegalIntent {instance:AbilityInstanceId(1),generation:SourceGeneration(0),source:crate::record::ActionSource {instance:AbilityInstanceId(1),generation:SourceGeneration(0),clock:0,part:None,hands:0},ability:AbilityId(1),target:None}].try_into().unwrap(),..Default::default()};
         (pack,view)
+    }
+
+    #[test]
+    fn secondary_duty_runs_between_survival_and_work() {
+        use crate::pack::{AbilityRef, Rule};
+        use crate::expr::Predicate;
+        let mut pack = BattlePack {
+            abilities: vec![
+                AbilityDef { name: "survive".into(), intents: vec![IntentKind::Idle], ..Default::default() },
+                AbilityDef { name: "duty".into(), intents: vec![IntentKind::Idle], ..Default::default() },
+                AbilityDef { name: "work".into(), intents: vec![IntentKind::Idle], ..Default::default() },
+            ],
+            doctrines: vec![
+                DoctrineDef { name: "primary".into(), rules: vec![
+                    Rule { when: Predicate::True, ability: AbilityRef::Id(AbilityId(0)), target: crate::expr::Selector::Own, aim: None },
+                    Rule { when: Predicate::True, ability: AbilityRef::Id(AbilityId(2)), target: crate::expr::Selector::Own, aim: None },
+                ], ..Default::default() },
+                DoctrineDef { name: "secondary".into(), rules: vec![
+                    Rule { when: Predicate::True, ability: AbilityRef::Id(AbilityId(1)), target: crate::expr::Selector::Own, aim: None },
+                ], ..Default::default() },
+            ],
+            ..Default::default()
+        };
+        let mut view = CombatView { legal: vec![
+            LegalIntent { instance: AbilityInstanceId(0), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(0), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(0), target: None },
+            LegalIntent { instance: AbilityInstanceId(1), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(1), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(1), target: None },
+            LegalIntent { instance: AbilityInstanceId(2), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(2), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(2), target: None },
+        ].try_into().unwrap(), ..Default::default() };
+        view.me.doctrine = DoctrineId(0);
+        view.me.secondary_doctrine = Some(DoctrineId(1));
+        // Survival first: only survival legal.
+        view.legal = vec![LegalIntent { instance: AbilityInstanceId(0), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(0), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(0), target: None }].try_into().unwrap();
+        assert_eq!(Doctrine::new(&pack).choose(&view).ability, AbilityId(0));
+        // Duty before work: both duty and work legal, duty wins.
+        view.legal = vec![
+            LegalIntent { instance: AbilityInstanceId(1), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(1), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(1), target: None },
+            LegalIntent { instance: AbilityInstanceId(2), generation: SourceGeneration(0), source: crate::record::ActionSource { instance: AbilityInstanceId(2), generation: SourceGeneration(0), clock: 0, part: None, hands: 0 }, ability: AbilityId(2), target: None },
+        ].try_into().unwrap();
+        // Make survival illegal by removing it: duty should beat work.
+        pack.doctrines[0].rules[0].ability = AbilityRef::Id(AbilityId(99));
+        assert_eq!(Doctrine::new(&pack).choose(&view).ability, AbilityId(1));
     }
 
     #[test]

@@ -533,7 +533,7 @@ impl World {
             injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]),self.time,pack)).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().chain(pack.core.blood.zip(player.fighting.blood)).chain((player.fighting.life==Some(LifeState::Downed)).then_some((pack.core.vitality,0))).collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
-            knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,
+            knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),secondary_doctrine:None,placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
     }
 
@@ -547,7 +547,7 @@ impl World {
 
     pub(crate) fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
         let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
-        CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
+        CombatantSetup {initial_life:None,secondary_doctrine: None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {visor_open:false,part:None,slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
             consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
     }
