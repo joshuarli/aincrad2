@@ -350,7 +350,8 @@ impl<'a> Writer<'a, '_> {
             if zone.hidden { let _ = writeln!(out, "    hidden #true"); }
             let wild = !zone.safe && !zone.encounters.is_empty();
             let (pool, respawn) = if !wild { (0, 0) } else if level(&zone.id).is_some() { (24, 6) } else { (60, 15) };
-            let _ = writeln!(out, "    inn-price {}\n    encounters-per-hour {}\n    spawn-pool {pool}\n    respawn-per-hour {respawn}", zone.inn_price.unwrap_or(0), zone.encounters_per_hour);
+            let ladder_inn_price = zone.inn_price.map_or(0, |price| a2_content::ladder::rung(number).map_or(price, |rung| rung.bed_price));
+            let _ = writeln!(out, "    inn-price {}\n    encounters-per-hour {}\n    spawn-pool {pool}\n    respawn-per-hour {respawn}", ladder_inn_price, zone.encounters_per_hour);
             match &zone.tavern_sessions {
                 Some(sessions) => for session in sessions { let _ = writeln!(out, "    tavern-session {} {}", session.opens_at, session.closes_at); },
                 None if zone.safe && zone.inn_price.is_some() => { let _ = writeln!(out, "    tavern-session 720 780\n    tavern-session 1140 1260\n    tavern-session 1260 1380"); }

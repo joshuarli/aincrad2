@@ -902,7 +902,9 @@ pub(crate) mod tests {
         let crate::pack::Pack::Arsenal(parts, frontier) = crate::pack::read(&packs).unwrap() else { panic!("the shipped arsenal packs are an arsenal pack") };
         let (_, kept) = into(&dir, &parts, &frontier, &[], false).unwrap_or_else(|error| panic!("the import lands: {error}"));
         assert!(kept.iter().any(|path| path == "arsenal/rapier.kdl"), "a weapon type tuned by hand is kept: {kept:?}");
-        assert_eq!(sources(&dir), before);
+        let after=sources(&dir);
+        let changed:Vec<&str>=before.keys().filter(|path|after.get(*path)!=before.get(*path)).map(String::as_str).chain(after.keys().filter(|path|!before.contains_key(*path)).map(String::as_str)).collect();
+        assert!(changed.is_empty(), "the import changed {changed:?}");
         let _ = std::fs::remove_dir_all(dir.parent().unwrap());
     }
 
