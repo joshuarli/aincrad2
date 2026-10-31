@@ -27,13 +27,13 @@ use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, child
 /// Compiles the codex half of a content tree against the world pack compiled from the
 /// same tree. Every name must be one the world pack declares, or fodder the codex declares, a
 /// thing is described once, and no two things share a description.
-pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> { compile_pictures(tree, world, None) }
+pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> { compile_pictures(tree, world, None, false) }
 
 /// As `compile`, with the pictures under `tree/icons` already read, by file stem, instead of
 /// found on disk. A release stages its sources once and holds the bytes it hashed.
-pub(crate) fn compile_with_pictures(tree: &Path, world: &Content, pictures: &BTreeMap<String, Vec<u8>>) -> Result<CodexPack> { compile_pictures(tree, world, Some(pictures)) }
+pub(crate) fn compile_with_pictures(tree: &Path, world: &Content, pictures: &BTreeMap<String, Vec<u8>>, permit_unbuilt_floors: bool) -> Result<CodexPack> { compile_pictures(tree, world, Some(pictures), permit_unbuilt_floors) }
 
-fn compile_pictures(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>) -> Result<CodexPack> {
+fn compile_pictures(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>, permit_unbuilt_floors: bool) -> Result<CodexPack> {
     let nodes: Vec<SourceNode> = source::read_facet(tree, Facet::Codex)?.into_iter().flat_map(|file| file.nodes).collect();
     let mut lore = Lore::default();
     // The first declaration to use each text, so a second can be told where the first is.
@@ -105,7 +105,7 @@ fn compile_pictures(tree: &Path, world: &Content, pictures: Option<&BTreeMap<Str
             other => return Err(source.error(format!("unknown codex declaration `{other}`"))),
         }
     }
-    lore.icons = read_icons(tree, world, pictures)?;
+    lore.icons = read_icons(tree, world, pictures, permit_unbuilt_floors)?;
     lore.items.sort_by_key(|(id, _)| *id);
     lore.places.sort_by_key(|(id, _)| *id);
     lore.creatures.sort_by_key(|known| known.monster);
@@ -128,7 +128,7 @@ pub fn icon_slug(name: &str) -> String {
 /// name has that slug. A thing with no file has no picture, so pictures can be added later
 /// without touching anything else; a file that names no thing is refused, since it is a
 /// misspelling or a picture of something that no longer exists.
-fn read_icons(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>) -> Result<Icons> {
+fn read_icons(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>, permit_unbuilt_floors: bool) -> Result<Icons> {
     let dir = tree.join("icons");
     let mut files: BTreeMap<String, std::path::PathBuf> = BTreeMap::new();
     if let Some(pictures) = pictures {
@@ -163,7 +163,7 @@ fn read_icons(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, V
     icons.items = items;
     icons.creatures = creatures;
     let named: std::collections::BTreeSet<String> = world.items.iter().map(|def| icon_slug(&def.name)).chain(world.monsters.iter().map(|def| icon_slug(&def.name))).collect();
-    if let Some((slug, path)) = files.iter().find(|(slug, _)| !named.contains(*slug)) {
+    if !permit_unbuilt_floors && let Some((slug, path)) = files.iter().find(|(slug, _)| !named.contains(*slug)) {
         return Err(Error::new(format!("{}: no item or creature is named {slug}", path.display())));
     }
     Ok(icons)

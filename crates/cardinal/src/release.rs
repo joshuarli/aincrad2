@@ -56,7 +56,10 @@ pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Resu
     let battle=crate::battle::compile_battle_for_world_with_calibration(&battle,&content,&calibration)?;
     let narration=crate::battle::text::compile_text(&narration,&battle)?;
     let story=crate::story::compile(&world,&overlay_paths,&content)?;
-    let codex=crate::codex::compile_with_pictures(&world,&content,icons)?;
+    let unbuilt_icons=crate::source::manifest(&options.world)?.is_some_and(|manifest| {
+        std::fs::read_dir(options.world.join("floors")).map(|entries| entries.filter(|entry|entry.as_ref().is_ok_and(|entry|entry.path().is_dir())).count()>manifest.floors.len()).unwrap_or(false)
+    });
+    let codex=crate::codex::compile_with_pictures(&world,&content,icons,unbuilt_icons)?;
     let telling=crate::telling::compile(&world,&content)?;
     let packs=LoadedPacks::new(content,battle,narration,story,codex,telling).map_err(Error::new)?;
     let mut effective=EffectiveCalibration::new(&calibration,&packs);
