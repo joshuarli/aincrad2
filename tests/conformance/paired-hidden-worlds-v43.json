@@ -385,7 +385,7 @@
             "durability": 100,
             "grade": 0,
             "item": 1,
-            "kind": 47,
+            "kind": 51,
             "plus": 0
           }
         },
@@ -414,7 +414,7 @@
             "durability": 117,
             "grade": 0,
             "item": 2,
-            "kind": 49,
+            "kind": 53,
             "plus": 0
           }
         },
@@ -443,7 +443,7 @@
             "durability": 100,
             "grade": 0,
             "item": 3,
-            "kind": 34,
+            "kind": 38,
             "plus": 0
           }
         },
@@ -472,7 +472,7 @@
             "durability": 50,
             "grade": 0,
             "item": 4,
-            "kind": 45,
+            "kind": 49,
             "plus": 0
           }
         },
@@ -501,7 +501,7 @@
             "durability": 100,
             "grade": 0,
             "item": 5,
-            "kind": 34,
+            "kind": 38,
             "plus": 0
           }
         },
@@ -530,7 +530,7 @@
             "durability": 100,
             "grade": 0,
             "item": 6,
-            "kind": 34,
+            "kind": 38,
             "plus": 0
           }
         },
@@ -559,7 +559,7 @@
             "durability": 100,
             "grade": 0,
             "item": 7,
-            "kind": 39,
+            "kind": 43,
             "plus": 0
           }
         }
@@ -581,7 +581,7 @@
         {
           "buyback": [
             {
-              "kind": 34,
+              "kind": 38,
               "unit_price": 26
             }
           ],
@@ -596,87 +596,87 @@
           "stock": [
             {
               "buy_price": 4,
-              "kind": 1603,
+              "kind": 1607,
               "sell_price": 1
             },
             {
               "buy_price": 7,
-              "kind": 1604,
+              "kind": 1608,
               "sell_price": 2
             },
             {
               "buy_price": 7,
-              "kind": 1605,
+              "kind": 1609,
               "sell_price": 2
             },
             {
               "buy_price": 9,
-              "kind": 1606,
+              "kind": 1610,
               "sell_price": 2
             },
             {
               "buy_price": 14,
-              "kind": 1607,
-              "sell_price": 3
-            },
-            {
-              "buy_price": 17,
-              "kind": 1608,
-              "sell_price": 4
-            },
-            {
-              "buy_price": 3,
-              "kind": 1610,
-              "sell_price": 1
-            },
-            {
-              "buy_price": 11,
               "kind": 1611,
               "sell_price": 3
             },
             {
-              "buy_price": 11,
+              "buy_price": 17,
               "kind": 1612,
+              "sell_price": 4
+            },
+            {
+              "buy_price": 3,
+              "kind": 1614,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 11,
+              "kind": 1615,
+              "sell_price": 3
+            },
+            {
+              "buy_price": 11,
+              "kind": 1616,
               "sell_price": 3
             },
             {
               "buy_price": 38,
-              "kind": 1613,
+              "kind": 1617,
               "sell_price": 10
             },
             {
               "buy_price": 8,
-              "kind": 97,
+              "kind": 101,
               "sell_price": 2
             },
             {
               "buy_price": 172,
-              "kind": 1735,
+              "kind": 1739,
               "sell_price": 46
             },
             {
               "buy_price": 172,
-              "kind": 1736,
+              "kind": 1740,
               "sell_price": 46
             },
             {
               "buy_price": 211,
-              "kind": 1737,
+              "kind": 1741,
               "sell_price": 57
             },
             {
               "buy_price": 144,
-              "kind": 1738,
+              "kind": 1742,
               "sell_price": 38
             },
             {
               "buy_price": 192,
-              "kind": 1739,
+              "kind": 1743,
               "sell_price": 52
             },
             {
               "buy_price": 57,
-              "kind": 1740,
+              "kind": 1744,
               "sell_price": 15
             }
           ],
@@ -685,7 +685,7 @@
         {
           "buyback": [
             {
-              "kind": 34,
+              "kind": 38,
               "unit_price": 26
             }
           ],
@@ -700,152 +700,152 @@
           "stock": [
             {
               "buy_price": 3,
-              "kind": 1696,
-              "sell_price": 1
-            },
-            {
-              "buy_price": 2,
-              "kind": 1697,
-              "sell_price": 0
-            },
-            {
-              "buy_price": 11,
-              "kind": 1698,
-              "sell_price": 2
-            },
-            {
-              "buy_price": 6,
-              "kind": 1699,
-              "sell_price": 1
-            },
-            {
-              "buy_price": 5,
               "kind": 1700,
               "sell_price": 1
             },
             {
-              "buy_price": 5,
-              "kind": 1702,
-              "sell_price": 1
+              "buy_price": 2,
+              "kind": 1701,
+              "sell_price": 0
             },
             {
-              "buy_price": 8,
-              "kind": 1703,
+              "buy_price": 11,
+              "kind": 1702,
               "sell_price": 2
             },
             {
               "buy_price": 6,
+              "kind": 1703,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 5,
               "kind": 1704,
               "sell_price": 1
             },
             {
-              "buy_price": 4,
-              "kind": 1705,
-              "sell_price": 1
-            },
-            {
-              "buy_price": 4,
+              "buy_price": 5,
               "kind": 1706,
               "sell_price": 1
             },
             {
-              "buy_price": 19,
+              "buy_price": 8,
               "kind": 1707,
-              "sell_price": 5
-            },
-            {
-              "buy_price": 7,
-              "kind": 1708,
               "sell_price": 2
             },
             {
-              "buy_price": 5,
+              "buy_price": 6,
+              "kind": 1708,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 4,
               "kind": 1709,
               "sell_price": 1
             },
             {
-              "buy_price": 2,
+              "buy_price": 4,
               "kind": 1710,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 19,
+              "kind": 1711,
+              "sell_price": 5
+            },
+            {
+              "buy_price": 7,
+              "kind": 1712,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 5,
+              "kind": 1713,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 2,
+              "kind": 1714,
               "sell_price": 0
             },
             {
               "buy_price": 3,
-              "kind": 1711,
+              "kind": 1715,
               "sell_price": 1
             },
             {
               "buy_price": 11,
-              "kind": 1712,
+              "kind": 1716,
               "sell_price": 3
             },
             {
               "buy_price": 2,
-              "kind": 26,
+              "kind": 30,
               "sell_price": 1
             },
             {
               "buy_price": 3,
-              "kind": 1573,
+              "kind": 1577,
               "sell_price": 1
             },
             {
               "buy_price": 2,
-              "kind": 1574,
+              "kind": 1578,
               "sell_price": 1
             },
             {
               "buy_price": 4,
-              "kind": 1575,
+              "kind": 1579,
               "sell_price": 1
             },
             {
               "buy_price": 3,
-              "kind": 1576,
-              "sell_price": 1
-            },
-            {
-              "buy_price": 7,
-              "kind": 1578,
-              "sell_price": 2
-            },
-            {
-              "buy_price": 4,
               "kind": 1580,
               "sell_price": 1
             },
             {
+              "buy_price": 7,
+              "kind": 1582,
+              "sell_price": 2
+            },
+            {
+              "buy_price": 4,
+              "kind": 1584,
+              "sell_price": 1
+            },
+            {
               "buy_price": 5,
-              "kind": 1581,
+              "kind": 1585,
               "sell_price": 1
             },
             {
               "buy_price": 172,
-              "kind": 1735,
+              "kind": 1739,
               "sell_price": 46
             },
             {
               "buy_price": 172,
-              "kind": 1736,
+              "kind": 1740,
               "sell_price": 46
             },
             {
               "buy_price": 211,
-              "kind": 1737,
+              "kind": 1741,
               "sell_price": 57
             },
             {
               "buy_price": 144,
-              "kind": 1738,
+              "kind": 1742,
               "sell_price": 38
             },
             {
               "buy_price": 192,
-              "kind": 1739,
+              "kind": 1743,
               "sell_price": 52
             },
             {
               "buy_price": 57,
-              "kind": 1740,
+              "kind": 1744,
               "sell_price": 15
             }
           ],
@@ -854,7 +854,7 @@
         {
           "buyback": [
             {
-              "kind": 34,
+              "kind": 38,
               "unit_price": 26
             }
           ],
@@ -869,17 +869,7 @@
           "stock": [
             {
               "buy_price": 96,
-              "kind": 34,
-              "sell_price": 26
-            },
-            {
-              "buy_price": 96,
-              "kind": 37,
-              "sell_price": 26
-            },
-            {
-              "buy_price": 96,
-              "kind": 39,
+              "kind": 38,
               "sell_price": 26
             },
             {
@@ -903,14 +893,14 @@
               "sell_price": 26
             },
             {
-              "buy_price": 112,
+              "buy_price": 96,
               "kind": 49,
-              "sell_price": 30
+              "sell_price": 26
             },
             {
-              "buy_price": 112,
+              "buy_price": 96,
               "kind": 51,
-              "sell_price": 30
+              "sell_price": 26
             },
             {
               "buy_price": 112,
@@ -923,93 +913,113 @@
               "sell_price": 30
             },
             {
-              "buy_price": 144,
+              "buy_price": 112,
               "kind": 57,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 112,
+              "kind": 59,
+              "sell_price": 30
+            },
+            {
+              "buy_price": 144,
+              "kind": 61,
               "sell_price": 38
             },
             {
               "buy_price": 48,
-              "kind": 2,
+              "kind": 6,
               "sell_price": 12
             },
             {
               "buy_price": 57,
-              "kind": 3,
+              "kind": 7,
               "sell_price": 15
             },
             {
               "buy_price": 19,
-              "kind": 4,
+              "kind": 8,
               "sell_price": 5
             },
             {
               "buy_price": 86,
-              "kind": 5,
+              "kind": 9,
               "sell_price": 22
             },
             {
               "buy_price": 43,
-              "kind": 9,
+              "kind": 13,
               "sell_price": 11
             },
             {
               "buy_price": 19,
-              "kind": 60,
+              "kind": 64,
               "sell_price": 5
             },
             {
               "buy_price": 28,
-              "kind": 24,
+              "kind": 28,
               "sell_price": 8
             },
             {
               "buy_price": 134,
-              "kind": 25,
+              "kind": 29,
               "sell_price": 36
             },
             {
               "buy_price": 1,
-              "kind": 80,
+              "kind": 84,
               "sell_price": 0
             },
             {
               "buy_price": 192,
-              "kind": 102,
+              "kind": 106,
               "sell_price": 52
             },
             {
               "buy_price": 115,
-              "kind": 110,
+              "kind": 114,
               "sell_price": 31
             },
             {
+              "buy_price": 3,
+              "kind": 0,
+              "sell_price": 1
+            },
+            {
+              "buy_price": 0,
+              "kind": 3,
+              "sell_price": 0
+            },
+            {
               "buy_price": 172,
-              "kind": 1735,
+              "kind": 1739,
               "sell_price": 46
             },
             {
               "buy_price": 172,
-              "kind": 1736,
+              "kind": 1740,
               "sell_price": 46
             },
             {
               "buy_price": 211,
-              "kind": 1737,
+              "kind": 1741,
               "sell_price": 57
             },
             {
               "buy_price": 144,
-              "kind": 1738,
+              "kind": 1742,
               "sell_price": 38
             },
             {
               "buy_price": 192,
-              "kind": 1739,
+              "kind": 1743,
               "sell_price": 52
             },
             {
               "buy_price": 57,
-              "kind": 1740,
+              "kind": 1744,
               "sell_price": 15
             }
           ],
@@ -1298,7 +1308,7 @@
         "storylet": 10
       }
     ],
-    "protocol": 43,
+    "protocol": 46,
     "relationships": [
       {
         "affinity": 400,
@@ -1388,7 +1398,7 @@
           "durability": 100,
           "grade": 0,
           "item": 0,
-          "kind": 34,
+          "kind": 38,
           "plus": 0,
           "qty": 1
         }
@@ -1403,7 +1413,7 @@
         "pantry": [
           {
             "grade": 2,
-            "kind": 2,
+            "kind": 6,
             "qty": 2
           }
         ],
@@ -1509,7 +1519,7 @@
         "belt": [
           {
             "grade": 2,
-            "kind": 2,
+            "kind": 6,
             "qty": 2
           }
         ],
@@ -1583,7 +1593,7 @@
         "durability": 100,
         "grade": 0,
         "item": 0,
-        "kind": 34,
+        "kind": 38,
         "plus": 0
       },
       "whimsy": {
@@ -1627,7 +1637,7 @@
       },
       {
         "buy": {
-          "item": 57,
+          "item": 61,
           "qty": 1,
           "vendor": 6
         }
