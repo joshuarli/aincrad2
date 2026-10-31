@@ -6,6 +6,7 @@ use a2_content::runtime::GoalName;
 use a2_protocol::{Action,Proposal,Turn};
 use serde::{Deserialize,Serialize};
 use crate::state::CPhase;
+use crate::tuning_trace::{SkillLearningSource,TuningEvent};
 use crate::World;
 
 const MORNING:u32=6*MINUTES_PER_HOUR;
@@ -76,8 +77,10 @@ impl World {
             self.money_sources+=u64::from(col);self.ledger.money_source(crate::ledger::MoneySource::Settled,u64::from(col));
         }
         if skill>0 && let Some(slot)=self.content.careers[career.index()].slot {
-            let held=self.players[player.index()].proficiency.entry(slot).or_insert(Permille::ZERO);
-            *held=Permille::new((i32::from(held.get())+i32::try_from(skill).expect("a skill credit fits")).min(Permille::ONE.get().into()));
+            let (before,after)={let held=self.players[player.index()].proficiency.entry(slot).or_insert(Permille::ZERO);let before=held.get();*held=Permille::new((i32::from(before)+i32::try_from(skill).expect("a skill credit fits")).min(Permille::ONE.get().into()));(before,held.get())};
+            if self.tuning_trace.is_some() {
+                self.tuning_event(TuningEvent::SkillGain {time:self.time,player,skill:slot,before,after,source:SkillLearningSource::Settled,practice_minutes:Some(minutes)});
+            }
         }
     }
 }
