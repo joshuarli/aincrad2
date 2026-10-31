@@ -211,7 +211,7 @@ fact "boss-fallen" {
     secrecy 0
     news 1000
     floor 100
-    cap 16
+    cap 256
     decay-per-day 0
     price 0
     lie-allowed #false

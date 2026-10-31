@@ -1907,3 +1907,21 @@ the floor-10 chain — calls, signups, muster, room, attempt and the boss result
 No difficulty change is made until that reading shows attempts happening and losing. *Reversed by* an owner
 decision to judge floor 10 at a smaller population, or a floor-10 reading that shows the wall is something other
 than the boss.
+
+### D221 — Remember every boss that has fallen
+
+Knowledge, 2026-10-31; class: mechanical fix. [D220](#d220--stage-c-asks-1500-people-and-judges-floor-10-on-that-front)
+put Stage C at 1,500 people, and the saved seed 446 reached floor 10 on day 107 with 23 people there, 20 at
+its ask and 19 knowing the way, and made no call on it: `boss-desired` for White-Coil General was never
+evaluated and the floor stood for 13 days. The `boss-fallen` fact held 16 beliefs a person, one fewer than
+the 17 bosses ten floors put down, so a fall was always evicted, no one could hold every fall, and
+the standing-boss planner settled on a fallen boss; the world refused 1,503 calls on the seed as `boss-fallen`.
+The cap is now 256, enough for every boss ten floors and a hundred floors put down. Seed 446 cleared floor
+10 on day 118 with 20 boss attempts and 19 boss clears against 18 and 17. On fresh seeds 454 to 461 the
+paired screen cleared floor 10 in 1 of 8 against 0 of 8 (seed 456, day 103), called the floor's field boss in
+5 of 8 against 0, and mustered and attempted it in 4. The 20-seed gate on fresh seeds 462 to 481 cleared
+floor 10 in 1 of 20 (Wilson 95 percent 1 to 24 percent) and floor 9 in 15. Stage B on fresh seeds 491 to
+498 was unchanged (8 of 8, the same clear days and deaths). Calls now reach the floor; what remains is the
+muster of three level-11 clear-boss signers and the walk through the labyrinth inside the days floor 9
+leaves. *Reversed by* a paired screen showing the wider memory costs more than it pays, or a cap that binds
+again when a stage adds more bosses than it holds.

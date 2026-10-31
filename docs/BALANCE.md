@@ -163,6 +163,21 @@ floor 2 opened, and is not on the critical path as defined here).
   the other five still reached floor 8, calls fell from 441 to 966 a seed to 227 to 292 and deaths held
   at 474 to 512. Stage C is now 1,500 people, ten floors and 120 days ([D220](DECISIONS.md#d220--stage-c-asks-1500-people-and-judges-floor-10-on-that-front)):
   seeds 446 to 448 put 20 to 26 people on floor 10, the smallest tested population that reaches it.
+- The floor-10 wall on that stage is knowledge, not difficulty. The saved seed 446 cleared floor 9 on day
+  107 and then made no floor-10 call: 23 people were on the floor, 20 at its level ask and 19 knew the way
+  to the field boss, with 0 calls and 0 attempts, and `boss-desired` for White-Coil General was never
+  evaluated. The cause is the `boss-fallen` belief cap of 16 against the 17 bosses ten floors put down:
+  the newest fall always forces one out, so no one can hold every fall, the standing-boss planner settles on a
+  fallen boss, and the world refuses those calls as `boss-fallen` (1,503 refusals on the seed).
+  [D221](DECISIONS.md#d221--remember-every-boss-that-has-fallen) raises the cap to 256; seed 446 then
+  cleared floor 10 on day 118, with 20 boss attempts and 19 clears against 18 and 17. On fresh seeds 454
+  to 461 the paired screen cleared floor 10 in 1 of 8 against 0 of 8 (seed 456, day 103), called the field
+  boss in 5 of 8 against 0, and mustered and attempted it in 4; the floor boss was called in 4 and
+  attempted in 1. The 20-seed gate on fresh seeds 462 to 481 cleared floor 10 in 1 of 20 (Wilson 95 percent
+  1 to 24 percent) and floor 9 in 15, deaths 626 to 728. Stage B on fresh seeds 491 to 498 was unchanged
+  (8 of 8, the same clear days and deaths). What remains on floor 10 is the muster of three level-11
+  clear-boss signers and the walk through the labyrinth inside the days floor 9 leaves; the boss and its
+  asks are unchanged.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
