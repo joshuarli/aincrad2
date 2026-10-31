@@ -2,7 +2,7 @@
 
 Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TOLBANA-MVP-BRIEF.md)
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
-built. [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
+built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
 Status, 2026-10-31: M0 and M1 complete. The 20-person Tolbana realm boots on the real writer and
 gateway, claims Kirito as actor 7, and recovers from a checkpoint. M2 is the authored scene and the 2D
@@ -39,7 +39,7 @@ Relevant current facts:
 - The gateway's committed response carries `release`, `actor`, `generation`, `position`, `now`
   (`SimInstant`), the observation and its opportunities. It has no global world view.
 - `game/` is a static prototype over captured data. It has no network path and is retired as a
-  product direction by D222.
+  product direction by D223.
 
 ## 2. The MVP composition
 
@@ -365,7 +365,7 @@ slices.
 
 | | Slice | Status |
 |---|---|---|
-| M0 | this design, D222, roadmap, library choice, acceptance skeleton | done 2026-10-31 |
+| M0 | this design, D223, roadmap, library choice, acceptance skeleton | done 2026-10-31 |
 | M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | done 2026-10-31 |
 | M2 | authored scene, deterministic geometry, Phaser map, camera and controls | |
 | M3 | authoritative movement, persistence, interpolation, reconciliation | |

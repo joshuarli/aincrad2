@@ -1,6 +1,6 @@
 # Browser prototype
 
-**Historical.** [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) retires this
+**Historical.** [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) retires this
 prototype as a product direction. The active graphical client is `client/`, designed in
 [TOLBANA-MVP](TOLBANA-MVP.md). This document and [game/](../game/README.md) are kept as history and for
 their generators until the MVP's M8 removal; do not extend them.

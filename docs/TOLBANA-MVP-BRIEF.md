@@ -535,7 +535,7 @@ proves it. Build a living Tolbana.
 Lane branch `tolbana-mvp`, worktree `.work/wt/tolbana-mvp`, based on `98d0af882` (2026-10-31).
 
 - **Current slice:** M2, the authored Tolbana scene and the 2D map.
-- **Landed:** M0 and M1. `docs/TOLBANA-MVP.md`, D222, the dedicated release, the isolated realm,
+- **Landed:** M0 and M1. `docs/TOLBANA-MVP.md`, D223, the dedicated release, the isolated realm,
   `make mvp-*`, `a2-server roster` and checkpoint recovery.
 - **Needs environment:** PostgreSQL for the real realm (verify locally; document exact prerequisites if
   absent), Node/npm for the client, Playwright for browser tests.

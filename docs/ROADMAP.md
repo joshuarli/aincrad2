@@ -5,7 +5,7 @@ Preserve determinism, subjective information and ordinary game rules as aincrad2
 
 ## Now: a playable Tolbana MVP (2026-10-31)
 
-[D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) makes the first graphical client
+[D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) makes the first graphical client
 the product direction: a real 20-person Tolbana realm, a 2D JRPG town rendered from actor-scoped scene
 projections, and the existing authoritative server underneath. The design, contracts and slice list are
 in [TOLBANA-MVP](TOLBANA-MVP.md). The client lives in `client/`; the scripted `game/` prototype is
@@ -36,7 +36,7 @@ speed and memory the only priority, first so the balance loop turns over in minu
 toward 10,000 players over 100 floors; [D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) paused it. The SDK in `packages/sdk/` and the
 history page (`crates/worldlab/src/report/`) are frozen until the 10,000-player,
 100-floor world is worked out, except that the SDK's generated protocol types follow the Rust protocol
-when the Tolbana scene contracts change. The former browser prototype in `game/` is retired by D222 and
+when the Tolbana scene contracts change. The former browser prototype in `game/` is retired by D223 and
 is not a client to extend.
 
 The unit of the balance loop is one stage B seed: 500 people, five floors, up to 90 days (the figures here were measured at 60). On 2026-10-26 it
@@ -135,7 +135,7 @@ Until step 3 is done, change `packages/sdk/` and the history page only to keep t
 and its existing tests passing when a simulation change requires it, except that the SDK's generated
 protocol types are regenerated with the Rust protocol. No features, polish, redesign or visual review.
 Their open findings stay in [BACKLOG](BACKLOG.md#browser-prototype) and
-[STORY](STORY.md#8-open). The old `game/` prototype is retired by D222 and is removed at the Tolbana
+[STORY](STORY.md#8-open). The old `game/` prototype is retired by D223 and is removed at the Tolbana
 MVP's M8; do not extend it.
 
 ## Later

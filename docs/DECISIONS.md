@@ -1742,7 +1742,7 @@ hashes is allowed when, on paired seeds, the balance metrics stay within the spr
 each is recorded as its own decision. Reason: a stage B seed takes 113 s to screen and 290 s to confirm, and a
 worker's memory limits how many run at once, so each balance question costs tens of minutes, and the 10,000-player,
 100-floor target is out of reach at today's per-player cost. *Reversed by* an owner decision to resume client work.
-Its freeze of the browser client as the product direction is superseded by [D222](#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg);
+Its freeze of the browser client as the product direction is superseded by [D223](#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg);
 its speed priority and the history-page freeze stand.
 
 ### D207 — Clear Aincrad at canon's pace
@@ -1928,7 +1928,7 @@ muster of three level-11 clear-boss signers and the walk through the labyrinth i
 leaves. *Reversed by* a paired screen showing the wider memory costs more than it pays, or a cap that binds
 again when a stage adds more bosses than it holds.
 
-### D222 — The Tolbana MVP is a server-backed 2D JRPG
+### D223 — The Tolbana MVP is a server-backed 2D JRPG
 Product direction, 2026-10-31; class: frontend supersession. The scripted browser prototype in `game/`
 is retired as a product direction. It plays captured data, invents no world and cannot prove a living
 realm. The active graphical client is a new `client/` application: Phaser 3.90 with TypeScript and Vite,
