@@ -113,9 +113,11 @@ none blocks the speed work, each needs an owner call:
 - **Persistent variant individuals.** A surviving Alpha is not the same scarred creature
   next time. Needs bridge carryover for monsters; reconsider after variants are measured.
 - **The A1 screen after the later expansion commits.** Seeds 1 to 8, 500 people, five floors,
-  60 days now die 46 to 82 (median 66.5) and clear floor 5 on days 51 to 60 with one stall,
-  against the 43 to 70 and 47 to 60 with two stalls the expansion was screened at; the
-  pre-expansion tree on the same seeds is 43 to 70 and 47 to 60. The flooded-passage affix,
-  role doctrines and the renumbering landed after that screen, and stage B still clears 8 of 8
-  seeds by day 65 (D213 asks 18 of 20 within 90), so this is a band to review rather than a
-  failure; re-screen before the hundred-floor balance work.
+  60 days die 46 to 82 (median 64) and clear floor 5 on days 51 to 60 with one stall. The
+  recorded phase4 screen (43 to 70) does not reproduce from the commit it names: a fresh build
+  of `53db08306` gives 85 deaths on seed 2, not 57, and the batch's options were not saved.
+  Treat 46 to 82 as the A1 baseline. On fresh seeds 421 to 440,
+  stage B cleared floor 5 in 19 of 20 by day 68 against D213's 18 of 20 within 90. An
+  eight-seed screen of variants disabled, halved and softened moved deaths and clear days by
+  several seeds in both directions, so no variant lever is justified at that sample; re-screen
+  A1 at twenty seeds before tuning the hundred-floor balance.
