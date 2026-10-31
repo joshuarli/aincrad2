@@ -154,8 +154,11 @@ floor 2 opened, and is not on the critical path as defined here).
   (median 466). The saved seed 441 stalled at floor 9 with 515 alive, 12 at level 10 on the floor, 5
   holding the clear-boss goal and 8 of those 12 hurt; of 201 calls, one mustered and none reached the
   room, and signup candidates refused mostly on an unknown meeting and then utility. Variants are not
-  the shortfall (0 to 2 alpha encounters a seed, 0 to 2 losses, no chief). The next reading is the
-  front's health and willingness to sign, not the loop or the variants.
+  the shortfall (0 to 2 alpha encounters a seed, 0 to 2 losses, no chief). The raid-board read at the end
+  of an episode there then put all eight seeds on floor 8 (deaths 458 to 513, median 489), but floor 9
+  still stalled: seed 442 had 171 calls, 1 muster, 0 attempts, 12 on the floor, 7 at level 10 and only 2
+  holding the clear-boss goal, with 70 of 158 formations missing their caller. The next reading is the
+  front's size and goal adoption, not the loop or the variants.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
