@@ -161,7 +161,7 @@ pub(in crate::agent) fn line_out_of_reach(view: &Deliberation, intention: &Inten
 /// would dare to: where a water nobody has found might be.
 pub(in crate::agent) fn unsearched_place(view: &Deliberation, content: &Content) -> Option<LocationId> {
     if !content.waters.iter().any(|water| water.hidden) { return None; }
-    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && matches!(place.kind, LocationKind::Field | LocationKind::Labyrinth) && !content.is_retired(place.id))
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && matches!(place.kind, LocationKind::Field | LocationKind::Labyrinth) && !content.is_retired(place.id))
         .filter(|place| !view.me.explored_locations.contains(&place.id) && risk(view, content, place.id) <= 0)
         .filter_map(|place| route(view, content, place.id).map(|(_, walk)| (walk, place.id))).min().map(|(_, place)| place)
 }

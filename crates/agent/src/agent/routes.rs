@@ -8,7 +8,7 @@ pub(super) fn route_belief_is_way(content:&Content,a:u32,b:u32,minutes:i32)->boo
 }
 
 pub(super) fn knows_location(view: &Deliberation, content: &Content, id: LocationId) -> bool {
-    match view.known_locations(content).get(id.index()) { Some(known) => *known, None => knows_location_directly(view, content, id) }
+    view.known_locations(content).binary_search(&id).is_ok() || (id.index() >= content.locations.len() && knows_location_directly(view, content, id))
 }
 
 pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> bool {
@@ -45,7 +45,7 @@ pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> 
 }
 
 pub(super) fn zone_danger(view: &Deliberation, content: &Content, id: LocationId) -> Option<i32> {
-    match view.zone_dangers(content).get(id.index()) { Some(danger) => *danger, None => zone_danger_directly(view, content, id) }
+    zone_danger_directly(view, content, id)
 }
 
 pub(super) fn zone_danger_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> Option<i32> {
@@ -53,18 +53,9 @@ pub(super) fn zone_danger_directly(view: &AgentView<'_>, content: &Content, id: 
         .filter(|b| b.confidence.get() >= content.tuning.assumption_confidence).map(|b| b.value)
 }
 
-/// `zone_danger_directly` for every location of the pack in one pass over the beliefs.
-pub(super) fn zone_dangers_table(view: &AgentView<'_>, content: &Content) -> Vec<Option<i32>> {
-    let count = content.locations.len();
-    let mut dangers = vec![None; count];
-    let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return dangers };
-    let mut answered = vec![false; count];
-    for b in view.beliefs.of_kind(kind).filter(|b| b.fact.b == 0) {
-        let Some(index) = usize::try_from(b.fact.a).ok().filter(|index| *index < count) else { continue };
-        if std::mem::replace(&mut answered[index], true) { continue; }
-        if b.confidence.get() >= content.tuning.assumption_confidence { dangers[index] = Some(b.value); }
-    }
-    dangers
+/// The places `knows_location_directly` finds, ascending, in one pass over the beliefs.
+pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<LocationId> {
+    known_locations_table(view,content).iter().enumerate().filter(|(_,known)|**known).filter_map(|(at,_)|u16::try_from(at).ok().map(LocationId)).collect()
 }
 
 /// Route knowledge is read from perception, then the person's own map, then what they
@@ -250,7 +241,7 @@ pub fn travel_minutes_view(view: &AgentView<'_>, content: &Content, target: Loca
 
 pub(super) fn hunting_zone(view: &Deliberation, content: &Content, safest: bool) -> Option<LocationId> {
     *view.hunting_zone[usize::from(safest)].get_or_init(|| {
-        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss)
+        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 let danger = zone_danger(view, content, l.id)?;
                 let distance = route(view, content, l.id)?.1;
@@ -273,7 +264,7 @@ pub(super) fn training_share(view: &Deliberation, content: &Content, location: L
 
 pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
     *view.training_zone.get_or_init(|| {
-        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
+        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
             .filter_map(|location| {
                 if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
                     .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
@@ -288,7 +279,7 @@ pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<Lo
 // danger. Advertised stock and remembered sources provide supplier evidence.
 pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Option<(PlayerId, FactRef)> {
     let kind = fact_kind(content, FactName::ZoneDanger)?;
-    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && !content.is_retired(location.id))
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && !content.is_retired(location.id))
         .filter(|location| zone_danger(view, content, location.id).is_none())
         .flat_map(|location| {
             let fact = FactRef { kind, a: u32::from(location.id.0), b: 0 };
@@ -309,7 +300,7 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
 
 pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
     *view.safe_town[usize::from(tavern)].get_or_init(|| {
-        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)))
+        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)))
             .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (i64::from(distance) - if tavern { standing_pull(view, content, l.id) } else { 0 }, l.id)))
             .min().map(|(_, id)| id)
     })
@@ -342,7 +333,7 @@ pub(super) fn feared_danger(view: &AgentView<'_>, content: &Content, location: L
 
 pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     if content.locations[location.index()].safe { return -1000; }
-    *view.risks(content)[location.index()].get_or_init(|| risk_with_companions(view, content, location, dungeon_companions(view)))
+    view.risk_cached(content, location, || risk_with_companions(view, content, location, dungeon_companions(view)))
 }
 
 // Only members seen alongside the observer in the active group can help. A roster,
@@ -394,7 +385,7 @@ pub(super) fn recruitment_frontier(view: &Deliberation, content: &Content) -> Op
 }
 
 fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions: usize) -> Option<LocationId> {
-    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
         .filter(|place| information_gain(view, content, place.id) > 0)
         .filter(|place| risk(view, content, place.id) > 0 && risk_with_companions(view, content, place.id, companions) <= 0)
         .filter_map(|place| route(view, content, place.id).map(|(_, distance)| (distance, place.id))).min().map(|(_, place)| place)
@@ -423,7 +414,7 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
     *view.frontier.get_or_init(|| {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
-        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
+        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 use crate::instrumentation::{Stage,Reason as R};
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);

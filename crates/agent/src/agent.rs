@@ -130,14 +130,13 @@ pub struct Deliberation<'a, 'v> {
     diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
     routes: OnceCell<routes::RouteTable>,
-    known: OnceCell<Vec<bool>>,
-    /// The places the person knows, ascending: the known bitset read as a list once.
-    known_places: OnceCell<Vec<LocationId>>,
-    dangers: OnceCell<Vec<Option<i32>>>,
+    /// The places the person knows, ascending.
+    known: OnceCell<Vec<LocationId>>,
     /// The lowest positive danger believed of any wilderness place, or the person's own
     /// level when none is: what an unknown destination is judged from.
     danger_baseline: OnceCell<i32>,
-    risks: OnceCell<Vec<OnceCell<i32>>>,
+    /// The risk already reckoned for a place this deliberation asked about.
+    risks: std::cell::RefCell<Vec<(LocationId,i32)>>,
     frontier: OnceCell<Option<LocationId>>,
     training_zone: OnceCell<Option<LocationId>>,
     /// By whether the safest zone was asked for.
@@ -153,7 +152,7 @@ pub struct Deliberation<'a, 'v> {
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
-        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), known_places: OnceCell::new(), dangers: OnceCell::new(), danger_baseline: OnceCell::new(), risks: OnceCell::new(),
+        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), danger_baseline: OnceCell::new(), risks: std::cell::RefCell::new(Vec::new()),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()) }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
@@ -171,16 +170,8 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// Answers are kept for the pack the deliberation was opened with and no other.
     fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
     fn shortest_routes(&self, content: &Content) -> &routes::RouteTable { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
-    fn known_locations(&self, content: &Content) -> &[bool] { self.same_pack(content); self.known.get_or_init(|| known_locations_table(self.observation, content)) }
     /// The places the person knows, ascending, for a selector that must choose among them.
-    fn known_places(&self, content: &Content) -> &[LocationId] {
-        self.same_pack(content);
-        self.known_places.get_or_init(|| {
-            let known = self.known_locations(content);
-            known.iter().enumerate().filter(|(_, held)| **held).map(|(at, _)| LocationId(u16::try_from(at).expect("a location id fits"))).collect()
-        })
-    }
-    fn zone_dangers(&self, content: &Content) -> &[Option<i32>] { self.same_pack(content); self.dangers.get_or_init(|| zone_dangers_table(self.observation, content)) }
+    fn known_locations(&self, content: &Content) -> &[LocationId] { self.same_pack(content); self.known.get_or_init(|| known_location_list(self.observation, content)) }
     /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
     /// strain it reads are the deliberation's own and do not change while it lasts.
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
@@ -190,7 +181,14 @@ impl<'a, 'v> Deliberation<'a, 'v> {
         let _ = self.stats.borrow_mut().try_push((stat, base, value));
         value
     }
-    fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
+    /// The risk of a place this deliberation has already reckoned, or a fresh reckoning kept for the next ask.
+    fn risk_cached(&self, content: &Content, location: LocationId, reckon: impl FnOnce() -> i32) -> i32 {
+        self.same_pack(content);
+        if let Some((_, risk)) = self.risks.borrow().iter().find(|(at, _)| *at == location) { return *risk; }
+        let risk = reckon();
+        self.risks.borrow_mut().push((location, risk));
+        risk
+    }
     /// The lowest positive danger believed of a wilderness place, or the person's own level
     /// when they believe none: read once from the first belief held of each place.
     fn danger_baseline(&self, content: &Content) -> i32 {

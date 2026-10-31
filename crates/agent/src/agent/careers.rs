@@ -146,7 +146,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::NothingSellable => view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0 && confidence.get() >= content.tuning.assumption_confidence).next().is_none()
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),
         Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none()
-            && !view.known_places(content).iter().map(|id| &content.locations[id.index()]).any(|place| !place.safe && place.kind!=a2_content::LocationKind::Boss
+            && !view.known_locations(content).iter().map(|id| &content.locations[id.index()]).any(|place| !place.safe && place.kind!=a2_content::LocationKind::Boss
                 && !content.is_retired(place.id)
                 && route(view, content, place.id).is_some() && zone_danger(view, content, place.id).is_none()),
         Condition::RaidLevelReady => u16::from(view.me.level) >= raid_level_asked(view, content),

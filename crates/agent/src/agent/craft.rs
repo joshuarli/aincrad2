@@ -87,7 +87,7 @@ pub(crate) fn cask_hire(view: &AgentView<'_>, content: &Content, recipe: &Recipe
 /// has one for them, and otherwise a town the pack's rules give one.
 pub(crate) fn station_town(view: &Deliberation, content: &Content, station: Station) -> Option<LocationId> {
     if station_here(view, station).is_some() { return Some(view.me.location); }
-    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|location| location.safe && content.public_station(location.id, station).is_some())
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| location.safe && content.public_station(location.id, station).is_some())
         .filter_map(|location| route(view, content, location.id).map(|(_, minutes)| (minutes, location.id))).min().map(|(_, location)| location)
 }
 

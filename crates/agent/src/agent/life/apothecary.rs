@@ -65,7 +65,7 @@ fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
     let has_stock=spare.iter().any(|amount|*amount>0);
     if !has_stock&&raw.is_empty() {return None;}
     let per=u32::from(content.household.places.stock.max(1));
-    view.known_places(content).iter().map(|id|&content.locations[id.index()]).filter(|place|place.safe&&!content.is_retired(place.id))
+    view.known_locations(content).iter().map(|id|&content.locations[id.index()]).filter(|place|place.safe&&!content.is_retired(place.id))
         .filter(|place| {
             let room=home_store_room(view,content,place.id);
             let stows=room>0&&(spare.iter().find(|amount|**amount>0).is_some_and(|amount|amount.div_ceil(per)<=room)
