@@ -13,6 +13,28 @@ world {
         kind "arrow"
     }
 
+    item "Bodkin Arrow" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 6
+        sell-price 1
+    }
+
+    remedy "Bodkin Arrow" {
+        kind "arrow"
+    }
+
+    item "Broadhead Arrow" {
+        rarity "uncommon"
+        kind "consumable"
+        buy-price 6
+        sell-price 1
+    }
+
+    remedy "Broadhead Arrow" {
+        kind "arrow"
+    }
+
     item "Sling Stone" {
         rarity "common"
         kind "consumable"

@@ -13,13 +13,13 @@ status "chief-presence" tags="presence" {
     modifier stat="accuracy" kind="flat" amount=10 category="presence"
 }
 
-variant "alpha" prefix="Alpha" chance=15 {
+variant "alpha" prefix="Alpha" chance=8 {
     attribute-scale "might" 1250
     attribute-scale "endurance" 1250
     status name="alpha-presence" stacks=1
 }
 
-variant "chief" prefix="Chief" chance=8 commander {
+variant "chief" prefix="Chief" chance=4 commander {
     attribute-scale "might" 1150
     attribute-scale "endurance" 1150
     status name="chief-presence" stacks=1
