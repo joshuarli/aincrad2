@@ -90,6 +90,7 @@ pub fn measure_retired(world:&World,content:&Content)->Metrics {
     values.insert("floors_cleared".into(),clears.len() as i64);
     for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
     if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
+    variant_metrics(world,values);
     let sum=|count:fn(&a2_sim::Player)->u32|world.players.iter().map(|player|i64::from(count(player))).sum::<i64>();
     values.insert("decision_count".into(),sum(|player|player.cognition.decisions));
     values.insert("turn_attempt_count".into(),sum(|player|player.cognition.turn_attempts));
@@ -462,6 +463,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("injuries.light".into(),i64::from(injuries.light));
     values.insert("encounters.fought".into(),i64::from(world.fight_count));
     values.insert("encounters.kept".into(),world.fights.len() as i64);
+    variant_metrics(world,values);
     let tempo=&world.combat_metrics.tempo;
     values.insert("tempo.openings".into(),i64::from(tempo.openings));
     values.insert("tempo.ambushes".into(),i64::from(tempo.ambushes));
@@ -702,6 +704,27 @@ const KNOWN_BY:usize=3;
 /// how many game places stand hunted out now and for how long the longest run lasted,
 /// those that ever stood hunted out for more than three days, who stalks, and what of the
 /// take was sold: meat, cured game and hide, with the col it brought and how many sold any.
+/// Fights in which a monster was an Alpha or a Chief, and how many of those the company lost.
+/// The variant is read from the presence its setup carries, so a kept fight says it itself.
+fn variant_metrics(world:&World,values:&mut BTreeMap<String,i64>) {
+    let status=|name:&str| world.battle.statuses.iter().position(|status|status.name==name).map(|index|u16::try_from(index).expect("status count fits"));
+    let kinds=[("alpha",status("alpha-presence")),("chief",status("chief-presence"))];
+    for (name,status) in kinds {
+        let Some(status)=status else {continue;};
+        let mut encounters=0i64;
+        let mut losses=0i64;
+        for fight in &world.fights {
+            let present=fight.setup.combatants.iter().any(|combatant|combatant.start_statuses.iter().any(|(held,_)|*held==a2_battle::ids::StatusId(status)));
+            if present {
+                encounters+=1;
+                if fight.result==a2_sim::bridge::FightResult::Defeated {losses+=1;}
+            }
+        }
+        values.insert(format!("variants.encounters.{name}"),encounters);
+        values.insert(format!("variants.losses.{name}"),losses);
+    }
+}
+
 fn game_metrics(world:&World)->BTreeMap<String,i64> {
     let mut values=BTreeMap::new();
     let count=|n:usize|i64::try_from(n).expect("a count fits");
@@ -1073,6 +1096,26 @@ mod tests {
         // A world with no fights in it has no styles to count.
         let empty_content=Content::empty("no fights");
         assert!(!measure(&crate::test_run::told_world(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content).values.keys().any(|name|name.starts_with("style.")));
+    }
+
+    #[test]
+    fn variant_encounters_and_losses_are_counted_from_the_fight_setup() {
+        let mut world=encounter_world(1,false);
+        let alpha=u16::try_from(world.battle.statuses.iter().position(|status|status.name=="alpha-presence").unwrap()).unwrap();
+        let chief=u16::try_from(world.battle.statuses.iter().position(|status|status.name=="chief-presence").unwrap()).unwrap();
+        let (_,source)=crate::test_run::twelve_days();
+        let fight=source.fights.iter().find(|fight|!fight.setup.combatants.iter().any(|combatant|combatant.start_statuses.iter().any(|(status,_)|*status==a2_battle::ids::StatusId(alpha)))).expect("a kept fight without an alpha").clone();
+        world.fights.push(fight);
+        let monster=world.fights[0].setup.combatants.iter_mut().find(|combatant|combatant.side==a2_sim::bridge::MONSTERS).unwrap();
+        monster.start_statuses.push((a2_battle::ids::StatusId(alpha),1));
+        let measured=measure(&world,&world.content);
+        assert_eq!((measured.values["variants.encounters.alpha"],measured.values["variants.encounters.chief"]),(1,0));
+        assert_eq!((measured.values["variants.losses.alpha"],measured.values["variants.losses.chief"]),(0,0));
+        world.fights[0].result=a2_sim::bridge::FightResult::Defeated;
+        world.fights[0].setup.combatants.iter_mut().find(|combatant|combatant.side==a2_sim::bridge::MONSTERS).unwrap().start_statuses.push((a2_battle::ids::StatusId(chief),1));
+        let lost=measure(&world,&world.content);
+        assert_eq!((lost.values["variants.encounters.alpha"],lost.values["variants.encounters.chief"]),(1,1));
+        assert_eq!((lost.values["variants.losses.alpha"],lost.values["variants.losses.chief"]),(1,1));
     }
 
     #[test]
