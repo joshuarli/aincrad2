@@ -52,7 +52,7 @@ battle {
     }
 
     // The spin beside the cheek is the throw: rush her while the ring spins and she will run, wait and the ring will find the bowman.
-    species "taurus-ringhurler" body="humanoid" doctrine="support" bulk=950 tags="taurus humanoid skirmisher" mirrors-monster="Taurus Ringhurler" {
+    species "taurus-ringhurler" body="humanoid" doctrine="support" secondary-doctrine="shaman" bulk=950 tags="taurus humanoid skirmisher" mirrors-monster="Taurus Ringhurler" {
         attribute "might" 11
         attribute "agility" 11
         attribute "endurance" 9

@@ -51,7 +51,7 @@ battle {
     }
 
     // When the cloak swings low, the knife is already moving: step back from the cloth, not toward it.
-    species "dark-elf-skirmisher" body="humanoid" doctrine="opportunist" bulk=850 tags="elf humanoid skirmisher" mirrors-monster="Dark Elf Skirmisher" {
+    species "dark-elf-skirmisher" body="humanoid" doctrine="opportunist" secondary-doctrine="scout" bulk=850 tags="elf humanoid skirmisher" mirrors-monster="Dark Elf Skirmisher" {
         attribute "might" 10
         attribute "agility" 15
         attribute "endurance" 8

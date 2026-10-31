@@ -421,6 +421,39 @@ doctrine "skirmisher" {
     boldness 500
 }
 
+// Shoots until someone is bleeding, binds the wound if the next blow is more than a breath away, then shoots again. Used as a secondary with skirmisher primary.
+doctrine "archer-medic" {
+    rule do="tag:bandage" target="ally" when="and(cmp(threat-eta, gt, const(16)), cmp(gauge-share(blood), lt, const(800)))"
+    rule do="stabilize" target="ally" when="cmp(threat-eta, gt, const(14))"
+    rule do="tag:ranged" target="highest(threat)" when="not(in-range(engaged))"
+    rule do="tag:basic" target="nearest"
+    rule do="wait"
+    utility damage=800 treat=1200 escape=600 idle=100
+    retreat-below 250
+    boldness 500
+}
+
+// Shoots and rallies: a shaman that calls the pack while it fights. Used as a secondary with thrower or skirmisher primary.
+doctrine "shaman" {
+    rule do="rally" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
+    rule do="tag:ranged" target="highest(threat)" when="not(in-range(engaged))"
+    rule do="tag:basic" target="nearest"
+    rule do="wait"
+    utility damage=800 speech=1000 idle=100
+    retreat-below 300
+    boldness 600
+}
+
+// Sees first and screams for help: scouts ahead, then calls the pack. Used as a secondary with strays primary.
+doctrine "scout" {
+    rule do="warning" target="self" when="cmp(count(enemies), ge, const(2))"
+    rule do="tag:basic" target="nearest" when="in-range(engaged)"
+    rule do="wait"
+    utility damage=600 speech=1000 escape=800 idle=100
+    retreat-below 300
+    boldness 600
+}
+
 doctrine "pile-on" {
     rule do="flee" target="self" when="cmp(count(allies), lt, const(2))"
     rule do="advance" target="lowest(gauge-share(vitality))" when="not(in-range(engaged))"
