@@ -140,6 +140,7 @@ fn a_poisonous_lookalike_is_left_out_of_every_swallowed_group_recipe() {
     let poisonous = kind(content, "Wet Cap");
     let find = content.countryside.finds.iter_mut().find(|find|find.lookalike.as_ref().is_some_and(|double|double.item==poisonous)).unwrap();
     find.lookalike.as_mut().unwrap().outcome = a2_content::LookAlikeOutcome::Poisonous;
+    content.resolve_runtime().unwrap();
     let group = content.food_group(poisonous).unwrap();
     let recipe = content.recipes.iter().find(|recipe| content.made_to_swallow(recipe.id)).expect("a swallowed recipe");
     assert!(!content.sound_in(recipe.id, poisonous));

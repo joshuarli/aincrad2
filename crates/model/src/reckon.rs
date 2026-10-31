@@ -170,7 +170,7 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
         let loose:&[ItemKindId]=match &need {
             IngredientNeed::Item(kind)=>std::slice::from_ref(kind),
             IngredientNeed::AnyOf(group)=>{
-                grouped=match content.runtime.ingredients_of_group(*group) {
+                grouped=match content.runtime.ingredients_of_group(*group,content.ingredients.len()) {
                     Some(items)=>items.iter().copied().filter(|&kind|content.sound_in(recipe.id,kind)).collect(),
                     None=>content.ingredients.iter().filter(|def|def.group==Some(*group)&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect(),
                 };

@@ -739,6 +739,8 @@ pub struct RuntimeRefs {
     /// The ingredient rows of each food group, by group, in source order: what a recipe asking
     /// for any of a group may draw on.
     ingredients_by_group: Option<Vec<Vec<a2_base::ids::ItemKindId>>>,
+    /// How many ingredient rows the food-group index was resolved against.
+    ingredient_table: usize,
     /// The first book teaching each recipe, by recipe, and the first book of each item
     /// kind, by item, as resolved against `book_table_books` books. Retired books count:
     /// the tables answer what a scan of every book would.
@@ -799,7 +801,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, plain_cooking_recipes: None, plain_fare: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare: None,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -964,8 +966,9 @@ impl RuntimeRefs {
     /// The ingredient rows of a food group in a resolved pack, in source order: `None` when
     /// the pack has not been resolved.
     #[inline]
-    pub fn ingredients_of_group(&self,group:crate::FoodGroup)->Option<&[ItemKindId]> {
-        self.ingredients_by_group.as_ref().map(|groups|groups.get(group as usize).map_or(&[][..],Vec::as_slice))
+    pub fn ingredients_of_group(&self,group:crate::FoodGroup,ingredients:usize)->Option<&[ItemKindId]> {
+        let groups=self.ingredients_by_group.as_ref()?;
+        (self.ingredient_table==ingredients).then(||groups.get(group as usize).map_or(&[][..],Vec::as_slice))
     }
     /// Where the first book teaching `recipe` stands, if the book tables were resolved
     /// against `books` books and reach the recipe: `None` when they cannot say.
@@ -1102,6 +1105,7 @@ impl Content {
         let mut ingredients_by_group=vec![Vec::new();crate::FoodGroup::ALL.len()];
         for ingredient in &self.ingredients {if let Some(group)=ingredient.group {ingredients_by_group[group as usize].push(ingredient.item);}}
         runtime.ingredients_by_group=Some(ingredients_by_group);
+        runtime.ingredient_table=self.ingredients.len();
         let mut hazard_positions=vec![None;self.items.len()];
         for (index,hazard) in self.hazards.iter().enumerate() {
             let slot=hazard_positions.get_mut(hazard.item.index()).ok_or_else(||format!("hazard item {} is outside its item table",hazard.item.0))?;
