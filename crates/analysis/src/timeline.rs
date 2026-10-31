@@ -83,8 +83,10 @@ pub fn stays(world:&World,content:&Content)->Vec<Vec<Stay>> {
     if let Some(arrived)=content.chronicle_kinds.iter().find(|kind|kind.name=="travel-arrived").map(|kind|kind.id) {
         for event in world.chronicle.iter().filter(|event|event.kind==arrived) {
             for actor in &event.actors {
-                // Whoever died on the way is named among those who set out and arrived nowhere.
-                if matches!(world.players[actor.index()].life,Life::Dead {at,..} if at<=event.time) {continue;}
+                // Whoever died on the way is named among those who set out and arrived nowhere;
+                // whoever arrived and died in the same minute is where the world has them.
+                let player=&world.players[actor.index()];
+                if matches!(player.life,Life::Dead {at,..} if at<event.time||player.body.location!=event.location) {continue;}
                 let life=&mut lives[actor.index()];
                 let last=life.last_mut().expect("a life begins somewhere");
                 if last.place==event.location {continue;}
