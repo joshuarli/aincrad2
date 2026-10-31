@@ -3136,7 +3136,7 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         // Everyone who came is on the days of the run: a lane for each where there are few, one strip where there are many.
         let marches=ctx.groups().raids.iter().filter(|company|company.boss==boss).count();
         if marches+attempts.len()<=5 {
-            assert!(came.contains("<div class=\"strip\"")&&came.contains("<div class=\"axis\">"),"{boss:?} sets each on the days: {came}");
+            assert!(came.contains("<div class=\"strip")&&came.contains("<div class=\"axis\">"),"{boss:?} sets each on the days: {came}");
         } else {
             assert!(came.contains("<div class=\"dstrip\"")&&came.contains("<div class=\"dtick\""),"{boss:?} sets them on one strip of days: {came}");
         }

@@ -2001,8 +2001,8 @@ mod tests {
         let root=std::env::temp_dir().join(format!("a2-allocation-persistence-{}",std::process::id()));
         let stored=run_with_content(&RunOptions {output:Some(root.clone()),..options},&content,battle_rules()).unwrap();
         assert_eq!(stored.world.hash(),measured.world.hash());
-        for (with,without) in [(stored.allocations.views,counts.views),(stored.allocations.reviews,counts.reviews),(stored.allocations.offers,counts.offers),(stored.allocations.decisions,counts.decisions),(stored.allocations.fights,counts.fights)] {
-            assert_eq!(with.invocations,without.invocations);assert_eq!(with.gross,without.gross);assert_eq!(with.exclusive,without.exclusive);
+        for (name,with,without) in [("views",stored.allocations.views,counts.views),("reviews",stored.allocations.reviews,counts.reviews),("offers",stored.allocations.offers,counts.offers),("decisions",stored.allocations.decisions,counts.decisions),("fights",stored.allocations.fights,counts.fights)] {
+            assert_eq!(with.invocations,without.invocations,"{name} invocations");assert_eq!(with.gross,without.gross,"{name} gross");assert_eq!(with.exclusive,without.exclusive,"{name} exclusive");
         }
         fs::remove_dir_all(root).unwrap();
     }
