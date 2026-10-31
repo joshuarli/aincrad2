@@ -566,9 +566,19 @@ impl World {
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
         let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[monster])).collect();
         let enraged=self.countryside_enrages(party,monster);
+        // Variants start on floor 2: floor 1 keeps its injury-over-death calibration.
+        let floor = party.first().map(|id| self.content.runtime.floor_of(self.players[id.index()].body.location)).unwrap_or(0);
         for extra in 0..usize::from(count) {
             let mut creature=self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits")));
             if enraged {creature.start_statuses.push((self.links.treat_enraged.expect("creature tastes require an authored enrage status"),1));}
+            if floor >= 2 && !self.battle.variants.is_empty() {
+                let mut stream = a2_base::rng::stream(self.seed, crate::rng::RngTag::Variant as u64, (u64::from(episode.0) << 32) | u64::from(index), extra as u64);
+                let roll = stream.range(0, 1000) as i32;
+                // Rare, tough luck when met: first variant whose per-mille chance covers the roll.
+                if let Some(variant) = self.battle.variants.iter().find(|variant| roll < variant.chance) {
+                    self.battle.apply_variant(&mut creature, variant);
+                }
+            }
             combatants.push(creature);
         }
         let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
