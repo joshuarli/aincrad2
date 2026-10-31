@@ -30,6 +30,7 @@ pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Resu
     let mut sources=Vec::new();
     let mut staged=Vec::new();
     let world=staged_source(&reads,&options.world,&stage.path,"world",&mut sources,&mut staged)?;
+    if let Some(highest)=options.floors {expand_staged_manifest(&reads,&world,&options.world,highest)?;}
     let battle=staged_source(&reads,&options.battle,&stage.path,"battle",&mut sources,&mut staged)?;
     let narration=staged_source(&reads,&options.narration,&stage.path,"narration",&mut sources,&mut staged)?;
     let icons=staged.iter().find(|tree|tree.staged==world).map(|tree|&tree.icons).expect("the world tree was staged");
@@ -124,8 +125,26 @@ struct StagedTree {
 
 /// The world, battle and narration roles usually name one directory. It is copied and read
 /// once: each compiler writes only its own differently named lock file into the copy.
-fn staged_source(reads: &crate::source::StagedReadScope, source: &Path, stage: &Path, role: &'static str, inputs: &mut Vec<SourceInput>, trees: &mut Vec<StagedTree>) -> Result<PathBuf> {
-    let canonical=source.canonicalize()?;
+/// A build asked for floors the manifest leaves unbuilt: the staged manifest lists 1 to
+/// `highest` when the tree holds every one of them. A tree with no manifest, or one that
+/// lacks a floor, is left as it stands and the run override reports what is missing.
+fn expand_staged_manifest(reads:&crate::source::StagedReadScope,staged:&Path,source:&Path,highest:u8)->Result<()> {
+    let path=staged.join(crate::source::MANIFEST);
+    if !crate::source::is_source_file(&path) {return Ok(());}
+    if !(1..=highest).all(|floor|source.join("floors").join(floor.to_string()).is_dir()) {return Ok(());}
+    let text=crate::source::parse_source(&path)?.text;
+    let listed=(1..=highest).map(|floor|floor.to_string()).collect::<Vec<_>>().join(" ");
+    let mut rewritten=String::new();
+    let mut replaced=false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("floors ") {rewritten.push_str(&format!("floors {listed}\n"));replaced=true;}
+        else {rewritten.push_str(line);rewritten.push('\n');}
+    }
+    if !replaced {return Ok(());}
+    crate::source::stage_file(reads,&path,rewritten.as_bytes())
+}
+
+fn staged_source(reads: &crate::source::StagedReadScope, source: &Path, stage: &Path, role: &'static str, inputs: &mut Vec<SourceInput>, trees: &mut Vec<StagedTree>) -> Result<PathBuf> {    let canonical=source.canonicalize()?;
     let at=match trees.iter().position(|tree|tree.canonical==canonical) {
         Some(at)=>at,
         None=>{

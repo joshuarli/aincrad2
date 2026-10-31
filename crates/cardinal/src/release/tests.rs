@@ -8,6 +8,22 @@ fn sources(root: &Path) -> BuildOptions {
 }
 
 #[test]
+fn a_floor_request_builds_floors_the_manifest_leaves_unbuilt() {
+    let root=Stage::new(&std::env::temp_dir(),"release-floor-request").unwrap();
+    let mut options=sources(&root.path);
+    options.floors=Some(12);
+    let release=compile_release(options,&EngineDescriptor::current()).unwrap();
+    let content=release.packs().content();
+    assert_eq!(content.floors.last().map(|floor|floor.number),Some(12));
+    assert_eq!(release.build_inputs().floors,Some(12));
+    let mut by_default=sources(&root.path);
+    by_default.floors=None;
+    let release=compile_release(by_default,&EngineDescriptor::current()).unwrap();
+    assert_eq!(release.packs().content().floors.len(),10);
+}
+
+
+#[test]
 fn relocated_sources_produce_identical_complete_releases() {
     let first=Stage::new(&std::env::temp_dir(),"release-relocation-a").unwrap();
     let second=Stage::new(&std::env::temp_dir(),"release-relocation-b").unwrap();

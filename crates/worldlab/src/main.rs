@@ -135,7 +135,7 @@ RUN OPTIONS (run, world, batch, ablate, sweep and play):
   --battle-content <DIR>         The battle rules directory fights are resolved under [default: content]
   --battle-text <DIR>            The narration directory kept fights are told with [default: content]
   --players <PLAYERS>
-  --floors <N>                   Highest built floor to run to [default: highest floor in content]
+  --floors <N>                   Highest floor to build and run to; floors the manifest leaves unbuilt are built when the tree holds them [default: the manifest's floors]
   --overlay <OVERLAY>            May be given more than once
   --day-cap <DAYS>               [default: 365]
   --profile exercise            Authored campaign overlay and defaults

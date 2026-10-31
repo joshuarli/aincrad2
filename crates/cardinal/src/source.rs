@@ -59,7 +59,7 @@ pub(crate) fn stage_file(_scope:&StagedReadScope,path:&Path,bytes:&[u8])->Result
     Ok(())
 }
 
-fn is_source_file(path:&Path)->bool {
+pub(crate) fn is_source_file(path:&Path)->bool {
     STAGED_READS.with(|reads| reads.borrow().as_ref().is_some_and(|reads|reads.files.contains_key(path))) || path.is_file()
 }
 
