@@ -161,9 +161,8 @@ floor 2 opened, and is not on the critical path as defined here).
 - [D219](DECISIONS.md#d219--a-raid-call-is-made-from-the-town-where-it-musters) then required the caller
   to stand in the muster town. Seeds 446 to 448 cleared floor 9 by days 97 to 105 against none before;
   the other five still reached floor 8, calls fell from 441 to 966 a seed to 227 to 292 and deaths held
-  at 474 to 512. The tuple change was tested and is not enough: 1,000 people over 150 days, and 1,500
-  people over 120 or 150 days, still stopped before floor 10, though 1,500 reached it with 20 to 26
-  level-11 people. The next wall is floor 10's difficulty, not the stage tuple.
+  at 474 to 512. Stage C is now 1,500 people, ten floors and 120 days ([D220](DECISIONS.md#d220--stage-c-asks-1500-people-and-judges-floor-10-on-that-front)):
+  seeds 446 to 448 put 20 to 26 people on floor 10, the smallest tested population that reaches it.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of

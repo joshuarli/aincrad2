@@ -1891,6 +1891,19 @@ the caller to stand in the muster town; external controllers receive the same `N
 rule is shared. Stage B seeds 449 to 468 stayed at 20 of 20 clears, latest day 59 and deaths 46 to 81 against
 the board-fix gate's day 67 and 48 to 82. Stage C seeds 441 to 448: seeds 446 to 448 cleared floor 9 by days
 97 to 105 against none before, calls fell from 441 to 966 a seed to 227 to 292, and deaths held at 474 to 512.
-The stage C tuple change was tested and is not enough: 1,000 people over 150 days, and 1,500 people over 120
-or 150 days, still stop before floor 10, though 1,500 people reach it with 20 to 26 level-11 people. *Reversed
-by* a paired screen showing the rule costs more musters than it saves.
+The stage C tuple change was tested and is not enough to clear: 1,000 people over 150 days, and 1,500 people
+over 120 or 150 days, still stopped before floor 10, though 1,500 people put 20 to 26 people on the floor.
+*Reversed by* a paired screen showing the rule costs more musters than it saves.
+
+### D220 — Stage C asks 1,500 people and judges floor 10 on that front
+
+Balance, 2026-10-31; class: stage definition. Stage C asked floor 10 in 120 days with 1,000 people. That
+population cannot field the level-11 front floor 10 asks for: on fresh seeds 441 to 448 it cleared floor 9 in
+none and floor 8 in five, and after [D219](#d219--a-raid-call-is-made-from-the-town-where-it-musters) three
+seeds cleared floor 9 by days 97 to 105 without reaching floor 10. At 1,500 people over 120 days, seeds 446 to
+448 put 20 to 26 people on floor 10. That is the smallest tested population that reaches the floor, so Stage C
+is 1,500 people, ten floors and 120 days, and the floor-10 boss and its asks are unchanged. The next reading is
+the floor-10 chain — calls, signups, muster, room, attempt and the boss result — on a saved 1,500-person seed.
+No difficulty change is made until that reading shows attempts happening and losing. *Reversed by* an owner
+decision to judge floor 10 at a smaller population, or a floor-10 reading that shows the wall is something other
+than the boss.
