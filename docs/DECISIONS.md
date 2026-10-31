@@ -1882,3 +1882,15 @@ page stands. The owner took the campaign's recommendations on its open questions
 a miss in the slam family costs the user damage on the striking part and a short off-balance window; fletching is
 not a new skill; variants begin on floor 2 with Alpha and Chief only; a surviving variant is not yet the same
 individual next time. *Reversed by* an owner decision to resume the speed work first.
+
+### D219 — A raid call is made from the town where it musters
+
+Coordination, 2026-10-31; class: mechanical fix. D199 posts a call at its meeting place, but a caller could
+announce from another floor and advertise a meeting they could not attend. The agent and the world now require
+the caller to stand in the muster town; external controllers receive the same `NotAllowedHere` refusal, so the
+rule is shared. Stage B seeds 449 to 468 stayed at 20 of 20 clears, latest day 59 and deaths 46 to 81 against
+the board-fix gate's day 67 and 48 to 82. Stage C seeds 441 to 448: seeds 446 to 448 cleared floor 9 by days
+97 to 105 against none before, calls fell from 441 to 966 a seed to 227 to 292, and deaths held at 474 to 512.
+The stage C tuple change was tested and is not enough: 1,000 people over 150 days, and 1,500 people over 120
+or 150 days, still stop before floor 10, though 1,500 people reach it with 20 to 26 level-11 people. *Reversed
+by* a paired screen showing the rule costs more musters than it saves.

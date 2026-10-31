@@ -157,8 +157,13 @@ floor 2 opened, and is not on the critical path as defined here).
   the shortfall (0 to 2 alpha encounters a seed, 0 to 2 losses, no chief). The raid-board read at the end
   of an episode there then put all eight seeds on floor 8 (deaths 458 to 513, median 489), but floor 9
   still stalled: seed 442 had 171 calls, 1 muster, 0 attempts, 12 on the floor, 7 at level 10 and only 2
-  holding the clear-boss goal, with 70 of 158 formations missing their caller. The next reading is the
-  front's size and goal adoption, not the loop or the variants.
+  holding the clear-boss goal, with 70 of 158 formations missing their caller.
+- [D219](DECISIONS.md#d219--a-raid-call-is-made-from-the-town-where-it-musters) then required the caller
+  to stand in the muster town. Seeds 446 to 448 cleared floor 9 by days 97 to 105 against none before;
+  the other five still reached floor 8, calls fell from 441 to 966 a seed to 227 to 292 and deaths held
+  at 474 to 512. The tuple change was tested and is not enough: 1,000 people over 150 days, and 1,500
+  people over 120 or 150 days, still stopped before floor 10, though 1,500 reached it with 20 to 26
+  level-11 people. The next wall is floor 10's difficulty, not the stage tuple.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
