@@ -1902,11 +1902,12 @@ population cannot field the level-11 front floor 10 asks for: on fresh seeds 441
 none and floor 8 in five, and after [D219](#d219--a-raid-call-is-made-from-the-town-where-it-musters) three
 seeds cleared floor 9 by days 97 to 105 without reaching floor 10. At 1,500 people over 120 days, seeds 446 to
 448 put 20 to 26 people on floor 10. That is the smallest tested population that reaches the floor, so Stage C
-is 1,500 people, ten floors and 120 days, and the floor-10 boss and its asks are unchanged. The next reading is
-the floor-10 chain — calls, signups, muster, room, attempt and the boss result — on a saved 1,500-person seed.
-No difficulty change is made until that reading shows attempts happening and losing. *Reversed by* an owner
-decision to judge floor 10 at a smaller population, or a floor-10 reading that shows the wall is something other
-than the boss.
+is 1,500 people, ten floors and 120 days, and the floor-10 boss and its asks are unchanged. It passes as Stage
+B does: at least 18 of 20 fresh seeds clear floor 10 in 120 days with a viable surviving front. The next
+reading is the floor-10 chain — calls, signups, muster, room, attempt and the boss result — on a saved
+1,500-person seed. No difficulty change is made until that reading shows attempts happening and losing.
+*Reversed by* an owner decision to judge floor 10 at a smaller population, or a floor-10 reading that shows
+the wall is something other than the boss.
 
 ### D221 — Remember every boss that has fallen
 

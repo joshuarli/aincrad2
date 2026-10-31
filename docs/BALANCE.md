@@ -174,7 +174,8 @@ floor 2 opened, and is not on the critical path as defined here).
   to 461 the paired screen cleared floor 10 in 1 of 8 against 0 of 8 (seed 456, day 103), called the field
   boss in 5 of 8 against 0, and mustered and attempted it in 4; the floor boss was called in 4 and
   attempted in 1. The 20-seed gate on fresh seeds 462 to 481 cleared floor 10 in 1 of 20 (Wilson 95 percent
-  1 to 24 percent) and floor 9 in 15, deaths 626 to 728. Stage B on fresh seeds 491 to 498 was unchanged
+  1 to 24 percent) and floor 9 in 15, deaths 626 to 728, against the 18 of 20 the stage asks. Stage B on
+  fresh seeds 491 to 498 was unchanged
   (8 of 8, the same clear days and deaths). What remains on floor 10 is the muster of three level-11
   clear-boss signers and the walk through the labyrinth inside the days floor 9 leaves; the boss and its
   asks are unchanged.
