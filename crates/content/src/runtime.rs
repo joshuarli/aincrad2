@@ -730,6 +730,15 @@ pub struct RuntimeRefs {
     book_recipe_ids: Option<Vec<RecipeId>>,
     /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
     dish_positions: Option<Vec<Option<u16>>>,
+    /// The first hazard of each item, by item, so that asking whether something is safe raw costs one step.
+    hazard_positions: Option<Vec<Option<u16>>>,
+    /// Which preparation steps each recipe performs, by recipe, as a bit of the preparation's index.
+    recipe_steps: Option<Vec<u8>>,
+    /// The items that have a poisonous look-alike, by item: a find's double a person may mistake for it.
+    poisonous_lookalikes: Option<Vec<bool>>,
+    /// The ingredient rows of each food group, by group, in source order: what a recipe asking
+    /// for any of a group may draw on.
+    ingredients_by_group: Option<Vec<Vec<a2_base::ids::ItemKindId>>>,
     /// The first book teaching each recipe, by recipe, and the first book of each item
     /// kind, by item, as resolved against `book_table_books` books. Retired books count:
     /// the tables answer what a scan of every book would.
@@ -784,7 +793,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, plain_cooking_recipes: None, plain_fare: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, plain_cooking_recipes: None, plain_fare: None,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -851,6 +860,13 @@ impl RuntimeRefs {
         }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(positions)=&self.hazard_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
+        if let Some(items)=&self.poisonous_lookalikes {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
+        if let Some(groups)=&self.ingredients_by_group {
+            bytes += backing(groups.capacity(), core::mem::size_of::<Vec<a2_base::ids::ItemKindId>>());
+            for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::ItemKindId>());}
+        }
         for positions in [&self.book_teaching, &self.book_items, &self.temperings].into_iter().flatten() {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(groups)=&self.food_groups {bytes += backing(groups.capacity(), core::mem::size_of::<Option<crate::FoodGroup>>());}
         if let Some(ids)=&self.plain_cooking_recipes {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
@@ -913,6 +929,33 @@ impl RuntimeRefs {
     /// How many items the dish table was resolved against.
     #[inline]
     pub fn dish_table_len(&self) -> Option<usize> { self.dish_positions.as_ref().map(Vec::len) }
+    /// Where an item's first hazard stands in the hazard table, if the pack was resolved
+    /// against `items` items: `None` when the table cannot say.
+    #[inline]
+    pub fn hazard_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
+        let positions=self.hazard_positions.as_ref()?;
+        (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// Whether `recipe` performs `step`, if the pack was resolved against `recipes` recipes:
+    /// `None` when the table cannot say.
+    #[inline]
+    pub fn recipe_performs(&self,recipe:RecipeId,step:crate::Preparation,recipes:usize)->Option<bool> {
+        let steps=self.recipe_steps.as_ref()?;
+        (steps.len()==recipes).then(|| steps.get(recipe.index()).is_some_and(|mask|mask&(1<<(step as usize))!=0))
+    }
+    /// Whether `item` has a poisonous look-alike, if the pack was resolved against `items`
+    /// items: `None` when the table cannot say.
+    #[inline]
+    pub fn poisonous_lookalike(&self,item:ItemKindId,items:usize)->Option<bool> {
+        let flags=self.poisonous_lookalikes.as_ref()?;
+        (flags.len()==items).then(|| flags.get(item.index()).copied().unwrap_or(false))
+    }
+    /// The ingredient rows of a food group in a resolved pack, in source order: `None` when
+    /// the pack has not been resolved.
+    #[inline]
+    pub fn ingredients_of_group(&self,group:crate::FoodGroup)->Option<&[ItemKindId]> {
+        self.ingredients_by_group.as_ref().map(|groups|groups.get(group as usize).map_or(&[][..],Vec::as_slice))
+    }
     /// Where the first book teaching `recipe` stands, if the book tables were resolved
     /// against `books` books and reach the recipe: `None` when they cannot say.
     #[inline]
@@ -1037,6 +1080,29 @@ impl Content {
         for ingredient in &self.ingredients {if let Some(slot)=food_groups.get_mut(ingredient.item.index())&&slot.is_none() {*slot=ingredient.group;}}
         for fish in &self.fish {if self.items.get(fish.item.index()).is_some_and(|item|item.kind==crate::ItemKind::Ingredient)&&let Some(slot)=food_groups.get_mut(fish.item.index())&&slot.is_none() {*slot=Some(crate::FoodGroup::Fish);}}
         (runtime.food_groups,runtime.food_table)=(Some(food_groups),(self.ingredients.len(),self.fish.len()));
+        let mut ingredients_by_group=vec![Vec::new();crate::FoodGroup::ALL.len()];
+        for ingredient in &self.ingredients {if let Some(group)=ingredient.group {ingredients_by_group[group as usize].push(ingredient.item);}}
+        runtime.ingredients_by_group=Some(ingredients_by_group);
+        let mut hazard_positions=vec![None;self.items.len()];
+        for (index,hazard) in self.hazards.iter().enumerate() {
+            let slot=hazard_positions.get_mut(hazard.item.index()).ok_or_else(||format!("hazard item {} is outside its item table",hazard.item.0))?;
+            if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"hazard position exceeds its item ID width".to_owned())?);}
+        }
+        runtime.hazard_positions=Some(hazard_positions);
+        let mut recipe_steps=vec![0u8;self.recipes.len()];
+        for row in &self.recipe_steps {
+            let mask=recipe_steps.get_mut(row.recipe.index()).ok_or_else(||format!("recipe step names recipe {} outside its table",row.recipe.0))?;
+            *mask|=1<<(row.step as usize);
+        }
+        runtime.recipe_steps=Some(recipe_steps);
+        let mut poisonous_lookalikes=vec![false;self.items.len()];
+        for find in &self.countryside.finds {
+            if let Some(double)=&find.lookalike&&matches!(double.outcome,crate::LookAlikeOutcome::Poisonous) {
+                let slot=poisonous_lookalikes.get_mut(double.item.index()).ok_or_else(||format!("look-alike item {} is outside its item table",double.item.0))?;
+                *slot=true;
+            }
+        }
+        runtime.poisonous_lookalikes=Some(poisonous_lookalikes);
         let mut temperings=vec![None;usize::from(u8::MAX)+1];
         for (index,recipe) in self.recipes.iter().enumerate() {
             if let crate::Made::Tempering {plus,..}=recipe.makes&&temperings[usize::from(plus)].is_none() {temperings[usize::from(plus)]=Some(u16::try_from(index).map_err(|_|"recipe position exceeds its id width".to_owned())?);}
@@ -1360,6 +1426,40 @@ mod tests {
         content.books[0].teaches.push(RecipeId(1));
         assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
     }
+
+    #[test]
+    fn hazard_and_preparation_lookups_answer_as_a_scan_does() {
+        let mut content=shelf_lookup_content();
+        content.conditions.push(crate::ConditionDef {id:ConditionId(0),name:"food-poisoned".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:60,graded:false,modifiers:Vec::new(),in_a_fight:None,then:None});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(0),group:Some(crate::FoodGroup::Greens),from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(2),group:Some(crate::FoodGroup::Greens),from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:None,from:crate::Origin::Shop(None)});
+        content.hazards.push(crate::HazardDef {item:ItemKindId(0),condition:ConditionId(0),chance:None,prepare:Some(crate::Preparation::Boil)});
+        content.hazards.push(crate::HazardDef {item:ItemKindId(2),condition:ConditionId(0),chance:Some(300),prepare:None});
+        content.recipe_steps.push(crate::RecipeStepDef {recipe:RecipeId(0),step:crate::Preparation::Boil});
+        content.recipe_steps.push(crate::RecipeStepDef {recipe:RecipeId(1),step:crate::Preparation::Soak});
+        content.countryside.finds.push(crate::FindDef {item:ItemKindId(4),location:LocationId(0),weather:None,after:None,hours:(0,23),lookalike:Some(crate::LookAlikeDef {item:ItemKindId(1),difficulty:500,chance:400,harm:ConditionId(0),outcome:crate::LookAlikeOutcome::Poisonous,trained:"test".into()})});
+        let answers=|content:&Content|{
+            let hazards:Vec<_>=(0..7).map(|raw|content.hazard(ItemKindId(raw)).map(|hazard|hazard.item.index())).collect();
+            let performs:Vec<_>=(0..=u8::MAX).flat_map(|raw|crate::Preparation::ALL.iter().map(move |&step|content.performs(RecipeId(u16::from(raw)),step))).collect();
+            let sound:Vec<_>=(0..7).map(|raw|content.sound_in(RecipeId(0),ItemKindId(raw))).collect();
+            let groups:Vec<_>=crate::FoodGroup::ALL.iter().map(|&group|content.ingredients.iter().filter(|row|row.group==Some(group)).map(|row|row.item).collect::<Vec<_>>()).collect();
+            (hazards,performs,sound,groups)
+        };
+        let before=answers(&content);
+        content.resolve_runtime().unwrap();
+        assert_eq!(answers(&content),before,"the tables answer what a scan finds");
+        // A row added since the tables were made is found by reading the pack.
+        content.items.push(crate::ItemKindDef {id:ItemKindId(5),name:"item-5".into(),kind:crate::ItemKind::Ingredient,rarity:crate::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:1,weapon_type:None,armor_slot:None});
+        content.hazards.push(crate::HazardDef {item:ItemKindId(5),condition:ConditionId(0),chance:None,prepare:None});
+        assert_eq!(answers(&content),{let mut expected=before.clone();expected.0[5]=Some(5);expected.2[5]=true;expected});
+        // An edit in place needs the rebuild every runtime table needs.
+        content.recipe_steps.push(crate::RecipeStepDef {recipe:RecipeId(0),step:crate::Preparation::Dress});
+        let stale=content.validate_runtime_cache().unwrap_err();assert!(stale.contains("stale"),"{stale}");
+        content.resolve_runtime().unwrap();
+        assert_eq!(answers(&content).1,{let mut expected=before.1.clone();expected[crate::Preparation::Dress as usize]=true;expected});
+    }
+
 
     fn book_lookup_content()->Content {
         let mut content=shelf_lookup_content();

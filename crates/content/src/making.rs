@@ -35,15 +35,30 @@ impl Content {
             && self.fish.iter().any(|def| def.item == item)).then_some(FoodGroup::Fish)
     }
     /// What eating the item raw may bring on, if it may bring anything.
-    pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> { self.hazards.iter().find(|def| def.item == item) }
+    pub fn hazard(&self, item: ItemKindId) -> Option<&crate::HazardDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found)=self.runtime.hazard_position(item,self.items.len())&&found.is_none_or(|at|self.hazards.get(at).is_some_and(|hazard|hazard.item==item)) {
+            return found.map(|at|&self.hazards[at]);
+        }
+        self.hazards.iter().find(|def| def.item == item)
+    }
     /// The chance, in permille, that a serving of the item eaten raw brings on its hazard.
     pub fn hazard_chance(&self, hazard: &crate::HazardDef) -> u16 { hazard.chance.unwrap_or_else(|| self.fare.as_ref().map_or(0, |fare| fare.raw_risk)) }
     /// Whether a recipe performs a preparation step.
-    pub fn performs(&self, recipe: RecipeId, step: crate::Preparation) -> bool { self.recipe_steps.iter().any(|row| row.recipe == recipe && row.step == step) }
+    pub fn performs(&self, recipe: RecipeId, step: crate::Preparation) -> bool {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(performed)=self.runtime.recipe_performs(recipe,step,self.recipes.len()) {return performed;}
+        self.recipe_steps.iter().any(|row| row.recipe == recipe && row.step == step)
+    }
+    /// Whether an item has a poisonous look-alike that cooking does not make safe.
+    fn poisonous_lookalike(&self, item: ItemKindId) -> bool {
+        if let Some(poisonous)=self.runtime.poisonous_lookalike(item,self.items.len()) {return poisonous;}
+        self.countryside.finds.iter().any(|find|find.lookalike.as_ref().is_some_and(|double|double.item==item&&matches!(double.outcome,crate::LookAlikeOutcome::Poisonous)))
+    }
     /// Whether an ingredient may be put into a recipe at all: a preparation hazard needs its
     /// step, and a poisonous look-alike is left out of anything swallowed.
     pub fn sound_in(&self, recipe: RecipeId, item: ItemKindId) -> bool {
-        let poisonous_double=self.countryside.finds.iter().any(|find|find.lookalike.as_ref().is_some_and(|double|double.item==item&&matches!(double.outcome,crate::LookAlikeOutcome::Poisonous)));
+        let poisonous_double=self.poisonous_lookalike(item);
         if poisonous_double&&self.made_to_swallow(recipe) {return false;}
         let Some(step) = self.hazard(item).and_then(|hazard| hazard.prepare) else { return true };
         !self.made_to_swallow(recipe) || self.performs(recipe, step)

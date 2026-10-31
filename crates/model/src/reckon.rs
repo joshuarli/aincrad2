@@ -169,7 +169,13 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
         let grouped:Vec<ItemKindId>;
         let loose:&[ItemKindId]=match &need {
             IngredientNeed::Item(kind)=>std::slice::from_ref(kind),
-            IngredientNeed::AnyOf(group)=>{grouped=content.ingredients.iter().filter(|def|def.group==Some(*group)&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect();&grouped},
+            IngredientNeed::AnyOf(group)=>{
+                grouped=match content.runtime.ingredients_of_group(*group) {
+                    Some(items)=>items.iter().copied().filter(|&kind|content.sound_in(recipe.id,kind)).collect(),
+                    None=>content.ingredients.iter().filter(|def|def.group==Some(*group)&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect(),
+                };
+                &grouped
+            }
         };
         let mut left=qty;
         while left>0 {
