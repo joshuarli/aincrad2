@@ -148,6 +148,14 @@ floor 2 opened, and is not on the critical path as defined here).
 
 ## Open
 
+- Stage C ([TUNING](TUNING.md)) was screened once on fresh seeds 441 to 448 (2026-10-31, `batch --screen
+  --chronicle-window 2`, 1,000 people, ten floors, 120 days, shipped pack, no overlay): 0 of 8 cleared
+  floor 10; five cleared floor 8 by days 88 to 119 and three stalled on floor 7, with 421 to 496 dead
+  (median 466). The saved seed 441 stalled at floor 9 with 515 alive, 12 at level 10 on the floor, 5
+  holding the clear-boss goal and 8 of those 12 hurt; of 201 calls, one mustered and none reached the
+  room, and signup candidates refused mostly on an unknown meeting and then utility. Variants are not
+  the shortfall (0 to 2 alpha encounters a seed, 0 to 2 losses, no chief). The next reading is the
+  front's health and willingness to sign, not the loop or the variants.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
