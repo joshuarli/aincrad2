@@ -707,6 +707,9 @@ impl World {
         }
         self.complete_whimsy(&members,&activity.action,activity.id);
         if self.depth_of(location)>0&&!matches!(activity.action,Action::Rest {..}) {self.dungeon_nerve(&members,location,minutes);}
+        if self.content.locations[location.index()].safe&&!matches!(activity.action,Action::Travel {..}) {
+            for &member in &members {if self.players[member.index()].is_alive(){self.read_raid_board(member);}}
+        }
         self.finish_episode(id,activity,minutes,wins,before);
     }
     fn note_completion(&mut self,result:&Result<(),Failure>) {self.tallies.note(crate::instrumentation::Stage::ResolverCompletion,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));}

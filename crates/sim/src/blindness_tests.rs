@@ -438,6 +438,24 @@ fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
     assert_eq!(held(&world,stranger,FactName::RaidMeetingLocation),None);
 }
 
+#[test]
+fn a_call_is_read_when_an_episode_ends_where_it_musters() {
+    use a2_content::runtime::FactName;
+    let reader=PlayerId(2);
+    let mut world=town_world();
+    let town=world.players[0].body.location;let boss=world.content.bosses[0].id;
+    for person in &mut world.players {person.body.level=30;}
+    let window=a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)};
+    world.announce_raid(PlayerId(0),boss,town,window).unwrap();
+    let key=crate::FactKey {kind:world.content.runtime.fact(FactName::RaidMeeting).unwrap(),a:u32::from(boss.0),b:0};
+    assert!(world.knowledge_of(reader,&key).is_none(),"a resident does not know a call before standing through an episode");
+    let report=world.apply(reader,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:30}});
+    assert_eq!(report.action_failure,None);
+    world.time=world.players[reader.index()].activity.as_ref().expect("the wait is under way").ends;
+    world.complete_episode(reader);
+    assert_eq!(world.knowledge_of(reader,&key).map(|belief|belief.value),Some(600));
+}
+
 /// Someone coming home from the field to the place a call musters reads it as a person at home, not as
 /// part of the outing they have just ended: the learning is no line in the outing's log.
 #[test]
