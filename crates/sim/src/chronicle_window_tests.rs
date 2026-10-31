@@ -37,4 +37,6 @@ fn the_services_the_halls_read_back_are_what_the_chronicle_holds_of_them() {
     let rebuilt = crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(), &world.content.runtime, world.time);
     assert!(rebuilt.since(from).count() > 0, "a week of a town's days holds services");
     assert_eq!(world.services.since(from).collect::<Vec<_>>(), rebuilt.since(from).collect::<Vec<_>>());
+    let restored = World::restore(&world.content, &world.battle, &world.snapshot()).unwrap();
+    assert_eq!(restored.services.since(from).collect::<Vec<_>>(), rebuilt.since(from).collect::<Vec<_>>());
 }

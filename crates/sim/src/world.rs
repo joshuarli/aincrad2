@@ -381,10 +381,10 @@ impl World {
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         world.pending_wakes=PendingWakes::of(&world.queue);
         world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
-        world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
         let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
         world.guild_deed_totals=world.counted_guild_deeds();
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
