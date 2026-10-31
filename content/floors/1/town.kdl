@@ -254,6 +254,8 @@ shelf "tob-general" {
     stock "Red Worms" price=2
     stock "Needle and Awl" price=200
     stock "The Angler's Almanac" price=120
+    stock "Arrow" price=4
+    stock "Sling Stone" price=1
 }
 
 shelf "horunka-potions" {
@@ -266,4 +268,6 @@ shelf "tolbana-general" {
 
 shelf "tolbana-smith" {
     stock "The Apprentice's Hammer" price=240
+    stock "Arrow" price=4
+    stock "Sling Stone" price=1
 }

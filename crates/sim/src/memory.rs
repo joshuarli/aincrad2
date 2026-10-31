@@ -1360,7 +1360,7 @@ mod tests {
     fn kept_fights_include_record_setup_and_nested_backing() {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
-        let combatant=CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::with_capacity(3),company:None,id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
+        let combatant=CombatantSetup {initial_life:None,secondary_doctrine: None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::with_capacity(3),company:None,id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
             equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);

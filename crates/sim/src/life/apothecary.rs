@@ -331,12 +331,16 @@ impl World {
             let reached=self.belt_reach(&self.players[id.index()],kind,grade);
             let cut=self.lots_cut(id,kind,grade,spent);
             let before=self.players[id.index()].larder.pantry.iter().filter(|held|held.kind==kind&&held.grade==grade).map(|held|u64::from(held.qty)).sum::<u64>();
-            self.spend_use(id,kind,grade,spent).expect("what was used was held");
+            let Some(remedy)=content.remedy_kind(kind) else {continue;};
+            // Ammunition is partly recovered after a won fight: half the spent shafts and stones are found again.
+            let spend = if matches!(remedy, RemedyKind::Arrow | RemedyKind::SlingStone) && ending.won && carry.alive && !ending.fled {
+                spent.saturating_sub(spent / 2)
+            } else { spent };
+            self.spend_use(id,kind,grade,spend).expect("what was used was held");
             let after=self.players[id.index()].larder.pantry.iter().filter(|held|held.kind==kind&&held.grade==grade).map(|held|u64::from(held.qty)).sum::<u64>();
             self.tallies.note_amount(crate::instrumentation::Stage::ItemsUsed,None,Ok(()),before.checked_sub(after).expect("using a remedy cannot add one"));
             self.note_lots_used(id,&cut);
             self.clear_belt(id);
-            let Some(remedy)=content.remedy_kind(kind) else {continue;};
             let player=&mut self.players[id.index()];
             player.episode_remedies=player.episode_remedies.checked_add(spent).expect("episode remedies fit");
             let held=&mut player.apothecary;

@@ -11,6 +11,7 @@ spelled!(
     RemedyKind { QuickDraught => "quick-draught", SlowDraught => "slow-draught", Bandage => "bandage", Antidote => "antidote", Tonic => "tonic", NerveDraught => "nerve-draught",
         Salve => "salve", Poultice => "poultice", SleepingDraught => "sleeping-draught",
         SmokePot => "smoke-pot", Net => "net", FireFlask => "fire-flask", VenomPhial => "venom-phial",
+        Arrow => "arrow", SlingStone => "sling-stone",
         // A kit of dressings: in a fight it binds as a bandage does, and outside one it is what a wound is dressed with.
         Medkit => "medkit" }
 );

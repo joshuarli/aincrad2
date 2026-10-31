@@ -1307,8 +1307,8 @@ impl<'a> Ctx<'a> {
             if !outside.is_empty() {does=does.add("Outside a fight",self.effect_list("Outside a fight",&outside));}
         }
         if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {
-            let used=&saved.battle.abilities[saved.battle.items[draught.index()].ability.index()];
-            if !used.effects.is_empty() {does=does.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
+            if let Some(ability)=saved.battle.items[draught.index()].ability {let used=&saved.battle.abilities[ability.index()];
+            if !used.effects.is_empty() {does=does.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}}
         }
         let story=instance.and_then(|instance|self.thing_story(instance));
         let strip=instance.and_then(|instance|self.thing_strip(instance));

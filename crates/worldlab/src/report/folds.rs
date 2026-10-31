@@ -92,7 +92,7 @@ impl Ctx<'_> {
             pack.equipment.iter().position(|piece|piece.abilities.contains(&id)).and_then(|at|equipment(EquipmentId(u16::try_from(at).expect("equipment fits"))))
                 .or_else(||carrier(&|species|species.abilities.contains(&id)))
                 .or_else(||granted(id))
-                .or_else(||pack.items.iter().position(|piece|piece.ability==id).map(|at|ItemRef(u16::try_from(at).expect("an item fits"))).filter(|drink|drunk(*drink)).map(|drink|Ref::Term(Term::Consumable(drink))))
+                .or_else(||pack.items.iter().position(|piece|piece.ability==Some(id)).map(|at|ItemRef(u16::try_from(at).expect("an item fits"))).filter(|drink|drunk(*drink)).map(|drink|Ref::Term(Term::Consumable(drink))))
         };
         let kept_alone=|id:AbilityId|ability(id).is_some_and(|parent|Some(parent)==granted(id)||matches!(parent,Ref::Term(Term::Consumable(_))));
         let parent=match term {

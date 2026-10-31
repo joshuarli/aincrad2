@@ -98,6 +98,7 @@ fn ability(kind: &str) -> Option<&'static str> {
         RemedyKind::SmokePot => Some("throw-smoke"),
         RemedyKind::Net => Some("throw-net"),
         RemedyKind::FireFlask => Some("throw-flask"),
+        RemedyKind::Arrow | RemedyKind::SlingStone => None,
         RemedyKind::VenomPhial => Some("coat-blade"),
     }
 }

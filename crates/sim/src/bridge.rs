@@ -528,12 +528,20 @@ impl World {
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if self.content.nerve.levels.len()==5&&self.nerve_level(id)>=3&&let Some(morale)=pack.core.morale {start_shares.push((morale,i32::from(self.content.nerve.shaken_morale)));}
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
+        let missile = equipment.iter().any(|equipped| matches!(&pack.equipment[equipped.equipment.index()].kind, a2_battle::pack::EquipKind::Weapon(weapon) if weapon.reach >= 2));
+        let primary_doctrine = if missile {
+            pack.doctrines.iter().position(|doctrine| doctrine.name == "skirmisher").map(|index| a2_battle::DoctrineId(index as u16)).unwrap_or_else(|| self.fighting_doctrine(id))
+        } else { self.fighting_doctrine(id) };
+        let primary_is_medic = pack.doctrines.get(usize::from(primary_doctrine.0)).is_some_and(|doctrine| doctrine.name == "medic");
+        let secondary_doctrine = if !primary_is_medic && self.aid_level(id) > 0 {
+            pack.doctrines.iter().position(|doctrine| doctrine.name == "medic").map(|index| a2_battle::DoctrineId(index as u16))
+        } else { None };
         CombatantSetup {initial_life:player.fighting.life.map(|life|if matches!(life,LifeState::Fled|LifeState::Surrendered) {LifeState::Active}else{life}),stabilized_ticks:player.fighting.stabilized_ticks.saturating_sub(self.time.0.saturating_sub(player.fighting.stabilization_checked.0).saturating_mul(pack.rules.nerve_ticks_per_minute)),damage_origin:None,origins:Vec::new(),order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:player.group.map(|membership|a2_battle::CompanyId(membership.group.0)),next_injury:player.fighting.next_injury,id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
             injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]),self.time,pack)).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().chain(pack.core.blood.zip(player.fighting.blood)).chain((player.fighting.life==Some(LifeState::Downed)).then_some((pack.core.vitality,0))).collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
-            knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),secondary_doctrine:None,placement:Placement::default(),leader,
+            knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:primary_doctrine,secondary_doctrine:secondary_doctrine,placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
     }
 

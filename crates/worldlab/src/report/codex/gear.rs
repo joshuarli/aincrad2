@@ -243,11 +243,11 @@ impl Ctx<'_> {
         use super::super::skeleton::Skeleton;
         let (saved,pack)=(self.saved,self.pack());
         let def=&pack.items[id.index()];
-        let used=&pack.abilities[def.ability.index()];
+        let used=&pack.abilities[def.ability?.index()];
         let term=Term::Consumable(id);
         let kind=saved.world.links.consumables.iter().position(|mirrored|*mirrored==Some(id)).map(|kind|a2_base::ids::ItemKindId(kind as u16))?;
         let item=&saved.content.items[kind.index()];
-        let verb=self.verb_of(def.ability);
+        let verb=self.verb_of(def.ability?);
         let described=saved.codex.item(kind).map(|text|self.naming(text));
         let lede=described.unwrap_or_else(||if used.effects.is_empty() {escape("Used up in a fight.")} else {self.prose(&sentence(self.effects(&used.effects)))});
         let mut sheet=Skeleton::new(lede);

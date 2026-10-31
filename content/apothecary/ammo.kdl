@@ -1,0 +1,26 @@
+// Ammunition: arrows and stones. Bought, fletched and recovered, not belted as remedies are —
+// the belt carries them because the fight spends them, and the quiver is the belt's places.
+
+world {
+    item "Arrow" {
+        rarity "common"
+        kind "consumable"
+        buy-price 4
+        sell-price 1
+    }
+
+    remedy "Arrow" {
+        kind "arrow"
+    }
+
+    item "Sling Stone" {
+        rarity "common"
+        kind "consumable"
+        buy-price 1
+        sell-price 0
+    }
+
+    remedy "Sling Stone" {
+        kind "sling-stone"
+    }
+}

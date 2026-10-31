@@ -639,7 +639,7 @@ impl<'a> Ctx<'a> {
         let mut from:Vec<Term>=pack.families.iter().enumerate().filter(|(_,family)|family.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Family(a2_battle::FamilyId(index as u8)))).collect();
         from.extend(pack.equipment.iter().enumerate().filter(|(_,piece)|piece.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Equipment(a2_battle::EquipmentId(index as u16)))));
         from.extend(pack.species.iter().enumerate().filter(|(_,species)|species.abilities.contains(&id)).map(|(index,_)|Term::Rule(Rule::Species(a2_battle::SpeciesId(index as u16)))));
-        from.extend(pack.items.iter().enumerate().filter(|(_,item)|item.ability==id).map(|(index,_)|Term::Consumable(ItemRef(index as u16))));
+        from.extend(pack.items.iter().enumerate().filter(|(_,item)|item.ability==Some(id)).map(|(index,_)|Term::Consumable(ItemRef(index as u16))));
         self.related(from)
     }
     fn ability_timing(&self,ability:&AbilityDef)->String {
@@ -917,10 +917,15 @@ impl<'a> Ctx<'a> {
             },
             Term::Rule(Rule::Concept(concept))=>Explained::new("Rule of the fight",title,self.concept(concept)),
             Term::Consumable(id)=>{
-                let def=&pack.items[id.index()];let used=&pack.abilities[def.ability.index()];
+                let def=&pack.items[id.index()];
+                let Some(ability)=def.ability else {
+                    let world=saved.world.links.consumables.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|kind|self.the(Ref::Kind(a2_base::ids::ItemKindId(kind as u16))));
+                    return Explained::new("Ammunition",title,Prose::new("Spent by missile weapons.")).fact("In the world",world);
+                };
+                let used=&pack.abilities[ability.index()];
                 let summary=if used.effects.is_empty() {Prose::new("Used up in a fight.")} else {sentence(self.effects(&used.effects))};
                 let world=saved.world.links.consumables.iter().position(|mirrored|*mirrored==Some(id)).map_or_else(Prose::default,|kind|self.the(Ref::Kind(a2_base::ids::ItemKindId(kind as u16))));
-                Explained::new("Carried into a fight",title,summary).fact("Used by",self.rule(Rule::Ability(def.ability))).fact("Timing",Prose::new(self.ability_timing(used)))
+                Explained::new("Carried into a fight",title,summary).fact("Used by",self.rule(Rule::Ability(ability))).fact("Timing",Prose::new(self.ability_timing(used)))
                     .fact("Told as",self.told_as(TermKind::Item,id.0,&def.name)).fact("In the world",world)
             },
             Term::Doctrine(id)=>{

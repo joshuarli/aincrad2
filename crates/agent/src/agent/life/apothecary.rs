@@ -226,6 +226,15 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
         // Fire burns everyone on the ground it lands on: nobody takes it into company.
         if !list.contains(kind)&&(alone||*kind!=RemedyKind::FireFlask) {list.push(*kind);}
     }
+    // A missile weapon needs its ammunition first: arrows for a bow, stones for a sling.
+    if let Some(weapon) = view.me.weapon.as_ref() {
+        if let Some(weapon_type) = content.items.get(weapon.kind.index()).and_then(|item| item.weapon_type) {
+            if let Some(name) = content.weapon_types.get(weapon_type.index()).map(|def| def.name.as_str()) {
+                let ammo = if name.contains("bow") { Some(RemedyKind::Arrow) } else if name.contains("sling") { Some(RemedyKind::SlingStone) } else { None };
+                if let Some(ammo) = ammo && !list.contains(&ammo) { list.insert(0, ammo); }
+            }
+        }
+    }
     list.truncate(places);
     // Emptying a full pack is not a trip, so nothing is hung or bought for one.
     if unload_only {list.clear();}
