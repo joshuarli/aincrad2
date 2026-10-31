@@ -38,6 +38,10 @@ battle {
             on-hit {
                 effect "apply-status" "pinned" ticks=8
             }
+            on-miss {
+                effect "damage" scale=280 channel="blunt" unavoidable
+                effect "apply-status" "off-balance" ticks=20
+            }
         }
         telegraph at=0 cue="mass-drawing-back" specificity=1
         telegraph at=15 cue="mass-surging-forward" specificity=3
@@ -53,6 +57,10 @@ battle {
         effect "damage" scale=1100 accuracy=-5 channel="blunt" {
             on-hit {
                 effect "apply-status" "off-balance" ticks=33
+            }
+            on-miss {
+                effect "damage" scale=150 channel="blunt" unavoidable
+                effect "apply-status" "off-balance" ticks=15
             }
         }
         telegraph at=0 cue="heavy-limbs-raised" specificity=2
