@@ -13,7 +13,7 @@ location "Sculptors' Lodge" {
     safe #true
     level-min 98
     level-max 98
-    inn-price 180000
+    inn-price 119809
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

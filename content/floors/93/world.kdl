@@ -10,7 +10,7 @@ location "Park Lodge" {
     safe #true
     level-min 96
     level-max 96
-    inn-price 160000
+    inn-price 98567
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

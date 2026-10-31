@@ -13,7 +13,7 @@ location "Claypit" {
     safe #true
     level-min 95
     level-max 95
-    inn-price 710000
+    inn-price 85146
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

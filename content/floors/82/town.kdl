@@ -14,7 +14,7 @@ location "Drinkwater" {
     safe #true
     level-min 91
     level-max 91
-    inn-price 65000
+    inn-price 57630
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

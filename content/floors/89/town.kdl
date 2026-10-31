@@ -20,7 +20,7 @@ location "Streamfoot" {
     safe #true
     level-min 94
     level-max 94
-    inn-price 680000
+    inn-price 81091
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

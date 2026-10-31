@@ -18,7 +18,7 @@ location "Kamarai" {
     safe #true
     level-min 88
     level-max 88
-    inn-price 43002
+    inn-price 43004
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
@@ -32,7 +32,7 @@ location "Cloud Cord" {
     safe #true
     level-min 88
     level-max 88
-    inn-price 43002
+    inn-price 43004
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

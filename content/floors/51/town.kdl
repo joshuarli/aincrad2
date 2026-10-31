@@ -18,7 +18,7 @@ location "Hammerpond" {
     safe #true
     level-min 59
     level-max 59
-    inn-price 12700
+    inn-price 12699
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
@@ -32,7 +32,7 @@ location "Burners' Green" {
     safe #true
     level-min 59
     level-max 59
-    inn-price 12700
+    inn-price 12699
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

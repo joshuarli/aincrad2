@@ -21,7 +21,7 @@ location "Lipside" {
     safe #true
     level-min 94
     level-max 94
-    inn-price 270000
+    inn-price 77230
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

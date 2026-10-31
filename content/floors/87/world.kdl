@@ -8,7 +8,7 @@ location "Lampmouth" {
     safe #true
     level-min 93
     level-max 93
-    inn-price 741299
+    inn-price 73552
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

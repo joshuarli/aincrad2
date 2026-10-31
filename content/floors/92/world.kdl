@@ -8,7 +8,7 @@ location "The Still-Room" {
     safe #true
     level-min 96
     level-max 97
-    inn-price 900000
+    inn-price 93874
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

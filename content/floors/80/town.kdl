@@ -18,7 +18,7 @@ location "Kamapar" {
     safe #true
     level-min 90
     level-max 90
-    inn-price 52274
+    inn-price 52272
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
@@ -32,7 +32,7 @@ location "Paruka" {
     safe #true
     level-min 90
     level-max 90
-    inn-price 52274
+    inn-price 52272
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

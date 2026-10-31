@@ -8,7 +8,7 @@ location "Receiving Yard" {
     safe #true
     level-min 99
     level-max 100
-    inn-price 3150000
+    inn-price 125800
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

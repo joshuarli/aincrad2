@@ -8,7 +8,7 @@ location "The Stove-House" {
     safe #true
     level-min 97
     level-max 98
-    inn-price 400000
+    inn-price 108670
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

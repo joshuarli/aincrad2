@@ -16,7 +16,7 @@ location "Burnishing Shed" {
     safe #true
     level-min 98
     level-max 98
-    inn-price 238436
+    inn-price 114104
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

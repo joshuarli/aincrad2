@@ -14,7 +14,7 @@ location "The Potting Shed" {
     safe #true
     level-min 97
     level-max 98
-    inn-price 1000000
+    inn-price 103496
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0

@@ -14,7 +14,7 @@ location "The Mew Loft" {
     safe #true
     level-min 99
     level-max 99
-    inn-price 250000
+    inn-price 132090
     encounters-per-hour 0
     spawn-pool 0
     respawn-per-hour 0
