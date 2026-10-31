@@ -9,8 +9,10 @@ rules; the simulation produces the history.
 
 The native tools are distributed as source; follow the [source setup](docs/OPERATIONS.md#try-the-laboratory-from-a-source-checkout)
 to obtain `worldlab`. The local realm server is an operator tool, not a public service.
-The [browser prototype](game/README.md) uses captured and scripted data; it does not
-connect to a live realm. Offline play uses `worldlab`.
+The active graphical client is the server-backed Tolbana MVP in `client/`, designed in
+[TOLBANA-MVP](docs/TOLBANA-MVP.md); it is being built milestone by milestone. The old
+[browser prototype](game/README.md) is historical: it uses captured and scripted data and
+does not connect to a live realm. Offline play uses `worldlab`.
 
 From the repository root after source setup, run and inspect a simulation:
 

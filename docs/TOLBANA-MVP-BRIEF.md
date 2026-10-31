@@ -534,8 +534,8 @@ proves it. Build a living Tolbana.
 
 Lane branch `tolbana-mvp`, worktree `.work/wt/tolbana-mvp`, based on `98d0af882` (2026-10-31).
 
-- **Current slice:** M0, architectural reconnaissance and `docs/TOLBANA-MVP.md`.
-- **Landed:** none yet.
+- **Current slice:** M1, a real 20-person Tolbana realm.
+- **Landed:** M0, [TOLBANA-MVP](TOLBANA-MVP.md), [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg), roadmap and library choice.
 - **Needs environment:** PostgreSQL for the real realm (verify locally; document exact prerequisites if
   absent), Node/npm for the client, Playwright for browser tests.
 - **Lane rules:** write only in this worktree; commit every milestone with Conventional Commits; do not

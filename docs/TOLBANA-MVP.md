@@ -1,0 +1,355 @@
+# Tolbana MVP: a server-backed 2D JRPG
+
+Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TOLBANA-MVP-BRIEF.md)
+owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
+built. [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
+
+Status, 2026-10-31: M0 complete. M1 is the real 20-person Tolbana realm.
+
+## 1. What the repository already provides
+
+The authoritative core is unchanged and is not forked for the client:
+
+| Piece | What it owns |
+|---|---|
+| `crates/sim` | `World`: one seeded, hashed, snapshotted state. Players, location, activity, inventory, money, knowledge, relationships, scheduler. |
+| `crates/agent` | Heuristic decisions over a subjective `AgentView`; the same `Turn` contract as external controllers. |
+| `crates/runtime` | `GameSession`: ordered normalized inputs, authority generations, decision opportunities, checkpoints, replay identity. |
+| `crates/server` | `RealmWriter`: durable PostgreSQL journal, receipts, fencing, recovery. `a2-server` hosts one writer. |
+| `crates/gateway` | Loopback HTTP transport over the writer bridge. Actor-scoped observations and commands only. |
+| `crates/protocol` | Rust wire types (`Observation`, `Turn`, `Action`, `Act`, session inputs). TypeScript is generated from them. |
+| `crates/release` / `crates/cardinal` | Immutable six-pack releases and the producer. |
+| `packages/sdk` | Generated wire types, raw controller client, offline session host. Not a game engine. |
+
+Relevant current facts:
+
+- `World::spawn` creates exactly `content.population.count` players at `population.start`. The
+  authored cast takes the first places; `--players N` truncates to N and fails above the generated
+  unique names. A plain `--players 20` is valid, but it yields the first twenty present cast and no
+  generated slots because `population.cast` is on and `cast_extended_from` is 200.
+- Every player starts at `Body.location` = `population.start`; there is no finer position. Movement
+  between locations is `Action::Travel`, an episode with a route, encounters and arrival.
+- Local observation is `World::observe`. `here.players` is the attended company, not everyone at a
+  location: it is bounded by the `local-attention-strangers` curve (32 at every population) and
+  includes required people (friends, party, raid, open commitments, unread senders) first.
+- `Observation` carries no scene position and no map geometry. `here` carries vendors, quest
+  givers, routes, the inn, and daily-life services for the current `LocationId`.
+- The gateway's committed response carries `release`, `actor`, `generation`, `position`, `now`
+  (`SimInstant`), the observation and its opportunities. It has no global world view.
+- `game/` is a static prototype over captured data. It has no network path and is retired as a
+  product direction by D222.
+
+## 2. The MVP composition
+
+The MVP is an ordinary Floor 1 release, not a second content tree:
+
+- `mvp/tolbana.kdl` is the only source overlay. It patches `population` to `count 20`,
+  `friend-count 0` and `start "Tolbana"`. `friend-count 0` is what makes twenty authored people a
+  valid pack at that frozen count; there are no generated friend groups because there are no
+  generated slots. The rest of Floor 1 is untouched.
+- `make mvp-release` freezes all packs with `a2-cardinal release build content --players 20
+  --floors 1 --overlay mvp/tolbana.kdl`. The artifact is `target/mvp/release.a2`.
+- The twenty actors are the first twenty present cast. At this revision that is Agil, Argo, Asuna,
+  Coper, Diavel, Lind, Kibaou, Kirito, Klein, Dale, Harry One, Dynamm, Kunimittz, Issin, Lisbeth,
+  Nishida, Sachi, Keita, Tetsuo and Sasamaru. Kirito is the claimable seeded actor; his numeric slot
+  is resolved from the compiled release, not written into the client.
+- Default seed is 1. The development realm is `tolbana-mvp`, its database is the isolated
+  `aincrad-tolbana-mvp` PostgreSQL project on `127.0.0.1:55433`, and the gateway listens on
+  `127.0.0.1:8787`.
+- The human claims an existing actor with the existing durable profile claim (`claim PROFILE ACTOR`
+  through the writer, or the equivalent bridge profile operation later). No twenty-first actor is
+  admitted, and no test-only mutation builds the world after the first checkpoint.
+
+`make mvp-setup` builds and initializes; `make mvp-dev` starts the server, gateway and (from M2) the
+client; `make mvp-smoke` proves the realm; `make mvp-reset` retires only this realm.
+
+## 3. Ownership boundary
+
+One authoritative world, one owner per fact:
+
+| Fact | Owner | Persisted? | Client sees? |
+|---|---|---|---|
+| Current `LocationId` | `World::Player.body.location` | yes, hashed | yes, as `self.location` |
+| Scene geometry, tile walkability, anchors | compiled content (`SceneDef`) | yes, content fingerprint | yes, as the scene map |
+| Current local tile position, facing, motion segment | `World` per player | yes, hashed | yes, in the observer's scene |
+| Movement intent, authority generation, ordering | `GameSession` input log | yes, session checkpoint | receipt + next scene |
+| Committed position, receipt, durable generation | `a2-server` | yes, PostgreSQL | gateway envelope |
+| Camera, zoom, walk cycle, interpolation, particles, HUD | client | no | presentation only |
+
+The scene projection is a pure function of the committed `World`, the observer and the session
+instant. It is not a second state store. There is no gateway-side map. The browser never applies
+gameplay to canonical state; it renders and submits inputs.
+
+`LocationId` is always resolved through the compiled pack. A scene names its location by content
+identity; no numeric location literal appears in client code or in the scene definition. The client
+learns its `location` and the scene id from the observation.
+
+## 4. Spatial state
+
+### Authored scene
+
+M2 adds one compiled content entity:
+
+```text
+SceneDef {
+  id, location, revision,
+  width, height,
+  tiles,                    // one tile code per cell, row-major
+  spawns,                   // named points, each tile + facing
+  anchors,                  // typed service points, by content id
+  entrances, exits          // points on the scene boundary, by LocationId
+}
+```
+
+- A scene is authored in KDL under `content/floors/1/` and compiled by Cardinal. IDs are dense; the
+  scene's `location` must resolve; every anchor must name an existing vendor, quest giver, tavern,
+  inn, dwelling or route; every exit must name an existing location and an existing edge.
+- The map identity is the scene's content ID plus a digest over dimensions and tile rows, and it is
+  covered by the content fingerprint. The client refuses a scene whose `map` digest or `revision`
+  differs from the catalog it loaded. No magic numeric location or map version exists.
+- Geometry is grid-based. Tiles are semantic (`floor`, `wall`, `water`, `roof`, `door`, `gate`,
+  `stall`, `workstation`, `table`, `bed`); the client maps a tile code to an atlas cell. Tiles never
+  carry gameplay numbers.
+- Static geometry blocks. Dynamic actor collision is soft: actors may overlap for spacing, and
+  proximity is what gates an interaction. The rule is the same for the human and for simulated
+  people.
+
+### Navigation
+
+Server-side pathfinding is deterministic:
+
+- Four-neighbour movement in fixed order (north, east, south, west), integer step cost 1.
+- Breadth-first search over walkable tiles, bounded by `width * height`; no floats, no hash-order
+  iteration, no wall-clock timers.
+- Equal-cost ties break by lower `y`, then lower `x` at each expansion, and the reconstructed path
+  keeps that order. The same scene and endpoints always produce the same path.
+- An unreachable or blocked destination is refused; a stale path is never animated as authoritative.
+- If a new valid movement replaces an old one, the old path is no longer used, and its arrival
+  instant is not authoritative.
+
+### Motion
+
+Canonical spatial state per player:
+
+```text
+ScenePresence { scene, at: TilePoint, motion: Option<Motion> }
+Motion { path: Vec<TilePoint>, started: SimInstant, step_millis: u16, generation: u32 }
+```
+
+- `at` is the last authoritative tile. While `motion` is present, the position at an instant is
+  derived by walking `path` with integer millisecond arithmetic; no per-frame loop, no event per
+  tile.
+- The segment is stored whole in the snapshot. The client interpolates between tiles; the server
+  computes the same point for proximity checks at command admission.
+- `generation` is monotonic per actor. A superseded motion is dropped; a checkpoint restored
+  mid-segment resumes the exact same path and remaining time.
+- Death, world travel (`place_player`), departure from the scene or an incompatible activity clears
+  motion. A player is never in Tolbana and travelling elsewhere at once.
+- `SAVE_FORMAT` and `SESSION_FORMAT` bump when this state is added; `World::hash`, `GameSession::digest`,
+  checkpoint recovery and replay include it. Presentation caches (interpolation state, camera,
+  particles) are not serialized and never hashed.
+
+## 5. Scene observation
+
+Add one optional projection to `Observation`:
+
+```text
+SceneStatus {
+  scene, location, revision, map_digest,
+  self_actor: SceneActor,
+  actors: Vec<SceneActor>,          // stable PlayerId, ascending
+  interactables: Vec<SceneInteractable>,
+}
+SceneActor {
+  actor, position, motion, facing,
+  appearance,                       // deterministic public variant, not hidden traits
+  weapon, missing_parts, hurt       // already public in PerceivedPlayer
+}
+SceneMotion { path, started, step_millis, generation }
+SceneInteractable { kind, at, reference }
+```
+
+- Actor set: the observer plus `World::attended_players` filtered to the scene. Friends, group,
+  party, raid, open commitments and unread senders are included as today; the stranger quota stays
+  at 32. Actors in another location are absent. There is no "everyone at the location because the
+  renderer wants a crowd" path.
+- Interaction affordances are only for things the observation already entitles the observer to:
+  vendors, quest givers, the inn, the tavern, exits. The scene adds the anchor point and stable
+  content ID; prices, stock, refusal state and legality stay in the existing observation and the
+  server resolver.
+- Appearance is derived deterministically from the actor's public sheet fields and equipment, so
+  the same actor looks the same after reconnect. Hidden traits, intentions, inventory, beliefs and
+  future destinations never enter the projection.
+- A scene snapshot is coherent with one committed session position. The gateway envelope's
+  `position` and `now` are the revision; the client discards an older snapshot and resynchronizes
+  from a newer one. For twenty actors a full snapshot per poll is cheap; incremental scene events
+  are added only when measurement shows the snapshot cost matters. Existing actor-scoped
+  lifecycle events and the outbox cursor remain the resumption mechanism.
+- Reconnect: read the profile, get a fresh observation and scene, compare release and scene map
+  digest, discard cached trajectories, restore camera from the authoritative position, and reconcile
+  pending receipts by request id.
+
+`worldlab` observations use the world minute as their instant. Live gateway observations use the
+session's exact `now: SimInstant`; the scene projection takes that instant explicitly, so a
+sub-minute arrival is not rounded to the next world minute.
+
+## 6. Movement protocol
+
+Local walking is not world `Travel`. It is an ordered, authorized, durable movement intent:
+
+- The server command gains `Intent::Move { scene, to }`. It travels through the existing
+  `/commands` route, `Idempotency-Key`, durable `command_requests`, `normalized_order`, receipt and
+  authority generation. There is no separate hidden endpoint and no client-assigned order.
+- `a2_server` maps the intent to a new `SessionInput::MoveTo { actor, generation, scene, to }`.
+  `GameSession` validates authority and generation, then calls `World::move_to`.
+- `World::move_to` validates that the actor is alive, stands in that scene, is compatible with the
+  current activity (none, wait, rest, a seated tavern/relax episode, or another stationary activity
+  that permits walking), that the target is in bounds and walkable, and resolves the deterministic
+  path. It then replaces any previous motion and updates the presence. It does not start an episode,
+  cost world money or advance the clock; the actor's current wait or rest remains the world activity.
+- A human may move only while the world activity is compatible. A hunt, travel, fight, make, repair,
+  treatment or any other consequential episode refuses movement with `not-allowed-here`; the client
+  explains it. The server never silently cancels work.
+- A newer valid move supersedes an older one. The receipt says `applied`; the previous arrival is no
+  longer authoritative. A rejected or expired move leaves the previous motion intact and is shown as
+  rejected. The client may predict the accepted path for responsiveness, but reconciles to the
+  authoritative path and never turns a rejected move into a real position.
+- Walking to a gate does not change `LocationId`. The gate is a scene interactable; using it submits
+  the existing `Travel` action, and the world decides when travel starts and where it ends. The
+  client cannot make travel wait for an animation.
+- Simulated actors use the same `ScenePresence` and `Motion` types. Their spatial realisation is
+  written by the activity resolver at an activity transition (arrival at the market, the smithy, the
+  tavern, the inn, the exit), not by a controller and not by a second AI. A character with no
+  meaningful anchor stands still.
+
+M3 implements this path and bumps `PROTOCOL_VERSION`, `SESSION_FORMAT`, the generated SDK types and
+the conformance fixtures together. Until then the client does not move the avatar.
+
+## 7. Agent activity to scene presence
+
+The mapping is a presentation realisation, never a new goal:
+
+| World state | Scene realisation |
+|---|---|
+| `Wait`, idle, `Rest`, `RestToHeal` | stand at the last position; idle loop; rest at the inn bed if the activity is inn rest |
+| Vendor trade, `Buy`/`Sell` | market stall anchor |
+| `Make` at a workstation, `Repair` | smithy or workshop anchor |
+| `HangOut`, tavern session, `Relax` | The Bell's tables; seated pose |
+| `Fishery`, `Forage`, `Stalk` outside town | not in the Tolbana scene |
+| `Travel` | absent from the scene while on the road; entry/exit at the gate anchor |
+| `Hunt`, `Explore`, `FightBoss` elsewhere | absent |
+| Death | presence removed; no ghost |
+| Departure and re-entry | one stable actor id, one presence, transition at the gate |
+
+If an activity has no authored anchor, the actor stands where they are. A stationary character is
+honest; a fabricated errand is not. The scene receives no random walk, no patrol schedule and no
+scripted dialogue. Movement becomes visible only for a real activity or a real human move.
+
+## 8. Transactions and proximity
+
+M5 adds proximity as an additional check, not a replacement for authority:
+
+- A vendor, tavern, inn or quest interaction is legal only when the actor's authoritative scene
+  position is within the authored radius of that anchor, in the same scene, at the command's
+  committed instant.
+- The client shows the affordance from its current scene, but the server revalidates at submission.
+  A stale quote, a moved actor, a departed actor or an out-of-range request is refused with the
+  existing `Failure` family; the UI distinguishes pending, applied and rejected.
+- Buying from Tolbana's general vendor uses the existing `Act::Buy` and `buy_*` resolvers, the
+  existing wallet and inventory. The browser has no purchase reducer and no local stock.
+- The general vendor `tolbana-general`, the smith `tolbana-smith`, the grocer, and The Bell are
+  existing content. The scene anchors point at them; the client does not invent a shop.
+
+## 9. Client
+
+`client/` is a new Vite + TypeScript + Phaser 3 application. It is not `game/` and does not reuse
+its `G` state, router, captured data or action scripts.
+
+- **Library: Phaser 3.90.0.** It provides the tilemap renderer, tile collision, four-direction
+  sprites, camera follow, input, scene lifecycle and pixel-art scaling this MVP needs, under MIT.
+  PixiJS would require a separate tilemap, camera, input and navigation layer for no gain; Phaser 4
+  is a new major with churn we do not need for one town. Phaser floats are presentation only.
+- Vite serves the client and proxies `/v1` to the gateway. The proxy only forwards; it owns no state.
+- The client imports the generated protocol types from `@aincrad/sdk/protocol` and uses a small
+  fetch transport for the gateway. It does not bundle the SDK's offline/Bun host and does not
+  hand-maintain a second wire schema.
+- A static catalog generated from the same release supplies names, item icons, tile atlas keys and
+  the scene map. It is checked against the release id and scene digest; a mismatch fails loudly. The
+  catalog is presentation data, not world state.
+- The client renders only the observation's scene. There is no global map, no world dump, no
+  dashboard. Debug inspection is a development-only overlay behind a key.
+- Placeholder art is original and procedurally authored in-repo; every third-party asset is
+  recorded with its license in `client/assets/LICENSES.md`. No copied maps or sprite sheets.
+
+## 10. Persistence and replay
+
+- Canonical scene state lives in `World`, so it is covered by `World::snapshot`, `World::hash`,
+  `SAVE_FORMAT` and the server's journal. `GameSession::checkpoint` covers motion in progress,
+  pending movement inputs and authority generations; `SESSION_FORMAT` bumps.
+- Recovery loads the checkpoint and replays the journal. A movement accepted before a crash and
+  committed in the journal is restored exactly; an input acknowledged but not committed is
+  reconciled by its receipt, not invented.
+- Replay treats movement inputs like any other normalized input. A recorded scene projection at a
+  matching position must match; observation never changes the world.
+- A player who dies or leaves the scene during a movement segment has the segment cleared by the
+  same resolver that changes life or location. A snapshot cannot restore motion for a dead or
+  absent actor; invariant validation rejects it.
+
+## 11. Answers to the brief's open questions
+
+| | Answer |
+|---|---|
+| A | `World` owns canonical scene presence and motion; `GameSession` owns ordered movement inputs and generations; the gateway only transports. The state is snapshotted and hashed with the world. |
+| B | The activity resolver writes a motion to the activity's authored anchor at the transition. Activities without an anchor leave the actor still. No new goal, no patrol. |
+| C | Human local movement is allowed only when the current world activity is stationary and compatible; otherwise `not-allowed-here`. It never cancels work. A newer valid move supersedes an older one. |
+| D | `LocationId` changes only through `Action::Travel` and `place_player`. Scene geometry is inside one location. A gate interactable submits travel; it does not teleport. |
+| E | Actor-scoped `SceneStatus` built from `attended_players` and the same perception rules; no world dump. |
+| F | Scene geometry is compiled content with a content id and digest; server and client compare the release and map digest. |
+| G | Anchors name compiled content IDs (`VendorId`, `QuestId`, `DwellingId`, route/location ids), never visual labels. |
+| H | If the controlled actor's `LocationId` has no scene, the client shows an explicit out-of-scope view and no avatar. It never fabricates Tolbana. |
+| I | Interaction submissions revalidate scene, position, range, actor and quote at the committed instant; a moved or stale target is refused with a typed failure. |
+| J | Reconnect uses the profile, generation, committed position, release id, scene digest, fresh observation and receipt reconciliation; cached trajectories are discarded. |
+
+## 12. Acceptance tests
+
+The campaign matrix maps to these checks. The first two exist in M1; the rest are added with their
+slices.
+
+| Area | Check |
+|---|---|
+| M1 release and population | `crates/runtime/src/tolbana_tests.rs`: twenty real `Player`s, all at Tolbana, one claimed, nineteen heuristic, decisions made, checkpoint digest stable. `a2-cardinal release verify` and `a2-server roster`. |
+| M1 live realm | `make mvp-smoke`: health, profile, observation, roster of twenty, checkpoint/recovery cycle. |
+| M2 geometry | unit tests for tile bounds, anchor resolution, connectity, map digest; a client map snapshot at 1280x720, 1440x900, 1920x1080. |
+| M3 movement | deterministic path ties and equal costs; invalid/blocked/unreachable refusal; supersession; checkpoint mid-segment; replay; two clients agree; proximity at arrival. |
+| M4 inhabitants | activity-to-anchor per real activity; stable sprite identity; presence changes on travel/death; no decision engine in the browser; browser closed does not change decisions. |
+| M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
+| M6 two clients | two profiles, two actors, presence both ways, no duplication, one disconnect does not disturb the other, reconnect. |
+| M7 presentation | Playwright flow and screenshots at the three viewports; FPS with twenty actors; payload sizes; no debug UI in normal play. |
+| Determinism | `make check`, `make quick`, `make determinism`; protocol export/conformance/SDK tests when types change; `worldlab verify`; renderer off vs on. |
+
+## 13. Known limitations and deferred work
+
+- The MVP is one town. Wilderness, dungeon traversal, floor-boss presentation and a combat UI are
+  later; the battle engine remains `a2-battle`.
+- There is no voice, LLM, quest UI or account system. Local profiles are trusted loopback identities,
+  not authentication.
+- Scene snapshots are polled whole for twenty actors. An incremental scene stream is deferred until
+  measured.
+- `game/` stays on disk as historical evidence and for its generators until M8. It is not built,
+  served or extended.
+- The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
+  client shows real absence, not a fake crowd.
+
+## 14. Milestones
+
+| | Slice | Status |
+|---|---|---|
+| M0 | this design, D222, roadmap, library choice, acceptance skeleton | done 2026-10-31 |
+| M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | next |
+| M2 | authored scene, deterministic geometry, Phaser map, camera and controls | |
+| M3 | authoritative movement, persistence, interpolation, reconciliation | |
+| M4 | living inhabitants from real activities | |
+| M5 | proximity, NPC inspection, vendor purchase | |
+| M6 | two clients, reconnect, resilience | |
+| M7 | JRPG presentation polish | |
+| M8 | retire `game/`, qualify end to end | |

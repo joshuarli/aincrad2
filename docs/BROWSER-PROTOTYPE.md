@@ -1,7 +1,9 @@
 # Browser prototype
 
-**Frozen** by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out: change it only to keep the
-build and its existing tests passing.
+**Historical.** [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) retires this
+prototype as a product direction. The active graphical client is `client/`, designed in
+[TOLBANA-MVP](TOLBANA-MVP.md). This document and [game/](../game/README.md) are kept as history and for
+their generators until the MVP's M8 removal; do not extend them.
 
 The browser in [game/](../game/README.md) is a local, scripted prototype.
 It plays captured scenarios through JavaScript state; it does not connect to the

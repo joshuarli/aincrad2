@@ -1742,6 +1742,8 @@ hashes is allowed when, on paired seeds, the balance metrics stay within the spr
 each is recorded as its own decision. Reason: a stage B seed takes 113 s to screen and 290 s to confirm, and a
 worker's memory limits how many run at once, so each balance question costs tens of minutes, and the 10,000-player,
 100-floor target is out of reach at today's per-player cost. *Reversed by* an owner decision to resume client work.
+Its freeze of the browser client as the product direction is superseded by [D222](#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg);
+its speed priority and the history-page freeze stand.
 
 ### D207 — Clear Aincrad at canon's pace
 Owner decision, 2026-10-26. With 10,000 players over 100 floors the last floor falls about two years and a month
@@ -1925,3 +1927,22 @@ floor 10 in 1 of 20 (Wilson 95 percent 1 to 24 percent) and floor 9 in 15. Stage
 muster of three level-11 clear-boss signers and the walk through the labyrinth inside the days floor 9
 leaves. *Reversed by* a paired screen showing the wider memory costs more than it pays, or a cap that binds
 again when a stage adds more bosses than it holds.
+
+### D222 — The Tolbana MVP is a server-backed 2D JRPG
+Product direction, 2026-10-31; class: frontend supersession. The scripted browser prototype in `game/`
+is retired as a product direction. It plays captured data, invents no world and cannot prove a living
+realm. The active graphical client is a new `client/` application: Phaser 3.90 with TypeScript and Vite,
+rendering actor-scoped scene projections and submitting commands to the existing gateway, writer,
+`GameSession` and `World`. Phaser supplies the tilemap, camera, input and pixel-art rendering this one
+town needs under MIT; PixiJS would need a separate navigation, camera and input layer, and Phaser 4 is a
+new major the MVP does not need. The browser owns presentation only: no gameplay, no local AI, no
+combat, no purchases, no canonical position. The server owns location, local tile position, motion,
+activity and every consequential result. The old `game/` files, its generators and [BROWSER-PROTOTYPE]
+(BROWSER-PROTOTYPE.md) stay in the tree as history and are removed at M8; no new feature or visual work
+goes into them. The `packages/sdk/` and history-page freeze in D206 stands except that the SDK's generated protocol
+types are regenerated when Rust scene or movement types change; the history page itself stays frozen.
+D206's speed priority and D218's battle priority stand: the MVP lane changes no balance rule and no
+default content, only the dedicated `mvp/tolbana.kdl` overlay and new scene/movement contracts. Reason:
+a persistent shared world needs a client that shows the actual world, and the campaign needs one vertical
+Tolbana slice before wilderness or dungeon presentation. *Reversed by* an owner decision to return to a
+captured or non-graphical client as the product direction.
