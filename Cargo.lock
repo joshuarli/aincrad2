@@ -204,6 +204,7 @@ name = "a2-server"
 version = "0.0.0"
 dependencies = [
  "a2-base",
+ "a2-content",
  "a2-protocol",
  "a2-release",
  "a2-runtime",

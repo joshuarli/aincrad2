@@ -333,6 +333,74 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 }
             }
             "name"=>pack.names.push(name()?),
+            "scene"=>{
+                let r=Reader{source,ids};let node=r.node();
+                check_fields(source,node,&["location","revision","width","height","spawn","anchor","exit","tiles"],&[])?;
+                let width:u16=r.n("width")?;let height:u16=r.n("height")?;
+                if width==0||height==0||width>MAX_SCENE_SIDE||height>MAX_SCENE_SIDE {return Err(source.error(format!("scene dimensions must be within 1..={MAX_SCENE_SIDE}")));}
+                let cells=usize::from(width)*usize::from(height);
+                let tiles_node=field(node,"tiles").ok_or_else(||source.error("scene requires a tiles block"))?;
+                for entry in tiles_node.entries() {return Err(source.error(format!("unknown tile property {}",entry.name().unwrap_or("argument"))));}
+                let rows=children(tiles_node);
+                if rows.len()!=usize::from(height) {return Err(source.error(format!("scene has {} tile rows, expected {height}",rows.len())));}
+                let mut tiles=Vec::with_capacity(cells);
+                for (y,row) in rows.iter().enumerate() {
+                    if row.name()!="row" {return Err(source.error("a tiles block holds only row entries"));}
+                    let text=string(row,0).filter(|text|!text.is_empty()).ok_or_else(||source.error("a tile row requires a string"))?;
+                    if text.chars().count()!=usize::from(width) {return Err(source.error(format!("scene row {y} has {} tiles, expected {width}",text.chars().count())));}
+                    for (x,code) in text.chars().enumerate() {
+                        let tile=Tile::parse_char(code).ok_or_else(||source.error(format!("unknown tile {code:?} at {x},{y}")))?;
+                        tiles.push(tile);
+                    }
+                }
+                let point=|child:&Node|->Result<TilePoint>{
+                    let at=field(child,"at").ok_or_else(||source.error("scene point requires an at entry"))?;
+                    let x=u16::try_from(integer(at,0).ok_or_else(||source.error("at requires x"))?).map_err(|_|source.error("at x is outside its range"))?;
+                    let y=u16::try_from(integer(at,1).ok_or_else(||source.error("at requires y"))?).map_err(|_|source.error("at y is outside its range"))?;
+                    Ok(TilePoint::new(x,y))
+                };
+                let lookup=|category:&str,name:&str|->Result<u16>{
+                    let key=(category.to_owned(),name.to_owned());
+                    if ids.retired.contains(&key) {return Err(source.error(format!("reference to retired {category} {name}")));}
+                    ids.values.get(&key).copied().ok_or_else(||source.error(format!("unknown {category} {name}")))
+                };
+                let mut spawns=Vec::new();
+                let mut anchors=Vec::new();
+                let mut exits=Vec::new();
+                for child in children(node) {
+                    match child.name() {
+                        "spawn"=>{
+                            check_fields(source,child,&["at","facing"],&[])?;
+                            let name=string(child,0).filter(|name|!name.is_empty()).ok_or_else(||source.error("spawn requires a name"))?.to_owned();
+                            let facing=Facing::parse(&text(child,"facing").ok_or_else(||source.error("spawn requires a facing"))?).ok_or_else(||source.error("unknown spawn facing"))?;
+                            spawns.push(SceneSpawn{name,at:point(child)?,facing});
+                        }
+                        "anchor"=>{
+                            check_fields(source,child,&["kind","target","label","at"],&[])?;
+                            let name=string(child,0).filter(|name|!name.is_empty()).ok_or_else(||source.error("anchor requires a name"))?.to_owned();
+                            let kind=AnchorKind::parse(&text(child,"kind").ok_or_else(||source.error("anchor requires a kind"))?).ok_or_else(||source.error("unknown anchor kind"))?;
+                            let target_name=text(child,"target").ok_or_else(||source.error("anchor requires a target"))?;
+                            let label=text(child,"label").filter(|label|!label.trim().is_empty());
+                            let target=match kind {
+                                AnchorKind::Vendor|AnchorKind::Smith=>AnchorTarget::Vendor(VendorId(lookup("vendor",&target_name)?)),
+                                AnchorKind::Tavern|AnchorKind::Inn=>AnchorTarget::Location(LocationId(lookup("location",&target_name)?)),
+                                AnchorKind::Quest=>AnchorTarget::Quest(QuestId(lookup("quest",&target_name)?)),
+                                AnchorKind::Dwelling=>AnchorTarget::Dwelling(DwellingId(lookup("dwelling",&target_name)?)),
+                            };
+                            anchors.push(SceneAnchor{name,kind,target,label,at:point(child)?});
+                        }
+                        "exit"=>{
+                            check_fields(source,child,&["edge","to","at"],&[])?;
+                            let edge=text(child,"edge").ok_or_else(||source.error("exit requires an edge"))?;
+                            let to=text(child,"to").ok_or_else(||source.error("exit requires a destination"))?;
+                            exits.push(SceneExit{edge:EdgeId(lookup("edge",&edge)?),to:LocationId(lookup("location",&to)?),at:point(child)?});
+                        }
+                        "location"|"revision"|"width"|"height"|"tiles"=>{}
+                        other=>return Err(source.error(format!("unknown scene field {other}"))),
+                    }
+                }
+                pack.scenes.push(SceneDef{id:SceneId(r.own()?),location:LocationId(r.reference("location","location")?),revision:r.n("revision")?,width,height,tiles,map_digest:[0;32],spawns,anchors,exits});
+            }
             "location"=>{
                 let kind=location_kind(&r.s("kind")?).ok_or_else(||source.error("unknown location kind"))?;
                 let table=text(node,"encounter-table").map(|name|r.id("encounter-table",&name).map(EncounterTableId)).transpose()?;
@@ -909,9 +977,10 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","better","rung"],
         "storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
+        "scene"=>&["location","revision","width","height","spawn","anchor","exit","tiles"],
         _=>&[]
     };
-    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain","ease","deed","karma","luck","incident"];
+    let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain","ease","deed","karma","luck","incident","spawn","anchor","exit","tiles"];
     // A population gives each weapon type its own share; an item is of one type.
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
@@ -925,7 +994,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         if !repeated.contains(&name) && !(shares && matches!(name,"weapon-type"|"gender")) && !(source.category()=="cast"&&name=="affinity") && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
-            "accusation-deeds"|"args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"more-given-names"|"more-family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
+            "accusation-deeds"|"args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"more-given-names"|"more-family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"|"tiles"=>None,
             "strain"|"luck" if source.category()=="fortune-kind"=>Some(1),
             "deed" if source.category()=="incident"=>Some(1),
             "strain"|"deed"|"karma"|"luck"|"ease"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
@@ -952,7 +1021,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
             if !correct{return Err(source.error(format!("invalid property type {property_name}")));}
             if !properties.contains(&property){return Err(source.error(format!("unknown property {} on {name}",property)));}}}
         if name=="teach" {continue;}
-        if name=="role" {for predicate in children(child){if predicate.name()!="require" || predicate.entries().len()!=1 || string(predicate,0).is_none() || predicate.children().is_some(){return Err(source.error("role only accepts one-string require children"));}}}else if child.children().is_some(){return Err(source.error(format!("unexpected nested block in {name}")));}
+        if name=="role" {for predicate in children(child){if predicate.name()!="require" || predicate.entries().len()!=1 || string(predicate,0).is_none() || predicate.children().is_some(){return Err(source.error("role only accepts one-string require children"));}}}else if child.children().is_some() && !matches!(name,"spawn"|"anchor"|"exit"|"tiles") {return Err(source.error(format!("unexpected nested block in {name}")));}
     }
     Ok(())
 }

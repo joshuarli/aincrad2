@@ -38,7 +38,7 @@ impl Content {
             width(stringify!($field),self.$field.len())?;
             for (index,def) in self.$field.iter().enumerate() {if def.id.index()!=index {return Err(format!("{} ID {} is not its table index {index}",stringify!($field),def.id.0));}}
         )*};}
-        dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,moments,conditions,habits,scales,weapon_types,backgrounds,cast,waters,game,recipes,chests,dwellings,vistas,feast_days,errands,pastimes,traps,hidden_rooms,stress_causes,nerve_entries);
+        dense!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,moments,conditions,habits,scales,weapon_types,backgrounds,cast,waters,game,recipes,chests,dwellings,vistas,feast_days,errands,pastimes,traps,hidden_rooms,stress_causes,nerve_entries,scenes);
         for (name,len) in [("garden soils",self.garden.soils.len()),("garden crops",self.garden.crops.len()),("garden plots",self.garden.plots.len()),("names",self.names.len()),("comfort foods",self.comfort_foods.len()),("band names",self.bands.names.len()),("dishes",self.dishes.len()),("remedies",self.remedies.len()),("quests and errands",self.quests.len()+self.errands.len())] {width(name,len)?;}
         macro_rules! fk {($id:expr,$table:ident)=>{reference(stringify!($table),($id).index(),self.$table.len())?};}
         macro_rules! opt {($id:expr,$table:ident)=>{if let Some(id)=$id {fk!(id,$table);}};}
@@ -288,6 +288,7 @@ impl Content {
                 if clause.kinds.is_empty()||clause.at_least==0||clause.within_days==0||clause.roots==0||clause.sources==0||clause.sources>=1<<crate::IMPRESSION_SOURCES.len()||clause.min_confidence>1000 {return Err("an impression's count is malformed".into());}
             }
         }
+        self.validate_scenes()?;
         Ok(())
     }
 

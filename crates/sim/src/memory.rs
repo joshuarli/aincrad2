@@ -443,6 +443,12 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 
 // Exhaustive child destructures make added content fields a compile-time audit:
 // each field must be classified as inline storage or separately owned backing.
+fn scene_backing(scene: &a2_content::SceneDef) -> u64 {
+    vec_backing(&scene.tiles)
+        + table(&scene.spawns, |spawn| string_backing(&spawn.name))
+        + table(&scene.anchors, |anchor| string_backing(&anchor.name) + anchor.label.as_ref().map_or(0, string_backing))
+        + vec_backing(&scene.exits)
+}
 fn content_backing(content: &Content) -> u64 {
     let Content {
         retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
@@ -465,9 +471,11 @@ fn content_backing(content: &Content) -> u64 {
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,
         // What a house's dealings beyond its menu run by: numbers, all inline.
         patronage: _,
+        scenes,
         in_season,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(&bands.epithets,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
+        + table(scenes, scene_backing)
         + vec_backing(remedies)
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })

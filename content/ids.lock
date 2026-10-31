@@ -316,6 +316,7 @@ moment "The table with mismatched cups" 22
 moment "A song everyone almost knows" 23
 item "Song on a scrap" 124
 quest "Secret Medicine of the Forest" 0
+scene "tolbana-town" 0
 vista "The Beacon Stone" 0
 vista "The Rim" 1
 errand "hides-for-the-tanner" 0

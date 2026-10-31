@@ -22,6 +22,18 @@ fn the_mvp_starts_twenty_real_people_in_tolbana_and_claims_one() {
     assert_eq!(content.population.start, tolbana);
     assert_eq!(content.cast_present().count(), 20, "the twenty places are authored people, not generated slots");
 
+    let scene = content.scene_at(tolbana).expect("Tolbana has a compiled scene");
+    assert_eq!(scene.map_digest, scene.computed_map_digest(), "the scene digest covers its geometry");
+    assert_eq!((scene.width, scene.height), (48, 32));
+    assert_eq!(scene.anchors.len(), 6);
+    assert_eq!(scene.exits.len(), 3);
+    scene.validate_geometry().expect("the scene is bounded and connected");
+    scene.validate_targets(&content).expect("every anchor names real local content");
+    let start = scene.spawns[0].at;
+    for point in scene.spawns.iter().map(|spawn| spawn.at).chain(scene.anchors.iter().map(|anchor| anchor.at)).chain(scene.exits.iter().map(|exit| exit.at)) {
+        assert!(scene.path(start, point).is_some(), "every scene target is reachable");
+    }
+
     let world = World::new(&content, &battle, 1);
     assert_eq!(world.players.len(), 20);
     assert!(world.players.iter().all(|player| player.is_alive()));

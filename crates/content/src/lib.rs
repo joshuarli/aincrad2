@@ -4,14 +4,16 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 94;
+pub const PACK_FORMAT: u32 = 95;
 
 #[macro_use]
 pub mod stats;
 mod native_chronicles;
 mod integrity;
 mod definitions;
+mod scene;
 pub use definitions::*;
+pub use scene::*;
 pub use a2_base::ArmorSlot;
 pub mod fighting;
 mod apothecary;
@@ -81,6 +83,7 @@ pub struct Content {
     pub remedy_grade_floor: u16,
     pub population: PopulationDef,
     pub locations: Vec<LocationDef>,
+    pub scenes: Vec<SceneDef>,
     pub edges: Vec<EdgeDef>,
     pub monsters: Vec<MonsterDef>,
     pub encounter_tables: Vec<EncounterTableDef>,
@@ -291,6 +294,7 @@ impl Content {
             remedy_grade_floor: a2_base::calibration::CALIBRATION.remedy_grade_floor,
             population: PopulationDef::default(),
             locations: Vec::new(),
+            scenes: Vec::new(),
             edges: Vec::new(),
             monsters: Vec::new(),
             encounter_tables: Vec::new(),

@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 use a2_base::ids::PlayerId;
+use a2_content::{SceneDescription, TilePoint};
 use a2_protocol::{LifecycleEvent, Observation, Turn, TurnReport};
 use a2_release::{Digest, EngineDescriptor, LoadedRelease};
 use a2_runtime::{AuthorityGeneration, GameSession, NormalizedInput, SessionInput, SimInstant, StandingPlan};
@@ -57,6 +58,12 @@ pub struct Health { pub realm: String, pub epoch: String, pub position: String, 
 pub struct RosterActor { pub id: PlayerId, pub name: String, pub location: a2_base::ids::LocationId, pub location_name: String, pub controller: String, pub alive: bool, pub activity: Option<a2_protocol::Action>, pub activity_ends: Option<a2_base::SimTime> }
 #[derive(Clone, Debug, Serialize)]
 pub struct RealmRoster { pub realm: String, pub release: Digest, pub position: String, pub horizon: SimInstant, pub players: Vec<RosterActor> }
+#[derive(Clone, Debug, Serialize)]
+pub struct SceneTarget { pub kind: String, pub label: String, pub at: TilePoint, pub reachable: bool }
+#[derive(Clone, Debug, Serialize)]
+pub struct SceneCheck { pub scene: SceneDescription, pub walkable_tiles: usize, pub targets: Vec<SceneTarget>, pub reachable: bool }
+#[derive(Clone, Debug, Serialize)]
+pub struct RealmScenes { pub realm: String, pub release: Digest, pub position: String, pub scenes: Vec<SceneCheck> }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Event { pub id: String, pub payload: PublicationPayload }
 #[derive(Clone,Debug,Serialize,Deserialize)]
@@ -133,6 +140,38 @@ impl Store {
             }
         }).collect();
         Ok(RealmRoster { realm: realm.into(), release: release.id(), position: position.to_string(), horizon: session.now(), players })
+    }
+    /// Validate every compiled scene in the realm's archived release and prove each
+    /// spawn, anchor and exit is reachable from the first spawn.
+    pub fn scenes(&mut self, realm: &str) -> Result<RealmScenes> {
+        let (release, _, position, _) = recover(self, realm)?;
+        let content = release.packs().content();
+        let mut scenes = Vec::new();
+        for scene in &content.scenes {
+            scene.validate_geometry()?;
+            scene.validate_targets(content)?;
+            let description = scene.description(content)?;
+            let start = scene.spawns.first().ok_or("scene has no spawn")?.at;
+            let mut targets = Vec::new();
+            for spawn in &scene.spawns {
+                targets.push(SceneTarget { kind: "spawn".into(), label: spawn.name.clone(), at: spawn.at, reachable: scene.path(start, spawn.at).is_some() });
+            }
+            for (anchor, described) in scene.anchors.iter().zip(&description.anchors) {
+                targets.push(SceneTarget { kind: anchor.kind.name().into(), label: described.label.clone(), at: anchor.at, reachable: scene.path(start, anchor.at).is_some() });
+            }
+            for (exit, described) in scene.exits.iter().zip(&description.exits) {
+                targets.push(SceneTarget { kind: "exit".into(), label: described.to_name.clone(), at: exit.at, reachable: scene.path(start, exit.at).is_some() });
+            }
+            let reachable = targets.iter().all(|target| target.reachable);
+            if !reachable {
+                return Err(format!("scene {} has a target unreachable from its first spawn", description.scene.0));
+            }
+            scenes.push(SceneCheck { walkable_tiles: scene.tiles.iter().filter(|tile| tile.walkable()).count(), scene: description, targets, reachable });
+        }
+        if scenes.is_empty() {
+            return Err("realm release has no compiled scene".into());
+        }
+        Ok(RealmScenes { realm: realm.into(), release: release.id(), position: position.to_string(), scenes })
     }
     pub fn receipt(&mut self, realm: &str, principal: &str, request_id: &str) -> Result<Receipt> {
         self.client.query_opt("SELECT request_id,state,normalized_order,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)

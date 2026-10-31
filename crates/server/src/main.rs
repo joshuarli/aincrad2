@@ -12,13 +12,14 @@ fn main() {
 }
 fn run()->Result<(),String> {
     let args:Vec<String>=std::env::args().skip(1).collect();
-    if args.len()<2 {return Err("usage: a2-server <migrate|init|health|roster|submit|receipt|events|writer|serve> DATABASE_URL [args]".into());}
+    if args.len()<2 {return Err("usage: a2-server <migrate|init|health|roster|scene|submit|receipt|events|writer|serve> DATABASE_URL [args]".into());}
     let mut store=Store::connect(&args[1])?;
     match args[0].as_str() {
         "migrate"=>store.migrate(),
         "init" if args.len()==5=>store.initialize(&args[2],Path::new(&args[3]),args[4].parse().map_err(|_|"seed must be u64")?),
         "health" if args.len()==3=>print(&store.health(&args[2])?),
         "roster" if args.len()==3=>print(&store.roster(&args[2])?),
+        "scene" if args.len()==3=>print(&store.scenes(&args[2])?),
         "drain" if args.len()==3=>RealmWriter::take_over(store,&args[2])?.drain(),
         "submit" if args.len()==6=>{
             let mut bytes=Vec::new();use std::io::Read;

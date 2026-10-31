@@ -37,7 +37,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot","incident","impression"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot","incident","impression","scene"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -120,6 +120,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&
 fn compile_tables(dir:&Path,nodes:&[SourceNode],placed:&[(u8,SourceNode)],ids:&Ids,policy:IdPolicy)->Result<Content> {
     let mut pack=Content::empty(&source::pack_name(dir)?);
     tables::compile(nodes,ids,&mut pack)?;
+    for scene in &mut pack.scenes { scene.map_digest = scene.computed_map_digest(); }
     labyrinth::place(placed,&mut pack)?;
     // A boss a labyrinth names as barring a level is a field boss, and the way it bars is
     // shut until it has fallen: the way's own `opens` is what the world reads.

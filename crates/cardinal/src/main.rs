@@ -20,6 +20,8 @@ Commands:
       Inspect verified payloads and deterministic build provenance.
   release verify <DIR>
       Verify every payload and compatibility with this execution engine.
+  scene export <RELEASE> --out <OUT>
+      Write the release's compiled scene catalog for the client.
   build <DIR> -o, --out <OUT> [--overlay <OVERLAY>]...
       Compile a pack directory into a .pack file.
   build-battle <DIR> -o, --out <OUT> [--with <LAYER>]...
@@ -49,7 +51,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 13] = ["release", "calibration", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps", "telling-gaps"];
+const COMMANDS: [&str; 14] = ["release", "calibration", "scene", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps", "telling-gaps"];
 
 enum Cmd {
     ReleaseBuild { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf>, players: Option<u16>, floors: Option<u8>, calibration: Option<PathBuf> },
@@ -57,6 +59,7 @@ enum Cmd {
     ReleaseDiff { baseline: PathBuf, candidate: PathBuf, json: bool },
     ReleaseInspect { dir: PathBuf, json: bool },
     ReleaseVerify { dir: PathBuf },
+    SceneExport { release: PathBuf, out: PathBuf },
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
     BuildBattle { dir: PathBuf, layers: Vec<PathBuf>, out: PathBuf },
     CheckBridge { world: PathBuf, battle: PathBuf },
@@ -74,6 +77,8 @@ enum CalibrationCmd {
     ExportDefault {out:PathBuf}, Validate {profile:PathBuf}, Catalogue {out:PathBuf},
     Grid {plan:PathBuf,parent:PathBuf,out:PathBuf},
 }
+#[derive(serde::Serialize)]
+struct SceneCatalog { release: String, scenes: Vec<a2_content::SceneDescription> }
 enum Parsed { Help, Command(Cmd) }
 
 type ParseResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -101,15 +106,15 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         None => return Err("missing command; see --help".into()),
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
-    if name=="release" || name=="calibration" {
+    if name=="release" || name=="calibration" || name=="scene" {
         let family=name.clone();
         let subcommand=match parser.next()? {
             Some(Short('h') | Long("help"))=>return Ok(Parsed::Help),
             Some(Value(value))=>value.string()?,
             Some(arg)=>return Err(arg.unexpected().into()),
-            None=>return Err("missing release command; use build, inspect or verify".into()),
+            None=>return Err(format!("missing {family} command; use {}",if family=="release" {"build, inspect, verify or diff"}else if family=="scene" {"export"}else{"export-default, validate, catalogue or grid"}).into()),
         };
-        if !(if family=="release" { &["build","inspect","verify","diff"][..] } else { &["export-default","validate","catalogue","grid"][..] }).contains(&subcommand.as_str()) { return Err(format!("unknown {family} command '{subcommand}'").into()); }
+        if !(if family=="release" { &["build","inspect","verify","diff"][..] } else if family=="scene" { &["export"][..] } else { &["export-default","validate","catalogue","grid"][..] }).contains(&subcommand.as_str()) { return Err(format!("unknown {family} command '{subcommand}'").into()); }
         name=format!("{family}-{subcommand}");
     }
     let (mut players,mut floors,mut json)=(None,None,false);
@@ -121,7 +126,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("calibration-export-default" | "calibration-catalogue" | "calibration-grid" | "release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("calibration-export-default" | "calibration-catalogue" | "calibration-grid" | "release-build" | "scene-export" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
             ("release-build" | "build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
@@ -142,6 +147,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "release-diff"=>{ let [baseline,candidate]=positionals(values,["BASELINE","CANDIDATE"])?; Cmd::ReleaseDiff {baseline,candidate,json} }
         "release-inspect"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseInspect {dir,json} }
         "release-verify"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseVerify {dir} }
+        "scene-export"=>{ let [release]=positionals(values,["RELEASE"])?; Cmd::SceneExport {release,out:required(out,"--out")?} }
         "build" => { let [dir] = positionals(values, ["DIR"])?; Cmd::Build { dir, out: required(out, "--out")?, overlay } }
         "build-battle" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildBattle { dir, layers, out: required(out, "--out")? } }
         "check-bridge" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::CheckBridge { world, battle } }
@@ -218,6 +224,16 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::ReleaseVerify {dir}=>{
             let release=a2_release::load(&dir,&a2_release::EngineDescriptor::current())?;
             println!("verified release {}",release.manifest().release_id.hex());
+            Ok(())
+        }
+        Cmd::SceneExport {release,out}=>{
+            let release=a2_release::load(&release,&a2_release::EngineDescriptor::current())?;
+            let content=release.packs().content();
+            let scenes=content.scenes.iter().map(|scene|scene.description(content).map_err(|error|->Box<dyn std::error::Error+Send+Sync>{format!("scene: {error}").into()})).collect::<Result<Vec<_>>>()?;
+            let catalog=SceneCatalog {release:release.manifest().release_id.hex(),scenes};
+            if let Some(parent)=out.parent().filter(|path|!path.as_os_str().is_empty()) {std::fs::create_dir_all(parent)?;}
+            std::fs::write(&out,serde_json::to_vec_pretty(&catalog)?)?;
+            println!("exported {} scene(s) to {}",catalog.scenes.len(),out.display());
             Ok(())
         }
         Cmd::Build { dir, out, overlay } => {
