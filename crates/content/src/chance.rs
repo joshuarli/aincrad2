@@ -40,6 +40,7 @@ spelled!(
         Spring => "spring",
         Cache => "cache",
         Collapse => "collapse",
+        Flooded => "flooded",
         Stranger => "stranger",
         Meeting => "meeting",
         Gossip => "gossip",

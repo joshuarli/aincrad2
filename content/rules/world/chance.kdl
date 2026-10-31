@@ -175,6 +175,11 @@ chance-draw "collapse" {
     good "failure"
     lean 50
 }
+chance-draw "flooded" {
+    stream "chance"
+    good "failure"
+    lean 50
+}
 chance-draw "stranger" {
     stream "chance"
     good "choice"

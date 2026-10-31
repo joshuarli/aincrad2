@@ -258,7 +258,7 @@ impl World {
             let Some(def)=content.chance(place.kind) else {continue;};
             let living=self.living_members(members);
             if living.is_empty() {return;}
-            if !self.chance(match def.kind {ChanceKind::Spring=>DrawKind::Spring,ChanceKind::Cache=>DrawKind::Cache,ChanceKind::Collapse=>DrawKind::Collapse,ChanceKind::Stranger=>DrawKind::Stranger,ChanceKind::Meeting=>DrawKind::Meeting},living[0],u64::from(episode.0),u64::from(location.0)<<8|def.kind as u64,Odds::roll(Permille::new(i32::from(place.odds.min(1000))))).happened() {continue;}
+            if !self.chance(match def.kind {ChanceKind::Spring=>DrawKind::Spring,ChanceKind::Cache=>DrawKind::Cache,ChanceKind::Collapse=>DrawKind::Collapse,ChanceKind::Flooded=>DrawKind::Flooded,ChanceKind::Stranger=>DrawKind::Stranger,ChanceKind::Meeting=>DrawKind::Meeting},living[0],u64::from(episode.0),u64::from(location.0)<<8|def.kind as u64,Odds::roll(Permille::new(i32::from(place.odds.min(1000))))).happened() {continue;}
             let amount=i32::try_from(def.amount).unwrap_or(i32::MAX);
             match def.kind {
                 ChanceKind::Spring=>{
@@ -266,6 +266,10 @@ impl World {
                     self.record(Receipt::ChanceSpring {drinkers:(living).into_iter().collect(),healing:amount},location);
                 },
                 ChanceKind::Collapse=>{
+                    for &member in &living {let body=&mut self.players[member.index()].body;body.fatigue=body.fatigue.saturating_add(u16::try_from(def.amount.min(1000)).expect("clamped")).min(1000);}
+                    self.record(Receipt::ChanceCollapse {diggers:(living).into_iter().collect(),fatigue:amount},location);
+                },
+                ChanceKind::Flooded=>{
                     for &member in &living {let body=&mut self.players[member.index()].body;body.fatigue=body.fatigue.saturating_add(u16::try_from(def.amount.min(1000)).expect("clamped")).min(1000);}
                     self.record(Receipt::ChanceCollapse {diggers:(living).into_iter().collect(),fatigue:amount},location);
                 },

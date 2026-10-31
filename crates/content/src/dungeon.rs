@@ -10,7 +10,7 @@ spelled!(
 );
 spelled!(
     /// The kinds of thing that can happen to a group coming into a place.
-    ChanceKind { Stranger => "wounded-stranger", Collapse => "collapsed-passage", Spring => "spring", Cache => "cache", Meeting => "met-in-the-dark" }
+    ChanceKind { Stranger => "wounded-stranger", Collapse => "collapsed-passage", Spring => "spring", Cache => "cache", Meeting => "met-in-the-dark", Flooded => "flooded-passage" }
 );
 
 /// What a kind of trap is, in the rules.

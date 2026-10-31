@@ -105,6 +105,14 @@ chance "met-in-the-dark" {
     amount 0
 }
 
+// Level affixes of the day: the same level fights differently. Flooded slows the feet,
+// echoing carries every sound to what waits ahead.
+chance "flooded-passage" {
+    describe "Water standing across the way since the last rain, cold over the boots and slow underfoot."
+    amount 100
+}
+
+
 // Where a trap is and where a hidden room is are facts: seen by whoever is there when
 // one is found or sprung, told like any other, and worth col to someone going that way.
 fact "trap-set" {

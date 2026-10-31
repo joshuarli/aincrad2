@@ -144,6 +144,7 @@ chance-at "Lapis Labyrinth" {
     happens "wounded-stranger" odds=30
     happens "collapsed-passage" odds=40
     happens "cache" odds=20
+    happens "flooded-passage" odds=30
 }
 
 chance-at "Horned Gallery" {
