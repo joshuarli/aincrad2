@@ -11,19 +11,22 @@ The native tools are distributed as source; follow the [source setup](docs/OPERA
 to obtain `worldlab`. The local realm server is an operator tool, not a public service.
 The active graphical client is the server-backed Tolbana MVP in `client/`, designed in
 [TOLBANA-MVP](docs/TOLBANA-MVP.md); M1 provides the real 20-person realm and its gateway, and
-M2 adds the town client. The old [browser prototype](game/README.md) is historical: it uses
-captured and scripted data and does not connect to a live realm. Offline play uses `worldlab`.
+M2 adds the compiled Tolbana map and the Phaser town view. The old
+[browser prototype](game/README.md) is historical: it uses captured and scripted data and does
+not connect to a live realm. Offline play uses `worldlab`.
 
-With Docker and the pinned toolchain, the M1 realm is:
+With Docker, Node and the pinned toolchain, the M2 realm is:
 
 ```sh
 make mvp-release
 make mvp-setup
-make mvp-roster
+make mvp-dev
+make mvp-client
 make mvp-smoke
 ```
 
-`make mvp-reset` removes only that realm. See [local operations](docs/OPERATIONS.md#tolbana-mvp-realm).
+`make mvp-client` serves the town on `127.0.0.1:5173`. `make mvp-reset` removes only that realm.
+See [local operations](docs/OPERATIONS.md#tolbana-mvp-realm).
 
 From the repository root after source setup, run and inspect a simulation:
 

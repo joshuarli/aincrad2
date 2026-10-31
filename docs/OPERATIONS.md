@@ -82,7 +82,10 @@ new fence, recovers and drains; the older daemon stops at its next mutation.
 position from one committed MVCC snapshot, without waiting on the writer's row lock.
 `roster` verifies the committed checkpoint and journal like a writer takeover, without
 taking the fence or advancing, and prints each actor's name, location, controller and activity.
-It is a local operator view, not a controller route.
+It is a local operator view, not a controller route. `scene` loads the same archived release,
+revalidates the compiled scene digest and every anchor and route target, and proves each spawn,
+anchor and exit is reachable from the first spawn by deterministic BFS. It is the server-side check
+for the client's scene catalog.
 
 ## Local gateway and SDK
 
@@ -166,16 +169,19 @@ limits are not gameplay tuning.
 The playable MVP is an ordinary immutable release plus a dedicated, isolated development realm. It
 does not use the default content population or the default database.
 
-Prerequisites: Rust (the pinned toolchain), Docker with Compose, `curl` and `jaq`. The first run pulls
-`postgres:18`.
+Prerequisites: Rust (the pinned toolchain), Docker with Compose, Node 22+ with npm, `curl` and `jaq`.
+The first run pulls `postgres:18`.
 
 ```sh
-make mvp-release   # freeze Floor 1, 20 players, Tolbana start under target/mvp/releases/
-make mvp-setup     # start the isolated PostgreSQL, init the realm, claim Kirito
-make mvp-dev       # start the writer and loopback gateway again, if they are not running
-make mvp-roster    # print the committed actors, locations, controllers and activities
-make mvp-smoke     # assert 20 actors, a live observation and checkpoint recovery
-make mvp-reset     # remove only this realm, its volume and .work/mvp state
+make mvp-release      # freeze Floor 1, 20 players, Tolbana start under target/mvp/releases/
+make mvp-setup        # start the isolated PostgreSQL, init the realm, claim Kirito
+make mvp-dev          # start the writer and loopback gateway again, if they are not running
+make mvp-roster       # print the committed actors, locations, controllers and activities
+make mvp-scene        # export the current release's compiled scene catalog for the client
+make mvp-client       # export the catalog and run the Vite client on 127.0.0.1:5173
+make mvp-client-build # build the static client into client/dist/
+make mvp-smoke        # assert 20 actors, a live observation, the scene and checkpoint recovery
+make mvp-reset        # remove only this realm, its volume and .work/mvp state
 ```
 
 The database project is `aincrad-tolbana-mvp` on `127.0.0.1:55433`, its volume is
@@ -191,8 +197,16 @@ realm points at. The server binds its executable identity to the realm, so a rea
 under a rebuilt `a2-server`: after changing Rust sources or the release, run `make mvp-release` when
 the content changed, then `make mvp-reset` and `MVP_REBUILD_TOOLS=1 make mvp-setup` rather than
 forcing recovery under a different binary. `mvp-smoke` writes a checkpoint, stops and restarts the
-same writer binary, and checks the recovered position, population and claim; it therefore takes over
-the writer for a moment. The old `game/` prototype is not part of this path.
+same writer binary, and checks the recovered position, population and claim; it also compares the
+server's scene report against `a2-cardinal scene export`. It therefore takes over the writer for a
+moment.
+
+`make mvp-client` regenerates `client/public/scene/catalog.json` from `target/mvp/current`, installs
+the client dependencies on first use, and serves Vite on `127.0.0.1:5173`. The catalog is a
+release-bound build artifact and is not committed; a rebuilt release needs a fresh
+`make mvp-client`. The client proxies `/v1` to the gateway and refuses a catalog whose release id
+does not match the realm. Set `A2_GATEWAY_URL` before the command to proxy another gateway. The old
+`game/` prototype is not part of this path.
 
 ## Commands and receipts
 

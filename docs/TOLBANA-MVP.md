@@ -4,9 +4,10 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0 and M1 complete. The 20-person Tolbana realm boots on the real writer and
-gateway, claims Kirito as actor 7, and recovers from a checkpoint. M2 is the authored scene and the 2D
-map.
+Status, 2026-10-31: M0, M1 and M2 complete. The 20-person Tolbana realm boots on the real
+writer and gateway, claims Kirito as actor 7, recovers from a checkpoint, and serves one compiled
+48x32 town scene. The Phaser client renders that scene from a release-bound catalog at
+1280x720, 1440x900 and 1920x1080. M3 is authoritative movement.
 
 ## 1. What the repository already provides
 
@@ -65,8 +66,8 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
   admitted, and no test-only mutation builds the world after the first checkpoint.
 
 `make mvp-setup` initializes the realm, building the release if none exists; `make mvp-dev` starts
-the server, gateway and (from M2) the client; `make mvp-smoke` proves the realm; `make mvp-reset`
-retires only this realm.
+the server and gateway; `make mvp-client` exports the scene catalog and starts the client;
+`make mvp-smoke` proves the realm; `make mvp-reset` retires only this realm.
 
 The implemented M1 path is:
 
@@ -83,6 +84,14 @@ shows twenty actors in Tolbana, actor 7 (Kirito) external and nineteen heuristic
 their first real activity; the gateway returns a 17 KB actor-scoped observation at protocol 46;
 `mvp-smoke` stops and restarts the writer after a checkpoint and recovers at the same release,
 population and claim. Artifacts are under `.work/mvp/smoke/`.
+
+M2 evidence: the M2 release embeds scene `tolbana-town` from
+`content/floors/1/tolbana-scene.kdl`. The scene is 48x32, has one arrival spawn, six anchors
+(`The Bell`, `The Bell Rooms`, `Smithy`, `General Store`, `Grocer`, `Market Cookshop`) and three
+route exits (Horunka, East Hills, Town Watch Beat). `a2-server scene` independently revalidates the
+digest, targets and BFS reachability from the release the realm is running; `make mvp-smoke` compares
+that map digest against `a2-cardinal scene export`. `make mvp-client` builds the Phaser client and
+the catalog at 1280x720, 1440x900 and 1920x1080. Screenshots are under `.work/mvp/m2-*.png`.
 
 ## 3. Ownership boundary
 
@@ -115,10 +124,10 @@ M2 adds one compiled content entity:
 SceneDef {
   id, location, revision,
   width, height,
-  tiles,                    // one tile code per cell, row-major
+  tiles, map_digest,        // row-major tile codes and the digest over them
   spawns,                   // named points, each tile + facing
   anchors,                  // typed service points, by content id
-  entrances, exits          // points on the scene boundary, by LocationId
+  exits                     // points on the scene boundary, by LocationId
 }
 ```
 
@@ -128,12 +137,19 @@ SceneDef {
 - The map identity is the scene's content ID plus a digest over dimensions and tile rows, and it is
   covered by the content fingerprint. The client refuses a scene whose `map` digest or `revision`
   differs from the catalog it loaded. No magic numeric location or map version exists.
-- Geometry is grid-based. Tiles are semantic (`floor`, `wall`, `water`, `roof`, `door`, `gate`,
-  `stall`, `workstation`, `table`, `bed`); the client maps a tile code to an atlas cell. Tiles never
-  carry gameplay numbers.
+- Geometry is grid-based. Tiles are semantic (`floor`, `grass`, `wall`, `water`, `roof`, `door`,
+  `gate`, `stall`, `workstation`, `table`, `bed`, `tree`); the client maps a tile code to an atlas
+  cell. Tiles never carry gameplay numbers.
 - Static geometry blocks. Dynamic actor collision is soft: actors may overlap for spacing, and
   proximity is what gates an interaction. The rule is the same for the human and for simulated
   people.
+
+The M2 scene is `content/floors/1/tolbana-scene.kdl`. Its row strings use `.` floor, `,` grass, `#`
+wall, `=` roof, `+` door, `G` gate, `~` water, `s` stall, `w` workstation, `t` table, `b` bed and
+`T` tree. Cardinal rejects an unknown character, a wrong row length, an out-of-bounds point, a
+blocked spawn or anchor, a duplicate target name, a route that does not leave the scene's location,
+a tavern or inn that does not exist, a smith whose vendor is not a smith, a digest that does not
+match the tiles, and any spawn, anchor or exit the first spawn cannot reach.
 
 ### Navigation
 
@@ -294,11 +310,13 @@ its `G` state, router, captured data or action scripts.
 - The client imports the generated protocol types from `@aincrad/sdk/protocol` and uses a small
   fetch transport for the gateway. It does not bundle the SDK's offline/Bun host and does not
   hand-maintain a second wire schema.
-- A static catalog generated from the same release supplies names, item icons, tile atlas keys and
-  the scene map. It is checked against the release id and scene digest; a mismatch fails loudly. The
-  catalog is presentation data, not world state.
-- The client renders only the observation's scene. There is no global map, no world dump, no
-  dashboard. Debug inspection is a development-only overlay behind a key.
+- A static catalog generated from the same release by `a2-cardinal scene export` supplies the scene
+  map, anchor labels and route names. `make mvp-client` regenerates it under
+  `client/public/scene/catalog.json`; the file is a release-bound build artifact, not committed. The
+  client refuses a catalog whose release id differs from the realm's.
+- M2 renders only the compiled scene for the observation's location and a placeholder at the first
+  spawn. There is no global map, no world dump and no dashboard. The scene projection, actor
+  presence and debug overlay arrive with movement.
 - Placeholder art is original and procedurally authored in-repo; every third-party asset is
   recorded with its license in `client/assets/LICENSES.md`. No copied maps or sprite sheets.
 
@@ -340,7 +358,7 @@ slices.
 |---|---|
 | M1 release and population | `crates/runtime/src/tolbana_tests.rs`: twenty real `Player`s, all at Tolbana, one claimed, nineteen heuristic, decisions made, checkpoint digest stable. `a2-cardinal release verify` and `a2-server roster`. |
 | M1 live realm | `make mvp-smoke`: health, profile, observation, roster of twenty, checkpoint/recovery cycle. |
-| M2 geometry | unit tests for tile bounds, anchor resolution, connectity, map digest; a client map snapshot at 1280x720, 1440x900, 1920x1080. |
+| M2 geometry | `crates/content/src/scene.rs`: walkable/blocked tiles, bounds, unreachable targets, equal-cost tie-breaking, map mismatch and fingerprint coverage; `crates/runtime/src/tolbana_tests.rs` validates the shipped scene. `a2-server scene`, `make mvp-smoke`, and client screenshots at 1280x720, 1440x900 and 1920x1080. |
 | M3 movement | deterministic path ties and equal costs; invalid/blocked/unreachable refusal; supersession; checkpoint mid-segment; replay; two clients agree; proximity at arrival. |
 | M4 inhabitants | activity-to-anchor per real activity; stable sprite identity; presence changes on travel/death; no decision engine in the browser; browser closed does not change decisions. |
 | M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
@@ -360,6 +378,9 @@ slices.
   served or extended.
 - The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
   client shows real absence, not a fake crowd.
+- M2 has no actor presence or scene projection. The avatar is a placeholder at the authored spawn,
+  and the client does not move it. The production bundle includes Phaser and is about 1.2 MB
+  minified; splitting it waits until the scene stream exists.
 
 ## 14. Milestones
 
@@ -367,7 +388,7 @@ slices.
 |---|---|---|
 | M0 | this design, D223, roadmap, library choice, acceptance skeleton | done 2026-10-31 |
 | M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | done 2026-10-31 |
-| M2 | authored scene, deterministic geometry, Phaser map, camera and controls | |
+| M2 | authored scene, deterministic geometry, Phaser map, camera and controls | done 2026-10-31 |
 | M3 | authoritative movement, persistence, interpolation, reconciliation | |
 | M4 | living inhabitants from real activities | |
 | M5 | proximity, NPC inspection, vendor purchase | |

@@ -534,13 +534,14 @@ proves it. Build a living Tolbana.
 
 Lane branch `tolbana-mvp`, worktree `.work/wt/tolbana-mvp`, based on `98d0af882` (2026-10-31).
 
-- **Current slice:** M2, the authored Tolbana scene and the 2D map.
-- **Landed:** M0 and M1. `docs/TOLBANA-MVP.md`, D223, the dedicated release, the isolated realm,
-  `make mvp-*`, `a2-server roster` and checkpoint recovery.
+- **Current slice:** M3, authoritative movement and persistence.
+- **Landed:** M0, M1 and M2. `docs/TOLBANA-MVP.md`, D223, the dedicated release, the isolated realm,
+  `make mvp-*`, `a2-server roster`, the compiled Tolbana scene, `a2-server scene`, the release-bound
+  scene catalog, the Phaser town view and checkpoint recovery.
 - **Needs environment:** PostgreSQL for the real realm (verify locally; document exact prerequisites if
   absent), Node/npm for the client, Playwright for browser tests.
 - **Lane rules:** write only in this worktree; commit every milestone with Conventional Commits; do not
   push, merge, force-delete or run formatters; do not spawn further agents; run the narrowest check for each
   slice and the repository gates at milestone boundaries.
-- **Next:** M2, an authored Tolbana scene with deterministic geometry and a Phaser client map.
+- **Next:** M3, authoritative movement through the scene with checkpoint and replay coverage.
 
