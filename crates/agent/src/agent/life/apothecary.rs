@@ -13,7 +13,7 @@ use a2_protocol::{Act, Action, BeltPlace, BoundStep, Bundle, Good, Graded, MAX_A
 use super::Candidate;
 use crate::agent::actions::group_follower;
 use crate::agent::craft::{can_follow, shortfall, station_here};
-use crate::agent::routes::{hunting_zone, knows_location, route, zone_danger};
+use crate::agent::routes::{hunting_zone, route, zone_danger};
 use crate::agent::{belief, Deliberation};
 use a2_model::stock::stock_spare;
 use crate::view::AgentView;
@@ -65,7 +65,7 @@ fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
     let has_stock=spare.iter().any(|amount|*amount>0);
     if !has_stock&&raw.is_empty() {return None;}
     let per=u32::from(content.household.places.stock.max(1));
-    content.locations.iter().filter(|place|place.safe&&!content.is_retired(place.id)&&knows_location(view,content,place.id))
+    view.known_places(content).iter().map(|id|&content.locations[id.index()]).filter(|place|place.safe&&!content.is_retired(place.id))
         .filter(|place| {
             let room=home_store_room(view,content,place.id);
             let stows=room>0&&(spare.iter().find(|amount|**amount>0).is_some_and(|amount|amount.div_ceil(per)<=room)

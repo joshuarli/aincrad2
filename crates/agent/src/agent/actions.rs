@@ -317,8 +317,8 @@ fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Actio
 // Travelling must be the known next hop toward such a dungeon, and exploration
 // must happen there; unrelated journeys and waiting carry no discovery benefit.
 pub(super) fn dungeon_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
-    let advances = content.locations.iter().filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
-        .filter(|place| knows_location(view, content, place.id) && information_gain(view, content, place.id) > 0 && risk(view, content, place.id) <= 0)
+    let advances = view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
+        .filter(|place| information_gain(view, content, place.id) > 0 && risk(view, content, place.id) <= 0)
         .any(|place| match action {
             Action::Travel { to } if place.id != view.me.location => route(view, content, place.id).is_some_and(|(first, _)| first == *to),
             Action::Explore => place.id == view.me.location,

@@ -74,7 +74,7 @@ pub(super) fn zone_dangers_table(view: &AgentView<'_>, content: &Content) -> Vec
 pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) -> Option<(LocationId, u32)> {
     let start = view.me.location;
     if target == start { return Some((start, 0)); }
-    let (first, cost) = view.shortest_routes(content).get(target.index()).copied().flatten().map(|(cost, first)| (first, cost))?;
+    let (cost, first) = view.shortest_routes(content).get(target)?;
     Some((first, cost))
 }
 
@@ -82,7 +82,7 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 /// location, the travel minutes and the first step. A location is answered with what the
 /// search held when it reached that location, least minutes first, then least fares,
 /// then least location id. Equal routes use the first step with the least id.
-pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Option<(u32, LocationId)>> {
+pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> RouteTable {
     search_routes(view,content,&known_routes(view,content,false),None).0
 }
 
@@ -120,35 +120,53 @@ struct RouteLabels {heads:Vec<u32>,labels:Vec<(u32,(u32,LocationId,bool),u32)>}
 impl RouteLabels {
     const NONE:u32=u32::MAX;
     fn new(places:usize)->Self {Self {heads:vec![Self::NONE;places],labels:Vec::with_capacity(places)}}
-    fn at(&self,place:LocationId)->impl Iterator<Item=(u32,(u32,LocationId,bool))>+'_ {
-        std::iter::successors(Some(self.heads[place.index()]).filter(|at|*at!=Self::NONE),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
+    fn at(&self,place:usize)->impl Iterator<Item=(u32,(u32,LocationId,bool))>+'_ {
+        std::iter::successors(Some(self.heads[place]).filter(|at|*at!=Self::NONE),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
             .map(|at|{let (spent,label,_)=self.labels[at as usize];(spent,label)})
     }
-    fn find(&self,place:LocationId,spent:u32)->Option<usize> {
-        let mut at=self.heads[place.index()];
+    fn find(&self,place:usize,spent:u32)->Option<usize> {
+        let mut at=self.heads[place];
         while at!=Self::NONE {if self.labels[at as usize].0==spent {return Some(at as usize);} at=self.labels[at as usize].2;}
         None
     }
-    fn get(&self,place:LocationId,spent:u32)->Option<(u32,LocationId,bool)> {self.find(place,spent).map(|at|self.labels[at].1)}
-    fn insert(&mut self,place:LocationId,spent:u32,label:(u32,LocationId,bool)) {
+    fn get(&self,place:usize,spent:u32)->Option<(u32,LocationId,bool)> {self.find(place,spent).map(|at|self.labels[at].1)}
+    fn insert(&mut self,place:usize,spent:u32,label:(u32,LocationId,bool)) {
         match self.find(place,spent) {
             Some(at)=>self.labels[at].1=label,
-            None=>{let at=u32::try_from(self.labels.len()).expect("route labels fit");self.labels.push((spent,label,self.heads[place.index()]));self.heads[place.index()]=at;},
+            None=>{let at=u32::try_from(self.labels.len()).expect("route labels fit");self.labels.push((spent,label,self.heads[place]));self.heads[place]=at;},
         }
+    }
+}
+
+/// What a search reached, kept only for the places a known way touches and the start: the
+/// size of what the person knows, not of the pack.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub(super) struct RouteTable {places:Vec<LocationId>,reached:Vec<Option<(u32,LocationId)>>}
+impl RouteTable {
+    #[inline]
+    fn get(&self,target:LocationId)->Option<(u32,LocationId)> {
+        let at=self.places.binary_search(&target).ok()?;
+        self.reached[at]
+    }
+    #[cfg(test)]
+    fn dense(&self,places:usize)->Vec<Option<(u32,LocationId)>> {
+        (0..places).map(|raw|u16::try_from(raw).ok().map(LocationId).and_then(|id|self.get(id))).collect()
     }
 }
 
 // Travel and publication use the same fare-aware search and tie order. Publication
 // records ancestry only for its held-edge network; ordinary route queries retain
 // their existing perception-first answers without allocating predecessor records.
-fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
+fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_target:Option<LocationId>)->(RouteTable,Option<Vec<KnownWay>>) {
     let start=view.me.location;
-    let mut reached = vec![None::<(u32, LocationId)>; content.locations.len()];
-    if start.index() >= reached.len() { return (reached,None); }
+    let mut places:Vec<LocationId>=known.iter().flat_map(|&(a,b,_,_)|[a,b]).collect();
+    places.push(start);places.sort_unstable();places.dedup();
+    let start_at=places.binary_search(&start).expect("the start is always a place");
+    let mut reached = vec![None::<(u32, LocationId)>; places.len()];
     // A faster route can consume more fares than a slower one. Keep the best
     // answer for each amount spent so an affordable onward route is not lost.
-    let mut costs=RouteLabels::new(reached.len());costs.insert(start,0,(0,start,false));
-    let mut ancestry=proof_target.map(|_|std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
+    let mut costs=RouteLabels::new(places.len());costs.insert(start_at,0,(0,start,false));
+    let mut ancestry=proof_target.map(|_| std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
     // Minutes, fares and location id precede the first-hop snapshot. Improved
     // or visited labels leave obsolete snapshots that cannot affect the search.
     let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
@@ -156,49 +174,52 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     // place's own ways, in that order, as a pass over every known way skipping the rest would.
     // One buffer holds both: each place's first entry, then the ways themselves. A way has
     // at most two ends, so the buffer is sized once.
-    let places=reached.len();
-    let mut adjacency=Vec::with_capacity(places+1+2*known.len());adjacency.resize(places+1,0usize);
+    let count=places.len();
+    let mut adjacency=Vec::with_capacity(count+1+2*known.len());adjacency.resize(count+1,0usize);
     let ends=|a:LocationId,b:LocationId|[Some(a),(a!=b).then_some(b)].into_iter().flatten();
-    for &(a,b,_,_) in known { for end in ends(a,b) { if end.index()<places {adjacency[end.index()+1]+=1;} } }
-    for index in 1..=places {adjacency[index]+=adjacency[index-1];}
-    adjacency.resize(places+1+adjacency[places],0);
-    let (first_way,incident)=adjacency.split_at_mut(places+1);
+    let present=|end:LocationId|end.index()<content.locations.len();
+    for &(a,b,_,_) in known { for end in ends(a,b).filter(|end|present(*end)) { if let Ok(at)=places.binary_search(&end) {adjacency[at+1]+=1;} } }
+    for index in 1..=count {adjacency[index]+=adjacency[index-1];}
+    adjacency.resize(count+1+adjacency[count],0);
+    let (first_way,incident)=adjacency.split_at_mut(count+1);
     // Each place's start serves as its cursor while filling and so ends at the next place's
     // start; moving every start back up one place restores them.
     for (way,&(a,b,_,_)) in known.iter().enumerate() {
-        for end in ends(a,b) { if end.index()<places {incident[first_way[end.index()]]=way;first_way[end.index()]+=1;} }
+        for end in ends(a,b).filter(|end|present(*end)) { if let Ok(at)=places.binary_search(&end) {incident[first_way[at]]=way;first_way[at]+=1;} }
     }
-    first_way.copy_within(..places,1);first_way[0]=0;
+    first_way.copy_within(..count,1);first_way[0]=0;
     let (first_way,incident)=(&*first_way,&*incident);
     // A mark that forbids the labyrinth forbids every way into one, whatever the way.
     let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
     while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {
-        if costs.get(current,spent)!=Some((cost,first,false)) {continue;}
+        let at=places.binary_search(&current).expect("a queued place is a known place");
+        if costs.get(at,spent)!=Some((cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
-        if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
+        if reached[at].is_none() {reached[at] = Some((cost, first));}
         if proof_target==Some(current) {
             let ancestry=ancestry.as_ref().expect("proof search records ancestry");let mut cursor=(current,spent);let mut proof=Vec::new();
             while cursor!=(start,0) {let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");proof.push(known[way]);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");}
-            proof.reverse();return (reached,Some(proof));
+            proof.reverse();return (RouteTable {places,reached},Some(proof));
         }
-        costs.insert(current,spent,(cost,first,true));
-        for &way in &incident[first_way[current.index()]..first_way[current.index()+1]] {
+        costs.insert(at,spent,(cost,first,true));
+        for &way in &incident[first_way[at]..first_way[at+1]] {
             let (a, b, minutes, fee)=known[way];
             let next = if a == current { b } else if b == current { a } else { continue };
-            if next.index() >= reached.len() { continue; }
+            if !present(next) { continue; }
+            let Ok(next_at)=places.binary_search(&next) else {continue;};
             let Some(next_spent)=spent.checked_add(fee) else {continue;};
             if next_spent>view.me.col {continue;}
             if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&never_dungeon {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
-            if costs.at(next).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=candidate) {continue;}
+            if costs.at(next_at).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=candidate) {continue;}
             let key=(next,next_spent);
-            if costs.get(next,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
+            if costs.get(next_at,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next_at,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
         }
     }
-    (reached,None)
+    (RouteTable {places,reached},None)
 }
 
 /// A complete sale of the observer's standing boss room and shortest held route.
@@ -229,7 +250,7 @@ pub fn travel_minutes_view(view: &AgentView<'_>, content: &Content, target: Loca
 
 pub(super) fn hunting_zone(view: &Deliberation, content: &Content, safest: bool) -> Option<LocationId> {
     *view.hunting_zone[usize::from(safest)].get_or_init(|| {
-        content.locations.iter().filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss && knows_location(view, content, l.id))
+        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && !l.safe && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 let danger = zone_danger(view, content, l.id)?;
                 let distance = route(view, content, l.id)?.1;
@@ -252,7 +273,7 @@ pub(super) fn training_share(view: &Deliberation, content: &Content, location: L
 
 pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
     *view.training_zone.get_or_init(|| {
-        content.locations.iter().filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
+        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
             .filter_map(|location| {
                 if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
                     .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
@@ -267,7 +288,7 @@ pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<Lo
 // danger. Advertised stock and remembered sources provide supplier evidence.
 pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Option<(PlayerId, FactRef)> {
     let kind = fact_kind(content, FactName::ZoneDanger)?;
-    content.locations.iter().filter(|location| !location.safe && !content.is_retired(location.id) && knows_location(view, content, location.id))
+    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && !content.is_retired(location.id))
         .filter(|location| zone_danger(view, content, location.id).is_none())
         .flat_map(|location| {
             let fact = FactRef { kind, a: u32::from(location.id.0), b: 0 };
@@ -288,7 +309,7 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
 
 pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
     *view.safe_town[usize::from(tavern)].get_or_init(|| {
-        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)) && knows_location(view, content, l.id))
+        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)))
             .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (i64::from(distance) - if tavern { standing_pull(view, content, l.id) } else { 0 }, l.id)))
             .min().map(|(_, id)| id)
     })
@@ -340,9 +361,7 @@ fn risk_with_companions(view: &Deliberation, content: &Content, location: Locati
     let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
         // A safe origin says nothing about an unknown wilderness destination. Longer
         // unobserved journeys add uncertainty to the lowest known wilderness danger.
-        let baseline = content.locations.iter().filter(|place| !place.safe)
-            .filter_map(|place| zone_danger(view, content, place.id)).filter(|danger| *danger > 0)
-            .min().unwrap_or(i32::from(view.me.level));
+        let baseline = view.danger_baseline(content);
         let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
         let uncertainty = content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()])
             .expect("unknown route uncertainty curve exists").curve.eval(minutes);
@@ -375,8 +394,8 @@ pub(super) fn recruitment_frontier(view: &Deliberation, content: &Content) -> Op
 }
 
 fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions: usize) -> Option<LocationId> {
-    content.locations.iter().filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
-        .filter(|place| knows_location(view, content, place.id) && information_gain(view, content, place.id) > 0)
+    view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
+        .filter(|place| information_gain(view, content, place.id) > 0)
         .filter(|place| risk(view, content, place.id) > 0 && risk_with_companions(view, content, place.id, companions) <= 0)
         .filter_map(|place| route(view, content, place.id).map(|(_, distance)| (distance, place.id))).min().map(|(_, place)| place)
 }
@@ -404,12 +423,11 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
     *view.frontier.get_or_init(|| {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
-        content.locations.iter().filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
+        view.known_places(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
             .filter_map(|l| {
                 use crate::instrumentation::{Stage,Reason as R};
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
                 let denied=|reason|{if ascent {view.note(Stage::AscentCandidate,None,Err(reason));}None};
-                if !knows_location(view,content,l.id) {return denied(R::UnknownRoom);}
                 if information_gain(view,content,l.id)==0 {return denied(R::NoNeed);}
                 if risk(view,content,l.id)>0 {return denied(R::Risk);}
                 if l.id==view.me.location&&view.last_outcome.as_ref().is_some_and(|outcome|matches!(outcome.action,Action::Explore)) {return denied(R::NoNeed);}
@@ -827,8 +845,9 @@ mod tests {
     fn assert_routes_match_scan(view:&AgentView<'_>,content:&Content,known:&[KnownWay],target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
         let expected=scan_routes(view,content,known,target);
         let actual=search_routes(view,content,known,target);
-        assert_eq!(actual,expected,"start {:?}, purse {}, target {target:?}, ways {known:?}",view.me.location,view.me.col);
-        actual
+        let dense=actual.0.dense(content.locations.len());
+        assert_eq!((dense.clone(),actual.1.clone()),expected,"start {:?}, purse {}, target {target:?}, ways {known:?}",view.me.location,view.me.col,);
+        (dense,actual.1)
     }
 
     #[test]
@@ -914,7 +933,7 @@ mod tests {
         let overflow_minutes=graph_ways(&[(0,1,u32::MAX,0),(1,2,1,0)]);
         assert_eq!(assert_routes_match_scan(&held,&content,&overflow_minutes,Some(LocationId(1))).0[1],Some((u32::MAX,LocationId(1))),"proof return precedes processing the target's onward edges");
         let old=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||scan_routes(&held,&content,&overflow_minutes,None)));
-        let queued=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||search_routes(&held,&content,&overflow_minutes,None)));
+        let queued=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||{let (table,proof)=search_routes(&held,&content,&overflow_minutes,None);(table.dense(content.locations.len()),proof)}));
         for result in [old,queued] {
             let panic=result.expect_err("overflowing route minutes remain an error");
             let message=panic.downcast_ref::<String>().map(String::as_str).or_else(||panic.downcast_ref::<&str>().copied());
@@ -1003,16 +1022,16 @@ mod tests {
         let mut actor=view();actor.me.col=5;
         actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(4),minutes:20,fee:0}];
         actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:3,b:4},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
-        let seen=subjective(&actor,&mut content);let routes=shortest_routes(&seen,&content);
+        let seen=subjective(&actor,&mut content);let routes=shortest_routes(&seen,&content).dense(content.locations.len());
         assert_eq!(routes[3],Some((0,LocationId(3))));assert_eq!(routes[4],Some((20,LocationId(4))),"two fares require ten col");
-        actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[4],Some((0,LocationId(3))));
+        actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[4],Some((0,LocationId(3))));
         actor.here.routes.push(RouteStatus {to:LocationId(4),minutes:0,fee:5});
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[4],Some((0,LocationId(4))),"direct teleport wins over a zero-time detour with two fares");
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[4],Some((0,LocationId(4))),"direct teleport wins over a zero-time detour with two fares");
         actor.here.routes.clear();actor.beliefs.clear();actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(3),minutes:0,open:true}];actor.me.col=5;
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],Some((0,LocationId(3))));
-        actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],None);
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],Some((0,LocationId(3))));
+        actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],None);
         actor.map.ways.clear();actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
-        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[1],None,"zero minutes cannot invent a same-floor teleport");
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[1],None,"zero minutes cannot invent a same-floor teleport");
     }
 
     #[test]

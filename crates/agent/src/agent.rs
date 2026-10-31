@@ -129,9 +129,14 @@ pub struct Deliberation<'a, 'v> {
     uncounted:std::cell::Cell<bool>,
     diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
-    routes: OnceCell<Vec<Option<(u32, LocationId)>>>,
+    routes: OnceCell<routes::RouteTable>,
     known: OnceCell<Vec<bool>>,
+    /// The places the person knows, ascending: the known bitset read as a list once.
+    known_places: OnceCell<Vec<LocationId>>,
     dangers: OnceCell<Vec<Option<i32>>>,
+    /// The lowest positive danger believed of any wilderness place, or the person's own
+    /// level when none is: what an unknown destination is judged from.
+    danger_baseline: OnceCell<i32>,
     risks: OnceCell<Vec<OnceCell<i32>>>,
     frontier: OnceCell<Option<LocationId>>,
     training_zone: OnceCell<Option<LocationId>>,
@@ -148,7 +153,7 @@ pub struct Deliberation<'a, 'v> {
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
-        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
+        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), known_places: OnceCell::new(), dangers: OnceCell::new(), danger_baseline: OnceCell::new(), risks: OnceCell::new(),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()) }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
@@ -165,8 +170,16 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn gate(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,allowed:bool,reason:crate::instrumentation::Reason)->bool {self.note(stage,boss,if allowed {Ok(())} else {Err(reason)});allowed}
     /// Answers are kept for the pack the deliberation was opened with and no other.
     fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
-    fn shortest_routes(&self, content: &Content) -> &[Option<(u32, LocationId)>] { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
+    fn shortest_routes(&self, content: &Content) -> &routes::RouteTable { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
     fn known_locations(&self, content: &Content) -> &[bool] { self.same_pack(content); self.known.get_or_init(|| known_locations_table(self.observation, content)) }
+    /// The places the person knows, ascending, for a selector that must choose among them.
+    fn known_places(&self, content: &Content) -> &[LocationId] {
+        self.same_pack(content);
+        self.known_places.get_or_init(|| {
+            let known = self.known_locations(content);
+            known.iter().enumerate().filter(|(_, held)| **held).map(|(at, _)| LocationId(u16::try_from(at).expect("a location id fits"))).collect()
+        })
+    }
     fn zone_dangers(&self, content: &Content) -> &[Option<i32>] { self.same_pack(content); self.dangers.get_or_init(|| zone_dangers_table(self.observation, content)) }
     /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
     /// strain it reads are the deliberation's own and do not change while it lasts.
@@ -178,6 +191,24 @@ impl<'a, 'v> Deliberation<'a, 'v> {
         value
     }
     fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
+    /// The lowest positive danger believed of a wilderness place, or the person's own level
+    /// when they believe none: read once from the first belief held of each place.
+    fn danger_baseline(&self, content: &Content) -> i32 {
+        self.same_pack(content);
+        *self.danger_baseline.get_or_init(|| {
+            let own = i32::from(self.me.level);
+            let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return own; };
+            let threshold = content.tuning.assumption_confidence;
+            let mut last = None;
+            self.beliefs.of_kind(kind).filter(|belief| belief.fact.b == 0).filter(|belief| {
+                if last == Some(belief.fact.a) { return false; }
+                last = Some(belief.fact.a);
+                true
+            }).filter(|belief| belief.confidence.get() >= threshold && belief.value > 0
+                && content.locations.get(belief.fact.a as usize).is_some_and(|place| !place.safe))
+                .map(|belief| belief.value).min().unwrap_or(own)
+        })
+    }
 }
 
 impl<'v> std::ops::Deref for Deliberation<'_, 'v> {
@@ -316,8 +347,8 @@ mod diagnostic_tests {
         let mut content=fixtures::pack();
         let floor=|number,locations|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
         content.floors=vec![floor(1,vec![LocationId(0)]),floor(2,vec![LocationId(1),LocationId(2)])];
-        for (known,way,danger,expected) in [(false,false,1,Some(Diagnostic::UnknownRoom)),(true,false,1,Some(Diagnostic::UnknownRoute)),(true,true,9,Some(Diagnostic::Risk)),(true,true,1,None)] {
-            let mut actor=fixtures::view();actor.beliefs=vec![fixtures::zone_belief(1,danger),fixtures::zone_belief(2,danger)];if known {actor.map.places.extend([LocationId(1),LocationId(2)]);}if !way {actor.here.routes.clear();}
+        for (way,danger,expected) in [(false,1,Some(Diagnostic::UnknownRoute)),(true,9,Some(Diagnostic::Risk)),(true,1,None)] {
+            let mut actor=fixtures::view();actor.beliefs=vec![fixtures::zone_belief(1,danger),fixtures::zone_belief(2,danger)];actor.map.places.extend([LocationId(1),LocationId(2)]);if !way {actor.here.routes.clear();}
             let seen=fixtures::subjective(&actor,&mut content);let mut local=DecisionTallies::default();let destination=routes::frontier(&Deliberation::counted(&seen,&content,Some(&local)),&content);
             let mut tallies=Tallies::new(0);tallies.merge(&mut local);let counted=tallies.count(Stage::AscentCandidate);assert_eq!(counted.attempts,2);
             if let Some(reason)=expected {assert_eq!(counted.refused(reason),2);assert!(destination.is_none());}else{assert_eq!(counted.passed,2);assert_eq!(destination,Some(LocationId(1)));}

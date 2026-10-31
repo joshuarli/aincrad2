@@ -21,7 +21,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
             view.mind.traits.iter().find(|t| t.kind == *id).map_or(0, |t| i32::from(t.value.get()))
         },
         Input::NeedsTrainingForFrontier => if frontier(view, content).is_none() && training_zone(view, content).is_some()
-            && content.locations.iter().any(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && knows_location(view, content, location.id)
+            && view.known_places(content).iter().map(|id| &content.locations[id.index()]).any(|location| !location.safe && location.kind != a2_content::LocationKind::Boss
                 && information_gain(view, content, location.id) > 0 && route(view, content, location.id).is_some() && risk(view, content, location.id) > 0) { 1000 } else { 0 },
         Input::NeedsNewTrainingZone => if training_zone(view, content).is_none() { 1000 } else { 0 },
         Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
