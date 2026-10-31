@@ -718,6 +718,7 @@ pub fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -
         else if believes_fallen(view,content,boss) {Some(R::BossFallen)}
         else if !knows_location(view,content,room) {Some(R::UnknownRoom)}
         else if route(view,content,room).is_none() {Some(R::UnknownRoute)}
+        else if muster_town(view,content,boss).is_none_or(|at|view.me.location!=at) {Some(R::NotAllowedHere)}
         else if raid_attendance(view,boss).is_some() {Some(R::BusyPromise)}
         else if joinable_raid_meeting(view,content,boss).is_some() {Some(R::Duplicate)}else{None};
     view.binding_refusal.set(reason);
@@ -1544,6 +1545,18 @@ mod tests {
         assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { boss: BossId(0), .. })));
     }
+    #[test]
+    fn a_caller_must_stand_in_the_muster_town_to_announce() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        actor.beliefs.retain(|belief|belief.fact.kind.0<3);
+        actor.me.location=LocationId(1);actor.here.location=actor.me.location;actor.here.players.clear();
+        actor.here.routes=vec![RouteStatus {to:LocationId(0),minutes:20,fee:0},RouteStatus {to:LocationId(2),minutes:20,fee:0}];
+        let mut known_room=zone_belief(2,1);known_room.fact.kind=FactKindId(0);actor.beliefs.push(known_room);
+        assert!(!can_announce_raid(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, BossId(0)),"a caller away from the muster town posts a call nobody can attend");
+        actor.me.location=LocationId(0);actor.here.location=actor.me.location;
+        assert!(can_announce_raid(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, BossId(0)),"a caller in the muster town can lead it");
+    }
+
     #[test]
     fn raid_selection_keeps_call_pairs_and_breaks_equal_appointments_by_organizer_id() {
         let (mut content,mut actor)=raid_planning_fixture();

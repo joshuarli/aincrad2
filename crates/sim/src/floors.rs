@@ -327,6 +327,7 @@ pub(crate) mod tests {
         let mut world=tower(3);let (first,second)=(PlayerId(0),PlayerId(1));
         let window=Window {start:SimTime(60),end:SimTime(120)};
         // A call stands against the lord, a raid has gathered, and an earlier attempt left him recovering.
+        world.players[first.index()].body.location=BELOW;
         world.announce_raid(first,LORD,BELOW,window.clone()).unwrap();
         raid(&mut world,&TRUE_PLAN);
         world.schedule(SimTime(500),EventKind::BossReset {boss:LORD});
@@ -337,6 +338,7 @@ pub(crate) mod tests {
         assert!(!holds_fallen(&world,second,LORD));
         assert_eq!(world.apply(second,Turn {acts:Vec::new(),action:Action::FightBoss}).action_failure,Some(Failure::BossFallen));
         assert!(holds_fallen(&world,second,LORD),"being refused at the door is how they learn it");
+        world.players[2].body.location=BELOW;
         assert_eq!(world.announce_raid(PlayerId(2),LORD,BELOW,window),Err(Failure::BossFallen));
         assert!(holds_fallen(&world,PlayerId(2),LORD));
         assert_eq!(world.bosses[0].attempts,1,"no attempt was begun");
@@ -370,6 +372,7 @@ pub(crate) mod tests {
         slay(&mut world,LORD,caller);
         assert_eq!(world.announce_raid(caller,KING,BELOW,window.clone()),Err(Failure::NotAllowedHere),"a town on another floor is not where this raid gathers");
         assert_eq!(world.announce_raid(caller,KING,THRONE,window.clone()),Err(Failure::NotAllowedHere),"nor is anywhere unsafe");
+        world.players[caller.index()].body.location=ABOVE;
         assert_eq!(world.announce_raid(caller,KING,ABOVE,window),Ok(()));
         assert_eq!(world.standing.commitments.get(0).expect("commitment ID is valid").location,Some(ABOVE));
     }

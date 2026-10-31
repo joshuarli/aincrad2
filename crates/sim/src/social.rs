@@ -1130,7 +1130,7 @@ impl World {
         // A raid musters in a safe place on its boss's floor, and that floor has to be open.
         let floor=self.content.runtime.floor_of(self.content.bosses[boss.index()].location);
         if self.content.floors.iter().position(|built|built.number==floor).is_some_and(|index|self.floors[index].opened.is_none()) {return Err(Failure::RouteBarred);}
-        if !self.content.locations[at.index()].safe||self.content.runtime.floor_of(at)!=floor {return Err(Failure::NotAllowedHere);}
+        if !self.content.locations[at.index()].safe||self.content.runtime.floor_of(at)!=floor||self.players[player.index()].body.location!=at {return Err(Failure::NotAllowedHere);}
         self.validate_commitment_capacity(player)?;
         let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
@@ -2147,6 +2147,15 @@ mod tests {
     }
 
     #[test]
+    fn a_raid_call_is_made_from_where_it_musters() {
+        let mut w=fixture();
+        w.players[0].body.location=LocationId(1);
+        assert_eq!(w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()),Err(Failure::NotAllowedHere),"a caller away from the muster town cannot lead the call");
+        w.players[0].body.location=LocationId(0);
+        assert!(w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).is_ok());
+    }
+
+    #[test]
     fn concurrent_true_raid_calls_retain_each_organizers_facts_without_conflict() {
         let mut world=fixture();let listener=PlayerId(2);let boss=BossId(0);
         for (caller,start) in [(PlayerId(0),60),(PlayerId(1),120)] {
@@ -2176,6 +2185,7 @@ mod tests {
             for _ in 0..12 {for held in &previous {world.tell_fact(caller,listener,held.clone());}}
             assert!(world.players[listener.index()].beliefs.iter().filter(|held|matches!(held.key.kind,FactKindId(2)|FactKindId(3))).all(|held|i32::from(held.confidence.get())==confidence));
             world.time=SimTime(100);world.deadline(CommitmentId(0));
+            world.players[caller.index()].body.location=LocationId(1);
             world.announce_raid(caller,BossId(0),LocationId(1),Window {start:SimTime(160),end:SimTime(190)}).unwrap();
             let current:Vec<_>=world.players[caller.index()].beliefs.iter().filter(|held|matches!(held.key.kind,FactKindId(2)|FactKindId(3))).cloned().collect();
             let misinformation=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count();
