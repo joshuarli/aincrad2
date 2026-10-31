@@ -1,0 +1,26 @@
+pack "battle"
+
+// Anomalous monsters: a rare prefix with scaled strength, an extra move and a presence.
+
+status "alpha-presence" tags="presence" {
+    duration 0
+    modifier stat="accuracy" kind="flat" amount=20 category="presence"
+    modifier stat="evasion" kind="flat" amount=20 category="presence"
+}
+
+status "chief-presence" tags="presence" {
+    duration 0
+    modifier stat="accuracy" kind="flat" amount=10 category="presence"
+}
+
+variant "alpha" prefix="Alpha" chance=15 {
+    attribute-scale "might" 1250
+    attribute-scale "endurance" 1250
+    status name="alpha-presence" stacks=1
+}
+
+variant "chief" prefix="Chief" chance=8 commander {
+    attribute-scale "might" 1150
+    attribute-scale "endurance" 1150
+    status name="chief-presence" stacks=1
+}

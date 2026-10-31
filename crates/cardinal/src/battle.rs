@@ -827,7 +827,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("variant") {
         let at = At::top(source);
-        at.allow(&["prefix", "chance", "status", "ability", "commander"], &["attribute-scale", "gauge-scale"])?;
+        at.allow(&["prefix", "chance", "ability", "commander"], &["attribute-scale", "gauge-scale", "status"])?;
         let mut def = VariantDef { name: source.name()?.to_owned(), prefix: at.need_str("prefix")?.to_owned(), chance: at.int_or("chance", 0)?, commander: at.prop_bool("commander")?, ..VariantDef::default() };
         for scale in at.named("attribute-scale") {
             def.attribute_scales.push((AttributeId(names.get(scale, "attribute", scale.arg_str(0)?)? as u8), scale.arg_int(1)?));
