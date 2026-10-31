@@ -452,7 +452,7 @@ mod tests {
 
     fn blow(channel:Option<u8>,accuracy:i32)->Vec<Effect> {
         vec![Effect::Damage(DamageSpec {
-            guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),
+            guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),on_miss:Vec::new(),
             power:Power::Weapon,scale:1500,channel:channel.map(ChannelId),accuracy,penetration:0,unavoidable:false,on_hit:Vec::new(),
         })]
     }
