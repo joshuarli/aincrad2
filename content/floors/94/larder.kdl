@@ -103,8 +103,6 @@ item "Pool Bowfin" {
 ingredient "Pool Bowfin" {
     group "fish"
     from how="fish" id="The Cypress Pool"
-    raw-risk "food-poisoned"
-    prepare "soak"
 }
 
 

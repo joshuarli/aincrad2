@@ -99,7 +99,6 @@ find "Swiftlet Nest" {
 ingredient "Cleft Shrimp" {
     group "fish"
     from how="fish" id="The Cleft Pool"
-    raw-risk "food-poisoned"
 }
 
 item "Parched Cone Seed" {
