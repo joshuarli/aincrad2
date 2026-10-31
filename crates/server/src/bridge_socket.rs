@@ -212,7 +212,7 @@ impl BridgeSocket {
                             return;
                         }
                         let timeout = Duration::from_millis(BRIDGE_DEADLINE_MILLIS);
-                        if let Err(error) = stream.set_read_timeout(Some(timeout)).and_then(|()| stream.set_write_timeout(Some(timeout))) {
+                        if let Err(error) = stream.set_nonblocking(false).and_then(|()| stream.set_read_timeout(Some(timeout))).and_then(|()| stream.set_write_timeout(Some(timeout))) {
                             let _ = listener_error_sender.send(format!("cannot set socket deadline: {error}"));
                             return;
                         }
@@ -546,6 +546,33 @@ mod tests {
         let start = Instant::now();
         bridge.close().unwrap();
         assert!(start.elapsed() < Duration::from_secs(1));
+    }
+
+    #[test]
+    fn framed_responses_larger_than_a_socket_buffer_arrive_whole() {
+        let path = socket_path();
+        let _ = fs::remove_file(&path);
+        let mut bridge = BridgeSocket::bind(&path, "harbor").unwrap();
+        let mut client = UnixStream::connect(&path).unwrap();
+        client.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        a2_server::bridge::write_request_frame(&mut client, &BridgeRequest {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            operation: a2_server::bridge::BridgeOperation::Profile { profile: "alice".into() },
+        }).unwrap();
+        let request = receive_request(&bridge);
+        let payload = "x".repeat(64 * 1024);
+        bridge.respond(request.id, request.stream, BridgeResponse {
+            protocol: BRIDGE_PROTOCOL,
+            realm: "harbor".into(),
+            result: Err(BridgeError::new(BridgeErrorCategory::Internal, payload.clone())),
+        }).unwrap();
+        let response = BridgeResponse::read_frame(&mut client).unwrap();
+        match response.result {
+            Err(BridgeError { message, .. }) => assert_eq!(message, payload),
+            Ok(_) => panic!("expected the framed error response"),
+        }
+        bridge.close().unwrap();
     }
 
     #[test]
