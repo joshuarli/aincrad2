@@ -228,7 +228,7 @@ impl BattlePack {
                 }
             }
         }
-        for item in &self.items { self.ability(item.ability)?; }
+        for item in &self.items { if let Some(ability) = item.ability { self.ability(ability)?; } }
         for ability in &self.abilities {
             self.tags_reference(&ability.tags)?;
             if let Some(tag) = ability.restricted { self.tag_reference(tag)?; }

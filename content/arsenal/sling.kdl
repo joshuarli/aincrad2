@@ -8,6 +8,7 @@ world {
 }
 
 battle {
+    item "sling-stone" mirrors-item="Sling Stone"
     cue "cord-swinging"
     cue "cast-committed"
     cue "cord-arm-cocked"
@@ -36,23 +37,27 @@ battle {
     }
 
     // The plain cast: one swing of the cord from low behind the knee and the stone is gone; it is hardly a wind-up.
-    ability "sling-cast" tags="melee basic blunt" {
+    ability "sling-cast" tags="ranged basic blunt" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=14
         cost stamina=5
         overdraw
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=900 accuracy=4
         telegraph at=0 cue="cord-swinging" specificity=1
         telegraph at=5 cue="cast-committed" specificity=2
     }
 
     // Two swings of the cord with the eye on one place: slower than the plain cast and sure where it lands.
-    ability "sling-placed-cast" tags="melee aimed blunt" {
+    ability "sling-placed-cast" tags="ranged aimed blunt" {
         intent "damage" "single"
         phases startup=11 resolve=1 recovery=16
         cost stamina=6 focus=15
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=880 accuracy=8
         telegraph at=0 cue="cord-swinging" specificity=1
         telegraph at=7 cue="cast-committed" specificity=2
@@ -73,11 +78,13 @@ battle {
     }
 
     // The stone let go on the first turn of the cord instead of the second: the quickest stroke the sling has, and it arrives before a guard raised against the longer cast is set.
-    ability "cord-snap" tags="melee skill blunt" {
+    ability "cord-snap" tags="ranged skill blunt" {
         intent "damage" "single"
         phases startup=8 resolve=1 recovery=16
         cost stamina=8
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=1100 accuracy=3 {
             on-hit {
                 effect "drain" gauge="poise" amount=100
@@ -91,11 +98,13 @@ battle {
     }
 
     // Two turns of the cord with the eyes on the brow: the stone that arrives there leaves the head ringing, and a fighter who cannot see straight does not hit straight.
-    ability "brow-stone" tags="melee skill blunt" {
+    ability "brow-stone" tags="ranged skill blunt" {
         intent "damage" "single"
         phases startup=12 resolve=1 recovery=20
         cost stamina=11
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=1250 accuracy=5 {
             on-hit {
                 effect "apply-status" "dazed" ticks=60
@@ -110,11 +119,13 @@ battle {
     }
 
     // The stone thrown up in a high arc and brought down on the far side of a guard: it comes from above, where a raised shield is no help, and it is slow enough to be seen.
-    ability "sky-cast" tags="melee skill blunt" {
+    ability "sky-cast" tags="ranged skill blunt" {
         intent "damage" "single"
         phases startup=15 resolve=1 recovery=22
         cost stamina=12
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=1400 accuracy=8 {
             on-hit {
                 effect "apply-status" "off-balance" ticks=40
@@ -128,11 +139,13 @@ battle {
     }
 
     // The pouch emptied in one wide throw, the way a flock is turned: a dozen stones across the front rank, none of them hard and all of them felt.
-    ability "flock-scatter" tags="melee skill blunt area" {
+    ability "flock-scatter" tags="ranged skill blunt area" {
         intent "damage" "area"
         phases startup=13 resolve=3 recovery=22
         cost stamina=13
-        selector "enemy" shape="row(front)"
+        selector "enemy" range="far" shape="row(front)"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=1050 accuracy=-2 {
             on-hit {
                 effect "drain" gauge="poise" amount=120
@@ -147,11 +160,13 @@ battle {
     }
 
     // Three full turns of the cord overhead before the stone is let go: the same wind-up as a cord snap carried on long past it, and what it hits stands rocking for a moment after.
-    ability "whirl-and-loose" tags="melee skill blunt" {
+    ability "whirl-and-loose" tags="ranged skill blunt" {
         intent "damage" "single"
         phases startup=22 resolve=2 recovery=28
         cost stamina=17
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=1650 accuracy=4 {
             on-hit {
                 effect "apply-status" "staggered" ticks=16
@@ -165,11 +180,13 @@ battle {
     }
 
     // The cord whirled until it sings and the stone loosed with the whole arm behind it, the way a shepherd turns a flock from a slide: it stops whatever it strikes, and the user stands wound out and open after it.
-    ability "shepherds-stone" tags="melee skill blunt ultimate" {
+    ability "shepherds-stone" tags="ranged skill blunt ultimate" {
         intent "damage" "single"
         phases startup=30 resolve=2 recovery=46
         cost stamina=26 momentum=12
-        selector "enemy"
+        selector "enemy" range="far"
+        delivery "projectile" travel-ticks=5
+        ammo sling-stone=1
         effect "damage" scale=2300 accuracy=20 {
             on-hit {
                 effect "apply-status" "staggered" ticks=24
@@ -186,7 +203,7 @@ battle {
 
     // The plain sling: numbers derived from the timing of its basic attack.
     equipment "sling" slot="main-hand" integrity=120 encumbrance=5 {
-        weapon family="sling" power=13 channel="blunt" penetration=100 reach=1 hands=1 block=5
+        weapon family="sling" power=13 channel="blunt" penetration=100 reach=2 hands=1 block=5
     }
 }
 

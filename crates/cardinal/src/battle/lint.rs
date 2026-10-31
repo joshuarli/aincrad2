@@ -245,7 +245,7 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
             || pack.species.iter().any(|species| species.abilities.contains(&id))
             || pack.families.iter().any(|family| family.abilities.contains(&id))
             || pack.equipment.iter().any(|equipment| equipment.abilities.contains(&id))
-            || pack.items.iter().any(|item| item.ability == id)
+            || pack.items.iter().any(|item| item.ability == Some(id))
             || pack.spec_nodes.iter().any(|spec| spec.abilities.contains(&id))
     };
     let mut triggered = vec![false; pack.abilities.len()];

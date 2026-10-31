@@ -75,7 +75,7 @@ fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<(), St
             let name = world.items[remedy.item.index()].name.as_str();
             let mirrored = pack.items.iter().find(|consumable| consumable.mirrors.as_deref() == Some(name));
             if !kind.fought_with() { if mirrored.is_some() { problems.push(format!("remedy \"{name}\" is a {} and is not used in a fight, yet a battle item mirrors it", kind.name())); } continue; }
-            if let Some(consumable) = mirrored { done.push((name, consumable.ability)); }
+            if let Some(consumable) = mirrored { if let Some(ability) = consumable.ability { done.push((name, ability)); } }
         }
         if let Some((name, _)) = done.iter().find(|(_, ability)| *ability != done[0].1) { problems.push(format!("remedies \"{}\" and \"{name}\" are both a {} and do different things in a fight", done[0].0, kind.name())); }
     }

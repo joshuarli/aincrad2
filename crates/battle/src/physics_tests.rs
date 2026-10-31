@@ -424,7 +424,7 @@ mod completion {
     #[test]
     fn ammo_is_spent_and_empty_quiver_forbids_the_shot() {
         let (mut pack, mut setup) = weapons(Delivery::Contact);
-        pack.items.push(ItemDef { name: "arrow".into(), ability: AbilityId(0), mirrors: None });
+        pack.items.push(ItemDef { name: "arrow".into(), ability: Some(AbilityId(0)), mirrors: None });
         pack.abilities[1].ammo.push((ItemRef(0), 1));
         setup.combatants[0].consumables.push((ItemRef(0), 2));
         let mut battle = Battle::new(&pack, &setup, Recorder::Log);
@@ -573,7 +573,7 @@ mod completion {
     #[test]
     fn reaction_consumes_its_exact_item_and_cannot_reuse_a_spent_held_dose() {
         let (mut pack,mut setup)=weapons(Delivery::Contact);setup.combatants[0].equipment.clear();
-        pack.items.push(ItemDef {name:"reaction-dose".into(),ability:AbilityId(1),mirrors:None});setup.combatants[0].consumables=vec![(ItemRef(0),1)];
+        pack.items.push(ItemDef {name:"reaction-dose".into(),ability:Some(AbilityId(1)),mirrors:None});setup.combatants[0].consumables=vec![(ItemRef(0),1)];
         pack.abilities[1].reaction=Some(Reaction {on:TriggerKind::ActionBegun,tag:None,delay:4});pack.abilities[1].cooldown=0;
         if let Effect::Damage(spec)=&mut pack.abilities[1].effects[0] {spec.power=Power::Fixed(10);}
         let mut battle=Battle::new(&pack,&setup,Recorder::Full);battle.fire(TriggerKind::ActionBegun,0,Some(1),None,battle.st.root,0);

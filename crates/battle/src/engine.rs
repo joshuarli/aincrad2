@@ -285,7 +285,7 @@ impl<'p> Battle<'p> {
                 Some(family)=>{for (piece,gear) in gear.iter().enumerate().filter(|(_,gear)|matches!(&pack.equipment[gear.def.index()].kind,EquipKind::Weapon(weapon) if weapon.family==family)) {let _=gear;for &ability in &node.abilities {grant(ability,Some(piece as u8),None);}}},
             }
         }
-        for &(item, _) in &setup.consumables { grant(pack.items[item.index()].ability, None, Some(item)); }
+        for &(item, _) in &setup.consumables { if let Some(ability) = pack.items[item.index()].ability { grant(ability, None, Some(item)); } }
         grant(pack.core.wait, None, None);
         if let Some(flee) = pack.core.flee { grant(flee, None, None); }
         if let Some(surrender) = pack.core.surrender { grant(surrender, None, None); }

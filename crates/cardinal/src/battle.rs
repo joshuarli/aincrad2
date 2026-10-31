@@ -681,7 +681,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
     for source in of("item") {
         let at = At::top(source);
         at.allow(&["ability", "mirrors-item"], &[])?;
-        pack.items.push(ItemDef { name: source.name()?.to_owned(), ability: names.ability(at, at.need_str("ability")?)?, mirrors: at.prop_str("mirrors-item").map(str::to_owned) });
+        pack.items.push(ItemDef { name: source.name()?.to_owned(), ability: match at.prop_str("ability") { Some(name) => Some(names.ability(at, name)?), None => None }, mirrors: at.prop_str("mirrors-item").map(str::to_owned) });
     }
 
     for source in of("stance") {

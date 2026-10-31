@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 23;
+pub const BATTLE_PACK_FORMAT: u32 = 24;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -766,7 +766,7 @@ pub struct EquipmentDef {
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct ItemDef {
     pub name: String,
-    pub ability: AbilityId,
+    pub ability: Option<AbilityId>,
     /// The world item kind this consumable stands for.
     pub mirrors: Option<String>,
 }
@@ -1366,11 +1366,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_23() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_24() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 23 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 24 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {
