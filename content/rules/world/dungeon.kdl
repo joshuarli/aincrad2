@@ -109,7 +109,7 @@ chance "met-in-the-dark" {
 // echoing carries every sound to what waits ahead.
 chance "flooded-passage" {
     describe "Water standing across the way since the last rain, cold over the boots and slow underfoot."
-    amount 100
+    amount 60
 }
 
 
