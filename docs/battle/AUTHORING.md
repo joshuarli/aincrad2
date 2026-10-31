@@ -343,6 +343,11 @@ Each is shown in the creature above; the rules for each:
 A doctrine fires a move only if one of its rules names it, so a move the doctrine cannot
 reach is dead weight. Each point below is what the engine does with the shipped doctrines
 (`content/rules/battle/doctrines.kdl`, `crates/battle/src/decide.rs`).
+Dual roles compose: primary survival first, secondary duty with triggers, then primary work
+(`secondary-doctrine` on species or setup; e.g. skirmisher primary with medic secondary).
+Missiles are `ranged` projectiles reaching far with `ammo item=count`; a miss can cost
+recoil via `on-miss`. Variants (`variant` blocks: prefix, chance, scales, status, ability,
+commander) apply at spawn on floor 2+.
 
 - **A rule picks one move.** `tag:<tag>` takes, among the moves legal now that carry the tag,
   the one the weapon in hand grants, then the lowest ability id. A second move with the same

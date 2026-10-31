@@ -88,3 +88,19 @@ Cooking's poorest-tenth guard and demonstrated use of each extension remain in
 [COOKING](COOKING.md); battle findings and the old morale-cascade bound need current
 evidence under [battle status](battle/STATUS.md). SDK/gateway/Harbor implementation is
 complete; its closeout did not run full workspace CI or optional model trials.
+
+## Battle expansion follow-ups
+
+Deferred from the retired campaign ([D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work));
+none blocks the speed work, each needs an owner call:
+
+- **Variant knowledge, gossip, bounty and raids.** Alphas spawn and kill within budget
+  but seeing one creates no `alpha-sighted` fact, no gossip, no hunter bounty or guild
+  raid target. Wire the fact through knowledge-and-social with a death-budget cap.
+- **Fletching recipes and typed ammo tiers.** Arrows buy from shops; no Carpentry/Smithing
+  recipe makes shafts/heads, and bodkin/broadhead exist in the battle pack with world
+  kinds but no shops, tiers or balance. Add recipes, tiered shops and a sweep.
+- **Daily affix draws.** Flooded-passage fires as a chance event; blacked out, echoing
+  and overgrown have no daily draw. Add a per-level daily stream and ground/zone effects.
+- **Persistent variant individuals.** A surviving Alpha is not the same scarred creature
+  next time. Needs bridge carryover for monsters; reconsider after variants are measured.

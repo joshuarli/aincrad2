@@ -1086,8 +1086,12 @@ The no-candidate `advance_encounters_through` path retains doctrine behavior.
 (zones, number of bands), sides (objective and orders), combatants and a `script` of
 game-layer steps. A combatant brings species, attribute overrides, a build, equipment (with
 integrity, quality and an opaque provenance key), consumables, persisted injuries
-(prosthetics included), starting gauges, statuses with stacks, knowledge, a doctrine, a
-placement, whether it leads, and the person's retreat and potion thresholds. A script step
+(prosthetics included), starting gauges, statuses with stacks, knowledge, a primary doctrine
+and an optional secondary doctrine (survival first, secondary duty with triggers, then
+primary work), a placement, whether it leads, and the person's retreat and potion thresholds.
+Abilities may spend ammunition (`ammo item=count`, illegal when the quiver is short, tracked
+in `Carryover.consumed`). Variants (`VariantDef`: prefix, chance, scales, status, ability,
+commander) apply to a `Setup` at spawn. A script step
 fires at a tick or when a predicate first holds and removes or spawns a combatant, applies
 an effect or replaces a doctrine; each is logged as a `ScriptEvent`, an authored cause.
 

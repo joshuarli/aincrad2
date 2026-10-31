@@ -3,13 +3,17 @@
 **Aincrad2 is the active implementation. Aincrad3 is paused while Goose develops.**
 Preserve determinism, subjective information and ordinary game rules as aincrad2 changes.
 
-## Now: the battle expansion
+## Now: the battle expansion (done 2026-10-31)
 
-[D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) makes the
-[battle expansion campaign](BATTLE-EXPANSION-CAMPAIGN.md) the first priority: ranged combat and ammunition, dual
+[D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) made the
+battle expansion the first priority: ranged combat and ammunition, dual
 roles, a richness audit of every move (a miss should cost something), and Alpha and Chief variants and other
-dungeon mechanics. Its order of work, contracts and verification are in the campaign. The speed figures below are
-budgets for each slice, not the current task.
+dungeon mechanics. Built and screened (paired 500-person, five-floor, 60-day seeds within the
+A1 baselines; variant rates tuned to deaths 44-70). Contracts live in [BATTLE](BATTLE.md)
+(C.1), [GRAMMAR](battle/GRAMMAR.md) and [AUTHORING](battle/AUTHORING.md); decisions stay in
+[DECISIONS](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work). Follow-ups
+(variant knowledge/gossip/bounty, fletching recipes, typed ammo tiers, daily affix draws) are
+deferred to the backlog with an owner call.
 
 ## Next: a fast simulation
 
