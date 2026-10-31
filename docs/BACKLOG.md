@@ -22,9 +22,17 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 - **An `EventLog` type** behind the roughly 700 reads of the chronicle, backed first by a `Vec`, then by
   sealed segments, so a run's resident size stops growing with its length; the evaluation then streams.
 - **A smaller event.** 168 to 220 bytes today (`Reason` carries a `String`); 40 to 60 is the aim.
-- **Battle content for floors 11 to 100.** The runtime pack stops at floor 10 because lords, named
-  fish and monsters beyond it have no battle counterpart (floors 11 to 20 alone lack 20 lords, 20 fish
-  and 130 monsters). Generate the declarations from the floor tables and review a sample.
+- **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
+  floor's places, items and recipes in the tables, and decisions walk them: with the same code a
+  10,000-person ten-floor day on the hundred-floor content costs about six times the same day on
+  the ten-floor content. A run now builds only the floors it asks for, which keeps the balance
+  loop where it was; the hundred-floor world still needs its per-decision reads bounded to the
+  content a person knows or can use.
+- **The floor content above ten has not been reviewed against its contracts.** Two fish declared
+  their raw risk twice, sixteen floors priced their cheapest bed away from the ladder (both
+  fixed); ten floors add creatures at one end of their ladder band only, upper labyrinths hide
+  their stairs, and the hundredth floor has no guarded labyrinth level. That review belongs with
+  the 100-floor rung runs.
 - **Quadratic terms that remain at 10,000 players.** The local-attention draw of strangers, the
   `observe_projection` closure, the crime board, and `capture_decision_evidence` (narrowing it to the
   actor's place changed output; find who shares the episode and stands elsewhere first).
@@ -104,3 +112,10 @@ none blocks the speed work, each needs an owner call:
   and overgrown have no daily draw. Add a per-level daily stream and ground/zone effects.
 - **Persistent variant individuals.** A surviving Alpha is not the same scarred creature
   next time. Needs bridge carryover for monsters; reconsider after variants are measured.
+- **The A1 screen after the later expansion commits.** Seeds 1 to 8, 500 people, five floors,
+  60 days now die 46 to 82 (median 66.5) and clear floor 5 on days 51 to 60 with one stall,
+  against the 43 to 70 and 47 to 60 with two stalls the expansion was screened at; the
+  pre-expansion tree on the same seeds is 43 to 70 and 47 to 60. The flooded-passage affix,
+  role doctrines and the renumbering landed after that screen, and stage B still clears 8 of 8
+  seeds by day 65 (D213 asks 18 of 20 within 90), so this is a band to review rather than a
+  failure; re-screen before the hundred-floor balance work.

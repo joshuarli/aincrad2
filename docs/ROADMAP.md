@@ -65,10 +65,30 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    a player-day falls from 1.21 to 0.68 ms (10 floors, 20 days, seed 3) and sixteen paired 500-person seeds hold
    deaths, clear days and careers. What remains toward 0.45 is
    settling a hunting trip, its hunts and its return, by measured outcomes, and a town's promises among its people.
-3. **Reach 100 floors.** Build floors 11 to 100 into the runtime pack (the battle declarations they lack),
-   give a floor nobody is on no scheduled work, and run 10,000 players across them. The rungs on the way
-   are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet the per-player-day
-   and memory figures below before the next is built.
+   Status, 2026-10-30: the hundred floor trees make the pack, not the floors, the cost. A 10,000-person
+   20-day run costs 113.6 s of CPU and 1.49 T instructions over ten floors' content and 395 s and 6.05 T
+   over the hundred floors' content, while the same content over ten and a hundred built floors makes the
+   same decisions, deaths and clears. A run now builds only the floors it asks for, which keeps the
+   balance loop at its ten-floor figure (500 people over five floors, 60 days, about 35 to 45 s of CPU a
+   seed). In the built pack the routes, the ways at a place, the places a person knows and the cooking
+   tables are indexed or read sparsely. A fresh profile with those in place is the next measurement
+   before the hunting trip and the town's promises are cut.
+3. **Reach 100 floors.** The floor trees' world, battle and text declarations link, and a run or
+   release that asks with `--floors N` builds floors 1 to N while the shipped manifest keeps the ten
+   the balance stages are written against. What remains is to list the hundred in the shipped pack at
+   acceptance, give a floor nobody is on no scheduled work, and run 10,000 players across them. The
+   rungs on the way are 1,000 players over 10 floors, 2,500 over 25 and 5,000 over 50; each must meet
+   the per-player-day and memory figures below before the next is built.
+   Status, 2026-10-30: 10,000 people over 100 floors run for 20 days (395 s of simulation, 6.05 T
+   instructions, 1.66 GiB), and the ninety empty floors change nothing a run does: over the same
+   content, ten and a hundred built floors make the same decisions, deaths and clears. The rungs over
+   the same 20 days are 1,000 over 10 (15.7 s, 0.79 ms a player-day, 0.28 GiB), 2,500 over 25 (41.4 s,
+   0.83 ms, 0.51 GiB) and 5,000 over 50 (100.2 s, 1.00 ms, 0.86 GiB), each climbing with the crowd
+   rather than flat. What the hundred floor trees change is what a decision reads: they add about 8,000
+   places, 25,000 items and 4,900 recipes to the tables, and a 10,000-person 20-day run costs 6.05 T
+   instructions with the hundred floor trees in the pack and 1.47 T with only ten floors' content;
+   the floors themselves add nothing, as the same content over ten and a hundred built floors made
+   the same run.
 
 ## Final acceptance: 10,000 players, 100 floors
 

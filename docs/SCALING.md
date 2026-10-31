@@ -2,13 +2,13 @@
 
 The product direction is a persistent realm of 10,000 players over 100 floors
 ([VISION](VISION.md)); it is the [roadmap](ROADMAP.md#next-a-fast-simulation)'s work after the battle expansion
-([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). Today the largest world that runs is 10,000
-players over 3 floors for a few days, the largest one run for weeks is 1,000 players over 5 floors,
-and the largest one qualified is 200 players over 3 floors. This page records what was measured on
-2026-10-25 and 26, what that implies at the target, what has been done about it, and the order in
-which to remove what is left. Every figure is one seed of the shipped pack on one shared host;
-measured, extrapolated and unknown are marked. Timings on a busy host are not used: comparisons that
-matter use instructions retired, which do not depend on load.
+([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). Today the largest world that
+screens is 10,000 players over 100 floors for 20 days (395 s of simulation, 1.66 GiB); the balance loop
+is 500 players over 5 floors for 60 to 90 days, and 1,000 players over 10 floors screens for 20 days.
+This page records what was measured on 2026-10-25, 26 and 30, what that implies at the
+target, what has been done about it, and the order in which to remove what is left. Every figure is one
+seed of the shipped pack on one shared host; measured, extrapolated and unknown are marked. Timings on
+a busy host are not used: comparisons that matter use instructions retired, which do not depend on load.
 
 ## Measured
 
@@ -20,6 +20,8 @@ seconds.
 | Simulation time, 10 days, 3 floors | 100 players 1.5 s, 250 players 4.3 s, 500 players 8.4 s, 1,000 players 18.7 s |
 | Steady cost of a simulated day (days 2 and 3), before the location index | 2,000 players 4.6 s, 5,000 players 16.9 s, 10,000 players 60.7 s: 2.3, 3.4 and 6.1 ms per player-day |
 | 10,000 players, 3 floors, seed 3, `--screen`, 2026-10-26 | days 1 to 3: 1,499 G instructions before the work of that day, 937 G after; days 1 to 10: 3,845 G to 3,427 G (before the last two of those changes), about 3.0 ms of CPU per player-day; peak 4.7 GiB |
+| 10,000 players, 100 floors, 20 days, seed 3, `--screen`, 2026-10-30 | 395 s of simulation, 6.05 T instructions, peak 1.66 GiB; floor 1 fell on day 10 |
+| Rungs over 20 days, seed 3, 2026-10-30: 1,000/10, 2,500/25, 5,000/50 | 15.7, 41.4 and 100.2 s of simulation; 0.79, 0.83 and 1.00 ms a player-day; peaks 0.28, 0.51 and 0.86 GiB |
 | 1,000 players, 10 floors, 120 days, seed 3, `--screen` | 266 s of simulation, peak 3.7 GiB; floor 7 fell on day 73, then the run stalled with 500 dead |
 | Where a day goes, 1,000 players, 10 days (`allocation-audit` build) | view 18.5%, review 9.6%, offers 3.8%, decision 18.6%, apply 21.1%, event 18.9%, fight 2.9%, day start 1.3%, other 4.9% |
 | Simulation RSS, 10 days | 0.27, 0.70, 1.04 and 1.41 GiB for 100, 250, 500 and 1,000 players; 2.1 GiB for 10,000 at day 3 |
@@ -31,7 +33,7 @@ seconds.
 | Disk per player-day, 500 players, 60 days | chronicle 1.6 KB, daily snapshots about 28 KB |
 | Evaluation after the run, 500 players, 60 days | before D204 7.5 GiB peak with `--metrics-only`, 11.8 GiB with replay; after 1.8 and 3.35 GiB ([PERF](PERF.md#where-a-batch-workers-memory-goes)) |
 | Population cap | was 1,000 (the name pool); now 10,500 names, 65,535 at most |
-| Floors in the runtime pack | 10; floors 11 to 20 fail to link: 20 lords, 20 named fish and 130 monsters have no battle counterpart |
+| Floors in the runtime pack | 10 in the shipped manifest; `--floors N` builds the tree's floors 1 to N, and all 100 link and run |
 | Resident cost of floors | 5 to 10 floors adds about 0.01 GiB at startup, about 2 MB a floor |
 
 ## What the numbers say
@@ -47,6 +49,17 @@ stand in the start town, so "who is here" really is 10,000 for each of them, and
 model visits all of them to draw its strangers. A wake counter that replaced the queue walk was exact
 and saved 0.1 percent, so it was not kept. Compute is still not the limit for a live realm (30 to 60
 seconds of work for each day of 86,400), but it is for batch qualification.
+
+**A hundred floor trees cost a ten-floor run.** The compiler keeps every built floor's places, items
+and recipes in the pack's tables, and a decision reads those tables. A 10,000-person 20-day run (seed 3,
+`--screen --chronicle-window 2`) costs 113.6 s of user CPU and 1.49 T instructions with only ten
+floors' content and 398.9 s and 6.05 T with the hundred floor trees in the pack. The extra cost is per-decision
+work over content: a route table and danger table sized to every place, the ways at a place, the
+recipes a person could cook and the facts a place can teach. A run now builds only the floors it asks
+for, so the balance loop is back to the ten-floor figure; the routes, the ways at a place, the places a
+person knows and the cooking tables are indexed or read sparsely. The hundred-floor world still pays
+for every recipe and fact a decision walks, which is the next measurement: over these first 20 days it
+is 1.99 ms of simulation a player-day, against the 0.45 the acceptance asks for.
 
 **The simulation's resident size is its own chronicle.** The world keeps its whole chronicle and
 propagation history in memory for the entire run: a checkpoint takes them out only to encode the
@@ -73,7 +86,8 @@ come first.
 daily snapshots at the measured rates; snapshots dominate by a factor of 17.
 
 **The first hard limits were not performance limits.** The name pool stopped at 1,000 players (lifted
-below); the runtime pack stops at floor 10; and the replay and metrics steps cannot hold the history.
+below); the runtime pack builds every authored floor on request; and the replay and metrics steps
+cannot hold the history.
 
 ## Done
 
@@ -212,13 +226,15 @@ below); the runtime pack stops at floor 10; and the replay and metrics steps can
    party behind the front are the next forms by size. Leaving a settled person's messages unread until their next
    full decision saves 13 percent at 500 people but was not kept: kept commitments fell 14 percent and career
    changes 3 percent beyond the seed spread.
-5. **Build floors 11 to 100 into the runtime pack.** Authored floor content costs about 2 MB a floor,
-   but the pack will not link without battle counterparts: floors 11 to 20 alone lack 20 lords, 20
-   named fish and 130 monsters, roughly 17 a floor and 1,500 for 90 floors. That is a content
-   program, best done by generating battle declarations from the floor tables the way
-   `frontier_scale` already generates the world side, and then reviewing a sample. After that, give a
-   floor nobody is on no scheduled work, and shard on floors (stored floor snapshots are already
-   independent worlds).
+5. **Build floors 11 to 100 into the runtime pack.** Done: the floor trees have carried their
+   world, battle and text declarations since the cards program, and a run or release that asks
+   with `--floors N` stages a manifest listing every floor to N, so the hundred link and run
+   while the shipped manifest keeps the ten the balance stages are written against. What remains
+   is to list the hundred in the shipped manifest at acceptance, give a floor nobody is on no
+   scheduled work, and shard on floors (stored floor snapshots are already independent worlds).
+   A 10,000-person, 100-floor screen reaches day 20 in 395 s of simulation at 1.66 GiB, and
+   over the same content the same run with ten built floors makes the same deaths, clears and
+   chronicle: the ninety empty floors cost nothing the simulation does.
 6. **Re-plan qualification at scale.** A 10,000-person world cannot be qualified with twenty full
    seeds. Qualify the mechanisms at 500 to 1,000 players, then run the target world a few times for
    resource and soundness, not completion statistics. Use `--metrics-only` for screens and the full
