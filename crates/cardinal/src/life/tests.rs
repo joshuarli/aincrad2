@@ -198,7 +198,7 @@ fn the_shipped_tree_has_the_crafts_and_the_life_of_its_first_floor() {
     assert_eq!(lights.iter().map(|tool|(tool.fuel.is_some(),tool.burn_minutes)).collect::<Vec<_>>(),[(false,180),(true,360)]);
     // A dish and a drink are each made by a recipe of their own, beside the recipes of the workshop.
     let makes=|kind:ItemKind|pack.recipes.iter().filter(|recipe|matches!(recipe.makes,Made::Item(item) if pack.items[item.index()].kind==kind)).count();
-    assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink),makes(ItemKind::Consumable)),(pack.dishes.iter().filter(|dish|!dish.genuine).count(),pack.drinks.len(),pack.remedies.len()),"every dish, drink and remedy has its recipe, but the genuine dishes of home, which are only found");
+    assert_eq!((makes(ItemKind::Food),makes(ItemKind::Drink),makes(ItemKind::Consumable)),(pack.dishes.iter().filter(|dish|!dish.genuine).count(),pack.drinks.len(),pack.remedies.iter().filter(|def|!matches!(def.kind,a2_content::RemedyKind::Arrow|a2_content::RemedyKind::SlingStone)).count()),"every dish, drink and remedy has its recipe but ammunition, which is bought and recovered, and the genuine dishes of home, which are only found");
     assert!(pack.dishes.iter().filter(|dish|dish.genuine).all(|dish|dish.home_food.is_some()&&pack.items[dish.item.index()].rarity==ItemRarity::Epic&&pack.items[dish.item.index()].sell_price==0),"a genuine dish is an epic one that is some dish of home");
     let loved:std::collections::BTreeSet<_>=pack.backgrounds.iter().flat_map(|background|&background.comfort_foods).collect();
     assert!(loved.iter().all(|food|pack.dishes.iter().any(|dish|dish.genuine&&dish.home_food==Some(**food))),"every comfort food a background names has its genuine dish");

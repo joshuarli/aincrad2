@@ -128,7 +128,7 @@ mod tests {
         let monster=|name:&str|pack.monsters.iter().find(|def|def.name==name).unwrap().id;
         assert_eq!(pack.hidden_rooms.iter().map(|room|(room.name.as_str(),room.location,room.difficulty,room.holds)).collect::<Vec<_>>(),
             [("dry-cistern",place("Town Watch Beat"),1100,RoomHolds::Rest),("silk-store",place("Burrow Depths"),1200,RoomHolds::Cache {col:400,item:None}),("old-guardroom",place("Burrow Depths"),1250,RoomHolds::Lair {monster:monster("Ruin Kobold Vanguard"),count:1}),("warren-window",place("Town Watch Beat"),300,RoomHolds::Quiet)]);
-        assert_eq!(pack.chances.iter().map(|def|(def.kind,def.amount)).collect::<Vec<_>>(),[(ChanceKind::Stranger,120),(ChanceKind::Collapse,200),(ChanceKind::Spring,250),(ChanceKind::Cache,150),(ChanceKind::Meeting,0)]);
+        assert_eq!(pack.chances.iter().map(|def|(def.kind,def.amount)).collect::<Vec<_>>(),[(ChanceKind::Stranger,120),(ChanceKind::Collapse,200),(ChanceKind::Spring,250),(ChanceKind::Cache,150),(ChanceKind::Meeting,0),(ChanceKind::Flooded,60)]);
         assert_eq!(pack.chance_places.iter().filter(|known|known.location==place("Burrow Depths")).map(|known|(known.kind,known.odds)).collect::<Vec<_>>(),[(ChanceKind::Collapse,40),(ChanceKind::Cache,25),(ChanceKind::Meeting,60),(ChanceKind::Spring,40),(ChanceKind::Stranger,30)]);
         // Where a trap is and where a room is are facts of the pack, each about its own kind of thing.
         for (name,about) in [("trap-set",a2_content::FactType::Trap),("hidden-room",a2_content::FactType::Room)] {

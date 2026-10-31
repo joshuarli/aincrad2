@@ -1814,13 +1814,13 @@ mod tests {
     #[test]
     fn words_parse_into_effects_and_into_what_a_rule_can_ask_about_them() {
         let fixture = Fixture::new("speech");
-        fixture.append("ability \"shout\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"allies\" range=\"close\"\n    effect \"warn\"\n    effect \"tell\" share=650\n}\nability \"point\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"enemy\" range=\"far\"\n    requires \"leads\"\n    effect \"order\"\n    effect \"order\" part=\"limb\"\n}\ndoctrine \"crier\" {\n    rule do=\"shout\" target=\"self\" when=\"and(cmp(watched-read, ge, const(2)), not(leads))\"\n    rule do=\"point\" when=\"leads\"\n    rule do=\"wait\"\n}\nspecies \"crier\" body=\"humanoid\" doctrine=\"crier\" {\n    gauges \"blood\"\n    ability \"shout\"\n    ability \"point\"\n}\n");
+        fixture.append("ability \"test-shout\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"allies\" range=\"close\"\n    effect \"warn\"\n    effect \"tell\" share=650\n}\nability \"test-point\" tags=\"speech\" {\n    intent \"speech\"\n    selector \"enemy\" range=\"far\"\n    requires \"leads\"\n    effect \"order\"\n    effect \"order\" part=\"limb\"\n}\ndoctrine \"test-crier\" {\n    rule do=\"test-shout\" target=\"self\" when=\"and(cmp(watched-read, ge, const(2)), not(leads))\"\n    rule do=\"test-point\" when=\"leads\"\n    rule do=\"wait\"\n}\nspecies \"test-crier\" body=\"humanoid\" doctrine=\"test-crier\" {\n    gauges \"blood\"\n    ability \"test-shout\"\n    ability \"test-point\"\n}\n");
         let (pack, _) = compile_battle_unlocked(&fixture.dir).unwrap();
         let ability = |name: &str| pack.abilities.iter().find(|ability| ability.name == name).unwrap();
-        assert_eq!(ability("shout").effects, [Effect::Warn, Effect::Tell { share: 650 }]);
-        assert_eq!(ability("point").effects, [Effect::Order { part: None }, Effect::Order { part: pack.tag("limb") }]);
-        assert_eq!(ability("point").requires, Predicate::Leads);
-        let doctrine = pack.doctrines.iter().find(|doctrine| doctrine.name == "crier").unwrap();
+        assert_eq!(ability("test-shout").effects, [Effect::Warn, Effect::Tell { share: 650 }]);
+        assert_eq!(ability("test-point").effects, [Effect::Order { part: None }, Effect::Order { part: pack.tag("limb") }]);
+        assert_eq!(ability("test-point").requires, Predicate::Leads);
+        let doctrine = pack.doctrines.iter().find(|doctrine| doctrine.name == "test-crier").unwrap();
         let Predicate::And(parts) = &doctrine.rules[0].when else { panic!("an and") };
         assert!(matches!(parts[0], Predicate::Cmp(Quantity::WatchedRead, Op::Ge, Quantity::Const(2))));
         assert!(matches!(&parts[1], Predicate::Not(inner) if **inner == Predicate::Leads));
