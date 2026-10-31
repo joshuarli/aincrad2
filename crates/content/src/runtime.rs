@@ -781,6 +781,12 @@ pub struct RuntimeRefs {
     storylets: Vec<RuntimeStorylet>,
     /// The floor each place was written under, by place; 0 for a place of no floor.
     location_floors: Vec<u8>,
+    /// Each floor's hub, by floor number: its first safe authored place.
+    floor_hubs: Option<Vec<Option<a2_base::ids::LocationId>>>,
+    /// The ways touching each place, by place, in the pack's order: both ends of each way.
+    edges_at: Option<Vec<Vec<a2_base::ids::EdgeId>>>,
+    /// How many ways the adjacency was resolved against.
+    edge_table: usize,
     /// The bosses in the order a front meets them: by the floor they stand on, one that
     /// bars a way before the one whose fall completes the floor, then by id.
     boss_order: Vec<BossId>,
@@ -803,7 +809,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), boss_order: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, boss_order: Vec::new(),
     } }
 }
 /// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
@@ -848,6 +854,11 @@ impl RuntimeRefs {
         bytes += backing(self.truths.capacity(), core::mem::size_of::<Option<Truth>>());
         bytes += backing(self.storylets.capacity(), core::mem::size_of::<RuntimeStorylet>());
         bytes += backing(self.location_floors.capacity(), 1) + backing(self.boss_order.capacity(), core::mem::size_of::<BossId>());
+        if let Some(hubs)=&self.floor_hubs {bytes += backing(hubs.capacity(), core::mem::size_of::<Option<LocationId>>());}
+        if let Some(ways)=&self.edges_at {
+            bytes += backing(ways.capacity(), core::mem::size_of::<Vec<a2_base::ids::EdgeId>>());
+            for ids in ways {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::EdgeId>());}
+        }
         bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
         bytes += backing(self.trait_steadiness.capacity(), core::mem::size_of::<bool>());
@@ -1006,6 +1017,14 @@ impl RuntimeRefs {
     pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
     /// The number of the floor a place was written under; 0 for a place of no floor.
     pub fn floor_of(&self, location: LocationId) -> u8 { self.location_floors.get(location.index()).copied().unwrap_or(0) }
+    /// Each floor's hub where the table was resolved: its first safe authored place.
+    pub fn floor_hub(&self, number: u8) -> Option<LocationId> { self.floor_hubs.as_ref().and_then(|hubs| hubs.get(usize::from(number)).copied().flatten()) }
+    /// The ways touching a place where the table was resolved against `edges` ways:
+    /// `None` when the table cannot say.
+    pub fn edges_at(&self, location: LocationId, edges: usize) -> Option<&[a2_base::ids::EdgeId]> {
+        let ways=self.edges_at.as_ref()?;
+        (ways.len() > location.index() && self.edge_table == edges).then(|| ways[location.index()].as_slice())
+    }
     /// Progression order includes only bosses on built floors. Floorless fixtures
     /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
@@ -1160,6 +1179,18 @@ impl Content {
         runtime.location_floors = vec![0; self.locations.len()];
         // A small fixture may name a floor's places without defining them.
         for floor in &self.floors { for location in &floor.locations { if let Some(slot) = runtime.location_floors.get_mut(location.index()) { *slot = floor.number; } } }
+        let mut floor_hubs=vec![None;usize::from(u8::MAX)+1];
+        for floor in &self.floors {
+            floor_hubs[usize::from(floor.number)]=floor.locations.iter().copied().find(|location|self.locations.get(location.index()).is_some_and(|place|place.safe&&!self.is_retired(*location)));
+        }
+        runtime.floor_hubs=Some(floor_hubs);
+        let mut edges_at=vec![Vec::new();self.locations.len()];
+        for edge in &self.edges {
+            if let Some(at)=edges_at.get_mut(edge.from.index()) {at.push(edge.id);}
+            if edge.to!=edge.from && let Some(at)=edges_at.get_mut(edge.to.index()) {at.push(edge.id);}
+        }
+        runtime.edges_at=Some(edges_at);
+        runtime.edge_table=self.edges.len();
         let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();

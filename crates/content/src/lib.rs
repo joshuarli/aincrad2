@@ -260,13 +260,18 @@ impl Content {
 
     /// The first authored safe location is the floor's only teleport hub.
     pub fn floor_hub(&self,number:u8)->Option<a2_base::ids::LocationId> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(hub)=self.runtime.floor_hub(number) {return Some(hub);}
         self.floors.iter().find(|floor|floor.number==number)?.locations.iter().copied().find(|location|self.locations[location.index()].safe&&!self.is_retired(*location))
     }
     /// A teleport connects two distinct floor hubs, never two places on one floor.
     pub fn hub_travel_fee(&self,from:a2_base::ids::LocationId,to:a2_base::ids::LocationId)->Option<u32> {
         if from==to||self.tuning.gate_fee==0 {return None;}
-        let source=self.floors.iter().find(|floor|floor.locations.contains(&from))?.number;
-        let destination=self.floors.iter().find(|floor|floor.locations.contains(&to))?.number;
+        let source=self.runtime.floor_of(from);
+        let destination=self.runtime.floor_of(to);
+        let (source,destination)=if source!=0&&destination!=0 {(source,destination)} else {
+            (self.floors.iter().find(|floor|floor.locations.contains(&from))?.number,self.floors.iter().find(|floor|floor.locations.contains(&to))?.number)
+        };
         (source!=destination&&self.floor_hub(source)==Some(from)&&self.floor_hub(destination)==Some(to)).then_some(u32::from(self.tuning.gate_fee))
     }
     /// An empty pack, for kernel tests that need no content.

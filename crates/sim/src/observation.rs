@@ -172,18 +172,22 @@ impl World {
         // Whom the person attends to is read once for the crime board and the company alike.
         let attended=self.attended_players(player);
         let mut routes=Vec::new();let mut barred=Vec::new();
-        for edge in &self.content.edges {
-            let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{continue;};
-            if self.content.is_retired(edge.id) {continue;}
+        let mut take_way=|edge:&a2_content::EdgeDef| {
+            let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return;};
+            if self.content.is_retired(edge.id) {return;}
             let open=self.edge_open(edge);
             if !open {
                 if !edge.hidden {
                     barred.push(BarredRoute {to,by:match edge.opens {a2_content::Opens::Fallen(boss)=>Some(boss),_=>None}});
                 }
-                continue;
+                return;
             }
-            if edge.hidden&&!self.knows_route(id,location,to) {continue;}
+            if edge.hidden&&!self.knows_route(id,location,to) {return;}
             routes.push(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(location,to).expect("instant routes connect floor hubs")}else{0},to,minutes:edge.minutes});
+        };
+        match self.content.runtime.edges_at(location,self.content.edges.len()) {
+            Some(ids)=>for edge in ids.iter().map(|id|&self.content.edges[id.index()]) {take_way(edge);},
+            None=>for edge in &self.content.edges {take_way(edge);},
         }
         let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
