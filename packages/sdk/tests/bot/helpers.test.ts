@@ -48,7 +48,7 @@ type ObservationOverrides = Omit<Partial<Observation>, "self" | "here" | "map"> 
 };
 
 const repository = resolve(import.meta.dir, "../../../..");
-const rustObservation = validateObservationWire(readJson(resolve(repository, "tests/conformance/full-observation-v43.json")));
+const rustObservation = validateObservationWire(readJson(resolve(repository, "tests/conformance/full-observation-v46.json")));
 const pairedHiddenWorlds = readPairedHiddenWorlds(resolve(repository, "tests/conformance/paired-hidden-worlds-v43.json"));
 
 function observation(overrides: ObservationOverrides = {}): Observation {
@@ -149,7 +149,7 @@ describe("bot_helpers", () => {
     const originalDecision = navigateKnownMap(pairedHiddenWorlds.observation, hiddenDestination);
     const restoredDecision = navigateKnownMap(restored, hiddenDestination);
 
-    expect(rustObservation.protocol).toBe(43);
+    expect(rustObservation.protocol).toBe(46);
     expect(pairedHiddenWorlds.protocol).toBe(43);
     expect(pairedHiddenWorlds.saveFormat).toBe(77);
     expect(pairedHiddenWorlds.hiddenTruths).toHaveLength(2);
