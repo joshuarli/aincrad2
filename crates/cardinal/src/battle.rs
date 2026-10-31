@@ -20,7 +20,7 @@ use crate::source::*;
 pub mod lint;
 pub mod text;
 
-const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state", "work-bout"];
+const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "variant", "species", "spec", "zone-state", "work-bout"];
 /// Declarations that carry no id of their own. A `boss` at the top level is a bridge
 /// entry that lives beside the boss it is about instead of inside the bridge block.
 const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge", "boss"];
@@ -823,6 +823,25 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             }
         }
         pack.doctrines.push(def);
+    }
+
+    for source in of("variant") {
+        let at = At::top(source);
+        at.allow(&["prefix", "chance", "status", "ability", "commander"], &["attribute-scale", "gauge-scale"])?;
+        let mut def = VariantDef { name: source.name()?.to_owned(), prefix: at.need_str("prefix")?.to_owned(), chance: at.int_or("chance", 0)?, commander: at.prop_bool("commander")?, ..VariantDef::default() };
+        for scale in at.named("attribute-scale") {
+            def.attribute_scales.push((AttributeId(names.get(scale, "attribute", scale.arg_str(0)?)? as u8), scale.arg_int(1)?));
+        }
+        for scale in at.named("gauge-scale") {
+            def.gauge_scales.push((names.gauge(scale, scale.arg_str(0)?)?, scale.arg_int(1)?));
+        }
+        if let Some(status) = at.kid("status")? {
+            def.status = Some((names.status(status, status.need_str("name")?)?, status.int_or("stacks", 1)? as u8));
+        }
+        if let Some(name) = at.prop_str("ability") {
+            def.ability = Some(names.ability(at, name)?);
+        }
+        pack.variants.push(def);
     }
 
     for source in of("species") {

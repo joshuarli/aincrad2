@@ -312,6 +312,7 @@ impl BattlePack {
         for species in &self.species {
             reference(species.body.index(), self.bodies.len(), "body plan")?;
             reference(species.doctrine.index(), self.doctrines.len(), "doctrine")?;
+            if let Some(secondary) = species.secondary_doctrine { reference(secondary.index(), self.doctrines.len(), "secondary doctrine")?; }
             require(species.attributes.len() == self.attributes.len(), "species attributes have the wrong width")?;
             require(species.damage_scale >= 0, "species damage scale must be nonnegative")?;
             self.tags_reference(&species.tags)?;
@@ -350,6 +351,13 @@ impl BattlePack {
                     require(permille_fits(part.integrity, bulk), "species part integrity exceeds i32")?;
                 }
             }
+        }
+        for variant in &self.variants {
+            require((0..=1000).contains(&variant.chance), "variant chance is a permille")?;
+            for &(attr, scale) in &variant.attribute_scales { reference(usize::from(attr.0), self.attributes.len(), "variant attribute")?; require(scale > 0, "variant attribute scale must be positive")?; }
+            for &(gauge, scale) in &variant.gauge_scales { self.gauge(gauge)?; require(scale > 0, "variant gauge scale must be positive")?; }
+            if let Some((status, _)) = variant.status { reference(status.index(), self.statuses.len(), "variant status")?; }
+            if let Some(ability) = variant.ability { self.ability(ability)?; }
         }
         Ok(())
     }

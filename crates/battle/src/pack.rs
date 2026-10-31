@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 22;
+pub const BATTLE_PACK_FORMAT: u32 = 23;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -44,6 +44,7 @@ pub struct BattlePack {
     pub facts: Vec<FactDef>,
     pub doctrines: Vec<DoctrineDef>,
     pub species: Vec<SpeciesDef>,
+    pub variants: Vec<VariantDef>,
     pub spec_nodes: Vec<SpecNodeDef>,
     pub zone_tags: Vec<ZoneTagDef>,
     pub reactions: Vec<EnvReactionDef>,
@@ -1184,6 +1185,42 @@ impl Default for SpeciesDef {
     fn default()->Self {Self {decisive:false,commander:false,damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),secondary_doctrine:None,tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
 }
 
+/// A rare prefix applied when an encounter is spawned: scaled strength, an extra
+/// move, a status, and commander for a pack leader. Data, not code.
+#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub struct VariantDef {
+    pub name: String,
+    pub prefix: String,
+    /// Permille chance per spawn draw.
+    pub chance: i32,
+    /// Attribute and gauge scales, permille.
+    pub attribute_scales: Vec<(AttributeId, i32)>,
+    pub gauge_scales: Vec<(GaugeId, i32)>,
+    pub status: Option<(StatusId, u8)>,
+    pub ability: Option<AbilityId>,
+    pub commander: bool,
+}
+
+impl BattlePack {
+    /// Applies a variant to a combatant setup: scales attributes from the species base,
+    /// adds the variant status and ability, and makes a commander the side's leader.
+    pub fn apply_variant(&self, setup: &mut crate::setup::CombatantSetup, variant: &VariantDef) {
+        let species = &self.species[setup.species.index()];
+        for &(attr, scale) in &variant.attribute_scales {
+            let base = setup.attributes.iter().find(|(id, _)| *id == attr).map(|(_, value)| *value).unwrap_or_else(|| species.attributes.get(usize::from(attr.0)).copied().unwrap_or(1000));
+            let scaled = crate::num::pm(base, scale);
+            if let Some(entry) = setup.attributes.iter_mut().find(|(id, _)| *id == attr) { entry.1 = scaled; } else { setup.attributes.push((attr, scaled)); }
+        }
+        if let Some((status, stacks)) = variant.status {
+            if !setup.start_statuses.iter().any(|(id, _)| *id == status) { setup.start_statuses.push((status, stacks)); }
+        }
+        if let Some(ability) = variant.ability {
+            if !setup.build.abilities.contains(&ability) { setup.build.abilities.push(ability); }
+        }
+        if variant.commander { setup.leader = true; }
+    }
+}
+
 /// Something a person has made their own beyond what their weapon teaches everyone. A
 /// node is held at a level from 1 to `levels`; what it gives applies only while its
 /// holder has a weapon of `requires_family` in hand, when it names one.
@@ -1329,11 +1366,11 @@ mod strict_decode_tests {
     }
 
     #[test]
-    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_22() {
+    fn boss_phase_layout_rejects_format_17_and_roundtrips_format_23() {
         let mut old = Vec::from(BATTLE_PACK_MAGIC);
         old.extend_from_slice(&17u32.to_le_bytes());
         old.push(0xff);
-        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 22 })));
+        assert!(matches!(BattlePack::from_bytes(&old), Err(LoadError::Format { found: 17, expected: 23 })));
 
         let mut pack = BattlePack::default();
         pack.bridge = Some(BridgeDef {

@@ -442,6 +442,19 @@ mod completion {
     }
 
     #[test]
+    fn variant_scales_attributes_adds_status_ability_and_leads() {
+        let (pack, mut setup) = weapons(Delivery::Contact);
+        let variant = crate::pack::VariantDef { name: "alpha".into(), prefix: "Alpha".into(), chance: 10, attribute_scales: vec![(crate::ids::AttributeId(0), 1500)], gauge_scales: vec![], status: None, ability: Some(crate::ids::AbilityId(1)), commander: true };
+        assert!(setup.combatants[0].attributes.is_empty());
+        assert!(!setup.combatants[0].leader);
+        let mut setup = setup.combatants[0].clone();
+        pack.apply_variant(&mut setup, &variant);
+        assert_eq!(setup.attributes, vec![(crate::ids::AttributeId(0), 1500)]);
+        assert_eq!(setup.build.abilities, vec![crate::ids::AbilityId(1)]);
+        assert!(setup.leader);
+    }
+
+    #[test]
     fn delivery_clock_bounds_reject_unrepresentable_travel_and_bound_sustain_interval() {        for sustained in [false,true] {
             let (mut pack,setup)=weapons(if sustained {Delivery::Sustained {interval_ticks:u32::MAX}}else {Delivery::Projectile {travel_ticks:u32::MAX}});if sustained {pack.abilities[1].active=3;}
             let mut battle=Battle::new(&pack,&setup,Recorder::Log);let request=offered(&mut battle);let selected=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)).unwrap();battle.submit(request.actor,choose(selected)).unwrap();

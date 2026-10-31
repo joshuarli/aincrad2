@@ -62,10 +62,12 @@ pub enum RngTag {
     Stalking = 32,
     /// Blight and strays in gardens, per plot and day.
     Garden = 33,
+    /// Whether an encounter carries a monster variant, per episode and encounter.
+    Variant = 34,
 }
 
 impl RngTag {
-    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking, Self::Garden];
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking, Self::Garden, Self::Variant];
     pub fn name(self) -> &'static str { match self {
         Self::Crime => "crime",
         Self::Spawn => "spawn",
@@ -100,6 +102,7 @@ impl RngTag {
         Self::Gender => "gender",
         Self::Stalking => "stalking",
         Self::Garden => "garden",
+        Self::Variant => "variant",
     } }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
 }
@@ -271,9 +274,10 @@ mod tests {
                 RngTag::Gender => ("gender", 31),
                 RngTag::Stalking => ("stalking", 32),
                 RngTag::Garden => ("garden", 33),
+                RngTag::Variant => ("variant", 34),
             }
         }
-        assert_eq!(RngTag::ALL.len(), 33);
+        assert_eq!(RngTag::ALL.len(), 34);
         for (index, &tag) in RngTag::ALL.iter().enumerate() {
             let (name, number) = expected(tag);
             assert_eq!(number, index as u64 + 1, "missing or reordered RNG tag");

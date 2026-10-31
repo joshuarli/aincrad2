@@ -133,7 +133,10 @@ from anyone else it does nothing). A taunt is an `apply-status` of a status with
   ticks later (damage, wound, sever, repeat, `apply-status`, constant-amount gauge effects on the target, and `if` over target
   facts only). A `ranged`-tagged projectile is a missile: it shoots at a penalty when engaged
   (`ranged-engaged-penalty`) and on dim ground (`missile-dim-penalty`), and guards work against it.
-  Reach 2 is a missile weapon (bow, crossbow, sling); thrown weapons reach close. `delivery "sustained" interval-ticks=N` needs a positive `active` phase and
+  Reach 2 is a missile weapon (bow, crossbow, sling); thrown weapons reach close. A `variant` block
+  names a rare prefix (`prefix`, per-mille `chance`, `attribute-scale`, `gauge-scale`, `status`,
+  `ability`, `commander`): applied to a `Setup` it scales strength, adds a move and a status,
+  and makes a commander the leader. `delivery "sustained" interval-ticks=N` needs a positive `active` phase and
   may own damage, gauge, `if`, `repeat` and `apply-status` effects whose status has no
   periodic or trigger effects. Neither supports a `reaction`; zones, source mutations,
   `regrow` and `replace-source` are refused.
