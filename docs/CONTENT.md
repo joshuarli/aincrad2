@@ -44,8 +44,9 @@ falls. The labyrinth's levels climb by visible stairs to the floor boss's room. 
 boss's fall opens the stair from that room to the next floor's hub, and every pair of
 opened hubs is joined by a gate that costs `gate-fee` a traveller; a group crosses only if
 each member can pay. The fall of the highest floor's boss ends the run
-(`final-boss-ends-run`); `worldlab --floors` runs a world to a lower floor than the
-highest built. A first floor that stands uncleared for `stall-days-first` days, or a later
+(`final-boss-ends-run`); `worldlab --floors N` builds the tree's floors 1 to N, whether the
+manifest lists them or leaves them unbuilt, and runs the world to that floor. A first floor
+that stands uncleared for `stall-days-first` days, or a later
 floor for `stall-days` after its stair opened, ends the run as stalled (all in
 `rules/world/tuning.kdl`).
 

@@ -23,8 +23,9 @@ a2-cardinal release diff BASELINE CANDIDATE [--json]  identified profile, effect
   producer performs no retuning; the loader never reapplies the report.
 - **Population and floors.** `--players N` and `--floors N` are applied to the world before dependent
   packs compile. Population keeps the authored cast truncation and fails if it is below the authored
-  players or above the generated names. Floor selection keeps the built floors through N, keeps all
-  definitions and IDs, and rebuilds runtime indexes and boss ordering. Both are frozen into the artifact,
+  players or above the generated names. Floor selection lists the tree's floors 1 to N when the tree
+  holds them all, keeps the built floors through N, and lets the compiler assign the dense IDs of the
+  expanded manifest; runtime indexes and boss ordering are rebuilt. Both are frozen into the artifact,
   not changed after loading.
 - **Overlays.** `--overlay` may repeat and its order is authoritative. World patches and story overlays use
   the compiler's existing semantics; battle and text overlays fail explicitly because those compilers
