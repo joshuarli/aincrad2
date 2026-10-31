@@ -211,6 +211,10 @@ floor 2 opened, and is not on the critical path as defined here).
   floors, shipped pack, no overlay): floor 5 fell in 20 of 20 and 20 of 20 (Wilson 95 percent interval 84 to 100
   percent on each set), the latest on day 75. The 60-day horizon on the same seeds would have passed 17 of 20 and 12
   of 20, so the clears sit at its edge, not in the middle.
+- After the raid-board read at episode end, fresh seeds 449 to
+  468 (500 people, five floors, 90 days, `batch --screen --chronicle-window 2`, release) cleared floor 5 in 20 of
+  20 (Wilson 95 percent interval 84 to 100 percent), latest day 67, deaths 48 to 82. The loop screens in 33.26 s
+  of CPU a seed, down from 36.16.
 - The level-based marker bands in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) predate the
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
