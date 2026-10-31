@@ -11,7 +11,8 @@ DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
-        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental
+        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
+        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -85,6 +86,25 @@ refs: ## Reference runs for lanes (seeds 1, 3, 5): runs/refN/{r1,r3,r5} and the 
 release: ## Freeze all six packs into an immutable artifact (RELEASE_OUT=dir, PLAYERS=n, FLOORS=n)
 	cargo build --profile iteration -p a2-cardinal
 	target/iteration/a2-cardinal release build content --out "$(RELEASE_OUT)" $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),)
+
+# ── Tolbana MVP ───────────────────────────────────────────────────────────────
+mvp-release: ## Freeze the 20-person Tolbana MVP release under target/mvp/releases/
+	@scripts/mvp/realm.sh release
+
+mvp-setup: ## Initialize the isolated PostgreSQL realm and claim Kirito
+	@scripts/mvp/realm.sh setup
+
+mvp-dev: ## Start the MVP server and gateway (the 2D client follows in M2)
+	@scripts/mvp/realm.sh dev
+
+mvp-smoke: ## Prove the 20-person realm, the gateway observation and checkpoint recovery
+	@scripts/mvp/realm.sh smoke
+
+mvp-reset: ## Remove only the Tolbana MVP realm, its database and its state
+	@scripts/mvp/realm.sh reset
+
+mvp-roster: ## Print the committed MVP roster and activity
+	@scripts/mvp/realm.sh roster
 
 content: battle-content ## Compile the world pack and the battle packs from content/ into target/content/
 	cargo run --quiet --release -p a2-cardinal -- build content -o target/content/world.pack

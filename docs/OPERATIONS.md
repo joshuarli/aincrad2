@@ -80,6 +80,9 @@ stops the writer. `a2-server drain DATABASE_URL REALM` from another terminal tak
 new fence, recovers and drains; the older daemon stops at its next mutation.
 `health` shows paused state, queue counts, publication backlog, committed horizon and
 position from one committed MVCC snapshot, without waiting on the writer's row lock.
+`roster` verifies the committed checkpoint and journal like a writer takeover, without
+taking the fence or advancing, and prints each actor's name, location, controller and activity.
+It is a local operator view, not a controller route.
 
 ## Local gateway and SDK
 
@@ -157,6 +160,39 @@ publication backlog, journal payloads, checkpoints and database waits. Exhaustin
 causal work records a pause; so does a publication backlog with no room for a bounded
 receipt and projection batch. Commits require synchronous WAL acknowledgement. These
 limits are not gameplay tuning.
+
+## Tolbana MVP realm
+
+The playable MVP is an ordinary immutable release plus a dedicated, isolated development realm. It
+does not use the default content population or the default database.
+
+Prerequisites: Rust (the pinned toolchain), Docker with Compose, `curl` and `jaq`. The first run pulls
+`postgres:18`.
+
+```sh
+make mvp-release   # freeze Floor 1, 20 players, Tolbana start under target/mvp/releases/
+make mvp-setup     # start the isolated PostgreSQL, init the realm, claim Kirito
+make mvp-dev       # start the writer and loopback gateway again, if they are not running
+make mvp-roster    # print the committed actors, locations, controllers and activities
+make mvp-smoke     # assert 20 actors, a live observation and checkpoint recovery
+make mvp-reset     # remove only this realm, its volume and .work/mvp state
+```
+
+The database project is `aincrad-tolbana-mvp` on `127.0.0.1:55433`, its volume is
+`aincrad-tolbana-mvp-data`, the realm is `tolbana-mvp`, the release is the directory named by
+`target/mvp/current` under `target/mvp/releases/`, the gateway is `127.0.0.1:8787`, the seed is `1`,
+and the claimed profile is `mvp-kirito` (actor 7 in the current cast, resolved from the release
+rather than hard-coded by clients). Runtime state, logs and smoke artifacts live under `.work/mvp/`.
+
+`mvp-setup` reuses the current release when it exists and checks its id against the durable realm;
+`mvp-reset` keeps built releases and only retires the realm. A built release is immutable, so a
+rebuilt artifact gets its own id-keyed directory instead of replacing the artifact an initialized
+realm points at. The server binds its executable identity to the realm, so a realm cannot recover
+under a rebuilt `a2-server`: after changing Rust sources or the release, run `make mvp-release` when
+the content changed, then `make mvp-reset` and `MVP_REBUILD_TOOLS=1 make mvp-setup` rather than
+forcing recovery under a different binary. `mvp-smoke` writes a checkpoint, stops and restarts the
+same writer binary, and checks the recovered position, population and claim; it therefore takes over
+the writer for a moment. The old `game/` prototype is not part of this path.
 
 ## Commands and receipts
 

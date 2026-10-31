@@ -51,6 +51,12 @@ impl ReceiptState {
 pub struct Receipt { pub request_id: String, pub state: ReceiptState, pub normalized_order:Option<u32>, pub position: Option<String>, pub reason: Option<String>, pub result:Option<TurnReport> }
 #[derive(Clone, Debug, Serialize)]
 pub struct Health { pub realm: String, pub epoch: String, pub position: String, pub horizon: SimInstant, pub mode: String, pub pending: i64, pub unpublished: i64 }
+/// One player as the local operator sees the committed realm. This is not a controller
+/// view: it names the location and activity, and no client route serves it.
+#[derive(Clone, Debug, Serialize)]
+pub struct RosterActor { pub id: PlayerId, pub name: String, pub location: a2_base::ids::LocationId, pub location_name: String, pub controller: String, pub alive: bool, pub activity: Option<a2_protocol::Action>, pub activity_ends: Option<a2_base::SimTime> }
+#[derive(Clone, Debug, Serialize)]
+pub struct RealmRoster { pub realm: String, pub release: Digest, pub position: String, pub horizon: SimInstant, pub players: Vec<RosterActor> }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Event { pub id: String, pub payload: PublicationPayload }
 #[derive(Clone,Debug,Serialize,Deserialize)]
@@ -105,6 +111,28 @@ impl Store {
         // a speculative writer's row lock, including during slow persistence.
         let head=self.client.query_one("SELECT epoch,position,horizon,mode,(SELECT count(*) FROM command_requests WHERE realm=$1 AND state IN ('received','accepted')),(SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered) FROM realm_head WHERE realm=$1", &[&realm]).map_err(db)?;
         Ok(Health { realm:realm.into(), epoch:head.get::<i64>(0).to_string(), position:head.get::<i64>(1).to_string(), horizon:decode(head.get::<Vec<u8>>(2).as_slice())?, mode:head.get(3), pending:head.get(4), unpublished:head.get(5) })
+    }
+    /// Read the committed realm at its journal head without taking the writer's fence or
+    /// advancing anything. The recovery replay is the same one `serve` performs, so this
+    /// also proves a checkpoint and its journal can be loaded by this executable.
+    pub fn roster(&mut self, realm: &str) -> Result<RealmRoster> {
+        let (release, session, position, _) = recover(self, realm)?;
+        let content = release.packs().content();
+        let players = session.world.players.iter().map(|player| {
+            let location = player.body.location;
+            let controller = match player.controller { a2_sim::Controller::Heuristic => "heuristic", a2_sim::Controller::External(_) => "external" };
+            RosterActor {
+                id: player.id,
+                name: content.names[player.name.index()].clone(),
+                location,
+                location_name: content.locations[location.index()].name.clone(),
+                controller: controller.into(),
+                alive: player.is_alive(),
+                activity: player.activity.as_ref().map(|activity| activity.action.clone()),
+                activity_ends: player.activity.as_ref().map(|activity| activity.ends),
+            }
+        }).collect();
+        Ok(RealmRoster { realm: realm.into(), release: release.id(), position: position.to_string(), horizon: session.now(), players })
     }
     pub fn receipt(&mut self, realm: &str, principal: &str, request_id: &str) -> Result<Receipt> {
         self.client.query_opt("SELECT request_id,state,normalized_order,position,reason,result FROM command_requests WHERE realm=$1 AND principal=$2 AND request_id=$3", &[&realm,&principal,&request_id]).map_err(db)?.as_ref().ok_or_else(||"receipt not found for principal".into()).and_then(receipt)

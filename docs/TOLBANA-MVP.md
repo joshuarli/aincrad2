@@ -4,7 +4,9 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D222](DECISIONS.md#d222--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0 complete. M1 is the real 20-person Tolbana realm.
+Status, 2026-10-31: M0 and M1 complete. The 20-person Tolbana realm boots on the real writer and
+gateway, claims Kirito as actor 7, and recovers from a checkpoint. M2 is the authored scene and the 2D
+map.
 
 ## 1. What the repository already provides
 
@@ -48,7 +50,9 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
   valid pack at that frozen count; there are no generated friend groups because there are no
   generated slots. The rest of Floor 1 is untouched.
 - `make mvp-release` freezes all packs with `a2-cardinal release build content --players 20
-  --floors 1 --overlay mvp/tolbana.kdl`. The artifact is `target/mvp/release.a2`.
+  --floors 1 --overlay mvp/tolbana.kdl`. The artifact is `target/mvp/releases/<release-id>`;
+  `target/mvp/current` names the release that setup and development use. A built release is never
+  replaced in place, so an initialized realm keeps the exact artifact it points at.
 - The twenty actors are the first twenty present cast. At this revision that is Agil, Argo, Asuna,
   Coper, Diavel, Lind, Kibaou, Kirito, Klein, Dale, Harry One, Dynamm, Kunimittz, Issin, Lisbeth,
   Nishida, Sachi, Keita, Tetsuo and Sasamaru. Kirito is the claimable seeded actor; his numeric slot
@@ -60,8 +64,25 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
   through the writer, or the equivalent bridge profile operation later). No twenty-first actor is
   admitted, and no test-only mutation builds the world after the first checkpoint.
 
-`make mvp-setup` builds and initializes; `make mvp-dev` starts the server, gateway and (from M2) the
-client; `make mvp-smoke` proves the realm; `make mvp-reset` retires only this realm.
+`make mvp-setup` initializes the realm, building the release if none exists; `make mvp-dev` starts
+the server, gateway and (from M2) the client; `make mvp-smoke` proves the realm; `make mvp-reset`
+retires only this realm.
+
+The implemented M1 path is:
+
+```sh
+make mvp-release
+make mvp-setup
+make mvp-roster
+make mvp-smoke
+```
+
+M1 evidence: `a2-cardinal release verify` accepts release
+`1296944c…5fd793` with 20 players, one floor and the `mvp/tolbana.kdl` overlay; `a2-server roster`
+shows twenty actors in Tolbana, actor 7 (Kirito) external and nineteen heuristic, several already on
+their first real activity; the gateway returns a 17 KB actor-scoped observation at protocol 46;
+`mvp-smoke` stops and restarts the writer after a checkpoint and recovers at the same release,
+population and claim. Artifacts are under `.work/mvp/smoke/`.
 
 ## 3. Ownership boundary
 
@@ -345,7 +366,7 @@ slices.
 | | Slice | Status |
 |---|---|---|
 | M0 | this design, D222, roadmap, library choice, acceptance skeleton | done 2026-10-31 |
-| M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | next |
+| M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | done 2026-10-31 |
 | M2 | authored scene, deterministic geometry, Phaser map, camera and controls | |
 | M3 | authoritative movement, persistence, interpolation, reconciliation | |
 | M4 | living inhabitants from real activities | |

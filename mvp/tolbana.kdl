@@ -1,0 +1,7 @@
+pack "world"
+
+patch population {
+    count 20
+    friend-count 0
+    start "Tolbana"
+}
