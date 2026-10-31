@@ -86,6 +86,11 @@ fn dependencies(_: &Lab, _: bool) -> SuiteResult {
             return Err(format!("{krate} reaches {forbidden} through non-dev dependencies"));
         }
     }
+    for (krate, forbidden) in [("a2-sim", &["a2-analysis", "a2-story", "a2-worldlab", "minijinja"][..])] {
+        if let Some(next) = graph.reachable_from(krate)?.iter().find(|next| forbidden.contains(&next.as_str())) {
+            return Err(format!("{krate} reaches {next}; the simulation must not link the export, recognition or render stack"));
+        }
+    }
     for (krate, allowed) in [
         ("a2-runtime", &["a2-base", "a2-content", "a2-protocol", "a2-sim", "a2-battle", "a2-agent", "serde", "postcard", "blake3"][..]),
         ("a2-server", &["a2-base", "a2-protocol", "a2-runtime", "a2-release", "a2-sim", "serde", "serde_json", "postcard", "blake3", "postgres-protocol"][..]),
