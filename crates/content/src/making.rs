@@ -58,10 +58,10 @@ impl Content {
     /// Whether an ingredient may be put into a recipe at all: a preparation hazard needs its
     /// step, and a poisonous look-alike is left out of anything swallowed.
     pub fn sound_in(&self, recipe: RecipeId, item: ItemKindId) -> bool {
-        let poisonous_double=self.poisonous_lookalike(item);
-        if poisonous_double&&self.made_to_swallow(recipe) {return false;}
+        if !self.made_to_swallow(recipe) {return true;}
+        if self.poisonous_lookalike(item) {return false;}
         let Some(step) = self.hazard(item).and_then(|hazard| hazard.prepare) else { return true };
-        !self.made_to_swallow(recipe) || self.performs(recipe, step)
+        self.performs(recipe, step)
     }
     /// Whether a recipe makes something to be eaten or drunk, which is what a hazard in an
     /// ingredient matters to: a net woven of shoots or a salve is not swallowed.

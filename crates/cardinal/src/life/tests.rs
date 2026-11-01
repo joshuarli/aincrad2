@@ -687,6 +687,8 @@ fn poisonous_lookalikes_have_no_cooked_dish_and_cannot_enter_food_recipes() {
     pack.recipes[recipe_id.index()].ingredients[0].0=IngredientNeed::Item(double);
     assert!(pack.validate_countryside().unwrap_err().contains("cannot be used in a food or drink recipe"));
     assert!(!pack.sound_in(recipe_id,double));
+    let part=pack.recipes.iter().find(|recipe| matches!(recipe.makes,Made::Part(_))).expect("a part recipe");
+    assert!(pack.sound_in(part.id,double),"a part is not swallowed, so nothing in it is a hazard");
 }
 
 #[test]
