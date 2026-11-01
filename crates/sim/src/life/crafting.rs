@@ -479,10 +479,11 @@ impl World {
         if let Some(at)=CRAFTS.iter().position(|name|self.content.runtime.skill(*name)==Some(craft)) {
             // Work better than a shop's plain, and better than anyone's of the craft so far, is
             // told: everyone's tally of the craft says what the best so far was.
-            let best=self.players.iter().filter_map(|player|player.making.works.made[at].iter().rposition(|count|*count>0)).max().map_or(0,|best|best+1);
+            let best=usize::from(self.made_best[at]);
             if grade>PLAIN&&usize::from(grade)>best {
                 self.record(Receipt::FinestYet {maker:id,recipe_and_grade:crate::life::making::finest_value(def.id,grade)},self.players[id.index()].body.location);
             }
+            self.made_best[at]=self.made_best[at].max(grade);
             let made=&mut self.players[id.index()].making.works.made[at][usize::from(grade.clamp(1,5))-1];
             *made=made.saturating_add(1);
         }

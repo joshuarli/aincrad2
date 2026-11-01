@@ -139,6 +139,8 @@ pub struct World {
     pub traps:Vec<crate::dungeon::TrapState>, pub rooms:Vec<crate::dungeon::RoomState>,
     /// The recipes something has been made by, ascending.
     pub first_made:Vec<RecipeId>,
+    /// The best grade of work made of each craft yet, by craft: a piece is told only when it beats this.
+    #[serde(skip)] pub(crate) made_best:[u8; crate::life::crafting::CRAFTS.len()],
     /// Every count of something made or caught that is followed from hand to hand, by its id.
     pub lots:Vec<crate::life::Lot>,
     /// One state for each garden plot of the pack, and what the gardens have come to.
@@ -233,11 +235,21 @@ impl World {
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_window:None,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Vec::new(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
+        world.made_best=world.best_work();
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         world
+    }
+    fn best_work(&self)->[u8;crate::life::crafting::CRAFTS.len()] {
+        let mut best=[0u8;crate::life::crafting::CRAFTS.len()];
+        for player in &self.players {
+            for (at,grades) in player.making.works.made.iter().enumerate().take(best.len()) {
+                if let Some(top)=grades.iter().rposition(|count|*count>0) {best[at]=best[at].max(u8::try_from(top+1).expect("a grade fits"));}
+            }
+        }
+        best
     }
     fn spawn(&mut self,given:&[(PlayerId,crate::sheet::Sheet)]) {
         let population=self.content.population.clone();
@@ -390,6 +402,7 @@ impl World {
         let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
         world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
         world.guild_deed_totals=world.counted_guild_deeds();
+        world.made_best=world.best_work();
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
