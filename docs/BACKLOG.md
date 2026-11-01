@@ -36,11 +36,13 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   growth is in the mind, not the world. Review goes from 14.5 to 80.9 s (5.6 times, 124 allocation
   requests a call against 52) and decision from 30.8 to 123.9 (4.0 times, 142 against 73), while
   view 2.0, apply 2.0 and event 1.9 grow only with the decisions and the crowd. The hottest leaves
-  are the map's `ways()` bitset scan behind `known_routes` (18.5 thousand samples), the cooking
+  were the map's `ways()` bitset scan behind `known_routes` (18.5 thousand samples), the cooking
   candidate walking every cooking recipe (`cookings`, `sound_in`, `makes_dish`, `public_station`,
   `ingredients_from`), `observe_facts` on the daily review, and the inventory iterator. The map's
-  scan is the first exact fix: a sorted drawn-way list beside the bitset, or a bound on the words
-  scanned, changes no choice.
+  scan is fixed: lifting the set bits out of each word rather than testing every id took the
+  100-floor run from 401–433 to 363–365 s user, with the same final hash, state size and memory,
+  and left ten floors unchanged at 160 s (2026-11-01). The cooking candidate walk is the next
+  exact fix.
 - **The floor content above ten has not been reviewed against its contracts.** Two fish declared
   their raw risk twice, sixteen floors priced their cheapest bed away from the ladder (both
   fixed); ten floors add creatures at one end of their ladder band only, upper labyrinths hide

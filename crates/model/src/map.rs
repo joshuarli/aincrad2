@@ -3,6 +3,9 @@ use a2_base::ids::*;
 use a2_content::Content;
 use serde::{Deserialize, Serialize};
 
+/// Every other bit of a word, which is the ones a [`Pairs`] keeps one of its two flags in.
+const EVERY_OTHER:u64=0x5555_5555_5555_5555;
+
 /// Two bits to each id of a kind in the pack. The words are laid out for the pack when
 /// the world is made, so marking a bit moves nothing; only an id the pack did not have
 /// then asks for more of them.
@@ -19,9 +22,25 @@ impl Pairs {
         if on {*word|=1<<(bit&63);}else{*word&=!(1<<(bit&63));}
         *word!=before
     }
-    /// The ids whose bit is marked, ascending.
+    /// The ids whose bit is marked, ascending. Reads 32 ids a word and lifts out the marked
+    /// ones, so a scan of a hundred floors' pack costs a word a 32 ids rather than a test of
+    /// each: a decision reads the map several times, and the pack is mostly not on it.
     fn marked(&self,second:bool)->impl Iterator<Item=usize>+'_ {
-        self.0.iter().enumerate().flat_map(move |(at,&word)|(0..32).filter(move |pair|word>>(pair*2+usize::from(second))&1==1).map(move |pair|(at<<5)+pair))
+        let shift=u64::from(second);
+        self.0.iter().enumerate().flat_map(move |(at,&word)|Marked {bits:(word>>shift)&EVERY_OTHER,base:at<<5})
+    }
+}
+
+/// The marked ids of one word, ascending: the lowest set bit names the id, and clearing it
+/// makes the next lowest the next id.
+struct Marked {bits:u64,base:usize}
+impl Iterator for Marked {
+    type Item=usize;
+    fn next(&mut self)->Option<usize> {
+        let lowest=self.bits.trailing_zeros() as usize;
+        if lowest>=64 {return None;}
+        self.bits&=self.bits-1;
+        Some(self.base+lowest/2)
     }
 }
 
@@ -67,3 +86,39 @@ impl Map {
     pub fn backing(&self)->u64 {crate::vec_backing(&self.places.0)+crate::vec_backing(&self.ways.0)}
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_map_reads_back_in_id_order_however_it_was_walked() {
+        let mut map=Map::default();
+        for place in [LocationId(9),LocationId(2),LocationId(4),LocationId(2),LocationId(63),LocationId(64)] {map.show(place);}
+        assert_eq!(map.shown().collect::<Vec<_>>(),vec![LocationId(2),LocationId(4),LocationId(9),LocationId(63),LocationId(64)]);
+        map.stand_in(LocationId(4));
+        assert_eq!(map.places().collect::<Vec<_>>(),vec![LocationId(4)]);
+        assert!(map.shows(LocationId(4))&&map.been(LocationId(4)));
+        assert!(map.shows(LocationId(2))&&!map.been(LocationId(2)));
+        for edge in [EdgeId(7),EdgeId(1),EdgeId(3)] {map.draw(edge,true);}
+        map.draw(EdgeId(3),false);
+        assert_eq!(map.ways().collect::<Vec<_>>(),vec![EdgeId(1),EdgeId(3),EdgeId(7)]);
+        assert!(map.open(EdgeId(1))&&!map.open(EdgeId(3)),"the last sight of a way wins");
+        assert!(map.has_way(EdgeId(3))&&!map.has_way(EdgeId(5)));
+        assert!(map.within(100,100));
+    }
+
+    #[test]
+    fn restore_rejects_a_map_that_breaks_its_bits() {
+        let mut map=Map::default();
+        map.show(LocationId(3));map.stand_in(LocationId(5));map.draw(EdgeId(2),true);
+        assert!(map.within(16,16));
+        let mut past=map.clone();past.show(LocationId(20));
+        assert!(!past.within(16,16),"a place past the pack is not a map");
+        let mut way=map.clone();way.draw(EdgeId(20),true);
+        assert!(!way.within(16,16),"a way past the pack is not a map");
+        let mut unshown=map.clone();unshown.places.set(7,true,true);
+        assert!(!unshown.within(16,16),"nowhere is stood in that is not known");
+        let mut unmarked=map.clone();unmarked.ways.set(6,true,true);
+        assert!(!unmarked.within(16,16),"no way is barred that is not on it");
+    }
+}
