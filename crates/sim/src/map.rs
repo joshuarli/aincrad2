@@ -77,14 +77,18 @@ impl World {
         self.players[player.index()].map.stand_in(place);
         self.chart_place(player,place);
         let content=self.content.clone();
-        for edge in content.edges.iter().filter(|edge|(edge.from==place||edge.to==place)&&!content.is_retired(edge.id)) {
-            // A hidden way already found is looked at again like any other: it may have opened or shut.
-            if edge.hidden&&!self.players[player.index()].map.has_way(edge.id) {continue;}
-            let map=&self.players[player.index()].map;
-            // Nothing to do for a way already charted as it now stands, unless something is believed of it that seeing it settles.
-            if map.has_way(edge.id)&&map.shut(edge.id)!=self.edge_open(edge)&&!self.believes_of_way(player,edge) {continue;}
-            self.chart_way(player,edge);
+        match content.runtime.edges_at(place,content.edges.len()) {
+            Some(ways)=>for &id in ways {self.chart_seen_way(player,&content.edges[id.index()]);},
+            None=>for edge in content.edges.iter().filter(|edge|edge.from==place||edge.to==place) {self.chart_seen_way(player,edge);},
         }
+    }
+    fn chart_seen_way(&mut self,player:PlayerId,edge:&EdgeDef) {
+        // A hidden way already found is looked at again like any other: it may have opened or shut.
+        if self.content.is_retired(edge.id)||(edge.hidden&&!self.players[player.index()].map.has_way(edge.id)) {return;}
+        let map=&self.players[player.index()].map;
+        // Nothing to do for a way already charted as it now stands, unless something is believed of it that seeing it settles.
+        if map.has_way(edge.id)&&map.shut(edge.id)!=self.edge_open(edge)&&!self.believes_of_way(player,edge) {return;}
+        self.chart_way(player,edge);
     }
     /// Whether `player` holds any belief about the way, in either direction.
     fn believes_of_way(&self,player:PlayerId,edge:&EdgeDef)->bool {

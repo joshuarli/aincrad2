@@ -114,6 +114,11 @@ pub struct StationAccess { pub fee:u32, pub shift:i8 }
 
 /// Every dwelling the pack has, empty.
 pub(crate) fn dwellings(content:&Content)->Vec<DwellingState> {vec![DwellingState::default();content.dwellings.len()]}
+fn forget_dwelling(beliefs:&mut Vec<crate::state::Belief>,dwellings:&[DwellingState],kind:FactKindId,index:usize) {
+    if !dwellings[index].tenants.is_empty() {return;}
+    let key=FactKey {kind,a:u32::try_from(index).expect("dwellings fit"),b:0};
+    if let Ok(held)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(held);}
+}
 pub(crate) fn dwellings_backing(dwellings:&Vec<DwellingState>)->u64 {
     use crate::memory::vec_backing;
     vec_backing(dwellings)+dwellings.iter().map(|DwellingState {tenants,paid_through_day:_,furnishings,arrears,store,takings,bequests,estate_of:_,sale,sale_until_day:_,stows_refused:_,storage_added:_}|vec_backing(tenants)+vec_backing(furnishings)+vec_backing(arrears)+vec_backing(store)+vec_backing(takings)+vec_backing(bequests)+vec_backing(sale)).sum::<u64>()
@@ -248,11 +253,12 @@ impl World {
     /// holds it is forgotten.
     pub(crate) fn forget_empty_dwellings(&mut self,player:PlayerId,location:LocationId) {
         let Some(kind)=self.content.runtime.fact(FactName::DwellingHolder) else {return;};
-        for index in 0..self.content.dwellings.len() {
-            if self.content.dwellings[index].location!=location||!self.dwellings[index].tenants.is_empty() {continue;}
-            let key=FactKey {kind,a:u32::try_from(index).expect("dwellings fit"),b:0};
-            let beliefs=&mut self.players[player.index()].beliefs;
-            if let Ok(held)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(held);}
+        let beliefs=&mut self.players[player.index()].beliefs;
+        match self.content.runtime.dwellings_at(location,self.content.dwellings.len()) {
+            Some(standing)=>for &id in standing {forget_dwelling(beliefs,&self.dwellings,kind,id.index());},
+            None=>for index in 0..self.content.dwellings.len() {
+                if self.content.dwellings[index].location==location {forget_dwelling(beliefs,&self.dwellings,kind,index);}
+            },
         }
     }
 

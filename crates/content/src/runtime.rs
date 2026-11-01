@@ -711,6 +711,9 @@ pub struct RuntimeStorylet { pub requires: Vec<Predicate>, pub roles: Vec<Runtim
 pub struct RuntimeRefs {
     fact_ids: [Option<FactKindId>; FactName::ALL.len()],
     fact_names: Vec<Option<FactName>>,
+    /// Every fact whose name the engine knows, by id, in table order: the only ones a place
+    /// can teach. A pack's facts are mostly prose the library and the codex read by name.
+    named_facts: Vec<(FactKindId, FactName)>,
     chronicle_ids: [Option<ChronicleKindId>; ChronicleName::ALL.len()],
     chronicle_names: Vec<Option<ChronicleName>>,
     curve_ids: [Option<CurveId>; CurveName::ALL.len()],
@@ -792,13 +795,17 @@ pub struct RuntimeRefs {
     edges_at: Option<Vec<Vec<a2_base::ids::EdgeId>>>,
     /// How many ways the adjacency was resolved against.
     edge_table: usize,
+    /// The dwellings standing at each place, by place, in the pack's order.
+    dwellings_at: Option<Vec<Vec<a2_base::ids::DwellingId>>>,
+    /// How many dwellings the index was resolved against.
+    dwelling_table: usize,
     /// The bosses in the order a front meets them: by the floor they stand on, one that
     /// bars a way before the one whose fall completes the floor, then by id.
     boss_order: Vec<BossId>,
 }
 impl Default for RuntimeRefs {
     fn default() -> Self { Self {
-        fact_ids: [None; FactName::ALL.len()], fact_names: Vec::new(),
+        fact_ids: [None; FactName::ALL.len()], fact_names: Vec::new(), named_facts: Vec::new(),
         chronicle_ids: [None; ChronicleName::ALL.len()], chronicle_names: Vec::new(),
         curve_ids: [None; CurveName::ALL.len()],
         trait_kind_ids: [None; TraitName::ALL.len()],
@@ -814,7 +821,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, boss_order: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, boss_order: Vec::new(),
     } }
 }
 /// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
@@ -847,6 +854,7 @@ impl RuntimeRefs {
         let backing = |capacity:usize, size:usize| u64::try_from(capacity).expect("capacity fits") * u64::try_from(size).expect("element size fits");
         let mut bytes = 0;
         bytes += backing(self.fact_names.capacity(), core::mem::size_of::<Option<FactName>>());
+        bytes += backing(self.named_facts.capacity(), core::mem::size_of::<(FactKindId, FactName)>());
         bytes += backing(self.chronicle_names.capacity(), core::mem::size_of::<Option<ChronicleName>>());
         bytes += backing(self.memory_names.capacity(), core::mem::size_of::<Option<MemoryName>>());
         bytes += backing(self.goal_names.capacity(), core::mem::size_of::<Option<GoalName>>());
@@ -863,6 +871,10 @@ impl RuntimeRefs {
         if let Some(ways)=&self.edges_at {
             bytes += backing(ways.capacity(), core::mem::size_of::<Vec<a2_base::ids::EdgeId>>());
             for ids in ways {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::EdgeId>());}
+        }
+        if let Some(places)=&self.dwellings_at {
+            bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::DwellingId>>());
+            for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::DwellingId>());}
         }
         bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
@@ -900,6 +912,9 @@ impl RuntimeRefs {
     #[inline]
     pub fn fact(&self, name: FactName) -> Option<FactKindId> { self.fact_ids[name as usize] }
     pub fn fact_name(&self, id: FactKindId) -> Option<FactName> { self.fact_names.get(id.index()).copied().flatten() }
+    /// Every fact the engine knows by name, by id, in table order: what a place can teach.
+    #[inline]
+    pub fn named_facts(&self) -> &[(FactKindId, FactName)] { &self.named_facts }
     pub fn chronicle(&self, name: ChronicleName) -> Option<ChronicleKindId> { self.chronicle_ids[name as usize] }
     pub fn chronicle_name(&self, id: ChronicleKindId) -> Option<ChronicleName> { self.chronicle_names.get(id.index()).copied().flatten() }
     pub fn curve(&self, name: CurveName) -> Option<CurveId> { self.curve_ids[name as usize] }
@@ -1037,6 +1052,12 @@ impl RuntimeRefs {
         let ways=self.edges_at.as_ref()?;
         (ways.len() > location.index() && self.edge_table == edges).then(|| ways[location.index()].as_slice())
     }
+    /// The dwellings standing at a place where the table was resolved against `dwellings`:
+    /// `None` when the table cannot say.
+    pub fn dwellings_at(&self, location: LocationId, dwellings: usize) -> Option<&[a2_base::ids::DwellingId]> {
+        let places=self.dwellings_at.as_ref()?;
+        (places.len() > location.index() && self.dwelling_table == dwellings).then(|| places[location.index()].as_slice())
+    }
     /// Progression order includes only bosses on built floors. Floorless fixtures
     /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
@@ -1154,6 +1175,7 @@ impl Content {
             }};
         }
         resolve!(facts, FactName, fact_ids, fact_names);
+        runtime.named_facts = runtime.fact_names.iter().enumerate().filter_map(|(index, name)| name.map(|name| (FactKindId(u16::try_from(index).expect("a fact id fits")), name))).collect();
         resolve!(chronicle_kinds, ChronicleName, chronicle_ids, chronicle_names);
         resolve!(curves, CurveName, curve_ids);
         if let Some(id)=runtime.curve(CurveName::LocalAttentionStrangers) {
@@ -1204,6 +1226,12 @@ impl Content {
         }
         runtime.edges_at=Some(edges_at);
         runtime.edge_table=self.edges.len();
+        let mut dwellings_at=vec![Vec::new();self.locations.len()];
+        for dwelling in &self.dwellings {
+            if let Some(at)=dwellings_at.get_mut(dwelling.location.index()) {at.push(dwelling.id);}
+        }
+        runtime.dwellings_at=Some(dwellings_at);
+        runtime.dwelling_table=self.dwellings.len();
         let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
