@@ -174,10 +174,18 @@ floor 2 opened, and is not on the critical path as defined here).
   to 461 the paired screen cleared floor 10 in 1 of 8 against 0 of 8 (seed 456, day 103), called the field
   boss in 5 of 8 against 0, and mustered and attempted it in 4; the floor boss was called in 4 and
   attempted in 1. The 20-seed gate on fresh seeds 462 to 481 cleared floor 10 in 1 of 20 (Wilson 95 percent
-  1 to 24 percent) and floor 9 in 15, deaths 626 to 728. Stage B on fresh seeds 491 to 498 was unchanged
-  (8 of 8, the same clear days and deaths). What remains on floor 10 is the muster of three level-11
-  clear-boss signers and the walk through the labyrinth inside the days floor 9 leaves; the boss and its
-  asks are unchanged.
+  1 to 24 percent) and floor 9 in 15, deaths 626 to 728, against the 18 of 20 the stage asks. Stage B on
+  fresh seeds 491 to 498 was unchanged
+  (8 of 8, the same clear days and deaths).
+- The wall on floor 10 is attendance at the muster, not knowledge. On fresh seeds 490 to 509, seed 490
+  makes 24 calls and signs 22 of 26 signup evaluations yet musters none, and seed 504 fails `boss-muster`
+  on `too-few-signed` in 30 of 36 with 42 calls and 64 signed. Twelve to eighteen people stand on floor 10
+  at the end of a run, twelve at most at its level ask, and at the end none of those is free of an activity,
+  obligation or raid. A public call board, where a call was heard at every safe place on the boss's floor,
+  was screened and reverted ([D222](DECISIONS.md#d222--a-raid-call-stays-local-to-the-place-it-is-posted)):
+  paired fresh seeds 490 to 509 cleared floor 10 in 0 of 20 against 1, floor 9 in 11 against 14, deaths 689
+  against 678, so the eight-seed screen that showed one clear was noise. What remains is the front's size and
+  how it gathers, not the boss and not the call.
 - Stage B ([TUNING](TUNING.md)) passes at 90 days (below). Balance work continues on the faster loop
   ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). With the raid board of
   [D199](DECISIONS.md#d199--post-a-raid-call-at-its-meeting-place) and the raid changes of
