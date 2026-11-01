@@ -10,7 +10,7 @@ use a2_base::ids::ItemKindId;
 use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
 use a2_protocol::{Act, Action};
 use super::Candidate;
-use crate::agent::craft::{can_follow, station_here};
+use crate::agent::craft::{can_follow, craft_proficiency, station_here};
 use crate::agent::Deliberation;
 use crate::view::AgentView;
 
@@ -202,7 +202,10 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
         });
         groups.binary_search_by_key(&kind, |(held, _)| *held).map_or_else(|_| content.food_group(kind), |at| groups[at].1)
     };
-    content.runtime.recipes_for_skill(cooking).iter().map(|id| &content.recipes[id.index()]).filter(|recipe| recipe.batch_days == 0 && wanted(recipe) && can_follow(view, content, recipe))
+    let without_craft = craft_proficiency(view, cooking).is_none()
+        && !view.me.making.handed_down.iter().any(|handed| content.recipes.get(handed.recipe.index()).is_some_and(|recipe| recipe.craft == cooking));
+    let offered = if without_craft { content.runtime.plain_fare_recipes() } else { content.runtime.recipes_for_skill(cooking) };
+    offered.iter().map(|id| &content.recipes[id.index()]).filter(|recipe| recipe.batch_days == 0 && wanted(recipe) && can_follow(view, content, recipe))
         .filter_map(|recipe| {
             let fee = u64::from(station_here(view, recipe.station)?);
             let speed = i64::from(view.stat(content, a2_content::stats::Stat::Speed(recipe.craft), 1000).max(1));
@@ -259,4 +262,47 @@ pub(in crate::agent) fn plain_cooking_cost(content: &Content) -> Option<u32> {
         let servings = (u32::from(recipe.quantity) * u32::from(recipe.servings.unwrap_or(1))).max(1);
         Some((makings + kitchen * u32::from(recipe.minutes).div_ceil(60)).div_ceil(servings))
     }).min()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{Permille, Station};
+    use a2_base::ids::{RecipeId, SkillId};
+    use a2_content::{ItemRarity, Made, RecipeDef, SkillDef};
+    use a2_protocol::{Observation, SkillStatus, StationQuote};
+    use crate::agent::fixtures::{pack, subjective, view};
+    use crate::agent::life::fixtures::fixture;
+
+    fn cooking_pack() -> (Content, fixture::Table, SkillId) {
+        let mut content = pack();
+        let table = fixture::lay(&mut content);
+        let cooking = SkillId(u16::try_from(content.skills.len()).unwrap());
+        content.skills.push(SkillDef { id: cooking, name: "cooking".into() });
+        let recipe = |id: u16, name: &str, makes: ItemKindId, tier: ItemRarity, difficulty: u16| RecipeDef {
+            id: RecipeId(id), name: name.into(), craft: cooking, station: Station::Kitchen, tier, makes: Made::Item(makes), quantity: 1, difficulty, minutes: 30,
+            fuel: Vec::new(), parts: Vec::new(), keys: Vec::new(), ingredients: Vec::new(), servings: Some(1), batch_days: 0, ages: false, needs_cask: false,
+        };
+        content.recipes.push(recipe(0, "bread", table.bread, ItemRarity::Common, 0));
+        content.recipes.push(recipe(1, "chowder", table.chowder, ItemRarity::Uncommon, 50));
+        (content, table, cooking)
+    }
+
+    fn dishes_here(actor: &Observation, content: &mut Content) -> Vec<ItemKindId> {
+        let seen = subjective(actor, content);
+        cookings(&Deliberation::new(&seen, content), content, 1000, &|recipe| content.makes_dish(recipe, false)).into_iter().map(|cooking| cooking.dish).collect()
+    }
+
+    #[test]
+    fn only_plain_fare_is_offered_to_someone_without_the_cooking_craft() {
+        let (mut content, table, cooking) = cooking_pack();
+        let mut actor = view();
+        actor.here.life.stations.push(StationQuote { station: Station::Kitchen, fee: 0, shift: 0 });
+        assert_eq!(dishes_here(&actor, &mut content), [table.bread], "a recipe of the craft needs the craft in a slot");
+        let all_cooking: Vec<_> = content.runtime.recipes_for_skill(cooking).to_vec();
+        let plain: Vec<_> = all_cooking.iter().copied().filter(|id| content.plain_fare(&content.recipes[id.index()])).collect();
+        assert_eq!(content.runtime.plain_fare_recipes(), plain, "the precomputed plain fare is every cooking recipe plain fare names, in order");
+        actor.me.skills = vec![SkillStatus { slot: 0, skill: cooking, proficiency: Permille::new(500) }];
+        assert_eq!(dishes_here(&actor, &mut content), [table.bread, table.chowder], "a cook is offered every recipe of the craft");
+    }
 }
