@@ -69,6 +69,7 @@ impl World {
             None=>self.content.ingredients.iter().filter(|def|def.group==Some(*group)).map(|def|def.item).collect(),
         }).collect();
         grouped.sort_unstable();grouped.dedup();
+        asked.sort_unstable();asked.dedup();
         Shopping {kinds,asked,grouped}
     }
     /// Whether what a shop charges for a kind of thing is carried away by `id` as a fact.
@@ -84,7 +85,7 @@ impl World {
         let kind_of=|held:&ItemId|self.items[held.index()].kind;
         let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor.contains(*held);
         if player.inventory.get(&item).is_some_and(|held|*held>0)||player.unique_items.iter().any(|held|kind_of(held)==item&&!worn(held))||player.larder.pantry.iter().any(|held|held.kind==item)||player.apothecary.belt.iter().any(|(held,_)|*held==item) {return true;}
-        if shopping.asked.contains(&item)||shopping.grouped.binary_search(&item).is_ok() {return true;}
+        if shopping.asked.binary_search(&item).is_ok()||shopping.grouped.binary_search(&item).is_ok() {return true;}
         if !shopping.wants(def.kind) {return false;}
         match def.kind {
             // A weapon of the type they fight with that is better than the one in their hand, as that one has been tempered.

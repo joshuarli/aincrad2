@@ -58,7 +58,13 @@ pub struct ApprenticeshipDef {
 pub enum Need { Stock(Stock,u16), Items(ItemKindId,u16) }
 
 impl Content {
-    pub fn material(&self,item:ItemKindId)->Option<&MaterialDef> { self.materials.iter().find(|def|def.item==item) }
+    pub fn material(&self,item:ItemKindId)->Option<&MaterialDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found)=self.runtime.material_position(item,self.items.len())&&found.is_none_or(|at|self.materials.get(at).is_some_and(|def|def.item==item)) {
+            return found.map(|at|&self.materials[at]);
+        }
+        self.materials.iter().find(|def|def.item==item)
+    }
     pub fn key(&self,item:ItemKindId)->Option<&KeyDef> { self.keys.iter().find(|def|def.item==item) }
     pub fn ingredient(&self,item:ItemKindId)->Option<&IngredientDef> { self.ingredients.iter().find(|def|def.item==item) }
     pub fn book(&self,item:ItemKindId)->Option<&BookDef> {

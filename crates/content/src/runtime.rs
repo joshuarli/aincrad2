@@ -740,6 +740,9 @@ pub struct RuntimeRefs {
     mixed_to_order_table: usize,
     /// The first hazard of each item, by item, so that asking whether something is safe raw costs one step.
     hazard_positions: Option<Vec<Option<u16>>>,
+    /// Where each item's material definition stands in the material table, by item, so that
+    /// asking whether something is bulk costs one step.
+    material_positions: Option<Vec<Option<u16>>>,
     /// Which preparation steps each recipe performs, by recipe, as a bit of the preparation's index.
     recipe_steps: Option<Vec<u8>>,
     /// The items that have a poisonous look-alike, by item: a find's double a person may mistake for it.
@@ -824,7 +827,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -907,6 +910,7 @@ impl RuntimeRefs {
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(mixed)=&self.mixed_to_order {bytes += backing(mixed.capacity(), core::mem::size_of::<Option<RecipeId>>());}
         if let Some(positions)=&self.hazard_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(positions)=&self.material_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
         if let Some(items)=&self.poisonous_lookalikes {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
         if let Some(groups)=&self.ingredients_by_group {
@@ -1002,6 +1006,13 @@ impl RuntimeRefs {
     #[inline]
     pub fn hazard_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
         let positions=self.hazard_positions.as_ref()?;
+        (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// Where an item's first material definition stands in the material table, if the pack
+    /// was resolved against `items` items: `None` when the table cannot say.
+    #[inline]
+    pub fn material_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
+        let positions=self.material_positions.as_ref()?;
         (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
     }
     /// Whether `recipe` performs `step`, if the pack was resolved against `recipes` recipes:
@@ -1179,6 +1190,14 @@ impl Content {
             if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"hazard position exceeds its item ID width".to_owned())?);}
         }
         runtime.hazard_positions=Some(hazard_positions);
+        if self.materials.iter().all(|def|def.item.index()<self.items.len()) {
+            let mut material_positions=vec![None;self.items.len()];
+            for (index,def) in self.materials.iter().enumerate() {
+                let slot=&mut material_positions[def.item.index()];
+                if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"material position exceeds its item ID width".to_owned())?);}
+            }
+            runtime.material_positions=Some(material_positions);
+        }
         let mut recipe_steps=vec![0u8;self.recipes.len()];
         for row in &self.recipe_steps {
             let mask=recipe_steps.get_mut(row.recipe.index()).ok_or_else(||format!("recipe step names recipe {} outside its table",row.recipe.0))?;

@@ -300,6 +300,7 @@ fn shelf_index_shop_choices_equal_the_raw_quote_scan_including_ties_and_live_kin
     use a2_protocol::{VendorStatus,VendorStock};
     let Shelved {mut scene,me,draught,bandage,slow,..}=shelf_scene();
     for raw in 1..=2 {let mut vendor=scene.content.vendors[0].clone();vendor.id=VendorId(raw);vendor.name=format!("shop-{raw}");scene.content.vendors.push(vendor);}
+    scene.content.resolve_runtime().unwrap();
     let mut observed=scene.observation(me);
     observed.here.vendors=vec![
         VendorStatus {vendor:VendorId(2),stock:vec![VendorStock {kind:draught,buy_price:30,sell_price:0},VendorStock {kind:slow,buy_price:0,sell_price:0},VendorStock {kind:ItemKindId(0),buy_price:0,sell_price:0}],buyback:Vec::new(),services:Vec::new()},
