@@ -53,6 +53,11 @@ impl SimInstant {
         let minute=self.minute.0.checked_add(minutes).ok_or("fine clock overflow")?;
         Self::new(SimTime(minute),u16::try_from(total%60_000).expect("fraction fits"))
     }
+    /// Exact milliseconds from an earlier instant to this one. Callers order the two.
+    pub fn millis_since(self, earlier: Self) -> u64 {
+        let total=|at:Self| u64::from(at.minute.0)*60_000+u64::from(at.subminute_millis);
+        total(self).saturating_sub(total(earlier))
+    }
 }
 impl From<SimTime> for SimInstant {
     fn from(minute:SimTime)->Self {Self {minute,subminute_millis:0}}

@@ -1,7 +1,7 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Condition, FixedVec, Lodging, Permille, SimTime, Station, Weather};
+use a2_base::{Condition, Facing, FixedVec, Lodging, Permille, SceneMotion, SimTime, Station, TilePoint, Weather};
 use serde::{Deserialize, Serialize};
 
 use crate::turn::{Act, Action, FactRef, Failure, Good, Policy, Proposal, Window};
@@ -953,6 +953,26 @@ contract! {
         pub options: Vec<BattleOption>,
     }
 
+    /// One actor's place in the observer's scene. `position` is the authoritative tile at
+    /// the observation instant; `motion` is the remaining captured walk, if any.
+    pub struct SceneActor {
+        pub actor: PlayerId,
+        pub position: TilePoint,
+        pub facing: Facing,
+        pub motion: Option<SceneMotion>,
+    }
+
+    /// The observer's compiled scene and their own place in it. The catalog supplies the
+    /// map art; this projection supplies the authoritative geometry identity and position.
+    pub struct SceneStatus {
+        pub scene: SceneId,
+        pub location: LocationId,
+        pub revision: u16,
+        pub map_digest: String,
+        #[serde(rename = "self")]
+        pub self_actor: SceneActor,
+    }
+
     pub struct Observation {
         pub protocol: u32,
         pub run_end: Option<RunEnd>,
@@ -971,6 +991,8 @@ contract! {
         pub failures: Vec<Failure>,
         /// Present while a fight waits on this player's choice.
         pub battle: Option<BattleRequest>,
+        /// Present when the observer's location has a compiled scene and they are in it.
+        pub scene: Option<SceneStatus>,
     }
 }
 
@@ -979,6 +1001,20 @@ contract! {
 impl Default for MindStatus {
     fn default() -> Self {
         MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, unproductive_training: Vec::new(), goals: FixedVec::new(), intention: None }
+    }
+}
+
+#[cfg(test)]
+mod scene_motion_tests {
+    use super::*;
+
+    #[test]
+    fn the_scene_motion_fixture_roundtrips_through_the_wire_type() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/scene-motion-v47.json")).unwrap();
+        let scene: SceneStatus = serde_json::from_value(value.clone()).unwrap();
+        assert_eq!(scene.self_actor.position, TilePoint::new(24, 27));
+        assert_eq!(scene.self_actor.motion.as_ref().unwrap().steps(), 2);
+        assert_eq!(serde_json::to_value(scene).unwrap(), value);
     }
 }
 

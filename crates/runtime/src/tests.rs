@@ -228,7 +228,7 @@ fn seek_safety_uses_the_first_step_of_a_known_two_hop_route() {
 #[test]
 fn restore_rejects_previous_session_format_before_decoding_world_state() {
     let game=session();let mut checkpoint=game.checkpoint();checkpoint[4..8].copy_from_slice(&1u32.to_le_bytes());
-    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 4");
+    assert_eq!(GameSession::restore(&game.world.content,&game.world.battle,&checkpoint).unwrap_err(),"session format 1, expected 5");
 }
 
 #[test]

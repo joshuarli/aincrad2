@@ -17,11 +17,13 @@ pub mod lists;
 pub mod native_parallel;
 pub mod prose;
 pub mod rng;
+pub mod scene;
 pub mod time;
 
 pub use condition::Condition;
 pub use equipment::ArmorLoadout;
 pub use identity::Gender;
+pub use scene::{Facing, SceneMotion, TilePoint};
 pub use fixed::{mul_div_wide, mul_div_wide_u64, try_mul_div_wide, Curve, Permille, Score, Signed};
 pub use time::{SimInstant, SimTime};
 pub use fixed_vec::FixedVec;

@@ -594,7 +594,7 @@ mod tests {
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife {tavern:None, soup_kitchens: Vec::new(), counters: Vec::new(), care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default(), game: Vec::new(), songs: Vec::new() } },
             last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(), fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
-            relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
+            relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None, scene: None };
         content.resolve_runtime().unwrap();
         (content, view)
     }

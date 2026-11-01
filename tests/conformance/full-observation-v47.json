@@ -1,5 +1,5 @@
 {
-  "protocol": 46,
+  "protocol": 47,
   "run_end": null,
   "time": {
     "day": 0,
@@ -1333,5 +1333,6 @@
     }
   ],
   "failures": [],
-  "battle": null
+  "battle": null,
+  "scene": null
 }

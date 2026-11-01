@@ -80,6 +80,10 @@ pub fn serialize_enum_case(name: &str, wire: serde_json::Value) -> Result<serde_
             let decoded = serde_json::from_value::<a2_protocol::turn::EncounterPolicy>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())
         },
+        "Facing" => {
+            let decoded = serde_json::from_value::<a2_base::scene::Facing>(wire).map_err(|error| error.to_string())?;
+            serde_json::to_value(decoded).map_err(|error| error.to_string())
+        },
         "Failure" => {
             let decoded = serde_json::from_value::<a2_protocol::turn::Failure>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())

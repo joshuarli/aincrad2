@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use a2_base::ids::PlayerId;
+use a2_base::ids::{PlayerId, SceneId};
 use a2_content::{SceneDescription, TilePoint};
 use a2_protocol::{LifecycleEvent, Observation, Turn, TurnReport};
 use a2_release::{Digest, EngineDescriptor, LoadedRelease};
@@ -38,7 +38,7 @@ pub struct Command {
 }
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
-pub enum Intent { Act { opportunity: u32, turn: Turn }, SetPlan { plan: StandingPlan } }
+pub enum Intent { Act { opportunity: u32, turn: Turn }, SetPlan { plan: StandingPlan }, Move { scene: SceneId, to: TilePoint } }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -55,7 +55,7 @@ pub struct Health { pub realm: String, pub epoch: String, pub position: String, 
 /// One player as the local operator sees the committed realm. This is not a controller
 /// view: it names the location and activity, and no client route serves it.
 #[derive(Clone, Debug, Serialize)]
-pub struct RosterActor { pub id: PlayerId, pub name: String, pub location: a2_base::ids::LocationId, pub location_name: String, pub controller: String, pub alive: bool, pub activity: Option<a2_protocol::Action>, pub activity_ends: Option<a2_base::SimTime> }
+pub struct RosterActor { pub id: PlayerId, pub name: String, pub location: a2_base::ids::LocationId, pub location_name: String, pub controller: String, pub alive: bool, pub activity: Option<a2_protocol::Action>, pub activity_ends: Option<a2_base::SimTime>, pub tile: Option<TilePoint> }
 #[derive(Clone, Debug, Serialize)]
 pub struct RealmRoster { pub realm: String, pub release: Digest, pub position: String, pub horizon: SimInstant, pub players: Vec<RosterActor> }
 #[derive(Clone, Debug, Serialize)]
@@ -137,6 +137,7 @@ impl Store {
                 alive: player.is_alive(),
                 activity: player.activity.as_ref().map(|activity| activity.action.clone()),
                 activity_ends: player.activity.as_ref().map(|activity| activity.ends),
+                tile: session.world.scene_status(player.id, session.now()).map(|scene| scene.self_actor.position),
             }
         }).collect();
         Ok(RealmRoster { realm: realm.into(), release: release.id(), position: position.to_string(), horizon: session.now(), players })
@@ -441,7 +442,7 @@ impl RealmWriter {
             }
             // Expiry is an admission deadline. Once accepted, the runtime owns
             // the reserved position and revalidates authority at execution.
-            let input=match command.intent {Intent::Act{opportunity,turn}=>SessionInput::Act{actor:command.actor,generation:command.generation,opportunity,turn},Intent::SetPlan{plan}=>SessionInput::SetPlan{actor:command.actor,generation:command.generation,plan}};
+            let input=match command.intent {Intent::Act{opportunity,turn}=>SessionInput::Act{actor:command.actor,generation:command.generation,opportunity,turn},Intent::SetPlan{plan}=>SessionInput::SetPlan{actor:command.actor,generation:command.generation,plan},Intent::Move{scene,to}=>SessionInput::MoveTo{actor:command.actor,generation:command.generation,scene,to}};
             inputs.push(NormalizedInput{at,after:self.session.as_ref().ok_or("writer requires recovery")?.position(),order:next_order,input});
             transitions.push(Transition{principal,request_id,state:ReceiptState::Accepted,order:Some(next_order),reason:None,result:None});
             next_order=next_order.checked_add(1).ok_or("input order exhausted")?;

@@ -1,5 +1,5 @@
 //! Normalized realm inputs contain game authority and simulation positions, never credentials.
-use a2_base::{ids::*,SimInstant};
+use a2_base::{ids::*,SimInstant,TilePoint};
 use serde::{Deserialize,Serialize};
 use crate::{Act,Action,Policy,Turn,TurnReport};
 
@@ -47,6 +47,7 @@ pub enum SessionInput {
     TakeControl {actor:PlayerId,generation:AuthorityGeneration},
     RevokeControl {actor:PlayerId,generation:AuthorityGeneration},
     SetPlan {actor:PlayerId,generation:AuthorityGeneration,plan:StandingPlan},
+    MoveTo {actor:PlayerId,generation:AuthorityGeneration,scene:SceneId,to:TilePoint},
     Act {actor:PlayerId,generation:AuthorityGeneration,opportunity:u32,turn:Turn},
     Pause {paused:bool},
 }
@@ -90,12 +91,12 @@ mod tests {
     }
     #[test]
     fn seeded_wire_corpus_roundtrips_through_rust_types() {
-        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v46.json")).unwrap();
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v47.json")).unwrap();
         let full:crate::Observation=serde_json::from_value(full_value.clone()).unwrap();
         assert_eq!(serde_json::to_value(full).unwrap(),full_value);
-        let corpus_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v46.json")).unwrap();
+        let corpus_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v47.json")).unwrap();
         let corpus:SeededSessionCorpus=serde_json::from_value(corpus_value.clone()).unwrap();
-        assert_eq!((corpus.protocol,corpus.session_format,corpus.save_format,corpus.seed,corpus.actor),(crate::PROTOCOL_VERSION,4,79,51,PlayerId(0)));
+        assert_eq!((corpus.protocol,corpus.session_format,corpus.save_format,corpus.seed,corpus.actor),(crate::PROTOCOL_VERSION,5,80,51,PlayerId(0)));
         assert_eq!(corpus.inputs.iter().map(|input|input.order).collect::<Vec<_>>(),[1,2]);
         assert_eq!(corpus.outcomes.iter().map(|outcome|(outcome.order,outcome.stage)).collect::<Vec<_>>(),[(1,InputStage::Applied),(2,InputStage::Scheduled),(2,InputStage::Applied)]);
         assert_eq!(corpus.final_observation.protocol,crate::PROTOCOL_VERSION);

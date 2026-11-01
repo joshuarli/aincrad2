@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use a2_base::ids::*;
+pub use a2_base::{Facing, TilePoint};
 
 use crate::Content;
 
@@ -10,39 +11,6 @@ use crate::Content;
 /// reserve an unbounded tile table.
 pub const MAX_SCENE_SIDE: u16 = 256;
 pub const MAX_SCENE_TILES: usize = MAX_SCENE_SIDE as usize * MAX_SCENE_SIDE as usize;
-
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
-pub struct TilePoint {
-    pub x: u16,
-    pub y: u16,
-}
-
-impl TilePoint {
-    pub const fn new(x: u16, y: u16) -> Self {
-        Self { x, y }
-    }
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum Facing {
-    North,
-    East,
-    South,
-    West,
-}
-
-impl Facing {
-    pub fn parse(name: &str) -> Option<Self> {
-        Some(match name {
-            "north" => Self::North,
-            "east" => Self::East,
-            "south" => Self::South,
-            "west" => Self::West,
-            _ => return None,
-        })
-    }
-}
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]

@@ -582,6 +582,7 @@ impl World {
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
         let fame_before=self.held_fame(id);
         self.players[id.index()].fighting.life=Some(a2_battle::LifeState::Dead);self.players[id.index()].fighting.stabilized_ticks=0;self.players[id.index()].life=Life::Dead {at:self.time,event};self.wanted_board.take();self.update_held_fame(id,fame_before);self.death_romance(id);self.tuning_nerve_state(id);
+        self.stop_scene_motion(id,a2_base::SimInstant::from(self.time));
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.current_episode_ended(id,EpisodeEnd::Death);
         self.cancel_picnic_on_death(id);

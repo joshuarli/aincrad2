@@ -1139,7 +1139,7 @@ fn assert_battle_command_was_offered(command: &GatewayCommand, observation: &a2_
     let battle = observation.battle.as_ref().expect("battle command was chosen from an observed battle");
     let turn = match &command.command.intent {
         a2_server::Intent::Act { turn, .. } => turn,
-        a2_server::Intent::SetPlan { .. } => panic!("battle SDK emitted a plan instead of a turn"),
+        a2_server::Intent::SetPlan { .. } | a2_server::Intent::Move { .. } => panic!("battle SDK emitted no turn"),
     };
     let (option_index, instance, target_actor, aim) = match &turn.action {
         a2_protocol::Action::BattleMove { option, instance, target, aim } => (*option, *instance, *target, aim.as_deref()),

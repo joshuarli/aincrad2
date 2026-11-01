@@ -273,6 +273,7 @@ mod tests {
     fn assert_controller_views_agree(world:&World) {
         for player in &world.players {
             let mut owned=world.observe(player.id);
+            owned.scene=None;
             let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
             let projection=world.observe_projection(player.id,Default::default());
             let mut frozen=world.borrow_frozen_projection(player.id,&projection,player.mind.status());

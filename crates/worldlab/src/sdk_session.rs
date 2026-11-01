@@ -384,7 +384,7 @@ fn identity(session: &GameSession, actor: PlayerId, generation: Option<a2_runtim
 
 fn input_actor(input: &SessionInput) -> Option<PlayerId> {
     match input {
-        SessionInput::Admit { actor, .. } | SessionInput::TakeControl { actor, .. } | SessionInput::RevokeControl { actor, .. } | SessionInput::SetPlan { actor, .. } | SessionInput::Act { actor, .. } => Some(*actor),
+        SessionInput::Admit { actor, .. } | SessionInput::TakeControl { actor, .. } | SessionInput::RevokeControl { actor, .. } | SessionInput::SetPlan { actor, .. } | SessionInput::MoveTo { actor, .. } | SessionInput::Act { actor, .. } => Some(*actor),
         SessionInput::Pause { .. } => None,
     }
 }
@@ -392,7 +392,7 @@ fn input_actor(input: &SessionInput) -> Option<PlayerId> {
 fn input_generation(input: &SessionInput) -> Option<a2_runtime::AuthorityGeneration> {
     match input {
         SessionInput::Admit { .. } => Some(a2_runtime::AuthorityGeneration(1)),
-        SessionInput::TakeControl { generation, .. } | SessionInput::RevokeControl { generation, .. } | SessionInput::SetPlan { generation, .. } | SessionInput::Act { generation, .. } => Some(*generation),
+        SessionInput::TakeControl { generation, .. } | SessionInput::RevokeControl { generation, .. } | SessionInput::SetPlan { generation, .. } | SessionInput::MoveTo { generation, .. } | SessionInput::Act { generation, .. } => Some(*generation),
         SessionInput::Pause { .. } => None,
     }
 }
@@ -575,10 +575,10 @@ mod tests {
 
     #[test]
     fn seeded_session_matches_observation_and_outcome_corpus() {
-        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v46.json")).unwrap();
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v47.json")).unwrap();
         let mut expected_initial:a2_protocol::Observation=serde_json::from_value(full_value).unwrap();
         expected_initial.protocol=a2_protocol::PROTOCOL_VERSION;
-        let corpus:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v46.json")).unwrap();
+        let corpus:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v47.json")).unwrap();
         let expected_outcomes:Vec<a2_protocol::InputOutcome>=serde_json::from_value(corpus["outcomes"].clone()).unwrap();
         let mut expected_final:a2_protocol::Observation=serde_json::from_value(corpus["final_observation"].clone()).unwrap();
         expected_final.protocol=a2_protocol::PROTOCOL_VERSION;

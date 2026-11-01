@@ -304,6 +304,7 @@ fn load_wire_model(root: &Path) -> Result<WireModel> {
     }
     for relative in [
         "crates/base/src/ids.rs",
+        "crates/base/src/scene.rs",
         "crates/base/src/lists.rs",
         "crates/base/src/condition.rs",
         "crates/base/src/identity.rs",
@@ -705,7 +706,7 @@ fn type_references_from_type(ty: &Type, output: &mut BTreeSet<String>) {
     match ty {
         Type::Path(path) => {
             if let Some(segment) = path.path.segments.last() {
-                if matches!(segment.ident.to_string().as_str(), "Option" | "Vec" | "FixedVec" | "Result") {
+                if matches!(segment.ident.to_string().as_str(), "Option" | "Vec" | "Arc" | "FixedVec" | "Result") {
                     if let syn::PathArguments::AngleBracketed(args) = &segment.arguments {
                         for argument in &args.args {
                             if let syn::GenericArgument::Type(ty) = argument { type_references_from_type(ty, output); }
@@ -717,6 +718,7 @@ fn type_references_from_type(ty: &Type, output: &mut BTreeSet<String>) {
             }
         }
         Type::Array(array) => type_references_from_type(&array.elem, output),
+        Type::Slice(slice) => type_references_from_type(&slice.elem, output),
         Type::Tuple(tuple) => tuple.elems.iter().for_each(|ty| type_references_from_type(ty, output)),
         Type::Group(group) => type_references_from_type(&group.elem, output),
         Type::Reference(reference) => type_references_from_type(&reference.elem, output),
@@ -858,7 +860,7 @@ fn parse_item(
             Ok(())
         }
         Item::Macro(item) => {
-            if item.mac.path.is_ident("macro_rules") {
+            if item.mac.path.is_ident("macro_rules") || item.mac.path.is_ident("thread_local") {
                 return Ok(());
             }
             let macro_name = item.mac.path.segments.last().map(|segment| segment.ident.to_string()).unwrap_or_default();
@@ -1220,7 +1222,7 @@ fn schema_for_type(ty: &Type, field_attrs: &SerdeAttrs, definitions: &BTreeMap<S
                     let inner = one_type_argument(segment)?;
                     Ok(Schema::Nullable(Box::new(schema_for_type(inner, &SerdeAttrs::default(), definitions, constants)?)))
                 }
-                "Vec" => {
+                "Vec" | "Arc" => {
                     let inner = one_type_argument(segment)?;
                     Ok(Schema::Array { item: Box::new(schema_for_type(inner, &SerdeAttrs::default(), definitions, constants)?), max: None, exact: None })
                 }
@@ -1251,6 +1253,7 @@ fn schema_for_type(ty: &Type, field_attrs: &SerdeAttrs, definitions: &BTreeMap<S
             let exact = eval_usize(&array.len, constants)?;
             Ok(Schema::Array { item: Box::new(schema_for_type(&array.elem, &SerdeAttrs::default(), definitions, constants)?), max: Some(exact), exact: Some(exact) })
         }
+        Type::Slice(slice) => Ok(Schema::Array { item: Box::new(schema_for_type(&slice.elem, &SerdeAttrs::default(), definitions, constants)?), max: None, exact: None }),
         Type::Tuple(tuple) => Ok(Schema::Tuple(tuple.elems.iter().map(|ty| schema_for_type(ty, &SerdeAttrs::default(), definitions, constants)).collect::<Result<Vec<_>>>()?)),
         Type::Group(group) => schema_for_type(&group.elem, field_attrs, definitions, constants),
         other => Err(format!("unsupported Rust wire type {}", other.to_token_stream_string())),
@@ -1485,7 +1488,7 @@ fn type_to_ts(ty: &Type, definitions: &BTreeMap<String, Definition>, constants: 
                 "String" | "str" => Ok("string".into()),
                 "u8" | "u16" | "u32" | "i8" | "i16" | "i32" => Ok("number".into()),
                 "Option" => Ok(format!("{} | null", type_to_ts(one_type_argument(segment)?, definitions, constants)?)),
-                "Vec" => Ok(format!("ReadonlyArray<{}>", type_to_ts(one_type_argument(segment)?, definitions, constants)?)),
+                "Vec" | "Arc" => Ok(format!("ReadonlyArray<{}>", type_to_ts(one_type_argument(segment)?, definitions, constants)?)),
                 "FixedVec" => {
                     let args = type_arguments(segment)?;
                     if args.len() != 2 { return Err("FixedVec requires element type and capacity".into()); }
@@ -1509,6 +1512,7 @@ fn type_to_ts(ty: &Type, definitions: &BTreeMap<String, Definition>, constants: 
             let inner = type_to_ts(&array.elem, definitions, constants)?;
             Ok(format!("readonly [{}]", vec![inner; capacity].join(", ")))
         }
+        Type::Slice(slice) => Ok(format!("ReadonlyArray<{}>", type_to_ts(&slice.elem, definitions, constants)?)),
         Type::Tuple(tuple) => Ok(format!("readonly [{}]", tuple.elems.iter().map(|ty| type_to_ts(ty, definitions, constants)).collect::<Result<Vec<_>>>()?.join(", "))),
         Type::Group(group) => type_to_ts(&group.elem, definitions, constants),
         other => Err(format!("unsupported TypeScript wire type {}", other.to_token_stream_string())),

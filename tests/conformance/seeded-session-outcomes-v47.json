@@ -1164,9 +1164,10 @@
         "storylet": 10
       }
     ],
-    "protocol": 46,
+    "protocol": 47,
     "relationships": [],
     "run_end": null,
+    "scene": null,
     "self": {
       "alive": true,
       "armor": {
@@ -1508,8 +1509,8 @@
       "stage": "applied"
     }
   ],
-  "protocol": 46,
-  "save_format": 79,
+  "protocol": 47,
+  "save_format": 80,
   "seed": 51,
-  "session_format": 4
+  "session_format": 5
 }

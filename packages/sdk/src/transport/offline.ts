@@ -703,6 +703,14 @@ function commandInput(command: Command): SessionInput {
       turn: intent.act.turn,
     } });
   }
+  if ("move" in intent) {
+    return validateSessionInputWire({ "move-to": {
+      actor: command.actor,
+      generation: command.generation,
+      scene: intent.move.scene,
+      to: intent.move.to,
+    } });
+  }
   return validateSessionInputWire({ "set-plan": {
     actor: command.actor,
     generation: command.generation,

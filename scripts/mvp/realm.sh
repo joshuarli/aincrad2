@@ -287,6 +287,12 @@ setup() {
   else
     say "initializing realm $realm at seed $seed"
     "$server_bin" init "$db" "$realm" "$release" "$seed"
+    # The claimed actor must not spend the opening minutes on a heuristic errand
+    # before the human arrives: bind the profile at the first instant.
+    local claimed
+    claimed=$(claim_actor)
+    say "binding $profile to actor $claimed before its first decision"
+    "$server_bin" claim "$db" "$realm" "$profile" "$claimed" >/dev/null
   fi
   start_server
   start_gateway
@@ -370,6 +376,56 @@ smoke() {
   server_digest=$(jaq -r '.scenes[0].scene.map_digest' "$state/smoke/scene.json")
   [ "$catalog_digest" = "$server_digest" ] || die "the client catalog and the server report disagree on the map digest"
 
+  local protocol generation move_scene move_now move_target move_expected move_request move_state submit_code position readers
+  protocol=$(jaq -r '.protocol' "$state/smoke/observation.json")
+  generation=$(jaq -r '.result.ok.profile.identity.generation' "$state/smoke/profile.json")
+  move_scene=$(jaq -r '.result.ok.observation.observation.scene.scene' "$state/smoke/observation.json")
+  move_now=$(jaq -c '.result.ok.observation.now' "$state/smoke/observation.json")
+  set -- $(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x) \(.y)"' "$state/smoke/observation.json")
+  if [ "$1" = 24 ] && [ "$2" = 26 ]; then set -- 24 29; else set -- 24 26; fi
+  move_target=$(jaq -nc --argjson x "$1" --argjson y "$2" '{x:$x,y:$y}')
+  move_expected=$(printf '%s' "$move_target" | jaq -r '"\(.x),\(.y)"')
+  jaq -n --argjson protocol "$protocol" --argjson actor "$actor" --argjson generation "$generation" --argjson now "$move_now" --argjson scene "$move_scene" --argjson to "$move_target" '{protocol:$protocol,command:{actor:$actor,generation:$generation,not_before:$now,expires:null,intent:{move:{scene:$scene,to:$to}}}}' >"$state/smoke/move-command.json"
+  move_request="mvp-smoke-move-$(date +%s)-$$"
+  submit_code=$(curl --max-time 5 -sS -o "$state/smoke/move-submit.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H "Idempotency-Key: $move_request" --data @"$state/smoke/move-command.json" "$profile_url/commands" 2>/dev/null || true)
+  [ "$submit_code" = 200 ] || die "the move command was not admitted (HTTP $submit_code)"
+  move_state=""
+  for _ in $(seq 1 100); do
+    curl --max-time 5 -sS -o "$state/smoke/move-receipt.json" "$profile_url/commands/$move_request" 2>/dev/null || true
+    move_state=$(jaq -r '.result.ok.receipt.receipt.state // empty' "$state/smoke/move-receipt.json" 2>/dev/null || true)
+    [ "$move_state" = applied ] && break
+    [ "$move_state" = rejected ] && die "the move was refused: $(jaq -r '.result.ok.receipt.receipt.reason // "no reason"' "$state/smoke/move-receipt.json")"
+    sleep 0.1
+  done
+  [ "$move_state" = applied ] || die "the move receipt did not become applied (last state: ${move_state:-none})"
+  position=""
+  for _ in $(seq 1 100); do
+    curl --max-time 5 -sS -o "$state/smoke/observation-moved.json" "$profile_url/observation" 2>/dev/null || true
+    position=$(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x),\(.y)"' "$state/smoke/observation-moved.json" 2>/dev/null || true)
+    [ "$position" = "$move_expected" ] && break
+    sleep 0.1
+  done
+  [ "$position" = "$move_expected" ] || die "the actor did not arrive at $move_expected (at ${position:-none})"
+  curl --max-time 5 -sS -o "$state/smoke/observation-reader-a.json" "$profile_url/observation" 2>/dev/null || true
+  curl --max-time 5 -sS -o "$state/smoke/observation-reader-b.json" "$profile_url/observation" 2>/dev/null || true
+  readers=$(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x),\(.y)"' "$state/smoke/observation-reader-a.json")
+  [ "$readers" = "$(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x),\(.y)"' "$state/smoke/observation-reader-b.json")" ] || die "two readers disagree about the actor's tile"
+  [ "$readers" = "$move_expected" ] || die "a reader sees the actor at $readers, not $move_expected"
+  jaq -e --argjson actor "$actor" '.result.ok.observation.observation.scene.self.actor == $actor' "$state/smoke/observation-reader-a.json" >/dev/null || die "the scene does not name the claimed actor"
+
+  move_request="mvp-smoke-move-rejected-$(date +%s)-$$"
+  jaq -n --argjson protocol "$protocol" --argjson actor "$actor" --argjson generation "$generation" --argjson now "$move_now" --argjson scene "$move_scene" '{protocol:$protocol,command:{actor:$actor,generation:$generation,not_before:$now,expires:null,intent:{move:{scene:$scene,to:{x:0,y:0}}}}}' >"$state/smoke/move-refused-command.json"
+  submit_code=$(curl --max-time 5 -sS -o "$state/smoke/move-refused-submit.json" -w '%{http_code}' -X POST -H 'Content-Type: application/json' -H "Idempotency-Key: $move_request" --data @"$state/smoke/move-refused-command.json" "$profile_url/commands" 2>/dev/null || true)
+  [ "$submit_code" = 200 ] || die "the refused move was not admitted (HTTP $submit_code)"
+  move_state=""
+  for _ in $(seq 1 100); do
+    curl --max-time 5 -sS -o "$state/smoke/move-refused-receipt.json" "$profile_url/commands/$move_request" 2>/dev/null || true
+    move_state=$(jaq -r '.result.ok.receipt.receipt.state // empty' "$state/smoke/move-refused-receipt.json" 2>/dev/null || true)
+    [ "$move_state" = rejected ] && break
+    sleep 0.1
+  done
+  [ "$move_state" = rejected ] || die "a blocked tile was not refused as a receipt outcome (last state: ${move_state:-none})"
+  jaq -e '.result.ok.receipt.receipt.reason | type == "string" and length > 0' "$state/smoke/move-refused-receipt.json" >/dev/null || die "the refused move carries no reason"
   printf 'checkpoint\n' >>"$commands"
   sleep 1
   "$server_bin" health "$db" "$realm" >"$state/smoke/health-before.json"
@@ -388,6 +444,9 @@ smoke() {
   printf '%s\n' "$after" | jaq -e '.players | length == 20' >/dev/null || die "the recovered realm does not hold exactly 20 actors"
   printf '%s\n' "$after" | jaq -e '[.players[] | select(.controller == "external")] | length == 1' >/dev/null || die "the recovered realm lost or gained the claim"
   printf '%s\n' "$after" >"$state/smoke/roster-recovered.json"
+  curl --max-time 5 -sS -o "$state/smoke/observation-restored.json" "$profile_url/observation" 2>/dev/null || true
+  position=$(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x),\(.y)"' "$state/smoke/observation-restored.json" 2>/dev/null || true)
+  [ "$position" = "$move_expected" ] || die "the restarted realm restored tile ${position:-none}, not $move_expected"
 
   say "mvp-smoke: ok  realm=$realm release=$(printf '%s' "$after" | jaq -r '.release') actor=$actor position=$after_position tolbanan-actors=$(printf '%s' "$after" | jaq '[.players[] | select(.location_name == "Tolbana")] | length')"
   say "artifacts: $state/smoke"

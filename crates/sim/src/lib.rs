@@ -14,6 +14,7 @@ mod evidence;
 pub mod violence;
 pub mod state;
 pub mod mind;
+pub mod scene;
 pub mod receipt;
 pub mod memory;
 pub mod cognition_metrics;
@@ -75,3 +76,6 @@ mod armor_tests;
 
 #[cfg(test)]
 mod numeric_envelope_tests;
+
+#[cfg(test)]
+mod scene_tests;

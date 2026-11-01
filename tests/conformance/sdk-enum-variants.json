@@ -2525,6 +2525,7 @@
                 "protocol": 0,
                 "relationships": [],
                 "run_end": null,
+                "scene": null,
                 "self": {
                   "alive": false,
                   "armor": {
@@ -3234,6 +3235,31 @@
           "serialized": "always-fight",
           "tag": "always-fight",
           "wire": "always-fight"
+        }
+      ]
+    },
+    {
+      "name": "Facing",
+      "variants": [
+        {
+          "serialized": "north",
+          "tag": "north",
+          "wire": "north"
+        },
+        {
+          "serialized": "east",
+          "tag": "east",
+          "wire": "east"
+        },
+        {
+          "serialized": "south",
+          "tag": "south",
+          "wire": "south"
+        },
+        {
+          "serialized": "west",
+          "tag": "west",
+          "wire": "west"
         }
       ]
     },
@@ -4224,6 +4250,27 @@
                 "mode": "live-intervention",
                 "resources": [],
                 "spending_limit": 0
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "move": {
+              "scene": 0,
+              "to": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          "tag": "move",
+          "wire": {
+            "move": {
+              "scene": 0,
+              "to": {
+                "x": 0,
+                "y": 0
               }
             }
           }
@@ -6097,6 +6144,31 @@
                 "mode": "live-intervention",
                 "resources": [],
                 "spending_limit": 0
+              }
+            }
+          }
+        },
+        {
+          "serialized": {
+            "move-to": {
+              "actor": 0,
+              "generation": 0,
+              "scene": 0,
+              "to": {
+                "x": 0,
+                "y": 0
+              }
+            }
+          },
+          "tag": "move-to",
+          "wire": {
+            "move-to": {
+              "actor": 0,
+              "generation": 0,
+              "scene": 0,
+              "to": {
+                "x": 0,
+                "y": 0
               }
             }
           }
