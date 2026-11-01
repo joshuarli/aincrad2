@@ -171,8 +171,8 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
             IngredientNeed::Item(kind)=>std::slice::from_ref(kind),
             IngredientNeed::AnyOf(group)=>{
                 grouped=match content.runtime.ingredients_of_group(*group,content.ingredients.len()) {
-                    Some(items)=>items.iter().copied().filter(|&kind|content.sound_in(recipe.id,kind)).collect(),
-                    None=>content.ingredients.iter().filter(|def|def.group==Some(*group)&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect(),
+                    Some(items)=>items.iter().copied().filter(|&kind|carried(kind)>0&&content.sound_in(recipe.id,kind)).collect(),
+                    None=>content.ingredients.iter().filter(|def|def.group==Some(*group)&&carried(def.item)>0&&content.sound_in(recipe.id,def.item)).map(|def|def.item).collect(),
                 };
                 &grouped
             }
@@ -233,6 +233,17 @@ mod ingredient_tests {
         assert_eq!(ingredients_from(&content,&held,&|kind|if kind==ItemKindId(0) {5}else{0},&recipe),Ok((Vec::new(),vec![(ItemKindId(0),2),(ItemKindId(0),3)],Some(PLAIN))));
         assert_eq!(ingredients_from(&content,&held,&|kind|if kind==ItemKindId(0) {4}else{0},&recipe),Err(Failure::MissingItems));
         assert_eq!(held,original);
+    }
+
+    #[test]
+    fn group_lines_take_carried_kinds_in_order_and_respect_prior_pledges() {
+        let mut content=content();
+        let recipe=recipe(vec![(IngredientNeed::AnyOf(FoodGroup::Greens),2),(IngredientNeed::AnyOf(FoodGroup::Greens),1)]);
+        for resolved in [false,true] {
+            if resolved {content.resolve_runtime().unwrap();}
+            assert_eq!(ingredients_from(&content,&[],&|kind|match kind.0 {0=>1,3=>2,_=>0},&recipe),Ok((Vec::new(),vec![(ItemKindId(0),1),(ItemKindId(3),1),(ItemKindId(3),1)],Some(PLAIN))));
+            assert_eq!(ingredients_from(&content,&[],&|kind|u16::from(kind==ItemKindId(3)),&recipe),Err(Failure::MissingItems));
+        }
     }
 
     #[test]
