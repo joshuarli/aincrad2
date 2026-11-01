@@ -13,6 +13,7 @@ db=${A2_MVP_DATABASE_URL:-postgres://aincrad@127.0.0.1:55433/aincrad}
 realm=${A2_MVP_REALM:-tolbana-mvp}
 seed=${A2_MVP_SEED:-1}
 profile=${A2_MVP_PROFILE:-mvp-kirito}
+peer_profile=${A2_MVP_PROFILE_2:-mvp-guest}
 gateway_port=${A2_MVP_GATEWAY_PORT:-8787}
 lag_ms=${A2_MVP_SERVER_LAG_MS:-5000}
 server_bin="$root/target/iteration/a2-server"
@@ -263,6 +264,67 @@ claim_if_needed() {
   done
 }
 
+profile_ready() {
+  local who=$1
+  curl --max-time 3 -sS "$gateway_url/v1/realms/$realm/profiles/$who" 2>/dev/null | jaq -e '.result.ok.profile.active == true' >/dev/null 2>&1
+}
+
+claim_peer() {
+  local who=${1:-$peer_profile}
+  local actor=${2:-}
+  [ -n "$who" ] || die "usage: realm.sh claim <profile> [actor]"
+  [ "$who" != "$profile" ] || die "profile $who is the primary profile"
+  require_realm
+  if profile_ready "$who"; then
+    say "profile $who already holds an actor"
+    return
+  fi
+  if [ -z "$actor" ]; then
+    actor=$(curl --max-time 5 -sS "$profile_url/observation" 2>/dev/null | jaq -r '.result.ok.observation.observation.relationships[] | select(.friend == true) | .player' | head -1)
+    [ -n "$actor" ] && [ "$actor" != null ] || die "no friend of $profile to claim; pass an actor id"
+  fi
+  say "claiming $who as actor $actor"
+  printf 'claim %s %s\n' "$who" "$actor" >>"$commands"
+  local tries=0
+  until profile_ready "$who"; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 30 ] || die "profile $who did not become active"
+    sleep 1
+  done
+}
+
+join_profile() {
+  local who=${1:-$peer_profile}
+  [ -n "$who" ] || die "usage: realm.sh join [profile]"
+  [ "$who" != "$profile" ] || die "profile $who is the primary profile"
+  require_realm
+  if profile_ready "$who"; then
+    say "profile $who already holds an actor"
+    return
+  fi
+  local protocol request_id body
+  protocol=$(curl --max-time 5 -sS "$profile_url/observation" 2>/dev/null | jaq -r '.result.ok.observation.observation.protocol')
+  [ -n "$protocol" ] && [ "$protocol" != null ] || die "no protocol version from the primary profile"
+  request_id="join-$(date +%s)-$$"
+  body=$(curl --max-time 15 -sS -X POST "$gateway_url/v1/realms/$realm/profiles/$who/join" \
+    -H "Content-Type: application/json" \
+    -H "Idempotency-Key: $request_id" \
+    --data "{\"protocol\":$protocol}")
+  printf '%s' "$body" | jaq -e '.result.ok.join.receipt.admitted' >/dev/null || die "join refused: $body"
+  local actor
+  actor=$(printf '%s' "$body" | jaq -r '.result.ok.join.receipt.admitted.identity.actor')
+  say "joined $who as actor $actor"
+}
+
+restart() {
+  require_realm
+  stop_writer
+  start_server
+  start_gateway
+  claim_if_needed
+  status
+}
+
 require_realm() {
   resolve_release
   realm_exists || die "realm $realm does not exist; run make mvp-setup"
@@ -324,10 +386,9 @@ scene() {
 }
 
 status() {
-  local roster actor
+  local roster
   roster=$(roster_json)
-  actor=$(printf '%s' "$roster" | jaq -r '.players[] | select(.controller == "external") | .id')
-  printf '%s\n' "$roster" | jaq -r --arg actor "$actor" '"realm \(.realm)  release \(.release)  position \(.position)  actors \(.players | length)\nexternal actor \($actor)  tolbanan actors \(.players | map(select(.location_name == "Tolbana")) | length)\nheuristic actors \(.players | map(select(.controller == "heuristic")) | length)"'
+  printf '%s\n' "$roster" | jaq -r '"realm \(.realm)  release \(.release)  position \(.position)  actors \(.players | length)\nexternal " + ([.players[] | select(.controller == "external") | "\(.id) \(.name)"] | if length == 0 then "none" else join(", ") end) + "  tolbanan actors \(.players | map(select(.location_name == "Tolbana")) | length)\nheuristic actors \(.players | map(select(.controller == "heuristic")) | length)"'
 }
 
 smoke() {
@@ -481,7 +542,10 @@ case "${1:-}" in
   scene) scene ;;
   smoke) smoke ;;
   reset) reset ;;
+  claim) claim_peer "${2:-}" "${3:-}" ;;
+  join) join_profile "${2:-}" ;;
+  restart) restart ;;
   roster) require_realm; status ;;
-  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|scene|smoke|reset|roster>" ;;
+  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|scene|smoke|reset|claim|join|restart|roster>" ;;
   *) die "unknown command $1; use release, setup, dev, scene, smoke, reset or roster" ;;
 esac

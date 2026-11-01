@@ -31,12 +31,16 @@ fn instant(millis: u32) -> SimInstant {
 }
 
 fn take_control(session: &mut GameSession, actor: PlayerId) -> AuthorityGeneration {
+    take_control_at(session, 1, actor)
+}
+
+fn take_control_at(session: &mut GameSession, order: u32, actor: PlayerId) -> AuthorityGeneration {
     let generation = AuthorityGeneration(1);
     session
         .submit_normalized(NormalizedInput {
             at: SimInstant::from(SimTime::ZERO),
-            order: 1,
-            after: 0,
+            order,
+            after: session.position(),
             input: SessionInput::TakeControl { actor, generation },
         })
         .unwrap();
@@ -87,6 +91,38 @@ fn a_move_input_sets_the_segment_and_the_observation_progresses() {
     let arrived = session.observe(actor).unwrap().scene.unwrap();
     assert_eq!(arrived.self_actor.position, target);
     assert!(arrived.self_actor.motion.is_none());
+}
+
+#[test]
+fn two_controlled_actors_see_each_other_move_once_in_the_same_scene() {
+    let mut session = session();
+    let first = PlayerId(0);
+    let second = PlayerId(1);
+    let first_generation = AuthorityGeneration(1);
+    for (order, actor) in [(1, first), (2, second)] {
+        session
+            .submit_normalized(NormalizedInput {
+                at: SimInstant::from(SimTime::ZERO),
+                order,
+                after: session.position(),
+                input: SessionInput::TakeControl { actor, generation: AuthorityGeneration(1) },
+            })
+            .unwrap();
+    }
+    session.advance_through(SimInstant::from(SimTime::ZERO), 64).unwrap();
+    let (scene, start, _) = scene_of(&session, first);
+    let seen = session.observe(second).unwrap().scene.expect("the second actor stands in the town");
+    assert!(seen.actors.iter().any(|actor| actor.actor == first), "the two actors perceive one another");
+    let target = TilePoint::new(start.x, start.y - 3);
+    submit_move(&mut session, 3, first, first_generation, scene, target, instant(0));
+    session.advance_through(instant(500), 16).unwrap();
+
+    let after = session.observe(second).unwrap().scene.expect("the second actor still stands in the town");
+    let moved: Vec<_> = after.actors.iter().filter(|actor| actor.actor == first).collect();
+    assert_eq!(moved.len(), 1, "a moving actor is projected once");
+    assert_eq!(moved[0].position, TilePoint::new(start.x, start.y - 2));
+    let other = session.observe(first).unwrap().scene.expect("the first actor still stands in the town");
+    assert_eq!(other.actors.iter().filter(|actor| actor.actor == second).count(), 1, "the other actor is projected once");
 }
 
 #[test]

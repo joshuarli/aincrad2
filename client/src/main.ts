@@ -7,6 +7,8 @@ import { InteractionPanel } from "./interaction";
 import { TownScene, type TownSession } from "./town";
 
 const TERMINAL: ReadonlyArray<Receipt["state"]> = ["applied", "rejected", "superseded", "expired"];
+const MOVE_POLL_MILLIS = 750;
+const MOVE_POLL_LIMIT = 120;
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -16,7 +18,7 @@ function element<T extends HTMLElement>(id: string): T {
 
 function failure(error: unknown): string {
   if (error instanceof TypeError) {
-    return "The gateway is not reachable at /v1. Start the realm with `make mvp-dev` and keep this page on the Vite server.";
+    return "Lost the realm connection. The town on screen is the last authoritative snapshot and will not advance until the gateway returns. Start the realm with `make mvp-dev` and keep this page on the Vite server.";
   }
   if (error instanceof Error) return error.message;
   return String(error);
@@ -24,6 +26,17 @@ function failure(error: unknown): string {
 
 function delay(milliseconds: number): Promise<void> {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
+function supersedes(fresh: Snapshot, current: Snapshot): boolean {
+  const freshNow = instantMillis(fresh.now);
+  const currentNow = instantMillis(current.now);
+  if (freshNow !== currentNow) return freshNow > currentNow;
+  try {
+    return BigInt(fresh.identity.position) >= BigInt(current.identity.position);
+  } catch {
+    return false;
+  }
 }
 
 async function boot(): Promise<void> {
@@ -44,6 +57,13 @@ async function boot(): Promise<void> {
     }, 4_000);
   };
 
+  let connectionError: string | null = null;
+  const closeConnectionError = (): void => {
+    if (connectionError === null) return;
+    if (notice.textContent === connectionError) report("");
+    connectionError = null;
+  };
+
   const receiptKey = `tolbana.receipt.${profile}`;
   const receipt = (text: string, error = false): void => {
     receiptLine.textContent = text;
@@ -56,6 +76,7 @@ async function boot(): Promise<void> {
       // A storage failure only costs the line across a reload.
     }
   };
+
   try {
     const saved = localStorage.getItem(receiptKey);
     if (saved !== null) {
@@ -65,6 +86,34 @@ async function boot(): Promise<void> {
   } catch {
     // A corrupt receipt line is left blank rather than blocking the realm.
   }
+
+  const moveKey = `tolbana.move.${profile}`;
+  const savedMove = (): { requestId: string; target: { x: number; y: number } } | null => {
+    try {
+      const raw = localStorage.getItem(moveKey);
+      if (raw === null) return null;
+      const record = JSON.parse(raw) as { requestId: string; target: { x: number; y: number } };
+      if (typeof record.requestId !== "string" || typeof record.target?.x !== "number" || typeof record.target?.y !== "number") return null;
+      return record;
+    } catch {
+      return null;
+    }
+  };
+  const rememberMove = (requestId: string, target: { x: number; y: number }): void => {
+    try {
+      localStorage.setItem(moveKey, JSON.stringify({ requestId, target }));
+    } catch {
+      // The walk still settles; only reconciliation after a reload is lost.
+    }
+  };
+  const forgetMove = (requestId: string): void => {
+    try {
+      const held = savedMove();
+      if (held?.requestId === requestId) localStorage.removeItem(moveKey);
+    } catch {
+      // A storage failure never changes what the world did.
+    }
+  };
 
   try {
     const [catalog, first] = await Promise.all([loadCatalog(), loadRealm(realm, profile)]);
@@ -94,6 +143,14 @@ async function boot(): Promise<void> {
       shop: (vendor) => panel?.openShop(vendor),
       report,
     };
+    if (import.meta.env.DEV) {
+      (window as unknown as { __tolbana?: unknown }).__tolbana = {
+        realm,
+        profile,
+        snapshot: () => session.snapshot,
+        move: (to: { x: number; y: number }) => session.move(to),
+      };
+    }
 
     let pending: { x: number; y: number } | null = null;
     let busy = false;
@@ -109,19 +166,25 @@ async function boot(): Promise<void> {
       const target = pending;
       pending = null;
       busy = true;
+      let requestId: string | null = null;
       try {
-        const requestId = crypto.randomUUID();
+        requestId = crypto.randomUUID();
+        rememberMove(requestId, target);
         let receipt = await submitMove(realm, profile, snapshot.identity.actor, snapshot.identity.generation, observedNow.scene, target, snapshot.now, requestId);
         for (let attempt = 0; attempt < 25 && !TERMINAL.includes(receipt.state); attempt += 1) {
           await delay(80);
           receipt = await readReceipt(realm, profile, requestId);
         }
+        if (TERMINAL.includes(receipt.state)) forgetMove(requestId);
         if (receipt.state === "rejected") {
           report(`Cannot walk there: ${receipt.reason ?? "refused"}`, true);
         } else if (receipt.state === "expired") {
           report("The walk expired before it was admitted.", true);
+        } else if (receipt.state === "superseded") {
+          report("A later walk replaced that one.", true);
         }
       } catch (error) {
+        if (requestId !== null && error instanceof Error && /HTTP 4\d\d/.test(error.message)) forgetMove(requestId);
         report(failure(error), true);
       } finally {
         busy = false;
@@ -136,22 +199,44 @@ async function boot(): Promise<void> {
 
     const ingest = (fresh: Snapshot): void => {
       const current = session.snapshot;
-      if (current === null || instantMillis(fresh.now) >= instantMillis(current.now)) {
-        session.snapshot = fresh;
-        session.receivedAt = performance.now();
-        const here = fresh.observation.scene;
-        const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
-        detail.textContent = `${place} · ${fresh.observation.self.name} · ${fresh.observation.self.col} col`;
-        panel?.update();
-      }
+      if (current !== null && !supersedes(fresh, current)) return;
+      session.snapshot = fresh;
+      session.receivedAt = performance.now();
+      const here = fresh.observation.scene;
+      const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
+      detail.textContent = `${place} · ${fresh.observation.self.name} · ${fresh.observation.self.col} col`;
+      panel?.update();
     };
     const refresh = async (): Promise<void> => {
       try {
         ingest(await readObservation(realm, profile));
+        closeConnectionError();
       } catch (error) {
-        report(failure(error), true);
+        const text = failure(error);
+        connectionError = error instanceof TypeError || /returned HTTP 5\d\d/.test(text) ? text : null;
+        report(text, true);
       }
     };
+    const reconcileMove = async (): Promise<void> => {
+      const saved = savedMove();
+      if (saved === null) return;
+      try {
+        let receipt = await readReceipt(realm, profile, saved.requestId);
+        for (let attempt = 0; attempt < MOVE_POLL_LIMIT && !TERMINAL.includes(receipt.state); attempt += 1) {
+          await delay(MOVE_POLL_MILLIS);
+          receipt = await readReceipt(realm, profile, saved.requestId);
+        }
+        if (!TERMINAL.includes(receipt.state)) return;
+        forgetMove(saved.requestId);
+        await refresh();
+        if (receipt.state === "rejected") report(`Cannot walk there: ${receipt.reason ?? "refused"}`, true);
+        else if (receipt.state === "expired") report("The last walk expired before it was admitted.", true);
+        else if (receipt.state === "superseded") report("A later walk replaced that one.", true);
+      } catch (error) {
+        if (error instanceof Error && /HTTP 4\d\d/.test(error.message)) forgetMove(saved.requestId);
+      }
+    };
+    void reconcileMove();
 
     panel = new InteractionPanel({ realm, profile, catalog, current: () => session.snapshot, refresh, report, receipt, walk: requestMove });
     panel.update();

@@ -4,13 +4,16 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0, M1, M2, M3, M4 and M5 complete. The 20-person Tolbana realm boots on the real
-writer and gateway, claims Kirito as actor 7, recovers from a checkpoint, and serves one compiled
-48x32 town scene. The Phaser client walks that scene against the authoritative tile from a
-release-bound catalog, draws the real people the observer can perceive, inspects a neighbour, holds
-a supported conversation through the command path, and buys from the general vendor with pending,
-applied and refused receipts. Every first appearance takes a distinct walkable tile near the gate;
-the world refuses a scene-gated act from outside its three-tile reach when the turn settles.
+Status, 2026-10-31: M0, M1, M2, M3, M4, M5 and M6 complete. The 20-person Tolbana realm boots on the real
+writer and gateway, claims Kirito as actor 7, admits a second local profile through `/join`, recovers
+from a checkpoint, and serves one compiled 48x32 town scene. The Phaser client walks that scene
+against the authoritative tile from a release-bound catalog, draws the real people the observer can
+perceive, inspects a neighbour, holds a supported conversation through the command path, and buys
+from the general vendor with pending, applied and refused receipts. Every first appearance takes a
+distinct walkable tile near the gate; the world refuses a scene-gated act from outside its three-tile
+reach when the turn settles. Two browsers on one realm see each other move, cannot control the other
+actor, survive a stale observation, a dropped connection and a writer restart, and reconcile a move
+saved across a reload by its receipt.
 
 ## 1. What the repository already provides
 
@@ -65,12 +68,18 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
   `aincrad-tolbana-mvp` PostgreSQL project on `127.0.0.1:55433`, and the gateway listens on
   `127.0.0.1:8787`.
 - The human claims an existing actor with the existing durable profile claim (`claim PROFILE ACTOR`
-  through the writer, or the equivalent bridge profile operation later). No twenty-first actor is
-  admitted, and no test-only mutation builds the world after the first checkpoint.
+  through the writer, or the equivalent bridge profile operation later). A second local profile
+  joins the same realm through the ordinary `/join` admission path and becomes a new actor with its
+  own generated name, authority generation and durable profile; `claim` remains available for an
+  existing actor. Admission uses the world's own candidate, not a test-only mutation and not a
+  client fixture.
 
 `make mvp-setup` initializes the realm, building the release if none exists; `make mvp-dev` starts
 the server and gateway; `make mvp-client` exports the scene catalog and starts the client;
-`make mvp-smoke` proves the realm; `make mvp-reset` retires only this realm.
+`make mvp-smoke` proves the clean realm; `make mvp-join` admits a second profile; `make mvp-claim`
+claims an existing actor for a profile; `make mvp-restart` stops and restarts the writer through
+the supported recovery path; `make mvp-two-client` drives two browsers against the running realm;
+`make mvp-reset` retires only this realm.
 
 The implemented M1 path is:
 
@@ -138,6 +147,27 @@ client bundle is 1,245.21 kB minified and 342.68 kB gzip.
 Screenshots at 1280x720, 1440x900 and 1920x1080 are under `.work/mvp-evidence/m5-town-*.png`,
 `m5-inspect-*.png` and `m5-buy-*.png`, with the pending purchase and applied social receipt beside
 them.
+
+M6 evidence: the M6 release `8a2ac762…49aa2` (protocol 49, session format 5, save format 81) runs
+two local profiles on one realm. `mvp-kirito` controls Kirito (actor 7); `mvp-guest` is admitted by
+`/join` as Haruto Sato (actor 20), so the realm holds the twenty authored people plus one joined
+actor. `npm --prefix client run test:two-client` (`make mvp-two-client`) drives two headless Chrome
+contexts through the real Vite client and gateway. Each browser sees the other actor exactly once in
+the same scene; each walks to a neighbouring tile and the other sees the same authoritative tile;
+moving or acting for the other controlled actor is refused `409 stale-control` from both profiles.
+A reload keeps the identity, the release and the real tile. A three-tile walk submitted before the
+client read its receipt is saved under its request id, survives a reload, reconciles through that
+receipt and completes at `(26, 25)`. With every observation in a 1.5 s window replayed from an older
+envelope, the view never moved backwards (it ended at identity position 283); removing the route
+let the next real observation advance it. Dropping the observation connection showed the connection
+error while the last authoritative snapshot stayed drawn; the same snapshot advanced on reconnect. Restarting
+the writer through `scripts/mvp/realm.sh restart` recovered the same profile at the same tile
+`(26, 25)`, and the other browser saw one presence. `crates/server/src/bridge.rs` refuses a command
+whose actor differs from the claimed profile actor; `crates/runtime/src/movement_tests.rs` proves
+two controlled actors in one scene see each other move and each is projected once. `make mvp-smoke`
+passes on the clean twenty-actor realm before the join; `realm.sh roster` lists both external
+profiles. Screenshots at 1280x720, 1440x900 and 1920x1080 are under
+`.work/mvp-evidence/m6-two-client-a-*.png`, `m6-two-client-b-*.png` and `m6-recovered-*.png`.
 
 ## 3. Ownership boundary
 
@@ -290,7 +320,11 @@ SceneSocial { kind: tell|confide, available, refusal: Option<Failure>, tell: Opt
   resumption mechanism.
 - Reconnect reads the profile and a fresh observation, compares release and map digest, discards the
   cached trajectory, restores the camera from the authoritative position, and reconciles pending
-  receipts by request id.
+  receipts by request id. A duplicate or out-of-order response is discarded by the envelope's `now`
+  and committed position before it can replace the view; a replayed scene never moves an avatar or
+  the clock backwards. A lost connection keeps the last authoritative snapshot on screen and reports
+  a clear connection error until a fresh observation arrives; it never draws a fixture town or a
+  fabricated actor.
 
 `worldlab` observations use the world minute as their instant. Live gateway observations use the
 session's exact `now: SimInstant`; the scene projection takes that instant explicitly, so a
@@ -369,6 +403,9 @@ M5 adds proximity as an additional check, not a replacement for authority:
 - The client shows the affordance from its current scene, but the server revalidates when the turn
   settles. A moved actor, a target that walked away, a departed actor or an out-of-range request is
   refused with `too-far`; the UI distinguishes pending, applied and rejected.
+- A submitted move is remembered under the profile with its request id until the receipt is
+  terminal. A reload or reconnect reconciles that receipt instead of submitting again; a receipt the
+  realm does not hold is forgotten rather than invented as a position.
 - Buying from Tolbana's general vendor uses the existing `Act::Buy` and `buy_*` resolvers, the
   existing wallet and inventory. The browser has no purchase reducer and no local stock. Before it
   submits, it compares the current observation's quote with the one the button was drawn from; if
@@ -410,6 +447,11 @@ its `G` state, router, captured data or action scripts.
   endpoints, reconciles to every newer snapshot and has no local prediction: a rejected move never
   becomes a position. A two-frame walk cycle is chosen from the segment's step index, and the camera
   follows the interpolated position inside the scene bounds at integer zoom.
+- A poll replaces the whole snapshot only when its `now` is newer, or equal with a committed
+  position at least as high; a replayed or out-of-order envelope is dropped whole. The move record
+  under `tolbana.move.<profile>` survives reload and is reconciled through `GET /commands/<id>`
+  before the client asks for a fresh observation. A failed poll shows the connection error, keeps
+  the last authoritative scene and clears the error on the next successful observation.
 - Placeholder art is original and procedurally authored in-repo; every third-party asset is
   recorded with its license in `client/assets/LICENSES.md`. No copied maps or sprite sheets.
 
@@ -455,7 +497,7 @@ slices.
 | M3 movement | `crates/sim/src/scene_tests.rs` and `crates/runtime/src/movement_tests.rs`: start, progress and arrival; supersession; blocked and out-of-bounds refusal; death and travel interruption; departure and re-entry; checkpoint mid-segment; replay equality; two readers agree. `make mvp-smoke` walks the claimed actor, checks two readers, a rejected receipt and the tile after restart; screenshots at three viewports. |
 | M4 inhabitants | `crates/sim/src/scene_tests.rs`: activity-to-anchor for tavern and inn activity and a named vendor act; completion and interruption clear the segment; departure and re-entry keep one presence and one appearance; death leaves no ghost. `crates/runtime/src/movement_tests.rs`: the visible actor list comes from local perception, is ordered, and observing every step leaves decisions, RNG and digest identical. `make mvp-smoke` checks cursor, ordered unique actors, the perception subset and sprite variants. |
 | M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
-| M6 two clients | two profiles, two actors, presence both ways, no duplication, one disconnect does not disturb the other, reconnect. |
+| M6 two clients | two profiles on one realm, presence both ways and no duplication, each sees the other move, cross-control refused, reload keeps identity and tile, pending move reconciled by receipt, replayed observations never regress the view, dropped connection shows an error and keeps the last snapshot, writer restart recovers the same actor and tile. `client/tests/two-client.mjs` at two browser contexts. |
 | M7 presentation | Playwright flow and screenshots at the three viewports; FPS with twenty actors; payload sizes; no debug UI in normal play. |
 | Determinism | `make check`, `make quick`, `make determinism`; protocol export/conformance/SDK tests when types change; `worldlab verify`; renderer off vs on. |
 
@@ -488,6 +530,6 @@ slices.
 | M3 | authoritative movement, persistence, interpolation, reconciliation | done 2026-10-31 |
 | M4 | living inhabitants from real activities | done 2026-10-31 |
 | M5 | proximity, NPC inspection, vendor purchase | done 2026-10-31 |
-| M6 | two clients, reconnect, resilience | |
+| M6 | two clients, reconnect, resilience | done 2026-10-31 |
 | M7 | JRPG presentation polish | |
 | M8 | retire `game/`, qualify end to end | |

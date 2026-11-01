@@ -12,7 +12,8 @@ RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build
+        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build \
+        mvp-claim mvp-join mvp-restart mvp-two-client
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -108,6 +109,18 @@ mvp-client-build: ## Build the static Tolbana client
 
 mvp-smoke: ## Prove the 20-person realm, the gateway observation and checkpoint recovery
 	@scripts/mvp/realm.sh smoke
+
+mvp-claim: ## Claim a second local profile (PROFILE=... ACTOR=...)
+	@scripts/mvp/realm.sh claim "$(PROFILE)" "$(ACTOR)"
+
+mvp-join: ## Admit a second local profile as a new actor (PROFILE=...)
+	@scripts/mvp/realm.sh join "$(PROFILE)"
+
+mvp-restart: ## Recover the running writer through the supported restart path
+	@scripts/mvp/realm.sh restart
+
+mvp-two-client: ## Two browsers on one realm (needs mvp-dev and mvp-client running)
+	@npm --prefix client run test:two-client
 
 mvp-reset: ## Remove only the Tolbana MVP realm, its database and its state
 	@scripts/mvp/realm.sh reset

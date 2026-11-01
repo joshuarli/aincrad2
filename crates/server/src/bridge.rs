@@ -397,15 +397,20 @@ impl RealmWriter {
     }
 
     fn validate_bridge_command(&mut self, profile: &str, command: &Command, turn: bool) -> Result<ControllerProfile, BridgeError> {
-        if turn!=matches!(&command.intent,Intent::Act {..}) {
-            return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"command variant does not match the bridge operation"));
-        }
         let record=self.bridge_profile(profile)?;
-        if command.actor!=record.actor {
-            return Err(BridgeError::new(BridgeErrorCategory::StaleControl,"command actor differs from the claimed profile actor"));
-        }
+        validate_command_actor(command,&record,turn)?;
         Ok(record)
     }
+}
+
+fn validate_command_actor(command:&Command,record:&ControllerProfile,turn:bool)->Result<(),BridgeError> {
+    if turn!=matches!(&command.intent,Intent::Act {..}) {
+        return Err(BridgeError::new(BridgeErrorCategory::InvalidInput,"command variant does not match the bridge operation"));
+    }
+    if command.actor!=record.actor {
+        return Err(BridgeError::new(BridgeErrorCategory::StaleControl,"command actor differs from the claimed profile actor"));
+    }
+    Ok(())
 }
 
 fn parse_cursor(cursor: &EventCursor) -> Result<(i64,i32),BridgeError> {
@@ -425,6 +430,18 @@ mod tests {
     use super::*;
     use std::io::Cursor;
     use serde_json::json;
+
+    #[test]
+    fn a_profile_cannot_submit_a_command_for_another_actor() {
+        use a2_base::SimTime;
+        use a2_base::ids::SceneId;
+        let record=ControllerProfile {profile:"alice".into(),actor:PlayerId(1),generation:Some(AuthorityGeneration(1)),active:true,principal:Some("alice".into())};
+        let command=Command {actor:PlayerId(2),generation:AuthorityGeneration(1),not_before:SimInstant::from(SimTime::ZERO),expires:None,intent:Intent::Move {scene:SceneId(0),to:a2_base::TilePoint::new(1,1)}};
+        let error=validate_command_actor(&command,&record,false).unwrap_err();
+        assert_eq!(error.category,BridgeErrorCategory::StaleControl);
+        let own=Command {actor:PlayerId(1),..command};
+        assert!(validate_command_actor(&own,&record,false).is_ok());
+    }
 
     #[test]
     fn bridge_operation_tags_and_frames_keep_the_declared_wire_shape() {
