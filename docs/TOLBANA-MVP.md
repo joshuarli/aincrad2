@@ -4,16 +4,18 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0, M1, M2, M3, M4, M5 and M6 complete. The 20-person Tolbana realm boots on the real
-writer and gateway, claims Kirito as actor 7, admits a second local profile through `/join`, recovers
-from a checkpoint, and serves one compiled 48x32 town scene. The Phaser client walks that scene
-against the authoritative tile from a release-bound catalog, draws the real people the observer can
-perceive, inspects a neighbour, holds a supported conversation through the command path, and buys
-from the general vendor with pending, applied and refused receipts. Every first appearance takes a
-distinct walkable tile near the gate; the world refuses a scene-gated act from outside its three-tile
-reach when the turn settles. Two browsers on one realm see each other move, cannot control the other
-actor, survive a stale observation, a dropped connection and a writer restart, and reconcile a move
-saved across a reload by its receipt.
+Status, 2026-10-31: M0, M1, M2, M3, M4, M5, M6 and M7 complete. The 20-person Tolbana realm boots
+on the real writer and gateway, claims Kirito as actor 7, lets a second local profile claim another
+resident, recovers from a checkpoint, and serves one compiled 48x32 town scene. The Phaser client
+walks that scene against the authoritative tile from a release-bound catalog, draws the real people
+the observer can perceive with four-direction sprites, inspects a neighbour in a JRPG dialogue
+window, holds a supported conversation through the command path, and buys from the general vendor
+with pending, applied and refused receipts. Every first appearance takes a distinct walkable tile
+near the gate; the world refuses a scene-gated act from outside its three-tile reach when the turn
+settles. Two browsers on one realm see each other move, cannot control the other actor, survive a
+stale observation, a dropped connection and a writer restart, and reconcile a move saved across a
+reload by its receipt. The town is a cohesive pixel-art square with depth-sorted roofs, trees and
+props, a compact HUD, contextual prompts and a day/night tint taken from the authoritative clock.
 
 ## 1. What the repository already provides
 
@@ -78,8 +80,8 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
 the server and gateway; `make mvp-client` exports the scene catalog and starts the client;
 `make mvp-smoke` proves the clean realm; `make mvp-claim` claims an existing actor for a profile;
 `make mvp-restart` stops and restarts the writer through the supported recovery path;
-`make mvp-two-client` drives two browsers against the running realm; `make mvp-reset` retires only
-this realm.
+`make mvp-two-client` drives two browsers against the running realm; `make mvp-shots` captures the
+presentation surfaces at the three viewports; `make mvp-reset` retires only this realm.
 
 The implemented M1 path is:
 
@@ -173,6 +175,29 @@ proves two controlled actors in one scene see each other move and each is projec
 lists both external profiles and eighteen heuristic actors. Screenshots at 1280x720, 1440x900 and
 1920x1080 are under `.work/mvp-evidence/m6-two-client-a-*.png`, `m6-two-client-b-*.png` and
 `m6-recovered-*.png`.
+
+M7 evidence: the client now renders the town as one place rather than a flat tile sheet. Ground
+tiles carry deterministic stone, grass and water variants; buildings have ridge-and-eave roofs,
+stone walls with windows and doors, and every vendor anchor has a market stall while the other
+anchors carry signposts. Roofs, tree canopies, bushes and signs are separate depth-sorted objects,
+so an avatar walking behind them is drawn behind them while an avatar in front stays in front.
+Avatars have four facings, an idle pose and two walk poses, with stable palettes from the
+authoritative appearance variant and the weapon silhouette on the belt or back. Names appear only
+for the player, the hovered resident and the selected resident; a gold ring marks the selection.
+The camera eases toward the actor and clamps to the scene bounds at integer zoom. The HUD keeps the
+place, the actor's name, a compact health bar and the notification line; the full inspection facts
+and col/level/tile readouts are development-only (`?dev=1` or F2).
+
+`client/tests/m7-shots.mjs` captures the town, dialogue and shop at 1280x720, 1440x900 and
+1920x1080, plus a walk frame, a deliberate tree-occlusion frame and the development inspector at
+1440x900. At 1440x900 with twenty actors the client held 60.5 fps, the observation was 20,645
+bytes, and the production bundle is 1,262.94 kB minified (350.78 kB gzip). The dialogue window
+draws an original portrait from the actor's appearance, a short observation of their condition and
+acquaintance, and the world's offered social acts; the shop window lists the stock, purse and quote
+and keeps the same receipt path as M5. The tint is a screen-space shade interpolated from
+`Observation.time.minute_of_day`; there is no invented weather and no client clock. Every tile,
+prop, avatar and window frame is drawn procedurally in `src/textures.ts`; there are no copied maps,
+sprite sheets or font files.
 
 ## 3. Ownership boundary
 
@@ -444,21 +469,37 @@ its `G` state, router, captured data or action scripts.
   depth, interpolates each authoritative segment, and destroys actors that leave the set. Actors
   whose authoritative tiles agree are fanned within that tile for legibility; the tile stays the
   position and the fan decides nothing. There is no global map, no world dump, no scripted patrol
-  and no local behaviour decision. M5 draws a resident and vendor panel from the current
-  observation and submits the selected act through the ordinary command path; it never writes a
-  position, a price or an inventory count itself.
+  and no local behaviour decision. The M5 dialogue and M7 shop windows both draw from the current
+  observation and submit the selected act through the ordinary command path; they never write a
+  position, a price or an inventory count themselves.
+- M7 renders the scene as two layers: a ground tilemap of deterministic stone, grass and water
+  variants, then depth-sorted roofs, tree canopies, bushes, stalls and signposts. An object's depth
+  is its bottom edge, so an avatar behind a tree or roof is occluded and an avatar in front draws
+  over it. Vendor anchors carry market stalls; the other anchors carry signposts. The map is still
+  one compiled scene and the client invents no collision.
 - Movement is submitted as a target tile (`Intent::Move`) and rendered only from the authoritative
   `SceneMotion` the next observation carries. The client interpolates between the segment's server
   endpoints, reconciles to every newer snapshot and has no local prediction: a rejected move never
-  becomes a position. A two-frame walk cycle is chosen from the segment's step index, and the camera
-  follows the interpolated position inside the scene bounds at integer zoom.
+  becomes a position. Sprites have north, south, east and west facings with an idle pose and two
+  walk poses; the camera eases toward the interpolated position and clamps to the scene bounds at
+  integer zoom.
+- The HUD is a compact plaque with place, actor name, health bar and one notification line. A
+  contextual bottom prompt shows the nearest talk or shop target and opens it on E, a click or the
+  prompt itself. Dialogue and shop share a bottom JRPG window; the dialogue portrait is drawn from
+  the actor's appearance. Selection shows a gold ring and one name; other resident names stay
+  hidden until hover or selection.
+- The day/night shade is interpolated from the committed `Observation.time.minute_of_day` in a
+  screen-space overlay. It is presentation only, has no client clock and invents no weather.
 - A poll replaces the whole snapshot only when its `now` is newer, or equal with a committed
   position at least as high; a replayed or out-of-order envelope is dropped whole. The move record
   under `tolbana.move.<profile>` survives reload and is reconciled through `GET /commands/<id>`
   before the client asks for a fresh observation. A failed poll shows the connection error, keeps
   the last authoritative scene and clears the error on the next successful observation.
-- Placeholder art is original and procedurally authored in-repo; every third-party asset is
-  recorded with its license in `client/assets/LICENSES.md`. No copied maps or sprite sheets.
+- Normal play shows no col, level, tile, clock or relationship numbers. `?dev=1` or F2 adds the
+  development readout and the numeric actor facts; the same build is otherwise the ordinary game.
+- Every tile, roof, tree, prop, avatar and window frame is original and drawn procedurally in
+  `src/textures.ts`; no copied maps or sprite sheets are bundled. Phaser and the operating-system
+  fonts are recorded in `client/assets/LICENSES.md`.
 
 ## 10. Persistence and replay
 
@@ -503,7 +544,7 @@ slices.
 | M4 inhabitants | `crates/sim/src/scene_tests.rs`: activity-to-anchor for tavern and inn activity and a named vendor act; completion and interruption clear the segment; departure and re-entry keep one presence and one appearance; death leaves no ghost. `crates/runtime/src/movement_tests.rs`: the visible actor list comes from local perception, is ordered, and observing every step leaves decisions, RNG and digest identical. `make mvp-smoke` checks cursor, ordered unique actors, the perception subset and sprite variants. |
 | M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
 | M6 two clients | two profiles claiming two existing residents on one realm, canonical population twenty with two external and eighteen heuristic before and after, presence both ways and no duplication, each sees the other move, cross-control refused, reload keeps identity and tile, pending move reconciled by receipt, replayed observations never regress the view, dropped connection shows an error and keeps the last snapshot, writer restart recovers the same actor and tile; `client/tests/two-client.mjs` at two browser contexts, plus the admission cap drill and full-population refusal. |
-| M7 presentation | Playwright flow and screenshots at the three viewports; FPS with twenty actors; payload sizes; no debug UI in normal play. |
+| M7 presentation | `client/tests/m7-shots.mjs` walks, opens the dialogue and shop windows, captures the town, dialogue and shop at 1280x720, 1440x900 and 1920x1080, and captures a walk frame, a tree-occlusion frame and the development inspector at 1440x900. The same run measures animation frame rate and the observation payload with twenty actors. Normal HUD fields and the dev-only inspector are checked by inspection; clipping, density and depth are inspected in the shots. |
 | Determinism | `make check`, `make quick`, `make determinism`; protocol export/conformance/SDK tests when types change; `worldlab verify`; renderer off vs on. |
 
 ## 13. Known limitations and deferred work
@@ -518,12 +559,11 @@ slices.
   served or extended.
 - The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
   client shows real absence, not a fake crowd.
-- M4 draws the real actors the observer can perceive, with a stable palette and weapon silhouette,
-  idle and walk frames, depth sorting and interpolation from the authoritative segment. M5 adds
-  inspection and the two supported social acts; it does not add free conversation, fabricated
-  dialogue or a generic chat API. The exits are labelled geometry, not a travel UI. The production
-  bundle includes Phaser and is about 1.24 MB minified; splitting it waits until the scene stream
-  exists.
+- M7 draws the real actors the observer can perceive with four facings, idle and walk poses, stable
+  palettes and one name at a time. The dialogue window describes condition and acquaintance but does
+  not offer free conversation, fabricated dialogue or a generic chat API. The exits are labelled
+  geometry, not a travel UI. The production bundle includes Phaser and is about 1.3 MB minified;
+  splitting it waits until the scene stream exists.
 
 ## 14. Milestones
 
@@ -536,5 +576,5 @@ slices.
 | M4 | living inhabitants from real activities | done 2026-10-31 |
 | M5 | proximity, NPC inspection, vendor purchase | done 2026-10-31 |
 | M6 | two clients, reconnect, resilience | done 2026-10-31 |
-| M7 | JRPG presentation polish | |
+| M7 | JRPG presentation polish | done 2026-10-31 |
 | M8 | retire `game/`, qualify end to end | |

@@ -42,7 +42,6 @@ function supersedes(fresh: Snapshot, current: Snapshot): boolean {
 async function boot(): Promise<void> {
   const status = element<HTMLDivElement>("status");
   const hud = element<HTMLElement>("hud");
-  const detail = element<HTMLDivElement>("hud-detail");
   const receiptLine = element<HTMLDivElement>("receipt");
   const notice = element<HTMLDivElement>("notice");
   const noticeTimer = { current: 0 };
@@ -130,7 +129,6 @@ async function boot(): Promise<void> {
       throw new Error(`the realm's scene digest ${observed.map_digest.slice(0, 12)} differs from the loaded map ${scene.map_digest.slice(0, 12)}`);
     }
 
-    detail.textContent = `${scene.location_name} · ${first.observation.self.name} · ${first.observation.self.col} col`;
     hud.hidden = false;
     status.hidden = true;
 
@@ -142,6 +140,7 @@ async function boot(): Promise<void> {
       inspect: (actor) => panel?.openActor(actor),
       shop: (vendor) => panel?.openShop(vendor),
       report,
+      selected: () => panel?.selectedActor() ?? null,
     };
     if (import.meta.env.DEV) {
       (window as unknown as { __tolbana?: unknown }).__tolbana = {
@@ -149,6 +148,11 @@ async function boot(): Promise<void> {
         profile,
         snapshot: () => session.snapshot,
         move: (to: { x: number; y: number }) => session.move(to),
+        interact: () => panel?.interact(),
+        openActor: (actor: number) => panel?.openActor(actor),
+        openShop: (vendor: number) => panel?.openShop(vendor),
+        close: () => panel?.close(),
+        setDev: (dev: boolean) => panel?.setDev(dev),
       };
     }
 
@@ -202,9 +206,6 @@ async function boot(): Promise<void> {
       if (current !== null && !supersedes(fresh, current)) return;
       session.snapshot = fresh;
       session.receivedAt = performance.now();
-      const here = fresh.observation.scene;
-      const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
-      detail.textContent = `${place} · ${fresh.observation.self.name} · ${fresh.observation.self.col} col`;
       panel?.update();
     };
     const refresh = async (): Promise<void> => {
@@ -240,6 +241,10 @@ async function boot(): Promise<void> {
 
     panel = new InteractionPanel({ realm, profile, catalog, current: () => session.snapshot, refresh, report, receipt, walk: requestMove });
     panel.update();
+    window.addEventListener("keydown", (event) => {
+      if (panel?.handleKey(event) === true) event.preventDefault();
+    });
+    element<HTMLElement>("prompt").addEventListener("click", () => panel?.interact());
 
     new Phaser.Game({
       type: Phaser.AUTO,

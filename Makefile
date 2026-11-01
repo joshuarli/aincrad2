@@ -13,7 +13,7 @@ RELEASE_OUT ?= dist/local.a2
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
         mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build \
-        mvp-claim mvp-join mvp-restart mvp-two-client
+        mvp-claim mvp-join mvp-restart mvp-two-client mvp-shots
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -121,6 +121,9 @@ mvp-restart: ## Recover the running writer through the supported restart path
 
 mvp-two-client: ## Two browsers on one realm (needs mvp-dev and mvp-client running)
 	@npm --prefix client run test:two-client
+
+mvp-shots: ## Capture the M7 town, dialogue, shop, walk and depth screenshots
+	@npm --prefix client run test:m7
 
 mvp-reset: ## Remove only the Tolbana MVP realm, its database and its state
 	@scripts/mvp/realm.sh reset

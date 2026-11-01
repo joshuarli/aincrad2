@@ -2,6 +2,7 @@ import type { Action, Assertion, PerceivedPlayer, RelationshipStatus, SceneActor
 
 import type { CatalogItem, SceneAnchor, SceneCatalog, SceneDescription, TilePoint } from "./catalog";
 import { readReceipt, submitAct, type Receipt, type Snapshot } from "./gateway";
+import { drawAvatarPortrait } from "./textures";
 
 const TERMINAL: ReadonlyArray<Receipt["state"]> = ["applied", "rejected", "superseded", "expired"];
 const POLL_MILLIS = 750;
@@ -19,6 +20,7 @@ export interface InteractionHost {
 }
 
 type Mode = { kind: "actor"; actor: number } | { kind: "shop"; vendor: number };
+type Target = { kind: "actor"; actor: SceneActor } | { kind: "shop"; vendor: number; label: string };
 
 interface BuyDetail {
   name: string;
@@ -67,6 +69,21 @@ function condition(player: PerceivedPlayer): string {
   if (hurt.infection > 0) parts.push(`infection at stage ${hurt.infection}`);
   if (hurt.dressing > 0) parts.push("dressed");
   return parts.length === 0 ? "Unhurt" : parts.join(", ");
+}
+
+function reading(player: PerceivedPlayer | undefined): string {
+  if (player === undefined) return "You cannot read how they are from here.";
+  const hurt = player.hurt;
+  if (hurt.bleeding || hurt.open > 0 || hurt.unset || hurt.infection > 0) return "They carry an injury plainly.";
+  if (hurt.dressing > 0) return "They move carefully around a dressed wound.";
+  return "They look whole and unhurried.";
+}
+
+function acquaintance(relation: RelationshipStatus | undefined): string {
+  if (relation === undefined) return "You do not know them yet.";
+  if (relation.friend) return "A friend, by the small things you remember together.";
+  if (relation.familiarity > 0 || relation.affinity > 0) return "You have spoken before, though the tie is still thin.";
+  return "A stranger, though not an unfriendly one.";
 }
 
 function tie(relation: RelationshipStatus | undefined): string {
@@ -125,18 +142,32 @@ function receiptOutcome(receipt: Receipt, kind: "tell" | "confide" | "buy", deta
 export class InteractionPanel {
   private readonly host: InteractionHost;
   private readonly root: HTMLElement;
-  private readonly actions: HTMLElement;
+  private readonly place: HTMLElement;
+  private readonly name: HTMLElement;
+  private readonly hp: HTMLElement;
+  private readonly hpText: HTMLElement;
+  private readonly devLine: HTMLElement;
+  private readonly prompt: HTMLElement;
+  private readonly promptText: HTMLElement;
   private mode: Mode | null = null;
   private lastActor: SceneActor | null = null;
   private status = "";
   private pending = false;
+  private dev = new URLSearchParams(window.location.search).has("dev");
   private hudSignature = "";
   private panelSignature = "";
 
   constructor(host: InteractionHost) {
     this.host = host;
     this.root = element<HTMLElement>("panel");
-    this.actions = element<HTMLElement>("hud-actions");
+    this.place = element<HTMLElement>("hud-place");
+    this.name = element<HTMLElement>("hud-name");
+    this.hp = element<HTMLElement>("hud-hp");
+    this.hpText = element<HTMLElement>("hud-hp-text");
+    this.devLine = element<HTMLElement>("hud-dev");
+    this.prompt = element<HTMLElement>("prompt");
+    this.promptText = element<HTMLElement>("prompt-text");
+    document.body.classList.toggle("dev", this.dev);
     const saved = this.savedPending();
     if (saved !== null) {
       this.pending = true;
@@ -145,6 +176,18 @@ export class InteractionPanel {
       this.render();
       void this.settleSaved(saved);
     }
+  }
+
+  selectedActor(): number | null {
+    return this.mode?.kind === "actor" ? this.mode.actor : null;
+  }
+
+  setDev(dev: boolean): void {
+    this.dev = dev;
+    document.body.classList.toggle("dev", dev);
+    this.panelSignature = "";
+    this.hudSignature = "";
+    this.render();
   }
 
   openActor(actor: number): void {
@@ -158,6 +201,7 @@ export class InteractionPanel {
   openShop(vendor: number): void {
     this.mode = { kind: "shop", vendor };
     this.status = "";
+    this.prompt.hidden = true;
     this.render();
   }
 
@@ -165,6 +209,31 @@ export class InteractionPanel {
     this.mode = null;
     this.status = "";
     this.render();
+  }
+
+  interact(): boolean {
+    const snapshot = this.host.current();
+    if (snapshot === null || this.mode !== null) return false;
+    const target = this.target(snapshot);
+    if (target === null) return false;
+    if (target.kind === "actor") this.openActor(target.actor.actor);
+    else this.openShop(target.vendor);
+    return true;
+  }
+
+  handleKey(event: KeyboardEvent): boolean {
+    if (event.key === "F2") {
+      this.setDev(!this.dev);
+      return true;
+    }
+    if (event.key === "Escape" && this.mode !== null) {
+      this.close();
+      return true;
+    }
+    if ((event.key === "e" || event.key === "E") && !event.repeat && this.mode === null) {
+      return this.interact();
+    }
+    return false;
   }
 
   update(): void {
@@ -246,6 +315,27 @@ export class InteractionPanel {
     }
   }
 
+  private target(snapshot: Snapshot): Target | null {
+    const scene = snapshot.observation.scene;
+    const compiled = this.scene(snapshot);
+    if (scene === null || scene === undefined || compiled === null) return null;
+    const here = scene.self.position;
+    const near = scene.actors
+      .map((actor) => ({ actor, span: distance(actor.position, here) }))
+      .filter((entry) => entry.span <= scene.reach)
+      .sort((left, right) => left.span - right.span || left.actor.actor - right.actor.actor);
+    const shops = compiled.anchors
+      .filter((anchor) => anchor.kind === "vendor" && anchor.target_id !== null && snapshot.observation.here.vendors.some((vendor) => vendor.vendor === anchor.target_id))
+      .map((anchor) => ({ anchor, span: distance(anchor.at, here) }))
+      .filter((entry) => entry.span <= scene.reach)
+      .sort((left, right) => left.span - right.span || (left.anchor.target_id ?? 0) - (right.anchor.target_id ?? 0));
+    const actor = near[0];
+    const shop = shops[0];
+    if (actor !== undefined && (shop === undefined || actor.span <= shop.span)) return { kind: "actor", actor: actor.actor };
+    if (shop !== undefined && shop.anchor.target_id !== null) return { kind: "shop", vendor: shop.anchor.target_id, label: shop.anchor.label };
+    return null;
+  }
+
   private render(): void {
     const snapshot = this.host.current();
     this.renderHud(snapshot);
@@ -261,6 +351,7 @@ export class InteractionPanel {
     }
     this.panelSignature = signature;
     this.root.hidden = false;
+    this.prompt.hidden = true;
     this.root.replaceChildren();
     const close = node("button", "panel-close", "×");
     close.setAttribute("aria-label", "Close");
@@ -278,16 +369,16 @@ export class InteractionPanel {
     const mode = this.mode;
     if (mode === null) return "closed";
     const name = mode.kind === "actor" ? `actor:${mode.actor}` : `shop:${mode.vendor}`;
-    if (snapshot === null) return `${name}|none|${this.pending}|${this.status}`;
+    if (snapshot === null) return `${name}|none|${this.pending}|${this.status}|${this.dev}`;
     const scene = snapshot.observation.scene;
     const self = scene?.self;
-    const base = `${name}|${this.pending}|${this.status}|${snapshot.observation.self.col}|${self?.position.x},${self?.position.y}|${this.opportunity(snapshot)}`;
+    const base = `${name}|${this.pending}|${this.status}|${this.dev}|${snapshot.observation.self.col}|${self?.position.x},${self?.position.y}|${this.opportunity(snapshot)}`;
     if (mode.kind === "actor") {
       const actor = scene?.actors.find((candidate) => candidate.actor === mode.actor) ?? null;
       const perceived = snapshot.observation.here.players.find((candidate) => candidate.player === actor?.actor);
       const relation = snapshot.observation.relationships.find((candidate) => candidate.player === actor?.actor);
       const social = actor?.social.map((action) => `${action.kind}:${action.available}:${action.refusal ?? ""}:${action.tell?.fact.kind ?? ""},${action.tell?.fact.a ?? ""},${action.tell?.fact.b ?? ""}`).join(",") ?? "";
-      return `${base}|${actor?.name}|${actor?.position.x},${actor?.position.y}|${social}|${perceived === undefined ? "" : condition(perceived)}|${relation?.affinity},${relation?.trust},${relation?.friend}`;
+      return `${base}|${actor?.name}|${actor?.appearance.variant},${actor?.appearance.weapon}|${actor?.position.x},${actor?.position.y}|${social}|${perceived === undefined ? "" : condition(perceived)}|${relation?.affinity},${relation?.trust},${relation?.friend},${relation?.familiarity}`;
     }
     const vendor = snapshot.observation.here.vendors.find((candidate) => candidate.vendor === mode.vendor);
     const stock = vendor?.stock.map((line) => `${line.kind}:${line.buy_price}`).join(",") ?? "";
@@ -296,66 +387,67 @@ export class InteractionPanel {
 
   private renderHud(snapshot: Snapshot | null): void {
     if (snapshot === null) {
-      if (this.hudSignature === "") return;
-      this.hudSignature = "";
-      this.actions.replaceChildren();
+      if (this.hudSignature !== "none") {
+        this.hudSignature = "none";
+        this.name.textContent = "";
+        this.place.textContent = "";
+        this.hp.style.width = "0%";
+        this.hpText.textContent = "";
+        this.devLine.textContent = "";
+        this.prompt.hidden = true;
+      }
       return;
     }
     const scene = snapshot.observation.scene;
-    if (scene === null || scene === undefined) {
-      if (this.hudSignature === "outside") return;
-      this.hudSignature = "outside";
-      this.actions.replaceChildren();
-      return;
-    }
     const compiled = this.scene(snapshot);
-    const self = scene.self;
-    const near = scene.actors
-      .filter((actor) => distance(actor.position, self.position) <= scene.reach)
-      .sort((left, right) => distance(left.position, self.position) - distance(right.position, self.position) || left.actor - right.actor);
-    const vendors = compiled === null ? [] : compiled.anchors.filter((candidate) => candidate.kind === "vendor").filter((anchor) => anchor.target_id !== null && snapshot.observation.here.vendors.some((vendor) => vendor.vendor === anchor.target_id));
-    const signature = `${scene.scene}:${self.position.x},${self.position.y}:${scene.reach}|${near.map((actor) => `${actor.actor}:${actor.name}:${actor.position.x},${actor.position.y}`).join(",")}|${vendors.map((anchor) => `${anchor.target_id}:${anchor.label}`).join(",")}`;
+    const place = scene === null || scene === undefined ? "On the road" : compiled?.location_name ?? "Tolbana";
+    const self = snapshot.observation.self;
+    const hpShare = self.hp_max === 0 ? 0 : Math.round((self.hp / self.hp_max) * 100);
+    const target = this.mode === null ? this.target(snapshot) : null;
+    const prompt = target === null ? "" : target.kind === "actor" ? `Talk to ${target.actor.name}` : `Browse the ${target.label}`;
+    const signature = `${place}|${self.name}|${self.hp}|${self.hp_max}|${prompt}|${this.dev}|${self.col}|${self.level}|${scene?.self.position.x},${scene?.self.position.y}`;
     if (signature === this.hudSignature) return;
     this.hudSignature = signature;
-    this.actions.replaceChildren();
-    if (near.length > 0) {
-      this.actions.append(node("span", "actions-label", "Within reach"));
-      for (const actor of near) {
-        const button = node("button", "actor-action", actor.name);
-        button.title = "Inspect";
-        button.addEventListener("click", () => this.openActor(actor.actor));
-        this.actions.append(button);
-      }
-    }
-    for (const anchor of vendors) {
-      const vendor = snapshot.observation.here.vendors.find((candidate) => candidate.vendor === anchor.target_id);
-      if (vendor === undefined) continue;
-      const button = node("button", "shop-action", anchor.label);
-      button.title = "Open the shop";
-      button.addEventListener("click", () => this.openShop(vendor.vendor));
-      this.actions.append(button);
-    }
+    this.place.textContent = place;
+    this.name.textContent = self.name;
+    this.hp.style.width = `${hpShare}%`;
+    this.hp.classList.toggle("hurt", hpShare < 60);
+    this.hp.classList.toggle("low", hpShare < 30);
+    this.hpText.textContent = `${self.hp}/${self.hp_max}`;
+    this.devLine.textContent = this.dev
+      ? `Lv ${self.level} · ${self.col} col · ${scene === null || scene === undefined ? "no scene" : `${scene.self.position.x},${scene.self.position.y}`}`
+      : "";
+    this.prompt.hidden = prompt.length === 0;
+    this.promptText.textContent = prompt;
   }
 
   private renderActor(snapshot: Snapshot | null, id: number): void {
-    const title = node("h2", "panel-title");
-    this.root.append(title);
+    const body = node("div", "dialogue-body");
+    const portrait = document.createElement("canvas");
+    portrait.className = "portrait";
+    body.append(portrait);
+    const copy = node("div", "dialogue-copy");
+    body.append(copy);
+    this.root.append(body);
     if (snapshot === null) {
-      title.textContent = "No realm";
-      this.root.append(node("p", "panel-copy", "The realm is not connected."));
+      copy.append(node("h2", "dialogue-name", "No realm"), node("p", "dialogue-line", "The realm is not connected."));
       return;
     }
     const scene = snapshot.observation.scene;
     const actor = scene?.actors.find((candidate) => candidate.actor === id) ?? (this.lastActor?.actor === id ? this.lastActor : null);
     if (actor === null) {
-      title.textContent = "Out of view";
-      this.root.append(node("p", "panel-copy", "They are no longer in this scene."));
+      copy.append(node("h2", "dialogue-name", "Out of view"), node("p", "dialogue-line", "They are no longer in this scene."));
       return;
     }
-    title.textContent = actor.name;
+    drawAvatarPortrait(portrait, { variant: actor.appearance.variant, weapon: actor.appearance.weapon ?? null });
     const perceived = snapshot.observation.here.players.find((candidate) => candidate.player === actor.actor);
     const relation = snapshot.observation.relationships.find((candidate) => candidate.player === actor.actor);
-    const list = node("dl", "panel-facts");
+    copy.append(node("h2", "dialogue-name", actor.name));
+    const line = node("p", "dialogue-line");
+    line.append(node("span", undefined, `${reading(perceived)} ${acquaintance(relation)}`));
+    copy.append(line);
+
+    const list = node("dl", "panel-dev dev-only");
     const fact = (label: string, value: string): void => {
       list.append(node("dt", undefined, label), node("dd", undefined, value));
     };
@@ -364,17 +456,15 @@ export class InteractionPanel {
     if (perceived?.spouse !== null && perceived?.spouse !== undefined) fact("Spouse", "Married");
     if (perceived?.party !== null && perceived?.party !== undefined) fact("Company", "In a party");
     if (perceived?.mark !== undefined && perceived.mark !== "clear") fact("Mark", words(perceived.mark));
-    this.root.append(list);
+    copy.append(list);
 
     const social = actor.social.length > 0 ? actor.social : this.lastActor?.social ?? [];
     const outOfReach = scene === null || scene === undefined || distance(scene.self.position, actor.position) > scene.reach;
     const slot = this.opportunity(snapshot);
-    const box = node("div", "panel-actions");
-    for (const action of social) {
-      box.append(this.socialAction(actor, action, outOfReach, slot));
-    }
-    if (social.length === 0) box.append(node("p", "panel-copy", "The world offers no social act with them here."));
-    this.root.append(box);
+    const box = node("div", "dialogue-actions");
+    for (const action of social) box.append(this.socialAction(actor, action, outOfReach, slot));
+    if (social.length === 0) box.append(node("p", "dialogue-line muted", "The world offers no social act with them here."));
+    copy.append(box);
   }
 
   private socialAction(actor: SceneActor, action: SceneSocial, outOfReach: boolean, slot: number | null): HTMLElement {
@@ -418,10 +508,12 @@ export class InteractionPanel {
   }
 
   private renderShop(snapshot: Snapshot | null, vendorId: number): void {
-    const title = node("h2", "panel-title", "Shop");
-    this.root.append(title);
+    const copy = node("div", "dialogue-copy shop-copy");
+    this.root.append(copy);
+    const title = node("h2", "dialogue-name", "Shop");
+    copy.append(title);
     if (snapshot === null) {
-      this.root.append(node("p", "panel-copy", "The realm is not connected."));
+      copy.append(node("p", "dialogue-line", "The realm is not connected."));
       return;
     }
     const compiled = this.scene(snapshot);
@@ -431,14 +523,14 @@ export class InteractionPanel {
     const named = this.host.catalog.vendors.find((candidate) => candidate.vendor === vendorId);
     title.textContent = anchor?.label ?? named?.name ?? "Shop";
     if (anchor === undefined || vendor === undefined || scene === null || scene === undefined) {
-      this.root.append(node("p", "panel-copy", "This store is not open here."));
+      copy.append(node("p", "dialogue-line", "This store is not open here."));
       return;
     }
     const self = scene.self;
     const span = distance(self.position, anchor.at);
     const inReach = span <= scene.reach;
-    const purse = node("p", "panel-purse", `${snapshot.observation.self.col} col · ${inReach ? "at the counter" : `${span} tiles from the counter`}`);
-    this.root.append(purse);
+    const purse = node("p", "dialogue-purse", `${snapshot.observation.self.col} col · ${inReach ? "at the counter" : `${span} tiles from the counter`}`);
+    copy.append(purse);
     if (!inReach) {
       const walk = node("button", "walk-button", "Walk to the counter");
       walk.addEventListener("click", () => {
@@ -446,10 +538,8 @@ export class InteractionPanel {
         this.host.walk(anchor.at);
         this.render();
       });
-      this.root.append(walk);
-    }
-    if (!inReach) {
-      this.root.append(node("p", "panel-copy", `The world lets you trade within ${scene.reach} tiles of a stall.`));
+      copy.append(walk);
+      copy.append(node("p", "dialogue-line muted", `The world lets you trade within ${scene.reach} tiles of a stall.`));
     }
     const slot = this.opportunity(snapshot);
     const items = new Map<number, CatalogItem>(this.host.catalog.items.map((item) => [item.kind, item]));
@@ -458,8 +548,8 @@ export class InteractionPanel {
     for (const line of stock) {
       table.append(this.stockRow(snapshot, vendor.vendor, anchor, line, items.get(line.kind)?.name ?? `Item ${line.kind}`, inReach, slot));
     }
-    this.root.append(table);
-    if (stock.length === 0) this.root.append(node("p", "panel-copy", "The shelves are empty."));
+    copy.append(table);
+    if (stock.length === 0) copy.append(node("p", "dialogue-line muted", "The shelves are empty."));
   }
 
   private stockRow(snapshot: Snapshot, vendor: VendorId, anchor: SceneAnchor, line: VendorStock, name: string, inReach: boolean, slot: number | null): HTMLElement {
