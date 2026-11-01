@@ -14,6 +14,7 @@ export interface InteractionHost {
   current(): Snapshot | null;
   refresh(): Promise<void>;
   report(text: string, error?: boolean): void;
+  receipt(text: string, error?: boolean): void;
   walk(to: TilePoint): void;
 }
 
@@ -23,6 +24,13 @@ interface BuyDetail {
   name: string;
   price: number;
   walletBefore: number;
+}
+
+interface PendingRecord {
+  requestId: string;
+  label: string;
+  kind: "tell" | "confide" | "buy";
+  detail: BuyDetail | null;
 }
 
 function element<T extends HTMLElement>(id: string): T {
@@ -80,7 +88,7 @@ function refusal(failure: string | null | undefined, kind: "tell" | "confide" | 
     case "too-far": return "You are too far away.";
     case "target-unavailable": return kind === "buy" ? "The counter is not open to you." : "They are no longer available.";
     case "not-at-location": return "You are in the wrong place.";
-    case "not-allowed-here": return "You cannot do that here.";
+    case "not-allowed-here": return kind === "confide" ? "They are not ready to take a confidence." : "You cannot do that here.";
     case "invalid-params": return kind === "confide" ? "You have not earned their confidence." : "The world will not allow that yet.";
     case "insufficient-col": return "You do not have enough col.";
     case "missing-items": return "The store no longer has that.";
@@ -88,6 +96,16 @@ function refusal(failure: string | null | undefined, kind: "tell" | "confide" | 
     case "route-barred": return "The way is not open.";
     default: return failure === null || failure === undefined ? "The world will not allow that yet." : `The realm refused it (${words(failure)}).`;
   }
+}
+
+function carried(snapshot: Snapshot, kind: number): number {
+  const inventory = snapshot.observation.self.inventory
+    .filter((entry) => entry.kind === kind)
+    .reduce((total, entry) => total + entry.qty, 0);
+  const pantry = snapshot.observation.self.larder.pantry
+    .filter((entry) => entry.kind === kind)
+    .reduce((total, entry) => total + entry.qty, 0);
+  return inventory + pantry;
 }
 
 function receiptOutcome(receipt: Receipt, kind: "tell" | "confide" | "buy", detail: BuyDetail | null, after: number | undefined): string {
@@ -119,6 +137,14 @@ export class InteractionPanel {
     this.host = host;
     this.root = element<HTMLElement>("panel");
     this.actions = element<HTMLElement>("hud-actions");
+    const saved = this.savedPending();
+    if (saved !== null) {
+      this.pending = true;
+      this.status = `Settling ${saved.label}…`;
+      this.host.receipt(`Pending — ${saved.label}`);
+      this.render();
+      void this.settleSaved(saved);
+    }
   }
 
   openActor(actor: number): void {
@@ -154,6 +180,70 @@ export class InteractionPanel {
   private opportunity(snapshot: Snapshot): number | null {
     const slot = snapshot.opportunities.find((candidate) => candidate.actor === snapshot.observation.self.id);
     return slot === undefined ? null : slot.id;
+  }
+
+  private storageKey(): string {
+    return `tolbana.pending.${this.host.profile}`;
+  }
+
+  private savedPending(): PendingRecord | null {
+    try {
+      const raw = localStorage.getItem(this.storageKey());
+      if (raw === null) return null;
+      const record = JSON.parse(raw) as PendingRecord;
+      if (typeof record.requestId !== "string" || typeof record.label !== "string" || !["tell", "confide", "buy"].includes(record.kind)) return null;
+      return record;
+    } catch {
+      return null;
+    }
+  }
+
+  private remember(record: PendingRecord): void {
+    try {
+      localStorage.setItem(this.storageKey(), JSON.stringify(record));
+    } catch {
+      // The receipt still settles; only reconciliation after a reload is lost.
+    }
+  }
+
+  private forget(requestId: string): void {
+    try {
+      if (this.savedPending()?.requestId === requestId) localStorage.removeItem(this.storageKey());
+    } catch {
+      // A storage failure never changes what the world did.
+    }
+  }
+
+  private async settleSaved(record: PendingRecord): Promise<void> {
+    try {
+      let receipt = await readReceipt(this.host.realm, this.host.profile, record.requestId);
+      for (let attempt = 0; attempt < POLL_LIMIT && !TERMINAL.includes(receipt.state); attempt += 1) {
+        this.status = `Settling ${record.label} (${receipt.state})…`;
+        this.renderStatus();
+        await delay(POLL_MILLIS);
+        receipt = await readReceipt(this.host.realm, this.host.profile, record.requestId);
+      }
+      if (!TERMINAL.includes(receipt.state)) {
+        this.status = `${record.label} is still pending; the world has not settled it yet.`;
+        this.host.receipt(`Pending — ${this.status}`);
+        return;
+      }
+      this.forget(record.requestId);
+      await this.host.refresh();
+      const after = this.host.current()?.observation.self.col;
+      this.status = receiptOutcome(receipt, record.kind, record.detail, after);
+      const failed = receipt.state !== "applied" || (receipt.result?.act_failures.length ?? 0) > 0;
+      this.host.receipt(`${failed ? "Refused" : "Applied"} — ${this.status}`, failed);
+      this.host.report(this.status, failed);
+    } catch (error) {
+      if (error instanceof Error && /HTTP 4\d\d/.test(error.message)) this.forget(record.requestId);
+      this.status = error instanceof Error ? error.message : String(error);
+      this.host.receipt(`Pending — ${this.status}`, true);
+      this.host.report(this.status, true);
+    } finally {
+      this.pending = false;
+      this.render();
+    }
   }
 
   private render(): void {
@@ -376,8 +466,8 @@ export class InteractionPanel {
     const row = node("div", "stock-row");
     const identity = node("div", "stock-identity");
     identity.append(node("span", "stock-name", name), node("span", "stock-price", `${line.buy_price} col`));
-    const carried = snapshot.observation.self.inventory.find((entry) => entry.kind === line.kind)?.qty ?? 0;
-    if (carried > 0) identity.append(node("span", "stock-carried", `carrying ${carried}`));
+    const held = carried(snapshot, line.kind);
+    if (held > 0) identity.append(node("span", "stock-carried", `carrying ${held}`));
     row.append(identity);
     if (!inReach || slot === null || this.pending || snapshot.observation.self.col < line.buy_price) {
       const why = !inReach ? "Walk closer." : slot === null ? "No decision moment." : this.pending ? "Settling the last sale…" : `Need ${line.buy_price - snapshot.observation.self.col} more col.`;
@@ -448,8 +538,10 @@ export class InteractionPanel {
     }
     this.pending = true;
     this.status = `${label}…`;
+    this.host.receipt(`Pending — ${label}`);
     this.render();
     const requestId = crypto.randomUUID();
+    this.remember({ requestId, label, kind, detail });
     try {
       let receipt = await submitAct(this.host.realm, this.host.profile, snapshot.identity.actor, snapshot.identity.generation, slot, turn, snapshot.now, requestId);
       for (let attempt = 0; attempt < POLL_LIMIT && !TERMINAL.includes(receipt.state); attempt += 1) {
@@ -460,16 +552,21 @@ export class InteractionPanel {
       }
       if (!TERMINAL.includes(receipt.state)) {
         this.status = "Still pending: the world has not settled this decision yet.";
+        this.host.receipt(`Pending — ${this.status}`, true);
         this.host.report(this.status, true);
       } else {
+        this.forget(requestId);
         await this.host.refresh();
         const after = this.host.current()?.observation.self.col;
         this.status = receiptOutcome(receipt, kind, detail, after);
         const failed = receipt.state !== "applied" || (receipt.result?.act_failures.length ?? 0) > 0;
+        this.host.receipt(`${failed ? "Refused" : "Applied"} — ${this.status}`, failed);
         this.host.report(this.status, failed);
       }
     } catch (error) {
+      if (error instanceof Error && /HTTP 4\d\d/.test(error.message)) this.forget(requestId);
       this.status = error instanceof Error ? error.message : String(error);
+      this.host.receipt(`Pending — ${this.status}`, true);
       this.host.report(this.status, true);
     } finally {
       this.pending = false;

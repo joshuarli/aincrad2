@@ -4,11 +4,13 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0, M1, M2, M3 and M4 complete. The 20-person Tolbana realm boots on the real
+Status, 2026-10-31: M0, M1, M2, M3, M4 and M5 complete. The 20-person Tolbana realm boots on the real
 writer and gateway, claims Kirito as actor 7, recovers from a checkpoint, and serves one compiled
 48x32 town scene. The Phaser client walks that scene against the authoritative tile from a
-release-bound catalog, draws the real people the observer can perceive, reconciles every snapshot
-and follows the avatar with bounded camera and crisp pixel scaling.
+release-bound catalog, draws the real people the observer can perceive, inspects a neighbour, holds
+a supported conversation through the command path, and buys from the general vendor with pending,
+applied and refused receipts. Every first appearance takes a distinct walkable tile near the gate;
+the world refuses a scene-gated act from outside its three-tile reach when the turn settles.
 
 ## 1. What the repository already provides
 
@@ -117,6 +119,25 @@ appearance; `crates/runtime/src/movement_tests.rs` proves that observing every s
 the digest. `make mvp-smoke` asserts the cursor, ordered unique actors, the local-perception subset,
 and the authored sprite variant range. Screenshots at 1280x720, 1440x900 and 1920x1080 are under
 `.work/mvp-evidence/m4-town-*.png`.
+
+M5 evidence: the M5 release `4749265…4e8d71` adds protocol 49 with named perceived actors, the
+supported `tell` and `confide` affordances, the three-tile scene reach and `too-far`. First
+appearance now assigns the nearest free tile to the spawn, searched in rings with the starting point
+chosen by actor id; a re-entry by a gate keeps the exact exit tile and a standing actor never moves.
+`crates/sim/src/scene_tests.rs` (21 passed) covers twenty distinct first tiles within three of the
+gate, the same tiles after a snapshot restore, a stall and a dwelling refused across the square, a
+person refused and a target that moves before the turn settles, and a scene listing only the social
+acts the world supports with the reason it refuses the rest. `crates/runtime/src/movement_tests.rs`
+submits a purchase in reach, walks the buyer away before the cutoff, and receives an applied receipt
+whose act failure is `too-far`. `make mvp-smoke` asserts unique first tiles, actor names, reach, a
+supported social act and the general vendor. In the live realm an Antidote purchase took the purse
+from 300 to 260 col and the pantry from none to one only after its applied receipt, and a `tell`
+applied and moved Harry One's tie from no record to affinity 10 and familiarity 10. The full a2-sim
+suite is 1,336 passed; `make quick` is 333 passed with only the known report baseline failure; the
+client bundle is 1,245.21 kB minified and 342.68 kB gzip.
+Screenshots at 1280x720, 1440x900 and 1920x1080 are under `.work/mvp-evidence/m5-town-*.png`,
+`m5-inspect-*.png` and `m5-buy-*.png`, with the pending purchase and applied social receipt beside
+them.
 
 ## 3. Ownership boundary
 
@@ -337,16 +358,24 @@ scripted dialogue. Movement becomes visible only for a real activity or a real h
 
 M5 adds proximity as an additional check, not a replacement for authority:
 
-- A vendor, tavern, inn or quest interaction is legal only when the actor's authoritative scene
-  position is within the authored radius of that anchor, in the same scene, at the command's
-  committed instant.
-- The client shows the affordance from its current scene, but the server revalidates at submission.
-  A stale quote, a moved actor, a departed actor or an out-of-range request is refused with the
-  existing `Failure` family; the UI distinguishes pending, applied and rejected.
+- An external actor's vendor trade, tavern keeping or ordering, dwelling rent, quest acceptance,
+  and any act that names a person beside them is legal only when the actor's authoritative scene
+  position is within three tiles of that anchor or person, in the same scene, at the command's
+  committed instant. Simulated controllers keep the world's own legality; the scene gate is a
+  client-facing constraint, not a second simulation rule.
+- The client shows the affordance from its current scene, but the server revalidates when the turn
+  settles. A moved actor, a target that walked away, a departed actor or an out-of-range request is
+  refused with `too-far`; the UI distinguishes pending, applied and rejected.
 - Buying from Tolbana's general vendor uses the existing `Act::Buy` and `buy_*` resolvers, the
-  existing wallet and inventory. The browser has no purchase reducer and no local stock.
+  existing wallet and inventory. The browser has no purchase reducer and no local stock. Before it
+  submits, it compares the current observation's quote with the one the button was drawn from; if
+  the price moved it refreshes the list instead of buying. After the applied receipt it rereads the
+  observation and reports the purse and pantry it finds there.
+- One pending purchase per profile is remembered in local storage by request id, so a reload
+  reconciles the same receipt rather than submitting a second purchase. The idempotency key still
+  makes a duplicate the server's own refusal.
 - The general vendor `tolbana-general`, the smith `tolbana-smith`, the grocer, and The Bell are
-  existing content. The scene anchors point at them; the client does not invent a shop.
+  existing content. The scene anchors point at them by id; the client does not invent a shop.
 
 ## 9. Client
 
@@ -370,7 +399,9 @@ its `G` state, router, captured data or action scripts.
   depth, interpolates each authoritative segment, and destroys actors that leave the set. Actors
   whose authoritative tiles agree are fanned within that tile for legibility; the tile stays the
   position and the fan decides nothing. There is no global map, no world dump, no scripted patrol
-  and no local behaviour decision. Interactables arrive with M5.
+  and no local behaviour decision. M5 draws a resident and vendor panel from the current
+  observation and submits the selected act through the ordinary command path; it never writes a
+  position, a price or an inventory count itself.
 - Movement is submitted as a target tile (`Intent::Move`) and rendered only from the authoritative
   `SceneMotion` the next observation carries. The client interpolates between the segment's server
   endpoints, reconciles to every newer snapshot and has no local prediction: a rejected move never
@@ -438,9 +469,10 @@ slices.
 - The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
   client shows real absence, not a fake crowd.
 - M4 draws the real actors the observer can perceive, with a stable palette and weapon silhouette,
-  idle and walk frames, depth sorting and interpolation from the authoritative segment. Interaction
-  affordances arrive with M5. The exits are labelled geometry, not a travel UI. The production
-  bundle includes Phaser and is about 1.2 MB minified; splitting it waits until the scene stream
+  idle and walk frames, depth sorting and interpolation from the authoritative segment. M5 adds
+  inspection and the two supported social acts; it does not add free conversation, fabricated
+  dialogue or a generic chat API. The exits are labelled geometry, not a travel UI. The production
+  bundle includes Phaser and is about 1.24 MB minified; splitting it waits until the scene stream
   exists.
 
 ## 14. Milestones
@@ -452,7 +484,7 @@ slices.
 | M2 | authored scene, deterministic geometry, Phaser map, camera and controls | done 2026-10-31 |
 | M3 | authoritative movement, persistence, interpolation, reconciliation | done 2026-10-31 |
 | M4 | living inhabitants from real activities | done 2026-10-31 |
-| M5 | proximity, NPC inspection, vendor purchase | |
+| M5 | proximity, NPC inspection, vendor purchase | done 2026-10-31 |
 | M6 | two clients, reconnect, resilience | |
 | M7 | JRPG presentation polish | |
 | M8 | retire `game/`, qualify end to end | |

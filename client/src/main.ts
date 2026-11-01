@@ -30,6 +30,7 @@ async function boot(): Promise<void> {
   const status = element<HTMLDivElement>("status");
   const hud = element<HTMLElement>("hud");
   const detail = element<HTMLDivElement>("hud-detail");
+  const receiptLine = element<HTMLDivElement>("receipt");
   const notice = element<HTMLDivElement>("notice");
   const noticeTimer = { current: 0 };
 
@@ -42,6 +43,28 @@ async function boot(): Promise<void> {
       notice.hidden = true;
     }, 4_000);
   };
+
+  const receiptKey = `tolbana.receipt.${profile}`;
+  const receipt = (text: string, error = false): void => {
+    receiptLine.textContent = text;
+    receiptLine.classList.toggle("error", error);
+    receiptLine.hidden = text.length === 0;
+    try {
+      if (text.startsWith("Applied") || text.startsWith("Refused")) localStorage.setItem(receiptKey, JSON.stringify({ text, error }));
+      else if (text.length === 0) localStorage.removeItem(receiptKey);
+    } catch {
+      // A storage failure only costs the line across a reload.
+    }
+  };
+  try {
+    const saved = localStorage.getItem(receiptKey);
+    if (saved !== null) {
+      const line = JSON.parse(saved) as { text: string; error: boolean };
+      if (typeof line.text === "string" && line.text.length > 0) receipt(line.text, line.error === true);
+    }
+  } catch {
+    // A corrupt receipt line is left blank rather than blocking the realm.
+  }
 
   try {
     const [catalog, first] = await Promise.all([loadCatalog(), loadRealm(realm, profile)]);
@@ -130,7 +153,7 @@ async function boot(): Promise<void> {
       }
     };
 
-    panel = new InteractionPanel({ realm, profile, catalog, current: () => session.snapshot, refresh, report, walk: requestMove });
+    panel = new InteractionPanel({ realm, profile, catalog, current: () => session.snapshot, refresh, report, receipt, walk: requestMove });
     panel.update();
 
     new Phaser.Game({
