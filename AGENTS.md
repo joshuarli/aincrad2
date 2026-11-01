@@ -2,11 +2,7 @@
 
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
-**Now:** the playable Tolbana MVP is complete (M0-M8, [TOLBANA-MVP](docs/TOLBANA-MVP.md),
-[TOLBANA-MVP-RESULTS](docs/TOLBANA-MVP-RESULTS.md)): a real 20-person Floor 1 realm in Tolbana, a
-server-backed 2D JRPG client in `client/`, and the authoritative server and scene contracts
-underneath. The next slice is wilderness, dungeon and battle presentation. In parallel, make the
-simulation fast ([ROADMAP](docs/ROADMAP.md#next-a-fast-simulation), [D206](docs/DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)): first the balance loop (a 500-person, five-floor, 60-day seed screened in under 30 s and under 1 GiB), then cost per player-day flat to 10,000 players, then 100 floors. The battle expansion ([D218](docs/DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work)) is done: ranged combat and ammunition, dual roles, a richness audit and variants. `packages/sdk/` and the history page (`crates/worldlab/src/report/`) are frozen except that the SDK's generated protocol types follow the Rust protocol. Each slice stays within the speed budgets below.
+**Now:** make the simulation fast ([ROADMAP](docs/ROADMAP.md#now-a-fast-simulation), [D206](docs/DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)): first the balance loop (a 500-person, five-floor, 60-day seed screened in under 30 s and under 1 GiB), then cost per player-day flat to 10,000 players, then 100 floors. The battle expansion ([D218](docs/DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work)) is done: ranged combat and ammunition, dual roles, a richness audit and variants. The playable Tolbana MVP is complete and parked ([TOLBANA-MVP](docs/TOLBANA-MVP.md), [TOLBANA-MVP-RESULTS](docs/TOLBANA-MVP-RESULTS.md), [D224](docs/DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)): the 20-person realm and its 2D client stay the product direction and run on demand, and the next MVP slice waits. Stage C is paused with its wall recorded ([BALANCE](docs/BALANCE.md#open)). `packages/sdk/` and the history page (`crates/worldlab/src/report/`) are frozen except that the SDK's generated protocol types follow the Rust protocol. Each slice stays within the speed budgets below.
 
 Record a measurement in its commit body. Change a doc only when the contract or current state it owns changes; do not add a doc, section or row per experiment.
 

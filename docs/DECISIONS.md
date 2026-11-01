@@ -1961,3 +1961,19 @@ default content, only the dedicated `mvp/tolbana.kdl` overlay and new scene/move
 a persistent shared world needs a client that shows the actual world, and the campaign needs one vertical
 Tolbana slice before wilderness or dungeon presentation. *Reversed by* an owner decision to return to a
 captured or non-graphical client as the product direction.
+
+### D224 — Park the MVP and pause Stage C
+
+Sequencing, 2026-11-01; class: priority. The Tolbana MVP is complete and playable
+([TOLBANA-MVP](TOLBANA-MVP.md), [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md)) and stays the product
+direction of [D223](#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg); no further MVP slice is taken
+now, so wilderness, dungeon and battle presentation wait and the realm runs on demand. Stage C is
+paused rather than tuned again: its paired 20-seed gate on fresh seeds 490 to 509 cleared floor 10 in 0
+of 20 against the 18 the stage asks, and the wall is structural — 12 to 18 people stand on floor 10 at
+the end of a run and none of the level-11 ones is free, so musters fail on attendance however the call
+is heard ([D222](#d222--a-raid-call-stays-local-to-the-place-it-is-posted)). The active work is
+[D206](#d206--make-the-simulation-fast-and-freeze-the-clients): the per-player-day cost toward 0.45 ms
+and the climb to 10,000 people over 100 floors. Reason: the MVP proved the world is playable, and every
+remaining product milestone is gated on runs that are still too expensive to screen at the target scale.
+*Reversed by* an owner call on a Stage C lever (climb speed, floor asks or a stage definition), or by a
+decision to take the next MVP slice before the speed work.

@@ -19,6 +19,10 @@ The lane ran beside the simulation work below, not instead of it. It changed no 
 no balance target; each scene or movement contract it added is recorded in the design and screened
 when it can change run hashes. The speed budgets in D206 and D218 still bind each slice.
 
+The MVP workstream is parked by [D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c): the client
+and realm stay and run on demand (`make mvp-dev`, `make mvp-client`), and wilderness, dungeon and battle
+presentation wait for the speed work below.
+
 ## Now: the battle expansion (done 2026-10-31)
 
 [D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) made the
@@ -31,9 +35,10 @@ A1 baselines; variant rates tuned to deaths 44-70). Contracts live in [BATTLE](B
 (variant knowledge/gossip/bounty, fletching recipes, typed ammo tiers, daily affix draws) are
 deferred to the backlog with an owner call.
 
-## Next: a fast simulation
+## Now: a fast simulation
 
-[D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) made the simulation's
+Resumed 2026-11-01 ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)); Stage C balance is
+paused behind it. [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) made the simulation's
 speed and memory the only priority, first so the balance loop turns over in minutes, then step by step
 toward 10,000 players over 100 floors; [D218](DECISIONS.md#d218--put-the-battle-expansion-ahead-of-the-speed-work) paused it. The SDK in `packages/sdk/` and the
 history page (`crates/worldlab/src/report/`) are frozen until the 10,000-player,
@@ -128,8 +133,10 @@ the 500-person stages do. The pace is judged only at 10,000 players.
   eight-seed screen of the whole ascent finishes overnight. Determinism and the invariants hold
   throughout.
 
-Balance work continues on the faster loop: stage B and the later stages are defined in
-[TUNING](TUNING.md), and their status is in [BALANCE](BALANCE.md#open).
+Balance work is paused ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)): stage B passes and
+stage C does not, and its wall is the front's size and how it gathers rather than the boss, the call or
+the boss memory, so the next move is an owner call on a structural lever. Stage B and the later stages
+are defined in [TUNING](TUNING.md), and their status is in [BALANCE](BALANCE.md#open).
 
 ## Frozen
 
@@ -143,8 +150,9 @@ MVP's M8.
 ## Later
 
 1. **The playable realm.** The [Tolbana MVP](TOLBANA-MVP.md) is complete: a person plays a live
-   realm through a server-backed 2D client under the same rules as everyone else. The next slice grows
-   into wilderness, dungeon exploration and battle presentation.
+   realm through a server-backed 2D client under the same rules as everyone else. It is parked by
+   [D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c); the slice that grows it into wilderness,
+   dungeon exploration and battle presentation comes after the speed work.
 2. **Depth.** Competing weapon and support builds and tempering; labyrinth and quest graphs; earned
    relationship roles; incidents in written media; local markets; floor-specific travel or progression
    turns. Constraints and content needs are in [CONTENT](CONTENT.md#4-open) and the owning subsystem
