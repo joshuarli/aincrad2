@@ -5,7 +5,7 @@ use crate::view::AgentView;
 
 /// How many of a kind the person carries as a stack.
 pub fn carried(view: &AgentView<'_>, kind: ItemKindId) -> u32 {
-    view.me.inventory.iter().filter(|entry| entry.item.is_none() && entry.kind == kind).map(|entry| u32::from(entry.qty)).sum()
+    view.me.inventory.stacks(kind)
 }
 
 /// The proficiency of a craft the person has slotted.

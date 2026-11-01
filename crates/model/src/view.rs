@@ -518,6 +518,13 @@ enum InventoryProjection<'a> {
     Borrowed { stacks: &'a std::collections::BTreeMap<ItemKindId,u16>, unique: &'a [ItemId], items: &'a [ItemInstance] },
 }
 impl Inventory<'_> {
+    /// How many of a kind the person carries as a stack.
+    pub fn stacks(&self, kind: ItemKindId) -> u32 {
+        match self.source {
+            InventoryProjection::Owned(entries)=>entries.iter().filter(|entry|entry.item.is_none()&&entry.kind==kind).map(|entry|u32::from(entry.qty)).sum(),
+            InventoryProjection::Borrowed {stacks,..}=>u32::from(stacks.get(&kind).copied().unwrap_or(0)),
+        }
+    }
     pub fn iter(&self) -> impl Iterator<Item = InventoryEntry> + '_ {
         let mut cursor=0;
         let mut stacks=match self.source {InventoryProjection::Borrowed {stacks,..}=>Some(stacks.iter()),_=>None};
