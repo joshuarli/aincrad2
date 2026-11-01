@@ -328,10 +328,19 @@ fn a_successful_purchase_walks_to_the_stall_the_act_names() {
     let vendor = content.vendors.iter().find(|vendor| vendor.id == vendor_id && vendor.location == location && !vendor.stock.is_empty()).expect("the anchored vendor is stocked");
     let item = vendor.stock[0].item;
     world.players[player.index()].wallet = 10_000;
+    let near = (anchor.y.saturating_sub(1)..=anchor.y + 1)
+        .flat_map(|y| (anchor.x.saturating_sub(1)..=anchor.x + 1).map(move |x| TilePoint::new(x, y)))
+        .find(|point| *point != anchor && scene.walkable(*point))
+        .expect("the stall has a walkable neighbour");
+    world.players[player.index()].activity = None;
+    world.players[player.index()].scene.as_mut().unwrap().at = near;
+    world.players[player.index()].scene.as_mut().unwrap().motion = None;
     let report = world.apply(player, Turn { acts: vec![a2_protocol::Act::Buy { vendor: vendor.id, item, qty: 1 }], action: Action::Wait { minutes: 5 } });
     assert!(report.act_failures.is_empty(), "{report:?}");
     let presence = world.players[player.index()].scene.clone().expect("the buyer stays in the scene");
-    assert_eq!(presence.motion.expect("the stall is not where they stood").path.last(), Some(&anchor));
+    let motion = presence.motion.expect("the stall is not where they stood");
+    assert_eq!(motion.path.last(), Some(&anchor));
+    assert_eq!(motion.path[0], near);
 }
 
 #[test]
@@ -502,6 +511,55 @@ fn the_scene_lists_the_social_acts_the_world_supports_and_names_their_refusal() 
     let seen = world.scene_status(observer, instant(0)).expect("the observer still stands in the town");
     let actor = seen.actors.iter().find(|actor| actor.actor == other).expect("the observer still sees the other resident");
     assert!(actor.social.iter().all(|social| social.refusal == Some(Failure::TooFar)), "every social act is refused outside reach");
+}
+
+#[test]
+fn a_heuristic_actor_obeys_the_same_scene_reach_as_an_external_controller() {
+    let mut world = world();
+    let player = PlayerId(0);
+    assert!(matches!(world.players[player.index()].controller, Controller::Heuristic), "the fixture actor decides for themself");
+    world.players[player.index()].wallet = 10_000;
+    let content = world.content.clone();
+    let location = world.players[player.index()].body.location;
+    let scene = content.scene_at(location).unwrap();
+    let (vendor_id, anchor) = scene.anchors.iter().find_map(|anchor| match anchor.target {
+        a2_content::AnchorTarget::Vendor(id) => Some((id, anchor.at)),
+        _ => None,
+    }).expect("Tolbana has a stall anchor");
+    let vendor = content.vendors.iter().find(|vendor| vendor.id == vendor_id && vendor.location == location && !vendor.stock.is_empty()).expect("the anchored vendor is stocked");
+    let item = vendor.stock[0].item;
+    let buy = |world: &mut World| world.apply(player, Turn { acts: vec![a2_protocol::Act::Buy { vendor: vendor_id, item, qty: 1 }], action: Action::Wait { minutes: 1 } });
+
+    let far = buy(&mut world);
+    assert_eq!(far.act_failures, vec![(0, Failure::TooFar)], "a resident may not reach a stall across the square either");
+    assert_eq!(world.players[player.index()].wallet, 10_000, "a refused resident purchase takes nothing");
+
+    world.players[player.index()].activity = None;
+    world.players[player.index()].scene.as_mut().unwrap().at = anchor;
+    world.players[player.index()].scene.as_mut().unwrap().motion = None;
+    let near = buy(&mut world);
+    assert!(near.act_failures.is_empty(), "{near:?}");
+    assert!(world.players[player.index()].wallet < 10_000, "the resident pays the same price at the counter");
+}
+
+#[test]
+fn the_interactive_town_runs_a_day_under_the_shared_reach() {
+    let mut world = world();
+    assert!(world.content.interactive_scene, "the MVP overlay turns scene interaction on");
+    world.run_until(SimTime(1440));
+    assert_eq!(world.time, SimTime(1440), "the town reaches the end of its first day");
+    world.validate_invariants().expect("the interactive town stays coherent for a day");
+    assert!(world.players.iter().filter(|player| player.is_alive()).count() >= 18, "the town still holds its people");
+    assert!(!world.chronicle.is_empty(), "the town still did things");
+}
+
+#[test]
+fn the_mvp_overlay_turns_on_scene_interaction_and_the_default_pack_leaves_it_off() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let plain = a2_cardinal::compile(&root.join("content")).expect("the default content compiles");
+    assert!(!plain.interactive_scene, "the balance packs leave the interactive profile off");
+    let (mvp, _) = packs();
+    assert!(mvp.interactive_scene, "the MVP overlay turns the interactive profile on");
 }
 
 #[test]

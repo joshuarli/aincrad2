@@ -1,5 +1,11 @@
 pack "world"
 
+// The town is played interactively: canonical scene position gates acts for every
+// controller, so the overlay alone turns that rule on.
+release-profile {
+    interactive-scene #true
+}
+
 patch population {
     count 20
     friend-count 0

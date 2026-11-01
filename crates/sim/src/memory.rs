@@ -456,7 +456,7 @@ fn scene_backing(scene: &a2_content::SceneDef) -> u64 {
 }
 fn content_backing(content: &Content) -> u64 {
     let Content {
-        retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
+        retired, meta, tuning, interactive_scene: _, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, incidents, impressions, fortunes, renown:_, crime, violence:_, storylets, names,

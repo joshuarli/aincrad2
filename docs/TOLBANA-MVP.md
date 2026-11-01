@@ -272,10 +272,11 @@ SceneSocial { kind: tell|confide, available, refusal: Option<Failure>, tell: Opt
   to the spawn, searched in rings from the spawn with the starting point chosen by actor id, and
   stores it on the presence. Re-entry by a gate keeps the exact exit tile; a standing actor never
   moves. The client's sub-tile fan is only a readability aid for the rare shared tile.
-- External acts that the scene gates (vendor trade, telling and confiding) are checked against the
-  actor's canonical tile when the turn is applied, on top of world location legality. A queued turn
-  is checked at settlement, so a client that walks away after submitting is refused with `too-far`;
-  a client calling from across the square never buys or talks.
+- Scene-gated acts (vendor trade, telling and confiding) are checked against the actor's canonical
+  tile when the turn is applied, on top of world location legality, for every controller in an
+  interactive release profile. A queued turn is checked at settlement, so a client that walks away
+  after submitting is refused with `too-far`; a client calling from across the square never buys or
+  talks.
 - A full snapshot per poll is cheap for twenty actors. The cursor makes a stale or replayed poll
   detectable; a client whose scene or cursor moves backwards discards its cached trajectories and
   rebuilds from the next full snapshot.
@@ -358,11 +359,13 @@ scripted dialogue. Movement becomes visible only for a real activity or a real h
 
 M5 adds proximity as an additional check, not a replacement for authority:
 
-- An external actor's vendor trade, tavern keeping or ordering, dwelling rent, quest acceptance,
-  and any act that names a person beside them is legal only when the actor's authoritative scene
-  position is within three tiles of that anchor or person, in the same scene, at the command's
-  committed instant. Simulated controllers keep the world's own legality; the scene gate is a
-  client-facing constraint, not a second simulation rule.
+- In an interactive release profile, every actor's vendor trade, tavern keeping or ordering,
+  dwelling rent, quest acceptance, and any act that names a person beside them is legal only when
+  the actor's authoritative scene position is within three tiles of that anchor or person, in the
+  same scene, at the command's committed instant. The rule is a property of the pack, not of the
+  controller: `mvp/tolbana.kdl` sets `release-profile { interactive-scene #true }`, the balance
+  packs leave it off, and a pack without it keeps the fingerprint and behaviour it had before the
+  flag existed. Simulated and external controllers obey the same predicate in `World::apply`.
 - The client shows the affordance from its current scene, but the server revalidates when the turn
   settles. A moved actor, a target that walked away, a departed actor or an out-of-range request is
   refused with `too-far`; the UI distinguishes pending, applied and rejected.

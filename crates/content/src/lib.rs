@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
 pub const PACK_FORMAT: u32 = 95;
 
+/// The trailer that marks a pack whose scene geometry gates acts. A pack without it
+/// keeps the exact bytes and fingerprint it had before the flag existed.
+const INTERACTIVE_SCENE_TRAILER: u8 = 1;
+
 #[macro_use]
 pub mod stats;
 mod native_chronicles;
@@ -73,6 +77,11 @@ pub struct Content {
     pub retired: Vec<RetiredId>,
     pub meta: PackMeta,
     pub tuning: TuningDef,
+    /// Whether this pack is played as an interactive world, where canonical scene
+    /// position gates acts. A pack that leaves it off behaves as before and keeps its
+    /// bytes; the compiler carries the flag as a fingerprint trailer only when set.
+    #[serde(skip)]
+    pub interactive_scene: bool,
     /// Native decision coefficients are persisted with the content they score.
     pub agent_scoring: a2_base::calibration::AgentScoring,
     /// Shared physical and social policy values are part of the effective pack.
@@ -288,6 +297,7 @@ impl Content {
                 sources: Vec::new(),
             },
             tuning: TuningDef::default(),
+            interactive_scene: false,
             agent_scoring: a2_base::calibration::CALIBRATION.agent_scoring,
             world_physics: a2_base::calibration::CALIBRATION.world_physics,
             encounter_frequency: a2_base::calibration::CALIBRATION.supplies.encounter_frequency,
@@ -410,7 +420,9 @@ impl Content {
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = Vec::from(MAGIC);
         out.extend_from_slice(&PACK_FORMAT.to_le_bytes());
-        postcard::to_extend(self, out).expect("content pack serialization cannot fail")
+        let mut out = postcard::to_extend(self, out).expect("content pack serialization cannot fail");
+        if self.interactive_scene { out.push(INTERACTIVE_SCENE_TRAILER); }
+        out
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Content, LoadError> {
@@ -437,7 +449,11 @@ impl Content {
             None => LoadError::Decode(error),
         })?;
         let remaining = decoder.finalize().map_err(LoadError::Decode)?;
-        if !remaining.is_empty() { return Err(LoadError::TrailingBytes { remaining: remaining.len() }); }
+        c.interactive_scene = match remaining {
+            [] => false,
+            [INTERACTIVE_SCENE_TRAILER] => true,
+            _ => return Err(LoadError::TrailingBytes { remaining: remaining.len() }),
+        };
         if c.meta.format != PACK_FORMAT {
             return Err(LoadError::Format {
                 found: c.meta.format,
@@ -540,6 +556,19 @@ mod tests {
         assert_eq!(c.to_bytes(),bytes);
         let back = Content::from_bytes(&bytes).unwrap();
         assert_eq!(back, c);
+        assert_eq!(back.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn interactive_scene_travels_in_the_pack_trailer_and_changes_the_fingerprint() {
+        let mut c = Content::empty("interactive");
+        let plain = c.to_bytes();
+        assert!(!Content::from_bytes(&plain).unwrap().interactive_scene);
+        c.interactive_scene = true;
+        let marked = c.to_bytes();
+        assert_ne!(plain, marked);
+        let back = Content::from_bytes(&marked).unwrap();
+        assert!(back.interactive_scene);
         assert_eq!(back.fingerprint(), c.fingerprint());
     }
 

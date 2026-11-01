@@ -213,7 +213,7 @@ impl World {
     /// The scenes gate what an external controller may do by where their actor stands,
     /// on top of the world's own location and trust checks.
     pub(crate) fn gate_scene_act(&self, id: PlayerId, act: &Act) -> Result<(), Failure> {
-        if !matches!(self.players[id.index()].controller, Controller::External(_)) { return Ok(()); }
+        if !self.content.interactive_scene { return Ok(()); }
         match act {
             Act::Buy { vendor, .. } | Act::Sell { vendor, .. } | Act::BuyStock { vendor, .. } | Act::SellStock { vendor, .. } | Act::NpcService { vendor, .. } => self.vendor_reach(id, *vendor),
             Act::Tell { to, .. } | Act::Propose { to, .. } | Act::GiveGift { to, .. } | Act::GiveKeepsake { to, .. } | Act::PayFromPurse { to, .. } => self.scene_reach_between(id, *to),
