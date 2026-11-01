@@ -281,6 +281,10 @@ pub fn serialize_enum_case(name: &str, wire: serde_json::Value) -> Result<serde_
             let decoded = serde_json::from_value::<a2_protocol::turn::ShareMode>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())
         },
+        "SocialKind" => {
+            let decoded = serde_json::from_value::<a2_protocol::observation::SocialKind>(wire).map_err(|error| error.to_string())?;
+            serde_json::to_value(decoded).map_err(|error| error.to_string())
+        },
         "Station" => {
             let decoded = serde_json::from_value::<a2_base::lists::Station>(wire).map_err(|error| error.to_string())?;
             serde_json::to_value(decoded).map_err(|error| error.to_string())

@@ -4,7 +4,11 @@ use a2_base::ids::*;
 use a2_base::{Condition, Facing, FixedVec, Lodging, Permille, SceneMotion, SimInstant, SimTime, Station, TilePoint, Weather};
 use serde::{Deserialize, Serialize};
 
-use crate::turn::{Act, Action, FactRef, Failure, Good, Policy, Proposal, Window};
+use crate::turn::{Act, Action, Assertion, FactRef, Failure, Good, Policy, Proposal, Window};
+
+/// The Chebyshev distance within which a person can reach a stall, a counter or another
+/// person in the same scene. World location legality still applies underneath it.
+pub const SCENE_REACH: u16 = 3;
 
 macro_rules! contract {
     ($($item:item)*) => {$(
@@ -954,13 +958,31 @@ contract! {
     }
 
     /// One actor's place in the observer's scene. `position` is the authoritative tile at
-    /// the observation instant; `motion` is the remaining captured walk, if any.
+    /// the observation instant; `motion` is the remaining captured walk, if any. `name` is
+    /// the handle the observer may plainly read beside them, and `social` names only the
+    /// social acts the world would accept with them right now.
     pub struct SceneActor {
         pub actor: PlayerId,
+        pub name: String,
         pub position: TilePoint,
         pub facing: Facing,
         pub motion: Option<SceneMotion>,
         pub appearance: SceneAppearance,
+        pub social: Vec<SceneSocial>,
+    }
+
+    #[serde(rename_all = "kebab-case")]
+    pub enum SocialKind { Tell, Confide }
+
+    /// One supported social act with a person in the scene. `refusal` is the world's own
+    /// answer when it would not take the act; `tell` carries the fact an observer would
+    /// put to them, when they hold one. A refused act is still listed so a client can say
+    /// why it is unavailable rather than leave the player without an answer.
+    pub struct SceneSocial {
+        pub kind: SocialKind,
+        pub available: bool,
+        pub refusal: Option<Failure>,
+        pub tell: Option<Assertion>,
     }
 
     /// A sprite identity derived only from what the observer may plainly see of the actor.
@@ -980,6 +1002,8 @@ contract! {
         pub revision: u16,
         pub map_digest: String,
         pub cursor: SimInstant,
+        /// How many tiles away an actor may still reach a person or a stall.
+        pub reach: u16,
         #[serde(rename = "self")]
         pub self_actor: SceneActor,
         pub actors: Vec<SceneActor>,
@@ -1022,13 +1046,18 @@ mod scene_motion_tests {
 
     #[test]
     fn the_scene_motion_fixture_roundtrips_through_the_wire_type() {
-        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/scene-motion-v48.json")).unwrap();
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/scene-motion-v49.json")).unwrap();
         let scene: SceneStatus = serde_json::from_value(value.clone()).unwrap();
         assert_eq!(scene.self_actor.position, TilePoint::new(24, 27));
         assert_eq!(scene.self_actor.motion.as_ref().unwrap().steps(), 2);
         assert_eq!(scene.cursor, SimInstant::new(SimTime::ZERO, 250).unwrap());
+        assert_eq!(scene.reach, SCENE_REACH);
         assert_eq!(scene.actors.iter().map(|actor| actor.actor).collect::<Vec<_>>(), vec![PlayerId(7), PlayerId(12)]);
         assert_eq!(scene.self_actor.appearance.variant, 2);
+        assert_eq!(scene.actors[0].name, "Klein");
+        assert!(scene.actors[0].social[0].available);
+        assert_eq!(scene.actors[0].social[0].tell.as_ref().unwrap().fact, FactRef { kind: FactKindId(5), a: 6, b: 0 });
+        assert_eq!(scene.actors[0].social[1].refusal, Some(Failure::InvalidParams));
         assert_eq!(serde_json::to_value(scene).unwrap(), value);
     }
 }

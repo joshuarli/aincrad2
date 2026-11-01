@@ -3,7 +3,7 @@
 use a2_base::ids::*;
 use a2_base::{Facing, SceneMotion, SimInstant, Station, TilePoint};
 use a2_content::{AnchorKind, AnchorTarget, PastimeNeed, SceneDef, Tile};
-use a2_protocol::{Action, Act, SceneActor, SceneAppearance, SceneStatus};
+use a2_protocol::{Action, Act, Assertion, Failure, SceneActor, SceneAppearance, SceneSocial, SceneStatus, SocialKind, SCENE_REACH};
 
 use crate::state::{Controller, ScenePresence};
 use crate::World;
@@ -138,7 +138,7 @@ impl World {
                 return None;
             }
             let other_presence = other.scene.as_ref().filter(|presence| presence.scene == scene.id)?;
-            Some(self.scene_actor(other.id, other_presence, at))
+            Some(self.scene_actor(id, other.id, other_presence, at))
         }).collect();
         actors.sort_by_key(|actor| actor.actor);
         Some(SceneStatus {
@@ -147,19 +147,89 @@ impl World {
             revision: scene.revision,
             map_digest: scene.map_hex(),
             cursor: at,
-            self_actor: self.scene_actor(id, presence, at),
+            reach: SCENE_REACH,
+            self_actor: self.scene_actor(id, id, presence, at),
             actors,
         })
     }
 
-    fn scene_actor(&self, id: PlayerId, presence: &ScenePresence, at: SimInstant) -> SceneActor {
+    fn scene_actor(&self, observer: PlayerId, id: PlayerId, presence: &ScenePresence, at: SimInstant) -> SceneActor {
         SceneActor {
             actor: id,
+            name: self.player_name(id).to_owned(),
             position: presence.position_at(at),
             facing: presence.facing_at(at),
             motion: presence.motion_at(at).cloned(),
             appearance: self.scene_appearance(id),
+            social: if observer == id { Vec::new() } else { self.scene_social(observer, id) },
         }
+    }
+
+    fn scene_social(&self, observer: PlayerId, other: PlayerId) -> Vec<SceneSocial> {
+        let unreachable = self.scene_reach_between(observer, other).err();
+        let talk = match &unreachable {
+            Some(failure) => Err(failure.clone()),
+            None if self.social_can_talk(observer, other) => Ok(()),
+            None => Err(Failure::TargetUnavailable),
+        };
+        let tell = talk.as_ref().ok().and_then(|_| self.held_assertion(observer));
+        let tell_refusal = talk.err();
+        let social_tell = SceneSocial { kind: SocialKind::Tell, available: tell.is_some(), refusal: tell_refusal, tell };
+        let confide = match &unreachable {
+            Some(failure) => Err(failure.clone()),
+            None => self.can_confide(observer, other),
+        };
+        vec![social_tell, SceneSocial { kind: SocialKind::Confide, available: confide.is_ok(), refusal: confide.err(), tell: None }]
+    }
+
+    fn held_assertion(&self, id: PlayerId) -> Option<Assertion> {
+        self.players[id.index()].beliefs.iter().find_map(|belief| {
+            let kind = self.content.facts.get(belief.key.kind.index())?;
+            if self.content.is_retired(belief.key.kind) || !self.valid_world_fact(&belief.key.into()) || !self.valid_assertion_value(kind.value, belief.value) {
+                return None;
+            }
+            Some(Assertion { cite_source: true, fact: belief.key.into(), value: None })
+        })
+    }
+
+    pub(crate) fn scene_point(&self, id: PlayerId) -> Option<(SceneId, TilePoint)> {
+        let player = self.players.get(id.index())?;
+        let scene = self.content.scene_at(player.body.location)?;
+        let presence = player.scene.as_ref().filter(|presence| presence.scene == scene.id)?;
+        Some((scene.id, presence.position_at(SimInstant::from(self.time))))
+    }
+
+    /// Two actors in one scene must be within reach of each other. A person in a place
+    /// without a compiled scene, or in another place, is left to the world's own legality.
+    pub(crate) fn scene_reach_between(&self, from: PlayerId, to: PlayerId) -> Result<(), Failure> {
+        let (Some((from_scene, from_point)), Some((to_scene, to_point))) = (self.scene_point(from), self.scene_point(to)) else { return Ok(()); };
+        if from_scene != to_scene { return Ok(()); }
+        if from_point.x.abs_diff(to_point.x) > SCENE_REACH || from_point.y.abs_diff(to_point.y) > SCENE_REACH {
+            return Err(Failure::TooFar);
+        }
+        Ok(())
+    }
+
+    /// The scenes gate what an external controller may do by where their actor stands,
+    /// on top of the world's own location and trust checks.
+    pub(crate) fn gate_scene_act(&self, id: PlayerId, act: &Act) -> Result<(), Failure> {
+        if !matches!(self.players[id.index()].controller, Controller::External(_)) { return Ok(()); }
+        match act {
+            Act::Buy { vendor, .. } | Act::Sell { vendor, .. } | Act::BuyStock { vendor, .. } | Act::SellStock { vendor, .. } | Act::NpcService { vendor, .. } => self.vendor_reach(id, *vendor),
+            Act::Tell { to, .. } => self.scene_reach_between(id, *to),
+            _ => Ok(()),
+        }
+    }
+
+    /// The stall an external actor names must be within reach of the tile they stand on.
+    pub(crate) fn vendor_reach(&self, id: PlayerId, vendor: VendorId) -> Result<(), Failure> {
+        let Some((scene_id, point)) = self.scene_point(id) else { return Ok(()); };
+        let scene = self.content.scenes.get(scene_id.index()).ok_or(Failure::NotAllowedHere)?;
+        let Some(anchor) = Self::vendor_anchor(scene, vendor) else { return Ok(()); };
+        if point.x.abs_diff(anchor.x) > SCENE_REACH || point.y.abs_diff(anchor.y) > SCENE_REACH {
+            return Err(Failure::TooFar);
+        }
+        Ok(())
     }
 
     /// A look built only from what the observer may plainly see: who they are, their gender,

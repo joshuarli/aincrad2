@@ -54,6 +54,187 @@ body {
   color: #a38f70;
 }
 
+#hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+  pointer-events: auto;
+}
+
+.actions-label {
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #a38f70;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.actor-action,
+.shop-action,
+.social-button,
+.buy-button,
+.walk-button {
+  padding: 3px 9px;
+  border: 1px solid #8b7049;
+  border-radius: 3px;
+  background: #3a2b19;
+  color: #f4e3bd;
+  font-size: 12px;
+}
+
+.shop-action {
+  border-color: #c0a05c;
+}
+
+button:hover:not(:disabled) {
+  background: #4d3a22;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+#panel {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+  width: min(370px, calc(100vw - 28px));
+  max-height: calc(100vh - 28px);
+  overflow: auto;
+  padding: 14px 16px 15px;
+  border: 1px solid #8b7049;
+  border-radius: 3px;
+  background: rgb(28 22 16 / 96%);
+  box-shadow: 0 10px 36px rgb(0 0 0 / 50%);
+}
+
+#panel[hidden] {
+  display: none;
+}
+
+.panel-close {
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: #a38f70;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.panel-title {
+  margin: 0 0 8px;
+  padding-right: 22px;
+  font-size: 19px;
+  font-weight: normal;
+  letter-spacing: 0.04em;
+  color: #f0d9a7;
+}
+
+.panel-facts {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 4px 10px;
+  margin: 8px 0 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.panel-facts dt {
+  color: #a38f70;
+}
+
+.panel-facts dd {
+  margin: 0;
+  color: #e6d6ba;
+}
+
+.panel-copy,
+.panel-purse {
+  margin: 7px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cdbb9d;
+}
+
+.panel-purse {
+  color: #f0d9a7;
+}
+
+.panel-actions,
+.shop-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.social-row,
+.stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 7px 9px;
+  border: 1px solid #4d3d2a;
+  border-radius: 3px;
+  background: rgb(20 16 12 / 62%);
+}
+
+.social-label,
+.stock-name {
+  font-size: 13px;
+  color: #f0d9a7;
+}
+
+.social-refusal,
+.stock-refusal {
+  flex: 1;
+  text-align: right;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #c9a35e;
+}
+
+.stock-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stock-price {
+  font-size: 12px;
+  color: #d9c6a4;
+}
+
+.stock-carried {
+  font-size: 11px;
+  color: #9fd0b5;
+}
+
+.panel-status {
+  margin: 11px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #4d3d2a;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #9fd0b5;
+}
+
+.panel-status:empty {
+  display: none;
+}
+
 #notice {
   margin-top: 5px;
   padding: 4px 6px;

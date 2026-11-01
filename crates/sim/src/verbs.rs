@@ -139,6 +139,7 @@ impl World {
         result
     }
     fn resolve_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
+        self.gate_scene_act(id,&act)?;
         let location=self.players[id.index()].body.location;
         if self.criminal_mark(id)!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::NpcService {..}|Act::AnnounceRaid {..}|Act::PostBounty {..}) {return Err(Failure::NotAllowedHere);}
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
@@ -330,7 +331,7 @@ impl World {
         }
         Ok(())
     }
-    fn valid_assertion_value(&self,kind:a2_content::FactType,value:i32)->bool {
+    pub(crate) fn valid_assertion_value(&self,kind:a2_content::FactType,value:i32)->bool {
         use a2_content::FactType;
         let index=usize::try_from(value).ok();
         match kind {

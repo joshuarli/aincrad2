@@ -222,25 +222,42 @@ SceneMotion { path: Vec<TilePoint>, started: SimInstant, arrival: SimInstant, ge
 
 ```text
 SceneStatus {
-  scene, location, revision, map_digest, cursor,
+  scene, location, revision, map_digest, cursor, reach,
   self_actor: SceneActor,
   actors: [SceneActor],
 }
-SceneActor { actor, position, facing, motion: Option<SceneMotion>, appearance: SceneAppearance }
+SceneActor { actor, name, position, facing, motion: Option<SceneMotion>, appearance: SceneAppearance, social: [SceneSocial] }
 SceneAppearance { variant, weapon: Option<u8> }
+SceneSocial { kind: tell|confide, available, refusal: Option<Failure>, tell: Option<Assertion> }
 ```
 
 - `actors` is the complete visible set at `cursor`, in ascending actor id. It is drawn from
   `attended_players`: the observer, spouse, party, raid, friends, open commitments, unread mail and
   the authored stranger quota. It is not a world dump, never includes the observer, and two
-  observers may legitimately see different sets. M5 adds interaction affordances and proximity.
+  observers may legitimately see different sets.
 - `position` is the authoritative tile and `motion` the remaining segment at `cursor`. `cursor` is
   the exact instant the projection was read at; a client interpolates from it and replaces its whole
   actor set on every newer snapshot. `appearance` is derived only from actor id, gender, age band and
   the weapon kind on the belt; no trait, belief or intention is read.
+- `name` is the handle the observer may read beside a perceived actor. Condition and relationship
+  context stay in the ordinary subjective fields (`here.players`, `relationships`) and are joined by
+  actor id in the client; the scene projection adds no relationship data of its own.
+- `reach` is the Chebyshev distance within which the world accepts a scene-gated act (three tiles).
+  `social` lists the supported acts with that actor and the world's own refusal when one is not
+  available: `tell` carries the first fact the observer holds that the world would accept, and
+  `confide` follows the same trust, cooldown and passive-activity rules as the resolver. The list is
+  an answer, not an offer: the client submits through the ordinary turn path and shows the receipt.
+- First appearance for an actor with no canonical position assigns the nearest free walkable tile
+  to the spawn, searched in rings from the spawn with the starting point chosen by actor id, and
+  stores it on the presence. Re-entry by a gate keeps the exact exit tile; a standing actor never
+  moves. The client's sub-tile fan is only a readability aid for the rare shared tile.
+- External acts that the scene gates (vendor trade, telling and confiding) are checked against the
+  actor's canonical tile when the turn is applied, on top of world location legality. A queued turn
+  is checked at settlement, so a client that walks away after submitting is refused with `too-far`;
+  a client calling from across the square never buys or talks.
 - A full snapshot per poll is cheap for twenty actors. The cursor makes a stale or replayed poll
   detectable; a client whose scene or cursor moves backwards discards its cached trajectories and
-  rebuilds from the next full snapshot. M5 adds the interaction affordances and proximity.
+  rebuilds from the next full snapshot.
 - The projection is absent when the observer is dead, on the road, or standing where no scene is
   compiled. It names the scene id, location, revision and map digest so the client can refuse a
   catalog that does not match.

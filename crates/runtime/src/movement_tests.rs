@@ -6,6 +6,7 @@ use a2_content::Content;
 use a2_sim::{Life, World};
 
 use crate::{AuthorityGeneration, GameSession, InputStage, NormalizedInput, SessionInput};
+use a2_protocol::{Action, Failure, Turn};
 
 fn packs() -> (&'static Arc<Content>, &'static Arc<a2_battle::BattlePack>) {
     static CONTENT: OnceLock<Arc<Content>> = OnceLock::new();
@@ -86,6 +87,50 @@ fn a_move_input_sets_the_segment_and_the_observation_progresses() {
     let arrived = session.observe(actor).unwrap().scene.unwrap();
     assert_eq!(arrived.self_actor.position, target);
     assert!(arrived.self_actor.motion.is_none());
+}
+
+#[test]
+fn an_act_submitted_in_reach_is_refused_when_the_actor_walks_away_before_it_settles() {
+    let mut session = session();
+    let actor = PlayerId(0);
+    let generation = take_control(&mut session, actor);
+    let (scene, start, location) = scene_of(&session, actor);
+    let content = session.world.content.clone();
+    let compiled = content.scene_at(location).unwrap();
+    let (vendor_id, anchor) = compiled.anchors.iter().find_map(|anchor| match anchor.target {
+        a2_content::AnchorTarget::Vendor(id) => Some((id, anchor.at)),
+        _ => None,
+    }).expect("the square has a stall");
+    let stocked = content.vendors.iter().find(|vendor| vendor.id == vendor_id && vendor.location == location && !vendor.stock.is_empty()).expect("the stall is stocked");
+    let item = stocked.stock[0].item;
+
+    submit_move(&mut session, 2, actor, generation, scene, anchor, instant(0));
+    session.advance_through(instant(10_000), 64).unwrap();
+    let at_stall = session.observe(actor).unwrap().scene.unwrap().self_actor.position;
+    assert_eq!(at_stall, anchor, "the buyer reaches the stall before the turn");
+
+    let slot = session.opportunities().into_iter().find(|slot| slot.actor == actor).expect("the buyer has a decision opportunity");
+    let buy = Turn { acts: vec![a2_protocol::Act::Buy { vendor: vendor_id, item, qty: 1 }], action: Action::Wait { minutes: 30 } };
+    session.submit_normalized(NormalizedInput {
+        at: instant(10_000),
+        order: 3,
+        after: session.position(),
+        input: SessionInput::Act { actor, generation, opportunity: slot.id, turn: buy },
+    }).unwrap();
+    submit_move(&mut session, 4, actor, generation, scene, start, instant(10_000));
+
+    let mut applied = None;
+    for _ in 0..10_000 {
+        let progress = session.advance_through(slot.cutoff, 64).unwrap();
+        if let Some(outcome) = progress.outcomes.into_iter().find(|outcome| outcome.order == 3 && outcome.stage == InputStage::Applied) {
+            applied = Some(outcome);
+            break;
+        }
+        if !progress.more_due { break; }
+    }
+    let outcome = applied.expect("the queued purchase settles at its cutoff");
+    let report = outcome.result.unwrap().expect("an applied act carries its report");
+    assert_eq!(report.act_failures, vec![(0, Failure::TooFar)], "the stall is checked at submission, not at decision time");
 }
 
 #[test]

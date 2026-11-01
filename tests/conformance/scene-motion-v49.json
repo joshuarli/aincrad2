@@ -1,0 +1,123 @@
+{
+  "scene": 0,
+  "location": 6,
+  "revision": 1,
+  "map_digest": "8310248fd8608b0e36d2cd49ddda06e6eccd1a2bedd516f0668e59ca65d68e7c",
+  "cursor": {
+    "minute": 0,
+    "subminute_millis": 250
+  },
+  "reach": 3,
+  "self": {
+    "actor": 0,
+    "name": "Kirito",
+    "position": {
+      "x": 24,
+      "y": 27
+    },
+    "facing": "north",
+    "motion": {
+      "path": [
+        {
+          "x": 24,
+          "y": 28
+        },
+        {
+          "x": 24,
+          "y": 27
+        },
+        {
+          "x": 24,
+          "y": 26
+        }
+      ],
+      "started": {
+        "minute": 0,
+        "subminute_millis": 0
+      },
+      "arrival": {
+        "minute": 0,
+        "subminute_millis": 500
+      },
+      "generation": 1
+    },
+    "appearance": {
+      "variant": 2,
+      "weapon": 1
+    },
+    "social": []
+  },
+  "actors": [
+    {
+      "actor": 7,
+      "name": "Klein",
+      "position": {
+        "x": 17,
+        "y": 10
+      },
+      "facing": "south",
+      "motion": null,
+      "appearance": {
+        "variant": 4,
+        "weapon": null
+      },
+      "social": [
+        {
+          "kind": "tell",
+          "available": true,
+          "refusal": null,
+          "tell": {
+            "cite_source": true,
+            "fact": {
+              "kind": 5,
+              "a": 6,
+              "b": 0
+            },
+            "value": null
+          }
+        },
+        {
+          "kind": "confide",
+          "available": false,
+          "refusal": "invalid-params",
+          "tell": null
+        }
+      ]
+    },
+    {
+      "actor": 12,
+      "name": "Traveller",
+      "position": {
+        "x": 37,
+        "y": 15
+      },
+      "facing": "west",
+      "motion": {
+        "path": [
+          {
+            "x": 36,
+            "y": 15
+          },
+          {
+            "x": 37,
+            "y": 15
+          }
+        ],
+        "started": {
+          "minute": 0,
+          "subminute_millis": 0
+        },
+        "arrival": {
+          "minute": 0,
+          "subminute_millis": 250
+        },
+        "generation": 2
+      },
+      "appearance": {
+        "variant": 0,
+        "weapon": 3
+      },
+      "social": []
+    }
+  ]
+}

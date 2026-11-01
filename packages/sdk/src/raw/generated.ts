@@ -527,7 +527,7 @@ export interface FactRef {
   readonly "b": number;
 }
 
-export type Failure = "target-unavailable" | "not-at-location" | "not-allowed-here" | "unknown-route" | "insufficient-col" | "missing-items" | "missing-skill" | "weapon-broken" | "party-full" | "boss-engaged" | "lie-not-allowed" | "invalid-params" | "no-room" | "boss-fallen" | "route-barred" | "harmful-food";
+export type Failure = "target-unavailable" | "not-at-location" | "not-allowed-here" | "unknown-route" | "insufficient-col" | "missing-items" | "missing-skill" | "weapon-broken" | "party-full" | "boss-engaged" | "lie-not-allowed" | "invalid-params" | "no-room" | "boss-fallen" | "route-barred" | "harmful-food" | "too-far";
 
 export type FameRung = "unknown" | "heard-of-here" | "known-on-floor" | "known-everywhere";
 
@@ -1429,10 +1429,12 @@ export type RunEnd = "floor-cleared" | "all-dead" | "stalled";
 
 export interface SceneActor {
   readonly "actor": PlayerId;
+  readonly "name": string;
   readonly "position": TilePoint;
   readonly "facing": Facing;
   readonly "motion"?: SceneMotion | null;
   readonly "appearance": SceneAppearance;
+  readonly "social": ReadonlyArray<SceneSocial>;
 }
 
 export interface SceneAppearance {
@@ -1449,12 +1451,20 @@ export interface SceneMotion {
   readonly "generation": number;
 }
 
+export interface SceneSocial {
+  readonly "kind": SocialKind;
+  readonly "available": boolean;
+  readonly "refusal"?: Failure | null;
+  readonly "tell"?: Assertion | null;
+}
+
 export interface SceneStatus {
   readonly "scene": SceneId;
   readonly "location": LocationId;
   readonly "revision": number;
   readonly "map_digest": string;
   readonly "cursor": SimInstant;
+  readonly "reach": number;
   readonly "self": SceneActor;
   readonly "actors": ReadonlyArray<SceneActor>;
 }
@@ -1562,6 +1572,8 @@ export interface SkillStatus {
   readonly "skill": SkillId;
   readonly "proficiency": Permille;
 }
+
+export type SocialKind = "tell" | "confide";
 
 export type SoilId = number & { readonly [wireBrand]: "SoilId" };
 
@@ -1693,7 +1705,7 @@ export interface Window {
 }
 
 export const wireLimits = {
-  PROTOCOL_VERSION: 48,
+  PROTOCOL_VERSION: 49,
   MAX_ACTS_PER_TURN: 32,
   MAX_COMMAND_BYTES: 65536,
   MAX_PENDING: 1024,
@@ -1804,7 +1816,7 @@ export const wireSchemas = {
   Facing: { kind: "enum", variants: [{ name: "north", shape: { kind: "unit" } }, { name: "east", shape: { kind: "unit" } }, { name: "south", shape: { kind: "unit" } }, { name: "west", shape: { kind: "unit" } }], denyUnknownFields: false },
   FactKindId: { kind: "integer", minimum: 0, maximum: 65535 },
   FactRef: { kind: "object", fields: [{ name: "kind", required: true, schema: { kind: "reference", name: "FactKindId" } }, { name: "a", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "b", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: true },
-  Failure: { kind: "enum", variants: [{ name: "target-unavailable", shape: { kind: "unit" } }, { name: "not-at-location", shape: { kind: "unit" } }, { name: "not-allowed-here", shape: { kind: "unit" } }, { name: "unknown-route", shape: { kind: "unit" } }, { name: "insufficient-col", shape: { kind: "unit" } }, { name: "missing-items", shape: { kind: "unit" } }, { name: "missing-skill", shape: { kind: "unit" } }, { name: "weapon-broken", shape: { kind: "unit" } }, { name: "party-full", shape: { kind: "unit" } }, { name: "boss-engaged", shape: { kind: "unit" } }, { name: "lie-not-allowed", shape: { kind: "unit" } }, { name: "invalid-params", shape: { kind: "unit" } }, { name: "no-room", shape: { kind: "unit" } }, { name: "boss-fallen", shape: { kind: "unit" } }, { name: "route-barred", shape: { kind: "unit" } }, { name: "harmful-food", shape: { kind: "unit" } }], denyUnknownFields: true },
+  Failure: { kind: "enum", variants: [{ name: "target-unavailable", shape: { kind: "unit" } }, { name: "not-at-location", shape: { kind: "unit" } }, { name: "not-allowed-here", shape: { kind: "unit" } }, { name: "unknown-route", shape: { kind: "unit" } }, { name: "insufficient-col", shape: { kind: "unit" } }, { name: "missing-items", shape: { kind: "unit" } }, { name: "missing-skill", shape: { kind: "unit" } }, { name: "weapon-broken", shape: { kind: "unit" } }, { name: "party-full", shape: { kind: "unit" } }, { name: "boss-engaged", shape: { kind: "unit" } }, { name: "lie-not-allowed", shape: { kind: "unit" } }, { name: "invalid-params", shape: { kind: "unit" } }, { name: "no-room", shape: { kind: "unit" } }, { name: "boss-fallen", shape: { kind: "unit" } }, { name: "route-barred", shape: { kind: "unit" } }, { name: "harmful-food", shape: { kind: "unit" } }, { name: "too-far", shape: { kind: "unit" } }], denyUnknownFields: true },
   FameRung: { kind: "enum", variants: [{ name: "unknown", shape: { kind: "unit" } }, { name: "heard-of-here", shape: { kind: "unit" } }, { name: "known-on-floor", shape: { kind: "unit" } }, { name: "known-everywhere", shape: { kind: "unit" } }], denyUnknownFields: false },
   FeastDayId: { kind: "integer", minimum: 0, maximum: 65535 },
   FightMode: { kind: "enum", variants: [{ name: "habit", shape: { kind: "unit" } }, { name: "by-hand", shape: { kind: "unit" } }], denyUnknownFields: true },
@@ -1964,11 +1976,12 @@ export const wireSchemas = {
   RouteStatus: { kind: "object", fields: [{ name: "to", required: true, schema: { kind: "reference", name: "LocationId" } }, { name: "minutes", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "fee", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
   RumourLine: { kind: "object", fields: [{ name: "fact", required: true, schema: { kind: "reference", name: "FactRef" } }, { name: "price", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: true },
   RunEnd: { kind: "enum", variants: [{ name: "floor-cleared", shape: { kind: "unit" } }, { name: "all-dead", shape: { kind: "unit" } }, { name: "stalled", shape: { kind: "unit" } }], denyUnknownFields: false },
-  SceneActor: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "position", required: true, schema: { kind: "reference", name: "TilePoint" } }, { name: "facing", required: true, schema: { kind: "reference", name: "Facing" } }, { name: "motion", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "SceneMotion" } } }, { name: "appearance", required: true, schema: { kind: "reference", name: "SceneAppearance" } }], denyUnknownFields: false },
+  SceneActor: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "name", required: true, schema: { kind: "string" } }, { name: "position", required: true, schema: { kind: "reference", name: "TilePoint" } }, { name: "facing", required: true, schema: { kind: "reference", name: "Facing" } }, { name: "motion", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "SceneMotion" } } }, { name: "appearance", required: true, schema: { kind: "reference", name: "SceneAppearance" } }, { name: "social", required: true, schema: { kind: "array", items: { kind: "reference", name: "SceneSocial" } } }], denyUnknownFields: false },
   SceneAppearance: { kind: "object", fields: [{ name: "variant", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "weapon", required: false, schema: { kind: "nullable", value: { kind: "integer", minimum: 0, maximum: 255 } } }], denyUnknownFields: false },
   SceneId: { kind: "integer", minimum: 0, maximum: 65535 },
   SceneMotion: { kind: "object", fields: [{ name: "path", required: true, schema: { kind: "array", items: { kind: "reference", name: "TilePoint" } } }, { name: "started", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "arrival", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "generation", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
-  SceneStatus: { kind: "object", fields: [{ name: "scene", required: true, schema: { kind: "reference", name: "SceneId" } }, { name: "location", required: true, schema: { kind: "reference", name: "LocationId" } }, { name: "revision", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "map_digest", required: true, schema: { kind: "string" } }, { name: "cursor", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "self", required: true, schema: { kind: "reference", name: "SceneActor" } }, { name: "actors", required: true, schema: { kind: "array", items: { kind: "reference", name: "SceneActor" } } }], denyUnknownFields: false },
+  SceneSocial: { kind: "object", fields: [{ name: "kind", required: true, schema: { kind: "reference", name: "SocialKind" } }, { name: "available", required: true, schema: { kind: "boolean" } }, { name: "refusal", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "Failure" } } }, { name: "tell", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "Assertion" } } }], denyUnknownFields: false },
+  SceneStatus: { kind: "object", fields: [{ name: "scene", required: true, schema: { kind: "reference", name: "SceneId" } }, { name: "location", required: true, schema: { kind: "reference", name: "LocationId" } }, { name: "revision", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "map_digest", required: true, schema: { kind: "string" } }, { name: "cursor", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "reach", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "self", required: true, schema: { kind: "reference", name: "SceneActor" } }, { name: "actors", required: true, schema: { kind: "array", items: { kind: "reference", name: "SceneActor" } } }], denyUnknownFields: false },
   SelfStatus: { kind: "object", fields: [{ name: "romance", required: true, schema: { kind: "reference", name: "RomanceStatus" } }, { name: "incidents", required: true, schema: { kind: "array", items: { kind: "reference", name: "Incident" } } }, { name: "impressions", required: true, schema: { kind: "array", items: { kind: "reference", name: "Impression" } } }, { name: "mark", required: true, schema: { kind: "reference", name: "Mark" } }, { name: "fame_rung", required: true, schema: { kind: "reference", name: "FameRung" } }, { name: "registry", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "RegistryStatus" } } }, { name: "group", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "GroupStatus" } } }, { name: "nerve", required: false, schema: { kind: "reference", name: "NerveStatus" } }, { name: "id", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "gender", required: true, schema: { kind: "reference", name: "Gender" } }, { name: "name", required: true, schema: { kind: "string" } }, { name: "alive", required: true, schema: { kind: "boolean" } }, { name: "level", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "xp", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "xp_next", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "hp", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "hp_max", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "fatigue", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "col", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "knowledge_sales_this_week", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "location", required: true, schema: { kind: "reference", name: "LocationId" } }, { name: "explored_locations", required: true, schema: { kind: "array", items: { kind: "reference", name: "LocationId" } } }, { name: "weapon", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EquipmentStatus" } } }, { name: "armor", required: true, schema: { kind: "reference", name: "ArmorStatus" } }, { name: "injuries", required: true, schema: { kind: "array", items: { kind: "reference", name: "InjuryStatus" } } }, { name: "stress", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "stress_shaken", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }, { name: "conditions", required: true, schema: { kind: "array", items: { kind: "reference", name: "ConditionStatus" } } }, { name: "habits", required: true, schema: { kind: "array", items: { kind: "reference", name: "HabitStatus" } } }, { name: "sheet", required: true, schema: { kind: "reference", name: "SheetStatus" } }, { name: "skills", required: true, schema: { kind: "array", items: { kind: "reference", name: "SkillStatus" } } }, { name: "inventory", required: true, schema: { kind: "array", items: { kind: "reference", name: "InventoryEntry" } } }, { name: "quests", required: true, schema: { kind: "array", items: { kind: "reference", name: "QuestStatus" } } }, { name: "party", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PartyStatus" } } }, { name: "raid", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "RaidStatus" } } }, { name: "policy", required: true, schema: { kind: "reference", name: "Policy" } }, { name: "making", required: true, schema: { kind: "reference", name: "MakingStatus" } }, { name: "larder", required: true, schema: { kind: "reference", name: "LarderStatus" } }, { name: "pack", required: true, schema: { kind: "reference", name: "PackStatus" } }, { name: "home", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "HomeStatus" } } }, { name: "heir", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PlayerId" } } }, { name: "leisure", required: true, schema: { kind: "reference", name: "LeisureStatus" } }, { name: "medicine", required: true, schema: { kind: "reference", name: "MedicineStatus" } }, { name: "whimsy", required: true, schema: { kind: "reference", name: "WhimsyStatus" } }, { name: "counter", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "CounterStatus" } } }, { name: "keeps", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "KeptTavern" } } }], denyUnknownFields: false },
   SessionInput: { kind: "enum", variants: [{ name: "admit", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "name", required: true, schema: { kind: "reference", name: "NameId" } }, { name: "population_limit", required: true, schema: { kind: "integer", minimum: 0, maximum: 65535 } }], denyUnknownFields: false } }, { name: "take-control", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }], denyUnknownFields: false } }, { name: "revoke-control", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }], denyUnknownFields: false } }, { name: "set-plan", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }, { name: "plan", required: true, schema: { kind: "reference", name: "StandingPlan" } }], denyUnknownFields: false } }, { name: "move-to", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }, { name: "scene", required: true, schema: { kind: "reference", name: "SceneId" } }, { name: "to", required: true, schema: { kind: "reference", name: "TilePoint" } }], denyUnknownFields: false } }, { name: "act", shape: { kind: "object", fields: [{ name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }, { name: "opportunity", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "turn", required: true, schema: { kind: "reference", name: "Turn" } }], denyUnknownFields: false } }, { name: "pause", shape: { kind: "object", fields: [{ name: "paused", required: true, schema: { kind: "boolean" } }], denyUnknownFields: false } }], denyUnknownFields: false },
   SessionOpportunity: { kind: "object", fields: [{ name: "id", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "actor", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "generation", required: true, schema: { kind: "reference", name: "AuthorityGeneration" } }, { name: "opened", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "cutoff", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "revision", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "category", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "ActivityCategory" } } }, { name: "encounter", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EncounterContext" } } }], denyUnknownFields: false },
@@ -1982,6 +1995,7 @@ export const wireSchemas = {
   SimTime: { kind: "integer", minimum: 0, maximum: 4294967295 },
   SkillId: { kind: "integer", minimum: 0, maximum: 65535 },
   SkillStatus: { kind: "object", fields: [{ name: "slot", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "skill", required: true, schema: { kind: "reference", name: "SkillId" } }, { name: "proficiency", required: true, schema: { kind: "reference", name: "Permille" } }], denyUnknownFields: false },
+  SocialKind: { kind: "enum", variants: [{ name: "tell", shape: { kind: "unit" } }, { name: "confide", shape: { kind: "unit" } }], denyUnknownFields: false },
   SoilId: { kind: "integer", minimum: 0, maximum: 65535 },
   SongHere: { kind: "object", fields: [{ name: "subject", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "deed", required: true, schema: { kind: "reference", name: "DeedKindId" } }, { name: "maker", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "made", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: true },
   StandingPlan: { kind: "object", fields: [{ name: "mode", required: true, schema: { kind: "reference", name: "PlanMode" } }, { name: "allowed_activities", required: true, schema: { kind: "array", items: { kind: "reference", name: "ActivityCategory" } } }, { name: "destinations", required: true, schema: { kind: "array", items: { kind: "reference", name: "LocationId" } } }, { name: "allowed_acts", required: true, schema: { kind: "array", items: { kind: "reference", name: "Act" } } }, { name: "spending_limit", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "resources", required: true, schema: { kind: "array", items: { kind: "reference", name: "ResourceCeiling" } } }, { name: "expires", required: true, schema: { kind: "reference", name: "SimInstant" } }, { name: "commitments", required: true, schema: { kind: "array", items: { kind: "reference", name: "CommitmentId" } } }, { name: "combat", required: true, schema: { kind: "reference", name: "Policy" } }, { name: "fallback", required: true, schema: { kind: "reference", name: "Action" } }], denyUnknownFields: false },
@@ -3055,6 +3069,10 @@ export function validateSceneMotionWire(value: unknown): SceneMotion {
   return validateWire(wireSchemas, wireSchemas.SceneMotion, value, "SceneMotion") as SceneMotion;
 }
 
+export function validateSceneSocialWire(value: unknown): SceneSocial {
+  return validateWire(wireSchemas, wireSchemas.SceneSocial, value, "SceneSocial") as SceneSocial;
+}
+
 export function validateSceneStatusWire(value: unknown): SceneStatus {
   return validateWire(wireSchemas, wireSchemas.SceneStatus, value, "SceneStatus") as SceneStatus;
 }
@@ -3109,6 +3127,10 @@ export function validateSkillIdWire(value: unknown): SkillId {
 
 export function validateSkillStatusWire(value: unknown): SkillStatus {
   return validateWire(wireSchemas, wireSchemas.SkillStatus, value, "SkillStatus") as SkillStatus;
+}
+
+export function validateSocialKindWire(value: unknown): SocialKind {
+  return validateWire(wireSchemas, wireSchemas.SocialKind, value, "SocialKind") as SocialKind;
 }
 
 export function validateSoilIdWire(value: unknown): SoilId {

@@ -575,10 +575,10 @@ mod tests {
 
     #[test]
     fn seeded_session_matches_observation_and_outcome_corpus() {
-        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v48.json")).unwrap();
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v49.json")).unwrap();
         let mut expected_initial:a2_protocol::Observation=serde_json::from_value(full_value).unwrap();
         expected_initial.protocol=a2_protocol::PROTOCOL_VERSION;
-        let corpus:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v48.json")).unwrap();
+        let corpus:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/seeded-session-outcomes-v49.json")).unwrap();
         let expected_outcomes:Vec<a2_protocol::InputOutcome>=serde_json::from_value(corpus["outcomes"].clone()).unwrap();
         let mut expected_final:a2_protocol::Observation=serde_json::from_value(corpus["final_observation"].clone()).unwrap();
         expected_final.protocol=a2_protocol::PROTOCOL_VERSION;

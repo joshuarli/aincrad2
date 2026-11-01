@@ -3,6 +3,7 @@ import Phaser from "phaser";
 import { loadCatalog } from "./catalog";
 import { realm, profile } from "./config";
 import { instantMillis, loadRealm, readObservation, readReceipt, submitMove, type Receipt, type Snapshot } from "./gateway";
+import { InteractionPanel } from "./interaction";
 import { TownScene, type TownSession } from "./town";
 
 const TERMINAL: ReadonlyArray<Receipt["state"]> = ["applied", "rejected", "superseded", "expired"];
@@ -57,14 +58,17 @@ async function boot(): Promise<void> {
       throw new Error(`the realm's scene digest ${observed.map_digest.slice(0, 12)} differs from the loaded map ${scene.map_digest.slice(0, 12)}`);
     }
 
-    detail.textContent = `${scene.location_name} · ${first.observation.self.name}`;
+    detail.textContent = `${scene.location_name} · ${first.observation.self.name} · ${first.observation.self.col} col`;
     hud.hidden = false;
     status.hidden = true;
 
+    let panel: InteractionPanel | null = null;
     const session: TownSession = {
       snapshot: first,
       receivedAt: performance.now(),
       move: requestMove,
+      inspect: (actor) => panel?.openActor(actor),
+      shop: (vendor) => panel?.openShop(vendor),
       report,
     };
 
@@ -107,6 +111,28 @@ async function boot(): Promise<void> {
       void pump();
     }
 
+    const ingest = (fresh: Snapshot): void => {
+      const current = session.snapshot;
+      if (current === null || instantMillis(fresh.now) >= instantMillis(current.now)) {
+        session.snapshot = fresh;
+        session.receivedAt = performance.now();
+        const here = fresh.observation.scene;
+        const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
+        detail.textContent = `${place} · ${fresh.observation.self.name} · ${fresh.observation.self.col} col`;
+        panel?.update();
+      }
+    };
+    const refresh = async (): Promise<void> => {
+      try {
+        ingest(await readObservation(realm, profile));
+      } catch (error) {
+        report(failure(error), true);
+      }
+    };
+
+    panel = new InteractionPanel({ realm, profile, catalog, current: () => session.snapshot, refresh, report, walk: requestMove });
+    panel.update();
+
     new Phaser.Game({
       type: Phaser.AUTO,
       parent: "game",
@@ -118,19 +144,7 @@ async function boot(): Promise<void> {
     });
 
     const poll = async (): Promise<void> => {
-      try {
-        const fresh: Snapshot = await readObservation(realm, profile);
-        const current = session.snapshot;
-        if (current === null || instantMillis(fresh.now) >= instantMillis(current.now)) {
-          session.snapshot = fresh;
-          session.receivedAt = performance.now();
-          const here = fresh.observation.scene;
-          const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
-          detail.textContent = `${place} · ${fresh.observation.self.name}`;
-        }
-      } catch (error) {
-        report(failure(error), true);
-      }
+      await refresh();
       window.setTimeout(() => void poll(), busy || pending !== null ? 150 : 400);
     };
     window.setTimeout(() => void poll(), 400);

@@ -30,7 +30,7 @@ impl Reason {
 }
 
 impl From<&Failure> for Reason {
-    fn from(failure:&Failure)->Self {match failure {Failure::TargetUnavailable=>Self::TargetUnavailable,Failure::NotAtLocation=>Self::NotAtLocation,Failure::NotAllowedHere=>Self::NotAllowedHere,Failure::UnknownRoute=>Self::UnknownRoute,Failure::InsufficientCol=>Self::InsufficientCol,Failure::MissingItems=>Self::MissingItems,Failure::MissingSkill=>Self::MissingSkill,Failure::WeaponBroken=>Self::WeaponBroken,Failure::PartyFull=>Self::PartyFull,Failure::BossEngaged=>Self::BossEngaged,Failure::LieNotAllowed=>Self::LieNotAllowed,Failure::InvalidParams=>Self::InvalidParams,Failure::NoRoom=>Self::NoRoom,Failure::BossFallen=>Self::BossFallen,Failure::RouteBarred=>Self::RouteBarred,Failure::HarmfulFood=>Self::HarmfulFood}}
+    fn from(failure:&Failure)->Self {match failure {Failure::TargetUnavailable=>Self::TargetUnavailable,Failure::NotAtLocation=>Self::NotAtLocation,Failure::NotAllowedHere=>Self::NotAllowedHere,Failure::UnknownRoute=>Self::UnknownRoute,Failure::InsufficientCol=>Self::InsufficientCol,Failure::MissingItems=>Self::MissingItems,Failure::MissingSkill=>Self::MissingSkill,Failure::WeaponBroken=>Self::WeaponBroken,Failure::PartyFull=>Self::PartyFull,Failure::BossEngaged=>Self::BossEngaged,Failure::LieNotAllowed=>Self::LieNotAllowed,Failure::InvalidParams=>Self::InvalidParams,Failure::NoRoom=>Self::NoRoom,Failure::BossFallen=>Self::BossFallen,Failure::RouteBarred=>Self::RouteBarred,Failure::HarmfulFood=>Self::HarmfulFood,Failure::TooFar=>Self::NotAllowedHere}}
 }
 /// A gate invocation either passes or has one immediate refusal. The denominator is
 /// evaluations of this gate, not people or calls observed somewhere else.

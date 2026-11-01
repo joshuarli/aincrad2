@@ -215,6 +215,8 @@ pub struct SceneAnchorDescription {
     pub kind: AnchorKind,
     pub label: String,
     pub target: String,
+    /// The id of the vendor, quest or dwelling the anchor names; none for a place.
+    pub target_id: Option<u32>,
     pub at: TilePoint,
 }
 
@@ -434,25 +436,25 @@ impl SceneDef {
     pub fn description(&self, content: &Content) -> Result<SceneDescription, String> {
         let location = content.locations.get(self.location.index()).ok_or("scene names a missing location")?;
         let anchors = self.anchors.iter().map(|anchor| {
-            let (label, target) = match anchor.target {
+            let (label, target, target_id) = match anchor.target {
                 AnchorTarget::Vendor(id) => {
                     let vendor = content.vendors.get(id.index()).ok_or("scene anchor names a missing vendor")?;
-                    (vendor.name.clone(), vendor.name.clone())
+                    (vendor.name.clone(), vendor.name.clone(), Some(u32::from(id.0)))
                 }
                 AnchorTarget::Location(id) => {
                     let town = content.towns.iter().find(|town| town.location == id && id == self.location).ok_or("scene anchor names a location without a tavern")?;
-                    (town.tavern.clone(), location.name.clone())
+                    (town.tavern.clone(), location.name.clone(), None)
                 }
                 AnchorTarget::Quest(id) => {
                     let quest = content.quests.get(id.index()).ok_or("scene anchor names a missing quest")?;
-                    (quest.name.clone(), quest.name.clone())
+                    (quest.name.clone(), quest.name.clone(), Some(u32::from(id.0)))
                 }
                 AnchorTarget::Dwelling(id) => {
                     let dwelling = content.dwellings.get(id.index()).ok_or("scene anchor names a missing dwelling")?;
-                    (dwelling.name.clone(), dwelling.name.clone())
+                    (dwelling.name.clone(), dwelling.name.clone(), Some(u32::from(id.0)))
                 }
             };
-            Ok(SceneAnchorDescription { name: anchor.name.clone(), kind: anchor.kind, label: anchor.label.clone().unwrap_or(label), target, at: anchor.at })
+            Ok(SceneAnchorDescription { name: anchor.name.clone(), kind: anchor.kind, label: anchor.label.clone().unwrap_or(label), target, target_id, at: anchor.at })
         }).collect::<Result<Vec<_>, String>>()?;
         let exits = self.exits.iter().map(|exit| {
             let destination = content.locations.get(exit.to.index()).ok_or("scene exit names a missing location")?;

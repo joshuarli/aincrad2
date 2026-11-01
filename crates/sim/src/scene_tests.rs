@@ -4,8 +4,8 @@ use std::sync::{Arc, OnceLock};
 use a2_base::{ids::*, Facing, SimInstant, SimTime, TilePoint};
 use a2_content::Content;
 
-use crate::{DeathCause, World};
-use a2_protocol::{Action, Turn};
+use crate::{Controller, DeathCause, World};
+use a2_protocol::{Action, Assertion, Failure, SocialKind, Turn};
 
 fn packs() -> (&'static Arc<Content>, &'static Arc<a2_battle::BattlePack>) {
     static CONTENT: OnceLock<Arc<Content>> = OnceLock::new();
@@ -390,6 +390,103 @@ fn leaving_and_returning_changes_the_visible_set_and_keeps_one_appearance() {
     let returning: Vec<_> = back.actors.iter().filter(|actor| actor.actor == traveller).collect();
     assert_eq!(returning.len(), 1, "re-entry yields exactly one representation");
     assert_eq!(returning[0].appearance, look, "the same person keeps the same look");
+}
+
+#[test]
+fn an_external_actor_must_stand_at_the_stall_to_buy() {
+    let mut world = world();
+    let player = PlayerId(0);
+    world.players[player.index()].controller = Controller::External(0);
+    world.players[player.index()].wallet = 10_000;
+    let content = world.content.clone();
+    let location = world.players[player.index()].body.location;
+    let scene = content.scene_at(location).unwrap();
+    let (vendor_id, anchor) = scene.anchors.iter().find_map(|anchor| match anchor.target {
+        a2_content::AnchorTarget::Vendor(id) => Some((id, anchor.at)),
+        _ => None,
+    }).expect("Tolbana has a stall anchor");
+    let vendor = content.vendors.iter().find(|vendor| vendor.id == vendor_id && vendor.location == location && !vendor.stock.is_empty()).expect("the anchored vendor is stocked");
+    let item = vendor.stock[0].item;
+    let buy = |world: &mut World| world.apply(player, Turn { acts: vec![a2_protocol::Act::Buy { vendor: vendor_id, item, qty: 1 }], action: Action::Wait { minutes: 1 } });
+
+    let far = buy(&mut world);
+    assert_eq!(far.act_failures, vec![(0, Failure::TooFar)], "a client may not reach a stall across the square");
+    assert_eq!(world.players[player.index()].wallet, 10_000, "a refused purchase takes nothing");
+
+    world.players[player.index()].activity = None;
+    world.players[player.index()].scene.as_mut().unwrap().at = anchor;
+    world.players[player.index()].scene.as_mut().unwrap().motion = None;
+    let near = buy(&mut world);
+    assert!(near.act_failures.is_empty(), "{near:?}");
+    assert!(world.players[player.index()].wallet < 10_000, "the confirmed purchase takes its price: wallet {} report {near:?} item {:?} kind {:?}", world.players[player.index()].wallet, item, content.items[item.index()].kind);
+}
+
+#[test]
+fn an_external_actor_must_be_near_the_person_they_tell() {
+    let mut world = world();
+    let speaker = PlayerId(0);
+    let listener = PlayerId(1);
+    world.players[speaker.index()].controller = Controller::External(0);
+    let assertion = {
+        let belief = world.players[speaker.index()].beliefs.first().expect("a resident holds facts").clone();
+        Assertion { cite_source: true, fact: belief.key.into(), value: None }
+    };
+    let tell = |world: &mut World| world.apply(speaker, Turn {
+        acts: vec![a2_protocol::Act::Tell { to: listener, facts: vec![assertion.clone()], incidents: Vec::new(), via: None }],
+        action: Action::Wait { minutes: 1 },
+    });
+    let content = world.content.clone();
+    let scene = content.scene_at(world.players[speaker.index()].body.location).unwrap();
+    let far = scene.anchors.iter().map(|anchor| anchor.at)
+        .find(|point| point.x.abs_diff(world.players[speaker.index()].scene.as_ref().unwrap().at.x) > 6)
+        .expect("the square is wider than reach");
+    world.players[listener.index()].scene.as_mut().unwrap().motion = None;
+    world.players[listener.index()].scene.as_mut().unwrap().at = far;
+    let refused = tell(&mut world);
+    assert_eq!(refused.act_failures, vec![(0, Failure::TooFar)], "a client may not talk across the square");
+    world.players[speaker.index()].activity = None;
+
+    let here = world.players[speaker.index()].scene.as_ref().unwrap().at;
+    let near = [(0, 1), (1, 0), (-1, 0), (0, -1)].into_iter()
+        .map(|(dx, dy)| TilePoint::new(here.x.wrapping_add_signed(dx), here.y.wrapping_add_signed(dy)))
+        .find(|point| scene.walkable(*point)).expect("the speaker has a walkable neighbour");
+    world.players[listener.index()].scene.as_mut().unwrap().at = near;
+    let told = tell(&mut world);
+    assert!(told.act_failures.is_empty(), "{told:?}");
+    world.players[speaker.index()].activity = None;
+
+    world.players[listener.index()].scene.as_mut().unwrap().at = far;
+    assert_eq!(world.scene_reach_between(speaker, listener), Err(Failure::TooFar));
+    let moved = tell(&mut world);
+    assert_eq!(moved.act_failures, vec![(0, Failure::TooFar)], "the target moving away is seen when the turn is applied");
+}
+
+#[test]
+fn the_scene_lists_the_social_acts_the_world_supports_and_names_their_refusal() {
+    let mut world = world();
+    let observer = PlayerId(0);
+    let other = PlayerId(1);
+    world.players[observer.index()].controller = Controller::External(0);
+    let seen = world.scene_status(observer, instant(0)).expect("the observer stands in the town");
+    let actor = seen.actors.iter().find(|actor| actor.actor == other).expect("the observer sees the other resident");
+    assert_eq!(actor.name, world.player_name(other));
+    let tell = actor.social.iter().find(|social| social.kind == SocialKind::Tell).expect("telling is a supported social act");
+    assert!(tell.available, "a held fact and a resident in reach make telling available");
+    assert!(tell.tell.is_some());
+    let confide = actor.social.iter().find(|social| social.kind == SocialKind::Confide).expect("confiding is a supported social act");
+    assert!(!confide.available, "strangers have not earned a confidence");
+    assert_eq!(confide.refusal, Some(Failure::InvalidParams));
+
+    let content = world.content.clone();
+    let scene = content.scene_at(world.players[observer.index()].body.location).unwrap();
+    let far = scene.anchors.iter().map(|anchor| anchor.at)
+        .find(|point| point.x.abs_diff(actor.position.x) > 6)
+        .expect("the square is wider than reach");
+    world.players[observer.index()].scene.as_mut().unwrap().at = far;
+    world.players[observer.index()].scene.as_mut().unwrap().motion = None;
+    let seen = world.scene_status(observer, instant(0)).expect("the observer still stands in the town");
+    let actor = seen.actors.iter().find(|actor| actor.actor == other).expect("the observer still sees the other resident");
+    assert!(actor.social.iter().all(|social| social.refusal == Some(Failure::TooFar)), "every social act is refused outside reach");
 }
 
 #[test]

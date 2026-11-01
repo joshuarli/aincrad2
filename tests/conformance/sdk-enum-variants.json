@@ -3345,6 +3345,11 @@
           "serialized": "harmful-food",
           "tag": "harmful-food",
           "wire": "harmful-food"
+        },
+        {
+          "serialized": "too-far",
+          "tag": "too-far",
+          "wire": "too-far"
         }
       ]
     },
@@ -6238,6 +6243,21 @@
           "serialized": "secretive",
           "tag": "secretive",
           "wire": "secretive"
+        }
+      ]
+    },
+    {
+      "name": "SocialKind",
+      "variants": [
+        {
+          "serialized": "tell",
+          "tag": "tell",
+          "wire": "tell"
+        },
+        {
+          "serialized": "confide",
+          "tag": "confide",
+          "wire": "confide"
         }
       ]
     },

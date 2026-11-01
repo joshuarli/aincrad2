@@ -13,7 +13,19 @@ export interface SceneAnchor {
   kind: "vendor" | "smith" | "tavern" | "inn" | "quest" | "dwelling";
   label: string;
   target: string;
+  target_id: number | null;
   at: TilePoint;
+}
+
+export interface CatalogItem {
+  kind: number;
+  name: string;
+}
+
+export interface CatalogVendor {
+  vendor: number;
+  name: string;
+  location: number;
 }
 
 export interface SceneExit {
@@ -40,6 +52,8 @@ export interface SceneDescription {
 export interface SceneCatalog {
   release: string;
   scenes: SceneDescription[];
+  items: CatalogItem[];
+  vendors: CatalogVendor[];
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
@@ -84,7 +98,10 @@ function scene(value: unknown, index: number): SceneDescription {
         if (typeof item.name !== "string" || typeof item.kind !== "string" || typeof item.label !== "string" || typeof item.target !== "string") {
           throw new Error(`scene ${index} anchor ${at} is incomplete`);
         }
-        return { name: item.name, kind: item.kind as SceneAnchor["kind"], label: item.label, target: item.target, at: point(item.at, `scene ${index} anchor ${at}`) };
+        if (item.target_id !== null && typeof item.target_id !== "number") {
+          throw new Error(`scene ${index} anchor ${at} has no target id`);
+        }
+        return { name: item.name, kind: item.kind as SceneAnchor["kind"], label: item.label, target: item.target, target_id: item.target_id, at: point(item.at, `scene ${index} anchor ${at}`) };
       })
     : [];
   const exits = Array.isArray(source.exits)
@@ -122,7 +139,24 @@ export function parseCatalog(value: unknown): SceneCatalog {
   if (typeof source.release !== "string" || !Array.isArray(source.scenes) || source.scenes.length === 0) {
     throw new Error("scene catalog has no release or scenes");
   }
-  return { release: source.release, scenes: source.scenes.map(scene) };
+  if (!Array.isArray(source.items) || !Array.isArray(source.vendors)) {
+    throw new Error("scene catalog has no item or vendor index");
+  }
+  const items = source.items.map((entry, index) => {
+    const item = record(entry, `item ${index}`);
+    if (typeof item.kind !== "number" || typeof item.name !== "string") {
+      throw new Error(`item ${index} is incomplete`);
+    }
+    return { kind: item.kind, name: item.name };
+  });
+  const vendors = source.vendors.map((entry, index) => {
+    const vendor = record(entry, `vendor ${index}`);
+    if (typeof vendor.vendor !== "number" || typeof vendor.name !== "string" || typeof vendor.location !== "number") {
+      throw new Error(`vendor ${index} is incomplete`);
+    }
+    return { vendor: vendor.vendor, name: vendor.name, location: vendor.location };
+  });
+  return { release: source.release, scenes: source.scenes.map(scene), items, vendors };
 }
 
 export async function loadCatalog(): Promise<SceneCatalog> {

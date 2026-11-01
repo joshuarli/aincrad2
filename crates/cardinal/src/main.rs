@@ -78,7 +78,11 @@ enum CalibrationCmd {
     Grid {plan:PathBuf,parent:PathBuf,out:PathBuf},
 }
 #[derive(serde::Serialize)]
-struct SceneCatalog { release: String, scenes: Vec<a2_content::SceneDescription> }
+struct CatalogItem { kind: a2_base::ids::ItemKindId, name: String }
+#[derive(serde::Serialize)]
+struct CatalogVendor { vendor: a2_base::ids::VendorId, name: String, location: a2_base::ids::LocationId }
+#[derive(serde::Serialize)]
+struct SceneCatalog { release: String, scenes: Vec<a2_content::SceneDescription>, items: Vec<CatalogItem>, vendors: Vec<CatalogVendor> }
 enum Parsed { Help, Command(Cmd) }
 
 type ParseResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -230,7 +234,9 @@ fn run(cmd: Cmd) -> Result<()> {
             let release=a2_release::load(&release,&a2_release::EngineDescriptor::current())?;
             let content=release.packs().content();
             let scenes=content.scenes.iter().map(|scene|scene.description(content).map_err(|error|->Box<dyn std::error::Error+Send+Sync>{format!("scene: {error}").into()})).collect::<Result<Vec<_>>>()?;
-            let catalog=SceneCatalog {release:release.manifest().release_id.hex(),scenes};
+            let items=content.items.iter().map(|item|CatalogItem {kind:item.id,name:item.name.clone()}).collect();
+            let vendors=content.vendors.iter().map(|vendor|CatalogVendor {vendor:vendor.id,name:vendor.name.clone(),location:vendor.location}).collect();
+            let catalog=SceneCatalog {release:release.manifest().release_id.hex(),scenes,items,vendors};
             if let Some(parent)=out.parent().filter(|path|!path.as_os_str().is_empty()) {std::fs::create_dir_all(parent)?;}
             std::fs::write(&out,serde_json::to_vec_pretty(&catalog)?)?;
             println!("exported {} scene(s) to {}",catalog.scenes.len(),out.display());

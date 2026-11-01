@@ -368,6 +368,11 @@ smoke() {
   jaq -e --argjson actor "$actor" '.result.ok.observation.observation.scene.actors | all(.actor != $actor)' "$state/smoke/observation.json" >/dev/null || die "the observer is repeated among scene actors"
   jaq -e '[.result.ok.observation.observation.here.players[].player] as $here | [.result.ok.observation.observation.scene.actors[].actor] as $seen | ($seen - $here) | length == 0' "$state/smoke/observation.json" >/dev/null || die "a scene actor is outside the observer's local perception"
   jaq -e '[.result.ok.observation.observation.scene.actors[].appearance.variant] | all(. >= 0 and . < 6)' "$state/smoke/observation.json" >/dev/null || die "a scene actor has an unknown sprite variant"
+  jaq -e '[.result.ok.observation.observation.scene.actors[] | "\(.position.x),\(.position.y)"] as $spots | ($spots | unique | length) == ($spots | length)' "$state/smoke/observation.json" >/dev/null || die "two scene actors were given one first tile"
+  jaq -e '.result.ok.observation.observation.scene.reach == 3' "$state/smoke/observation.json" >/dev/null || die "the scene does not publish its reach"
+  jaq -e '[.result.ok.observation.observation.scene.actors[] | select((.name | length) == 0)] | length == 0' "$state/smoke/observation.json" >/dev/null || die "a perceived actor has no name"
+  jaq -e 'any(.result.ok.observation.observation.scene.actors[]; any(.social[]; .kind == "tell"))' "$state/smoke/observation.json" >/dev/null || die "the scene offers no supported social action"
+  jaq -e '.result.ok.observation.observation.here.vendors | length > 0' "$state/smoke/observation.json" >/dev/null || die "the general vendor is missing from the observation"
 
   local realm_release actor_location catalog_digest server_digest
   realm_release=$(printf '%s' "$before" | jaq -r '.release')
@@ -381,6 +386,8 @@ smoke() {
   catalog_digest=$(jaq -r '.scenes[0].map_digest' "$state/smoke/scene-catalog.json")
   server_digest=$(jaq -r '.scenes[0].scene.map_digest' "$state/smoke/scene.json")
   [ "$catalog_digest" = "$server_digest" ] || die "the client catalog and the server report disagree on the map digest"
+  jaq -e '(.items | length) > 0 and (.vendors | length) > 0' "$state/smoke/scene-catalog.json" >/dev/null || die "the scene catalog carries no item or vendor index"
+  jaq -e 'any(.scenes[]; any(.anchors[]; .kind == "vendor" and .target_id != null))' "$state/smoke/scene-catalog.json" >/dev/null || die "no vendor anchor names its vendor id"
 
   local protocol generation move_scene move_now move_target move_expected move_request move_state submit_code position readers
   protocol=$(jaq -r '.protocol' "$state/smoke/observation.json")

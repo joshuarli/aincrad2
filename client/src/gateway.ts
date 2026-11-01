@@ -1,4 +1,4 @@
-import { wireLimits, type AuthorityGeneration, type BridgeIdentity, type BridgePayload, type Command, type GatewayEnvelope, type Observation, type PlayerId, type Receipt, type SceneId, type SimInstant, type TilePoint } from "@aincrad/sdk/protocol";
+import { wireLimits, type AuthorityGeneration, type BridgeIdentity, type BridgePayload, type Command, type GatewayEnvelope, type Observation, type PlayerId, type Receipt, type SceneId, type SessionOpportunity, type SimInstant, type TilePoint, type Turn } from "@aincrad/sdk/protocol";
 
 export type { Receipt };
 
@@ -8,6 +8,7 @@ export interface Snapshot {
   identity: Identity;
   now: SimInstant;
   observation: Observation;
+  opportunities: ReadonlyArray<SessionOpportunity>;
 }
 
 function envelope(value: unknown, label: string): BridgePayload {
@@ -44,7 +45,7 @@ function observation(body: unknown, label: string): Snapshot {
   if (view.observation.protocol !== wireLimits.PROTOCOL_VERSION) {
     throw new Error(`the realm speaks protocol ${view.observation.protocol}; this client speaks ${wireLimits.PROTOCOL_VERSION}`);
   }
-  return { identity: view.identity, now: view.now, observation: view.observation };
+  return { identity: view.identity, now: view.now, observation: view.observation, opportunities: view.opportunities };
 }
 
 export async function readObservation(realm: string, profile: string): Promise<Snapshot> {
@@ -55,6 +56,16 @@ function receipt(body: unknown, label: string): Receipt {
   const payload = envelope(body, label);
   if (!("receipt" in payload)) throw new Error(`${label} response is not a receipt`);
   return payload.receipt.receipt;
+}
+
+async function submitCommand(realm: string, profile: string, command: Command, requestId: string, label: string): Promise<Receipt> {
+  const response = await fetch(`${base(realm, profile)}/commands`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
+    body: JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, command }),
+  });
+  if (!response.ok) throw new Error(`${label} was not accepted (HTTP ${response.status})`);
+  return receipt(await response.json(), label);
 }
 
 export async function submitMove(
@@ -74,13 +85,27 @@ export async function submitMove(
     expires: null,
     intent: { move: { scene, to } },
   };
-  const response = await fetch(`${base(realm, profile)}/commands`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Idempotency-Key": requestId },
-    body: JSON.stringify({ protocol: wireLimits.PROTOCOL_VERSION, command }),
-  });
-  if (!response.ok) throw new Error(`move was not accepted (HTTP ${response.status})`);
-  return receipt(await response.json(), "move");
+  return submitCommand(realm, profile, command, requestId, "move");
+}
+
+export async function submitAct(
+  realm: string,
+  profile: string,
+  actor: PlayerId,
+  generation: AuthorityGeneration,
+  opportunity: number,
+  turn: Turn,
+  notBefore: SimInstant,
+  requestId: string,
+): Promise<Receipt> {
+  const command: Command = {
+    actor,
+    generation,
+    not_before: notBefore,
+    expires: null,
+    intent: { act: { opportunity, turn } },
+  };
+  return submitCommand(realm, profile, command, requestId, "act");
 }
 
 export async function readReceipt(realm: string, profile: string, requestId: string): Promise<Receipt> {

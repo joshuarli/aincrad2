@@ -9,6 +9,8 @@ export interface TownSession {
   snapshot: Snapshot | null;
   receivedAt: number;
   move(to: TilePoint): void;
+  inspect(actor: number): void;
+  shop(vendor: number): void;
   report(text: string, error?: boolean): void;
 }
 
@@ -285,6 +287,17 @@ export class TownScene extends Phaser.Scene {
       const world = this.cameras.main.getWorldPoint(pointer.x, pointer.y);
       const tile = { x: Math.floor(world.x / TILE), y: Math.floor(world.y / TILE) };
       if (tile.x < 0 || tile.y < 0 || tile.x >= this.town.scene.width || tile.y >= this.town.scene.height) return;
+      const scene = this.town.session.snapshot?.observation.scene;
+      const actor = scene?.actors.find((candidate) => candidate.position.x === tile.x && candidate.position.y === tile.y);
+      if (actor !== undefined) {
+        this.town.session.inspect(actor.actor);
+        return;
+      }
+      const shop = this.town.scene.anchors.find((candidate) => candidate.kind === "vendor" && candidate.target_id !== null && candidate.at.x === tile.x && candidate.at.y === tile.y);
+      if (shop !== undefined && shop.target_id !== null) {
+        this.town.session.shop(shop.target_id);
+        return;
+      }
       this.town.session.move(tile);
     });
   }

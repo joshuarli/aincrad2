@@ -49,8 +49,9 @@ Rules that bind every consumer:
 - **Ids, not names.** References are bare typed ids, serialized as JSON numbers
   (`"location": 3`, `"members": [17, 23]`). Presentation looks names up in the loaded
   pack or with `World::player_name`. The strings that remain are the player's own
-  `self.name`, the names of combatants in a fight request, and descriptive text
-  (quest, offer, memory and journal descriptions).
+  `self.name`, the handles of the actors the scene projection entitles them to perceive,
+  the names of combatants in a fight request, and descriptive text (quest, offer, memory
+  and journal descriptions).
 - **Subjective only.** `self` is the player's own state (body, purse, equipment,
   skills, inventory, quests, party and raid, `policy`, and the person's domains: injuries,
   stress, conditions, habits, nerve, making, larder, home, leisure, medicine, whimsy,

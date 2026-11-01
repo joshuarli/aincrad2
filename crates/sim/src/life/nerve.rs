@@ -6,7 +6,7 @@ use a2_content::{NerveEntryDef,NerveNeed,NerveEffect,DrawKind};
 use a2_content::runtime::{ChronicleName};
 use a2_content::stats::{Stat,FightAttribute};
 use serde::{Serialize,Deserialize};
-use crate::{World,chance::Odds,rng::RngTag};
+use crate::{World,Controller,chance::Odds,rng::RngTag};
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct LedgerLine {pub minute:u32,pub cause:Option<StressCauseId>,pub change:i16,pub after:u16}
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
@@ -201,6 +201,7 @@ impl World {
         }
     }
     pub(crate) fn can_confide(&self,id:PlayerId,to:PlayerId)->Result<(),a2_protocol::Failure> {
+        if matches!(self.players[id.index()].controller,Controller::External(_)) {self.scene_reach_between(id,to)?;}
         let a=&self.players[id.index()];let b=self.players.get(to.index()).ok_or(a2_protocol::Failure::TargetUnavailable)?;
         if id==to||!b.nerve.course.support_available||!b.is_alive()||a.body.location!=b.body.location||!self.content.locations[a.body.location.index()].safe||b.activity.as_ref().is_some_and(|activity|!matches!(activity.action,a2_protocol::Action::Relax {..}|a2_protocol::Action::Rest {..}|a2_protocol::Action::HangOut {..}|a2_protocol::Action::Wait {..})) {return Err(a2_protocol::Failure::NotAllowedHere);}
         for (from,target) in [(a,to),(b,id)] {if from.nerve.course.confided_day.is_some_and(|day|self.time.day()<day+u32::from(self.content.nerve.confide_days))||!from.relations.iter().any(|tie|tie.to==target&&tie.trust.get()>=self.content.nerve.trust_from) {return Err(a2_protocol::Failure::InvalidParams);}}
