@@ -129,8 +129,10 @@ impl World {
     fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
         let gate=crate::instrumentation::act_gate(&act).map(|(stage,boss)|(stage,boss.filter(|boss|boss.index()<self.bosses.len())));
         let purse=self.players[id.index()].wallet;let before=self.wallet_debits[id.index()];
+        let scene_target=self.scene_target_for_act(id,&act);
         let result=self.resolve_act(id,act);
         self.complete_debit_capture(id,purse,before);
+        if result.is_ok() {self.realise_scene_target(id,scene_target);}
         let outcome=result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from);
         self.tallies.note(crate::instrumentation::Stage::ResolverAct,None,outcome);
         if let Some((stage,boss))=gate&&stage!=crate::instrumentation::Stage::BossCalled {self.tallies.note(stage,boss,outcome);}
@@ -518,6 +520,7 @@ impl World {
             if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted,None);}
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         for &member in &members {self.activity_changed(member);}
+        for &member in &members {self.realise_scene_activity(member);}
         for &member in &members {self.begin_shift(member,&action,duration);}
         if matches!(action,Action::Treat {care:a2_protocol::Care::Medic {..},..}) {self.medic_course_started(&members);}
         for &member in &members {self.tuning_episode_started(member);}

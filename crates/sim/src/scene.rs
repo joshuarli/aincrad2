@@ -1,11 +1,11 @@
 //! Canonical scene presence: walking is ordered, paced and owned here, not by a client.
 
 use a2_base::ids::*;
-use a2_base::{Facing, SceneMotion, SimInstant, TilePoint};
-use a2_content::SceneDef;
-use a2_protocol::{Action, SceneActor, SceneStatus};
+use a2_base::{Facing, SceneMotion, SimInstant, Station, TilePoint};
+use a2_content::{AnchorKind, AnchorTarget, PastimeNeed, SceneDef, Tile};
+use a2_protocol::{Action, Act, SceneActor, SceneAppearance, SceneStatus};
 
-use crate::state::ScenePresence;
+use crate::state::{Controller, ScenePresence};
 use crate::World;
 
 /// How long one tile takes at the server's pace.
@@ -35,7 +35,7 @@ impl ScenePresence {
     pub(crate) fn entry(scene: &SceneDef, from: Option<LocationId>) -> Self {
         let exit = from.and_then(|from| scene.exits.iter().find(|exit| exit.to == from));
         let (at, facing) = exit.map_or_else(|| (scene.spawns[0].at, scene.spawns[0].facing), |exit| (exit.at, Self::inward(scene, exit.at)));
-        Self { scene: scene.id, at, facing, motion: None, motion_gen: 0 }
+        Self { scene: scene.id, at, facing, motion: None, motion_gen: 0, walk_of: None }
     }
 
     fn validate(&self, scene: &SceneDef) -> Result<(), String> {
@@ -44,6 +44,9 @@ impl ScenePresence {
         }
         if !scene.walkable(self.at) {
             return Err("scene presence stands outside the scene or on a blocked tile".into());
+        }
+        if self.walk_of.is_some() && self.motion.is_none() {
+            return Err("scene presence names an activity walk it does not have".into());
         }
         let Some(motion) = &self.motion else { return Ok(()); };
         if motion.generation != self.motion_gen {
@@ -74,8 +77,9 @@ impl World {
         self.players[id.index()].scene = self.content.scene_at(location).map(|scene| ScenePresence::entry(scene, from));
     }
 
-    /// The scene and the observer's place in it, or none when the observer is dead, on the
-    /// road, or standing somewhere with no compiled scene.
+    /// The scene and everyone the observer can plainly see in it, or none when the observer
+    /// is dead, on the road, or standing somewhere with no compiled scene. `actors` is the
+    /// complete visible set at `cursor`, never a delta.
     pub fn scene_status(&self, id: PlayerId, at: SimInstant) -> Option<SceneStatus> {
         let player = self.players.get(id.index())?;
         if !player.is_alive() {
@@ -86,18 +90,55 @@ impl World {
         }
         let scene = self.content.scene_at(player.body.location)?;
         let presence = player.scene.as_ref().filter(|presence| presence.scene == scene.id)?;
+        let mut actors: Vec<SceneActor> = self.attended_players(player).into_iter().filter_map(|other| {
+            let other = &self.players[other.index()];
+            if !other.is_alive() || other.body.location != player.body.location {
+                return None;
+            }
+            if other.activity.as_ref().is_some_and(|activity| matches!(activity.action, Action::Travel { .. })) {
+                return None;
+            }
+            let other_presence = other.scene.as_ref().filter(|presence| presence.scene == scene.id)?;
+            Some(self.scene_actor(other.id, other_presence, at))
+        }).collect();
+        actors.sort_by_key(|actor| actor.actor);
         Some(SceneStatus {
             scene: scene.id,
             location: scene.location,
             revision: scene.revision,
             map_digest: scene.map_hex(),
-            self_actor: SceneActor {
-                actor: id,
-                position: presence.position_at(at),
-                facing: presence.facing_at(at),
-                motion: presence.motion_at(at).cloned(),
-            },
+            cursor: at,
+            self_actor: self.scene_actor(id, presence, at),
+            actors,
         })
+    }
+
+    fn scene_actor(&self, id: PlayerId, presence: &ScenePresence, at: SimInstant) -> SceneActor {
+        SceneActor {
+            actor: id,
+            position: presence.position_at(at),
+            facing: presence.facing_at(at),
+            motion: presence.motion_at(at).cloned(),
+            appearance: self.scene_appearance(id),
+        }
+    }
+
+    /// A look built only from what the observer may plainly see: who they are, their gender,
+    /// their age band and the weapon on their belt. No trait, belief or intention reaches it.
+    fn scene_appearance(&self, id: PlayerId) -> SceneAppearance {
+        let player = &self.players[id.index()];
+        let gender = match player.gender {
+            a2_base::Gender::Man => 0,
+            a2_base::Gender::Woman => 3,
+        };
+        let age_band = usize::from(player.sheet.age / 24);
+        let variant = u8::try_from((usize::try_from(id.0).expect("actor id fits in usize") * 5 + gender + age_band) % 6).expect("variant fits in u8");
+        let weapon = player.weapon
+            .and_then(|item| self.items.get(item.index()))
+            .and_then(|item| self.content.items.get(item.kind.index()))
+            .and_then(|kind| kind.weapon_type)
+            .map(|kind| u8::try_from(kind.index() % 4).expect("weapon silhouette fits in u8"));
+        SceneAppearance { variant, weapon }
     }
 
     /// Complete any walk that has arrived by `at`. Movement that is still under way keeps
@@ -111,6 +152,7 @@ impl World {
                 presence.at = *motion.path.last().expect("a validated motion has a path");
                 presence.facing = Facing::between(motion.path[motion.path.len() - 2], motion.path[motion.path.len() - 1]).unwrap_or(presence.facing);
                 presence.motion = None;
+                presence.walk_of = None;
             }
         }
     }
@@ -119,15 +161,14 @@ impl World {
     /// body, or leaving the scene. The destination stops being authoritative.
     pub fn stop_scene_motion(&mut self, id: PlayerId, at: SimInstant) {
         let Some(presence) = self.players[id.index()].scene.as_mut() else { return; };
+        presence.walk_of = None;
         let Some(motion) = &presence.motion else { return; };
         presence.facing = motion.facing_at(at).unwrap_or(presence.facing);
         presence.at = motion.position_at(at);
         presence.motion = None;
     }
 
-    /// Walk to a tile of the scene the actor is in. A newer valid walk supersedes the old
-    /// one; nothing about the destination changes `LocationId`.
-    pub fn move_to(&mut self, id: PlayerId, scene_id: SceneId, to: TilePoint, at: SimInstant) -> Result<(), String> {
+    fn begin_scene_walk(&mut self, id: PlayerId, scene_id: SceneId, to: TilePoint, at: SimInstant, walk_of: Option<EpisodeId>) -> Result<(), String> {
         let player = self.players.get(id.index()).ok_or("unknown actor")?;
         if !player.is_alive() {
             return Err("actor is dead".into());
@@ -139,9 +180,6 @@ impl World {
         if scene.id != scene_id {
             return Err("actor is not in that scene".into());
         }
-        if !movement_allowed(player.activity.as_ref().map(|activity| &activity.action)) {
-            return Err("not-allowed-here: the current activity owns the body".into());
-        }
         if !scene.walkable(to) {
             return Err("the destination is outside the scene or on a blocked tile".into());
         }
@@ -151,6 +189,7 @@ impl World {
         let generation = presence.motion_gen.checked_add(1).ok_or("movement generation exhausted")?;
         let presence = self.players[id.index()].scene.as_mut().expect("presence was just read");
         presence.motion_gen = generation;
+        presence.walk_of = None;
         if path.len() == 1 {
             presence.at = to;
             presence.motion = None;
@@ -163,7 +202,136 @@ impl World {
         presence.at = path[0];
         presence.facing = facing;
         presence.motion = Some(SceneMotion { path, started: at, arrival, generation });
+        presence.walk_of = walk_of;
         Ok(())
+    }
+
+    /// Walk to a tile of the scene the actor is in. A newer valid walk supersedes the old
+    /// one; nothing about the destination changes `LocationId`.
+    pub fn move_to(&mut self, id: PlayerId, scene_id: SceneId, to: TilePoint, at: SimInstant) -> Result<(), String> {
+        let player = self.players.get(id.index()).ok_or("unknown actor")?;
+        if !movement_allowed(player.activity.as_ref().map(|activity| &activity.action)) {
+            return Err("not-allowed-here: the current activity owns the body".into());
+        }
+        self.begin_scene_walk(id, scene_id, to, at, None)
+    }
+
+    /// Put an autonomous actor where their new activity happens. A real transition first
+    /// ends whatever walk the last activity owned, then walks to the venue the action names.
+    /// An action with no venue leaves them standing where they are.
+    pub(crate) fn realise_scene_activity(&mut self, id: PlayerId) {
+        if !matches!(self.players[id.index()].controller, Controller::Heuristic) {
+            return;
+        }
+        let Some(activity) = self.players[id.index()].activity.clone() else { return; };
+        let at = SimInstant::from(self.time);
+        let target = self.scene_target_for(id, &activity.action);
+        // A passive action with no venue does not erase a walk an instant act in the same
+        // turn began; it only has to clear a walk its own activity owned.
+        if target.is_none() && movement_allowed(Some(&activity.action)) {
+            return;
+        }
+        self.stop_scene_motion(id, at);
+        let Some((scene, target)) = target else { return; };
+        if let Err(error) = self.begin_scene_walk(id, scene, target, at, Some(activity.id)) {
+            debug_assert!(false, "an authored activity target must be walkable: {error}");
+        }
+    }
+
+    /// The spatial side of a successful instant act. A trade, counter order or tenancy names
+    /// a venue; the actor walks there under the same segment rules as any other walk.
+    pub(crate) fn realise_scene_target(&mut self, id: PlayerId, target: Option<(SceneId, TilePoint)>) {
+        if !matches!(self.players[id.index()].controller, Controller::Heuristic) {
+            return;
+        }
+        let Some((scene, target)) = target else { return; };
+        let at = SimInstant::from(self.time);
+        let walk_of = self.players[id.index()].activity.as_ref().map(|activity| activity.id);
+        self.stop_scene_motion(id, at);
+        if let Err(error) = self.begin_scene_walk(id, scene, target, at, walk_of) {
+            debug_assert!(false, "an authored act target must be walkable: {error}");
+        }
+    }
+
+    fn scene_target_for(&self, id: PlayerId, action: &Action) -> Option<(SceneId, TilePoint)> {
+        let player = &self.players[id.index()];
+        let scene = self.content.scene_at(player.body.location)?;
+        let location = scene.location;
+        let target = match action {
+            Action::HangOut { .. } => Self::town_anchor(&scene, location, AnchorKind::Tavern),
+            Action::RestToHeal { .. } => Self::town_anchor(&scene, location, AnchorKind::Inn),
+            Action::Repair { .. } => Self::kind_anchor(&scene, AnchorKind::Smith),
+            Action::Make { recipe, .. } => match self.content.recipes.get(recipe.index())?.station {
+                Station::Forge => Self::kind_anchor(&scene, AnchorKind::Smith),
+                Station::Kitchen | Station::Still => Self::town_anchor(&scene, location, AnchorKind::Tavern),
+                _ => None,
+            },
+            Action::Relax { pastime, .. } => match self.content.pastimes.get(pastime.index())?.needs {
+                Some(PastimeNeed::Tavern | PastimeNeed::HouseEvent) => Self::town_anchor(&scene, location, AnchorKind::Tavern),
+                Some(PastimeNeed::Water) => Self::water_shore(&scene, player.scene.as_ref()?.position_at(SimInstant::from(self.time))),
+                _ => None,
+            },
+            Action::KeepCounter { .. } => player.counter.as_ref()
+                .filter(|counter| counter.kind == a2_protocol::CounterKind::Bar)
+                .and_then(|_| Self::town_anchor(&scene, location, AnchorKind::Tavern)),
+            _ => None,
+        }?;
+        Some((scene.id, target))
+    }
+
+    pub(crate) fn scene_target_for_act(&self, id: PlayerId, act: &Act) -> Option<(SceneId, TilePoint)> {
+        let scene = self.content.scene_at(self.players[id.index()].body.location)?;
+        let location = scene.location;
+        let target = match act {
+            Act::Buy { vendor, .. } | Act::Sell { vendor, .. } | Act::BuyStock { vendor, .. } | Act::SellStock { vendor, .. } | Act::NpcService { vendor, .. } => Self::vendor_anchor(&scene, *vendor)?,
+            Act::KeepTavern | Act::Order { .. } | Act::RunTab { .. } | Act::BuyRumour { .. } | Act::PostMenu { .. } | Act::TavernCredit { .. } | Act::TavernGuild { .. } => Self::town_anchor(&scene, location, AnchorKind::Tavern)?,
+            Act::Rent { dwelling } => Self::dwelling_anchor(&scene, *dwelling)?,
+            _ => return None,
+        };
+        Some((scene.id, target))
+    }
+
+    fn town_anchor(scene: &SceneDef, location: LocationId, kind: AnchorKind) -> Option<TilePoint> {
+        scene.anchors.iter()
+            .find(|anchor| anchor.kind == kind && matches!(anchor.target, AnchorTarget::Location(id) if id == location))
+            .map(|anchor| anchor.at)
+    }
+
+    fn kind_anchor(scene: &SceneDef, kind: AnchorKind) -> Option<TilePoint> {
+        scene.anchors.iter().find(|anchor| anchor.kind == kind).map(|anchor| anchor.at)
+    }
+
+    fn vendor_anchor(scene: &SceneDef, vendor: VendorId) -> Option<TilePoint> {
+        scene.anchors.iter()
+            .find(|anchor| matches!(anchor.target, AnchorTarget::Vendor(id) if id == vendor))
+            .map(|anchor| anchor.at)
+    }
+
+    fn dwelling_anchor(scene: &SceneDef, dwelling: DwellingId) -> Option<TilePoint> {
+        scene.anchors.iter()
+            .find(|anchor| matches!(anchor.target, AnchorTarget::Dwelling(id) if id == dwelling))
+            .map(|anchor| anchor.at)
+    }
+
+    /// The walkable bank nearest the actor beside a compiled water tile, for a pastime whose
+    /// own need is water. Ties fall by row then column, so the same scene and actor choose
+    /// the same bank every time.
+    fn water_shore(scene: &SceneDef, from: TilePoint) -> Option<TilePoint> {
+        let mut banks: Vec<TilePoint> = Vec::new();
+        for y in 0..scene.height {
+            for x in 0..scene.width {
+                if scene.tile(TilePoint::new(x, y)) != Some(Tile::Water) {
+                    continue;
+                }
+                if y > 0 { banks.push(TilePoint::new(x, y - 1)); }
+                if x > 0 { banks.push(TilePoint::new(x - 1, y)); }
+                if x + 1 < scene.width { banks.push(TilePoint::new(x + 1, y)); }
+                if y + 1 < scene.height { banks.push(TilePoint::new(x, y + 1)); }
+            }
+        }
+        banks.into_iter()
+            .filter(|point| scene.walkable(*point))
+            .min_by_key(|point| (point.y.abs_diff(from.y) + point.x.abs_diff(from.x), point.y, point.x))
     }
 
     pub(crate) fn validate_scene_presence(&self) -> Result<(), String> {

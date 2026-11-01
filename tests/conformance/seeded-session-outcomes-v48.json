@@ -1164,7 +1164,7 @@
         "storylet": 10
       }
     ],
-    "protocol": 47,
+    "protocol": 48,
     "relationships": [],
     "run_end": null,
     "scene": null,
@@ -1509,8 +1509,8 @@
       "stage": "applied"
     }
   ],
-  "protocol": 47,
-  "save_format": 80,
+  "protocol": 48,
+  "save_format": 81,
   "seed": 51,
   "session_format": 5
 }

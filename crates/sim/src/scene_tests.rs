@@ -240,3 +240,122 @@ fn a_tampered_presence_is_refused_by_the_world_invariants() {
     world.players[player.index()].life = crate::Life::Dead { at: SimTime::ZERO, event: EventId(0) };
     assert!(world.validate_invariants().is_err());
 }
+
+#[test]
+fn an_agent_activity_walks_to_the_venue_its_own_action_names() {
+    let mut world = world();
+    let content = world.content.clone();
+    let player = PlayerId(0);
+    let location = world.players[player.index()].body.location;
+    let scene = content.scene_at(location).unwrap();
+    let tavern = scene.anchors.iter().find(|anchor| anchor.kind == a2_content::AnchorKind::Tavern).expect("Tolbana has its tavern").at;
+    world.time = SimTime(120);
+    let report = world.apply(player, Turn { acts: Vec::new(), action: Action::HangOut { slot: 2 } });
+    assert!(report.action_failure.is_none(), "{report:?}");
+    let activity = world.players[player.index()].activity.clone().expect("the session began");
+    let presence = world.players[player.index()].scene.clone().expect("the actor stays in the scene");
+    let motion = presence.motion.clone().expect("the tavern is not the arrival tile");
+    assert_eq!(presence.walk_of, Some(activity.id));
+    assert_eq!(motion.path.last(), Some(&tavern));
+    assert_eq!(motion.path[0], scene.spawns[0].at);
+
+    let seen = world.scene_status(PlayerId(1), instant(0)).expect("the observer stands in the town");
+    let actor = seen.actors.iter().find(|actor| actor.actor == player).expect("a real actor is visible to the observer");
+    assert_eq!(actor.position, motion.path[0]);
+    assert!(seen.actors.windows(2).all(|pair| pair[0].actor < pair[1].actor), "the visible actors are ordered by id");
+    assert!(seen.actors.iter().all(|other| other.actor != PlayerId(1)), "the observer is named once, by self");
+    let other = world.scene_status(PlayerId(2), instant(0)).expect("a second observer stands in the town");
+    assert!(seen.actors.iter().any(|actor| actor.actor == PlayerId(2)) && other.actors.iter().any(|actor| actor.actor == PlayerId(1)));
+    assert!(seen.actors.iter().all(|actor| actor.actor != PlayerId(1)) && other.actors.iter().all(|actor| actor.actor != PlayerId(2)));
+}
+
+#[test]
+fn a_successful_purchase_walks_to_the_stall_the_act_names() {
+    let mut world = world();
+    let content = world.content.clone();
+    let player = PlayerId(0);
+    let location = world.players[player.index()].body.location;
+    let scene = content.scene_at(location).unwrap();
+    let (vendor_id, anchor) = scene.anchors.iter().find_map(|anchor| match anchor.target {
+        a2_content::AnchorTarget::Vendor(id) => Some((id, anchor.at)),
+        _ => None,
+    }).expect("Tolbana has a stall anchor");
+    let vendor = content.vendors.iter().find(|vendor| vendor.id == vendor_id && vendor.location == location && !vendor.stock.is_empty()).expect("the anchored vendor is stocked");
+    let item = vendor.stock[0].item;
+    world.players[player.index()].wallet = 10_000;
+    let report = world.apply(player, Turn { acts: vec![a2_protocol::Act::Buy { vendor: vendor.id, item, qty: 1 }], action: Action::Wait { minutes: 5 } });
+    assert!(report.act_failures.is_empty(), "{report:?}");
+    let presence = world.players[player.index()].scene.clone().expect("the buyer stays in the scene");
+    assert_eq!(presence.motion.expect("the stall is not where they stood").path.last(), Some(&anchor));
+}
+
+#[test]
+fn ending_the_activity_clears_only_the_walk_it_owned() {
+    let mut world = world();
+    let content = world.content.clone();
+    let player = PlayerId(0);
+    let location = world.players[player.index()].body.location;
+    let scene = content.scene_at(location).unwrap();
+    let report = world.apply(player, Turn { acts: Vec::new(), action: Action::RestToHeal { hours: 4 } });
+    assert!(report.action_failure.is_none(), "{report:?}");
+    world.settle_scene(instant(500));
+    assert!(world.players[player.index()].scene.as_ref().unwrap().motion.is_some(), "the walk is still under way");
+
+    world.current_episode_ended(player, crate::tuning_trace::EpisodeEnd::Interrupted);
+    let presence = world.players[player.index()].scene.as_ref().unwrap();
+    assert!(presence.motion.is_none(), "an interrupted activity cannot keep animating");
+    assert_eq!(presence.walk_of, None);
+    assert_eq!(presence.at, scene.spawns[0].at, "it stops at the committed instant");
+}
+
+#[test]
+fn completing_the_activity_stops_its_walk_and_leaves_one_presence() {
+    let mut world = world();
+    let player = PlayerId(0);
+    let report = world.apply(player, Turn { acts: Vec::new(), action: Action::RestToHeal { hours: 4 } });
+    assert!(report.action_failure.is_none(), "{report:?}");
+    world.settle_scene(instant(500));
+    let activity = world.players[player.index()].activity.clone().expect("rest runs");
+    world.players[player.index()].controller = crate::Controller::External(0);
+    world.run_until(activity.ends);
+    assert!(world.players[player.index()].activity.is_none(), "the rest completed");
+    let presence = world.players[player.index()].scene.as_ref().expect("the actor is still in the town");
+    assert!(presence.motion.is_none(), "a completed activity leaves no stale segment");
+    assert_eq!(presence.walk_of, None);
+}
+
+#[test]
+fn leaving_and_returning_changes_the_visible_set_and_keeps_one_appearance() {
+    let mut world = world();
+    let content = world.content.clone();
+    let observer = PlayerId(0);
+    let traveller = PlayerId(1);
+    let tolbana = world.players[traveller.index()].body.location;
+    let horunka = content.locations.iter().find(|location| location.name == "Horunka").unwrap().id;
+    let before = world.scene_status(observer, instant(0)).expect("the observer stands in the town");
+    let look = before.actors.iter().find(|actor| actor.actor == traveller).expect("a townsperson is visible").appearance.clone();
+    assert_eq!(before.actors.iter().filter(|actor| actor.actor == traveller).count(), 1);
+
+    world.place_player(traveller, horunka);
+    let away = world.scene_status(observer, instant(0)).expect("the observer still stands in the town");
+    assert!(away.actors.iter().all(|actor| actor.actor != traveller), "an actor out of the town is not in its scene");
+
+    world.place_player(traveller, tolbana);
+    let back = world.scene_status(observer, instant(0)).expect("the observer still stands in the town");
+    let returning: Vec<_> = back.actors.iter().filter(|actor| actor.actor == traveller).collect();
+    assert_eq!(returning.len(), 1, "re-entry yields exactly one representation");
+    assert_eq!(returning[0].appearance, look, "the same person keeps the same look");
+}
+
+#[test]
+fn a_dead_actor_is_not_projected_into_the_scene() {
+    let mut world = world();
+    let observer = PlayerId(0);
+    let dead = PlayerId(1);
+    let location = world.players[dead.index()].body.location;
+    world.die(dead, location, &[], &[], &[], DeathCause::Bleeding);
+    assert!(!world.players[dead.index()].is_alive());
+    let seen = world.scene_status(observer, instant(0)).expect("the observer stands in the town");
+    assert!(seen.actors.iter().all(|actor| actor.actor != dead), "a dead actor leaves no ghost");
+    assert!(world.scene_status(dead, instant(0)).is_none(), "a dead actor has no scene view");
+}

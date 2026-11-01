@@ -1,7 +1,7 @@
 //! Subjective information available to a player at a decision point.
 
 use a2_base::ids::*;
-use a2_base::{Condition, Facing, FixedVec, Lodging, Permille, SceneMotion, SimTime, Station, TilePoint, Weather};
+use a2_base::{Condition, Facing, FixedVec, Lodging, Permille, SceneMotion, SimInstant, SimTime, Station, TilePoint, Weather};
 use serde::{Deserialize, Serialize};
 
 use crate::turn::{Act, Action, FactRef, Failure, Good, Policy, Proposal, Window};
@@ -960,17 +960,29 @@ contract! {
         pub position: TilePoint,
         pub facing: Facing,
         pub motion: Option<SceneMotion>,
+        pub appearance: SceneAppearance,
     }
 
-    /// The observer's compiled scene and their own place in it. The catalog supplies the
-    /// map art; this projection supplies the authoritative geometry identity and position.
+    /// A sprite identity derived only from what the observer may plainly see of the actor.
+    /// `variant` selects the body and palette; `weapon` selects the carried silhouette.
+    pub struct SceneAppearance {
+        pub variant: u8,
+        pub weapon: Option<u8>,
+    }
+
+    /// The observer's compiled scene and everyone they can plainly see in it. The catalog
+    /// supplies the map art; this projection supplies the authoritative geometry identity,
+    /// positions and the cursor those positions were read at. `actors` is complete on every
+    /// observation, so a client replaces its view rather than applying deltas.
     pub struct SceneStatus {
         pub scene: SceneId,
         pub location: LocationId,
         pub revision: u16,
         pub map_digest: String,
+        pub cursor: SimInstant,
         #[serde(rename = "self")]
         pub self_actor: SceneActor,
+        pub actors: Vec<SceneActor>,
     }
 
     pub struct Observation {
@@ -1010,10 +1022,13 @@ mod scene_motion_tests {
 
     #[test]
     fn the_scene_motion_fixture_roundtrips_through_the_wire_type() {
-        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/scene-motion-v47.json")).unwrap();
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/scene-motion-v48.json")).unwrap();
         let scene: SceneStatus = serde_json::from_value(value.clone()).unwrap();
         assert_eq!(scene.self_actor.position, TilePoint::new(24, 27));
         assert_eq!(scene.self_actor.motion.as_ref().unwrap().steps(), 2);
+        assert_eq!(scene.cursor, SimInstant::new(SimTime::ZERO, 250).unwrap());
+        assert_eq!(scene.actors.iter().map(|actor| actor.actor).collect::<Vec<_>>(), vec![PlayerId(7), PlayerId(12)]);
+        assert_eq!(scene.self_actor.appearance.variant, 2);
         assert_eq!(serde_json::to_value(scene).unwrap(), value);
     }
 }

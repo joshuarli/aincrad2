@@ -228,3 +228,26 @@ fn a_move_before_its_control_claim_is_rejected_and_after_it_is_applied() {
     let accepted = session.advance_through(instant(0), 8).unwrap();
     assert!(accepted.outcomes.iter().any(|outcome| outcome.order == 3 && outcome.stage == InputStage::Applied));
 }
+
+#[test]
+fn observing_the_scene_never_changes_the_simulation() {
+    let mut watched = session();
+    let mut quiet = session();
+    for millis in [0u32, 250, 500, 750, 1_000, 1_250, 1_500] {
+        let horizon = instant(millis);
+        watched.advance_through(horizon, 64).unwrap();
+        quiet.advance_through(horizon, 64).unwrap();
+        for actor in 0..watched.world.players.len() {
+            let seen = watched.observe(PlayerId(actor as u32)).expect("every living actor observes");
+            if let Some(scene) = &seen.scene {
+                assert_eq!(scene.cursor, watched.now(), "the cursor is the instant the actors were read at");
+                assert!(scene.actors.windows(2).all(|pair| pair[0].actor < pair[1].actor), "visible actors are ordered");
+                assert!(scene.actors.iter().all(|other| other.actor != PlayerId(actor as u32)), "the observer is not repeated in actors");
+                assert!(scene.actors.iter().all(|other| other.appearance.variant < 6), "the look is one of the authored variants");
+            }
+        }
+    }
+    assert_eq!(watched.digest(), quiet.digest(), "reading the scene has no causal effect");
+    assert_eq!(watched.world.hash(), quiet.world.hash());
+    assert_eq!(watched.observe(PlayerId(0)).unwrap().scene, quiet.observe(PlayerId(0)).unwrap().scene);
+}

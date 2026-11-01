@@ -102,6 +102,9 @@ pub struct ScenePresence {
     /// The last movement generation this actor was issued, kept after it arrives so the
     /// next walk cannot reuse a generation a client has already seen.
     pub motion_gen: u32,
+    /// The activity that put this walk on the actor, so its end can clear the segment it
+    /// owns without touching a walk the actor chose for themself.
+    pub walk_of: Option<EpisodeId>,
 }
 
 impl ScenePresence {

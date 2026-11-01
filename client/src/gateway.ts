@@ -41,6 +41,9 @@ function observation(body: unknown, label: string): Snapshot {
   if (!("observation" in payload)) throw new Error(`${label} response is not an observation`);
   const view = payload.observation;
   if (view.observation.self === undefined) throw new Error("observation has no actor");
+  if (view.observation.protocol !== wireLimits.PROTOCOL_VERSION) {
+    throw new Error(`the realm speaks protocol ${view.observation.protocol}; this client speaks ${wireLimits.PROTOCOL_VERSION}`);
+  }
   return { identity: view.identity, now: view.now, observation: view.observation };
 }
 

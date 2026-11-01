@@ -4,11 +4,11 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0, M1, M2 and M3 complete. The 20-person Tolbana realm boots on the real
+Status, 2026-10-31: M0, M1, M2, M3 and M4 complete. The 20-person Tolbana realm boots on the real
 writer and gateway, claims Kirito as actor 7, recovers from a checkpoint, and serves one compiled
 48x32 town scene. The Phaser client walks that scene against the authoritative tile from a
-release-bound catalog, reconciles every snapshot and follows the avatar with bounded camera and
-crisp pixel scaling.
+release-bound catalog, draws the real people the observer can perceive, reconciles every snapshot
+and follows the avatar with bounded camera and crisp pixel scaling.
 
 ## 1. What the repository already provides
 
@@ -106,6 +106,18 @@ walks the actor, checks that two readers agree on the tile, checks that a blocke
 receipt with a reason, and checks that the tile survives a checkpoint and writer restart. Screenshots
 at 1280x720, 1440x900 and 1920x1080 are under `.work/mvp-evidence/m3-walk-*.png`.
 
+M4 evidence: the M4 release `d0a7cb9f…c2676f` adds protocol 48, session format 5 and save format 81
+with actor-scoped scene actors and their stable appearance. A heuristic actor's real activity walks them, under the same 250 ms segment,
+paced and validated path as a human move, to the venue the action names: tavern and inn anchors,
+the smithy, the town kitchen or brewhouse, a water bank for a water pastime, a named vendor's stall,
+and a dwelling for a tenancy. An activity with no venue leaves them standing; completion,
+interruption, travel and death clear the segment they owned. `crates/sim/src/scene_tests.rs` covers
+the derived walks, completion and interruption, departure and re-entry, death, perception and stable
+appearance; `crates/runtime/src/movement_tests.rs` proves that observing every step does not change
+the digest. `make mvp-smoke` asserts the cursor, ordered unique actors, the local-perception subset,
+and the authored sprite variant range. Screenshots at 1280x720, 1440x900 and 1920x1080 are under
+`.work/mvp-evidence/m4-town-*.png`.
+
 ## 3. Ownership boundary
 
 One authoritative world, one owner per fact:
@@ -200,7 +212,7 @@ SceneMotion { path: Vec<TilePoint>, started: SimInstant, arrival: SimInstant, ge
 - Death, world travel (`place_player`), departure from the scene or a world activity that owns the
   body stops the walk at the tile reached. A player is never in Tolbana and travelling elsewhere at
   once.
-- `SAVE_FORMAT` is 80 and `SESSION_FORMAT` is 5. `World::hash`, `GameSession::digest`, checkpoint
+- `SAVE_FORMAT` is 81 and `SESSION_FORMAT` is 5. `World::hash`, `GameSession::digest`, checkpoint
   recovery and replay include the presence and its motion. Presentation caches (interpolation state,
   camera, particles) are not serialized and never hashed.
 
@@ -210,16 +222,25 @@ SceneMotion { path: Vec<TilePoint>, started: SimInstant, arrival: SimInstant, ge
 
 ```text
 SceneStatus {
-  scene, location, revision, map_digest,
+  scene, location, revision, map_digest, cursor,
   self_actor: SceneActor,
+  actors: [SceneActor],
 }
-SceneActor { actor, position, facing, motion: Option<SceneMotion> }
+SceneActor { actor, position, facing, motion: Option<SceneMotion>, appearance: SceneAppearance }
+SceneAppearance { variant, weapon: Option<u8> }
 ```
 
-- M3 projects the observer only. `position` is the authoritative tile at the observation instant and
-  `motion` is the remaining segment. M4 adds other actors and their deterministic appearance; M5
-  adds the interaction affordances and proximity. No "everyone at the location because the renderer
-  wants a crowd" path exists.
+- `actors` is the complete visible set at `cursor`, in ascending actor id. It is drawn from
+  `attended_players`: the observer, spouse, party, raid, friends, open commitments, unread mail and
+  the authored stranger quota. It is not a world dump, never includes the observer, and two
+  observers may legitimately see different sets. M5 adds interaction affordances and proximity.
+- `position` is the authoritative tile and `motion` the remaining segment at `cursor`. `cursor` is
+  the exact instant the projection was read at; a client interpolates from it and replaces its whole
+  actor set on every newer snapshot. `appearance` is derived only from actor id, gender, age band and
+  the weapon kind on the belt; no trait, belief or intention is read.
+- A full snapshot per poll is cheap for twenty actors. The cursor makes a stale or replayed poll
+  detectable; a client whose scene or cursor moves backwards discards its cached trajectories and
+  rebuilds from the next full snapshot. M5 adds the interaction affordances and proximity.
 - The projection is absent when the observer is dead, on the road, or standing where no scene is
   compiled. It names the scene id, location, revision and map digest so the client can refuse a
   catalog that does not match.
@@ -268,7 +289,9 @@ Local walking is not world `Travel`. It is an ordered, authorized, durable movem
   stands still.
 
 M3 implements this path and bumped `PROTOCOL_VERSION` to 47, `SESSION_FORMAT` to 5, `SAVE_FORMAT`
-to 80, the generated SDK types and the conformance fixtures together.
+to 80, the generated SDK types and the conformance fixtures together. M4 extended the same payload
+with the perceived actors, their appearance and the projection cursor at protocol 48 and save format
+81.
 
 ## 7. Agent activity to scene presence
 
@@ -276,10 +299,13 @@ The mapping is a presentation realisation, never a new goal:
 
 | World state | Scene realisation |
 |---|---|
-| `Wait`, idle, `Rest`, `RestToHeal` | stand at the last position; idle loop; rest at the inn bed if the activity is inn rest |
-| Vendor trade, `Buy`/`Sell` | market stall anchor |
-| `Make` at a workstation, `Repair` | smithy or workshop anchor |
-| `HangOut`, tavern session, `Relax` | The Bell's tables; seated pose |
+| `Wait`, idle, `Rest` | stand at the last position; idle loop |
+| `RestToHeal` | the inn anchor where the town has one; idle loop |
+| `HangOut`, `KeepCounter` at a bar | the tavern anchor; idle loop |
+| `Relax` | the tavern for a tavern or house-event pastime, the nearest water bank for a water pastime |
+| Vendor trade, `Buy`/`Sell`/`NpcService` | the stall anchor the act's own vendor names |
+| `Make` at a forge, `Repair` | the smithy anchor |
+| `Make` at a kitchen or still | the tavern anchor; such work is the town house's |
 | `Fishery`, `Forage`, `Stalk` outside town | not in the Tolbana scene |
 | `Travel` | absent from the scene while on the road; entry/exit at the gate anchor |
 | `Hunt`, `Explore`, `FightBoss` elsewhere | absent |
@@ -322,9 +348,12 @@ its `G` state, router, captured data or action scripts.
   map, anchor labels and route names. `make mvp-client` regenerates it under
   `client/public/scene/catalog.json`; the file is a release-bound build artifact, not committed. The
   client refuses a catalog whose release id differs from the realm's.
-- M3 renders only the compiled scene for the observation's location and the observer's own actor.
-  There is no global map, no world dump and no dashboard. Other actors and interactables arrive with
-  M4 and M5.
+- M4 renders the compiled scene for the observation's location, the observer's own actor and the
+  other actors that observation entitles them to see. It keeps one sprite per actor id, sorts by
+  depth, interpolates each authoritative segment, and destroys actors that leave the set. Actors
+  whose authoritative tiles agree are fanned within that tile for legibility; the tile stays the
+  position and the fan decides nothing. There is no global map, no world dump, no scripted patrol
+  and no local behaviour decision. Interactables arrive with M5.
 - Movement is submitted as a target tile (`Intent::Move`) and rendered only from the authoritative
   `SceneMotion` the next observation carries. The client interpolates between the segment's server
   endpoints, reconciles to every newer snapshot and has no local prediction: a rejected move never
@@ -373,7 +402,7 @@ slices.
 | M1 live realm | `make mvp-smoke`: health, profile, observation, roster of twenty, checkpoint/recovery cycle. |
 | M2 geometry | `crates/content/src/scene.rs`: walkable/blocked tiles, bounds, unreachable targets, equal-cost tie-breaking, map mismatch and fingerprint coverage; `crates/runtime/src/tolbana_tests.rs` validates the shipped scene. `a2-server scene`, `make mvp-smoke`, and client screenshots at 1280x720, 1440x900 and 1920x1080. |
 | M3 movement | `crates/sim/src/scene_tests.rs` and `crates/runtime/src/movement_tests.rs`: start, progress and arrival; supersession; blocked and out-of-bounds refusal; death and travel interruption; departure and re-entry; checkpoint mid-segment; replay equality; two readers agree. `make mvp-smoke` walks the claimed actor, checks two readers, a rejected receipt and the tile after restart; screenshots at three viewports. |
-| M4 inhabitants | activity-to-anchor per real activity; stable sprite identity; presence changes on travel/death; no decision engine in the browser; browser closed does not change decisions. |
+| M4 inhabitants | `crates/sim/src/scene_tests.rs`: activity-to-anchor for tavern and inn activity and a named vendor act; completion and interruption clear the segment; departure and re-entry keep one presence and one appearance; death leaves no ghost. `crates/runtime/src/movement_tests.rs`: the visible actor list comes from local perception, is ordered, and observing every step leaves decisions, RNG and digest identical. `make mvp-smoke` checks cursor, ordered unique actors, the perception subset and sprite variants. |
 | M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
 | M6 two clients | two profiles, two actors, presence both ways, no duplication, one disconnect does not disturb the other, reconnect. |
 | M7 presentation | Playwright flow and screenshots at the three viewports; FPS with twenty actors; payload sizes; no debug UI in normal play. |
@@ -391,10 +420,11 @@ slices.
   served or extended.
 - The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
   client shows real absence, not a fake crowd.
-- M3 projects the observer only: other actors, the crowd and interaction affordances arrive with
-  M4 and M5. The exits are labelled geometry, not a travel UI. The avatar is a placeholder with a
-  two-frame walk cycle. The production bundle includes Phaser and is about 1.2 MB minified;
-  splitting it waits until the scene stream exists.
+- M4 draws the real actors the observer can perceive, with a stable palette and weapon silhouette,
+  idle and walk frames, depth sorting and interpolation from the authoritative segment. Interaction
+  affordances arrive with M5. The exits are labelled geometry, not a travel UI. The production
+  bundle includes Phaser and is about 1.2 MB minified; splitting it waits until the scene stream
+  exists.
 
 ## 14. Milestones
 
@@ -404,7 +434,7 @@ slices.
 | M1 | 20-person Tolbana release, real server and gateway, roster, claim, recovery, `mvp-*` commands | done 2026-10-31 |
 | M2 | authored scene, deterministic geometry, Phaser map, camera and controls | done 2026-10-31 |
 | M3 | authoritative movement, persistence, interpolation, reconciliation | done 2026-10-31 |
-| M4 | living inhabitants from real activities | |
+| M4 | living inhabitants from real activities | done 2026-10-31 |
 | M5 | proximity, NPC inspection, vendor purchase | |
 | M6 | two clients, reconnect, resilience | |
 | M7 | JRPG presentation polish | |

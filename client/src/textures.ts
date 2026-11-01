@@ -2,8 +2,11 @@ import Phaser from "phaser";
 
 export const TILE = 32;
 export const TILE_ATLAS = "town-tiles";
-export const AVATAR = "placeholder-avatar";
-export const AVATAR_WALK = "placeholder-avatar-walk";
+
+export interface AvatarLook {
+  variant: number;
+  weapon: number | null;
+}
 
 export const TILE_ORDER = [
   "floor",
@@ -217,32 +220,83 @@ export function createTileAtlas(scene: Phaser.Scene): void {
   texture.refresh();
 }
 
-function drawAvatar(context: CanvasRenderingContext2D, step: number): void {
-  context.clearRect(0, 0, 28, 36);
-  fill(context, "rgba(0,0,0,0.28)", 3, 31, 22, 4);
-  fill(context, "#1f2530", 6, 15, 16, 15);
-  fill(context, "#2c3442", 7, 16, 14, 10);
-  const left = step === 0 ? 24 : 25;
-  const right = step === 0 ? 25 : 24;
-  fill(context, "#14181f", 8, left, 5, 8);
-  fill(context, "#14181f", 16, right, 5, 8);
-  fill(context, "#b98362", 9, 6, 10, 10);
-  fill(context, "#1c1a1a", 7, 2, 14, 8);
-  fill(context, "#2b2726", 6, 4, 4, 10);
-  fill(context, "#2b2726", 19, 4, 4, 10);
-  fill(context, "#d8c9a4", 11, 10, 2, 2);
-  fill(context, "#d8c9a4", 17, 10, 2, 2);
-  fill(context, "#3a4250", 5, step === 0 ? 17 : 18, 3, 12);
-  fill(context, "#c7ced8", 21, 14, 2, 15);
-  fill(context, "#8a6a3f", 20, 15, 4, 2);
+interface Palette {
+  coat: string;
+  coatShade: string;
+  hair: string;
+  skin: string;
+  trouser: string;
+  boot: string;
 }
 
-export function createAvatar(scene: Phaser.Scene): void {
-  for (const [name, step] of [[AVATAR, 0], [AVATAR_WALK, 1]] as const) {
-    if (scene.textures.exists(name)) continue;
-    const texture = scene.textures.createCanvas(name, 28, 36);
-    if (texture === null) throw new Error(`could not create the ${name} texture`);
-    drawAvatar(texture.context, step);
-    texture.refresh();
+const PALETTES: ReadonlyArray<Palette> = [
+  { coat: "#1f2530", coatShade: "#2c3442", hair: "#1c1a1a", skin: "#b98362", trouser: "#14181f", boot: "#0f1218" },
+  { coat: "#3d2b24", coatShade: "#513a2f", hair: "#3a2118", skin: "#c99570", trouser: "#201712", boot: "#17100c" },
+  { coat: "#2c3b2c", coatShade: "#3d513d", hair: "#5a4630", skin: "#a87455", trouser: "#182018", boot: "#111711" },
+  { coat: "#3a2a3f", coatShade: "#513a58", hair: "#2b1d2d", skin: "#c08a66", trouser: "#221824", boot: "#181019" },
+  { coat: "#4a3520", coatShade: "#62482c", hair: "#7a5a35", skin: "#d0a077", trouser: "#2a1d11", boot: "#1d140b" },
+  { coat: "#243d43", coatShade: "#34545c", hair: "#20282b", skin: "#b07b5a", trouser: "#16272b", boot: "#0f1b1e" },
+];
+
+function drawWeapon(context: CanvasRenderingContext2D, weapon: number | null): void {
+  if (weapon === 0) {
+    fill(context, "#c7ced8", 22, 10, 2, 17);
+    fill(context, "#8a6a3f", 20, 27, 6, 2);
+    fill(context, "#8a6a3f", 23, 24, 2, 4);
+  } else if (weapon === 1) {
+    fill(context, "#8a6a3f", 23, 8, 2, 20);
+    fill(context, "#a9b4bd", 19, 6, 10, 5);
+    fill(context, "#6e7a84", 19, 10, 10, 2);
+  } else if (weapon === 2) {
+    fill(context, "#8a6a3f", 23, 4, 2, 26);
+    fill(context, "#c7ced8", 22, 2, 4, 6);
+  } else if (weapon === 3) {
+    context.strokeStyle = "#a77b46";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(20, 18, 9, -Math.PI / 2.6, Math.PI / 2.6);
+    context.stroke();
+    context.strokeStyle = "#d8c9a4";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(24, 10);
+    context.lineTo(24, 26);
+    context.stroke();
   }
+}
+
+function drawAvatar(context: CanvasRenderingContext2D, palette: Palette, weapon: number | null, frame: number): void {
+  context.clearRect(0, 0, 28, 36);
+  const walking = frame % 2 === 1;
+  const phase = frame >= 2 ? 1 : 0;
+  const bob = walking ? 0 : phase;
+  fill(context, "rgba(0,0,0,0.28)", 3, 31, 22, 4);
+  fill(context, palette.coat, 6, 15 + bob, 16, 15);
+  fill(context, palette.coatShade, 7, 16 + bob, 14, 10);
+  const left = walking ? (phase === 0 ? 24 : 25) : 25;
+  const right = walking ? (phase === 0 ? 25 : 24) : 25;
+  fill(context, palette.trouser, 8, left, 5, 8);
+  fill(context, palette.trouser, 16, right, 5, 8);
+  fill(context, palette.boot, 8, left + 6, 5, 2);
+  fill(context, palette.boot, 16, right + 6, 5, 2);
+  fill(context, palette.skin, 9, 6 + bob, 10, 10);
+  fill(context, palette.hair, 7, 2 + bob, 14, 8);
+  fill(context, palette.hair, 6, 4 + bob, 4, 10);
+  fill(context, palette.hair, 19, 4 + bob, 4, 10);
+  fill(context, "#d8c9a4", 11, 10 + bob, 2, 2);
+  fill(context, "#d8c9a4", 17, 10 + bob, 2, 2);
+  fill(context, palette.coat, 5, (walking && phase === 1 ? 18 : 17) + bob, 3, 12);
+  drawWeapon(context, weapon);
+}
+
+export function avatarTexture(scene: Phaser.Scene, look: AvatarLook, frame: number): string {
+  const variant = ((look.variant % PALETTES.length) + PALETTES.length) % PALETTES.length;
+  const weapon = look.weapon === null || look.weapon === undefined ? "none" : String(look.weapon % 4);
+  const name = `avatar-${variant}-${weapon}-${frame}`;
+  if (scene.textures.exists(name)) return name;
+  const texture = scene.textures.createCanvas(name, 28, 36);
+  if (texture === null) throw new Error(`could not create the ${name} texture`);
+  drawAvatar(texture.context, PALETTES[variant], weapon === "none" ? null : Number(weapon), frame);
+  texture.refresh();
+  return name;
 }

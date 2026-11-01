@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=80;
+pub const SAVE_FORMAT:u32=81;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -337,6 +337,9 @@ impl World {
             crate::tuning_trace::EpisodeEnd::Censored=>None,
         };
         if self.lifecycle_capture&&let Some(outcome)=outcome {self.episode_transitions.push(crate::lifecycle::EpisodeTransition {player,episode:activity.id,outcome});}
+        if self.players[player.index()].scene.as_ref().is_some_and(|presence| presence.walk_of == Some(activity.id)) {
+            self.stop_scene_motion(player,a2_base::SimInstant::from(self.time));
+        }
         self.tuning_episode_ended(player,activity,end);
     }
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {

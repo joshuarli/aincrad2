@@ -2,7 +2,7 @@ import Phaser from "phaser";
 
 import { loadCatalog } from "./catalog";
 import { realm, profile } from "./config";
-import { loadRealm, readObservation, readReceipt, submitMove, type Receipt, type Snapshot } from "./gateway";
+import { instantMillis, loadRealm, readObservation, readReceipt, submitMove, type Receipt, type Snapshot } from "./gateway";
 import { TownScene, type TownSession } from "./town";
 
 const TERMINAL: ReadonlyArray<Receipt["state"]> = ["applied", "rejected", "superseded", "expired"];
@@ -120,11 +120,14 @@ async function boot(): Promise<void> {
     const poll = async (): Promise<void> => {
       try {
         const fresh: Snapshot = await readObservation(realm, profile);
-        session.snapshot = fresh;
-        session.receivedAt = performance.now();
-        const here = fresh.observation.scene;
-        const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
-        detail.textContent = `${place} · ${fresh.observation.self.name}`;
+        const current = session.snapshot;
+        if (current === null || instantMillis(fresh.now) >= instantMillis(current.now)) {
+          session.snapshot = fresh;
+          session.receivedAt = performance.now();
+          const here = fresh.observation.scene;
+          const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
+          detail.textContent = `${place} · ${fresh.observation.self.name}`;
+        }
       } catch (error) {
         report(failure(error), true);
       }

@@ -362,6 +362,12 @@ smoke() {
   jaq -e --argjson location "$(printf '%s' "$before" | jaq --argjson actor "$actor" -r '.players[] | select(.id == $actor) | .location')" '.result.ok.observation.observation.self.location == $location' "$state/smoke/observation.json" >/dev/null || die "observation location differs from the roster"
   jaq -e '[.result.ok.observation.observation.here.players[].player] as $ids | ($ids | unique | length) == ($ids | length)' "$state/smoke/observation.json" >/dev/null || die "a visible actor is duplicated"
   jaq -e --argjson actor "$actor" '[.result.ok.observation.observation.here.players[].player] | index($actor) == null' "$state/smoke/observation.json" >/dev/null || die "the observer appears among visible actors"
+  jaq -e '.result.ok.observation.observation.scene.cursor | type == "object"' "$state/smoke/observation.json" >/dev/null || die "the scene carries no projection cursor"
+  jaq -e '[.result.ok.observation.observation.scene.actors[].actor] as $ids | ($ids | unique | length) == ($ids | length)' "$state/smoke/observation.json" >/dev/null || die "a scene actor is duplicated"
+  jaq -e '[.result.ok.observation.observation.scene.actors[].actor] == ([.result.ok.observation.observation.scene.actors[].actor] | sort)' "$state/smoke/observation.json" >/dev/null || die "scene actors are not ordered by id"
+  jaq -e --argjson actor "$actor" '.result.ok.observation.observation.scene.actors | all(.actor != $actor)' "$state/smoke/observation.json" >/dev/null || die "the observer is repeated among scene actors"
+  jaq -e '[.result.ok.observation.observation.here.players[].player] as $here | [.result.ok.observation.observation.scene.actors[].actor] as $seen | ($seen - $here) | length == 0' "$state/smoke/observation.json" >/dev/null || die "a scene actor is outside the observer's local perception"
+  jaq -e '[.result.ok.observation.observation.scene.actors[].appearance.variant] | all(. >= 0 and . < 6)' "$state/smoke/observation.json" >/dev/null || die "a scene actor has an unknown sprite variant"
 
   local realm_release actor_location catalog_digest server_digest
   realm_release=$(printf '%s' "$before" | jaq -r '.release')
@@ -448,7 +454,7 @@ smoke() {
   position=$(jaq -r '.result.ok.observation.observation.scene.self.position | "\(.x),\(.y)"' "$state/smoke/observation-restored.json" 2>/dev/null || true)
   [ "$position" = "$move_expected" ] || die "the restarted realm restored tile ${position:-none}, not $move_expected"
 
-  say "mvp-smoke: ok  realm=$realm release=$(printf '%s' "$after" | jaq -r '.release') actor=$actor position=$after_position tolbanan-actors=$(printf '%s' "$after" | jaq '[.players[] | select(.location_name == "Tolbana")] | length')"
+  say "mvp-smoke: ok  realm=$realm release=$(printf '%s' "$after" | jaq -r '.release') actor=$actor position=$after_position tolbanan-actors=$(printf '%s' "$after" | jaq '[.players[] | select(.location_name == "Tolbana")] | length') scene-actors=$(jaq -r '.result.ok.observation.observation.scene.actors | length' "$state/smoke/observation.json")"
   say "artifacts: $state/smoke"
 }
 

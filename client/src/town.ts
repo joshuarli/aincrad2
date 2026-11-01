@@ -1,9 +1,9 @@
 import Phaser from "phaser";
-import type { SceneActor, SceneMotion, SceneStatus } from "@aincrad/sdk/protocol";
+import type { SceneActor, SceneMotion } from "@aincrad/sdk/protocol";
 
 import type { SceneDescription, TilePoint } from "./catalog";
 import { instantMillis, type Snapshot } from "./gateway";
-import { AVATAR, AVATAR_WALK, TILE, TILE_ATLAS, createAvatar, createTileAtlas, tileIndex } from "./textures";
+import { TILE, TILE_ATLAS, avatarTexture, createTileAtlas, tileIndex, type AvatarLook } from "./textures";
 
 export interface TownSession {
   snapshot: Snapshot | null;
@@ -20,6 +20,20 @@ export interface TownData {
 
 const ZOOMS = [1, 2, 3] as const;
 
+// Sub-tile fan for actors whose authoritative tiles agree. The tile stays the truth;
+// the offset only keeps a crowd of real people from drawing as one.
+const FAN: ReadonlyArray<{ x: number; y: number }> = [
+  { x: -16, y: -14 },
+  { x: 0, y: -14 },
+  { x: 16, y: -14 },
+  { x: -16, y: 0 },
+  { x: 0, y: 0 },
+  { x: 16, y: 0 },
+  { x: -16, y: 14 },
+  { x: 0, y: 14 },
+  { x: 16, y: 14 },
+];
+
 const ANCHOR_COLOUR: Record<string, string> = {
   tavern: "#f0c879",
   inn: "#e6b46a",
@@ -29,13 +43,10 @@ const ANCHOR_COLOUR: Record<string, string> = {
   dwelling: "#c9b99a",
 };
 
-interface View {
-  actor: SceneActor;
-  scene: SceneStatus;
-  x: number;
-  y: number;
-  walking: boolean;
-  step: number;
+interface Sprite {
+  image: Phaser.GameObjects.Image;
+  label: Phaser.GameObjects.Text | null;
+  look: AvatarLook;
 }
 
 function tiles(motion: SceneMotion, at: number): { x: number; y: number; step: number } | null {
@@ -58,8 +69,7 @@ export class TownScene extends Phaser.Scene {
   private readonly town: TownData;
   private readonly worldWidth: number;
   private readonly worldHeight: number;
-  private avatar!: Phaser.GameObjects.Image;
-  private namePlate!: Phaser.GameObjects.Text;
+  private readonly sprites = new Map<number, Sprite>();
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
   private zoomIndex = 1;
@@ -73,11 +83,9 @@ export class TownScene extends Phaser.Scene {
 
   create(): void {
     createTileAtlas(this);
-    createAvatar(this);
     this.buildMap();
     this.addAnchorLabels();
     this.addExitLabels();
-    this.addAvatar();
     this.bindCamera();
     this.bindInput();
     this.scale.on(Phaser.Scale.Events.RESIZE, () => {
@@ -87,31 +95,102 @@ export class TownScene extends Phaser.Scene {
   }
 
   update(): void {
-    const view = this.view();
-    if (view === null) {
-      this.avatar.setVisible(false);
-      this.namePlate.setVisible(false);
+    const snapshot = this.town.session.snapshot;
+    if (snapshot === null) {
+      this.clearSprites();
       return;
     }
-    const pixelX = (view.x + 0.5) * TILE;
-    const pixelY = (view.y + 0.5) * TILE;
-    this.avatar.setVisible(true).setTexture(view.walking && view.step % 2 === 1 ? AVATAR_WALK : AVATAR).setPosition(pixelX, pixelY);
-    this.namePlate.setVisible(true).setPosition(pixelX, pixelY + 10);
-    this.cameras.main.centerOn(Math.round(pixelX), Math.round(pixelY));
+    const scene = snapshot.observation.scene;
+    if (scene === null || scene === undefined || scene.scene !== this.town.scene.scene) {
+      this.clearSprites();
+      return;
+    }
+    const at = instantMillis(scene.cursor) + (performance.now() - this.town.session.receivedAt);
+    const visible = [scene.self, ...scene.actors];
+    const shared = new Map<string, SceneActor[]>();
+    for (const actor of visible) {
+      if (actor.motion !== null && actor.motion !== undefined) continue;
+      const key = `${actor.position.x},${actor.position.y}`;
+      const group = shared.get(key);
+      if (group === undefined) shared.set(key, [actor]);
+      else group.push(actor);
+    }
+    const offsets = new Map<number, { x: number; y: number }>();
+    for (const group of shared.values()) {
+      if (group.length < 2) continue;
+      const others = group.filter((actor) => actor.actor !== scene.self.actor).sort((left, right) => left.actor - right.actor);
+      const slots = group.some((actor) => actor.actor === scene.self.actor) ? FAN.filter((slot) => slot.x !== 0 || slot.y !== 0) : FAN;
+      others.forEach((actor, index) => offsets.set(actor.actor, slots[index % slots.length]));
+    }
+    const seen = new Set<number>();
+    for (const actor of visible) {
+      seen.add(actor.actor);
+      this.drawActor(actor, at, actor.actor === scene.self.actor, offsets.get(actor.actor) ?? { x: 0, y: 0 });
+    }
+    for (const [id, sprite] of this.sprites) {
+      if (seen.has(id)) continue;
+      sprite.image.destroy();
+      sprite.label?.destroy();
+      this.sprites.delete(id);
+    }
+    const self = this.sprites.get(scene.self.actor);
+    if (self !== undefined) {
+      this.cameras.main.centerOn(Math.round(self.image.x), Math.round(self.image.y));
+    }
   }
 
-  private view(): View | null {
-    const snapshot = this.town.session.snapshot;
-    if (snapshot === null) return null;
-    const scene = snapshot.observation.scene;
-    if (scene === null || scene === undefined || scene.scene !== this.town.scene.scene) return null;
-    const actor = scene.self;
-    const at = instantMillis(snapshot.now) + (performance.now() - this.town.session.receivedAt);
+  private drawActor(actor: SceneActor, at: number, isSelf: boolean, offset: { x: number; y: number }): void {
+    const look = {
+      variant: actor.appearance.variant,
+      weapon: actor.appearance.weapon ?? null,
+    };
+    let sprite = this.sprites.get(actor.actor);
+    if (sprite === undefined) {
+      const spawn = this.town.scene.spawns[0];
+      sprite = {
+        image: this.add.image(spawn.at.x * TILE + TILE / 2, spawn.at.y * TILE + TILE / 2, avatarTexture(this, look, 0)).setOrigin(0.5, 0.86),
+        label: null,
+        look,
+      };
+      this.sprites.set(actor.actor, sprite);
+    }
+    sprite.look = look;
+    if (isSelf && sprite.label === null) {
+      sprite.label = this.add
+        .text(0, 0, this.town.actorName, {
+          fontFamily: "Palatino Linotype, Book Antiqua, Georgia, serif",
+          fontSize: "11px",
+          color: "#f4e3bd",
+          backgroundColor: "#17120ccc",
+          padding: { x: 4, y: 1 },
+        })
+        .setOrigin(0.5, 0);
+    }
+    if (!isSelf && sprite.label !== null) {
+      sprite.label.destroy();
+      sprite.label = null;
+    }
     const motion = actor.motion ?? null;
     const walk = motion === null ? null : tiles(motion, at);
     const position = walk ?? actor.position;
     const walking = motion !== null && walk !== null && at < instantMillis(motion.arrival);
-    return { actor, scene, x: position.x, y: position.y, walking, step: walk?.step ?? 0 };
+    const idle = Math.floor((performance.now() + actor.actor * 137) / 700) % 2;
+    const frame = walking ? 1 + (walk?.step ?? 0) % 2 : idle * 2;
+    const pixelX = (position.x + 0.5) * TILE + offset.x;
+    const pixelY = (position.y + 0.5) * TILE + offset.y;
+    const depth = 10 + pixelY / 1000;
+    sprite.image.setVisible(true).setTexture(avatarTexture(this, sprite.look, frame)).setPosition(pixelX, pixelY).setDepth(depth);
+    if (sprite.label !== null) {
+      sprite.label.setVisible(true).setPosition(pixelX, pixelY + 10).setDepth(depth + 1);
+    }
+  }
+
+  private clearSprites(): void {
+    for (const sprite of this.sprites.values()) {
+      sprite.image.destroy();
+      sprite.label?.destroy();
+    }
+    this.sprites.clear();
   }
 
   private buildMap(): void {
@@ -167,23 +246,6 @@ export class TownScene extends Phaser.Scene {
       });
       label.setOrigin(0.5, originY).setDepth(8);
     }
-  }
-
-  private addAvatar(): void {
-    const spawn = this.town.scene.spawns[0];
-    const x = spawn.at.x * TILE + TILE / 2;
-    const y = spawn.at.y * TILE + TILE / 2;
-    this.avatar = this.add.image(x, y, AVATAR).setDepth(10).setOrigin(0.5, 0.86);
-    this.namePlate = this.add
-      .text(x, y + 10, this.town.actorName, {
-        fontFamily: "Palatino Linotype, Book Antiqua, Georgia, serif",
-        fontSize: "11px",
-        color: "#f4e3bd",
-        backgroundColor: "#17120ccc",
-        padding: { x: 4, y: 1 },
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(11);
   }
 
   private bindCamera(): void {
