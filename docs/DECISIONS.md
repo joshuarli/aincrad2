@@ -1926,3 +1926,18 @@ floor 10 in 1 of 20 (Wilson 95 percent 1 to 24 percent) and floor 9 in 15. Stage
 muster of three level-11 clear-boss signers and the walk through the labyrinth inside the days floor 9
 leaves. *Reversed by* a paired screen showing the wider memory costs more than it pays, or a cap that binds
 again when a stage adds more bosses than it holds.
+
+### D222 — A raid call stays local to the place it is posted
+
+Balance, 2026-10-31; class: rejected lever. [D220](#d220--stage-c-asks-1500-people-and-judges-floor-10-on-that-front)
+left floor 10 short of its muster, so the next lever tested was knowledge: when a call was announced, every
+living person in a safe place on the boss's floor learned its meeting and place at confidence 1000 as
+`Observed`. On paired fresh seeds 490 to 509 it changed nothing: floor 10 cleared in 0 of 20 against 1,
+floor 9 in 11 against 14, deaths 689 against 678 (difference 3, interval −11 to 16). The eight-seed screen
+that first showed a clear (seed 488, day 113) was noise. The funnel on those seeds says why: on seed 490
+`boss-signup-candidate` passes 2,353 of 210,881 evaluations and `boss-signup` 22 of 26, so people who know
+the call do sign; the shortfall is attendance — 24 to 42 calls a seed with about one signer each, and on
+seed 504 `boss-muster` fails `too-few-signed` in 30 of 36. A floor holding 12 to 18 people at the end of a
+run cannot muster three present signers however the call is heard. The broadcast is reverted; a call is
+known where it is posted and through telling. *Reversed by* a paired screen in which wider knowledge raises
+musters instead of splitting them.
