@@ -563,6 +563,19 @@ fn the_mvp_overlay_turns_on_scene_interaction_and_the_default_pack_leaves_it_off
 }
 
 #[test]
+fn a_pack_without_the_interactive_profile_keeps_no_scene_state() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let plain = a2_cardinal::compile(&root.join("content")).expect("the default content compiles");
+    let battle = a2_cardinal::battle::compile_battle_for_world(&root.join("content"), &plain).expect("the default battles compile");
+    let mut world = World::new_shared(Arc::new(plain), Arc::new(battle), 1);
+    let tolbana = world.content.locations.iter().find(|location| location.name == "Tolbana").expect("Floor 1 has Tolbana").id;
+    world.players[0].body.location = tolbana;
+    world.enter_scene(PlayerId(0), None);
+    assert!(world.players[0].scene.is_none(), "a world without the interactive profile keeps no presence");
+    assert!(world.scene_status(PlayerId(0), instant(0)).is_none(), "and projects no scene");
+}
+
+#[test]
 fn a_dead_actor_is_not_projected_into_the_scene() {
     let mut world = world();
     let observer = PlayerId(0);

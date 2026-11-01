@@ -96,6 +96,13 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    seed). In the built pack the routes, the ways at a place, the places a person knows and the cooking
    tables are indexed or read sparsely. A fresh profile with those in place is the next measurement
    before the hunting trip and the town's promises are cut.
+   Status, 2026-11-01 (10,000 people, 10 floors, 20 days, seed 3, instrumented `make run` build): view
+   19.4 percent of the simulation, decision 18.7, event 16.5, apply 10.3, review 8.8, offers 3.5, fight
+   1.1, day start 3.8 and other 17.4, with 89 allocation requests a view. The hottest leaf was the Tolbana
+   MVP's scene settling, which ran in every world; scene state is now gated on the interactive release
+   profile, and the same run costs 158.0 s of CPU against 180.3 (two interleaved pairs, 180.3/179.7 against
+   158.0/155.6) with the same clear day and deaths, while a 500-person 60-day seed is unchanged (32.8 s).
+   The hunting trip, the town's promises and the per-view allocations are the next forms by size.
 3. **Reach 100 floors.** The floor trees' world, battle and text declarations link, and a run or
    release that asks with `--floors N` builds floors 1 to N while the shipped manifest keeps the ten
    the balance stages are written against. What remains is to list the hundred in the shipped pack at

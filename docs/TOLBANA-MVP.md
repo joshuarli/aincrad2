@@ -438,6 +438,9 @@ M5 adds proximity as an additional check, not a replacement for authority:
   controller: `mvp/tolbana.kdl` sets `release-profile { interactive-scene #true }`, the balance
   packs leave it off, and a pack without it keeps the fingerprint and behaviour it had before the
   flag existed. Simulated and external controllers obey the same predicate in `World::apply`.
+- The same flag decides whether a world keeps scene state at all. Without it no presence is
+  created at birth or on arrival, no venue walk is realised, no walk is settled on the clock and
+  no scene is projected, so a balance run pays nothing for the scene layer.
 - The client shows the affordance from its current scene, but the server revalidates when the turn
   settles. A moved actor, a target that walked away, a departed actor or an out-of-range request is
   refused with `too-far`; the UI distinguishes pending, applied and rejected.

@@ -109,6 +109,9 @@ impl World {
     }
 
     pub(crate) fn scene_entry(&self, id: PlayerId, location: LocationId, from: Option<LocationId>) -> Option<ScenePresence> {
+        if !self.content.interactive_scene {
+            return None;
+        }
         let scene = self.content.scene_at(location)?;
         Some(match from {
             Some(from) => ScenePresence::entry(scene, Some(from)),
@@ -120,6 +123,9 @@ impl World {
     /// is dead, on the road, or standing somewhere with no compiled scene. `actors` is the
     /// complete visible set at `cursor`, never a delta.
     pub fn scene_status(&self, id: PlayerId, at: SimInstant) -> Option<SceneStatus> {
+        if !self.content.interactive_scene {
+            return None;
+        }
         let player = self.players.get(id.index())?;
         if !player.is_alive() {
             return None;
@@ -284,7 +290,7 @@ impl World {
     /// Complete any walk that has arrived by `at`. Movement that is still under way keeps
     /// its whole segment, so the client can interpolate it and a checkpoint resumes it.
     pub fn settle_scene(&mut self, at: SimInstant) {
-        if self.content.scenes.is_empty() { return; }
+        if !self.content.interactive_scene || self.content.scenes.is_empty() { return; }
         for player in &mut self.players {
             let Some(presence) = player.scene.as_mut() else { continue; };
             let Some(motion) = &presence.motion else { continue; };
@@ -381,7 +387,7 @@ impl World {
     /// The spatial side of a successful instant act. A trade, counter order or tenancy names
     /// a venue; the actor walks there under the same segment rules as any other walk.
     pub(crate) fn realise_scene_target(&mut self, id: PlayerId, target: Option<(SceneId, TilePoint)>) {
-        if !matches!(self.players[id.index()].controller, Controller::Heuristic) {
+        if !self.content.interactive_scene || !matches!(self.players[id.index()].controller, Controller::Heuristic) {
             return;
         }
         let Some((scene, target)) = target else { return; };
@@ -394,6 +400,9 @@ impl World {
     }
 
     fn scene_target_for(&self, id: PlayerId, action: &Action) -> Option<(SceneId, TilePoint)> {
+        if !self.content.interactive_scene {
+            return None;
+        }
         let player = &self.players[id.index()];
         let scene = self.content.scene_at(player.body.location)?;
         let location = scene.location;
@@ -420,6 +429,9 @@ impl World {
     }
 
     pub(crate) fn scene_target_for_act(&self, id: PlayerId, act: &Act) -> Option<(SceneId, TilePoint)> {
+        if !self.content.interactive_scene {
+            return None;
+        }
         let scene = self.content.scene_at(self.players[id.index()].body.location)?;
         let location = scene.location;
         let target = match act {
