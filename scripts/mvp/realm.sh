@@ -280,9 +280,12 @@ claim_peer() {
     return
   fi
   if [ -z "$actor" ]; then
-    actor=$(curl --max-time 5 -sS "$profile_url/observation" 2>/dev/null | jaq -r '.result.ok.observation.observation.relationships[] | select(.friend == true) | .player' | head -1)
-    [ -n "$actor" ] && [ "$actor" != null ] || die "no friend of $profile to claim; pass an actor id"
+    actor=$(curl --max-time 5 -sS "$profile_url/observation" 2>/dev/null | jaq -r '[(.result.ok.observation.observation.scene.actors // [])[] | select(.motion == null)] | sort_by(.actor) | .[0].actor // empty')
   fi
+  if [ -z "$actor" ] || [ "$actor" = null ]; then
+    actor=$(roster_json | jaq -r '.players[] | select(.controller == "heuristic" and .location_name == "Tolbana") | .id' | head -1)
+  fi
+  [ -n "$actor" ] || die "no resident of Tolbana is free to claim"
   say "claiming $who as actor $actor"
   printf 'claim %s %s\n' "$who" "$actor" >>"$commands"
   local tries=0
@@ -546,6 +549,7 @@ case "${1:-}" in
   join) join_profile "${2:-}" ;;
   restart) restart ;;
   roster) require_realm; status ;;
-  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|scene|smoke|reset|claim|join|restart|roster>" ;;
+  roster-json) require_realm; roster_json ;;
+  help|--help|-h|'') say "usage: scripts/mvp/realm.sh <release|setup|dev|scene|smoke|reset|claim|join|restart|roster|roster-json>" ;;
   *) die "unknown command $1; use release, setup, dev, scene, smoke, reset or roster" ;;
 esac

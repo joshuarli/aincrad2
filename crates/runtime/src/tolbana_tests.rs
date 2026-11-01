@@ -15,6 +15,16 @@ fn mvp_packs() -> (Content, a2_battle::BattlePack) {
 }
 
 #[test]
+fn the_compiled_population_is_the_admission_ceiling() {
+    let (content, battle) = mvp_packs();
+    let world = World::new(&content, &battle, 1);
+    assert_eq!(world.players.len(), usize::from(content.population.count));
+    assert_eq!(world.players.len(), 20);
+    assert_eq!(world.admission_candidate(content.population.count), Err(a2_sim::world::AdmissionRefusal::Capacity), "a full twenty-person pack admits no twenty-first actor");
+    assert_eq!(world.admission_candidate(content.population.count - 1), Err(a2_sim::world::AdmissionRefusal::Capacity), "the count is the ceiling, not one more");
+}
+
+#[test]
 fn the_mvp_starts_twenty_real_people_in_tolbana_and_claims_one() {
     let (content, battle) = mvp_packs();
     let tolbana = content.locations.iter().find(|location| location.name == "Tolbana").expect("Floor 1 has Tolbana").id;

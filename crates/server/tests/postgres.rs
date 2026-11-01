@@ -660,3 +660,23 @@ fn admission_lost_commit_ack_recovers_the_original_join_receipt() {
     assert_eq!(recovered.digest().unwrap(),digest);
     });
 }
+
+#[test]
+#[ignore="requires explicit local PostgreSQL and the twenty-person MVP release"]
+fn the_mvp_population_refuses_a_twenty_first_actor() {
+    let (url,realm,_)=fixture();
+    let binary=test_binary();
+    let before=Store::connect_nominated_build(&url,binary).unwrap().roster(&realm).unwrap();
+    assert_eq!(before.players.len(),20,"run this drill against the twenty-person MVP release");
+    let mut writer=RealmWriter::take_over(Store::connect_nominated_build(&url,binary).unwrap(),&realm).unwrap();
+    let digest=writer.digest().unwrap();let position=writer.position();
+    let request=BridgeRequest {protocol:BRIDGE_PROTOCOL,realm:realm.clone(),operation:BridgeOperation::Join {profile:"entrant".into(),request_id:"full-population".into()}};
+    let receipt=match writer.execute_bridge(request).result.unwrap() {BridgePayload::Join {receipt}=>receipt,_=>panic!("join did not answer with a receipt")};
+    assert_eq!(receipt,JoinReceipt::Refused {request_id:"full-population".into(),reason:JoinRefusal::Capacity});
+    assert_eq!(writer.digest().unwrap(),digest,"a refusal leaves the world unchanged");
+    assert_eq!(writer.position(),position,"a refusal commits no input");
+    drop(writer);
+    let after=Store::connect_nominated_build(&url,binary).unwrap().roster(&realm).unwrap();
+    assert_eq!(after.players.len(),20,"the refusal left the canonical population at twenty");
+    assert!(after.players.iter().all(|player|player.controller=="heuristic"),"no extra actor was admitted");
+}

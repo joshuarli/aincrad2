@@ -302,9 +302,10 @@ impl RealmWriter {
         }
         if head.get::<String>(0)!="running" {return Err(BridgeError::new(BridgeErrorCategory::Busy,"realm is not accepting profile joins"));}
         let session=self.session.as_ref().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?;
+        let admission_limit=session.world.content.population.count.min(MAX_ADMISSION_POPULATION);
         let refusal=if session.world.ended.is_some()||(!session.world.players.is_empty()&&session.world.players.iter().all(|player|!player.is_alive())) {Some(JoinRefusal::RealmEnded)}
             else if tx.query_opt("SELECT 1 FROM controller_profiles WHERE realm=$1 AND profile=$2",&[&self.realm,&profile]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.is_some() {Some(JoinRefusal::ProfileUsed)}
-            else {match session.world.admission_candidate(MAX_ADMISSION_POPULATION) {
+            else {match session.world.admission_candidate(admission_limit) {
                 Ok(_)=>None,
                 Err(a2_sim::world::AdmissionRefusal::Capacity)=>Some(JoinRefusal::Capacity),
                 Err(a2_sim::world::AdmissionRefusal::NoName)=>Some(JoinRefusal::NoName),
@@ -319,12 +320,12 @@ impl RealmWriter {
         let pending: i64=tx.query_one("SELECT count(*) FROM outbox WHERE realm=$1 AND NOT delivered",&[&self.realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.get(0);
         let controlled: i64=tx.query_one("SELECT count(*) FROM control_grants WHERE realm=$1 AND active",&[&self.realm]).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,error.to_string()))?.get(0);
         if pending>MAX_OUTBOX_PENDING-MAX_BATCH*2-controlled {return Err(BridgeError::new(BridgeErrorCategory::Busy,"realm publication queue is full"));}
-        let candidate=session.world.admission_candidate(MAX_ADMISSION_POPULATION).expect("admission refusal was checked");
+        let candidate=session.world.admission_candidate(admission_limit).expect("admission refusal was checked");
         let now=session.now();
         let order=self.next_order;
         let next_order=order.checked_add(1).ok_or_else(||BridgeError::new(BridgeErrorCategory::Busy,"writer input order is exhausted"))?;
         let committed_position=self.position.checked_add(1).ok_or_else(||BridgeError::new(BridgeErrorCategory::Internal,"realm position exhausted"))?;
-        let batch=crate::Batch {inputs:vec![NormalizedInput {at:now,after:session.position(),order,input:SessionInput::Admit {actor:candidate.actor,name:candidate.name,population_limit:MAX_ADMISSION_POPULATION}}],through:now,budget:MAX_WORK};
+        let batch=crate::Batch {inputs:vec![NormalizedInput {at:now,after:session.position(),order,input:SessionInput::Admit {actor:candidate.actor,name:candidate.name,population_limit:admission_limit}}],through:now,budget:MAX_WORK};
         *speculative=true;
         let session=self.session.as_mut().ok_or_else(||BridgeError::new(BridgeErrorCategory::UnavailableWriter,"writer requires recovery"))?;
         let result=crate::apply_batch(session,&batch).map_err(|error|BridgeError::new(BridgeErrorCategory::Internal,format!("admission staging failed; recovery required: {error}")))?;

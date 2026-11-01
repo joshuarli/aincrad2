@@ -76,7 +76,20 @@ async function ensurePeer() {
     const body = await profile.json();
     if (body.result?.ok?.profile?.active === true) return;
   }
-  execFileSync("bash", [path.join(root, "scripts/mvp/realm.sh"), "join", peer], { cwd: root, stdio: "inherit" });
+  execFileSync("bash", [path.join(root, "scripts/mvp/realm.sh"), "claim", peer], { cwd: root, stdio: "inherit" });
+}
+
+function roster() {
+  return JSON.parse(execFileSync("bash", [path.join(root, "scripts/mvp/realm.sh"), "roster-json"], { cwd: root, encoding: "utf8" }));
+}
+
+function assertCanonical(label, external) {
+  const players = roster().players;
+  assert.equal(players.length, 20, `${label}: the canonical population is twenty`);
+  assert.equal(new Set(players.map((player) => player.name)).size, 20, `${label}: every canonical actor has a distinct name`);
+  assert.equal(new Set(players.map((player) => player.id)).size, 20, `${label}: every canonical actor has a distinct id`);
+  assert.equal(players.filter((player) => player.controller === "external").length, external, `${label}: ${external} external actors`);
+  assert.equal(players.filter((player) => player.controller === "heuristic").length, 20 - external, `${label}: ${20 - external} heuristic actors`);
 }
 
 async function waitForHud(page, profile) {
@@ -84,7 +97,9 @@ async function waitForHud(page, profile) {
   await page.waitForSelector("#hud:not([hidden])", { timeout: 30_000 });
 }
 
+assertCanonical("before the second claim", 1);
 await ensurePeer();
+assertCanonical("after both claims", 2);
 
 const browser = await chromium.launch({ headless: true, executablePath: chrome });
 const contextA = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -268,6 +283,7 @@ try {
     return current?.observation.scene?.actors.some((actor) => actor.actor === beforeRestart.observation.self.id) ? current : null;
   }, 30_000);
   assert.ok(afterB.observation.scene.actors.filter((actor) => actor.actor === beforeRestart.observation.self.id).length === 1, "B appears once in A's view after recovery");
+  assertCanonical("after the run", 2);
   console.log("recovered:", afterRestart.observation.self.name, afterRestart.observation.scene.self.position, "at", afterRestart.now);
 
   for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {

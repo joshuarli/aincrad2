@@ -68,18 +68,18 @@ The MVP is an ordinary Floor 1 release, not a second content tree:
   `aincrad-tolbana-mvp` PostgreSQL project on `127.0.0.1:55433`, and the gateway listens on
   `127.0.0.1:8787`.
 - The human claims an existing actor with the existing durable profile claim (`claim PROFILE ACTOR`
-  through the writer, or the equivalent bridge profile operation later). A second local profile
-  joins the same realm through the ordinary `/join` admission path and becomes a new actor with its
-  own generated name, authority generation and durable profile; `claim` remains available for an
-  existing actor. Admission uses the world's own candidate, not a test-only mutation and not a
-  client fixture.
+  through the writer, or the equivalent bridge profile operation later). A second local profile also
+  claims an existing resident of Tolbana; it never admits a new body. `/join` keeps its admission
+  meaning, but admission is capped at the compiled population: a realm whose pack declares twenty
+  people refuses the twenty-first with the typed `capacity` refusal. Admission uses the world's own
+  candidate, not a test-only mutation and not a client fixture.
 
 `make mvp-setup` initializes the realm, building the release if none exists; `make mvp-dev` starts
 the server and gateway; `make mvp-client` exports the scene catalog and starts the client;
-`make mvp-smoke` proves the clean realm; `make mvp-join` admits a second profile; `make mvp-claim`
-claims an existing actor for a profile; `make mvp-restart` stops and restarts the writer through
-the supported recovery path; `make mvp-two-client` drives two browsers against the running realm;
-`make mvp-reset` retires only this realm.
+`make mvp-smoke` proves the clean realm; `make mvp-claim` claims an existing actor for a profile;
+`make mvp-restart` stops and restarts the writer through the supported recovery path;
+`make mvp-two-client` drives two browsers against the running realm; `make mvp-reset` retires only
+this realm.
 
 The implemented M1 path is:
 
@@ -148,26 +148,31 @@ Screenshots at 1280x720, 1440x900 and 1920x1080 are under `.work/mvp-evidence/m5
 `m5-inspect-*.png` and `m5-buy-*.png`, with the pending purchase and applied social receipt beside
 them.
 
-M6 evidence: the M6 release `8a2ac762…49aa2` (protocol 49, session format 5, save format 81) runs
-two local profiles on one realm. `mvp-kirito` controls Kirito (actor 7); `mvp-guest` is admitted by
-`/join` as Haruto Sato (actor 20), so the realm holds the twenty authored people plus one joined
-actor. `npm --prefix client run test:two-client` (`make mvp-two-client`) drives two headless Chrome
-contexts through the real Vite client and gateway. Each browser sees the other actor exactly once in
-the same scene; each walks to a neighbouring tile and the other sees the same authoritative tile;
-moving or acting for the other controlled actor is refused `409 stale-control` from both profiles.
-A reload keeps the identity, the release and the real tile. A three-tile walk submitted before the
-client read its receipt is saved under its request id, survives a reload, reconciles through that
-receipt and completes at `(26, 25)`. With every observation in a 1.5 s window replayed from an older
-envelope, the view never moved backwards (it ended at identity position 283); removing the route
-let the next real observation advance it. Dropping the observation connection showed the connection
-error while the last authoritative snapshot stayed drawn; the same snapshot advanced on reconnect. Restarting
-the writer through `scripts/mvp/realm.sh restart` recovered the same profile at the same tile
-`(26, 25)`, and the other browser saw one presence. `crates/server/src/bridge.rs` refuses a command
-whose actor differs from the claimed profile actor; `crates/runtime/src/movement_tests.rs` proves
-two controlled actors in one scene see each other move and each is projected once. `make mvp-smoke`
-passes on the clean twenty-actor realm before the join; `realm.sh roster` lists both external
-profiles. Screenshots at 1280x720, 1440x900 and 1920x1080 are under
-`.work/mvp-evidence/m6-two-client-a-*.png`, `m6-two-client-b-*.png` and `m6-recovered-*.png`.
+M6 evidence: the M6 release `373f8bfc…4711e` (protocol 49, session format 5, save format 81) runs
+two local profiles on one realm. `mvp-kirito` controls Kirito (actor 7); `mvp-guest` claims Dale
+(actor 9) from the twenty canonical residents. The realm holds exactly twenty actors before and
+after the run, two external and eighteen heuristic; `/join` is refused with `capacity` once the
+compiled population is present. `npm --prefix client run test:two-client` (`make mvp-two-client`)
+drives two headless Chrome contexts through the real Vite client and gateway. Each browser sees the
+other actor exactly once in the same scene; each walks to a neighbouring tile and the other sees the
+same authoritative tile; moving or acting for the other controlled actor is refused `409
+stale-control` from both profiles. A reload keeps the identity, the release and the real tile. A
+three-tile walk submitted before the client read its receipt is saved under its request id, survives
+a reload, reconciles through that receipt and completes at `(25, 26)`. With every observation in a
+1.5 s window replayed from an older envelope, the view never moved backwards (it ended at identity
+position 233); removing the route let the next real observation advance it. Dropping the observation
+connection showed the connection error while the last authoritative snapshot stayed drawn; the same
+snapshot advanced on reconnect. Restarting the writer through `scripts/mvp/realm.sh restart`
+recovered the same profile at the same tile `(25, 26)`, and the other browser saw one presence.
+`crates/server/src/bridge.rs` caps admission at the compiled population and refuses a command whose
+actor differs from the claimed profile actor; `crates/runtime/src/tolbana_tests.rs` proves the
+twenty-person pack refuses a twenty-first; the ignored server drill proves that refusal leaves the
+world digest, position and twenty-actor roster unchanged, and `crates/runtime/src/movement_tests.rs`
+proves two controlled actors in one scene see each other move and each is projected once.
+`make mvp-smoke` passes on the clean twenty-actor realm before the second claim; `realm.sh roster`
+lists both external profiles and eighteen heuristic actors. Screenshots at 1280x720, 1440x900 and
+1920x1080 are under `.work/mvp-evidence/m6-two-client-a-*.png`, `m6-two-client-b-*.png` and
+`m6-recovered-*.png`.
 
 ## 3. Ownership boundary
 
@@ -497,7 +502,7 @@ slices.
 | M3 movement | `crates/sim/src/scene_tests.rs` and `crates/runtime/src/movement_tests.rs`: start, progress and arrival; supersession; blocked and out-of-bounds refusal; death and travel interruption; departure and re-entry; checkpoint mid-segment; replay equality; two readers agree. `make mvp-smoke` walks the claimed actor, checks two readers, a rejected receipt and the tile after restart; screenshots at three viewports. |
 | M4 inhabitants | `crates/sim/src/scene_tests.rs`: activity-to-anchor for tavern and inn activity and a named vendor act; completion and interruption clear the segment; departure and re-entry keep one presence and one appearance; death leaves no ghost. `crates/runtime/src/movement_tests.rs`: the visible actor list comes from local perception, is ordered, and observing every step leaves decisions, RNG and digest identical. `make mvp-smoke` checks cursor, ordered unique actors, the perception subset and sprite variants. |
 | M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
-| M6 two clients | two profiles on one realm, presence both ways and no duplication, each sees the other move, cross-control refused, reload keeps identity and tile, pending move reconciled by receipt, replayed observations never regress the view, dropped connection shows an error and keeps the last snapshot, writer restart recovers the same actor and tile. `client/tests/two-client.mjs` at two browser contexts. |
+| M6 two clients | two profiles claiming two existing residents on one realm, canonical population twenty with two external and eighteen heuristic before and after, presence both ways and no duplication, each sees the other move, cross-control refused, reload keeps identity and tile, pending move reconciled by receipt, replayed observations never regress the view, dropped connection shows an error and keeps the last snapshot, writer restart recovers the same actor and tile; `client/tests/two-client.mjs` at two browser contexts, plus the admission cap drill and full-population refusal. |
 | M7 presentation | Playwright flow and screenshots at the three viewports; FPS with twenty actors; payload sizes; no debug UI in normal play. |
 | Determinism | `make check`, `make quick`, `make determinism`; protocol export/conformance/SDK tests when types change; `worldlab verify`; renderer off vs on. |
 
