@@ -743,6 +743,9 @@ pub struct RuntimeRefs {
     /// Where each item's material definition stands in the material table, by item, so that
     /// asking whether something is bulk costs one step.
     material_positions: Option<Vec<Option<u16>>>,
+    /// The steadiness the nerve levels' own effects add, summed over the set of levels a person
+    /// has crossed, by the bitmask of those levels.
+    nerve_strain: Option<Vec<(i64,i64)>>,
     /// Which preparation steps each recipe performs, by recipe, as a bit of the preparation's index.
     recipe_steps: Option<Vec<u8>>,
     /// The items that have a poisonous look-alike, by item: a find's double a person may mistake for it.
@@ -827,7 +830,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -911,6 +914,7 @@ impl RuntimeRefs {
         if let Some(mixed)=&self.mixed_to_order {bytes += backing(mixed.capacity(), core::mem::size_of::<Option<RecipeId>>());}
         if let Some(positions)=&self.hazard_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(positions)=&self.material_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(strain)=&self.nerve_strain {bytes += backing(strain.capacity(), core::mem::size_of::<(i64,i64)>());}
         if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
         if let Some(items)=&self.poisonous_lookalikes {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
         if let Some(groups)=&self.ingredients_by_group {
@@ -1014,6 +1018,13 @@ impl RuntimeRefs {
     pub fn material_position(&self,item:ItemKindId,items:usize)->Option<Option<usize>> {
         let positions=self.material_positions.as_ref()?;
         (positions.len()==items).then(|| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// The steadiness the nerve levels' own effects add over the levels set in `met`, if the
+    /// table was resolved against `levels` levels: `None` when the table cannot say.
+    #[inline]
+    pub fn nerve_strain(&self,met:u32,levels:usize)->Option<(i64,i64)> {
+        let strain=self.nerve_strain.as_ref()?;
+        (strain.len()==levels).then(|| strain.get(met as usize).copied()).flatten()
     }
     /// Whether `recipe` performs `step`, if the pack was resolved against `recipes` recipes:
     /// `None` when the table cannot say.
@@ -1197,6 +1208,20 @@ impl Content {
                 if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"material position exceeds its item ID width".to_owned())?);}
             }
             runtime.material_positions=Some(material_positions);
+        }
+        let mut nerve_strain=Vec::new();
+        if self.nerve.levels.len()<=8 {
+            for mask in 0u32..1u32<<self.nerve.levels.len() {
+                let (mut flat,mut scale)=(0i64,0i64);
+                for (index,row) in self.nerve.levels.iter().enumerate() {
+                    if mask&(1<<index)==0 {continue;}
+                    for modifier in row.modifiers.iter().filter(|modifier|modifier.stat==crate::stats::Stat::Steadiness) {
+                        match modifier.kind {crate::stats::ModifierKind::Flat=>flat+=i64::from(modifier.amount),crate::stats::ModifierKind::Scale=>scale+=i64::from(modifier.amount)}
+                    }
+                }
+                nerve_strain.push((flat,scale));
+            }
+            runtime.nerve_strain=Some(nerve_strain);
         }
         let mut recipe_steps=vec![0u8;self.recipes.len()];
         for row in &self.recipe_steps {

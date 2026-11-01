@@ -116,6 +116,8 @@ pub struct ModifierDef { pub stat: Stat, pub kind: ModifierKind, pub amount: i16
 pub struct ModifierTotals { flat:i64, scale:i64 }
 
 impl ModifierTotals {
+    #[inline]
+    pub fn from_parts(flat:i64,scale:i64)->Self {Self {flat,scale}}
     pub fn collect<'a>(stat:Stat,fight_attribute_step:u16,sources:impl IntoIterator<Item=(&'a [ModifierDef],u8)>)->Self {
         let (mut flat, mut scale) = (0i64, 0i64);
         for (modifiers, level) in sources {
