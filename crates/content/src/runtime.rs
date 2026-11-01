@@ -733,6 +733,11 @@ pub struct RuntimeRefs {
     book_recipe_ids: Option<Vec<RecipeId>>,
     /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
     dish_positions: Option<Vec<Option<u16>>>,
+    /// The recipe that mixes each drink to order, by item, in recipe order: the first one the
+    /// pack has, which is what a scan for it would find.
+    mixed_to_order: Option<Vec<Option<RecipeId>>>,
+    /// How many items the mixed-to-order table was resolved against.
+    mixed_to_order_table: usize,
     /// The first hazard of each item, by item, so that asking whether something is safe raw costs one step.
     hazard_positions: Option<Vec<Option<u16>>>,
     /// Which preparation steps each recipe performs, by recipe, as a bit of the preparation's index.
@@ -815,7 +820,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -892,6 +897,7 @@ impl RuntimeRefs {
         }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(mixed)=&self.mixed_to_order {bytes += backing(mixed.capacity(), core::mem::size_of::<Option<RecipeId>>());}
         if let Some(positions)=&self.hazard_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
         if let Some(items)=&self.poisonous_lookalikes {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
@@ -953,6 +959,13 @@ impl RuntimeRefs {
     #[inline]
     pub fn dish_position(&self, item: ItemKindId) -> Option<Option<usize>> {
         self.dish_positions.as_ref().map(|positions| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// The recipe that mixes a drink to order, where the table was resolved against `items`
+    /// items: `None` when the table cannot say.
+    #[inline]
+    pub fn mixed_to_order_recipe(&self, item: ItemKindId, items: usize) -> Option<Option<RecipeId>> {
+        let mixed=self.mixed_to_order.as_ref()?;
+        (self.mixed_to_order_table==items).then(|| mixed.get(item.index()).copied().flatten())
     }
     /// The cooking recipes of a resolved pack that make a plain meal, in source order.
     #[inline]
@@ -1201,6 +1214,15 @@ impl Content {
         resolve!(rel_rules, RelRuleName, rel_rule_ids);
         resolve!(goals, GoalName, goal_ids, goal_names);
         resolve!(skills, SkillName, skill_ids);
+        let mut mixed_to_order=vec![None;self.items.len()];
+        if let Some(mixing)=runtime.skill(SkillName::Mixing) {
+            for recipe in &self.recipes {
+                if recipe.craft!=mixing||recipe.batch_days!=0||recipe.needs_cask||recipe.station!=a2_base::Station::Kitchen {continue;}
+                let crate::Made::Item(kind)=recipe.makes else {continue;};
+                if self.items.get(kind.index()).is_some_and(|item|item.kind==crate::ItemKind::Drink) && mixed_to_order[kind.index()].is_none() {mixed_to_order[kind.index()]=Some(recipe.id);}
+            }
+        }
+        (runtime.mixed_to_order,runtime.mixed_to_order_table)=(Some(mixed_to_order),self.items.len());
         resolve!(careers, CareerName, career_ids, career_names);
         resolve!(verbs, VerbName, verb_ids, verb_names);
         resolve!(scales, ScaleName, scale_ids);

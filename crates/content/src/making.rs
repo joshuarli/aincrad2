@@ -160,6 +160,10 @@ impl Content {
     /// across the counter while the drinker waits. What stands for days is stocked, never
     /// mixed to order.
     pub fn mixed_to_order(&self, kind: ItemKindId) -> Option<&RecipeDef> {
+        if let Some(found)=self.runtime.mixed_to_order_recipe(kind,self.items.len())
+            && found.is_none_or(|id| self.recipes.get(id.index()).is_some_and(|recipe| recipe.makes==Made::Item(kind))) {
+            return found.map(|id| &self.recipes[id.index()]);
+        }
         let mixing = self.runtime.skill(crate::runtime::SkillName::Mixing)?;
         if self.items.get(kind.index())?.kind != ItemKind::Drink { return None; }
         self.recipes.iter().find(|recipe| recipe.makes == Made::Item(kind) && recipe.craft == mixing && recipe.batch_days == 0 && !recipe.needs_cask && recipe.station == Station::Kitchen)
