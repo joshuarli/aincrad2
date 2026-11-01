@@ -74,8 +74,9 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 
 Frozen by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out.
 
-`game/` is a captured prototype, not proof that a live browser client supports these
-contracts. Verify the current protocol before implementing its old findings:
+`game/` was a captured prototype, not proof that a live browser client supports these
+contracts. It was removed at the Tolbana MVP's M8; these findings remain because the questions
+outlive it. Verify the current protocol before implementing them:
 
 - An external controller's Mind view does not expose the native plan; the prototype
   substitutes a native twin. Define the view of a standing plan without borrowing
@@ -91,9 +92,8 @@ contracts. Verify the current protocol before implementing its old findings:
 - Keep foe health bands unless the character has earned a more precise estimate;
   any perception, bestiary or repeated-fight mechanism must preserve subjective
   information for simulated and external controllers alike.
-- Add place banners and time/weather variants. Refresh copied report styles with
-  `python3 scripts/visual/game_assets.py`, then bring the You screen and shared
-  components into the shipped report design.
+- Add place banners and time/weather variants. The retired prototype copied report styles with its
+  own generator; a live client must use the report's own assets directly instead.
 
 ## Other retained acceptance
 

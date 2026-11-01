@@ -4,7 +4,7 @@ Living implementation design for the `tolbana-mvp` lane. [The campaign brief](TO
 owns the goal and the acceptance matrix; this page owns how the code meets it and what is actually
 built. [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction.
 
-Status, 2026-10-31: M0, M1, M2, M3, M4, M5, M6 and M7 complete. The 20-person Tolbana realm boots
+Status, 2026-10-31: M0 through M8 complete. The 20-person Tolbana realm boots
 on the real writer and gateway, claims Kirito as actor 7, lets a second local profile claim another
 resident, recovers from a checkpoint, and serves one compiled 48x32 town scene. The Phaser client
 walks that scene against the authoritative tile from a release-bound catalog, draws the real people
@@ -16,6 +16,9 @@ settles. Two browsers on one realm see each other move, cannot control the other
 stale observation, a dropped connection and a writer restart, and reconcile a move saved across a
 reload by its receipt. The town is a cohesive pixel-art square with depth-sorted roofs, trees and
 props, a compact HUD, contextual prompts and a day/night tint taken from the authoritative clock.
+The camera follows the actor at a JRPG scale and keeps them in view above an open dialogue or shop
+window. M8 removed the scripted prototype and qualified the nine campaign scenarios; the evidence
+is in [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md).
 
 ## 1. What the repository already provides
 
@@ -47,8 +50,9 @@ Relevant current facts:
   givers, routes, the inn, and daily-life services for the current `LocationId`.
 - The gateway's committed response carries `release`, `actor`, `generation`, `position`, `now`
   (`SimInstant`), the observation and its opportunities. It has no global world view.
-- `game/` is a static prototype over captured data. It has no network path and is retired as a
-  product direction by D223.
+- The active client is `client/`, not the removed `game/` prototype. The client renders the
+  compiled scene for the observation's location, the observer's own actor and the other actors that
+  observation entitles them to see.
 
 ## 2. The MVP composition
 
@@ -81,7 +85,8 @@ the server and gateway; `make mvp-client` exports the scene catalog and starts t
 `make mvp-smoke` proves the clean realm; `make mvp-claim` claims an existing actor for a profile;
 `make mvp-restart` stops and restarts the writer through the supported recovery path;
 `make mvp-two-client` drives two browsers against the running realm; `make mvp-shots` captures the
-presentation surfaces at the three viewports; `make mvp-reset` retires only this realm.
+presentation surfaces at the three viewports; `make mvp-purchase` applies a real vendor purchase and
+captures it after a refresh; `make mvp-reset` retires only this realm.
 
 The implemented M1 path is:
 
@@ -151,17 +156,18 @@ Screenshots at 1280x720, 1440x900 and 1920x1080 are under `.work/mvp-evidence/m5
 them.
 
 M6 evidence: the M6 release `373f8bfc…4711e` (protocol 49, session format 5, save format 81) runs
-two local profiles on one realm. `mvp-kirito` controls Kirito (actor 7); `mvp-guest` claims Dale
-(actor 9) from the twenty canonical residents. The realm holds exactly twenty actors before and
-after the run, two external and eighteen heuristic; `/join` is refused with `capacity` once the
-compiled population is present. `npm --prefix client run test:two-client` (`make mvp-two-client`)
-drives two headless Chrome contexts through the real Vite client and gateway. Each browser sees the
-other actor exactly once in the same scene; each walks to a neighbouring tile and the other sees the
-same authoritative tile; moving or acting for the other controlled actor is refused `409
-stale-control` from both profiles. A reload keeps the identity, the release and the real tile. A
-three-tile walk submitted before the client read its receipt is saved under its request id, survives
-a reload, reconciles through that receipt and completes at `(25, 26)`. With every observation in a
-1.5 s window replayed from an older envelope, the view never moved backwards (it ended at identity
+two local profiles on one realm. `mvp-kirito` controls Kirito (actor 7); `mvp-guest` claims another
+free one of the twenty canonical residents (the closeout run claimed Agil, actor 0). The realm holds
+exactly twenty actors before and after the run, two external and eighteen heuristic; `/join` is
+refused with `capacity` once the compiled population is present. The two-client harness drives two
+headless Chrome contexts through the real Vite client and gateway (`make mvp-two-client`, or
+`npm --prefix client run test:two-client`). Each browser sees the other actor exactly once in the
+same scene; each walks to a neighbouring tile and the other sees the same authoritative tile; moving
+or acting for the other controlled actor is refused `409 stale-control` from both profiles. A reload
+keeps the identity, the release and the real tile. A three-tile walk submitted before the client read
+its receipt is saved under its request id, survives a reload, reconciles through that receipt and
+completes at `(25, 26)`. With every observation in a 1.5 s window replayed from an older envelope,
+the view never moved backwards (it ended at identity
 position 233); removing the route let the next real observation advance it. Dropping the observation
 connection showed the connection error while the last authoritative snapshot stayed drawn; the same
 snapshot advanced on reconnect. Restarting the writer through `scripts/mvp/realm.sh restart`
@@ -184,16 +190,18 @@ so an avatar walking behind them is drawn behind them while an avatar in front s
 Avatars have four facings, an idle pose and two walk poses, with stable palettes from the
 authoritative appearance variant and the weapon silhouette on the belt or back. Names appear only
 for the player, the hovered resident and the selected resident; a gold ring marks the selection.
-The camera eases toward the actor and clamps to the scene bounds at integer zoom. The HUD keeps the
-place, the actor's name, a compact health bar and the notification line; the full inspection facts
-and col/level/tile readouts are development-only (`?dev=1` or F2).
+The camera eases toward the actor, follows at 2x by default, and clamps to the scene bounds at integer
+zoom; an open window lifts the actor and moves itself to the top when the bottom edge would cover
+them. The HUD keeps the place, the actor's name, a compact health bar and the notification line; the
+full inspection facts and col/level/tile readouts are development-only (`?dev=1` or F2).
 
-`client/tests/m7-shots.mjs` captures the town, dialogue and shop at 1280x720, 1440x900 and
-1920x1080, plus a walk frame, a deliberate tree-occlusion frame and the development inspector at
-1440x900. At 1440x900 with twenty actors the client held 60.5 fps, the observation was 20,645
-bytes, and the production bundle is 1,262.94 kB minified (350.78 kB gzip). The dialogue window
-draws an original portrait from the actor's appearance, a short observation of their condition and
-acquaintance, and the world's offered social acts; the shop window lists the stock, purse and quote
+`client/tests/m8-shots.mjs` captures the town, walk and NPC interaction at 1280x720, 1440x900 and
+1920x1080 and checks the camera framing at each size; `client/tests/purchase.mjs` captures an applied
+shop purchase and the refreshed session, and `client/tests/two-client.mjs` captures two clients and a
+recovered session. At 1440x900 with twenty actors and two claimed residents the client held 60.1 fps,
+the observation was 23,411 bytes, and the production bundle is 1,264.23 kB minified (351.19 kB gzip).
+The dialogue window draws an original portrait from the actor's appearance, a short observation of
+their condition and acquaintance, and the world's offered social acts; the shop window lists the stock, purse and quote
 and keeps the same receipt path as M5. The tint is a screen-space shade interpolated from
 `Observation.time.minute_of_day`; there is no invented weather and no client clock. Every tile,
 prop, avatar and window frame is drawn procedurally in `src/textures.ts`; there are no copied maps,
@@ -449,8 +457,8 @@ M5 adds proximity as an additional check, not a replacement for authority:
 
 ## 9. Client
 
-`client/` is a new Vite + TypeScript + Phaser 3 application. It is not `game/` and does not reuse
-its `G` state, router, captured data or action scripts.
+`client/` is a new Vite + TypeScript + Phaser 3 application. It reuses none of the retired
+prototype's `G` state, router, captured data or action scripts.
 
 - **Library: Phaser 3.90.0.** It provides the tilemap renderer, tile collision, four-direction
   sprites, camera follow, input, scene lifecycle and pixel-art scaling this MVP needs, under MIT.
@@ -482,12 +490,13 @@ its `G` state, router, captured data or action scripts.
   endpoints, reconciles to every newer snapshot and has no local prediction: a rejected move never
   becomes a position. Sprites have north, south, east and west facings with an idle pose and two
   walk poses; the camera eases toward the interpolated position and clamps to the scene bounds at
-  integer zoom.
+  integer zoom. The default is 2x, about 22 tiles across at 1440x900.
 - The HUD is a compact plaque with place, actor name, health bar and one notification line. A
   contextual bottom prompt shows the nearest talk or shop target and opens it on E, a click or the
-  prompt itself. Dialogue and shop share a bottom JRPG window; the dialogue portrait is drawn from
-  the actor's appearance. Selection shows a gold ring and one name; other resident names stay
-  hidden until hover or selection.
+  prompt itself. Dialogue and shop share a JRPG window, at the bottom unless the actor is low enough
+  that the map edge would put them behind it; then the window moves to the top and the camera lifts
+  the actor. Selection shows a gold ring and one name; other resident names stay hidden until hover
+  or selection.
 - The day/night shade is interpolated from the committed `Observation.time.minute_of_day` in a
   screen-space overlay. It is presentation only, has no client clock and invents no weather.
 - A poll replaces the whole snapshot only when its `now` is newer, or equal with a committed
@@ -532,20 +541,21 @@ its `G` state, router, captured data or action scripts.
 
 ## 12. Acceptance tests
 
-The campaign matrix maps to these checks. The first two exist in M1; the rest are added with their
-slices.
+The campaign's nine scenarios were re-run on the M8 closeout tree. Evidence is in
+[TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md); the known `make quick` report-sheet failure is the
+frozen baseline recorded in [BACKLOG](BACKLOG.md#confirmed-code-gaps).
 
-| Area | Check |
-|---|---|
-| M1 release and population | `crates/runtime/src/tolbana_tests.rs`: twenty real `Player`s, all at Tolbana, one claimed, nineteen heuristic, decisions made, checkpoint digest stable. `a2-cardinal release verify` and `a2-server roster`. |
-| M1 live realm | `make mvp-smoke`: health, profile, observation, roster of twenty, checkpoint/recovery cycle. |
-| M2 geometry | `crates/content/src/scene.rs`: walkable/blocked tiles, bounds, unreachable targets, equal-cost tie-breaking, map mismatch and fingerprint coverage; `crates/runtime/src/tolbana_tests.rs` validates the shipped scene. `a2-server scene`, `make mvp-smoke`, and client screenshots at 1280x720, 1440x900 and 1920x1080. |
-| M3 movement | `crates/sim/src/scene_tests.rs` and `crates/runtime/src/movement_tests.rs`: start, progress and arrival; supersession; blocked and out-of-bounds refusal; death and travel interruption; departure and re-entry; checkpoint mid-segment; replay equality; two readers agree. `make mvp-smoke` walks the claimed actor, checks two readers, a rejected receipt and the tile after restart; screenshots at three viewports. |
-| M4 inhabitants | `crates/sim/src/scene_tests.rs`: activity-to-anchor for tavern and inn activity and a named vendor act; completion and interruption clear the segment; departure and re-entry keep one presence and one appearance; death leaves no ghost. `crates/runtime/src/movement_tests.rs`: the visible actor list comes from local perception, is ordered, and observing every step leaves decisions, RNG and digest identical. `make mvp-smoke` checks cursor, ordered unique actors, the perception subset and sprite variants. |
-| M5 transactions | vendor range/stale/insufficient/duplicate cases; real buy through receipts; wallet and inventory after reconnect. |
-| M6 two clients | two profiles claiming two existing residents on one realm, canonical population twenty with two external and eighteen heuristic before and after, presence both ways and no duplication, each sees the other move, cross-control refused, reload keeps identity and tile, pending move reconciled by receipt, replayed observations never regress the view, dropped connection shows an error and keeps the last snapshot, writer restart recovers the same actor and tile; `client/tests/two-client.mjs` at two browser contexts, plus the admission cap drill and full-population refusal. |
-| M7 presentation | `client/tests/m7-shots.mjs` walks, opens the dialogue and shop windows, captures the town, dialogue and shop at 1280x720, 1440x900 and 1920x1080, and captures a walk frame, a tree-occlusion frame and the development inspector at 1440x900. The same run measures animation frame rate and the observation payload with twenty actors. Normal HUD fields and the dev-only inspector are checked by inspection; clipping, density and depth are inspected in the shots. |
-| Determinism | `make check`, `make quick`, `make determinism`; protocol export/conformance/SDK tests when types change; `worldlab verify`; renderer off vs on. |
+| Scenario | Check | Result |
+|---|---|---|
+| Fresh realm and twenty actors | `make mvp-reset`, `make mvp-setup`, `make mvp-smoke`; `crates/runtime/src/tolbana_tests.rs`; `a2-server roster`; `crates/server/tests/postgres.rs` admission drill. | Pass: twenty real actors, all Tolbana; Kirito 7 external and nineteen heuristic; a twenty-first `/join` is refused `capacity` and leaves the count and digest unchanged. |
+| Walking and collision | `make mvp-smoke` walks the claimed actor, checks two readers and a blocked tile; `crates/sim/src/scene_tests.rs`; `crates/runtime/src/movement_tests.rs`. | Pass: the applied move reaches its tile, the blocked tile is a rejected receipt with a reason, the tile survives a restart, and the segment is checkpointed and replayed. |
+| A real agent decision becomes a visible transition | `crates/sim/src/scene_tests.rs` activity-to-anchor walks; `crates/runtime/src/movement_tests.rs` observation/invariance; live client renders the observation's `SceneMotion`. | Pass: heuristic activities derive a paced walk to the authored venue, completion and interruption clear it, and the client interpolates the same segment under the same reach and depth rules. |
+| An NPC interaction | `client/tests/m8-shots.mjs`; `crates/sim/src/scene_tests.rs` social affordances; `crates/runtime/src/movement_tests.rs`. | Pass: the client walks beside a resident, opens the dialogue window, and shows the condition, acquaintance and the world's offered `tell`/`confide`; out-of-reach and unavailable acts are typed refusals. |
+| A vendor purchase persists across refresh | `client/tests/purchase.mjs`; `make mvp-smoke` vendor check; `crates/runtime/src/movement_tests.rs` too-far buy; M5 live Antidote evidence. | Pass: request `b76d4785-dfe4-45c7-ae25-1659c0e130bf` bought Antidote for 40 col, took the purse from 300 to 260 and the larder from 0 to 1, and both survived a refresh with the durable receipt applied at order 5, position 15431; no local stock or purse exists. |
+| Two clients | `client/tests/two-client.mjs` at two browser contexts; `assertCanonical`; cross-control requests; admission drill. | Pass: Kirito and Agil, twenty actors before and after, each sees the other once and move, neither controls the other, the canonical count stays twenty, and both appear together in the square after recovery. |
+| Disconnect and server restart recovery | `client/tests/two-client.mjs`: route abort, stale replay, pending reconcile, `scripts/mvp/realm.sh restart`. | Pass: the last snapshot stays drawn with a connection error, the view never regresses on replayed observations, a saved move reconciles by receipt, and restart recovers the same actor and tile. |
+| Fixed-seed replay with rendering off | Two `worldlab run --seed 1 --release 373f8bfc… --day-cap 30` runs; `worldlab history` on the second; `worldlab verify`. | Pass: both runs print `fa8f154e…`; rendering the history page replays decisions without changing the world, and `verify` confirms the same hash. |
+| The visual capture set | `client/tests/m8-shots.mjs`, `client/tests/purchase.mjs` and `client/tests/two-client.mjs` at 1280x720, 1440x900 and 1920x1080. | Pass: populated town, walk, NPC interaction, applied shop purchase, two-client scene and recovered session, with camera framing checked at each size. |
 
 ## 13. Known limitations and deferred work
 
@@ -555,15 +565,18 @@ slices.
   not authentication.
 - Scene snapshots are polled whole for twenty actors. An incremental scene stream is deferred until
   measured.
-- `game/` stays on disk as historical evidence and for its generators until M8. It is not built,
-  served or extended.
+- The removed `game/` prototype is not built, served or extended; [BROWSER-PROTOTYPE](BROWSER-PROTOTYPE.md)
+  keeps its history.
 - The existing cast are strong characters; they may leave Tolbana to hunt or clear Floor 1. The
   client shows real absence, not a fake crowd.
-- M7 draws the real actors the observer can perceive with four facings, idle and walk poses, stable
-  palettes and one name at a time. The dialogue window describes condition and acquaintance but does
-  not offer free conversation, fabricated dialogue or a generic chat API. The exits are labelled
-  geometry, not a travel UI. The production bundle includes Phaser and is about 1.3 MB minified;
-  splitting it waits until the scene stream exists.
+- M8 draws the real actors the observer can perceive with four facings, idle and walk poses, stable
+  palettes and one name at a time. The default camera is 2x and follows the actor; an open dialogue
+  or shop window lifts the actor and moves itself to the top when the map edge would otherwise put
+  them behind it. The dialogue window describes condition and acquaintance but does not offer free
+  conversation, fabricated dialogue or a generic chat API. The exits are labelled geometry, not a
+  travel UI. A buy settles at the actor's next decision, which the live realm paces at one simulation
+  minute per real minute, so the shop can show a pending receipt for a while. The production bundle
+  includes Phaser and is about 1.3 MB minified; splitting it waits until the scene stream exists.
 
 ## 14. Milestones
 
@@ -577,4 +590,4 @@ slices.
 | M5 | proximity, NPC inspection, vendor purchase | done 2026-10-31 |
 | M6 | two clients, reconnect, resilience | done 2026-10-31 |
 | M7 | JRPG presentation polish | done 2026-10-31 |
-| M8 | retire `game/`, qualify end to end | |
+| M8 | retire `game/`, qualify end to end | done 2026-10-31 |

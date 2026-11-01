@@ -183,6 +183,8 @@ make mvp-scene        # export the current release's compiled scene catalog for 
 make mvp-client       # export the catalog and run the Vite client on 127.0.0.1:5173
 make mvp-client-build # build the static client into client/dist/
 make mvp-smoke        # assert 20 actors, the scene, an applied walk, a rejected move and recovery
+make mvp-shots        # capture the town, a walk and an NPC interaction at three sizes
+make mvp-purchase     # apply a real vendor purchase and capture it after a refresh
 make mvp-reset        # remove only this realm, its volume and .work/mvp state
 ```
 
@@ -211,8 +213,10 @@ moment.
 the client dependencies on first use, and serves Vite on `127.0.0.1:5173`. The catalog is a
 release-bound build artifact and is not committed; a rebuilt release needs a fresh
 `make mvp-client`. The client proxies `/v1` to the gateway and refuses a catalog whose release id
-does not match the realm. Set `A2_GATEWAY_URL` before the command to proxy another gateway. The old
-`game/` prototype is not part of this path.
+does not match the realm. Set `A2_GATEWAY_URL` before the command to proxy another gateway. The
+retired `game/` prototype is not part of this path; [BROWSER-PROTOTYPE](BROWSER-PROTOTYPE.md) keeps
+its history. `mvp-shots` writes the presentation captures; `mvp-purchase` buys through the real shop
+window and waits for the actor's next decision, so it can take a while.
 
 ## Commands and receipts
 

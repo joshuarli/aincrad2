@@ -1,4 +1,0 @@
-Changed from A: no chart. The foe is a plate with its health as four bands and "Hurt: nothing you know of"; each of the 17 choices is one ruled line: cost, the tick it takes hold (green ahead of the blow, amber with it, rust behind or too early), what it does, and what your own fights taught ("tried once" or "not tried yet").
-Bet: timing against the blow is told as a number and a word on every line, so a choice can be read without drawing it; the open Guard card adds the held window, power and the record.
-Cut: the shared tick axis and the rust line; the marginal glosses. Added: ten beads to the blow (tick 23, lands at 33), the log as the history page's rounds with mention chips and art icons.
-Not honest: "on record" is the realm's captured exchanges, which a first-day person may not hold; morale reads 60/100 as in the live app (the brief said 66); the smallest type here is 12 px.

@@ -1,4 +1,0 @@
-Changed from A: the town is a painted plate (walls on the rise by the mere, lamps being lit: all from the pack's own sentences), not a skyline strip. A's lower half is now filled by illustrated lines: the pending letter with its seal, two walks with landscape thumbnails, six town verbs with icon plates and price chips.
-Bet: art and a few large sentences give the page life; the verbs are lines with a picture, not a toolbar.
-Cut: the ways-out vignette (it is on the map), the marginal glosses (inn and tavern are now the sub-lines of their lines), the 34-row people table ("29 more" opens a sheet).
-Added: sundial, Yuto Ito's open hover card in a lane inside the letter, the body ledger once. Not honest: the walk thumbnails and the plate are placeholders; the sun in the plate is not yet tied to the minute.

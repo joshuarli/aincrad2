@@ -1,4 +1,0 @@
-Took: the app's tavern (three sessions, who might come, share policy Open 7 / Guarded 5 / Secretive 0, talks wanted 1 to 4, say something with the honest tell and the lie, what was said, Relax) in C's idiom: a room plate, pills and buttons.
-The bet: the seven things you hold are one picked list (four shown, then the button "All 7 things you hold" that opens all seven in a modal), and Relax's five pastimes are a visible list with a 1 h button each, so nothing is behind a dropdown.
-Could not show honestly: the app draws no Sit button (people.js:444 reads cells[4] of a four-cell row); the mock draws them, because a session must be sat by a visible verb. "Tell it falsely" is off: the standing of a tavern cannot be told falsely.
-At 1280x720: the plate is 120 px, rows go to 14 px and 24 px controls; the pick list keeps its 4 rows and the button.

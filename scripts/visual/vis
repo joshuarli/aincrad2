@@ -1732,13 +1732,13 @@ def cmd_shots(args):
 
 
 def mock_folder(name):
-    """`game` (or a folder under it, `game/review/a`) is the web client's mocks at the repository root; any other name is a folder of experiments/visual."""
-    return ROOT / name if name.split("/")[0] == "game" else ROOT / f"experiments/visual/{name}"
+    """A folder of mocks under experiments/visual at the repository root."""
+    return ROOT / f"experiments/visual/{name}"
 
 
 def mock_files(folder):
-    """The mocks of a folder; in `game` the numbered screens only (the prototype shell and index are not mocks)."""
-    return sorted(mock_folder(folder).glob("[0-9][0-9]-*.html" if folder.split("/")[0] == "game" else "*.html"))
+    """The mocks of a folder under experiments/visual."""
+    return sorted(mock_folder(folder).glob("*.html"))
 
 
 def cmd_mocks(args):
@@ -2478,7 +2478,7 @@ def main():
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")
-    p.add_argument("--dir", default="after", help="mock folder under experiments/visual (default: after, the accepted mocks; proposals live in next), or `game`")
+    p.add_argument("--dir", default="after", help="mock folder under experiments/visual (default: after, the accepted mocks; proposals live in next)")
     p = add("refs", cmd_refs, help="check the reference runs")
     p.add_argument("--verify", action="store_true", help="re-simulate each run with worldlab verify")
     p.add_argument("--regenerate", action="store_true", help="make both runs again with `make run` in the primary tree")
@@ -2507,8 +2507,8 @@ def main():
     p.add_argument("--check", action="store_true", help="fail if any budget exceeds its baseline; measures nothing")
     p = add("pdf", cmd_pdf, help="runs/visual/review.pdf: before (the page now) beside after (the mock)")
     p.add_argument("--run", default="90d")
-    p.add_argument("--triptych", metavar="DIR", help="a design review of the game: DIR/before (pngs of the app now) beside DIR/a and DIR/b (two candidate mock folders) per view, with DIR/philosophy.md up front")
-    p.add_argument("--sheet", metavar="DIR", help="a numbered contact sheet of the mocks in DIR (experiments/visual/DIR, or `game`): no before, one picture and its notes per page")
+    p.add_argument("--triptych", metavar="DIR", help="a design review: DIR/before (pngs of the surface now) beside DIR/a and DIR/b (two candidate mock folders) per view, with DIR/philosophy.md up front")
+    p.add_argument("--sheet", metavar="DIR", help="a numbered contact sheet of the mocks in DIR (experiments/visual/DIR): no before, one picture and its notes per page")
     p.add_argument("--proposals", metavar="DIR", help="review the mocks in experiments/visual/DIR instead: Before is the accepted mock "
                    "of the same name in after/ (else the page now), After is the proposal")
     p = add("lint", cmd_lint, help="headless sweep of a rendered page for report bugs; exit non-zero on any hit")

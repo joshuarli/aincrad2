@@ -10,13 +10,14 @@ rules; the simulation produces the history.
 The native tools are distributed as source; follow the [source setup](docs/OPERATIONS.md#try-the-laboratory-from-a-source-checkout)
 to obtain `worldlab`. The local realm server is an operator tool, not a public service.
 The active graphical client is the server-backed Tolbana MVP in `client/`, designed in
-[TOLBANA-MVP](docs/TOLBANA-MVP.md); M1 provides the real 20-person realm and its gateway, M2 adds
-the compiled Tolbana map, and M3 makes the claimed actor walk on the authoritative server path.
-The old
-[browser prototype](game/README.md) is historical: it uses captured and scripted data and does
-not connect to a live realm. Offline play uses `worldlab`.
+[TOLBANA-MVP](docs/TOLBANA-MVP.md) and closed out in
+[TOLBANA-MVP-RESULTS](docs/TOLBANA-MVP-RESULTS.md): a real twenty-person realm in Tolbana, a
+compiled 48x32 town, authoritative movement, NPC interaction, a real vendor, two browsers on one
+realm, and recovery through a writer restart. The scripted browser prototype in `game/` was retired
+by D223 and removed at the MVP's M8; [BROWSER-PROTOTYPE](docs/BROWSER-PROTOTYPE.md) keeps the
+history. Offline play uses `worldlab`.
 
-With Docker, Node and the pinned toolchain, the M2 realm is:
+With Docker, Node and the pinned toolchain, the realm is:
 
 ```sh
 make mvp-release
