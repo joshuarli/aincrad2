@@ -10,8 +10,9 @@ rules; the simulation produces the history.
 The native tools are distributed as source; follow the [source setup](docs/OPERATIONS.md#try-the-laboratory-from-a-source-checkout)
 to obtain `worldlab`. The local realm server is an operator tool, not a public service.
 The active graphical client is the server-backed Tolbana MVP in `client/`, designed in
-[TOLBANA-MVP](docs/TOLBANA-MVP.md); M1 provides the real 20-person realm and its gateway, and
-M2 adds the compiled Tolbana map and the Phaser town view. The old
+[TOLBANA-MVP](docs/TOLBANA-MVP.md); M1 provides the real 20-person realm and its gateway, M2 adds
+the compiled Tolbana map, and M3 makes the claimed actor walk on the authoritative server path.
+The old
 [browser prototype](game/README.md) is historical: it uses captured and scripted data and does
 not connect to a live realm. Offline play uses `worldlab`.
 
