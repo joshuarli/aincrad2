@@ -109,6 +109,14 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    30.8 to 123.9 (4.0 times, 142 against 73), while view 2.0, apply 2.0 and event 1.9 grow only with the
    decisions and the crowd. The next forms by size are the mind's content scans, the hunting trip and the
    town's promises.
+   Status, 2026-11-01, later (10,000 people, 20 days, seed 3, audit build): four exact slices — the map's
+   marked ids lifted out of their words, plain fare alone offered to someone without the cooking craft, the
+   facts, ways and dwellings at a place read from their index, and a carried stack read from the stack map —
+   take the hundred-floor run from 391.1 s of simulation to 272.5 s, with the final hash and world state
+   unchanged. The shares are decision 30.4 percent (83.0 s), review 18.1 (49.6), view 15.6 (42.6), event 14.3
+   (39.1), apply 8.9, offers 3.4, day start 1.9 and other 6.3; the ten-floor run falls from 143.0 to 118.4 s.
+   The hottest leaves now are a meal's means, a perceived person's nerve level, cooking soundness, crafting
+   practice and its shortfalls, and the inventory scan.
 3. **Reach 100 floors.** The floor trees' world, battle and text declarations link, and a run or
    release that asks with `--floors N` builds floors 1 to N while the shipped manifest keeps the ten
    the balance stages are written against. What remains is to list the hundred in the shipped pack at
