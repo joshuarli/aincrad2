@@ -808,6 +808,10 @@ pub struct RuntimeRefs {
     dwellings_at: Option<Vec<Vec<a2_base::ids::DwellingId>>>,
     /// How many dwellings the index was resolved against.
     dwelling_table: usize,
+    /// The shops standing at each place, by place, in the pack's order.
+    vendors_at: Option<Vec<Vec<a2_base::ids::VendorId>>>,
+    /// How many shops the index was resolved against.
+    vendor_table: usize,
     /// The bosses in the order a front meets them: by the floor they stand on, one that
     /// bars a way before the one whose fall completes the floor, then by id.
     boss_order: Vec<BossId>,
@@ -830,7 +834,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, boss_order: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, vendors_at: None, vendor_table: 0, boss_order: Vec::new(),
     } }
 }
 /// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
@@ -884,6 +888,10 @@ impl RuntimeRefs {
         if let Some(places)=&self.dwellings_at {
             bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::DwellingId>>());
             for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::DwellingId>());}
+        }
+        if let Some(places)=&self.vendors_at {
+            bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::VendorId>>());
+            for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::VendorId>());}
         }
         bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
@@ -1081,6 +1089,12 @@ impl RuntimeRefs {
         let places=self.dwellings_at.as_ref()?;
         (places.len() > location.index() && self.dwelling_table == dwellings).then(|| places[location.index()].as_slice())
     }
+    /// The shops standing at a place where the table was resolved against `vendors`: `None`
+    /// when the table cannot say.
+    pub fn vendors_at(&self, location: LocationId, vendors: usize) -> Option<&[a2_base::ids::VendorId]> {
+        let places=self.vendors_at.as_ref()?;
+        (places.len() > location.index() && self.vendor_table == vendors).then(|| places[location.index()].as_slice())
+    }
     /// Progression order includes only bosses on built floors. Floorless fixtures
     /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
@@ -1264,6 +1278,10 @@ impl Content {
         }
         runtime.dwellings_at=Some(dwellings_at);
         runtime.dwelling_table=self.dwellings.len();
+        let mut vendors_at=vec![Vec::new();self.locations.len()];
+        for vendor in &self.vendors {if let Some(at)=vendors_at.get_mut(vendor.location.index()) {at.push(vendor.id);}}
+        runtime.vendors_at=Some(vendors_at);
+        runtime.vendor_table=self.vendors.len();
         let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();

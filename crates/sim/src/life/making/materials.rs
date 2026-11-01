@@ -34,7 +34,7 @@ fn part_state(body:&a2_battle::pack::BodyPlanDef,carry:&Carryover,part:usize)->(
 /// What a person has a use for the price of beyond what they carry, worked out once for
 /// a shop's whole board: the kinds of thing the methods for their goals buy at a shop,
 /// and the things and groups of things the recipes they know are made from.
-pub(crate) struct Shopping { kinds:u32, asked:Vec<ItemKindId>, groups:Vec<a2_content::FoodGroup> }
+pub(crate) struct Shopping { kinds:u32, asked:Vec<ItemKindId>, grouped:Vec<ItemKindId> }
 impl Shopping {
     fn bit(kind:ItemKind)->u32 {1<<ItemKind::ALL.iter().position(|known|*known==kind).expect("every kind of item is listed")}
     fn wants(&self,kind:ItemKind)->bool {self.kinds&Self::bit(kind)!=0}
@@ -64,7 +64,12 @@ impl World {
                 }
             }
         }
-        Shopping {kinds,asked,groups}
+        let mut grouped:Vec<ItemKindId>=groups.iter().flat_map(|group| match self.content.runtime.ingredients_of_group(*group,self.content.ingredients.len()) {
+            Some(items)=>items.to_vec(),
+            None=>self.content.ingredients.iter().filter(|def|def.group==Some(*group)).map(|def|def.item).collect(),
+        }).collect();
+        grouped.sort_unstable();grouped.dedup();
+        Shopping {kinds,asked,grouped}
     }
     /// Whether what a shop charges for a kind of thing is carried away by `id` as a fact.
     /// It is for what they have a use for and nothing else: a kind they carry, which they
@@ -79,7 +84,7 @@ impl World {
         let kind_of=|held:&ItemId|self.items[held.index()].kind;
         let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor.contains(*held);
         if player.inventory.get(&item).is_some_and(|held|*held>0)||player.unique_items.iter().any(|held|kind_of(held)==item&&!worn(held))||player.larder.pantry.iter().any(|held|held.kind==item)||player.apothecary.belt.iter().any(|(held,_)|*held==item) {return true;}
-        if shopping.asked.contains(&item)||!shopping.groups.is_empty()&&content.ingredients.iter().any(|raw|raw.item==item&&raw.group.is_some_and(|group|shopping.groups.contains(&group))) {return true;}
+        if shopping.asked.contains(&item)||shopping.grouped.binary_search(&item).is_ok() {return true;}
         if !shopping.wants(def.kind) {return false;}
         match def.kind {
             // A weapon of the type they fight with that is better than the one in their hand, as that one has been tempered.

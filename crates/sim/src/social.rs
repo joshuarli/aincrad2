@@ -747,9 +747,9 @@ impl World {
                 FactName::ZoneMaterial=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
                 FactName::BossFallen=>keys.extend(self.fallen_seen_from(location).into_iter().map(|boss|FactKey {kind,a:u32::from(boss.0),b:0})),
                 FactName::QuestAvailable=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
-                FactName::VendorPrice=>if self.content.vendors.iter().any(|vendor|vendor.location==location) {
-                    let shopping=self.shopping(player);
-                    for vendor in &self.content.vendors {if vendor.location==location{for stock in vendor.stock.iter().filter(|stock|self.price_is_kept(player,&shopping,stock.item)) {keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(stock.item.0)});}}}
+                FactName::VendorPrice=>match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
+                    Some(here)=>if !here.is_empty() {self.price_keys(player,location,kind,&mut keys,here.iter().map(|id|&self.content.vendors[id.index()]))},
+                    None=>if self.content.vendors.iter().any(|vendor|vendor.location==location) {self.price_keys(player,location,kind,&mut keys,self.content.vendors.iter().filter(|vendor|vendor.location==location))},
                 },
                 FactName::DwellingHolder=>match self.content.runtime.dwellings_at(location,self.content.dwellings.len()) {
                     Some(standing)=>keys.extend(standing.iter().filter(|id|!self.dwellings[id.index()].tenants.is_empty()).map(|id|FactKey {kind,a:u32::from(id.0),b:0})),
@@ -765,6 +765,10 @@ impl World {
         self.forget_neutral_tavern(player,location);
         self.forget_empty_dwellings(player,location);
         self.read_registry(player);
+    }
+    fn price_keys<'a>(&self,player:PlayerId,location:LocationId,kind:FactKindId,keys:&mut Vec<FactKey>,vendors:impl Iterator<Item=&'a a2_content::VendorDef>) {
+        let shopping=self.shopping(player);
+        for vendor in vendors {for stock in vendor.stock.iter().filter(|stock|self.price_is_kept(player,&shopping,stock.item)) {keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(stock.item.0)});}}
     }
 
     pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
