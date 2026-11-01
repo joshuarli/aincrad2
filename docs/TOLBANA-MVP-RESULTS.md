@@ -168,19 +168,21 @@ procedural Canvas work in `client/src/textures.ts`.
 
 ## Screenshots
 
-All paths are under `.work/mvp-evidence` and were captured after the camera fix. The shop and refresh
-sets come from the applied-purchase run; the two-client and recovered sets come from the two-browser
-run.
+The final set is committed under `docs/tolbana-mvp/`; the complete capture runs (every size, every
+surface, plus the M1-M7 sets) are regenerated under `.work/mvp-evidence` by `make mvp-shots` and
+`make mvp-two-client`. The shop and refresh sets come from the applied-purchase run; the two-client
+and recovered sets come from the two-browser run.
 
-| Surface | Paths |
+| Surface | File |
 |---|---|
-| Populated town | `m8-town-1280x720.png`, `m8-town-1440x900.png`, `m8-town-1920x1080.png` |
-| A walk | `m8-walk-1280x720.png`, `m8-walk-1440x900.png`, `m8-walk-1920x1080.png` |
-| An NPC interaction | `m8-npc-1280x720.png`, `m8-npc-1440x900.png`, `m8-npc-1920x1080.png` |
-| A shop purchase | `m8-shop-1280x720.png`, `m8-shop-1440x900.png`, `m8-shop-1920x1080.png` |
-| The two-client scene | `m8-two-client-a-*.png` (Kirito's view) and `m8-two-client-b-*.png` (Agil's view), both showing the two claimed actors together at the square |
-| The recovered session | `m8-recovered-*.png` (Agil at the East Hills gate after the writer restart) |
-| Purchase after refresh | `m8-refresh-*.png`, `m8-purchase.json` |
+| Populated town, 1280x720 | `docs/tolbana-mvp/m8-town-1280x720.png` |
+| Populated town, 1440x900 | `docs/tolbana-mvp/m8-town-1440x900.png` |
+| Populated town, 1920x1080 | `docs/tolbana-mvp/m8-town-1920x1080.png` |
+| A walk | `docs/tolbana-mvp/m8-walk-1440x900.png` |
+| An NPC interaction | `docs/tolbana-mvp/m8-npc-1440x900.png` |
+| A shop purchase | `docs/tolbana-mvp/m8-shop-1440x900.png` |
+| The two-client scene | `docs/tolbana-mvp/m8-two-client-a-1440x900.png` (Kirito's view) and `m8-two-client-b-1440x900.png` (Agil's view), both showing the two claimed actors together at the square |
+| The recovered session | `docs/tolbana-mvp/m8-recovered-1440x900.png` (Agil at the East Hills gate after the writer restart) |
 
 The earlier M1-M7 captures remain under the names recorded in [TOLBANA-MVP](TOLBANA-MVP.md); the M8
 set is the final one for the closeout.
