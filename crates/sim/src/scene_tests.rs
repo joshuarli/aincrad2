@@ -30,6 +30,51 @@ fn instant(millis: u32) -> SimInstant {
 }
 
 #[test]
+fn first_appearance_gives_each_resident_a_distinct_tile_near_the_spawn() {
+    let mut world = world();
+    let content = world.content.clone();
+    let scene = content.scene_at(world.players[0].body.location).unwrap();
+    let spawn = scene.spawns[0].at;
+    let mut positions = Vec::new();
+    for player in &world.players {
+        let presence = player.scene.as_ref().expect("every resident of a compiled town has a presence");
+        assert_eq!(presence.scene, scene.id);
+        assert!(presence.motion.is_none(), "a first appearance is not a walk");
+        assert!(scene.walkable(presence.at));
+        assert!(presence.at.x.abs_diff(spawn.x).max(presence.at.y.abs_diff(spawn.y)) <= 3, "{:?} is not near the gate", presence.at);
+        positions.push(presence.at);
+    }
+    let mut unique = positions.clone();
+    unique.sort_by_key(|point| (point.y, point.x));
+    unique.dedup();
+    assert_eq!(unique.len(), positions.len(), "residents must not share a first tile");
+    assert_eq!(world.players[0].scene.as_ref().unwrap().at, spawn, "the first resident takes the spawn tile");
+
+    world.settle_scene(instant(10_000));
+    for (player, expected) in world.players.iter().zip(&positions) {
+        assert_eq!(&player.scene.as_ref().unwrap().at, expected, "a resident standing still keeps the tile they appeared on");
+    }
+
+    let first = world.scene_status(PlayerId(0), instant(0)).unwrap();
+    let second = world.scene_status(PlayerId(1), instant(0)).unwrap();
+    let mut shared = 0;
+    for actor in &first.actors {
+        if let Some(seen) = second.actors.iter().find(|other| other.actor == actor.actor) {
+            assert_eq!(seen.position, actor.position);
+            shared += 1;
+        }
+    }
+    assert!(shared > 0, "the observers share at least one perceived resident");
+
+    let snapshot = world.snapshot();
+    let (content, battle) = packs();
+    let restored = World::restore(content, battle, &snapshot).expect("a town at rest restores");
+    for (player, expected) in restored.players.iter().zip(&positions) {
+        assert_eq!(&player.scene.as_ref().unwrap().at, expected, "a reconnect keeps the assigned tile");
+    }
+}
+
+#[test]
 fn a_walk_starts_at_the_arrival_tile_and_arrives_on_the_server_pace() {
     let mut world = world();
     let content = world.content.clone();

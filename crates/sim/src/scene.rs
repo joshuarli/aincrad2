@@ -11,6 +11,11 @@ use crate::World;
 /// How long one tile takes at the server's pace.
 pub const SCENE_STEP_MILLIS: u16 = 250;
 
+/// How many of the tiles nearest a spawn the first appearance of an actor searches before
+/// it follows the ring order past them. It is the window a resident's id can start in, so
+/// a town of a few dozen keeps every first appearance near the gate.
+const SPAWN_WINDOW: usize = 64;
+
 /// A world activity a walking actor may keep while they walk. Everything else is work
 /// that owns the body, and movement is refused while it runs.
 pub fn movement_allowed(action: Option<&Action>) -> bool {
@@ -36,6 +41,32 @@ impl ScenePresence {
         let exit = from.and_then(|from| scene.exits.iter().find(|exit| exit.to == from));
         let (at, facing) = exit.map_or_else(|| (scene.spawns[0].at, scene.spawns[0].facing), |exit| (exit.at, Self::inward(scene, exit.at)));
         Self { scene: scene.id, at, facing, motion: None, motion_gen: 0, walk_of: None }
+    }
+
+    /// The tile an actor takes on first appearance: the nearest free walkable tile to the
+    /// spawn, with the search starting at a place their id names so two arrivals do not
+    /// both crowd the gate. The choice depends only on the scene, the actor id and who
+    /// already stands there, and is stored on the presence from then on.
+    pub(crate) fn arrival(scene: &SceneDef, id: PlayerId, occupied: impl Fn(TilePoint) -> bool) -> Self {
+        let spawn = &scene.spawns[0];
+        let at = Self::spawn_tile(scene, id, &occupied).unwrap_or(spawn.at);
+        Self { scene: scene.id, at, facing: spawn.facing, motion: None, motion_gen: 0, walk_of: None }
+    }
+
+    fn spawn_tile(scene: &SceneDef, id: PlayerId, occupied: &impl Fn(TilePoint) -> bool) -> Option<TilePoint> {
+        let spawn = scene.spawns[0].at;
+        let mut candidates = Vec::new();
+        for y in 0..scene.height {
+            for x in 0..scene.width {
+                let point = TilePoint::new(x, y);
+                if scene.walkable(point) { candidates.push(point); }
+            }
+        }
+        candidates.sort_by_key(|point| (spawn.x.abs_diff(point.x).max(spawn.y.abs_diff(point.y)), point.y, point.x));
+        if candidates.is_empty() { return None; }
+        let window = candidates.len().min(SPAWN_WINDOW);
+        let start = usize::try_from(id.0).expect("actor id fits in usize") % window;
+        candidates[start..].iter().chain(&candidates[..start]).copied().find(|point| !occupied(*point))
     }
 
     fn validate(&self, scene: &SceneDef) -> Result<(), String> {
@@ -74,7 +105,15 @@ impl World {
     /// the gate they arrived by.
     pub(crate) fn enter_scene(&mut self, id: PlayerId, from: Option<LocationId>) {
         let location = self.players[id.index()].body.location;
-        self.players[id.index()].scene = self.content.scene_at(location).map(|scene| ScenePresence::entry(scene, from));
+        self.players[id.index()].scene = self.scene_entry(id, location, from);
+    }
+
+    pub(crate) fn scene_entry(&self, id: PlayerId, location: LocationId, from: Option<LocationId>) -> Option<ScenePresence> {
+        let scene = self.content.scene_at(location)?;
+        Some(match from {
+            Some(from) => ScenePresence::entry(scene, Some(from)),
+            None => ScenePresence::arrival(scene, id, |point| self.players.iter().any(|player| player.id != id && player.is_alive() && player.scene.as_ref().is_some_and(|presence| presence.scene == scene.id && presence.at == point))),
+        })
     }
 
     /// The scene and everyone the observer can plainly see in it, or none when the observer

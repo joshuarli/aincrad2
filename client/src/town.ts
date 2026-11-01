@@ -23,15 +23,15 @@ const ZOOMS = [1, 2, 3] as const;
 // Sub-tile fan for actors whose authoritative tiles agree. The tile stays the truth;
 // the offset only keeps a crowd of real people from drawing as one.
 const FAN: ReadonlyArray<{ x: number; y: number }> = [
-  { x: -16, y: -14 },
-  { x: 0, y: -14 },
-  { x: 16, y: -14 },
-  { x: -16, y: 0 },
+  { x: -23, y: -19 },
+  { x: 0, y: -19 },
+  { x: 23, y: -19 },
+  { x: -23, y: 0 },
   { x: 0, y: 0 },
-  { x: 16, y: 0 },
-  { x: -16, y: 14 },
-  { x: 0, y: 14 },
-  { x: 16, y: 14 },
+  { x: 23, y: 0 },
+  { x: -23, y: 19 },
+  { x: 0, y: 19 },
+  { x: 23, y: 19 },
 ];
 
 const ANCHOR_COLOUR: Record<string, string> = {
