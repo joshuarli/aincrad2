@@ -2,8 +2,10 @@ import Phaser from "phaser";
 
 import { loadCatalog } from "./catalog";
 import { realm, profile } from "./config";
-import { loadRealm } from "./gateway";
-import { TownScene } from "./town";
+import { loadRealm, readObservation, readReceipt, submitMove, type Receipt, type Snapshot } from "./gateway";
+import { TownScene, type TownSession } from "./town";
+
+const TERMINAL: ReadonlyArray<Receipt["state"]> = ["applied", "rejected", "superseded", "expired"];
 
 function element<T extends HTMLElement>(id: string): T {
   const found = document.getElementById(id);
@@ -19,22 +21,92 @@ function failure(error: unknown): string {
   return String(error);
 }
 
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+}
+
 async function boot(): Promise<void> {
   const status = element<HTMLDivElement>("status");
   const hud = element<HTMLElement>("hud");
   const detail = element<HTMLDivElement>("hud-detail");
+  const notice = element<HTMLDivElement>("notice");
+  const noticeTimer = { current: 0 };
+
+  const report = (text: string, error = false): void => {
+    window.clearTimeout(noticeTimer.current);
+    notice.textContent = text;
+    notice.classList.toggle("error", error);
+    notice.hidden = text.length === 0;
+    if (!error) noticeTimer.current = window.setTimeout(() => {
+      notice.hidden = true;
+    }, 4_000);
+  };
+
   try {
-    const [catalog, state] = await Promise.all([loadCatalog(), loadRealm(realm, profile)]);
-    if (catalog.release !== state.identity.release) {
-      throw new Error(`scene catalog release ${catalog.release.slice(0, 12)} differs from the realm release ${state.identity.release.slice(0, 12)}; run make mvp-client`);
+    const [catalog, first] = await Promise.all([loadCatalog(), loadRealm(realm, profile)]);
+    if (catalog.release !== first.identity.release) {
+      throw new Error(`scene catalog release ${catalog.release.slice(0, 12)} differs from the realm release ${first.identity.release.slice(0, 12)}; run make mvp-client`);
     }
-    const scene = catalog.scenes.find((candidate) => candidate.location === state.observation.self.location);
+    const observed = first.observation.scene;
+    const location = observed?.location ?? first.observation.self.location;
+    const scene = catalog.scenes.find((candidate) => candidate.location === location);
     if (scene === undefined) {
-      throw new Error(`${state.observation.self.name} is at location ${state.observation.self.location}, which has no compiled scene yet`);
+      throw new Error(`${first.observation.self.name} is at location ${location}, which has no compiled scene yet`);
     }
-    detail.textContent = `${scene.location_name} · ${state.observation.self.name} · release ${catalog.release.slice(0, 12)} · map ${scene.map_digest.slice(0, 12)} · revision ${scene.revision}`;
+    if (observed != null && observed.map_digest !== scene.map_digest) {
+      throw new Error(`the realm's scene digest ${observed.map_digest.slice(0, 12)} differs from the loaded map ${scene.map_digest.slice(0, 12)}`);
+    }
+
+    detail.textContent = `${scene.location_name} · ${first.observation.self.name}`;
     hud.hidden = false;
     status.hidden = true;
+
+    const session: TownSession = {
+      snapshot: first,
+      receivedAt: performance.now(),
+      move: requestMove,
+      report,
+    };
+
+    let pending: { x: number; y: number } | null = null;
+    let busy = false;
+    const pump = async (): Promise<void> => {
+      const snapshot = session.snapshot;
+      if (busy || pending === null || snapshot === null) return;
+      const observedNow = snapshot.observation.scene;
+      if (observedNow === null || observedNow === undefined) {
+        pending = null;
+        report("You are not standing in a scene.", true);
+        return;
+      }
+      const target = pending;
+      pending = null;
+      busy = true;
+      try {
+        const requestId = crypto.randomUUID();
+        let receipt = await submitMove(realm, profile, snapshot.identity.actor, snapshot.identity.generation, observedNow.scene, target, snapshot.now, requestId);
+        for (let attempt = 0; attempt < 25 && !TERMINAL.includes(receipt.state); attempt += 1) {
+          await delay(80);
+          receipt = await readReceipt(realm, profile, requestId);
+        }
+        if (receipt.state === "rejected") {
+          report(`Cannot walk there: ${receipt.reason ?? "refused"}`, true);
+        } else if (receipt.state === "expired") {
+          report("The walk expired before it was admitted.", true);
+        }
+      } catch (error) {
+        report(failure(error), true);
+      } finally {
+        busy = false;
+      }
+      if (pending !== null) void pump();
+    };
+    function requestMove(to: { x: number; y: number }): void {
+      if (session.snapshot === null) return;
+      pending = to;
+      void pump();
+    }
+
     new Phaser.Game({
       type: Phaser.AUTO,
       parent: "game",
@@ -42,8 +114,23 @@ async function boot(): Promise<void> {
       pixelArt: true,
       render: { antialias: false },
       scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: window.innerWidth, height: window.innerHeight },
-      scene: [new TownScene({ scene, actorName: state.observation.self.name })],
+      scene: [new TownScene({ scene, actorName: first.observation.self.name, session })],
     });
+
+    const poll = async (): Promise<void> => {
+      try {
+        const fresh: Snapshot = await readObservation(realm, profile);
+        session.snapshot = fresh;
+        session.receivedAt = performance.now();
+        const here = fresh.observation.scene;
+        const place = here === null || here === undefined ? "On the road" : catalog.scenes.find((candidate) => candidate.scene === here.scene)?.location_name ?? scene.location_name;
+        detail.textContent = `${place} · ${fresh.observation.self.name}`;
+      } catch (error) {
+        report(failure(error), true);
+      }
+      window.setTimeout(() => void poll(), busy || pending !== null ? 150 : 400);
+    };
+    window.setTimeout(() => void poll(), 400);
   } catch (error) {
     status.hidden = false;
     status.classList.add("error");

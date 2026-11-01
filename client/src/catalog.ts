@@ -1,9 +1,6 @@
-export interface TilePoint {
-  x: number;
-  y: number;
-}
+import type { Facing, TilePoint } from "@aincrad/sdk/protocol";
 
-export type Facing = "north" | "east" | "south" | "west";
+export type { Facing, TilePoint };
 
 export interface SceneSpawn {
   name: string;

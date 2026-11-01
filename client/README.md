@@ -30,18 +30,22 @@ make mvp-client-build
 
 | Input | Action |
 |---|---|
-| WASD / arrow keys | Pan the camera |
-| Mouse wheel | Zoom from 0.65x to 2.5x |
-| R | Recentre on the placeholder avatar |
-| F | Fit the whole town |
+| Click a tile | Walk there by the deterministic server path |
+| WASD / arrow keys | Step one tile in that direction |
+| Mouse wheel | Zoom 1x, 2x or 3x, always integer scaling |
 
-The avatar is a placeholder at the scene's authored arrival spawn. It does not move, and its
-screen position is not a world position.
+The avatar is the claimed actor. It moves only from the authoritative `SceneMotion` in the next
+observation; the client interpolates the segment between its server endpoints and reconciles to
+every newer snapshot. There is no local prediction, no client pathfinding, and a refused move is
+shown from its receipt and changes nothing. The camera follows the interpolated position inside
+the scene bounds.
 
-## What it reads
+## What it reads and writes
 
 - `GET /v1/realms/:realm/profiles/:profile` for the active identity and release.
-- `GET /v1/realms/:realm/profiles/:profile/observation` for the actor's name and location.
+- `GET /v1/realms/:realm/profiles/:profile/observation` for the actor, scene and motion.
+- `POST /v1/realms/:realm/profiles/:profile/commands` with `intent: { move: { scene, to } }`.
+- `GET /v1/realms/:realm/profiles/:profile/commands/:request_id` polls the receipt.
 - `scene/catalog.json`, exported by `a2-cardinal scene export` from the current release.
 
 The client refuses to render when the catalog release differs from the realm release, when the
@@ -53,6 +57,6 @@ scene. It never falls back to a captured map.
 All tile, avatar and label art is drawn procedurally in `src/textures.ts`. There are no copied maps
 or third-party sprite sheets. Phaser 3.90.0 is MIT licensed; see [assets/LICENSES.md](assets/LICENSES.md).
 
-M2 is static presentation. There is no local movement, collision, interaction, dialogue, combat,
-vendor or inventory UI. Those arrive with the authoritative scene projection and movement slices.
-The town is Tolbana only; another location shows an explicit out-of-scope message.
+M3 renders the observer only. Other actors, interaction, dialogue, combat, vendors and inventory
+arrive with later slices. The town is Tolbana only; a location without a compiled scene shows an
+explicit out-of-scope message. The exits are labelled geometry, not a travel UI.

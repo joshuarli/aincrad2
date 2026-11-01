@@ -3,6 +3,7 @@ import Phaser from "phaser";
 export const TILE = 32;
 export const TILE_ATLAS = "town-tiles";
 export const AVATAR = "placeholder-avatar";
+export const AVATAR_WALK = "placeholder-avatar-walk";
 
 export const TILE_ORDER = [
   "floor",
@@ -216,25 +217,32 @@ export function createTileAtlas(scene: Phaser.Scene): void {
   texture.refresh();
 }
 
-export function createAvatar(scene: Phaser.Scene): void {
-  if (scene.textures.exists(AVATAR)) return;
-  const texture = scene.textures.createCanvas(AVATAR, 28, 36);
-  if (texture === null) throw new Error("could not create the avatar texture");
-  const context = texture.context;
+function drawAvatar(context: CanvasRenderingContext2D, step: number): void {
   context.clearRect(0, 0, 28, 36);
   fill(context, "rgba(0,0,0,0.28)", 3, 31, 22, 4);
   fill(context, "#1f2530", 6, 15, 16, 15);
   fill(context, "#2c3442", 7, 16, 14, 10);
-  fill(context, "#14181f", 8, 24, 5, 8);
-  fill(context, "#14181f", 16, 24, 5, 8);
+  const left = step === 0 ? 24 : 25;
+  const right = step === 0 ? 25 : 24;
+  fill(context, "#14181f", 8, left, 5, 8);
+  fill(context, "#14181f", 16, right, 5, 8);
   fill(context, "#b98362", 9, 6, 10, 10);
   fill(context, "#1c1a1a", 7, 2, 14, 8);
   fill(context, "#2b2726", 6, 4, 4, 10);
   fill(context, "#2b2726", 19, 4, 4, 10);
   fill(context, "#d8c9a4", 11, 10, 2, 2);
   fill(context, "#d8c9a4", 17, 10, 2, 2);
-  fill(context, "#3a4250", 5, 17, 3, 12);
+  fill(context, "#3a4250", 5, step === 0 ? 17 : 18, 3, 12);
   fill(context, "#c7ced8", 21, 14, 2, 15);
   fill(context, "#8a6a3f", 20, 15, 4, 2);
-  texture.refresh();
+}
+
+export function createAvatar(scene: Phaser.Scene): void {
+  for (const [name, step] of [[AVATAR, 0], [AVATAR_WALK, 1]] as const) {
+    if (scene.textures.exists(name)) continue;
+    const texture = scene.textures.createCanvas(name, 28, 36);
+    if (texture === null) throw new Error(`could not create the ${name} texture`);
+    drawAvatar(texture.context, step);
+    texture.refresh();
+  }
 }

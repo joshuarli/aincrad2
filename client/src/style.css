@@ -54,6 +54,21 @@ body {
   color: #a38f70;
 }
 
+#notice {
+  margin-top: 5px;
+  padding: 4px 6px;
+  border-left: 2px solid #c9a35e;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #f0d9a7;
+  background: rgb(58 42 24 / 55%);
+}
+
+#notice.error {
+  border-left-color: #c46a4f;
+  color: #f0b9a4;
+}
+
 #status {
   position: absolute;
   inset: 0;
