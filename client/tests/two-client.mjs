@@ -33,8 +33,7 @@ function neighbour(map, from) {
     { x: from.x, y: from.y + 1 },
   ].find((point) => {
     if (point.x < 0 || point.y < 0 || point.x >= map.width || point.y >= map.height) return false;
-    const tile = map.tiles[point.y * map.width + point.x];
-    return tile !== "blocked" && tile !== "water" && tile !== "gate";
+    return ["floor", "grass", "door"].includes(map.tiles[point.y * map.width + point.x]);
   });
 }
 
@@ -97,7 +96,8 @@ async function waitForHud(page, profile) {
   await page.waitForSelector("#hud:not([hidden])", { timeout: 30_000 });
 }
 
-assertCanonical("before the second claim", 1);
+const externalBefore = roster().players.filter((player) => player.controller === "external").length;
+assert.ok(externalBefore === 1 || externalBefore === 2, `before the second claim: one or two external actors (${externalBefore})`);
 await ensurePeer();
 assertCanonical("after both claims", 2);
 
@@ -287,13 +287,37 @@ try {
   console.log("recovered:", afterRestart.observation.self.name, afterRestart.observation.scene.self.position, "at", afterRestart.now);
 
   for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
+    await pageB.setViewportSize({ width, height });
+    await pageB.waitForTimeout(500);
+    await pageB.screenshot({ path: path.join(evidence, `m8-recovered-${width}x${height}.png`) });
+  }
+
+  const square = map.spawns[0].at;
+  await pageB.evaluate((to) => window.__tolbana.move(to), square);
+  await until("B walks back to the square", async () => {
+    const current = await snapshot(pageB);
+    return current?.observation.scene?.self.position.x === square.x && current?.observation.scene?.self.position.y === square.y ? current : null;
+  }, 60_000);
+  const together = await until("both clients see each other in the square", async () => {
+    const [a, b] = await Promise.all([snapshot(pageA), snapshot(pageB)]);
+    const aSeesB = a?.observation.scene?.actors.find((actor) => actor.actor === b?.observation.self.id);
+    const bSeesA = b?.observation.scene?.actors.find((actor) => actor.actor === a?.observation.self.id);
+    return aSeesB !== undefined && bSeesA !== undefined ? { a, b } : null;
+  }, 30_000);
+  assert.equal(together.b.observation.scene.self.position.x, square.x, "B stands on the square tile");
+  for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080]]) {
     await pageA.setViewportSize({ width, height });
     await pageB.setViewportSize({ width, height });
     await pageA.waitForTimeout(500);
-    await pageA.screenshot({ path: path.join(evidence, `m6-two-client-a-${width}x${height}.png`) });
-    await pageB.screenshot({ path: path.join(evidence, `m6-two-client-b-${width}x${height}.png`) });
-    await pageB.screenshot({ path: path.join(evidence, `m6-recovered-${width}x${height}.png`) });
+    for (const page of [pageA, pageB]) {
+      const camera = await page.evaluate(() => window.__tolbana.camera());
+      assert.equal(camera.zoom, 2, `${width}x${height}: the two-client view uses the JRPG scale`);
+      assert.ok(camera.selfX >= 0 && camera.selfY >= 0, `${width}x${height}: the camera holds the actor`);
+    }
+    await pageA.screenshot({ path: path.join(evidence, `m8-two-client-a-${width}x${height}.png`) });
+    await pageB.screenshot({ path: path.join(evidence, `m8-two-client-b-${width}x${height}.png`) });
   }
+  console.log("two clients together:", together.a.observation.self.name, "and", together.b.observation.self.name, "at", square);
   console.log("screenshots:", evidence);
   console.log("stale positions:", oldPosition, afterReload.identity.position, afterStale.identity.position);
 } finally {

@@ -30,6 +30,8 @@ export interface TownSession {
   shop(vendor: number): void;
   report(text: string, error?: boolean): void;
   selected(): number | null;
+  windowOpen(): boolean;
+  placeWindow(top: boolean): void;
 }
 
 export interface TownData {
@@ -39,6 +41,8 @@ export interface TownData {
 }
 
 const ZOOMS = [1, 2, 3] as const;
+const DEFAULT_ZOOM_INDEX = 1;
+const OPEN_WINDOW_ANCHOR = 0.36;
 const LIGHT_STOPS: ReadonlyArray<{ at: number; color: [number, number, number]; alpha: number }> = [
   { at: 0, color: [14, 22, 44], alpha: 0.4 },
   { at: 300, color: [54, 45, 80], alpha: 0.28 },
@@ -124,12 +128,16 @@ export class TownScene extends Phaser.Scene {
   private overlay: Phaser.GameObjects.Rectangle | null = null;
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private wasd!: Record<string, Phaser.Input.Keyboard.Key>;
-  private zoomIndex = 0;
+  private zoomIndex = DEFAULT_ZOOM_INDEX;
+  private anchorY = 0.5;
+  private padX = -1;
+  private padY = -1;
   private hovered: number | null = null;
   private focus = { x: 0, y: 0 };
   private waterPhase = 0;
   private waterAt = 0;
   private minute = -1;
+  private windowWasOpen = false;
 
   constructor(town: TownData) {
     super("tolbana");
@@ -202,7 +210,27 @@ export class TownScene extends Phaser.Scene {
       this.sprites.delete(id);
     }
     this.showAnchorLabels(scene.self.position);
+    this.placeWindowIfChanged();
     this.focusCamera(false);
+  }
+
+  private placeWindowIfChanged(): void {
+    const open = this.town.session.windowOpen();
+    if (open === this.windowWasOpen) return;
+    this.windowWasOpen = open;
+    this.town.session.placeWindow(open && this.projectedWindowY() > this.cameras.main.height - 330);
+  }
+
+  private projectedWindowY(): number {
+    const camera = this.cameras.main;
+    const self = this.sprites.get(this.town.session.snapshot?.observation.scene?.self.actor ?? -1);
+    if (self === undefined) return 0;
+    const viewH = camera.height / camera.zoom;
+    const minScroll = (viewH - camera.height) / 2;
+    const maxScroll = minScroll + this.worldHeight - viewH;
+    const desired = self.image.y + (0.5 - OPEN_WINDOW_ANCHOR) * viewH - camera.height / 2;
+    const scroll = Phaser.Math.Clamp(desired, minScroll, maxScroll);
+    return (self.image.y - (scroll + (camera.height - viewH) / 2)) * camera.zoom;
   }
 
   private drawActor(actor: SceneActor, at: number, isSelf: boolean, emphasized: boolean, offset: { x: number; y: number }): void {
@@ -421,6 +449,7 @@ export class TownScene extends Phaser.Scene {
   private bindCamera(): void {
     const camera = this.cameras.main;
     camera.setZoom(ZOOMS[this.zoomIndex]);
+    camera.setBounds(0, 0, this.worldWidth, this.worldHeight);
     camera.roundPixels = true;
     camera.setSize(this.scale.width, this.scale.height);
     const spawn = this.town.scene.spawns[0];
@@ -435,6 +464,25 @@ export class TownScene extends Phaser.Scene {
     });
   }
 
+  cameraState(): { zoom: number; scrollX: number; scrollY: number; focusX: number; focusY: number; selfX: number; selfY: number; anchorY: number; width: number; height: number; viewWidth: number; viewHeight: number } {
+    const camera = this.cameras.main;
+    const self = this.sprites.get(this.town.session.snapshot?.observation.scene?.self.actor ?? -1);
+    return {
+      zoom: camera.zoom,
+      scrollX: camera.scrollX,
+      scrollY: camera.scrollY,
+      focusX: this.focus.x,
+      focusY: this.focus.y,
+      selfX: self?.image.x ?? -1,
+      selfY: self?.image.y ?? -1,
+      anchorY: this.anchorY,
+      width: camera.width,
+      height: camera.height,
+      viewWidth: camera.width / camera.zoom,
+      viewHeight: camera.height / camera.zoom,
+    };
+  }
+
   private focusCamera(immediate: boolean): void {
     const camera = this.cameras.main;
     const self = this.sprites.get(this.town.session.snapshot?.observation.scene?.self.actor ?? -1);
@@ -442,11 +490,18 @@ export class TownScene extends Phaser.Scene {
     this.focus = immediate
       ? desired
       : { x: Phaser.Math.Linear(this.focus.x, desired.x, 0.16), y: Phaser.Math.Linear(this.focus.y, desired.y, 0.16) };
+    const desiredAnchor = this.town.session.windowOpen() ? OPEN_WINDOW_ANCHOR : 0.5;
+    this.anchorY = immediate ? desiredAnchor : Phaser.Math.Linear(this.anchorY, desiredAnchor, 0.12);
     const viewW = camera.width / camera.zoom;
     const viewH = camera.height / camera.zoom;
-    const scrollX = viewW >= this.worldWidth ? (this.worldWidth - viewW) / 2 : Phaser.Math.Clamp(this.focus.x - viewW / 2, 0, this.worldWidth - viewW);
-    const scrollY = viewH >= this.worldHeight ? (this.worldHeight - viewH) / 2 : Phaser.Math.Clamp(this.focus.y - viewH / 2, 0, this.worldHeight - viewH);
-    camera.setScroll(Math.round(scrollX), Math.round(scrollY));
+    const padX = Math.max(0, (viewW - this.worldWidth) / 2);
+    const padY = Math.max(0, (viewH - this.worldHeight) / 2);
+    if (padX !== this.padX || padY !== this.padY) {
+      this.padX = padX;
+      this.padY = padY;
+      camera.setBounds(-padX, -padY, this.worldWidth + padX * 2, this.worldHeight + padY * 2);
+    }
+    camera.centerOn(this.focus.x, this.focus.y + (0.5 - this.anchorY) * viewH);
   }
 
   private bindInput(): void {

@@ -26,7 +26,8 @@ make mvp-client-build
 
 `make mvp-scene` alone regenerates `client/public/scene/catalog.json` from
 `target/mvp/current`. The file is a build artifact and is not committed. `make mvp-shots` runs the
-presentation harness in `tests/m7-shots.mjs` against a live realm.
+presentation harness in `tests/m8-shots.mjs` against a live realm; it does not buy. The applied-shop
+run is `npm --prefix client run test:purchase`, which can wait for the actor's next decision.
 
 ## Controls
 
@@ -36,7 +37,7 @@ presentation harness in `tests/m7-shots.mjs` against a live realm.
 | WASD / arrow keys | Step one tile in that direction |
 | E or the prompt | Talk to the nearest resident, or open the nearest shop |
 | Escape | Close the dialogue or shop window |
-| Mouse wheel | Zoom 1x, 2x or 3x, always integer scaling |
+| Mouse wheel | Zoom 1x, 2x or 3x, always integer scaling; starts at 2x |
 | F2 | Toggle the development readout and numeric inspection facts |
 
 The avatar is the claimed actor. It moves only from the authoritative `SceneMotion` in the next
@@ -48,7 +49,8 @@ clamps to the scene bounds.
 Names are shown for the player, the hovered resident and the opened resident. A gold ring marks the
 hovered or selected resident. The dialogue window draws a portrait from the actor's appearance and
 offers only the social acts the observation lists. The shop window lists the current stock, purse
-and quote and keeps the receipt path of the server.
+and quote and keeps the receipt path of the server. An open window lifts the actor; when the bottom
+of the map would leave them behind the window, the window moves to the top instead.
 
 ## Presentation
 

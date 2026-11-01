@@ -133,6 +133,7 @@ async function boot(): Promise<void> {
     status.hidden = true;
 
     let panel: InteractionPanel | null = null;
+    let town: TownScene | null = null;
     const session: TownSession = {
       snapshot: first,
       receivedAt: performance.now(),
@@ -141,6 +142,8 @@ async function boot(): Promise<void> {
       shop: (vendor) => panel?.openShop(vendor),
       report,
       selected: () => panel?.selectedActor() ?? null,
+      windowOpen: () => panel?.isOpen() ?? false,
+      placeWindow: (top) => panel?.placeWindow(top),
     };
     if (import.meta.env.DEV) {
       (window as unknown as { __tolbana?: unknown }).__tolbana = {
@@ -153,6 +156,7 @@ async function boot(): Promise<void> {
         openShop: (vendor: number) => panel?.openShop(vendor),
         close: () => panel?.close(),
         setDev: (dev: boolean) => panel?.setDev(dev),
+        camera: () => town?.cameraState() ?? null,
       };
     }
 
@@ -246,6 +250,7 @@ async function boot(): Promise<void> {
     });
     element<HTMLElement>("prompt").addEventListener("click", () => panel?.interact());
 
+    town = new TownScene({ scene, actorName: first.observation.self.name, session });
     new Phaser.Game({
       type: Phaser.AUTO,
       parent: "game",
@@ -253,7 +258,7 @@ async function boot(): Promise<void> {
       pixelArt: true,
       render: { antialias: false },
       scale: { mode: Phaser.Scale.RESIZE, autoCenter: Phaser.Scale.CENTER_BOTH, width: window.innerWidth, height: window.innerHeight },
-      scene: [new TownScene({ scene, actorName: first.observation.self.name, session })],
+      scene: [town],
     });
 
     const poll = async (): Promise<void> => {

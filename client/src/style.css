@@ -191,6 +191,15 @@ body {
   display: none;
 }
 
+body.panel-top #panel {
+  top: 14px;
+  bottom: auto;
+}
+
+body.panel-top #hud {
+  visibility: hidden;
+}
+
 #panel::before {
   content: "";
   position: absolute;

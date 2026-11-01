@@ -182,6 +182,14 @@ export class InteractionPanel {
     return this.mode?.kind === "actor" ? this.mode.actor : null;
   }
 
+  isOpen(): boolean {
+    return this.mode !== null;
+  }
+
+  placeWindow(top: boolean): void {
+    document.body.classList.toggle("panel-top", top);
+  }
+
   setDev(dev: boolean): void {
     this.dev = dev;
     document.body.classList.toggle("dev", dev);
