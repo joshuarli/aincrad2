@@ -190,7 +190,10 @@ impl World {
             None=>for edge in &self.content.edges {take_way(edge);},
         }
         let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
-            vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
+            vendors:match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
+                Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
+                None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
+            },
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|q.id).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),routes,barred};
         if !player.is_alive(){here.inn=None;here.players.clear();here.vendors.clear();here.quest_givers.clear();here.landmarks.clear();here.routes.clear();here.barred.clear();}

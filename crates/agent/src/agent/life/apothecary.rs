@@ -70,7 +70,10 @@ fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
             let room=home_store_room(view,content,place.id);
             let stows=room>0&&(spare.iter().find(|amount|**amount>0).is_some_and(|amount|amount.div_ceil(per)<=room)
                 ||raw.first().is_some_and(|held|content.item_places(held.kind,u32::from(held.qty))<=room));
-            let sells=content.vendors.iter().any(|vendor|vendor.location==place.id&&!content.is_retired(vendor.id))
+            let sells=match content.runtime.vendors_at(place.id,content.vendors.len()) {
+                Some(ids)=>ids.iter().any(|id|!content.is_retired(*id)),
+                None=>content.vendors.iter().any(|vendor|vendor.location==place.id&&!content.is_retired(vendor.id)),
+            }
                 &&(has_stock&&content.stock_market(place.id).is_some()||!raw.is_empty());
             stows||sells
         })

@@ -706,7 +706,10 @@ impl World {
                 Some(i32::from(table.groups.iter().filter_map(|g|self.content.monsters[g.monster.index()].drops.iter().find(|d|u32::from(d.item.0)==key.b).map(|d|d.quantity).or_else(||carried(g.monster))).max().unwrap_or(0)))
             },
             Truth::QuestAvailable=>self.content.quests.get(usize::try_from(key.b).ok()?).map(|q|i32::from(u32::from(q.location.0)==key.a)),
-            Truth::VendorPrice=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::try_from(s.price).expect("a vendor price fits a belief")),
+            Truth::VendorPrice=>match u16::try_from(key.a).ok().and_then(|at|self.content.runtime.vendors_at(LocationId(at),self.content.vendors.len())) {
+                Some(ids)=>ids.iter().flat_map(|id|&self.content.vendors[id.index()].stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::try_from(s.price).expect("a vendor price fits a belief")),
+                None=>self.content.vendors.iter().filter(|v|u32::from(v.location.0)==key.a).flat_map(|v|&v.stock).find(|s|u32::from(s.item.0)==key.b).map(|s|i32::try_from(s.price).expect("a vendor price fits a belief")),
+            },
             Truth::MarketPrice=> {
                 let prices=self.market.get(usize::try_from(key.a).ok()?)?;
                 if prices.is_empty(){return None;}
