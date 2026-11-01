@@ -115,14 +115,9 @@ fn plain_meal(view: &AgentView<'_>, content: &Content) -> u32 {
     let is_dish = |kind: ItemKindId| content.items[kind.index()].kind == ItemKind::Food;
     view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.kind) && stock.buy_price > 0).map(|stock| stock.buy_price)
         .chain(view.here.life.counters.iter().flat_map(|counter| &counter.servings).filter(|serving| is_dish(serving.kind) && serving.price > 0).map(|serving| serving.price)).min()
-        .or_else(|| content.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| is_dish(stock.item) && stock.price > 0).map(|stock| u32::from(stock.price)).min())
+        .or_else(|| content.runtime.cheapest_pack_meal())
         // Where nobody sells a meal, it is what cooking one costs.
         .or_else(|| making::plain_cooking_cost(content)).unwrap_or(0)
-}
-/// What a bunk costs at a place for a stay not yet paid for.
-fn bunk_price(content: &Content, at: LocationId) -> u32 {
-    let price = u32::from(content.locations[at.index()].inn_price);
-    content.household.bed(Lodging::Bunk).map_or(price, |bed| u32::try_from(a2_base::fixed::mul_div(i64::from(price), i64::from(bed.price), 1000)).expect("a bed's price fits"))
 }
 /// What a night costs this person: a seventh of their week's rent if they have a home,
 /// otherwise a bunk where they stand, or the cheapest inn of the pack when they stand
@@ -130,8 +125,8 @@ fn bunk_price(content: &Content, at: LocationId) -> u32 {
 /// has to cover the nights after it.
 fn plain_bed(view: &AgentView<'_>, content: &Content) -> u32 {
     if let Some(home) = &view.me.home { return home.share.div_ceil(7); }
-    if content.locations[view.me.location.index()].safe { return bunk_price(content, view.me.location); }
-    content.locations.iter().filter(|place| place.safe && place.inn_price > 0).map(|place| bunk_price(content, place.id)).min().unwrap_or(0)
+    if content.locations[view.me.location.index()].safe { return content.bunk_price(view.me.location); }
+    content.runtime.cheapest_safe_bunk()
 }
 /// What this person's purse allows them. Someone with a home keeps the whole of the
 /// week's rent to come back, and whatever they are behind with: it falls due at once.
@@ -441,7 +436,7 @@ mod tests {
     use super::*;
     use a2_base::ids::*;
     use a2_base::Permille;
-    use a2_content::{ItemKindDef, ItemRarity, ScaleDef, ScaleRung};
+    use a2_content::{ItemKindDef, ItemRarity, ScaleDef, ScaleRung, VendorDef, VendorStockDef};
     use a2_protocol::*;
     use crate::agent::fixtures::{pack, subjective, view};
     use crate::agent::Deliberation;
@@ -500,6 +495,15 @@ mod tests {
         actor.here.vendors = vec![VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: bread, buy_price: 4, sell_price: 1 }], buyback: Vec::new(), services: Vec::new() }];
         let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
         assert_eq!((purse.board, purse.bed, purse.keep, purse.spare(), purse.hard_up()), (8, 10, 54, 46, false));
+        // Away from the town, the cheapest meal and safe bunk of the pack stand in for what is not sold here.
+        content.vendors.push(VendorDef { id: VendorId(u16::try_from(content.vendors.len()).unwrap()), name: "Bakery".into(), location: LocationId(0), smith: false, stock: vec![VendorStockDef { item: bread, price: 4 }] });
+        actor.me.location = LocationId(1);
+        actor.here.location = LocationId(1);
+        actor.here.vendors.clear();
+        let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
+        assert_eq!((purse.board, purse.bed), (8, 10), "a meal and a bed away from where either is sold");
+        actor.me.location = LocationId(0);
+        actor.here.location = LocationId(0);
         actor.me.col = 53;
         let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
         assert_eq!((purse.spare(), purse.hard_up()), (0, true));

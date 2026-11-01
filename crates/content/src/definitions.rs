@@ -959,6 +959,11 @@ impl crate::Content {
     pub fn feast_on(&self,day:u32)->Option<&FeastDayDef> { let of_year=day%DAYS_PER_YEAR; self.feast_days.iter().find(|feast|u32::from(feast.day_of_year)==of_year) }
     /// The town or village a place is, where the pack says what it has.
     pub fn town(&self,location:LocationId)->Option<&TownDef> { self.towns.iter().find(|town|town.location==location) }
+    /// What a bunk at a place costs a stay not yet paid for.
+    pub fn bunk_price(&self,location:LocationId)->u32 {
+        let price=u32::from(self.locations[location.index()].inn_price);
+        self.household.bed(a2_base::Lodging::Bunk).map_or(price,|bed|u32::try_from(mul_div(i64::from(price),i64::from(bed.price),1000)).expect("a bed's price fits"))
+    }
     /// The grades a town's cellars add to or take from a drink a recipe makes when it is
     /// laid down there: the sum of what the town's cellars say of that kind of drink, and
     /// nothing for anything that is not a drink.

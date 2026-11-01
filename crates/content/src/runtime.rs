@@ -766,6 +766,10 @@ pub struct RuntimeRefs {
     /// craft slotted may still cook, which is a dozen of the pack's hundreds of recipes.
     plain_fare_recipes: Option<Vec<RecipeId>>,
     plain_fare: Option<Vec<bool>>,
+    /// The cheapest dish any shop in the pack sells, and the cheapest bunk at a safe place: what a
+    /// meal and a bed cost someone standing where neither is sold.
+    cheapest_pack_meal: Option<u32>,
+    cheapest_safe_bunk: u32,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -811,7 +815,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, hazard_positions: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -963,6 +967,12 @@ impl RuntimeRefs {
     pub fn plain_fare_recipes(&self) -> &[RecipeId] {
         self.plain_fare_recipes.as_deref().expect("resolve content runtime before querying plain fare recipes")
     }
+    /// The cheapest dish any shop in the pack sells, if one sells any.
+    #[inline]
+    pub fn cheapest_pack_meal(&self) -> Option<u32> { self.cheapest_pack_meal }
+    /// The cheapest bunk at a safe place of the pack.
+    #[inline]
+    pub fn cheapest_safe_bunk(&self) -> u32 { self.cheapest_safe_bunk }
     /// How many items the dish table was resolved against.
     #[inline]
     pub fn dish_table_len(&self) -> Option<usize> { self.dish_positions.as_ref().map(Vec::len) }
@@ -1276,6 +1286,8 @@ impl Content {
             Some(cooking) => runtime.recipes_for_skill(cooking).iter().copied().filter(|id| self.plain_fare(&self.recipes[id.index()])).collect(),
             None => Vec::new(),
         });
+        runtime.cheapest_pack_meal = self.vendors.iter().flat_map(|vendor| &vendor.stock).filter(|stock| self.items[stock.item.index()].kind == crate::ItemKind::Food && stock.price > 0).map(|stock| u32::from(stock.price)).min();
+        runtime.cheapest_safe_bunk = self.locations.iter().filter(|place| place.safe && place.inn_price > 0).map(|place| self.bunk_price(place.id)).min().unwrap_or(0);
         Ok(runtime)
     }
 
