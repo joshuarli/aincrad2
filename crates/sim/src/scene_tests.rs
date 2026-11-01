@@ -422,6 +422,21 @@ fn an_external_actor_must_stand_at_the_stall_to_buy() {
 }
 
 #[test]
+fn an_external_actor_must_stand_at_the_dwelling_to_rent_it() {
+    let mut world = world();
+    let player = PlayerId(0);
+    world.players[player.index()].controller = Controller::External(0);
+    let content = world.content.clone();
+    let scene = content.scene_at(world.players[player.index()].body.location).unwrap();
+    let dwelling = scene.anchors.iter().find_map(|anchor| match anchor.target {
+        a2_content::AnchorTarget::Dwelling(id) => Some(id),
+        _ => None,
+    }).expect("Tolbana has a dwelling anchor");
+    let report = world.apply(player, Turn { acts: vec![a2_protocol::Act::Rent { dwelling }], action: Action::Wait { minutes: 1 } });
+    assert_eq!(report.act_failures, vec![(0, Failure::TooFar)], "a client may not rent a house across the square");
+}
+
+#[test]
 fn an_external_actor_must_be_near_the_person_they_tell() {
     let mut world = world();
     let speaker = PlayerId(0);

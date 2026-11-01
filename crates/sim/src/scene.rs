@@ -216,9 +216,40 @@ impl World {
         if !matches!(self.players[id.index()].controller, Controller::External(_)) { return Ok(()); }
         match act {
             Act::Buy { vendor, .. } | Act::Sell { vendor, .. } | Act::BuyStock { vendor, .. } | Act::SellStock { vendor, .. } | Act::NpcService { vendor, .. } => self.vendor_reach(id, *vendor),
-            Act::Tell { to, .. } => self.scene_reach_between(id, *to),
+            Act::Tell { to, .. } | Act::Propose { to, .. } | Act::GiveGift { to, .. } | Act::GiveKeepsake { to, .. } | Act::PayFromPurse { to, .. } => self.scene_reach_between(id, *to),
+            Act::Order { keeper, .. } | Act::BuyRumour { keeper, .. } | Act::Review { keeper } => self.scene_reach_between(id, *keeper),
+            Act::Rent { dwelling } => self.dwelling_reach(id, *dwelling),
+            Act::KeepTavern | Act::LeaveTavern | Act::RunTab { .. } | Act::PostMenu { .. } | Act::TavernCredit { .. } | Act::TavernGuild { .. } | Act::PostRumours { .. } => self.tavern_reach(id),
+            Act::TakeQuest { quest } | Act::TurnIn { quest } => self.quest_reach(id, *quest),
             _ => Ok(()),
         }
+    }
+
+    fn anchor_reach(&self, id: PlayerId, anchor: Option<TilePoint>) -> Result<(), Failure> {
+        let (Some((_, point)), Some(anchor)) = (self.scene_point(id), anchor) else { return Ok(()); };
+        if point.x.abs_diff(anchor.x) > SCENE_REACH || point.y.abs_diff(anchor.y) > SCENE_REACH {
+            return Err(Failure::TooFar);
+        }
+        Ok(())
+    }
+
+    fn dwelling_reach(&self, id: PlayerId, dwelling: DwellingId) -> Result<(), Failure> {
+        let Some((scene_id, _)) = self.scene_point(id) else { return Ok(()); };
+        let scene = self.content.scenes.get(scene_id.index()).ok_or(Failure::NotAllowedHere)?;
+        self.anchor_reach(id, Self::dwelling_anchor(scene, dwelling))
+    }
+
+    fn tavern_reach(&self, id: PlayerId) -> Result<(), Failure> {
+        let Some((scene_id, _)) = self.scene_point(id) else { return Ok(()); };
+        let scene = self.content.scenes.get(scene_id.index()).ok_or(Failure::NotAllowedHere)?;
+        self.anchor_reach(id, Self::town_anchor(scene, scene.location, AnchorKind::Tavern))
+    }
+
+    fn quest_reach(&self, id: PlayerId, quest: QuestId) -> Result<(), Failure> {
+        let Some((scene_id, _)) = self.scene_point(id) else { return Ok(()); };
+        let scene = self.content.scenes.get(scene_id.index()).ok_or(Failure::NotAllowedHere)?;
+        let anchor = scene.anchors.iter().find(|anchor| matches!(anchor.target, AnchorTarget::Quest(id) if id == quest)).map(|anchor| anchor.at);
+        self.anchor_reach(id, anchor)
     }
 
     /// The stall an external actor names must be within reach of the tile they stand on.
