@@ -21,8 +21,20 @@ Owner decisions (2026-11-01):
   meet through the minute barrier, one minute late.
 
 Last accepted: SW0, SW1, SW5, SW2, SW3, SW4. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW6** barrier runtime by P8e's steps; the census and provisional ids are done
-(`51408691e`), the cheaply copied world comes next. It spans several sessions.
+`e4722201abbaec20`). Next: **SW6** barrier runtime by P8e's steps. It spans several sessions.
+Done: the census and provisional ids (`51408691e`); the cheaply copied world (`f7ab4ef2b`,
+`eba617373`, `dfda03117`): `World::company_copy` and `settle_copies`, per-person fields as
+`ByPerson` overlays, the chronicle, event queue and service log as a shared base plus the copy's
+own suffix, 52 cold fields behind `Shared`. `barrier-plan --census` rehearses every decision on a
+copy and its test requires the copy to end as the world does. On 500/5/3 the copy fell from
+1,366 µs to 30 µs a decision before the queue and services were shared; remeasure it and run the
+serial interleave (`.work/tmp/inter.sh`, base at `eba617373`) on `dfda03117`, which is not yet
+timed. Ledger, tallies and propagation stay cloned and merge as deltas. Wake units are not
+rehearsed yet (only decisions). Next step: the 68 outsider writes as deferred effects, starting
+with `minds.rs` `presume_of`, `incidents.rs` `hold_incident` and `social.rs:576`, `:582`; a copy
+needs to know its company to tell an outsider, and sites that use a deferred write's result
+(`hold_incident` returns `Kept`) need a decision each. Then the barrier scheduler, merge rules,
+claims, joins and fights.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
