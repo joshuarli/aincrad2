@@ -30,7 +30,6 @@ dependencies = [
  "a2-sim",
  "a2-story",
  "hashbrown",
- "miniz_oxide",
  "postcard",
  "serde",
  "zstd",
@@ -273,12 +272,6 @@ dependencies = [
  "serde",
  "serde_json",
 ]
-
-[[package]]
-name = "adler2"
-version = "2.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "arrayvec"
@@ -975,15 +968,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13345868cfa94eadafc067112ff29271380a820d5594d9ee6ba81a8d00ea5dc2"
 dependencies = [
  "serde",
-]
-
-[[package]]
-name = "miniz_oxide"
-version = "0.8.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3be647b768db090acb35d5ec5db2b0e1f1de11133ca123b9eacf5137868f892a"
-dependencies = [
- "adler2",
 ]
 
 [[package]]

@@ -364,7 +364,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
-    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.iter(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
+    let chronicle_storage_bytes = i64::try_from(crate::chronicle_storage::stored_len(world.chronicle.held(..),&content.fingerprint()).expect("chronicle storage encodes")).expect("stored chronicle size fits");
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));

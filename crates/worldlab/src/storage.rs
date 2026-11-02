@@ -9,7 +9,7 @@ use a2_sim::{PropagationHistory,World,state::ChronicleLog};
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 29;
+pub const RUN_FORMAT: u32 = 30;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -541,10 +541,18 @@ pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World
 
 /// Writes the run's two append-only histories, which every checkpoint holds a prefix of. It
 /// reads the world only, so it may run while other readers of the final world work.
+/// Writes the chronicle a frame at a time to a file beside its final name and moves it into place, so no whole-history
+/// buffer is built and a save that stops partway leaves no half-written history.
+fn write_chronicle(root:&Path,world:&World)->Result<()> {
+    let (path,partial)=(root.join("chronicle.bin"),root.join(format!("chronicle.bin.{}",std::process::id())));
+    let file=std::io::BufWriter::new(fs::File::create(&partial)?);
+    a2_analysis::chronicle_storage::write(world.chronicle.held(..),&world.content_fp,file)?;
+    fs::rename(&partial,&path)?;Ok(())
+}
 pub fn write_histories(root:&Path,world:&World)->Result<()> {
     std::thread::scope(|scope| {
         let propagation=scope.spawn(|| write_binary(&root.join("propagation.bin"),&world.propagation).map_err(|error|error.to_string()));
-        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(world.chronicle.held(..),&world.content_fp)?)?;Ok(())})();
+        let chronicle=write_chronicle(root,world);
         let propagation=propagation.join().expect("propagation writer panicked");
         chronicle?;propagation?;Ok(())
     })

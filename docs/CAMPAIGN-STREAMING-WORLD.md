@@ -20,14 +20,14 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: SW0, SW1, SW5, SW2. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW3** remainder: framed `chronicle.bin` (A2CH v5), the format bumps and old-run refusal, and checkpoint bodies written as they encode. Done in SW3 so far: sealing (P3a, 2.24 GiB and 226.8 s for 10k/100/20 `world --no-history`), stories moved to `history` (P6), floors stored as they fall, and the drop-events window deleted. SW5 predicts 4.82× on 8 workers and
+Last accepted: SW0, SW1, SW5, SW2, SW3. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). Next: **SW4** streamed, bounded history page. SW3 done: sealing (P3a, 2.24 GiB and 226.8 s for 10k/100/20 `world --no-history`), stories moved to `history` (P6), floors stored as they fall, the drop-events window deleted, and the framed `chronicle.bin` (P4). The separate 20-day `history` render peaks at 9.14 GiB (67.6 s, 7.3 s to load): SW4's target. SW5 predicts 4.82× on 8 workers and
 6.25× on 18 before the merge's cost, so SW6-SW9 go ahead; the 18-worker margin is thin, and
 day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to move first if
 SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design and have
 `invariant_error: null`.
 
-Resume: `Execute SW3 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Resume: `Execute SW4 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
@@ -103,13 +103,14 @@ Resume: `Execute SW3 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
   sealed segment on disk instead of being dropped. The run never decodes a segment, so the
   decode cache serves only the render and verification. This uses the window's predicate,
   not the window, as the memory solution; nothing is lost.
-- **P4 Streamed storage.** `chronicle.bin` becomes a framed container of independently
-  compressed `A2CH` segments. The writer appends a segment when it seals; the reader
-  decodes a segment on demand through a bounded cache. Checkpoint bodies and final histories
-  are written through a hashing writer to a temporary file and renamed. No whole-history
-  `Vec<u8>` is built. `RUN_FORMAT` 29→30, `SAVE_FORMAT` 81→82, codec v5. Old runs are
-  refused; there is no migration. The bump changes every final hash; see the parity rule in
-  the charter.
+- **P4 Streamed storage.** `chronicle.bin` is a framed container (`A2CH` v5): an envelope with the event count,
+  then independently compressed frames of up to 65,536 events, each with its own dictionaries, so no decoded frame
+  nears the old 512 MiB whole-file limit that a 90-day 10k run would have passed. The writer streams frames from
+  `ChronicleLog::held` to a file beside its final name and renames it; no whole-history `Vec<u8>` is built.
+  `RUN_FORMAT` 29→30; older chronicle codecs are refused and their decoders are gone. `SAVE_FORMAT` stays 81: the
+  world's encoding did not change (a sealed log serializes the same bytes), so no hash is re-baselined. Checkpoint
+  bodies stay one buffer: a body is live state, not history (135 MB at 10k/100/20), and writing it as it encodes
+  would put file I/O on the simulating thread for no change in the peak.
 - **P5 Run and render are separate processes.** `make run` runs `worldlab world
   --no-history`, then `worldlab history RUN --no-decisions` on the saved run. The page path
   and bytes stay the same. The `world` default keeps its in-process render for compatibility

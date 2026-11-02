@@ -12,7 +12,6 @@ a2-content.workspace = true
 a2-protocol.workspace = true
 serde.workspace = true
 postcard.workspace = true
-miniz_oxide.workspace = true
 zstd.workspace = true
 a2-base.workspace = true
 a2-sim.workspace = true

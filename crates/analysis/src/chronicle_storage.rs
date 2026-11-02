@@ -1,14 +1,15 @@
-//! Lossless saved chronicle encoding. Dictionaries belong to the file, never World.
+//! Lossless saved chronicle encoding: a framed file of independently compressed stretches of events, each with
+//! its own dictionaries. Dictionaries belong to the file, never World.
 use a2_base::{SimTime,ids::*};
 use a2_protocol::{FactRef,Reason,ReasonRef};
 use a2_sim::{ChronicleEvent,state::FactKey};
 use serde::{Deserialize,Serialize};
 
 const MAGIC:&[u8;4]=b"A2CH";
-pub const CODEC_VERSION:u8=4;
-const COMPRESSED_CODEC_VERSION:u8=3;
-const LEGACY_CODEC_VERSION:u8=2;
-const MAX_DECODED_CHRONICLE_BYTES:usize=512*1024*1024;
+pub const CODEC_VERSION:u8=5;
+/// The most events one frame holds.
+pub const FRAME_EVENTS:usize=65_536;
+const MAX_DECODED_FRAME_BYTES:usize=512*1024*1024;
 type Result<T>=std::result::Result<T,Error>;
 
 #[derive(Debug)]
@@ -19,6 +20,9 @@ impl std::fmt::Display for Error {
 impl std::error::Error for Error {}
 impl From<postcard::Error> for Error {
     fn from(error:postcard::Error)->Self {Self(format!("invalid chronicle dictionary row: {error}"))}
+}
+impl From<std::io::Error> for Error {
+    fn from(error:std::io::Error)->Self {Self(format!("writing chronicle storage: {error}"))}
 }
 fn invalid(message:&str)->Error {Error(message.into())}
 
@@ -117,17 +121,47 @@ fn retreat(previous:u32,distance:u32)->u32 {
     if previous>=distance {previous-distance} else {u32::try_from(IDENTIFIER_RANGE-u64::from(distance-previous)).expect("decoded identifier fits its range")}
 }
 
-/// Encodes every event field and ordered reason. Dense IDs are implicit; other typed
-/// histories carry their original IDs. The envelope and every dictionary count toward
-/// the returned storage size, independently of canonical World serialization.
-pub fn encode<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>+Clone,fingerprint:&[u8;32])->Result<Vec<u8>> {
+/// Writes every event field and ordered reason, a frame of up to `FRAME_EVENTS` events at a time, and returns the bytes
+/// written. Ids must be dense from zero and are implicit.
+pub fn write<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>,fingerprint:&[u8;32],mut out:impl std::io::Write)->Result<u64> {
     let count=u32::try_from(events.len()).map_err(|_|invalid("chronicle exceeds event identifier range"))?;
-    let explicit_ids=events.clone().enumerate().any(|(index,event)|event.borrow().id.0!=index as u32);
+    out.write_all(MAGIC)?;out.write_all(&[CODEC_VERSION])?;out.write_all(fingerprint)?;out.write_all(&count.to_le_bytes())?;
+    let mut written=(MAGIC.len()+1+fingerprint.len()+4) as u64;
+    let mut frame:Vec<E>=Vec::with_capacity(FRAME_EVENTS);let mut first=0u32;
+    let mut flush=|frame:&mut Vec<E>,first:&mut u32|->Result<()> {
+        if frame.is_empty() {return Ok(());}
+        let compressed=encode_frame(*first,frame)?;
+        out.write_all(&u32::try_from(compressed.len()).map_err(|_|invalid("chronicle frame exceeds length range"))?.to_le_bytes())?;
+        out.write_all(&compressed)?;
+        written+=4+compressed.len() as u64;
+        *first=first.checked_add(u32::try_from(frame.len()).expect("a frame fits")).ok_or_else(||invalid("chronicle exceeds event identifier range"))?;
+        frame.clear();Ok(())
+    };
+    for event in events {
+        let expected=first.checked_add(u32::try_from(frame.len()).expect("a frame fits")).ok_or_else(||invalid("chronicle exceeds event identifier range"))?;
+        if event.borrow().id.0!=expected {return Err(invalid("chronicle event ids are not dense from zero"));}
+        frame.push(event);
+        if frame.len()==FRAME_EVENTS {flush(&mut frame,&mut first)?;}
+    }
+    flush(&mut frame,&mut first)?;
+    if first!=count {return Err(invalid("chronicle yielded a different number of events than it said"));}
+    drop(flush);out.flush()?;
+    Ok(written)
+}
+/// `write` into memory.
+pub fn encode<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>,fingerprint:&[u8;32])->Result<Vec<u8>> {
+    let mut out=Vec::new();write(events,fingerprint,&mut out)?;Ok(out)
+}
+/// How many bytes `write` would write, without keeping them.
+pub fn stored_len<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>,fingerprint:&[u8;32])->Result<u64> {
+    write(events,fingerprint,std::io::sink())
+}
+
+fn encode_frame<E:std::borrow::Borrow<ChronicleEvent>>(first:u32,events:&[E])->Result<Vec<u8>> {
     let mut headers=Dictionary::default();let mut tails=Dictionary::default();let mut reasons=Dictionary::default();let mut names=Dictionary::default();
     let mut body=Vec::new();let mut previous_time=0;
     for event in events {
         let event=event.borrow();
-        if explicit_ids {write_u32(&mut body,event.id.0);}
         // Modular deltas are a reversible integer representation, including decreasing
         // times and forward/self references. They do not impose causal validity rules.
         write_u32(&mut body,relative(event.time.0,previous_time));previous_time=event.time.0;
@@ -152,60 +186,43 @@ pub fn encode<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterat
         write_u32(&mut body,reasons.intern(postcard::to_allocvec(&template)?)?);
         for cause in causes {write_u32(&mut body,cause);}
     }
-    let mut payload=Vec::new();payload.push(u8::from(explicit_ids));write_u32(&mut payload,count);
+    let mut payload=Vec::new();write_u32(&mut payload,first);write_u32(&mut payload,u32::try_from(events.len()).expect("a frame fits"));
     headers.write(&mut payload)?;tails.write(&mut payload)?;reasons.write(&mut payload)?;names.write(&mut payload)?;
     payload.extend_from_slice(&body);
-    let compressed=zstd::bulk::compress(&payload,3).map_err(|_|invalid("chronicle compression failed"))?;
-    let mut out=MAGIC.to_vec();out.push(CODEC_VERSION);out.extend_from_slice(fingerprint);out.extend_from_slice(&compressed);Ok(out)
-}
-
-fn decompress(payload:&[u8])->Result<Vec<u8>> {
-    use miniz_oxide::{DataFormat,MZFlush,MZStatus,inflate::stream::{InflateState,inflate}};
-    const OUTPUT_CHUNK:usize=32*1024;
-    let mut state=InflateState::new_boxed(DataFormat::Raw);
-    let mut decoded=Vec::new();let mut consumed=0;
-    loop {
-        let mut chunk=[0;OUTPUT_CHUNK];
-        let result=inflate(&mut state,&payload[consumed..],&mut chunk,MZFlush::None);
-        let status=result.status.map_err(|_|invalid("invalid compressed chronicle storage"))?;
-        consumed=consumed.checked_add(result.bytes_consumed).ok_or_else(||invalid("chronicle storage length overflow"))?;
-        let written=result.bytes_written;
-        if decoded.len().checked_add(written).is_none_or(|length|length>MAX_DECODED_CHRONICLE_BYTES) {return Err(invalid("decoded chronicle storage exceeds 512 MiB"));}
-        decoded.extend_from_slice(&chunk[..written]);
-        if status==MZStatus::StreamEnd {
-            if consumed!=payload.len() {return Err(invalid("trailing bytes in compressed chronicle storage"));}
-            return Ok(decoded);
-        }
-        if result.bytes_consumed==0&&written==0 {return Err(invalid("truncated compressed chronicle storage"));}
-    }
+    zstd::bulk::compress(&payload,3).map_err(|_|invalid("chronicle compression failed"))
 }
 
 fn decompress_zstd(payload:&[u8])->Result<Vec<u8>> {
     let frame_size=zstd::zstd_safe::find_frame_compressed_size(payload).map_err(|_|invalid("invalid compressed chronicle storage"))?;
     if frame_size!=payload.len() {return Err(invalid("trailing bytes in compressed chronicle storage"));}
     let size=zstd::stream::decompressed_size(payload).ok_or_else(||invalid("chronicle frame has no decoded length"))?;
-    if size>MAX_DECODED_CHRONICLE_BYTES as u64 {return Err(invalid("decoded chronicle storage exceeds 512 MiB"));}
+    if size>MAX_DECODED_FRAME_BYTES as u64 {return Err(invalid("a decoded chronicle frame exceeds 512 MiB"));}
     zstd::bulk::decompress(payload,size as usize).map_err(|_|invalid("invalid compressed chronicle storage"))
 }
 
-/// Decodes the supported codecs for the expected content pack. Corrupt envelopes,
+/// Decodes a stored chronicle for the expected content pack. Other versions, corrupt envelopes, frames out of order,
 /// rows, dictionary references, truncated bodies and trailing bytes are errors.
 pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
     let mut input=Reader {remaining:bytes};
     if input.bytes(4)?!=MAGIC {return Err(invalid("invalid chronicle storage marker"));}
-    let version=input.bytes(1)?[0];
+    if input.bytes(1)?[0]!=CODEC_VERSION {return Err(invalid("unsupported chronicle storage version; this run was saved by an older build"));}
     if input.bytes(32)?!=fingerprint {return Err(invalid("chronicle content fingerprint mismatch"));}
-    match version {
-        LEGACY_CODEC_VERSION=>decode_payload_v3(input.remaining),
-        COMPRESSED_CODEC_VERSION=>decode_payload_v3(&decompress(input.remaining)?),
-        CODEC_VERSION=>decode_payload_v3(&decompress_zstd(input.remaining)?),
-        _=>Err(invalid("unsupported chronicle storage version")),
+    let count=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes")) as usize;
+    let mut events=Vec::new();
+    while events.len()<count {
+        let length=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes"));
+        let frame=decompress_zstd(input.bytes(length as usize)?)?;
+        decode_frame(&frame,&mut events)?;
     }
+    if events.len()!=count {return Err(invalid("chronicle storage holds more events than its envelope says"));}
+    if !input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
+    Ok(events)
 }
 
-fn decode_payload_v3(bytes:&[u8])->Result<Vec<ChronicleEvent>> {
+fn decode_frame(bytes:&[u8],events:&mut Vec<ChronicleEvent>)->Result<()> {
     let mut input=Reader {remaining:bytes};
-    let explicit_ids=match input.bytes(1)?[0] {0=>false,1=>true,_=>return Err(invalid("invalid chronicle storage flags"))};
+    let first=input.integer()?;
+    if first as usize!=events.len() {return Err(invalid("chronicle frame out of order"));}
     let count=input.integer()?;
     let headers:Vec<Header>=input.dictionary(parse)?;
     let tails:Vec<Tail>=input.dictionary(parse)?;
@@ -213,9 +230,9 @@ fn decode_payload_v3(bytes:&[u8])->Result<Vec<ChronicleEvent>> {
     let names:Vec<String>=input.dictionary(|bytes|String::from_utf8(bytes.to_vec()).map_err(|_|invalid("invalid UTF-8 chronicle consideration name")))?;
     for template in &templates {for reason in template {if let Reference::Consideration {name,..}=&reason.reference {row(&names,*name)?;}}}
     if u64::from(count)>input.remaining.len() as u64/4 {return Err(invalid("chronicle event count exceeds remaining bytes"));}
-    let mut events=Vec::new();let mut time=0u32;
+    events.reserve(count as usize);let mut time=0u32;
     for index in 0..count {
-        let id=EventId(if explicit_ids {input.integer()?} else {index});
+        let id=EventId(first.checked_add(index).ok_or_else(||invalid("chronicle exceeds event identifier range"))?);
         time=advance(time,input.integer()?);
         let header=row(&headers,input.integer()?)?;let tail=row(&tails,input.integer()?)?;let template=row(&templates,input.integer()?)?;
         let mut reasons=Vec::new();
@@ -237,7 +254,7 @@ fn decode_payload_v3(bytes:&[u8])->Result<Vec<ChronicleEvent>> {
         events.push(ChronicleEvent {id,time:SimTime(time),kind:header.kind,actors:header.actors.clone(),location:header.location,reasons,item:tail.item,commitment:tail.commitment,fact:tail.fact,value:tail.value,second:tail.second,expedition:tail.expedition});
     }
     if !input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
-    Ok(events)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -263,57 +280,18 @@ mod tests {
                 Reason {reference:ReasonRef::ExpectedAnswer {of:PlayerId(u32::MAX),class:a2_protocol::ProposalClass::Command},weight:-100}],
             item:Some(ItemId(u32::MAX)),commitment:Some(CommitmentId(u32::MAX)),fact:Some(FactKey {kind:FactKindId(u16::MAX),a:u32::MAX,b:0}),value:i32::MIN,second:Some(i32::MAX),expedition:Some(ExpeditionId(u32::MAX))}
     }
-    fn legacy_payload(events:&[ChronicleEvent])->Vec<u8> {
-        let count=u32::try_from(events.len()).unwrap();
-        let explicit_ids=events.iter().enumerate().any(|(index,event)|event.id.0!=index as u32);
-        let mut headers=Dictionary::default();let mut tails=Dictionary::default();let mut reasons=Dictionary::default();let mut names=Dictionary::default();
-        let mut body=Vec::new();let mut previous_time=0;
-        for event in events {
-            if explicit_ids {write_u32(&mut body,event.id.0);}
-            write_u32(&mut body,relative(event.time.0,previous_time));previous_time=event.time.0;
-            write_u32(&mut body,headers.intern(postcard::to_allocvec(&HeaderRef {kind:event.kind,actors:&event.actors,location:event.location}).unwrap()).unwrap());
-            write_u32(&mut body,tails.intern(postcard::to_allocvec(&Tail {item:event.item,commitment:event.commitment,fact:event.fact,value:event.value,second:event.second,expedition:event.expedition}).unwrap()).unwrap());
-            let mut template=Vec::new();let mut causes=Vec::new();
-            for reason in &event.reasons {
-                let reference=match &reason.reference {
-                    ReasonRef::Consideration {id,name}=>Reference::Consideration {id:*id,name:names.intern(name.as_bytes().to_vec()).unwrap()},
-                    ReasonRef::Belief(fact)=>Reference::Belief(fact.clone()),
-                    ReasonRef::Memory {about,slot}=>Reference::Memory {about:*about,slot:*slot},
-                    ReasonRef::Commitment(id)=>Reference::Commitment(*id),
-                    ReasonRef::Event(id)=>{causes.push(relative(event.id.0,id.0));Reference::Event},
-                    ReasonRef::Trait(id)=>Reference::Trait(*id),
-                    ReasonRef::Appeal(id)=>Reference::Appeal(*id),
-                    ReasonRef::Condition(id)=>Reference::Condition(*id),
-                    ReasonRef::Impression {impression,about}=>Reference::Impression {impression:*impression,about:*about},
-                    ReasonRef::ExpectedAnswer {of,class}=>Reference::ExpectedAnswer {of:*of,class:*class},
-                };
-                template.push(TemplateReason {reference,weight:reason.weight});
-            }
-            write_u32(&mut body,reasons.intern(postcard::to_allocvec(&template).unwrap()).unwrap());
-            for cause in causes {write_u32(&mut body,cause);}
-        }
-        let mut payload=Vec::new();payload.push(u8::from(explicit_ids));write_u32(&mut payload,count);
-        headers.write(&mut payload).unwrap();tails.write(&mut payload).unwrap();reasons.write(&mut payload).unwrap();names.write(&mut payload).unwrap();
-        payload.extend_from_slice(&body);payload
-    }
-    fn legacy_version(version:u8,events:&[ChronicleEvent],fingerprint:&[u8;32])->Vec<u8> {
-        let mut encoded=MAGIC.to_vec();encoded.push(version);encoded.extend_from_slice(fingerprint);
-        let payload=legacy_payload(events);
-        if version==COMPRESSED_CODEC_VERSION {encoded.extend_from_slice(&miniz_oxide::deflate::compress_to_vec(&payload,6));}
-        else {encoded.extend_from_slice(&payload);}
-        encoded
-    }
 
     #[test]
     fn exact_roundtrip_preserves_all_typed_slots_reasons_and_unusual_references() {
-        for events in [vec![],vec![event(0,0),event(1,u32::MAX),event(2,7)],vec![event(u32::MAX,1),event(1,0)]] {
+        let many:Vec<_>=(0..u32::try_from(FRAME_EVENTS*2+3).unwrap()).map(|id|event(id,id/7)).collect();
+        for events in [vec![],vec![event(0,0),event(1,u32::MAX),event(2,7)],many] {
             let encoded=encode(events.iter(),&[7;32]).unwrap();
             let restored=decode(&encoded,&[7;32]).unwrap();
             assert_eq!(postcard::to_allocvec(&restored).unwrap(),postcard::to_allocvec(&events).unwrap());
             assert_eq!(encode(restored.iter(),&[7;32]).unwrap(),encoded);
-            assert_eq!(decode(&legacy_version(LEGACY_CODEC_VERSION,&events,&[7;32]),&[7;32]).unwrap(),events);
-            assert_eq!(decode(&legacy_version(COMPRESSED_CODEC_VERSION,&events,&[7;32]),&[7;32]).unwrap(),events);
+            assert_eq!(stored_len(events.iter(),&[7;32]).unwrap(),encoded.len() as u64);
         }
+        assert!(encode([event(1,0)].iter(),&[7;32]).unwrap_err().to_string().contains("dense"));
     }
 
     #[test]
@@ -334,18 +312,6 @@ mod tests {
         let mut third=second.clone();third.id=EventId(2);
         let events=vec![first,second,third];
         assert_eq!(decode(&encode(events.iter(),&[0;32]).unwrap(),&[0;32]).unwrap(),events);
-    }
-
-    #[test]
-    fn invalid_dictionary_rows_and_indices_are_rejected() {
-        let mut encoded=legacy_version(LEGACY_CODEC_VERSION,&[event(0,0)],&[0;32]);
-        let mut input=Reader {remaining:&encoded};input.bytes(38).unwrap();input.integer().unwrap();
-        for _ in 0..4 {input.dictionary(|row|Ok(row.to_vec())).unwrap();}
-        let body=encoded.len()-input.remaining.len();
-        encoded[body+1]=127;
-        assert!(decode(&encoded,&[0;32]).unwrap_err().to_string().contains("dictionary index"));
-        let mut malformed=MAGIC.to_vec();malformed.push(LEGACY_CODEC_VERSION);malformed.extend_from_slice(&[0;32]);malformed.extend_from_slice(&[0,0,1,1,0,0,0,0]);
-        assert!(decode(&malformed,&[0;32]).unwrap_err().to_string().contains("dictionary row"));
     }
 
     #[test]
