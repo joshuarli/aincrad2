@@ -317,6 +317,17 @@ Foundation proofs:
   write outsiders; `minds.rs:37`, `incidents.rs:21` and `social.rs:576`, `:582` make 90
   percent of the writes. A saved 10k world clones in 44 ms at day 20 and 65 ms at day 60, and
   one person in 3.8-5.1 µs. These numbers chose P8e over rewriting the resolvers.
+- **What a company's copy may cost.** A company unit averages about 43 µs of work at 10k/100/20
+  (198.2 s of company work over about 4.6 million units, scaled from the census), so a copy
+  that adds more than a few microseconds erases the speedup. Cloned whole on the saved 10k
+  world at day 20 (day 60): `players` 54.4 ms (72.1), `standing` 7.5 ms (19.8), `chronicle`
+  2.4 ms, `parties` 0.65 ms (0.86), every other public field under 0.3 ms. So the copy cannot
+  clone fields: people are shared in chunks and copied one person at a time on write;
+  `standing` and the other barrier-written fields are never written inside a copy (their
+  writes are deferred effects); the fields most units write (queue, decision queue, chronicle,
+  tallies, ledger, money, `seq`, the id counters) start empty in each copy as the company's own
+  delta over the shared base; every other field is shared behind a copy-on-write pointer,
+  which a census-weighted estimate puts under 10 µs a company-minute.
 
 Loop timings (first run, release test build):
 
