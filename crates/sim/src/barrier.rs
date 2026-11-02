@@ -48,7 +48,7 @@ pub struct Census {
     pub outsider_fields: BTreeMap<&'static str, u64>,
     pub rehearsal: Rehearsal,
 }
-/// Each decision unit run first on a company's copy of the world, then on the world itself.
+/// Each company unit run first on a company's copy of the world, then on the world itself.
 #[derive(Clone, Debug, Default)]
 pub struct Rehearsal {
     pub units: u64,

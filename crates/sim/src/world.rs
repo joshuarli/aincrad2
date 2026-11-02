@@ -568,37 +568,10 @@ impl World {
                 EventKind::DayStart=>Unit::Outside(Outside::DayStart),
                 _=>Unit::Outside(Outside::Condition),
             }};
-            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,..}=>crate::barrier::before(self,*player,None),_=>None};
+            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,generation}=>crate::barrier::before(self,*player,Some(&|copy:&mut World|{copy.wake_player(*player,*generation,time,event_seq);} )),_=>None};
             let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
-                EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
-                    let completed=self.players[player.index()].activity.is_some();
-                    if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
-                    // An episode with fights in it may need a choice from someone who decides for
-                    // themself. It is tried on a copy first: if a fight stops for want of a choice,
-                    // nothing has happened yet, the question is put, and the episode ends again from
-                    // its start once it is answered, every earlier choice replayed.
-                    if !self.live_encounters&&completed&&self.fights_may_wait(player) {
-                        let mut trial=self.clone();trial.complete_episode(player);
-                        if let Some(waiting)=trial.pending_battle.take() {
-                            // A duel can begin while the completed episode settles promises.
-                            // Its frozen setup follows those already finished events, so keep
-                            // that prefix and resume the duel without replaying the outing.
-                            if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();return true;}
-                            self.pending_wakes.queued(&EventKind::Wake {player,generation});self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
-                            // Only a controller outside the world can be asked. Anyone else who
-                            // fights by hand has habit for a hand.
-                            if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player:waiting.player,seq:event_seq,attempt:0});self.pending_battle=Some(waiting);}
-                            else {self.fight_by_habit(waiting);}
-                            return true;
-                        }
-                    }
-                    let episode=self.players[player.index()].activity.as_ref().map(|activity|activity.id);
-                    self.complete_episode(player);
-                    assert!(self.pending_battle.is_none()||self.violence.pending.is_some(),"an episode that was tried through to its end asks nothing when it is run");
-                    if let Some(episode)=episode {self.battle_inputs.retain(|input|input.episode!=episode);}
-                    self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}
-                }
+                EventKind::Wake {player,generation}=>return self.wake_player(player,generation,time,event_seq),
                 EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
                 EventKind::CommitmentDeadline {id}=>self.deadline(id),
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
@@ -622,6 +595,27 @@ impl World {
         if self.ended.is_some(){self.standing.commitments.seal_all_terminal();}else{self.standing.commitments.seal_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         (work,stopped)
+    }
+    fn wake_player(&mut self,player:PlayerId,generation:u32,time:SimTime,event_seq:u64)->bool {
+        if self.players[player.index()].wake_gen!=generation {return false;}
+        let completed=self.players[player.index()].activity.is_some();
+        if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
+        if !self.live_encounters&&completed&&self.fights_may_wait(player) {
+            let mut trial=self.clone();trial.complete_episode(player);
+            if let Some(waiting)=trial.pending_battle.take() {
+                if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();return true;}
+                self.pending_wakes.queued(&EventKind::Wake {player,generation});self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
+                if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player:waiting.player,seq:event_seq,attempt:0});self.pending_battle=Some(waiting);}
+                else {self.fight_by_habit(waiting);}
+                return true;
+            }
+        }
+        let episode=self.players[player.index()].activity.as_ref().map(|activity|activity.id);
+        self.complete_episode(player);
+        assert!(self.pending_battle.is_none()||self.violence.pending.is_some(),"an episode that was tried through to its end asks nothing when it is run");
+        if let Some(episode)=episode {self.battle_inputs.retain(|input|input.episode!=episode);}
+        self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}
+        false
     }
     /// Resolve a pending legacy battle choice from the same doctrine used by native combat.
     pub fn resolve_pending_by_habit(&mut self) {

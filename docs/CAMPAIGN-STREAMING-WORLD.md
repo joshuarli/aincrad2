@@ -25,13 +25,20 @@ Last accepted: SW0, SW1, SW5, SW2, SW3, SW4. Baseline and gates are measured at 
 Done: the census and provisional ids (`51408691e`); the cheaply copied world (`f7ab4ef2b`,
 `eba617373`, `dfda03117`): `World::company_copy` and `settle_copies`, per-person fields as
 `ByPerson` overlays, the chronicle, event queue and service log as a shared base plus the copy's
-own suffix, 52 cold fields behind `Shared`. `barrier-plan --census` rehearses every decision on a
-copy and its test requires the copy to end as the world does. On 500/5/3 the copy fell from
-1,366 µs to 30 µs a decision before the queue and services were shared; remeasure it and run the
-serial interleave (`.work/tmp/inter.sh`, base at `eba617373`) on `dfda03117`, which is not yet
-timed. Ledger, tallies and propagation stay cloned and merge as deltas. Wake units are not
-rehearsed yet (only decisions). Next step: the 68 outsider writes as deferred effects, starting
-with `minds.rs` `presume_of`, `incidents.rs` `hold_incident` and `social.rs:576`, `:582`; a copy
+own suffix, 52 cold fields behind `Shared`. `barrier-plan --census` rehearses decisions and wake
+completion on copies; its test now requires every company unit to be rehearsed and the copy to end as the world does. Previously it covered
+only 1,129 of 2,473 units on the 40-person fixture. On 500/5/60, five interleaved serial pairs
+(`eba617373` against `dfda03117`) repeat hash `9479fef13a59e244`: median wall 24.37 / 25.13 s,
+user CPU 23.86 / 24.51 s, peak RSS at most 269.9 / 273.1 MiB. The timing difference is within
+the observed spread and the 10 percent budget; all readiness checks pass and swap stays flat.
+This measures the shared queue and services, before the wake-rehearsal extraction. Ledger,
+tallies and propagation stay cloned and merge as deltas. The expanded 500/5/3 census (seed 69,
+allocation-audit release, one worker) rehearses all 34,879 units with no field differences;
+mean copy cost is 6.97 µs per unit, a diagnostic across decisions and wakes, not an
+uninstrumented speed claim. Its peak RSS is 178.9 MiB. The focused census test and
+`sim/scheduler-apply --tier change` pass (8 cases, stable inputs). The post-extraction 500/5/60
+serial run repeats the full reference hash. Next step: the 68 outsider writes as deferred
+effects, starting with `minds.rs` `presume_of`, `incidents.rs` `hold_incident` and `social.rs:576`, `:582`; a copy
 needs to know its company to tell an outsider, and sites that use a deferred write's result
 (`hold_incident` returns `Kept`) need a decision each. Then the barrier scheduler, merge rules,
 claims, joins and fights.

@@ -1110,7 +1110,7 @@ fn barrier_census(options:&RunOptions)->Result<()> {
     let mut fields:Vec<_>=census.outsider_fields.into_iter().collect();fields.sort_by_key(|(_,people)|std::cmp::Reverse(*people));
     for (field,people) in fields {println!("  {field:<28} {people:>9}");}
     let rehearsal=&census.rehearsal;let each=|nanos:u64|nanos as f64/rehearsal.units.max(1) as f64/1000.0;
-    println!("Decisions rehearsed on a company's copy: {}, copy {:.2} µs, run on the copy {:.2} µs, run on the world {:.2} µs each",rehearsal.units,each(rehearsal.copy_nanos),each(rehearsal.copied_run_nanos),each(rehearsal.run_nanos));
+    println!("Company units rehearsed on a company's copy: {}, copy {:.2} µs, run on the copy {:.2} µs, run on the world {:.2} µs each",rehearsal.units,each(rehearsal.copy_nanos),each(rehearsal.copied_run_nanos),each(rehearsal.run_nanos));
     for (field,units) in &rehearsal.differed {println!("  the copy ended otherwise in {field:<28} {units:>9}");}
     let mut clones:Vec<_>=rehearsal.clone_nanos.iter().collect();clones.sort_by_key(|(_,nanos)|std::cmp::Reverse(**nanos));
     for (field,nanos) in clones.into_iter().take(40) {println!("  cloning {field:<28} {:>9.2} µs",each(*nanos));}
@@ -1962,7 +1962,8 @@ mod tests {
         let (counted,census)=a2_sim::barrier::take_census(||run(&options).unwrap());
         assert_eq!(counted.world.hash(),plain);
         assert!(census.units>0&&census.fields.get("players").is_some_and(|units|*units>0),"a census sees companies change their own people");
-        assert!(census.rehearsal.units>0&&census.rehearsal.differed.is_empty(),"a decision run on a company's copy ends as the world does: {:?}",census.rehearsal.differed);
+        assert!(census.rehearsal.units>0&&census.rehearsal.differed.is_empty(),"a company unit run on a company's copy ends as the world does: {:?}",census.rehearsal.differed);
+        assert_eq!(census.rehearsal.units,census.units,"every company unit, including wake completion, is rehearsed");
     }
     #[test]
     fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {
