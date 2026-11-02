@@ -80,7 +80,7 @@ Usage: worldlab <COMMAND>
 Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
-  barrier-plan [RUN OPTIONS] [--workers <N,N,...>]   With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each worker count (default 2,4,8,18)
+  barrier-plan [RUN OPTIONS] [--workers <N,N,...>] [--census]   With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each worker count (default 2,4,8,18); --census instead compares the world before and after each company's work and counts the fields it changed
   history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
                                  Render a saved run; --assets reads style, scripts and markup from DIR; the scoring
                                  of the decisions the page links to is replayed for it unless --no-decisions
@@ -187,7 +187,7 @@ impl Default for RunOptions {
 enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool, page:WorldPage },
-    BarrierPlan { options:RunOptions, workers:String },
+    BarrierPlan { options:RunOptions, workers:String, census:bool },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
     History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
     KeepDecisions { run:PathBuf },
@@ -301,7 +301,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let mut census=false;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -327,6 +327,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
             Long("workers") if name=="barrier-plan"=>workers=Some(text(&mut parser)?),
+            Long("census") if name=="barrier-plan"=>census=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
@@ -390,7 +391,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options:RunOptions {chronicle:SEALED_RUN,..options}}}
         "world"=>{positionals(values,[])?;Cmd::Told {options:RunOptions {chronicle:SEALED_RUN,..options},progress,page}}
-        "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned())}}
+        "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned()),census}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
@@ -569,7 +570,9 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(not(feature="allocation-audit"))]
         Cmd::BarrierPlan {..}=>return Err("barrier-plan requires the allocation-audit feature".into()),
         #[cfg(feature="allocation-audit")]
-        Cmd::BarrierPlan { options,workers } => barrier_plan(&options,&workers)?,
+        Cmd::BarrierPlan { options,workers,census:false } => barrier_plan(&options,&workers)?,
+        #[cfg(feature="allocation-audit")]
+        Cmd::BarrierPlan { options,census:true,.. } => barrier_census(&options)?,
         Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
@@ -1089,7 +1092,23 @@ fn barrier_plan(options:&RunOptions,workers:&str)->Result<()> {
     let mut touches=plan.touches.clone();touches.sort_by_key(|touch|std::cmp::Reverse(touch.count));
     let reached:u64=touches.iter().map(|touch|touch.count).sum();
     println!("Reaches from inside a company to people outside it, by place in the source: {reached} in {} places",touches.len());
-    for touch in touches.iter().take(60) {println!("  {:>11} {:<5?} {}:{}:{}",touch.count,touch.touch,touch.file,touch.line,touch.column);}
+    for touch in touches.iter().filter(|touch|touch.touch!=a2_allocation_audit::barrier::Touch::Write).take(60) {println!("  {:>11} {:<5?} {}:{}:{}",touch.count,touch.touch,touch.file,touch.line,touch.column);}
+    println!("Every place that writes to someone outside the acting company:");
+    for touch in touches.iter().filter(|touch|touch.touch==a2_allocation_audit::barrier::Touch::Write) {println!("  {:>11} {}:{}:{}",touch.count,touch.file,touch.line,touch.column);}
+    Ok(())
+}
+#[cfg(feature="allocation-audit")]
+fn barrier_census(options:&RunOptions)->Result<()> {
+    let (measured,census)=a2_sim::barrier::take_census(||run(options));
+    let measured=measured?;
+    println!("Barrier census: seed {}, {} people, {} company units compared",options.seed,measured.world.players.len(),census.units);
+    println!("Units that changed someone outside their company: {} ({} people changed in all)",census.units_writing_outsiders,census.outsiders_written);
+    println!("Units after which a member acts in another company: {}",census.units_changing_company);
+    let mut fields:Vec<_>=census.fields.into_iter().collect();fields.sort_by_key(|(_,units)|std::cmp::Reverse(*units));
+    for (field,units) in fields {println!("  {field:<28} {units:>9} ({:.1}%)",units as f64*100.0/census.units.max(1) as f64);}
+    println!("What changed of the people outside the acting company, by person changed:");
+    let mut fields:Vec<_>=census.outsider_fields.into_iter().collect();fields.sort_by_key(|(_,people)|std::cmp::Reverse(*people));
+    for (field,people) in fields {println!("  {field:<28} {people:>9}");}
     Ok(())
 }
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
@@ -1935,6 +1954,9 @@ mod tests {
         assert!(plan.minutes>0&&plan.company_nanos>0&&plan.company_nanos<=plan.window_nanos);
         assert!(plan.bounds.iter().all(|bound|bound.slowest_nanos<=plan.company_nanos&&bound.slowest_nanos*bound.workers as u64>=plan.company_nanos));
         assert!(plan.touches.iter().any(|touch|touch.file.ends_with(".rs")&&touch.count>0),"a plan finds where a company reaches outside itself");
+        let (counted,census)=a2_sim::barrier::take_census(||run(&options).unwrap());
+        assert_eq!(counted.world.hash(),plain);
+        assert!(census.units>0&&census.fields.get("players").is_some_and(|units|*units>0),"a census sees companies change their own people");
     }
     #[test]
     fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {

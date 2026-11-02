@@ -36,6 +36,7 @@ pub mod storylet;
 pub(crate) mod topics;
 mod attribution;
 mod allocation;
+#[cfg(feature="allocation-audit")] pub mod barrier;
 mod observation;
 mod telling_words;
 mod verbs;

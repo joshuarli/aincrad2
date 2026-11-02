@@ -545,7 +545,9 @@ impl World {
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
                 crate::allocation::company_members(||self.company_members(player));
                 let unit=crate::allocation::Unit::Company(self.acting_company(player).0);
+                #[cfg(feature="allocation-audit")] let census=crate::barrier::before(self,player);
                 let turn=crate::allocation::unit(self.time.0,unit,||self.decide_player(player));
+                #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
                 if decided>watched_from {watched.push((player,turn));}
                 continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
@@ -564,6 +566,7 @@ impl World {
                 EventKind::DayStart=>Unit::Outside(Outside::DayStart),
                 _=>Unit::Outside(Outside::Condition),
             }};
+            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,..}=>crate::barrier::before(self,*player),_=>None};
             let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
@@ -607,6 +610,7 @@ impl World {
             }
             false
             }));
+            #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
             if skip_rest {continue;}
             // Sequence identifies the precise event that requested the external decision.
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
