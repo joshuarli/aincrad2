@@ -539,3 +539,47 @@ mod propagation_tests {
         assert_eq!(restored.hash(),world.hash());
     }
 }
+
+/// The people of a world, by id. With `allocation-audit` a barrier plan learns where the simulation reaches outside the
+/// company it is running; otherwise it is the plain list.
+#[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(transparent)]
+pub struct PlayerTable(Vec<Player>);
+impl std::ops::Deref for PlayerTable { type Target = Vec<Player>; fn deref(&self) -> &Vec<Player> { &self.0 } }
+impl std::ops::DerefMut for PlayerTable { fn deref_mut(&mut self) -> &mut Vec<Player> { &mut self.0 } }
+impl From<Vec<Player>> for PlayerTable { fn from(players: Vec<Player>) -> Self { Self(players) } }
+impl FromIterator<Player> for PlayerTable { fn from_iter<I: IntoIterator<Item = Player>>(players: I) -> Self { Self(players.into_iter().collect()) } }
+impl std::ops::Index<usize> for PlayerTable {
+    type Output = Player;
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    fn index(&self, index: usize) -> &Player {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Read, std::panic::Location::caller());
+        &self.0[index]
+    }
+}
+impl std::ops::IndexMut<usize> for PlayerTable {
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    fn index_mut(&mut self, index: usize) -> &mut Player {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Write, std::panic::Location::caller());
+        &mut self.0[index]
+    }
+}
+impl PlayerTable {
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    pub fn iter(&self) -> std::slice::Iter<'_, Player> {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::MAX, crate::allocation::Touch::Scan, std::panic::Location::caller());
+        self.0.iter()
+    }
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, Player> {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::MAX, crate::allocation::Touch::Scan, std::panic::Location::caller());
+        self.0.iter_mut()
+    }
+}
+impl<'a> IntoIterator for &'a PlayerTable { type Item = &'a Player; type IntoIter = std::slice::Iter<'a, Player>; fn into_iter(self) -> Self::IntoIter { self.0.iter() } }
+impl<'a> IntoIterator for &'a mut PlayerTable { type Item = &'a mut Player; type IntoIter = std::slice::IterMut<'a, Player>; fn into_iter(self) -> Self::IntoIter { self.0.iter_mut() } }
+macro_rules! player_ranges { ($($range:ty),*) => {$(
+    impl std::ops::Index<$range> for PlayerTable { type Output = [Player]; fn index(&self, range: $range) -> &[Player] { &self.0[range] } }
+    impl std::ops::IndexMut<$range> for PlayerTable { fn index_mut(&mut self, range: $range) -> &mut [Player] { &mut self.0[range] } }
+)*} }
+player_ranges!(std::ops::Range<usize>, std::ops::RangeFrom<usize>, std::ops::RangeTo<usize>, std::ops::RangeInclusive<usize>, std::ops::RangeFull);

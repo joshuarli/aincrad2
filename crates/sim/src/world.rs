@@ -76,7 +76,7 @@ pub struct World {
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
     pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
     pub groups:Vec<crate::guilds::Group>,
-    pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
+    pub players:PlayerTable, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
     pub standing:CommitmentHistory,
     pub marriages:Vec<a2_protocol::MarriageStatus>,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
@@ -229,7 +229,7 @@ impl World {
         let battle_fp=battle.fingerprint();
         let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
         let mut world=Self {presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Vec::new(),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
-            players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
+            players:PlayerTable::default(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
@@ -543,6 +543,7 @@ impl World {
                 if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
+                crate::allocation::company_members(||self.company_members(player));
                 let unit=crate::allocation::Unit::Company(self.acting_company(player).0);
                 let turn=crate::allocation::unit(self.time.0,unit,||self.decide_player(player));
                 if decided>watched_from {watched.push((player,turn));}
@@ -552,6 +553,7 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.pending_wakes.dequeued(&event);self.move_clock(time);
             // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
+            if let EventKind::Wake {player,..}=&event {crate::allocation::company_members(||self.company_members(*player));}
             let unit={use crate::allocation::{Outside,Unit};match &event {
                 EventKind::Wake {player,..}=>Unit::Company(self.acting_company(*player).0),
                 EventKind::CommitmentWindowOpen {..}|EventKind::CommitmentDeadline {..}=>Unit::Outside(Outside::Commitment),
@@ -623,6 +625,13 @@ impl World {
     /// Asks a living person for their turn and applies it, trying again on a rejected action.
     /// Gives back the last turn applied, or nothing when the person is dead or decides for
     /// themself outside the world.
+    /// The people of the company `player` acts in: a formed raid's or party's members, otherwise the one person.
+    pub(crate) fn company_members(&self,player:PlayerId)->Vec<u32> {
+        let person=&self.players[player.index()];
+        let members=person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|(raid.leader,&raid.members))
+            .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|(party.leader,&party.members)));
+        match members {Some((leader,members))=>std::iter::once(leader).chain(members.iter().copied()).map(|member|member.0).collect(),None=>vec![player.0]}
+    }
     pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {
         let person=&self.players[player.index()];
         person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|raid.leader)

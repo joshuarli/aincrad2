@@ -17,7 +17,6 @@ use a2_battle_text::Dossier;
 use crate::fights::PromotableBeat;
 use a2_sim::World;
 use a2_sim::bridge::FightRecord;
-use a2_sim::state::ChronicleEvent;
 use crate::floors::Clear;
 use crate::history::CauseShape;
 use crate::knowledge::{Dealings,Travel};

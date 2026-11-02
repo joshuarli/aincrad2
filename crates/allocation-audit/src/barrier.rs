@@ -26,6 +26,14 @@ pub enum Unit { Company(u32), Outside(Outside) }
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct EffectCount { pub kind: u16, pub crossing: u64, pub total: u64 }
 
+/// How a company's work reached a person: one outside it read or written by index, or the whole table walked.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Touch { Read, Write, Scan }
+
+/// How often one place in the source reached outside the acting company.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TouchCount { pub file: &'static str, pub line: u32, pub column: u32, pub touch: Touch, pub count: u64 }
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WorkerBound { pub workers: usize, pub slowest_nanos: u64 }
 
@@ -38,6 +46,7 @@ pub struct BarrierReport {
     pub outside_nanos: Vec<(Outside, u64)>,
     pub bounds: Vec<WorkerBound>,
     pub effects: Vec<EffectCount>,
+    pub touches: Vec<TouchCount>,
 }
 impl BarrierReport {
     pub fn serial_remainder_nanos(&self) -> u64 { self.window_nanos.saturating_sub(self.company_nanos) }
@@ -56,6 +65,9 @@ struct Recorder {
     this_minute: Vec<(u32, u64)>,
     inside: bool,
     company: Option<u32>,
+    pending_members: Vec<u32>,
+    members: Vec<u32>,
+    touches: std::collections::BTreeMap<(&'static str, u32, u32, Touch), u64>,
     report: BarrierReport,
 }
 #[allow(clippy::disallowed_types)]
@@ -114,7 +126,7 @@ pub fn plan_barrier<R>(workers: &[usize], from_minute: u32, operation: impl FnOn
         let mut slot = cell.borrow_mut();
         assert!(slot.is_none(), "barrier plans cannot nest");
         *slot = Some(Recorder {
-            from_minute, workers: workers.to_vec(), window_started: None, window_ended: None, minute: None, this_minute: Vec::new(), inside: false, company: None,
+            from_minute, workers: workers.to_vec(), window_started: None, window_ended: None, minute: None, this_minute: Vec::new(), inside: false, company: None, pending_members: Vec::new(), members: Vec::new(), touches: std::collections::BTreeMap::new(),
             report: BarrierReport {bounds: workers.iter().map(|&workers| WorkerBound {workers, slowest_nanos: 0}).collect(), ..BarrierReport::default()},
         });
     });
@@ -124,6 +136,7 @@ pub fn plan_barrier<R>(workers: &[usize], from_minute: u32, operation: impl FnOn
         recorder.close_minute();
         recorder.report.window_nanos = match (recorder.window_started, recorder.window_ended) {(Some(started), Some(ended)) => u64::try_from(ended.duration_since(started).as_nanos()).expect("window fits"), _ => 0};
         recorder.report.effects.retain(|effect| effect.total > 0);
+        recorder.report.touches = std::mem::take(&mut recorder.touches).into_iter().map(|((file, line, column, touch), count)| TouchCount {file, line, column, touch, count}).collect();
         recorder.report
     });
     (result, report)
@@ -139,6 +152,8 @@ pub fn measure_unit<R>(minute: u32, unit: Unit, operation: impl FnOnce() -> R) -
         recorder.enter_minute(minute);
         recorder.inside = true;
         recorder.company = match unit { Unit::Company(company) => Some(company), Unit::Outside(_) => None };
+        let pending = std::mem::take(&mut recorder.pending_members);
+        recorder.members = match unit { Unit::Company(company) if pending.is_empty() => vec![company], Unit::Company(_) => pending, Unit::Outside(_) => Vec::new() };
         Some((unit, Instant::now()))
     });
     let Some((unit, started)) = entered else { return operation() };
@@ -149,6 +164,7 @@ pub fn measure_unit<R>(minute: u32, unit: Unit, operation: impl FnOnce() -> R) -
         let recorder = slot.as_mut().expect("the plan's recorder outlives its units");
         recorder.inside = false;
         recorder.company = None;
+        recorder.members.clear();
         if !recorder.counted(minute) { return; }
         recorder.window_ended = Some(Instant::now());
         match unit {
@@ -160,6 +176,24 @@ pub fn measure_unit<R>(minute: u32, unit: Unit, operation: impl FnOnce() -> R) -
         }
     });
     result
+}
+
+/// Names the people of the company the next unit is for, when a plan is recording and no unit is open.
+pub fn note_members(members: impl FnOnce() -> Vec<u32>) {
+    RECORDER.with(|cell| {
+        if let Some(recorder) = cell.borrow_mut().as_mut() && !recorder.inside { recorder.pending_members = members(); }
+    });
+}
+
+/// Counts a reach from inside a company's unit to person `player` (any person, for a walk of the whole table) at `at`.
+pub fn note_touch(player: u32, touch: Touch, at: &'static std::panic::Location<'static>) {
+    let _ = RECORDER.try_with(|cell| {
+        let Ok(mut slot) = cell.try_borrow_mut() else { return };
+        let Some(recorder) = slot.as_mut() else { return };
+        let (Some(_), Some(minute)) = (recorder.company, recorder.minute) else { return };
+        if !recorder.counted(minute) || (touch != Touch::Scan && recorder.members.contains(&player)) { return; }
+        *recorder.touches.entry((at.file(), at.line(), at.column(), touch)).or_default() += 1;
+    });
 }
 
 /// Count an effect of chronicle kind `kind` recorded inside a company's unit; `crosses` says

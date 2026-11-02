@@ -12,7 +12,7 @@ pub enum Phase { View, Review, Offers, Decision, Fight, Apply, Event, DayStart }
 pub fn phase<R>(_: Phase, operation: impl FnOnce() -> R) -> R { operation() }
 
 #[cfg(feature="allocation-audit")]
-pub use a2_allocation_audit::barrier::{measure_unit as unit, note_effect as effect, Outside, Unit};
+pub use a2_allocation_audit::barrier::{measure_unit as unit, note_effect as effect, note_members as company_members, note_touch as touch, Outside, Touch, Unit};
 
 #[cfg(not(feature="allocation-audit"))]
 #[derive(Clone, Copy)]
@@ -29,3 +29,11 @@ pub fn unit<R>(_: u32, _: Unit, operation: impl FnOnce() -> R) -> R { operation(
 #[cfg(not(feature="allocation-audit"))]
 #[inline]
 pub fn effect(_: u16, _: impl FnOnce(u32) -> bool) {}
+
+#[cfg(not(feature="allocation-audit"))]
+#[derive(Clone, Copy)]
+pub enum Touch { Read, Write, Scan }
+
+#[cfg(not(feature="allocation-audit"))]
+#[inline]
+pub fn company_members(_: impl FnOnce() -> Vec<u32>) {}

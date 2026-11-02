@@ -249,6 +249,15 @@ Foundation proofs:
   it: nearly all proposals, refusals, storylet offers and conversations, about half of kept
   commitments and a third of facts learned.
 
+- **Where a company reaches outside itself (SW6 inventory).** With `allocation-audit`, `World::players` is a
+  `PlayerTable` that counts, by call site, each read or write of a person outside the acting company and each walk of
+  the whole table. `barrier-plan` over 10k/100/5 (minutes from 1440 on) found 293.3 million reaches from 447 places.
+  The 60 busiest are 51 read sites (287.6 million), led by perception and view building (`minds.rs:49`,
+  `verbs.rs:630-631`, `observation.rs:139` and `:192`, `life/medicine.rs:721`, `relationships.rs:46`,
+  `life/nerve.rs:35`, `crime.rs:450-458`), and 9 write sites (4.1 million: `social.rs:582`, `:576`, `:873`, `:892`,
+  `:1013`, `:1043`, `incidents.rs:21`, `minds.rs:37`, `:74`). Reads are the minute-start projection's work; the nine
+  writes are the effects barrier mode must queue. Rerun the command for the full list.
+
 Loop timings (first run, release test build):
 
 | Gate | Prepare | Checks | Result |

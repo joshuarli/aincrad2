@@ -1086,6 +1086,10 @@ fn barrier_plan(options:&RunOptions,workers:&str)->Result<()> {
     for effect in effects.iter().take(20) {
         println!("  {:<36} {:>9} of {:>9} ({:.1}%)",measured.world.content.chronicle_kinds[usize::from(effect.kind)].name,effect.crossing,effect.total,effect.crossing as f64*100.0/effect.total.max(1) as f64);
     }
+    let mut touches=plan.touches.clone();touches.sort_by_key(|touch|std::cmp::Reverse(touch.count));
+    let reached:u64=touches.iter().map(|touch|touch.count).sum();
+    println!("Reaches from inside a company to people outside it, by place in the source: {reached} in {} places",touches.len());
+    for touch in touches.iter().take(60) {println!("  {:>11} {:<5?} {}:{}:{}",touch.count,touch.touch,touch.file,touch.line,touch.column);}
     Ok(())
 }
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
@@ -1930,6 +1934,7 @@ mod tests {
         assert_eq!(planned.world.hash(),plain);
         assert!(plan.minutes>0&&plan.company_nanos>0&&plan.company_nanos<=plan.window_nanos);
         assert!(plan.bounds.iter().all(|bound|bound.slowest_nanos<=plan.company_nanos&&bound.slowest_nanos*bound.workers as u64>=plan.company_nanos));
+        assert!(plan.touches.iter().any(|touch|touch.file.ends_with(".rs")&&touch.count>0),"a plan finds where a company reaches outside itself");
     }
     #[test]
     fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {
