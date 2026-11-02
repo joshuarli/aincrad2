@@ -21,8 +21,8 @@ Owner decisions (2026-11-01):
   meet through the minute barrier, one minute late.
 
 Last accepted: SW0, SW1, SW5, SW2, SW3, SW4. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW6** barrier runtime by P8e's steps; the census is done, provisional event ids
-come next. It spans several sessions.
+`e4722201abbaec20`). Next: **SW6** barrier runtime by P8e's steps; the census and provisional ids are done
+(`51408691e`), the cheaply copied world comes next. It spans several sessions.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
@@ -174,8 +174,10 @@ Resume: `Execute SW6 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
   are a shared base plus the company's own suffix. A write to someone outside the company is
   a deferred effect at its call site (68 places, four of them 90 percent of the writes): in
   the serial run it applies at once, unchanged; in barrier mode it runs against the merged
-  world at the barrier. Fresh event ids are provisional and tagged inside a copy and
-  rewritten at the merge, so a leaked provisional id is detectable. Every changed field has a
+  world at the barrier. Every id a company mints inside a copy (events, episodes, fights,
+  expeditions, items, lots, work bouts) is provisional and rewritten at the merge
+  (`HoldsIds`); serializing a provisional id panics, so a leak fails loudly. Barrier-written
+  state changes only through effects applied after placement and never holds one. Every changed field has a
   merge rule from P8a; a field two companies changed without one fails the run loudly.
 - **P9 No machine-dependent results.** Barrier mode is an explicit run input recorded in
   `meta.json`; the worker count is not recorded because it cannot change the result.
