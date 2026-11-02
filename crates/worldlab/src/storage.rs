@@ -263,7 +263,7 @@ impl Prefix<'_> {
     fn prefix(self,len:u32,digest:&[u8;32],what:&str)->Result<Vec<a2_sim::ChronicleEvent>> {
         let len=usize::try_from(len)?;
         match self {
-            Prefix::Borrowed(saved,known)=>{check_prefix(saved,known,len,digest,what)?;Ok(saved.range(..len).cloned().collect())}
+            Prefix::Borrowed(saved,known)=>{check_prefix(saved,known,len,digest,what)?;Ok(saved.held(..len).map(std::borrow::Cow::into_owned).collect())}
             Prefix::Whole(saved,known) if saved.len()==len=>{check_digest(saved.iter(),known,digest,what)?;Ok(saved)}
             Prefix::Whole(..)=>Err(format!("final checkpoint does not use the complete stored {what}").into()),
         }
@@ -273,9 +273,9 @@ impl Prefix<'_> {
 /// checkpoint names, continuing from (and adding to) the digests already `known` for it.
 fn check_prefix(saved:&ChronicleLog,known:Option<&KnownDigests>,len:usize,digest:&[u8;32],what:&str)->Result<()> {
     if len>saved.len() {return Err(format!("checkpoint {what} prefix exceeds the stored history").into());}
-    check_digest(saved.range(..len),known,digest,what)
+    check_digest(saved.held(..len),known,digest,what)
 }
-fn check_digest<'e>(prefix:impl ExactSizeIterator<Item=&'e a2_sim::ChronicleEvent>,known:Option<&KnownDigests>,digest:&[u8;32],what:&str)->Result<()> {
+fn check_digest<E:Serialize>(prefix:impl ExactSizeIterator<Item=E>,known:Option<&KnownDigests>,digest:&[u8;32],what:&str)->Result<()> {
     if &digest_prefix(prefix,known)?!=digest {return Err(format!("checkpoint {what} prefix differs from the stored history").into());}
     Ok(())
 }
@@ -297,7 +297,7 @@ fn check_propagation_prefix(saved:&PropagationHistory,known:Option<&KnownDigests
 }
 /// The digest of `prefix`, continuing from the longest prefix of it already `known` and
 /// adding it to them.
-fn digest_prefix<'e,T:Serialize+'e>(prefix:impl ExactSizeIterator<Item=&'e T>,known:Option<&KnownDigests>)->Result<[u8;32]> {
+fn digest_prefix<E:Serialize>(prefix:impl ExactSizeIterator<Item=E>,known:Option<&KnownDigests>)->Result<[u8;32]> {
     // The map stays whole whatever a holder did, so a poisoned lock is still usable.
     fn lock(known:&KnownDigests)->std::sync::MutexGuard<'_,std::collections::BTreeMap<usize,HistoryDigest>> {known.lock().unwrap_or_else(std::sync::PoisonError::into_inner)}
     let len=prefix.len();
@@ -382,7 +382,7 @@ impl CheckpointWriter {
         let validated=&mut self.validated;
         let (valid,digests)=std::thread::scope(|scope| {
             let validation=scope.spawn(|| world.validate_invariants_after(validated));
-            let chronicle_suffix=world.chronicle.iter().skip(chronicle.len);
+            let chronicle_suffix=world.chronicle.held(chronicle.len.min(world.chronicle.len())..);
             let propagation_suffix=world.propagation.iter_from(propagation.len);
             let digests=match propagation_suffix {
                 Some(propagation_suffix)=>chronicle.extend(chronicle_suffix,world.chronicle.len()).and_then(|chronicle_digest|Ok((chronicle_digest,propagation.extend(propagation_suffix,world.propagation.len())?))),
@@ -544,7 +544,7 @@ pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World
 pub fn write_histories(root:&Path,world:&World)->Result<()> {
     std::thread::scope(|scope| {
         let propagation=scope.spawn(|| write_binary(&root.join("propagation.bin"),&world.propagation).map_err(|error|error.to_string()));
-        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(world.chronicle.iter(),&world.content_fp)?)?;Ok(())})();
+        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(world.chronicle.held(..),&world.content_fp)?)?;Ok(())})();
         let propagation=propagation.join().expect("propagation writer panicked");
         chronicle?;propagation?;Ok(())
     })
@@ -617,15 +617,47 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     crate::weekly::read(root,&world,&final_hash)?;
     let world=SharedWorld {world:std::sync::Arc::new(world),digests:std::sync::Arc::new(digests)};
     let floors = load_floors(root, &meta, &content, &battle, &world, &telling)?;
-    let story_matches: Vec<a2_story::StoryMatch> = read_binary(&root.join("story-log.bin"))?;
-    for matched in &story_matches {
-        if usize::from(matched.pattern) >= story.definition.patterns.len() || matched.values.len() != story_program.variables(matched.pattern).len() { return Err("story log names a pattern outside its saved story pack".into()); }
-        // An event's id is its place in the chronicle, which the restored world has checked.
-        if matched.evidence.iter().chain([&matched.completed]).any(|id| id.index() >= world.chronicle.len()) { return Err("story log references an event outside its saved chronicle".into()); }
-    }
-    let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
+    let recognised = match StoryLog::read(root, &code_identity()?, &meta.final_hash)? {
+        Some(story_matches) => {
+            for matched in &story_matches {
+                if usize::from(matched.pattern) >= story.definition.patterns.len() || matched.values.len() != story_program.variables(matched.pattern).len() { return Err("story log names a pattern outside its saved story pack".into()); }
+                if matched.evidence.iter().chain([&matched.completed]).any(|id| id.index() >= world.chronicle.len()) { return Err("story log references an event outside its saved chronicle".into()); }
+            }
+            a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches)
+        }
+        None => a2_analysis::stories::Recognised::of(&story_program, &world, &content)?,
+    };
     let decisions = crate::decisions::read(root)?;
     Ok(SavedRun { root: root.to_owned(), meta, release:binding, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
+}
+
+/// What the story program recognised in a run, kept beside it so the next load by the same
+/// build reads it instead of recognising again. A run is saved without it; a different build or
+/// run finds nothing here, and loading recognises the stories again.
+#[derive(Serialize,Deserialize)]
+struct StoryLog {code:String,run:String,matches:Vec<a2_story::StoryMatch>}
+pub const STORY_LOG_FILE:&str="story-log.bin";
+impl StoryLog {
+    fn read(root:&Path,code:&str,run:&str)->Result<Option<Vec<a2_story::StoryMatch>>> {
+        let path=root.join(STORY_LOG_FILE);
+        let bytes=match fs::read(&path) {Ok(bytes)=>bytes,Err(error) if error.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(error)=>return Err(format!("{} could not be read: {error}",path.display()).into())};
+        let kept:Self=postcard::from_bytes(&bytes).map_err(|error|format!("{} is damaged ({error}); delete it and it is made again",path.display()))?;
+        Ok((kept.code==code&&kept.run==run).then_some(kept.matches))
+    }
+}
+/// Keeps what a loaded run's stories are beside it, unless the same build already kept them for
+/// this run: `story-log.bin` for the next load and `observations.json` for a person to read.
+pub fn keep_stories(saved:&SavedRun,observations:impl FnOnce()->Result<Vec<u8>>)->Result<()> {
+    if StoryLog::read(&saved.root,&code_identity()?,&saved.meta.final_hash)?.is_some() {return Ok(());}
+    write_stories(&saved.root,&saved.meta.final_hash,&saved.recognised.matches,&observations()?)
+}
+/// Writes the stories recognised in the run whose final hash is `run`, bound to this build.
+pub fn write_stories(root:&Path,run:&str,matches:&[a2_story::StoryMatch],observations:&[u8])->Result<()> {
+    let kept=StoryLog {code:code_identity()?,run:run.to_owned(),matches:matches.to_vec()};
+    let (path,partial)=(root.join(STORY_LOG_FILE),root.join(format!("{STORY_LOG_FILE}.{}",std::process::id())));
+    fs::write(&partial,encode(&kept)?).and_then(|()|fs::rename(&partial,&path)).map_err(|error|format!("{} could not be written: {error}",path.display()))?;
+    fs::write(root.join("observations.json"),observations)?;
+    Ok(())
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -969,7 +1001,6 @@ mod snapshot_tests {
         world.run_until(SimTime(4320));
         let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:code_identity().unwrap(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         weekly.checkpoint(&world,&world.hash()).unwrap();
-        write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root,&meta,&mut world).unwrap();load(&root).unwrap()
     }
     #[test]
@@ -1114,7 +1145,6 @@ mod snapshot_tests {
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
             elapsed_micros: 0, profile: None, floors: Vec::new() };
         weekly.checkpoint(&world,&world.hash()).unwrap();
-        write_binary(&root.join("story-log.bin"), &Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root, &meta, &mut world).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());

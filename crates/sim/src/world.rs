@@ -84,8 +84,8 @@ pub struct World {
     pub floors:Vec<FloorState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:ChronicleLog,
-    /// How many days of the chronicle a run keeps whole, when it retires the rest. A harness setting, not part of what a run is.
-    #[serde(skip)] pub chronicle_window:Option<u32>,
+    /// How a run keeps the chronicle's old events. A harness setting, not part of what a run is.
+    #[serde(skip)] pub chronicle_keeping:ChronicleKeeping,
     /// The last week of events the guilds' halls serve, which the weekly reckoning reads instead of the chronicle.
     #[serde(skip)] pub(crate) services:crate::service_log::ServiceLog,
     pub registries:Vec<crate::renown::RegistryBoard>,
@@ -232,7 +232,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_window:None,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Vec::new(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -360,11 +360,19 @@ impl World {
     /// Retires the chronicle's old events once every `days` days, from the second such stretch on, so that it holds between
     /// `days` and twice `days` of them, but for those of a kind rare enough to tell and those the state of the world still names.
     pub fn retire_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
-        if days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
-        self.chronicle_window=Some(days);Ok(())
+        self.keep_chronicle(ChronicleKeeping::Retire {days})
+    }
+    /// Seals the chronicle's old events on the same schedule as retiring them: every event stays in the history, compressed,
+    /// and only those retiring would keep stay resident.
+    pub fn seal_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
+        self.keep_chronicle(ChronicleKeeping::Seal {days})
+    }
+    fn keep_chronicle(&mut self,keeping:ChronicleKeeping)->Result<(),String> {
+        if let ChronicleKeeping::Retire {days}|ChronicleKeeping::Seal {days}=keeping && days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
+        self.chronicle_keeping=keeping;Ok(())
     }
     pub fn retire_chronicle_when_due(&mut self) {
-        let Some(window)=self.chronicle_window else {return;};
+        let window=match self.chronicle_keeping {ChronicleKeeping::Whole=>return,ChronicleKeeping::Retire {days}|ChronicleKeeping::Seal {days}=>days};
         let today=self.time.day();
         if today<2*window||today%window!=0 {return;}
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
@@ -376,7 +384,8 @@ impl World {
         for event in self.chronicle.iter() {seen[event.kind.index()]+=1;}
         let person_days=u64::try_from(self.players.len()).expect("players fit")*u64::from(today.max(1));
         let bulk:Vec<bool>=seen.iter().zip(&self.content.chronicle_kinds).map(|(count,kind)|count.saturating_mul(BULK_KIND_ONE_IN)>=person_days&&!SEARCHED_KINDS.contains(&kind.name.as_str())).collect();
-        self.chronicle.retire(upto,|event|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok());
+        let keep=|event:&ChronicleEvent|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok();
+        if matches!(self.chronicle_keeping,ChronicleKeeping::Seal {..}) {self.chronicle.seal(upto,keep);} else {self.chronicle.retire(upto,keep);}
     }
     pub fn hash(&self)->[u8;32] {
         let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};
@@ -385,7 +394,7 @@ impl World {
     }
     /// The length of `snapshot()`, counted without building it.
     pub fn snapshot_len(&self)->usize {SNAPSHOT_MAGIC.len()+std::mem::size_of_val(&SAVE_FORMAT)+encoded_len(self)}
-    pub fn snapshot(&self)->Vec<u8> {assert!(!self.chronicle.is_retired(),"a world that retired part of its chronicle cannot be saved");let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
+    pub fn snapshot(&self)->Vec<u8> {assert!(!self.chronicle.dropped_events(),"a world that retired part of its chronicle cannot be saved");let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
     /// Rebind and validate a world decoded from the current save format. Its owner
     /// must check the encoded format and any enclosing checksum before calling this.
@@ -1738,7 +1747,12 @@ const BULK_KIND_ONE_IN:u64=100;
 /// Kinds the simulation searches the whole chronicle for the latest of, which are never retired however often they happen.
 const SEARCHED_KINDS:[&str;5]=["fidelity-breached","room-found","penance-done","attacked-player","pushed-on"];
 /// The fewest days of chronicle a run may keep whole: the day's reading of what happened to people reads back one.
-const MIN_CHRONICLE_WINDOW_DAYS:u32=2;
+pub const MIN_CHRONICLE_WINDOW_DAYS:u32=2;
+
+/// What a run does with the chronicle's old events: keep them all resident, retire those no rule still reads (dropping
+/// the rest, with the propagation history), or seal them (holding every one compressed and only the read ones resident).
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Default)]
+pub enum ChronicleKeeping { #[default] Whole, Retire {days:u32}, Seal {days:u32} }
 pub fn encoded_len<T:Serialize+?Sized>(value:&T)->usize {postcard::serialize_with_flavor::<T,_,_>(value,ByteCount(0)).expect("serialization cannot fail")}
 struct ByteCount(usize);
 impl postcard::ser_flavors::Flavor for ByteCount {

@@ -1,15 +1,42 @@
 use crate::state::ChronicleEvent;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use std::borrow::Cow;
 use std::ops::{Bound, Index, RangeBounds};
+use std::sync::Arc;
 
-/// Everything that happened, indexed by event id. A log keeps every event unless it was told to retire the old ones: then
-/// the ones before `first_recent` are only those it was told to keep, and the rest are counted by kind and gone.
+pub const SEALED_SEGMENT_EVENTS: usize = 65_536;
+const SEALED_COMPRESSION_LEVEL: i32 = 3;
+
+/// Everything that happened, indexed by event id. A log keeps every event unless it was told to retire or seal the old ones:
+/// then the ones before `first_recent` that it reads by reference are only those it was told to keep. Retired events are
+/// counted by kind and gone; sealed events are also held compressed, in order, and `held` reads them back.
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct ChronicleLog {
     kept: Vec<ChronicleEvent>,
     recent: Vec<ChronicleEvent>,
     first_recent: usize,
     retired: Vec<u64>,
+    past: Past,
+}
+
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
+enum Past { #[default] Whole, Retired, Sealed(Vec<SealedSegment>) }
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+struct SealedSegment { first: usize, events: usize, compressed: Arc<[u8]> }
+impl SealedSegment {
+    fn seal(events: &[ChronicleEvent]) -> Self {
+        let raw = postcard::to_allocvec(events).expect("chronicle events serialize");
+        let compressed = zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).expect("chronicle events compress");
+        Self { first: events[0].id.index(), events: events.len(), compressed: compressed.into() }
+    }
+    fn open(&self) -> Vec<ChronicleEvent> {
+        let raw = zstd::stream::decode_all(&*self.compressed).expect("a sealed segment decompresses");
+        let events: Vec<ChronicleEvent> = postcard::from_bytes(&raw).expect("a sealed segment decodes");
+        assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
+        events
+    }
+    fn end(&self) -> usize { self.first + self.events }
 }
 
 impl ChronicleLog {
@@ -36,7 +63,7 @@ impl ChronicleLog {
         Events { kept: [].iter(), recent: self.recent[self.at(start)..self.at(end)].iter() }
     }
     /// Whether the first `len` events of both logs are recorded and the same.
-    pub fn prefix_eq(&self, other: &Self, len: usize) -> bool { len <= self.len() && len <= other.len() && self.range(..len).eq(other.range(..len)) }
+    pub fn prefix_eq(&self, other: &Self, len: usize) -> bool { len <= self.len() && len <= other.len() && self.held(..len).eq(other.held(..len)) }
     /// Which log this is while it is borrowed: two logs alive at once never share one, and a log that grew has another.
     pub fn identity(&self) -> LogIdentity { LogIdentity { kept: self.kept.as_ptr(), recent: self.recent.as_ptr(), len: self.len() } }
     pub fn iter_mut(&mut self) -> std::iter::Chain<std::slice::IterMut<'_, ChronicleEvent>, std::slice::IterMut<'_, ChronicleEvent>> { self.kept.iter_mut().chain(self.recent.iter_mut()) }
@@ -53,12 +80,46 @@ impl ChronicleLog {
     pub fn kept_in_order(&self) -> bool { self.kept.windows(2).all(|pair| pair[0].id < pair[1].id) && self.kept.last().is_none_or(|last| last.id.index() < self.first_recent) }
     pub fn first_recent(&self) -> usize { self.first_recent }
     pub fn is_retired(&self) -> bool { self.first_recent > 0 }
+    /// Whether the events before `first_recent` that were not kept are gone, so the whole history can no longer be read.
+    pub fn dropped_events(&self) -> bool { matches!(self.past, Past::Retired) }
+    pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.len()).sum(), _ => 0 } }
+
+    /// Every event the log still holds with an id in `ids`, in id order: resident ones borrowed, sealed ones decoded a
+    /// segment at a time. A log that retired events holds only those it kept of them.
+    pub fn held(&self, ids: impl RangeBounds<usize>) -> Held<'_> {
+        let start = match ids.start_bound() { Bound::Included(&at) => at, Bound::Excluded(&at) => at + 1, Bound::Unbounded => 0 };
+        let end = match ids.end_bound() { Bound::Included(&at) => at + 1, Bound::Excluded(&at) => at, Bound::Unbounded => self.len() };
+        assert!(start <= end && end <= self.len(), "events {start}..{end} are not all recorded; the chronicle holds {}", self.len());
+        let recent = &self.recent[start.saturating_sub(self.first_recent).min(self.recent.len())..end.saturating_sub(self.first_recent).min(self.recent.len())];
+        let (segments, kept): (&[SealedSegment], &[ChronicleEvent]) = match &self.past {
+            Past::Sealed(segments) => (&segments[segments.partition_point(|segment| segment.end() <= start)..segments.partition_point(|segment| segment.first < end)], &[]),
+            Past::Retired => (&[], &self.kept[self.kept.partition_point(|event| event.id.index() < start)..self.kept.partition_point(|event| event.id.index() < end)]),
+            Past::Whole => (&[], &[]),
+        };
+        let sealed_end = end.min(self.first_recent);
+        let in_segments: usize = segments.iter().map(|segment| segment.end().min(sealed_end) - segment.first.max(start)).sum();
+        Held { segments: segments.iter(), opened: Vec::new().into_iter(), start, end: sealed_end, kept: kept.iter(), recent: recent.iter(), remaining: in_segments + kept.len() + recent.len() }
+    }
     pub fn resident(&self) -> usize { self.kept.len() + self.recent.len() }
     /// How many events of each kind were retired and not kept, by kind index.
     pub fn retired_by_kind(&self) -> &[u64] { &self.retired }
 
     /// Retires the events before id `upto`: those `keep` accepts stay, in order, and the rest are counted by kind and dropped.
-    pub fn retire(&mut self, upto: usize, mut keep: impl FnMut(&ChronicleEvent) -> bool) {
+    pub fn retire(&mut self, upto: usize, keep: impl FnMut(&ChronicleEvent) -> bool) {
+        match self.past { Past::Whole | Past::Retired => self.past = Past::Retired, Past::Sealed(_) => panic!("a chronicle that seals its past cannot also drop it") }
+        self.move_past(upto, keep);
+    }
+    /// Seals the events before id `upto`: all of them are held compressed, those `keep` accepts also stay resident, and the
+    /// rest are counted by kind as retired ones are.
+    pub fn seal(&mut self, upto: usize, keep: impl FnMut(&ChronicleEvent) -> bool) {
+        let cut = upto.checked_sub(self.first_recent).expect("sealing moves forward");
+        assert!(cut <= self.recent.len(), "sealing up to an event that was never recorded");
+        let mut segments = match std::mem::take(&mut self.past) { Past::Whole => Vec::new(), Past::Sealed(segments) => segments, Past::Retired => panic!("a chronicle that dropped its past cannot seal it") };
+        segments.extend(self.recent[..cut].chunks(SEALED_SEGMENT_EVENTS).map(SealedSegment::seal));
+        self.past = Past::Sealed(segments);
+        self.move_past(upto, keep);
+    }
+    fn move_past(&mut self, upto: usize, mut keep: impl FnMut(&ChronicleEvent) -> bool) {
         let cut = upto.checked_sub(self.first_recent).expect("retiring moves forward");
         assert!(cut <= self.recent.len(), "retiring up to an event that was never recorded");
         for event in self.recent.drain(..cut) {
@@ -72,7 +133,7 @@ impl ChronicleLog {
         if self.recent.capacity() > 2 * self.recent.len().max(1024) { self.recent.shrink_to(self.recent.len() + self.recent.len() / 4); }
     }
 
-    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, retired: Vec::new() } }
+    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, retired: Vec::new(), past: Past::Whole } }
 
     fn at(&self, index: usize) -> usize {
         index.checked_sub(self.first_recent).unwrap_or_else(|| panic!("event {index} was retired from the chronicle, which holds from {} on", self.first_recent))
@@ -93,10 +154,39 @@ impl<'a> Iterator for Events<'a> {
 impl DoubleEndedIterator for Events<'_> { fn next_back(&mut self) -> Option<Self::Item> { self.recent.next_back().or_else(|| self.kept.next_back()) } }
 impl ExactSizeIterator for Events<'_> {}
 
+/// The events a log holds in a stretch of ids, sealed ones decoded a segment at a time.
+#[derive(Clone)]
+pub struct Held<'a> {
+    segments: std::slice::Iter<'a, SealedSegment>,
+    opened: std::vec::IntoIter<ChronicleEvent>,
+    start: usize,
+    end: usize,
+    kept: std::slice::Iter<'a, ChronicleEvent>,
+    recent: std::slice::Iter<'a, ChronicleEvent>,
+    remaining: usize,
+}
+impl<'a> Iterator for Held<'a> {
+    type Item = Cow<'a, ChronicleEvent>;
+    fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
+        let next = loop {
+            if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
+            let Some(segment) = self.segments.next() else { break self.kept.next().or_else(|| self.recent.next()).map(Cow::Borrowed) };
+            let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
+            let mut events = segment.open();
+            events.truncate(to);
+            self.opened = events.split_off(from).into_iter();
+        };
+        if next.is_some() { self.remaining -= 1; }
+        next
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) { (self.remaining, Some(self.remaining)) }
+}
+impl ExactSizeIterator for Held<'_> {}
+
 impl Serialize for ChronicleLog {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         if a2_base::ids::events_held_walk() { return serializer.collect_seq(std::iter::empty::<&ChronicleEvent>()); }
-        serializer.collect_seq(self.iter())
+        serializer.collect_seq(self.held(..))
     }
 }
 impl<'de> Deserialize<'de> for ChronicleLog {
@@ -136,6 +226,31 @@ mod tests {
         ChronicleEvent { id: EventId(id), time: SimTime(id * 10), kind: ChronicleKindId(kind), actors: vec![PlayerId(0)], location: LocationId(0), reasons: Vec::new(), item: None, commitment: None, fact: None, value: 0, second: None, expedition: None }
     }
     fn log(count: u32) -> ChronicleLog { (0..count).map(|id| event(id, u16::try_from(id % 2).unwrap())).collect() }
+
+    #[test]
+    fn a_sealed_log_reads_back_and_serializes_as_the_whole_log_it_was() {
+        let whole = log(12);
+        let mut sealed = log(12);
+        sealed.seal(4, |event| event.id == EventId(1));
+        sealed.seal(9, |_| false);
+        assert_eq!((sealed.len(), sealed.first_recent(), sealed.resident()), (12, 9, 4));
+        assert_eq!(sealed.iter().map(|event| event.id.0).collect::<Vec<_>>(), [1, 9, 10, 11]);
+        let ids = |held: Held<'_>| held.map(|event| event.id.0).collect::<Vec<_>>();
+        assert_eq!(ids(sealed.held(..)), (0..12).collect::<Vec<_>>());
+        assert_eq!(ids(sealed.held(3..10)), [3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!(sealed.held(2..6).len(), 4);
+        assert!(sealed.held(..).zip(whole.iter()).all(|(read, was)| *read == *was));
+        assert_eq!(postcard::to_allocvec(&sealed).unwrap(), postcard::to_allocvec(&whole).unwrap());
+        assert!(!sealed.dropped_events() && sealed.sealed_bytes() > 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "dropped its past cannot seal it")]
+    fn a_log_that_dropped_events_cannot_seal_more() {
+        let mut log = log(10);
+        log.retire(3, |_| false);
+        log.seal(6, |_| false);
+    }
 
     #[test]
     fn retiring_keeps_what_it_is_told_counts_the_rest_and_leaves_ids_alone() {

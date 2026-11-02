@@ -21,7 +21,7 @@ pub fn clears(world:&World,content:&Content)->Vec<Clear> {crate::frozen::clears(
 fn read_clears(world:&World,content:&Content)->Vec<Clear> {
     let Some(cleared)=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").map(|kind|kind.id) else {return Vec::new();};
     let mut found:Vec<Clear>=Vec::new();
-    for event in world.chronicle.iter().filter(|event|event.kind==cleared) {
+    for event in world.chronicle.held(..).filter(|event|event.kind==cleared) {
         // The clear records which boss fell as its value.
         let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {continue;};
         let Some(floor)=of_boss(content,boss) else {continue;};

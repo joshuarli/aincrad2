@@ -157,6 +157,9 @@ Options:
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
 const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
+/// `run` and `world` hold their chronicle's old events sealed; nothing they do after the simulation reads them by reference.
+const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
+
 #[derive(Clone)]
 struct RunOptions {
     seed:u64,
@@ -174,11 +177,11 @@ struct RunOptions {
     output:Option<PathBuf>,
     profile:Option<String>,
     /// Days of the chronicle a screen keeps whole; older events of the commonest kinds are counted and dropped.
-    chronicle_window:Option<u32>,
+    chronicle:a2_sim::world::ChronicleKeeping,
 }
 
 impl Default for RunOptions {
-    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,chronicle_window:None} }
+    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,chronicle:a2_sim::world::ChronicleKeeping::Whole} }
 }
 
 enum Cmd {
@@ -320,7 +323,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>scope=batch_scope(scope,BatchScope::MetricsOnly)?,
             Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen)?,
-            Long("chronicle-window") if name=="batch"=>options.chronicle_window=Some(numeric(&mut parser,"--chronicle-window")?),
+            Long("chronicle-window") if name=="batch"=>options.chronicle=a2_sim::world::ChronicleKeeping::Retire {days:numeric(&mut parser,"--chronicle-window")?},
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
@@ -386,8 +389,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     if name=="probe" {exercise::apply_probe(&mut options,explicit_cap).map_err(|error|error.to_string())?;}
     let retell=Retell {telling:telling.take(),story:if name=="stories" {None} else {story.take()}};
     let cmd=match name.as_str() {
-        "run"=>{positionals(values,[])?;Cmd::Run {options}}
-        "world"=>{positionals(values,[])?;Cmd::Told {options,progress,page}}
+        "run"=>{positionals(values,[])?;Cmd::Run {options:RunOptions {chronicle:SEALED_RUN,..options}}}
+        "world"=>{positionals(values,[])?;Cmd::Told {options:RunOptions {chronicle:SEALED_RUN,..options},progress,page}}
         "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned())}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
@@ -585,7 +588,7 @@ fn execute(cmd:Cmd)->Result<()> {
                     Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
                     None=>write_history(&saved,&path)?,
                 }
-                Ok(())
+                storage::keep_stories(&saved,||observations(&saved.story,&saved.recognised.matches))
             })?;
             eprintln!("Done in {:.1}s",start.elapsed().as_secs_f64());
             println!("{}",path.display());
@@ -775,6 +778,9 @@ fn said(teller:&stories::Teller,matched:&a2_story::StoryMatch)->Vec<String> {
         .chain(teller.program.history(matched.pattern).iter().map(|line|teller.say(matched,&line.pieces,&[]).text)).collect()
 }
 /// A match as a reader of the story log sees it: by its storylet's name.
+fn observations(story:&a2_story::StoryPack,matches:&[a2_story::StoryMatch])->Result<Vec<u8>> {
+    Ok(serde_json::to_vec_pretty(&matches.iter().map(|matched|told_match(story,matched)).collect::<Vec<_>>())?)
+}
 fn told_match(story:&a2_story::StoryPack,matched:&a2_story::StoryMatch)->serde_json::Value {
     serde_json::json!({"storylet":story.definition.patterns[usize::from(matched.pattern)].name,"cast":matched.cast,"completed":matched.completed,"evidence":matched.evidence,"repeat":matched.repeat,"folds":matched.folds.iter().map(|fold|serde_json::json!({"stage":fold.stage,"events":fold.entries.len()})).collect::<Vec<_>>()})
 }
@@ -907,7 +913,11 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut stages=Stages::default();
     let setup_started=Instant::now();
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
-    if let Some(days)=options.chronicle_window {world.retire_chronicle_older_than(days)?;}
+    match options.chronicle {
+        a2_sim::world::ChronicleKeeping::Whole=>{}
+        a2_sim::world::ChronicleKeeping::Retire {days}=>world.retire_chronicle_older_than(days)?,
+        a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
+    }
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
@@ -936,21 +946,22 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     // Reading the finished chronicle for stories is no part of the simulation's time. It, the floors' stored worlds
     // and the run's histories each read the finished world and nothing else, so a saved run does them together;
     // `recognise` then counts only the time spent waiting for the stories after the rest was done.
+    let whole=matches!(options.chronicle,a2_sim::world::ChronicleKeeping::Whole);
     let (recognised,recognition)=match &options.output {
-        None if options.chronicle_window.is_some()=>(stories::Recognised::default(),0),
+        None if !whole=>(stories::Recognised::default(),0),
         None=>timed(&mut stages.recognise,||unmeasured(|| recognise(story,&world)))?,
         Some(root)=>{
             let mut waited=std::time::Duration::ZERO;
             let result=timed(&mut stages.save_final,||unmeasured(|| -> Result<_> {
                 let (recognition,prepared)=std::thread::scope(|scope| {
-                    let recognition=scope.spawn(|| recognise(story,&world).map_err(|error|error.to_string()));
+                    let recognition=whole.then(||scope.spawn(|| recognise(story,&world).map_err(|error|error.to_string())));
                     let prepared=prepare_final(root,&world,&digests);
-                    let started=Instant::now();let recognition=recognition.join().expect("story recognition panicked");
+                    let started=Instant::now();let recognition=recognition.map(|recognition|recognition.join().expect("story recognition panicked")).transpose();
                     waited=started.elapsed();(recognition,prepared)
                 });
                 let recognised=recognition?;
-                save_final_prepared(root,content,story,&recognised.0,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,final_hash.expect("saved runs close their tuning evidence"),&mut checkpoints)?;
-                Ok(recognised)
+                save_final_prepared(root,content,story,recognised.as_ref().map(|(recognised,_)|recognised),options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,final_hash.expect("saved runs close their tuning evidence"),&mut checkpoints)?;
+                Ok(recognised.unwrap_or_default())
             }));
             stages.recognise=waited;stages.save_final=stages.save_final.saturating_sub(waited);
             result?
@@ -974,7 +985,7 @@ const MEMORY_GATE_BYTES_PER_PLAYER:u64=393_216;
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 
 fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
-    let mut measured=if run.world.chronicle_window.is_some() {metrics::measure_retired(&run.world,&run.world.content)} else {metrics::measure_recognised(&run.world,&run.world.content,&run.recognised)};
+    let mut measured=if matches!(run.world.chronicle_keeping,a2_sim::world::ChronicleKeeping::Retire {..}) {metrics::measure_retired(&run.world,&run.world.content)} else {metrics::measure_recognised(&run.world,&run.world.content,&run.recognised)};
     let elapsed=i64::try_from(run.elapsed_micros)?;
     measured.values.insert("elapsed_micros".into(),elapsed);
     measured.values.insert("story.recognition_micros".into(),i64::try_from(run.recognition_micros)?);
@@ -1082,7 +1093,7 @@ fn run_world_with_progress(options:&RunOptions,progress:bool,page:WorldPage)->Re
     // Recorded causes and reasons are enough to read a history. Replaying the world
     // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
     let path=root.join("history.html");
-    if page==WorldPage::Render {timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)})?;}
+    if page==WorldPage::Render {timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)?;storage::keep_stories(&saved,||observations(&saved.story,&saved.recognised.matches))})?;}
     #[cfg(feature="allocation-audit")]
     phase_profile(root,&allocations,simulation_micros,&stages,started.elapsed())?;
     #[cfg(not(feature="allocation-audit"))]
@@ -1245,7 +1256,7 @@ fn prepare_final(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resu
         Ok(PreparedFinal {floors:floors?})
     })
 }
-fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:&stories::Recognised,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World)->Result<()> {
+fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:Option<&stories::Recognised>,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World)->Result<()> {
     // Hashing a long run's final world is costly: it is hashed once, for the weekly series and the metadata.
     let final_hash=world.hash();
     let digests=storage::HistoryDigests::default();
@@ -1253,14 +1264,13 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
     save_final_prepared(root,content,story,recognised,profile,day_cap,elapsed,peak,weekly,world,prepared,final_hash,&mut storage::CheckpointWriter::default())
 }
 /// Completes a saved run after `prepare_final`. `checkpoints` is the writer that followed the run's daily checkpoints.
-fn save_final_prepared(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:&stories::Recognised,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World,prepared:PreparedFinal,final_hash:[u8;32],checkpoints:&mut storage::CheckpointWriter)->Result<()> {
+fn save_final_prepared(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:Option<&stories::Recognised>,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World,prepared:PreparedFinal,final_hash:[u8;32],checkpoints:&mut storage::CheckpointWriter)->Result<()> {
     weekly.checkpoint(world,&final_hash)?;
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:prepared.floors};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
-    storage::write_binary(&root.join("story-log.bin"),&recognised.matches)?;
 
-    fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&recognised.matches.iter().map(|matched|told_match(story,matched)).collect::<Vec<_>>())?)?;
+    if let Some(recognised)=recognised {storage::write_stories(root,&meta.final_hash,&recognised.matches,&observations(story,&recognised.matches)?)?;}
     fs::write(root.join("peak-state-bytes.txt"),peak.to_string())?;
     storage::finish_after_histories(root,&meta,world,checkpoints)
 }
@@ -1426,7 +1436,7 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
         let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
         let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        if world.chronicle_window.is_none() {
+        if !matches!(world.chronicle_keeping,a2_sim::world::ChronicleKeeping::Retire {..}) {
             let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
             measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
         }
@@ -1650,7 +1660,7 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None};
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
@@ -1706,10 +1716,10 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
             Ok(client::Command::Turn(mut turn))=>{let mut acts=std::mem::take(&mut draft);acts.append(&mut turn.acts);turn.acts=acts;told(&world.submit_external(waiting,turn))?;}
             Err(error)=>println!("{error}"),
         }
-        if let Some(root)=&options.output {save_final(root,&content,&story,&recognise(&story,&world)?.0,options.profile.as_deref(),options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)?;}
+        if let Some(root)=&options.output {save_final(root,&content,&story,Some(&recognise(&story,&world)?.0),options.profile.as_deref(),options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)?;}
     }
     if world.pending_decision().is_none()&&world.time>=until{world.finish_stalled();peak=peak.max(state_bytes(&world));}
-    if let Some(root)=&options.output {save_final(root,&content,&story,&recognise(&story,&world)?.0,options.profile.as_deref(),options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)?;}
+    if let Some(root)=&options.output {save_final(root,&content,&story,Some(&recognise(&story,&world)?.0),options.profile.as_deref(),options.day_cap,u64::try_from(start.elapsed().as_micros())?,peak,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)?;}
     println!("{}",a2_sim::world::hex(&world.hash()));Ok(())
 }
 
@@ -1848,7 +1858,7 @@ mod tests {
         advance_play(&mut world,until,Some(root),Some(&mut weekly),&mut peak).unwrap();
         assert_eq!(world.input_log.len(),1);
         let recognised=recognise(packs.story(),&world).unwrap().0;
-        save_final(root,packs.content(),packs.story(),&recognised,None,options.day_cap,0,peak,&mut weekly,&mut world).unwrap();
+        save_final(root,packs.content(),packs.story(),Some(&recognised),None,options.day_cap,0,peak,&mut weekly,&mut world).unwrap();
         fs::rename(root,&moved).unwrap();let saved=storage::load(&moved).unwrap();
         assert_eq!(saved.inputs,world.input_log);assert_eq!(saved.release.scenario.external_players,vec![0]);
         assert_eq!(replay(&saved,None,saved.world.time).unwrap().hash(),world.hash());
@@ -1873,7 +1883,7 @@ mod tests {
     }
     fn history_options(name:&str)->RunOptions {
         let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        RunOptions {chronicle_window:None,release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
+        RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
     }
     #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
@@ -1950,10 +1960,10 @@ mod tests {
         assert!(accepted.action_failure.is_none());
         world.run_until(SimTime(60));
         assert!(world.pending_decision().is_some());
-        save_final(&root,&content,&story,&recognise(&story,&world).unwrap().0,None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
+        save_final(&root,&content,&story,Some(&recognise(&story,&world).unwrap().0),None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
         let first_series=weekly::read(&root,&world,&world.hash()).unwrap();
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});assert!(rejected.action_failure.is_some());
-        save_final(&root,&content,&story,&recognise(&story,&world).unwrap().0,None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
+        save_final(&root,&content,&story,Some(&recognise(&story,&world).unwrap().0),None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
         assert_eq!(storage::load(&root).unwrap().world.hash(),world.hash());
         let changed_series=weekly::read(&root,&world,&world.hash()).unwrap();assert_eq!(changed_series.samples.len(),first_series.samples.len(),"same-minute rejected inputs must not add weekly history");
         let mut saved=storage::load(&root).unwrap();
@@ -2019,7 +2029,7 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
         batch("42,1",&options,BatchScope::Full).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
@@ -2096,13 +2106,13 @@ mod tests {
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
         assert!(batch("1,1",&options,BatchScope::Full).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
         let path=run_world_with_progress(&options,false,WorldPage::Render).unwrap();let saved=storage::load(&root).unwrap();
         let evidence=tuning::read(&saved).unwrap().expect("saved native runs retain passive tuning evidence");
         assert!(!evidence.events.is_empty());
@@ -2119,7 +2129,7 @@ mod tests {
     #[test]
     fn replay_is_trusted_only_where_it_arrives_at_the_recorded_state() {
         let root=std::env::temp_dir().join(format!("a2-reproduction-guard-{}",std::process::id()));
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None};
         let _=run(&options).unwrap();let saved=storage::load(&root).unwrap();
         // Inside a recorded day, up to its stored boundary; and through to the final state.
         require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap();
@@ -2140,7 +2150,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
         let normal=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         let saved=storage::load(&root).unwrap();
         let (replayed,audited)=audit_saved_memory(&saved).unwrap();
@@ -2200,7 +2210,7 @@ mod tests {
             if world.ended.is_some() {break;}
         }
         world.finish_stalled();
-        let content=Arc::clone(&world.content);let story=story_pack(&content);save_final(root,&content,&story,&recognise(&story,world).unwrap().0,None,day_cap,0,state_bytes(world),&mut weekly,world).unwrap();
+        let content=Arc::clone(&world.content);let story=story_pack(&content);save_final(root,&content,&story,Some(&recognise(&story,world).unwrap().0),None,day_cap,0,state_bytes(world),&mut weekly,world).unwrap();
     }
     #[test]
     fn weekly_checkpoints_share_history_restore_hashes_and_replay_across_missing_days() {
@@ -2235,7 +2245,7 @@ mod tests {
         fs::remove_dir_all(native).unwrap();
         let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=test_support::told_world(&content,&rules.pack,1);
         test_support::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
-        advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly,&mut world).unwrap();
+        advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),Some(&recognise(&story_pack(&content),&world).unwrap().0),None,15,0,peak,&mut weekly,&mut world).unwrap();
         assert_eq!({let loaded=storage::load(&interactive).unwrap();weekly::read(&interactive,&loaded.world,&loaded.world.hash())}.unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle,&world.propagation).unwrap();assert_eq!(day.time,SimTime(7*1440));
         fs::remove_dir_all(interactive).unwrap();

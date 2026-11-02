@@ -120,12 +120,13 @@ fn retreat(previous:u32,distance:u32)->u32 {
 /// Encodes every event field and ordered reason. Dense IDs are implicit; other typed
 /// histories carry their original IDs. The envelope and every dictionary count toward
 /// the returned storage size, independently of canonical World serialization.
-pub fn encode<'e>(events:impl ExactSizeIterator<Item=&'e ChronicleEvent>+Clone,fingerprint:&[u8;32])->Result<Vec<u8>> {
+pub fn encode<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>+Clone,fingerprint:&[u8;32])->Result<Vec<u8>> {
     let count=u32::try_from(events.len()).map_err(|_|invalid("chronicle exceeds event identifier range"))?;
-    let explicit_ids=events.clone().enumerate().any(|(index,event)|event.id.0!=index as u32);
+    let explicit_ids=events.clone().enumerate().any(|(index,event)|event.borrow().id.0!=index as u32);
     let mut headers=Dictionary::default();let mut tails=Dictionary::default();let mut reasons=Dictionary::default();let mut names=Dictionary::default();
     let mut body=Vec::new();let mut previous_time=0;
     for event in events {
+        let event=event.borrow();
         if explicit_ids {write_u32(&mut body,event.id.0);}
         // Modular deltas are a reversible integer representation, including decreasing
         // times and forward/self references. They do not impose causal validity rules.

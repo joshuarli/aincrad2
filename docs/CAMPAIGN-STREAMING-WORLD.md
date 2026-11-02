@@ -258,7 +258,9 @@ Loop timings (first run, release test build):
 The loop is compile-dominated; reuse the target directory and do not clean between slices.
 The full `make ci` is a close gate only.
 
-Known red: none. Pre-existing warnings in `a2-content`, `a2-agent`, `a2-sim` and
+Known red: `report::tests::the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses` and
+`report::tests::no_sheet_names_a_followed_item_kind_without_linking_it` fail on `ef43170fc` before any SW3
+change; the history page is frozen and they are not campaign work. Pre-existing warnings in `a2-content`, `a2-agent`, `a2-sim` and
 `a2-worldlab` are not campaign work unless they break a gate. A day-cap screen ending as
 `Stalled` is expected.
 

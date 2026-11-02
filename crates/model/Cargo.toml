@@ -14,7 +14,9 @@ a2-base.workspace = true
 a2-allocation-audit = { workspace = true, optional = true }
 a2-content.workspace = true
 a2-protocol.workspace = true
+postcard.workspace = true
 serde.workspace = true
+zstd.workspace = true
 
 [lints]
 workspace = true

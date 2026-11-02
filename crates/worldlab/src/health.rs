@@ -393,7 +393,6 @@ mod tests {
         let release=super::test_support::quiet_release();let content=release.packs().content();
         let mut world=World::new_shared(content.clone(),release.packs().battle().clone(),1).told_in(release.packs().telling().clone());
         storage::create_release(&root,release,&world).unwrap();
-        storage::write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         let meta=RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:0,day_cap:180,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         storage::finish(&root,&meta,&mut world).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":1,"status":"complete"})).unwrap()).unwrap();
