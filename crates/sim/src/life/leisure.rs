@@ -554,7 +554,7 @@ impl World {
             let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
             commitment.location==Some(event.location)&&commitment.obligations.iter().filter(|obligation|obligation.who==actor).all(|obligation|obligation.status==OStatus::Broken(BreakReason::NoShow))
         });
-        let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle[from..].iter().filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
+        let happened:Vec<(ChronicleKindId,PlayerId)>=self.chronicle.range(from..).filter(|event|event.time<now).filter_map(|event|event.actors.first().map(|actor|(event,*actor))).filter(|(event,actor)|!blameless(event,*actor)).map(|(event,actor)|(event.kind,actor)).collect();
         for (kind,actor) in happened {
             if !self.players[actor.index()].is_alive() {continue;}
             for (rule,def) in content.lifestyles.iter().enumerate() {

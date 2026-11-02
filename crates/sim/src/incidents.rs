@@ -198,7 +198,7 @@ mod tests {
         let owned=world.observe(thief);assert_eq!(crate::view::AgentView::from_observation(&owned).me.incidents,world.players[0].incidents.held());
         for other in 1..8 {assert!(world.observe(PlayerId(other)).me.incidents.is_empty());}
         // The act's own event is its record: nothing further is written for whoever was there.
-        assert!(world.chronicle[events..].iter().all(|event|world.content.chronicle_kinds[event.kind.index()].name!="fact-learned"||event.actors==[thief]));
+        assert!(world.chronicle.range(events..).all(|event|world.content.chronicle_kinds[event.kind.index()].name!="fact-learned"||event.actors==[thief]));
         world.validate_invariants().unwrap();
     }
 

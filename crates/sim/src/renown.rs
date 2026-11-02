@@ -463,7 +463,7 @@ mod tests {
             world.witness_deed(event,person,deed);
             let expected=(0..=8).map(PlayerId).collect::<Vec<_>>();assert_eq!(deed_holders(&world,person,deed),expected);
             let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person.0,b:u32::from(deed.0)};
-            let relearned=world.chronicle[before..].iter().filter(|event|event.fact==Some(key)&&world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FactLearned)).count();
+            let relearned=world.chronicle.range(before..).filter(|event|event.fact==Some(key)&&world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FactLearned)).count();
             assert_eq!(relearned,0,"a witnessed deed is not told a second time as a learning");
             for witness in &expected {assert_eq!(world.knowledge_of(*witness,&key).and_then(|held|held.learned_event),Some(event),"each witness learned it at the deed itself");}
             assert_eq!(world.observe_view_minding(person,world.players[0].mind.status()).into_observation(),world.observe_state(person));

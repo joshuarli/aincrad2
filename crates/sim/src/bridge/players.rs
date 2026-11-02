@@ -126,7 +126,7 @@ impl World {
         }}
         let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
-        let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();
+        let events=self.chronicle.range(event_start..).filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();
         self.retain_fight(FightRecord {boundaries:Vec::new(),id,started:self.time,time:self.time,episode:battle.episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup:setup.clone(),result,events,significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices,rewards:Vec::new()});
         self.battle_inputs.retain(|input|input.episode!=battle.episode);
         PlayerFight {death_origins,killers,id,pair,winner,dead,harmed}

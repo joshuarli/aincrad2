@@ -327,7 +327,7 @@ impl<'a> Ctx<'a> {
             let left:Vec<String>=expedition.lost.iter().take(2).filter_map(|dead|self.run().cards.get(dead)).flat_map(|card|[card.cost.clone(),card.mourned.clone().or_else(||card.grief.clone())]).flatten().map(|line|super::rich(self,&line)).collect();
             let from=SimTime(expedition.started.0.saturating_sub(PRIOR_DAYS*1440));
             let begin=world.chronicle.partition_point(|event|event.time<from);
-            let mut prior:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle[begin..].iter().take_while(|event|event.time<expedition.started)
+            let mut prior:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.range(begin..).take_while(|event|event.time<expedition.started)
                 .filter(|event|event.expedition.is_none()&&event.actors.first()==Some(&expedition.leader)&&!event.actors.is_empty()).collect();
             prior.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
             // One of each kind: two of a kind say what one does.

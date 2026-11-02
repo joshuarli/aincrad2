@@ -1,6 +1,6 @@
 use crate::state::ChronicleEvent;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use std::ops::{Index, Range, RangeFrom, RangeFull, RangeInclusive, RangeTo};
+use std::ops::{Bound, Index, RangeBounds};
 
 /// Everything that happened, indexed by event id. A log keeps every event unless it was told to retire the old ones: then
 /// the ones before `first_recent` are only those it was told to keep, and the rest are counted by kind and gone.
@@ -28,6 +28,17 @@ impl ChronicleLog {
     pub fn last(&self) -> Option<&ChronicleEvent> { self.recent.last() }
     pub fn last_mut(&mut self) -> Option<&mut ChronicleEvent> { self.recent.last_mut() }
     pub fn iter(&self) -> Events<'_> { Events { kept: self.kept.iter(), recent: self.recent.iter() } }
+    /// The events with ids in `ids`, in id order. Panics if the range reaches events that were retired or never recorded.
+    pub fn range(&self, ids: impl RangeBounds<usize>) -> Events<'_> {
+        let start = match ids.start_bound() { Bound::Included(&at) => at, Bound::Excluded(&at) => at + 1, Bound::Unbounded => 0 };
+        let end = match ids.end_bound() { Bound::Included(&at) => at + 1, Bound::Excluded(&at) => at, Bound::Unbounded => self.len() };
+        assert!(start <= end && end <= self.len(), "events {start}..{end} are not all recorded; the chronicle holds {}", self.len());
+        Events { kept: [].iter(), recent: self.recent[self.at(start)..self.at(end)].iter() }
+    }
+    /// Whether the first `len` events of both logs are recorded and the same.
+    pub fn prefix_eq(&self, other: &Self, len: usize) -> bool { len <= self.len() && len <= other.len() && self.range(..len).eq(other.range(..len)) }
+    /// Which log this is while it is borrowed: two logs alive at once never share one, and a log that grew has another.
+    pub fn identity(&self) -> LogIdentity { LogIdentity { kept: self.kept.as_ptr(), recent: self.recent.as_ptr(), len: self.len() } }
     pub fn iter_mut(&mut self) -> std::iter::Chain<std::slice::IterMut<'_, ChronicleEvent>, std::slice::IterMut<'_, ChronicleEvent>> { self.kept.iter_mut().chain(self.recent.iter_mut()) }
     pub fn truncate(&mut self, len: usize) { self.recent.truncate(len.saturating_sub(self.first_recent)); }
     pub fn pop(&mut self) -> Option<ChronicleEvent> { self.recent.pop() }
@@ -36,13 +47,7 @@ impl ChronicleLog {
     pub fn partition_point(&self, before: impl FnMut(&ChronicleEvent) -> bool) -> usize { self.first_recent + self.recent.partition_point(before) }
     pub fn insert(&mut self, index: usize, event: ChronicleEvent) { self.recent.insert(index - self.first_recent, event); }
     pub fn sort_by_key<K: Ord>(&mut self, key: impl FnMut(&ChronicleEvent) -> K) { self.recent.sort_by_key(key); }
-    pub fn chunks(&self, size: usize) -> std::slice::Chunks<'_, ChronicleEvent> { self.recent.chunks(size) }
 
-    /// Every event, as a slice by id. Panics once old events have been retired: nothing that needs the whole history can be answered then.
-    pub fn all(&self) -> &[ChronicleEvent] {
-        assert!(!self.is_retired(), "this chronicle retired its old events and holds only {} of {}", self.resident(), self.len());
-        &self.recent
-    }
     pub fn recent(&self) -> &[ChronicleEvent] { &self.recent }
     /// Whether the events kept from the retired stretch are in id order and from before the recent ones.
     pub fn kept_in_order(&self) -> bool { self.kept.windows(2).all(|pair| pair[0].id < pair[1].id) && self.kept.last().is_none_or(|last| last.id.index() < self.first_recent) }
@@ -73,6 +78,9 @@ impl ChronicleLog {
         index.checked_sub(self.first_recent).unwrap_or_else(|| panic!("event {index} was retired from the chronicle, which holds from {} on", self.first_recent))
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, len: usize }
 
 /// The events a log holds, in id order: those kept from the retired stretch, then the recent ones.
 #[derive(Clone)]
@@ -109,11 +117,6 @@ impl std::ops::IndexMut<usize> for ChronicleLog {
         }
     }
 }
-impl Index<Range<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: Range<usize>) -> &[ChronicleEvent] { &self.recent[self.at(range.start)..self.at(range.end)] } }
-impl Index<RangeFrom<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: RangeFrom<usize>) -> &[ChronicleEvent] { &self.recent[self.at(range.start)..] } }
-impl Index<RangeTo<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: RangeTo<usize>) -> &[ChronicleEvent] { &self.recent[..self.at(range.end)] } }
-impl Index<RangeInclusive<usize>> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, range: RangeInclusive<usize>) -> &[ChronicleEvent] { &self.recent[self.at(*range.start())..=self.at(*range.end())] } }
-impl Index<RangeFull> for ChronicleLog { type Output = [ChronicleEvent]; fn index(&self, _: RangeFull) -> &[ChronicleEvent] { self.all() } }
 impl FromIterator<ChronicleEvent> for ChronicleLog { fn from_iter<I: IntoIterator<Item = ChronicleEvent>>(events: I) -> Self { Self::positional(events.into_iter().collect()) } }
 impl<'a> IntoIterator for &'a ChronicleLog {
     type Item = &'a ChronicleEvent;
@@ -145,7 +148,7 @@ mod tests {
         assert_eq!(log[7].id, EventId(7));
         assert_eq!(log.retired_by_kind(), [2, 3], "ids 0 and 4 are kind 0, ids 1, 3 and 5 are kind 1, id 2 was kept");
         assert_eq!(log.partition_point(|event| event.time.0 < 75), 8);
-        assert_eq!(log[6..8].iter().map(|event| event.id.0).collect::<Vec<_>>(), [6, 7]);
+        assert_eq!(log.range(6..8).map(|event| event.id.0).collect::<Vec<_>>(), [6, 7]);
         log.push(event(10, 0));
         assert_eq!((log.len(), log.last().map(|event| event.id)), (11, Some(EventId(10))));
     }
@@ -159,18 +162,29 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "retired its old events")]
-    fn the_whole_history_is_refused_once_part_of_it_is_gone() {
+    fn a_range_reads_the_events_with_those_ids_either_way() {
+        let mut log = log(10);
+        log.retire(4, |_| false);
+        fn ids<'a>(events: impl Iterator<Item = &'a ChronicleEvent>) -> Vec<usize> { events.map(|event| event.id.index()).collect() }
+        assert_eq!(ids(log.range(6..9)), [6, 7, 8]);
+        assert_eq!(ids(log.range(8..)), [8, 9]);
+        assert_eq!(ids(log.range(4..=5).rev()), [5, 4]);
+        assert!(log.range(10..).next().is_none());
+    }
+
+    #[test]
+    #[should_panic(expected = "event 3 was retired")]
+    fn a_range_into_retired_events_is_refused() {
         let mut log = log(10);
         log.retire(6, |_| false);
-        let _ = log.all();
+        let _ = log.range(3..8);
     }
 
     #[test]
     fn a_log_that_retired_nothing_reads_as_the_plain_sequence_it_was() {
         let log = log(5);
         assert!(!log.is_retired());
-        assert_eq!(log.all().len(), 5);
-        assert_eq!(ChronicleLog::from(log.all().to_vec()), log);
+        assert_eq!(log.range(..).len(), 5);
+        assert_eq!(ChronicleLog::from(log.iter().cloned().collect::<Vec<_>>()), log);
     }
 }

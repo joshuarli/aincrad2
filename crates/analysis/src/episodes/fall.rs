@@ -51,10 +51,10 @@ pub fn fall_at(world: &World, content: &Content, at: usize) -> Option<Fall> {
     for who in &clear.actors { if !company.contains(who) { company.push(*who); } }
     // What happened in the room in the fight that ended in this clear: at the boss's place, within the window before the clear.
     let since = clear.time.0.saturating_sub(tuning::SCENE_MINUTES);
-    let first = world.chronicle[..at].partition_point(|recorded| recorded.time.0 < since);
+    let first = world.chronicle.partition_point(|recorded| recorded.time.0 < since).min(at);
     let (mut struck, mut reward) = (None, None);
     let (mut fell, mut ran): (Vec<(PlayerId, EventId)>, Vec<PlayerId>) = (Vec::new(), Vec::new());
-    for recorded in world.chronicle[first..=at].iter().filter(|recorded| recorded.location == clear.location) {
+    for recorded in world.chronicle.range(first..=at).filter(|recorded| recorded.location == clear.location) {
         match name(recorded) {
             Some(ChronicleName::LastAttack) if u16::try_from(recorded.value).ok().map(BossId) == Some(boss) => { struck = recorded.actors.first().map(|who| (*who, recorded.id)); reward = recorded.item.and_then(|item| world.items.get(item.index())).map(|piece| piece.kind); }
             Some(ChronicleName::Death) => if let Some(dead) = recorded.actors.first().filter(|dead| company.contains(dead)) { if fell.iter().all(|(known, _)| known != dead) { fell.push((*dead, recorded.id)); } },

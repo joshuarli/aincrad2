@@ -56,14 +56,14 @@ pub struct Death {
 
 /// The wedding of two people, the latest recorded before a place in the chronicle.
 fn married_before(world: &World, content: &Content, first: PlayerId, second: PlayerId, before: usize) -> Option<Spouse> {
-    let wedding = world.chronicle[..before].iter().rev().find(|recorded| content.runtime.chronicle_name(recorded.kind) == Some(ChronicleName::Wedding) && recorded.actors.contains(&first) && recorded.actors.contains(&second))?;
+    let wedding = world.chronicle.range(..before).rev().find(|recorded| content.runtime.chronicle_name(recorded.kind) == Some(ChronicleName::Wedding) && recorded.actors.contains(&first) && recorded.actors.contains(&second))?;
     Some(Spouse { who: first, married: wedding.time, wedding: wedding.id })
 }
 
 /// The spouse a death left widowed, for whoever tells a death without the rest of what the run holds of it.
 pub fn widow_of(world: &World, content: &Content, dead: PlayerId) -> Option<Spouse> {
     let Life::Dead { at, event } = world.players[dead.index()].life else { return None; };
-    let widowed = world.chronicle[world.chronicle.partition_point(|recorded| recorded.time < at)..].iter()
+    let widowed = world.chronicle.range(world.chronicle.partition_point(|recorded| recorded.time < at)..)
         .take_while(|recorded| recorded.time.0 <= at.0 + tuning::AFTERMATH_DAYS * a2_base::time::MINUTES_PER_DAY)
         .find(|recorded| recorded.id > event && content.runtime.chronicle_name(recorded.kind) == Some(ChronicleName::Widowed) && recorded.actors.get(1) == Some(&dead))?;
     married_before(world, content, *widowed.actors.first()?, dead, world.chronicle.partition_point(|recorded| recorded.time < at))
@@ -88,7 +88,7 @@ pub fn deaths_of(world: &World, content: &Content) -> Vec<Death> {
         let mut wakes = Vec::new();
         let mut surprises = Vec::new();
         let mut widowed = None;
-        for recorded in world.chronicle[start..].iter().take_while(|recorded| recorded.time <= until) {
+        for recorded in world.chronicle.range(start..).take_while(|recorded| recorded.time <= until) {
             match content.runtime.chronicle_name(recorded.kind) {
                 Some(ChronicleName::WakeKept) if recorded.id > event && recorded.actors.get(1) == Some(&player.id) => wakes.push(recorded.actors[0]),
                 Some(ChronicleName::BossSurprise) if recorded.location == place && recorded.time == at => surprises.push(recorded.id),

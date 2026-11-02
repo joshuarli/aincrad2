@@ -335,7 +335,7 @@ impl World {
         // Support belongs to the held belief's learned minute, including untracked facts.
         let at=belief.learned;
         let from=self.chronicle.partition_point(|event|event.time<at);let end=self.chronicle.partition_point(|event|event.time<=at);
-        let event=self.chronicle[from..end].iter().rev().find(|event|event.fact==Some(key)&&event.actors.contains(&player)&&matches!(self.content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::FactLearned|a2_content::runtime::ChronicleName::FactSold))).map(|event|event.id);
+        let event=self.chronicle.range(from..end).rev().find(|event|event.fact==Some(key)&&event.actors.contains(&player)&&matches!(self.content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::FactLearned|a2_content::runtime::ChronicleName::FactSold))).map(|event|event.id);
         self.tuning_support_used(provider,player,event,at,SupportKind::Told);
     })}
     pub(crate) fn tuning_route_used(&mut self,player:PlayerId,from:LocationId,to:LocationId) {observer(|| {

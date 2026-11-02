@@ -82,7 +82,8 @@ fn chronicle_defects(world:&a2_sim::World)->BTreeMap<&'static str,(usize,Option<
     let workers=std::thread::available_parallelism().map_or(1,usize::from).min(8);
     let size=world.chronicle.len().div_ceil(workers).max(1);
     let parts:Vec<BTreeMap<&'static str,(usize,Option<String>)>>=std::thread::scope(|scope| {
-        let handles:Vec<_>=world.chronicle.chunks(size).map(|run|scope.spawn(move || {
+        let len=world.chronicle.len();
+        let handles:Vec<_>=(0..len).step_by(size).map(|start|world.chronicle.range(start..(start+size).min(len))).map(|run|scope.spawn(move || {
             let mut found=BTreeMap::new();
             for event in run {defects(&history::sentence(world,event,&[]),&mut found);}
             found

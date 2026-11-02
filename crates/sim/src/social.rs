@@ -3017,9 +3017,9 @@ mod tests {
         assert_eq!((world.players[customer.index()].nerve.stress,world.players[customer.index()].renown.karma,world.players[customer.index()].wallet,world.players[maker.index()].wallet),(disappointed,before.1,before.2,before.3));
         assert_eq!(world.items[item.index()].owner,ItemOwner::Player(customer));world.validate_bundle(customer,&handover).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
         let broken=world.content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;assert_eq!(world.players[customer.index()].renown.deeds.get(broken.index()).copied().unwrap_or(0),0);
-        let breaks:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
+        let breaks:Vec<_>=world.chronicle.range(events..).filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
         assert_eq!(breaks.len(),1);assert_eq!(breaks[0].actors.first(),Some(&maker));assert_eq!(breaks[0].commitment,Some(promise));
-        let strains:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="nerve-strained"&&event.actors.first()==Some(&customer)).collect();
+        let strains:Vec<_>=world.chronicle.range(events..).filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="nerve-strained"&&event.actors.first()==Some(&customer)).collect();
         assert_eq!(strains.len(),1);assert!(strains[0].reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(breaks[0].id)));
     }
     #[test]
@@ -3035,9 +3035,9 @@ mod tests {
         assert_eq!(world.standing.commitments.get(promise.index()).expect("commitment ID is valid").obligations.iter().map(|duty|duty.status.clone()).collect::<Vec<_>>(),vec![OStatus::Void,OStatus::Broken(BreakReason::NoShow),OStatus::Void,OStatus::Void]);
         assert_eq!((world.players[customer.index()].wallet,world.players[maker.index()].wallet),wallets);assert_eq!(world.items[item.index()].owner,ItemOwner::Player(customer));world.validate_bundle(customer,&handover).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
         let broken=world.content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;assert_eq!(world.players[customer.index()].renown.deeds.get(broken.index()).copied().unwrap_or(0),0);
-        let breaks:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
+        let breaks:Vec<_>=world.chronicle.range(events..).filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
         assert_eq!(breaks.len(),1);assert_eq!(breaks[0].actors.first(),Some(&maker));assert_eq!(breaks[0].commitment,Some(promise));
-        let strain=world.chronicle[events..].iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&customer)).unwrap();assert!(strain.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(breaks[0].id)));
+        let strain=world.chronicle.range(events..).find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&customer)).unwrap();assert!(strain.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(breaks[0].id)));
     }
     #[test]
     fn exchanges_conserve_money_and_finish_exactly_once_across_amounts() {
@@ -3286,14 +3286,14 @@ mod tests {
         assert_eq!(w.parties[0].members,vec![PlayerId(0)]);assert_eq!(w.parties[0].pending_members,vec![PlayerId(1)]);assert_eq!(w.players[1].party,None);assert_eq!(w.players[1].activity.as_ref().unwrap().ends,SimTime(60));
         w.time=SimTime(60);let event=w.record(Receipt::Death {who:PlayerId(0),cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},LocationId(0));w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;let events=w.chronicle.len();let hp=w.players[1].body.hp;let xp=w.players[1].body.xp;
         assert!(w.activate_party_joins(PartyId(0)).is_empty());assert!(!w.parties[0].active);assert!(w.parties[0].members.is_empty());assert!(w.parties[0].pending_members.is_empty());assert_eq!(w.players[1].party,None);assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].body.hp,hp);assert_eq!(w.players[1].body.xp,xp);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,50);assert_eq!(w.players[1].cognition.waking_minutes,50);
-        assert!(w.chronicle[events..].iter().all(|event|w.content.chronicle_kinds[event.kind.index()].name!="party-formed"));assert!(w.queue.iter().any(|((at,_),event)|*at==w.time&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+        assert!(w.chronicle.range(events..).all(|event|w.content.chronicle_kinds[event.kind.index()].name!="party-formed"));assert!(w.queue.iter().any(|((at,_),event)|*at==w.time&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn pending_recruit_attaches_to_living_successor_without_dead_party_actors() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
         w.time=SimTime(60);let event=w.record(Receipt::Death {who:PlayerId(0),cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},LocationId(0));w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;w.players[1].activity=None;let events=w.chronicle.len();
         assert_eq!(w.activate_party_joins(PartyId(0)),vec![PlayerId(2)]);assert_eq!(w.parties[0].leader,PlayerId(1));assert_eq!(w.parties[0].members,vec![PlayerId(1),PlayerId(2)]);assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});
-        let formed=w.chronicle[events..].iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-formed").unwrap();assert_eq!(formed.actors,vec![PlayerId(1),PlayerId(2)]);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+        let formed=w.chronicle.range(events..).find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-formed").unwrap();assert_eq!(formed.actors,vec![PlayerId(1),PlayerId(2)]);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
     // A party that formed and was left again without doing anything is a different story from one that hunted
     // together, and a leaving that leaves one person alone ended the party where a leaving from three did not.

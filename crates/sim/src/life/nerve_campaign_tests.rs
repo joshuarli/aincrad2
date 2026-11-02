@@ -4,7 +4,7 @@ fn low_acute_response_expires_without_deleting_its_history() {
     assert!(!world.players[0].nerve.course.marks.is_empty());assert!(world.players[0].nerve.course.marks.iter().all(|mark|mark.until.is_some()));
     let history=world.chronicle.len();world.time=SimTime(30*1440);world.daily_nerve(P);
     assert!(world.players[0].nerve.course.marks.is_empty());assert!(world.players[0].nerve.leisure.lifestyle.is_empty());
-    assert!(world.chronicle[history..].iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveRecovered)));
+    assert!(world.chronicle.range(history..).any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveRecovered)));
 }
 #[test]
 fn severe_adaptation_can_persist_after_acute_recovery() {

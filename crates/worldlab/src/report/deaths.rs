@@ -48,7 +48,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let story=why::death_story(world,content,&none,death.dead).expect("a death card is of someone who died");
     let who=ptok(death.dead);
     let place=ltok(death.place);
-    let minute_events:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle[world.chronicle.partition_point(|event|event.time<death.at)..].iter().take_while(|event|event.time==death.at).filter(|event|event.location==death.place).collect();
+    let minute_events:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.range(world.chronicle.partition_point(|event|event.time<death.at)..).take_while(|event|event.time==death.at).filter(|event|event.location==death.place).collect();
     let named_kind=|event:&&a2_sim::state::ChronicleEvent,kind:ChronicleName|content.runtime.chronicle_name(event.kind)==Some(kind);
     let cleared=minute_events.iter().find(|event|named_kind(event,ChronicleName::BossCleared));
     let turned=minute_events.iter().any(|event|named_kind(event,ChronicleName::BossRetreat));
@@ -153,13 +153,13 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     };
     let after=world.chronicle.partition_point(|event|event.time<death.at);
     let until=a2_base::SimTime(death.at.0+a2_base::calibration::storytelling::AFTERMATH_DAYS*a2_base::time::MINUTES_PER_DAY);
-    let grief_events:Vec<EventId>=world.chronicle[after..].iter().take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::Grief)&&event.actors.get(1)==Some(&death.dead)&&death.mourners.contains(&event.actors[0])).map(|event|event.id).collect();
-    let wake_events:Vec<EventId>=world.chronicle[after..].iter().take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::WakeKept)&&event.actors.get(1)==Some(&death.dead)&&death.wakes.contains(&event.actors[0])).map(|event|event.id).collect();
+    let grief_events:Vec<EventId>=world.chronicle.range(after..).take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::Grief)&&event.actors.get(1)==Some(&death.dead)&&death.mourners.contains(&event.actors[0])).map(|event|event.id).collect();
+    let wake_events:Vec<EventId>=world.chronicle.range(after..).take_while(|event|event.time<=until).filter(|event|named_kind(event,ChronicleName::WakeKept)&&event.actors.get(1)==Some(&death.dead)&&death.wakes.contains(&event.actors[0])).map(|event|event.id).collect();
     // The one who stood over the dead is said to have only when they were there within the hour, in the words of their own grief.
     let mut told:Vec<EventId>=vec![death.event];
     if let (Some(text),Some(witness))=(grief.as_mut(),death.witness) {
         if witness.stood_over {
-            let stood=world.chronicle[world.chronicle.partition_point(|event|event.time<death.at)..].iter().take_while(|event|event.time.0<=death.at.0+60).find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Grief)&&event.actors.first()==Some(&witness.who)&&event.actors.get(1)==Some(&death.dead));
+            let stood=world.chronicle.range(world.chronicle.partition_point(|event|event.time<death.at)..).take_while(|event|event.time.0<=death.at.0+60).find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Grief)&&event.actors.first()==Some(&witness.who)&&event.actors.get(1)==Some(&death.dead));
             if let Some(event) = stood {text.push(' ');text.push_str(&said(saved,event));}
         }
     }

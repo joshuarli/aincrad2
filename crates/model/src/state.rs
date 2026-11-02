@@ -62,7 +62,7 @@ pub struct ItemInstance { pub id:ItemId, pub kind:ItemKindId, pub owner:ItemOwne
 /// how whole it left the piece, permille of full durability.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Mend { pub time:SimTime, pub by:Option<PlayerId>, pub quality:u16, pub count:u16 }
-pub use crate::chronicle::ChronicleLog;
+pub use crate::chronicle::{ChronicleLog, Events, LogIdentity};
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub fact:Option<FactKey>, pub value:i32, pub second:Option<i32>,
     /// The expedition it happened on: the one its first actor who was out on any was out on.

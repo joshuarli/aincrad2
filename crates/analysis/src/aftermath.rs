@@ -51,7 +51,7 @@ pub fn of(world: &World, content: &Content, homes: &Homes, dead: PlayerId) -> Op
     let until = SimTime(at.0 + a2_base::calibration::storytelling::AFTERMATH_DAYS * a2_base::time::MINUTES_PER_DAY);
     let after = world.chronicle.partition_point(|recorded| recorded.time < at);
     let mut out = Aftermath::default();
-    for recorded in world.chronicle[after..].iter().take_while(|recorded| recorded.time <= until) {
+    for recorded in world.chronicle.range(after..).take_while(|recorded| recorded.time <= until) {
         if recorded.id <= event { continue; }
         match content.runtime.chronicle_name(recorded.kind) {
             Some(ChronicleName::Grief) if recorded.actors.get(1) == Some(&dead) => out.mourners.push((recorded.actors[0], recorded.id)),
@@ -63,14 +63,14 @@ pub fn of(world: &World, content: &Content, homes: &Homes, dead: PlayerId) -> Op
     // Where they slept, the next to take it.
     let taken = &homes.taken[dead.index()];
     if let Some(home) = taken[..taken.partition_point(|position| (*position as usize) < after)].last().map(|position| &world.chronicle[*position as usize]) {
-        for recorded in world.chronicle[after..].iter().take_while(|recorded| recorded.time <= until) {
+        for recorded in world.chronicle.range(after..).take_while(|recorded| recorded.time <= until) {
             if content.runtime.chronicle_name(recorded.kind) == Some(ChronicleName::HomeTaken) && recorded.value == home.value && recorded.actors.first() != Some(&dead) && recorded.id > event {
                 out.took_the_room.push((recorded.actors[0], recorded.id));
             }
         }
     }
     let close: Vec<PlayerId> = out.mourners.iter().map(|(who, _)| *who).chain(out.heirs.iter().map(|(who, _, _)| *who)).collect();
-    for recorded in world.chronicle[after..].iter().take_while(|recorded| recorded.time <= until) {
+    for recorded in world.chronicle.range(after..).take_while(|recorded| recorded.time <= until) {
         if content.runtime.chronicle_name(recorded.kind) == Some(ChronicleName::CareerChange) && recorded.actors.first().is_some_and(|who| close.contains(who)) && recorded.id > event {
             out.changed_course.push((recorded.actors[0], recorded.id));
         }

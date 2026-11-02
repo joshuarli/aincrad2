@@ -51,7 +51,7 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
     let (mut promises,mut kept,mut broken,mut withdrawn)=(0i64,0i64,0i64,0i64);
     for promise in world.chronicle.iter().filter(|event|kind(event)=="drunk-promise") {
         promises+=1;
-        let settled=|name:&str|world.chronicle[promise.id.index()+1..].iter().any(|event|event.commitment==promise.commitment&&event.actors.first()==promise.actors.first()&&kind(event)==name);
+        let settled=|name:&str|world.chronicle.range(promise.id.index()+1..).any(|event|event.commitment==promise.commitment&&event.actors.first()==promise.actors.first()&&kind(event)==name);
         if settled("commitment-broken") {broken+=1;} else if settled("commitment-kept") {kept+=1;} else if settled("commitment-withdrawn") {withdrawn+=1;}
     }
     values.insert("fare.drunk_promises".into(),promises);values.insert("fare.drunk_promises_kept".into(),kept);values.insert("fare.drunk_promises_broken".into(),broken);values.insert("fare.drunk_promises_withdrawn".into(),withdrawn);

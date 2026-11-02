@@ -20,14 +20,14 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: SW0, SW1, SW5. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW2** event-log access API. SW5 predicts 4.82× on 8 workers and
+Last accepted: SW0, SW1, SW5, SW2. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). Next: **SW3** streamed history, checkpoints and stories. SW5 predicts 4.82× on 8 workers and
 6.25× on 18 before the merge's cost, so SW6-SW9 go ahead; the 18-worker margin is thin, and
 day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to move first if
 SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design and have
 `invariant_error: null`.
 
-Resume: `Execute SW2 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Resume: `Execute SW3 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
@@ -85,8 +85,9 @@ Resume: `Execute SW2 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 - **P2 Segments are immutable.** A sealed segment is `Arc`-shared and never mutated again.
   The tail is the only mutable part. A clone shares sealed segments; this is what makes
   floor replays affordable.
-- **P3 Scan, do not materialise.** Whole-history readers use a visitor (`scan`) or a
-  borrowed reader. Every API that hands out one slice of the whole log leaves the streaming
+- **P3 Scan, do not materialise.** Whole-history readers use the borrowed readers `iter` and
+  `range(ids)` (SW2); a visitor (`scan`) is added only when a reader must stream segments
+  that are not resident (SW4). Every API that hands out one slice of the whole log leaves the streaming
   path: `all()`, `Index<RangeFull>`, the range `Index` impls (about 49 `chronicle[a..b]`
   sites), `recent()` as a whole-history reader, `chunks()` (`report/prose/structure.rs:85`)
   and the raw-pointer identity in `crates/analysis/src/frozen.rs:34`. `partition_point`

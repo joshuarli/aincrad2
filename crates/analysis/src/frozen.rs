@@ -29,9 +29,9 @@ use a2_content::Content;
 /// long as the scope it is read in, so none of these changes under a reader; the three together keep a world that was dropped
 /// and another that took its place apart.
 #[derive(Clone,Copy,PartialEq,Eq)]
-struct WorldKey {world:*const World,chronicle:*const ChronicleEvent,len:usize}
+struct WorldKey {world:*const World,chronicle:a2_sim::state::LogIdentity}
 impl WorldKey {
-    fn of(world:&World)->Self {Self {world:std::ptr::from_ref(world),chronicle:world.chronicle.recent().as_ptr(),len:world.chronicle.len()}}
+    fn of(world:&World)->Self {Self {world:std::ptr::from_ref(world),chronicle:world.chronicle.identity()}}
 }
 
 /// What has been read of one world so far.

@@ -234,7 +234,7 @@ impl CauseShape {
             true
         });
         shape.in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.all().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+            && world.chronicle.iter().zip(world.chronicle.iter().skip(1)).all(|(earlier, later)| (earlier.time, earlier.id) < (later.time, later.id));
         // In an ordered chronicle an ID is its own position, so the table that finds it would never be read.
         if shape.in_order { shape.positions = Vec::new(); }
         shape

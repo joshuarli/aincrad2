@@ -101,7 +101,7 @@ impl<'a> Ctx<'a> {
             for (key,_) in &recipe.keys {
                 let Some(def)=content.key(*key) else {continue;};
                 out.push_str(&self.say_plain("things-key-origin",&[("{key}",self.mention(Ref::Kind(*key))),("{origin}",self.origin(def.from))]));
-                let took=world.chronicle[..world.chronicle.partition_point(|event|event.time<=time)].iter().rev().find(|event|Some(event.kind)==taken&&event.value==i32::from(key.0)&&event.actors.first().is_some_and(|taker|*taker==making.maker||Some(*taker)==making.customer));
+                let took=world.chronicle.range(..world.chronicle.partition_point(|event|event.time<=time)).rev().find(|event|Some(event.kind)==taken&&event.value==i32::from(key.0)&&event.actors.first().is_some_and(|taker|*taker==making.maker||Some(*taker)==making.customer));
                 match took {
                     Some(took)=>out.push_str(&self.say_plain("things-key-taken",&[("{who}",self.who(took.actors[0])),("{place}",self.mention(Ref::Location(took.location))),("{day}",took.time.day().to_string())])),
                     None=>out.push('.'),

@@ -562,7 +562,7 @@ impl<'a> Ctx<'a> {
                 if let Some(id)=who {
                     // What the chronicle kept of the days between: company, a feast, a bout, a view and care.
                     let mut between=BTreeMap::<&str,u32>::new();
-                    for other in world.chronicle[event.id.index()+1..].iter().take_while(|other|other.time<=until).filter(|other|other.actors.contains(&id)) {
+                    for other in world.chronicle.range(event.id.index()+1..).take_while(|other|other.time<=until).filter(|other|other.actors.contains(&id)) {
                         let what=match content.runtime.chronicle_name(other.kind) {Some(N::OutingKept)=>"works-between-outing",Some(N::FeastKept)=>"works-between-feast",Some(N::Spar)=>"works-between-spar",Some(N::Treated)=>"works-between-treated",Some(N::VistaFound)=>"works-between-view",_=>continue};
                         *between.entry(what).or_default()+=1;
                     }

@@ -53,7 +53,7 @@ struct WeddingPast {
 impl Landmarks {
     pub fn of(world: &World) -> Self {
         let in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.all().windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+            && world.chronicle.iter().zip(world.chronicle.iter().skip(1)).all(|(earlier, later)| (earlier.time, earlier.id) < (later.time, later.id));
         let mut landmarks = Self { first_death: None, in_order, weddings: BTreeMap::new() };
         let mut dates: BTreeMap<(PlayerId, PlayerId), usize> = BTreeMap::new();
         // The first widowing each person was the survivor of, as the slot it was recorded at.
@@ -212,7 +212,7 @@ fn the_fight(world: &World, cleared: &ChronicleEvent) -> Fight {
     let opponent = cleared.value + i32::try_from(world.content.monsters.len()).expect("monsters fit");
     let before = world.chronicle.partition_point(|known| (known.time, known.id) < (cleared.time, cleared.id));
     let mut fight = Fight { striker: None, ran: Vec::new() };
-    for earlier in world.chronicle[..before].iter().rev().take_while(|earlier| cleared.time.0.saturating_sub(earlier.time.0) <= FIGHT_WITHIN_MINUTES) {
+    for earlier in world.chronicle.range(..before).rev().take_while(|earlier| cleared.time.0.saturating_sub(earlier.time.0) <= FIGHT_WITHIN_MINUTES) {
         if earlier.location != cleared.location { continue; }
         let runner = match world.content.runtime.chronicle_name(earlier.kind) {
             Some(ChronicleName::BossAttempt) if earlier.value == cleared.value => break,
@@ -338,7 +338,7 @@ fn vista_found<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling
 /// or been put out of one since.
 fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<String> {
     let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    for earlier in world.chronicle[..before].iter().rev() {
+    for earlier in world.chronicle.range(..before).rev() {
         if earlier.actors.first() != Some(&who) { continue; }
         match world.content.runtime.chronicle_name(earlier.kind) {
             Some(ChronicleName::HomeTaken | ChronicleName::HouseholdFormed) => return world.content.dwellings.get(usize::try_from(earlier.value).ok()?).map(|home| home.name.clone()),
@@ -513,7 +513,7 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
 fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [thief, victim] = event.actors.as_slice() else { return None; };
     let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    let from_victim_before = world.chronicle[..before].iter().any(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
+    let from_victim_before = world.chronicle.range(..before).any(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
     if !from_victim_before { return None; }
     Some(Retelling { template: template(world, "stole-again")?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
 }
@@ -538,7 +538,7 @@ fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retel
 fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [forgiver, accused] = event.actors.as_slice() else { return None; };
     let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    let accusation = world.chronicle[..before].iter().rev().find(|known| kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused))?;
+    let accusation = world.chronicle.range(..before).rev().find(|known| kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused))?;
     let lover = *accusation.actors.get(2)?;
     Some(Retelling { template: template(world, "forgave-incident-affair")?, tokens: vec![("forgiver", person(*forgiver)), ("accused", person(*accused)), ("lover", person(lover))] })
 }

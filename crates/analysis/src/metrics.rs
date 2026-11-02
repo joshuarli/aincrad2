@@ -116,7 +116,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         let count=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();
         values.insert(format!("relationships.{key}"),i64::try_from(count).expect("relationship receipts fit"));
     }
-    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&!world.chronicle[..event.id.index()].iter().any(|prior|content.chronicle_kinds[prior.kind.index()].name=="fidelity-breached"&&prior.actors.first()==event.actors.get(1)&&prior.actors.get(1)==event.actors.get(2))).count();
+    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&!world.chronicle.range(..event.id.index()).any(|prior|content.chronicle_kinds[prior.kind.index()].name=="fidelity-breached"&&prior.actors.first()==event.actors.get(1)&&prior.actors.get(1)==event.actors.get(2))).count();
     values.insert("relationships.false_accusations".into(),i64::try_from(false_accusations).expect("accusations fit"));
     let mut married=vec![false;world.players.len()];
     let mut remarriages=0i64;
@@ -400,7 +400,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
-    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.all(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
+    let chronicle_storage_bytes = crate::chronicle_storage::encode(world.chronicle.iter(),&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));

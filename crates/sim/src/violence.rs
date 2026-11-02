@@ -211,7 +211,7 @@ impl World {
                 event
             },
         };
-        if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight.id) {let pair=fight.pair;record.events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();record.significance=record.significance.max(u32::from(self.content.chronicle_kinds[self.chronicle[event.index()].kind.index()].significance));}
+        if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight.id) {let pair=fight.pair;record.events=self.chronicle.range(event_start..).filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();record.significance=record.significance.max(u32::from(self.content.chronicle_kinds[self.chronicle[event.index()].kind.index()].significance));}
         self.violence.fights.push(ViolenceRecord {episode:pending.battle.episode,killers:fight.killers,fight:fight.id,time:self.time,pair:fight.pair,kind:pending.kind,winner:fight.winner,dead:fight.dead,harmed:fight.harmed,witnesses:pending.witnesses,event});
         self.violence.resolving=false;
         for person in fight.pair {if self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {let generation=self.players[person.index()].wake_gen;self.schedule(instant.minute.plus_minutes(u32::from(instant.subminute_millis>0)),crate::state::EventKind::Wake {player:person,generation});}}

@@ -256,23 +256,23 @@ pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,pla
     let monster=match cause {DeathCause::Monster(monster)=>Some(monster),_=>None};
     let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
     let fight=kept.map(|fight|fight.id);
-    let before=&world.chronicle[..event.index()];
+    let before=||world.chronicle.range(..event.index());
     let own=|event:&&ChronicleEvent|event.actors.contains(&player);
-    let last_arrival=before.iter().rev().filter(own).find(|event|name(event)==Some(ChronicleName::TravelArrived));
+    let last_arrival=before().rev().filter(own).find(|event|name(event)==Some(ChronicleName::TravelArrived));
     let arrived=last_arrival.filter(|event|event.location==place).map(|event|(event.time,event.id));
     // Whoever had last come somewhere else, or never left where everyone began, died on the way.
     let on_the_way_from=match last_arrival {Some(event)=>(event.location!=place).then_some(event.location),None=>(content.population.start!=place).then_some(content.population.start)};
-    let pursuing=before.iter().rev().find(|event|name(event)==Some(ChronicleName::IntentionChange)&&event.actors.first()==Some(&player))
+    let pursuing=before().rev().find(|event|name(event)==Some(ChronicleName::IntentionChange)&&event.actors.first()==Some(&player))
         .and_then(|event|event.second.and_then(|method|u16::try_from(method).ok().map(|method|(MethodId(method),event.id)))).filter(|(method,_)|method.index()<content.methods.len());
     let key=content.runtime.fact(FactName::ZoneDanger).map(|kind|FactKey {kind,a:u32::from(place.0),b:0});
     let held=key.and_then(|key|world.players[player.index()].beliefs.iter().find(|belief|belief.key==key));
     let danger=Danger {believed:held.map(|belief|belief.value),confidence:held.map_or(0,|belief|i32::from(belief.confidence.get())),actual:key.and_then(|key|world.truth(&key)),
         told_by:held.and_then(|belief|match belief.source {Source::Told(by)=>Some(by),_=>None}),read:held.is_some_and(|belief|matches!(belief.source,Source::Book(_))),hops:held.map_or(0,|belief|belief.hops),learned:held.map(|belief|belief.learned)};
     let since=SimTime(at.0.saturating_sub(DEATH_WINDOW));
-    let ran_out=before.iter().rev().take_while(|event|event.time>=since).filter(own).filter(|event|name(event)==Some(ChronicleName::RemedyRanOut))
+    let ran_out=before().rev().take_while(|event|event.time>=since).filter(own).filter(|event|name(event)==Some(ChronicleName::RemedyRanOut))
         .filter_map(|event|u16::try_from(event.value).ok().map(|kind|(ItemKindId(kind),event.id))).collect::<Vec<_>>().into_iter().rev().collect();
     // Who was with them: whoever the fight names, or whoever shares the events of that minute in that place.
-    let minute:Vec<&ChronicleEvent>=world.chronicle[world.chronicle.partition_point(|event|event.time<at)..].iter().take_while(|event|event.time==at).filter(|event|event.location==place).collect();
+    let minute:Vec<&ChronicleEvent>=world.chronicle.range(world.chronicle.partition_point(|event|event.time<at)..).take_while(|event|event.time==at).filter(|event|event.location==place).collect();
     let mut company:Vec<PlayerId>=match fight.and_then(|id|world.fights.iter().find(|fight|fight.id==id)) {
         Some(fight)=>fight.players.clone(),
         None=>minute.iter().filter(|event|event.actors.contains(&player)&&matches!(name(event),Some(ChronicleName::Hunt|ChronicleName::PartyHunt|ChronicleName::Travel|ChronicleName::TravelArrived|ChronicleName::Explore|ChronicleName::BossAttempt|ChronicleName::Retreated))).flat_map(|event|event.actors.iter().copied()).collect(),

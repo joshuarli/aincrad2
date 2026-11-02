@@ -106,7 +106,7 @@ impl Recorder {
         }
         // Each new event is classified once rather than once per boss: a run's day holds tens of
         // thousands of events and the pack many bosses.
-        for event in &world.chronicle[self.chronicle_cursor..] {
+        for event in world.chronicle.range(self.chronicle_cursor..) {
             let kind=world.content.chronicle_kinds[event.kind.index()].name.as_str();
             if kind!="discovery"&&kind!="raid-announced" {continue;}
             for boss in &mut self.bosses {

@@ -233,7 +233,7 @@ pub(crate) mod tests {
         let turn=crate::agent::decide(&world.observe(HOLDER),&world.content);
         let before=world.chronicle.len();
         let report=world.apply(HOLDER,turn);assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
-        world.chronicle[before..].iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").cloned()
+        world.chronicle.range(before..).find(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").cloned()
     }
 
     #[test]
@@ -371,7 +371,7 @@ pub(crate) mod tests {
         let heard=on.players[friend.index()].incidents.held();
         assert_eq!(heard.len(),3);assert!(heard.iter().all(|held|held.doer==THEM&&held.source==IncidentSource::Told {by:HOLDER}));
         // The offer's record says why it was made: what the holder held, and where they learned what it rests on.
-        let offered=on.chronicle[before..].iter().find(|event|on.content.chronicle_kinds[event.kind.index()].name=="storylet-offer"&&event.actors.get(1)==Some(&friend)).expect("the offer is recorded").clone();
+        let offered=on.chronicle.range(before..).find(|event|on.content.chronicle_kinds[event.kind.index()].name=="storylet-offer"&&event.actors.get(1)==Some(&friend)).expect("the offer is recorded").clone();
         assert_eq!((offered.actors.clone(),names_impression(&on,&offered,"borne-out",THEM)),(vec![HOLDER,friend,THEM],Some(1000)));
         let learned:Vec<EventId>=support.iter().filter_map(|key|on.players[HOLDER.index()].incidents.learned_event((key.kind,key.doer,key.target,key.day))).collect();
         assert_eq!(learned.len(),3);assert!(learned.iter().all(|event|causes(&offered).contains(event)));

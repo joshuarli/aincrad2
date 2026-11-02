@@ -285,7 +285,7 @@ pub fn aftermath<'a>(world:&'a World,content:&Content,expedition:&Expedition,min
     let Some(ended)=expedition.ended else {return Vec::new();};
     let from=world.chronicle.partition_point(|event|event.time<=ended);
     // What happened on another outing is told on that outing's sheet: a death on the march that followed is not an aftermath of this one.
-    world.chronicle[from..].iter().take_while(|event|event.time.0<=ended.0.saturating_add(minutes))
+    world.chronicle.range(from..).take_while(|event|event.time.0<=ended.0.saturating_add(minutes))
         .filter(|event|event.expedition.is_none_or(|other|other==expedition.id))
         .filter(|event|matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::PartyLeft|ChronicleName::RaidLeft|ChronicleName::Death|ChronicleName::Grief|ChronicleName::NerveBroken|ChronicleName::ClearMissed))
             &&event.actors.first().is_some_and(|who|expedition.members.contains(who))).collect()

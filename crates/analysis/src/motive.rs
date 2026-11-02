@@ -834,7 +834,7 @@ impl<'a,'b> Motive<'a,'b> {
         // The marriage ends with the death, and the same minute records who was widowed by it.
         let at=self.causes.position_of(event.id)?;
         let widowed=self.content.runtime.chronicle(ChronicleName::Widowed)?;
-        let spouse=self.world.chronicle[at+1..].iter().take_while(|next|next.time==event.time)
+        let spouse=self.world.chronicle.range(at+1..).take_while(|next|next.time==event.time)
             .find(|next|next.kind==widowed&&next.actors.get(1)==Some(&dead)).and_then(|next|next.actors.first().copied())?;
         let tie=self.ties.of(self.world,dead).into_iter().find(|tie|tie.other==spouse)?;
         let wedding=tie.passed.iter().find(|passed|passed.bond==Bond::Wed)?;

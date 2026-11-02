@@ -182,7 +182,7 @@ impl From<&World> for LegacyWorld {
         floors:world.floors.clone(),
         market:world.market.clone(),
         queue:world.queue.clone(),
-        chronicle:world.chronicle.all().to_vec(),
+        chronicle:world.chronicle.iter().cloned().collect(),
         decision_events:world.players.iter().map(|player|player.mind.intention.receipt()).collect(),
         goal_events:world.goal_events.clone(),
         weather_history:world.weather_history,weather_day:world.weather_day,

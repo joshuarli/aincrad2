@@ -194,7 +194,7 @@ pub fn purpose(world: &World, content: &Content, outing: &Expedition) -> Option<
     if let Some(method) = outing.purpose { return Some(Purpose::Recorded(method)); }
     let kind = content.runtime.chronicle(ChronicleName::IntentionChange)?;
     let before = world.chronicle.partition_point(|event| event.time <= outing.started);
-    world.chronicle[..before].iter().rev().take_while(|event| outing.started.0 - event.time.0 <= 2 * 1440)
+    world.chronicle.range(..before).rev().take_while(|event| outing.started.0 - event.time.0 <= 2 * 1440)
         .find(|event| event.kind == kind && event.actors.first() == Some(&outing.leader))
         .and_then(|event| event.second).and_then(|method| u16::try_from(method).ok()).map(MethodId)
         .filter(|method| method.index() < content.methods.len()).map(Purpose::Inferred)

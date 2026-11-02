@@ -257,14 +257,14 @@ impl Things {
     pub fn made_of(&self, lot: LotId) -> &[LotId] { self.into.get(&lot).map_or(&[], Vec::as_slice) }
 
     /// The events recorded at one minute, in order.
-    fn at<'a>(world: &'a World, time: SimTime) -> &'a [ChronicleEvent] {
+    fn at<'a>(world: &'a World, time: SimTime) -> a2_sim::state::Events<'a> {
         let from = world.chronicle.partition_point(|event| event.time < time);
         let to = world.chronicle.partition_point(|event| event.time <= time);
-        &world.chronicle[from..to]
+        world.chronicle.range(from..to)
     }
     /// The other events that tell of one making.
     fn also(world: &World, content: &Content, made: &ChronicleEvent, recipe: Option<RecipeId>) -> Vec<EventId> {
-        Self::at(world, made.time).iter().filter(|other| other.id != made.id && other.actors.first() == made.actors.first()).filter(|other| {
+        Self::at(world, made.time).filter(|other| other.id != made.id && other.actors.first() == made.actors.first()).filter(|other| {
             let Some(name) = content.runtime.chronicle_name(other.kind).filter(|name| MAKING_ALSO.contains(name)) else { return false };
             match (other.item, made.item) {
                 (Some(theirs), Some(ours)) => theirs == ours,
@@ -524,7 +524,7 @@ impl Things {
                 Some(N::LotUsed) => {
                     *had.entry(who).or_default() += qty;
                     // What the same person's having of this kind was told to have done, in the same minute.
-                    let did: Vec<EventId> = Self::at(world, event.time).iter().filter(|other| other.actors.first() == Some(&who) && other.value == i32::from(lot.kind.0)
+                    let did: Vec<EventId> = Self::at(world, event.time).filter(|other| other.actors.first() == Some(&who) && other.value == i32::from(lot.kind.0)
                         && matches!(content.runtime.chronicle_name(other.kind), Some(N::FineMeal | N::TasteOfHome | N::RemedySaved | N::ToolTurnedFight | N::RemedyRanOut))).map(|other| other.id).collect();
                     effects += i64::try_from(did.len()).expect("effects fit");
                     LotWhat::Used { by: who, effects: did }

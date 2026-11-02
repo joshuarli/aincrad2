@@ -120,9 +120,9 @@ fn retreat(previous:u32,distance:u32)->u32 {
 /// Encodes every event field and ordered reason. Dense IDs are implicit; other typed
 /// histories carry their original IDs. The envelope and every dictionary count toward
 /// the returned storage size, independently of canonical World serialization.
-pub fn encode(events:&[ChronicleEvent],fingerprint:&[u8;32])->Result<Vec<u8>> {
+pub fn encode<'e>(events:impl ExactSizeIterator<Item=&'e ChronicleEvent>+Clone,fingerprint:&[u8;32])->Result<Vec<u8>> {
     let count=u32::try_from(events.len()).map_err(|_|invalid("chronicle exceeds event identifier range"))?;
-    let explicit_ids=events.iter().enumerate().any(|(index,event)|event.id.0!=index as u32);
+    let explicit_ids=events.clone().enumerate().any(|(index,event)|event.id.0!=index as u32);
     let mut headers=Dictionary::default();let mut tails=Dictionary::default();let mut reasons=Dictionary::default();let mut names=Dictionary::default();
     let mut body=Vec::new();let mut previous_time=0;
     for event in events {
@@ -306,10 +306,10 @@ mod tests {
     #[test]
     fn exact_roundtrip_preserves_all_typed_slots_reasons_and_unusual_references() {
         for events in [vec![],vec![event(0,0),event(1,u32::MAX),event(2,7)],vec![event(u32::MAX,1),event(1,0)]] {
-            let encoded=encode(&events,&[7;32]).unwrap();
+            let encoded=encode(events.iter(),&[7;32]).unwrap();
             let restored=decode(&encoded,&[7;32]).unwrap();
             assert_eq!(postcard::to_allocvec(&restored).unwrap(),postcard::to_allocvec(&events).unwrap());
-            assert_eq!(encode(&restored,&[7;32]).unwrap(),encoded);
+            assert_eq!(encode(restored.iter(),&[7;32]).unwrap(),encoded);
             assert_eq!(decode(&legacy_version(LEGACY_CODEC_VERSION,&events,&[7;32]),&[7;32]).unwrap(),events);
             assert_eq!(decode(&legacy_version(COMPRESSED_CODEC_VERSION,&events,&[7;32]),&[7;32]).unwrap(),events);
         }
@@ -320,9 +320,9 @@ mod tests {
         let mut second=event(1,1);
         if let ReasonRef::Consideration {name,..}=&mut second.reasons[0].reference {*name="different".into();}
         let events=vec![event(0,0),second];
-        assert_eq!(decode(&encode(&events,&[0;32]).unwrap(),&[0;32]).unwrap(),events);
+        assert_eq!(decode(&encode(events.iter(),&[0;32]).unwrap(),&[0;32]).unwrap(),events);
         let repeated=(0..200).map(|id|event(id,id)).collect::<Vec<_>>();
-        assert!(encode(&repeated,&[0;32]).unwrap().len()<postcard::to_allocvec(&repeated).unwrap().len());
+        assert!(encode(repeated.iter(),&[0;32]).unwrap().len()<postcard::to_allocvec(&repeated).unwrap().len());
     }
 
     #[test]
@@ -332,7 +332,7 @@ mod tests {
         second.reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1},Reason {reference:ReasonRef::Event(EventId(1)),weight:0}];
         let mut third=second.clone();third.id=EventId(2);
         let events=vec![first,second,third];
-        assert_eq!(decode(&encode(&events,&[0;32]).unwrap(),&[0;32]).unwrap(),events);
+        assert_eq!(decode(&encode(events.iter(),&[0;32]).unwrap(),&[0;32]).unwrap(),events);
     }
 
     #[test]
@@ -349,7 +349,7 @@ mod tests {
 
     #[test]
     fn malformed_envelopes_truncation_and_trailing_bytes_fail_explicitly() {
-        let encoded=encode(&[event(0,0)],&[9;32]).unwrap();
+        let encoded=encode([event(0,0)].iter(),&[9;32]).unwrap();
         for length in 0..encoded.len() {assert!(decode(&encoded[..length],&[9;32]).is_err(),"accepted truncated length {length}");}
         assert!(decode(&encoded,&[8;32]).unwrap_err().to_string().contains("fingerprint"));
         let mut wrong=encoded.clone();wrong[4]=u8::MAX;

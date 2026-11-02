@@ -353,7 +353,7 @@ pub fn companies(world:&World,content:&Content)->Vec<Company> {
         let mut prey=BTreeMap::<MonsterId,u32>::new();
         for hunt in &hunts {
             let from=world.chronicle.partition_point(|known|known.time<hunt.time);
-            for met in world.chronicle[from..].iter().take_while(|known|known.time==hunt.time).filter(|known|Some(known.kind)==hunted&&known.location==hunt.location) {
+            for met in world.chronicle.range(from..).take_while(|known|known.time==hunt.time).filter(|known|Some(known.kind)==hunted&&known.location==hunt.location) {
                 let mut hunters=met.actors.clone();hunters.sort();hunters.dedup();
                 if hunters!=members {continue;}
                 if let Some(monster)=usize::try_from(met.value).ok().filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()) {*prey.entry(MonsterId(monster)).or_default()+=1;}
@@ -481,7 +481,7 @@ pub fn raids(world:&World,content:&Content)->Vec<RaidCompany> {
         if event.kind!=formed {continue;}
         let raid=&world.raids[next];let muster=musters[next];next+=1;
         let until=musters.get(next).map_or(world.time,|later|later.time);
-        let walked=world.chronicle[muster.id.index()..].iter().take_while(|later|later.time<=until).filter(|later|Some(later.kind)==left&&later.actors.first().is_some_and(|actor|muster.actors.contains(actor))).map(|later|(later.actors[0],later.time)).collect();
+        let walked=world.chronicle.range(muster.id.index()..).take_while(|later|later.time<=until).filter(|later|Some(later.kind)==left&&later.actors.first().is_some_and(|actor|muster.actors.contains(actor))).map(|later|(later.actors[0],later.time)).collect();
         let fights:Vec<&a2_sim::bridge::FightRecord>=world.fights.iter().filter(|fight|fight.raid==Some(raid.id)).collect();
         let outcome=match fights.last() {
             Some(fight) if fight.result==FightResult::Won&&world.bosses[raid.boss.index()].fallen.is_some_and(|(at,_)|at==fight.time)=>RaidOutcome::Cleared(fight.time),

@@ -78,7 +78,7 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
     let before=world.chronicle.len();
     act(&mut world,P,Action::Travel {to:TOWN});
     assert_eq!((world.expeditions.len(),world.expedition(ExpeditionId(1)).is_none(),world.outings.ended,world.outings.endings),(1,true,2,[2,0,0,0,0]));
-    assert!(world.chronicle[before..].iter().all(|event|event.expedition==Some(ExpeditionId(1))),"its events still say which outing they were of");
+    assert!(world.chronicle.range(before..).all(|event|event.expedition==Some(ExpeditionId(1))),"its events still say which outing they were of");
     world.validate_invariants().unwrap();
 }
 
