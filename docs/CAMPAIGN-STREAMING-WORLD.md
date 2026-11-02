@@ -1,30 +1,32 @@
-# Campaign: a streamed, sharded world
+# Campaign: a streamed world on a minute barrier
 
 ## Status
 
 Goal: one 10,000-player, 100-floor, 90-day run and its bounded history page, with the
 simulation and render together under a 32 GiB peak on this 48 GiB host, and the 90-day run
-inside 10 minutes of wall time at 18 shards. The 500-person balance loop stays at or under
+inside 10 minutes of wall time on 18 workers. The 500-person balance loop stays at or under
 1 GiB and within 10 percent of its recorded baseline.
 
 Owner decisions (2026-11-01):
 
-- **Shard first.** The sharded path may change run hashes and behaviour. `--shards 1` stays
-  the exact serial reference; sharded runs are a new run mode, not a migration.
+- **Parallel first.** The parallel path may change run hashes and behaviour. The serial run
+  stays the exact reference; barrier mode is a new run mode, not a migration.
 - **Bounded page.** If a full per-event page cannot fit the budget, cap or sample per-event
   detail while keeping the front page and every floor.
 - **32 GiB combined.** The simulation and render peaks together are the campaign's memory
   budget, superseding the roadmap's 8 GiB for this campaign. The 80 percent host rule still
   applies. After P5 they are sequential processes; the gate is the sum of the two peaks,
   the stricter reading, so it also holds if they ever overlap.
+- **Split places by person.** Work is divided by people, not places. People in one place
+  meet through the minute barrier, one minute late.
 
 Last accepted: none. Baseline and gates are measured at `033a7ef5f` (release
 `e4722201abbaec20`); the run/render split is the 500/5/3 proof below. Next: **SW0**
-measurement harness, **SW1** split run/render, then **SW5** as the shard go/no-go before
-any streaming slice. A place-load probe (Baseline) bounds place sharding near 1.6×, so the
-shard path is expected to park at SW5 unless the owner allows splitting a place by player.
-Red: no failing gate; day-cap screens end as `Stalled` by design and
-have `invariant_error: null`.
+measurement harness, **SW1** split run/render, then **SW5** as the parallel go/no-go before
+any streaming slice. The probes in Baseline bound place partitions near 1.6× and barrier
+mode near 7.2× on 8 workers and 12.2× on 18, before the serial remainder SW5 measures.
+Red: no failing gate; day-cap screens end as `Stalled` by design and have
+`invariant_error: null`.
 
 Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; follow Status.`
 
@@ -40,12 +42,13 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
   Before SW3, a serial run must reproduce the pre-campaign hash on the 500/5/60 and
   10k/100/3 fixtures. SW3 re-baselines once: the post-SW3 binary must decode to the same
   chronicle and the same state as the pre-SW3 binary for those fixtures, and its new hashes
-  become the reference. After that, `--shards 1` must reproduce the re-baselined hash. A
-  sharded difference is deliberate and recorded; a serial difference is a bug.
+  become the reference. After that, the serial run must reproduce the re-baselined hash. A
+  barrier-mode difference from serial is deliberate and recorded; a serial difference is a
+  bug, and so is a barrier-mode hash that changes with the worker count.
 - Measure every memory or speed claim with `scripts/measure-run.sh` on an uninstrumented
-  release build. Report wall, user CPU, peak RSS, peak state and the shard count. Run
-  `perf-gate-ready -s` before a timed comparison and monitor swap; a busy host means the
-  comparison is deferred.
+  release build. Report wall, user CPU, peak RSS, peak state, the run mode and the worker
+  count. Run `perf-gate-ready -s` before a timed comparison and monitor swap; a busy host
+  means the comparison is deferred.
 - Commit each accepted slice as a Conventional Commit with scope `streaming-world` and the
   item ID in the body. No pushes, no formatters, no `--no-verify`.
 - Fix an egregious problem met on the way in its own commit, to a threshold stated in
@@ -57,11 +60,11 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
 
 ### Owner
 
-- **O1 Shard first (2026-11-01).** Build the shard runtime before a bit-identical
+- **O1 Parallel first (2026-11-01).** Build the parallel runtime before a bit-identical
   parallel-decision kernel. Frozen-view decisions are not a prerequisite. This reverses
   [D214](DECISIONS.md#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores)'s
-  rejection of parallel decisions for the sharded run mode; D214's 2× bound was for
-  decisions alone, while shards also parallelise apply and resolvers. Record the reversal in
+  rejection of parallel decisions for barrier mode; D214's 2× bound was for decisions
+  alone, while barrier mode also parallelises apply and resolvers. Record the reversal in
   `DECISIONS.md` with SW5's result, not at close. Reversed by an owner decision to take
   fidelity back.
 - **O2 Bounded page (2026-11-01).** A capped or sampled page is acceptable when a full
@@ -69,6 +72,11 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
   decision to require every event.
 - **O3 32 GiB combined (2026-11-01).** The simulation and render together peak at or under
   32 GiB on this host. Reversed by an owner memory target.
+- **O4 Split places by person (2026-11-01).** A place partition is bounded near 1.6×
+  because one field carries about a third of the work (Baseline), so work is divided by
+  people and places are shared. Two people in one place perceive each other from the
+  minute-start state and reach each other only through the barrier. This is a fidelity
+  change screened in SW7. Reversed by an owner decision to keep a place whole.
 
 ### Prescribed
 
@@ -77,7 +85,7 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
   (`crates/model/src/chronicle.rs:8`) and already splits kept from recent events (`:56`).
 - **P2 Segments are immutable.** A sealed segment is `Arc`-shared and never mutated again.
   The tail is the only mutable part. A clone shares sealed segments; this is what makes
-  floor replays and the sharded run affordable.
+  floor replays affordable.
 - **P3 Scan, do not materialise.** Whole-history readers use a visitor (`scan`) or a
   borrowed reader. Every API that hands out one slice of the whole log leaves the streaming
   path: `all()`, `Index<RangeFull>`, the range `Index` impls (about 49 `chronicle[a..b]`
@@ -111,42 +119,50 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
   `story-log.bin`/`observations.json`, bound to the executable and final hash like
   `decisions-replayed.bin`. A missing or stale story log is recomputed; it is never
   trusted silently.
-- **P7 Shards are places, not only floors.** Floor shards alone cannot reach the target:
-  the front floor held 59 percent of the decision time at 10,000 people before the
-  `at-the-front` settling (`SCALING.md:206`). The partition assigns places; the busy floor
-  is split by place. A floor has about ten places (`content/floors/1/codex.kdl`), and in a
-  20-day run only the first two or three floors are populated, so the partition has 10-30
-  occupied places to spread. One shard may carry at most 1.5/N of the load: 8.3 percent at
-  18 shards, 18.75 percent at 8. Any single place above that share makes the target
-  unreachable by place partition. Because shards meet at a barrier every minute, the wall
-  cost is the slowest shard in each minute, so the balance metric is the barrier ratio
-  `Σ_minute max_shard(work) / Σ_minute mean_shard(work)`, not max/mean over the window.
-  The target is a barrier ratio ≤1.5, with day 1 excluded because the start town is
-  monolithic. SW5 measures this before any streaming or shard runtime is built.
-- **P8 Cross-shard delivery is a boundary.** A shard applies its local turns against the
-  minute-start global state. Cross-shard effects are delivered at the next minute boundary
-  in `(time, shard, local-sequence)` order. Global event ids are assigned at merge and
-  causes that name cross-shard events are rewritten. A behaviour difference is expected and
-  recorded; `--shards 1` is exact.
-- **P8a Every `World` field has a shard class.** Before SW6 writes runtime code, it lists
-  every `World` field (`crates/sim/src/world.rs:55`) in one of four classes, in the SW6
-  commit body: place-local (owned by the shard that owns the place), player-local (moves
-  with the player), global read at the barrier (a minute-start copy, double-buffered), and
-  global written through the mailbox (guilds, the wanted board, bosses, crimes, commitments
-  and the like). A field that fits no class blocks SW6.
-- **P8b Players move between shards at the barrier.** A player whose turn moves them to a
-  place another shard owns is handed off at the next minute boundary with their
-  player-local state, in `(time, shard, local-sequence)` order. A party or raid moves as one
-  unit and is owned by its leader's shard while it is formed. Handoffs are counted and
-  reported with the cross-shard share.
-- **P9 No machine-dependent results.** The shard count is an explicit run input recorded in
-  `meta.json`; it is never inferred from the core count. The thread count may vary speed,
-  not results. Workers use `a2_base::native_parallel` (`crates/base/src/native_parallel.rs:33`),
-  return input order, have one owner, bounded queues, no locks and no async.
-- **P10 Gates.** The 20-day serial baseline is 196.9 s of simulation. Eight shards must be
+- **P7 Barrier mode divides each minute by company.** The unit of work is a company: a
+  formed party or raid with its leader, otherwise one person. Within a minute, each company
+  due to act decides and applies against the minute-start state, sees its own changes and
+  nobody else's, and queues every effect on anyone or anything outside itself. At the
+  minute's end the queued effects are applied in `(time, company leader id,
+  local sequence)` order. Because no company can see another's work inside a minute, the
+  result does not depend on which worker ran which company, so the run is rebalanced every
+  minute: workers take the minute's companies largest predicted cost first. The worker
+  count may change speed, never the hash. Walking between places moves nobody between
+  workers, because there are no standing shards.
+- **P8 Every effect between companies crosses the barrier.** A proposal, message, telling,
+  trade, gift, attack or reply to someone in another company is delivered at the next
+  minute boundary, whether or not the two companies ran on the same worker. Global event
+  ids are assigned at the merge and causes that name a queued event are rewritten. A
+  behaviour difference from serial is expected and recorded; the serial run is exact.
+- **P8a Every `World` field has a barrier class.** Before SW6 writes runtime code, it lists
+  every `World` field (`crates/sim/src/world.rs:55`) in one of five classes, in the SW6
+  commit body: company-local (written only by its company inside the minute), place-shared
+  (P8c), minute-start projection (what other companies may read of a person or a place:
+  presence, appearance, level, who is attended, the wanted board, prices as seen),
+  barrier-written (guilds, bosses, crimes, commitments and the like) and merge-only (the
+  chronicle tail, propagation, ids, scheduler queues). A field that fits no class blocks
+  SW6. A resolver that reads another company's full state instead of its projection is a
+  blocker to fix, not to absorb.
+- **P8b Joining changes a company at the barrier.** A person joins or leaves a party or raid
+  at the barrier; from the next minute they act inside the new company.
+- **P8c Place resources are claimed at the barrier.** An act on a place's finite resources
+  (spawns and encounters, shop stock, tavern seats and conversation pairing, station hours,
+  theft witnesses) is a claim. Claims settle at the barrier in a keyed order drawn from
+  `(seed, minute, place)`, so no company id is favoured. A refused claim reaches its company
+  at the next minute through the existing refusal path (`rejected_turn_wait_minutes`) and
+  is counted. Nothing is rolled back: a claim's cost is paid when it is granted.
+- **P8d Fights between people run in the defender's company.** An attack, duel or spar on
+  someone in another company is delivered at the barrier; the attacker joins the
+  defender's company for the fight's length and leaves it at the barrier after.
+- **P9 No machine-dependent results.** Barrier mode is an explicit run input recorded in
+  `meta.json`; the worker count is not recorded because it cannot change the result.
+  Workers use `a2_base::native_parallel` (`crates/base/src/native_parallel.rs:33`), return
+  input order, have one owner, bounded queues, no locks, no async and no `unsafe` (the
+  crates forbid it).
+- **P10 Gates.** The 20-day serial baseline is 196.9 s of simulation. Eight workers must be
   at least 4× faster (≤49.2 s) and eighteen at least 6× (≤32.8 s) on the same fixture. The
   90-day run wall target is ≤10 minutes; the 500/5/60 balance loop stays ≤1 GiB and within
-  10 percent of its recorded baseline. A missed speed gate parks the shard path with the
+  10 percent of its recorded baseline. A missed speed gate parks the parallel path with the
   measured cause; memory/streaming slices remain accepted.
 
 ### Delegated
@@ -154,15 +170,16 @@ Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; fo
 - **Segment size and cache.** Default a segment at 65,536 events or one simulated day,
   whichever is smaller; default the decode cache at 64 MiB. Bound the segment to 16k-256k
   events and the cache to 16-256 MiB. Log the measured choice with the 20-day peak.
-- **Partition heuristic.** Assign whole floors first, then split the busiest floor by place;
-  a deterministic tie-break by `(floor, place id)`. If no partition reaches a barrier ratio
-  ≤1.5, split further by content region, never by player id inside one place. Log the
-  chosen partition, the barrier ratio, the cross-shard share and the handoff count.
+- **Company state in the minute.** Either move each acting company's state out of `World`
+  for the minute (others read only the projection) or work on a copy; choose by SW5's
+  measured state size per decision and log it.
+- **Cost prediction.** Predict a company's cost from its last measured decision time; any
+  rule is allowed because the assignment cannot change the result. Log the barrier ratio.
 - **Page cap.** Choose the HTML byte cap and per-event detail cap from the 20-day
   measurement, within the owner's bounded-page decision. Keep the front page, every floor's
   tab and every death; cap repeated event detail only. Log the cap and the page size.
-- **Shard count default.** `--shards` defaults to 1. `make run` takes `SHARDS ?= 8`; the
-  acceptance explicitly runs 8 and 18. The run's metadata records the number.
+- **Defaults.** Barrier mode is off by default. After SW7 is accepted, `make run` uses it
+  with `WORKERS ?= 8`, passed as `A2_WORKERS`; the acceptance explicitly runs 8 and 18.
 
 ## Baseline
 
@@ -196,20 +213,29 @@ Foundation proofs:
   seals 4,096-record compressed chunks with a flat serialization
   (`crates/sim/src/state.rs:279`, `:350`); `ChronicleLog` already separates kept, recent
   and retired events. This is the precedent for sealed segments, not a new design.
-- **One field dominates, so place shards stop near 1.6×.** A probe over a saved seed-69
-  10k/100/20 `world` run counted decided events (those with reasons) by minute and place
-  after day 1, then packed places greedily into N shards. 33 places were occupied; West
-  Field held 32.4 percent of the work, Town of Beginnings 22.0, Horunka 15.1, Tolbana 9.6.
-  The barrier ratio was 1.58 at 2 shards, 2.54 at 4, 4.92 at 8 and 11.0 at 18; the speedup
-  bound was 1.3×, 1.6×, 1.6× and 1.6×. Days 2-5 alone gave 1.5× at 4 shards and above. Event
-  counts stand in for decision time, so SW5 must confirm it with timing, but no plausible
-  weighting turns a 32 percent place into the 8.3 percent that 18 shards need. Unless the
-  owner allows splitting a place by player through the mailbox, P10's 4× and 6× gates are
-  out of reach, and SW5 is expected to park SW6-SW9.
-- **The in-process 20-day render is the largest memory cost.** The same 10k/100/20 `world`
-  run with its in-process page peaked at 9.47 GiB (298 s wall, 319 s user), against 3.19
-  GiB for the `batch --screen` run without a page. SW1's split and SW4's streamed page matter
-  more than the baseline table suggests.
+- **The in-process 20-day render is the largest memory cost.** A seed-69 10k/100/20
+  `world` run with its in-process page peaked at 9.47 GiB (298 s wall, 319 s user), against
+  3.19 GiB for the `batch --screen` run without a page. SW1's split and SW4's streamed page
+  matter more than the table suggests.
+- **Work divides by people, not places.** Probes over that saved run counted decided events
+  (those with reasons) by minute, place and first actor after day 1: 2,917,135 events over
+  27,209 minutes, 1,405,884 of them naming two or more people. Event counts stand in for
+  decision time; SW5 confirms with timing.
+
+  | Workers | 2 | 4 | 8 | 18 |
+  |---|---:|---:|---:|---:|
+  | Places packed greedily, speedup bound | 1.3× | 1.6× | 1.6× | 1.6× |
+  | People by fixed key, speedup bound | 1.8× | 3.2× | 5.1× | 8.0× |
+  | People rebalanced each minute, speedup bound | 2.0× | 3.9× | 7.2× | 12.2× |
+  | Multi-person events between keyed groups | 52 % | 77 % | 88 % | 95 % |
+
+  33 places were occupied and West Field alone held 32.4 percent of the work, so a place
+  partition cannot pass 1.6×. A fixed key leaves about six decisions per worker per minute
+  at 18, and the noise costs a third of the speedup; rebalancing each minute recovers it,
+  which is why P7 makes the result independent of the assignment. With a fixed key 95
+  percent of interactions would already wait for the barrier at 18; P8 makes it all of
+  them. The bounds leave room for a serial remainder of about 13 percent of the work at 8
+  workers and 9 percent at 18 before P10's gates fail.
 
 Loop timings (first run, release test build):
 
@@ -227,7 +253,7 @@ Known red: none. Pre-existing warnings in `a2-content`, `a2-agent`, `a2-sim` and
 
 ## Sequence
 
-Sizes: SW0 S, SW1 S, SW2 L, SW3 L, SW4 L, SW5 M, SW6 L, SW7 L, SW8 L, SW9 M, SW10 S.
+Sizes: SW0 S, SW1 S, SW2 L, SW3 L, SW4 L, SW5 M, SW6 XL, SW7 L, SW8 L, SW9 M, SW10 S.
 Order: SW0, SW1, SW5, SW2, SW3, SW4, SW6, SW7, SW8, SW9, SW10. Items are listed by number.
 Each item is a slice with one local acceptance. Owned files are the only files the item may
 change; a change outside them is a blocker to report, not to absorb. Shared contracts
@@ -315,101 +341,102 @@ page equal to the pre-change page for the small run (`cmp`). The render path mus
 through a `BufWriter` and never hold the whole 20-day page as one `String`; the 90-day cap
 is proven in SW9.
 
-### SW5 — Shard measurement and partition
+### SW5 — Barrier plan
 
-Owns `crates/worldlab/src/shard.rs` (new), `crates/worldlab/src/main.rs` (command wiring),
-`crates/sim/src/shard_probe.rs` (new) and the one-line hooks it needs in
-`crates/sim/src/world.rs` (decision and apply timing by place) and
-`crates/sim/src/receipt.rs` (cross-place writes). The hooks are off unless the probe is on
-and change no hash.
+Owns `crates/worldlab/src/barrier_plan.rs` (new), `crates/worldlab/src/main.rs` (command
+wiring), `crates/sim/src/barrier_probe.rs` (new) and the one-line hooks it needs in
+`crates/sim/src/world.rs` (decision and apply time by company and minute) and
+`crates/sim/src/receipt.rs` (effects outside the acting company, by kind). The hooks are
+off unless the probe is on and change no hash.
 Prerequisite: SW1. It runs before SW2 because its result decides whether SW6-SW9 run.
-Add `worldlab shard-plan`: instrument a serial 10k/100 run, record per-minute per-place
-decision and apply work, cross-place reads and writes and moves between places, and emit a
-deterministic partition into N shards. Whole floors first, then the busy floor by place;
-tie-break `(floor, place)`.
-Acceptance: `shard-plan --seed 69 --players 10000 --floors 100 --day-cap 20 --shards 8`
-and `--shards 18` run in ≤2× the serial screen and print every place once, N shards, the
-barrier ratio (P7) over days 2-20, the largest single place's share of work, the
-cross-shard event share and the handoff rate. `cargo test -p a2-worldlab` includes a
-partition determinism case. If the barrier ratio cannot reach 1.5 at 18 shards, report the
-measured cause and the shard count that does reach it; if none of 4, 8 or 18 reaches it,
-park SW6-SW9 and ask the owner whether to allow splitting a place by player through the
-mailbox. Do not fake the partition. The streaming slices (SW2-SW4) proceed either way.
+Add `worldlab barrier-plan`: instrument a serial 10k/100 run; time each decision and apply
+by company and minute; time the work no company owns (scheduled world work, boss and floor
+resolution, daily reviews, the work the merge will do); record every effect outside the
+acting company by kind and every read of another company's full state by resolver; measure
+the state a company's decision touches.
+Acceptance: `barrier-plan --seed 69 --players 10000 --floors 100 --day-cap 20 --workers 8`
+and `--workers 18` run in ≤2× the serial screen and print, over days 2-20: the per-minute
+rebalanced barrier ratio from measured time, the largest single company's share of any
+minute, the serial remainder, the predicted speedup from those three, effects outside the
+company by kind, place-resource claims and contention by kind, and the resolvers that read
+another company's full state with their call counts. `cargo test -p a2-worldlab` includes
+a case that the plan's figures do not depend on the worker count. If the predicted speedup
+is below 4× at 8 workers or 6× at 18, report the measured cause and park SW6-SW9. Do not
+fake the prediction. The streaming slices (SW2-SW4) proceed either way.
 
-### SW6 — Two-shard state and merge
+### SW6 — Barrier runtime
 
-Owns `crates/sim/src/shard.rs` (new), `crates/sim/src/world.rs` (shard hooks),
-`crates/sim/src/state.rs`, `crates/worldlab/src/shard.rs`, `crates/worldlab/src/main.rs`
+Owns `crates/sim/src/barrier.rs` (new), `crates/sim/src/world.rs`, `crates/sim/src/state.rs`,
+the resolvers SW5 listed as reading another company's full state, `crates/worldlab/src/main.rs`
 (run mode).
 Prerequisite: SW5 accepted (not parked) and SW4.
-First write the P8a field classification. Then add `--shards N` with a local player/place
-state per shard (a dense local table or a full-length slot table; log the choice), a shared
-immutable content, the P8b handoff and a deterministic merge. First proof is a disjoint
-fixture: two shards, no cross-shard traffic, per-shard final hashes equal to two serial
-worlds. Second proof is a handoff fixture: one player walks between places owned by two
-shards and arrives with state equal to the serial run's.
-Acceptance: the disjoint two-shard fixture matches the serial hashes; the handoff fixture
-matches the serial player state; `cargo test -p a2-sim`
-shard cases pass; `sim/scheduler-apply --tier change` passes. No behaviour comparison is
-claimed yet.
+First write the P8a field classification. Then add `--barrier`: the minute-start
+projection, company-local work, the queued effects and their merge, claims (P8c), joins
+(P8b) and fights between people (P8d). This is the largest slice: it splits `World::apply`
+into the company's own changes and the effects it queues, and it moves the resolvers SW5
+named onto the projection.
+Acceptance: a 2k/10/3 barrier run has the same final hash with `A2_WORKERS` 1, 4 and 18.
+A fixture of companies that never meet gives every person the same final state as the
+serial run. A join fixture puts a person into a party led elsewhere at the next minute. A
+claim fixture has two companies claim one shop's last item in the same minute: exactly one
+gets it, by the keyed order, and the refusal is counted. `cargo test -p a2-sim` barrier
+cases pass; `sim/scheduler-apply --tier change` passes. No behaviour comparison is claimed
+yet.
 
-### SW7 — Cross-shard mailbox
+### SW7 — Barrier behaviour
 
-Owns the shard runtime, `crates/model/src/chronicle.rs` (id mapping),
-`crates/worldlab/src/storage.rs` (sharded run format), `docs/STRUCTURE.md`,
+Owns `crates/sim/src/barrier.rs`, `crates/model/src/chronicle.rs` (id mapping),
+`crates/worldlab/src/storage.rs` (run mode in the run format), `docs/STRUCTURE.md`,
 `docs/worldlab.md`.
 Prerequisite: SW6.
-Cross-shard effects delivered at minute boundaries in `(time, shard, local-sequence)` order;
-global event ids assigned at merge; causes rewritten; `RUN_FORMAT`/`SAVE_FORMAT` record the
-shard count. A shard applies local turns against the minute-start global state; refusals are
-counted.
-Acceptance: 8 paired seeds, 2,000 players, 10 floors, 20 days, serial and 4 shards, sized
-by the memory rule. Deaths, clear days and career changes hold within the paired seed
-spread, judged as `BALANCE.md` judges a fidelity change. The 20-day barrier ratio at 4
-shards is recorded beside SW5's prediction. Two
-runs with the same seed, content and shard count have the same final hash; a different
-shard count may differ and is recorded. Four shards are at least 1.5× faster in simulation
-time than serial on the 2k/10/20 fixture. `sim/scheduler-apply` and `worldlab/storage` gates
-pass.
+Global event ids assigned at the merge; causes rewritten; `RUN_FORMAT`/`SAVE_FORMAT` record
+the run mode; refusals and late deliveries counted by kind.
+Acceptance: 8 paired seeds, 2,000 players, 10 floors, 20 days, serial against barrier mode,
+sized by the memory rule. Deaths, clear days, career changes and kept commitments hold
+within the paired seed spread, judged as `BALANCE.md` judges a fidelity change; the claim
+refusal rate and late deliveries are recorded per seed. Two runs with the same seed and
+content have the same final hash at any worker count. Four workers are at least 2.5× faster
+in simulation time than serial on the 2k/10/20 fixture, and the measured barrier ratio is
+recorded beside SW5's prediction. `sim/scheduler-apply` and `worldlab/storage` gates pass.
 
 ### SW8 — Scale to 10k, 100 floors, 20 days
 
-Owns the shard runtime (`crates/sim/src/shard.rs`, `crates/worldlab/src/shard.rs`),
-`crates/worldlab/src/main.rs` (run mode), `Makefile` (`SHARDS ?= 8`),
-`crates/worldlab/src/storage.rs` (shard metadata only), `docs/OPERATIONS.md`,
-`docs/worldlab.md`.
+Owns `crates/sim/src/barrier.rs`, `crates/worldlab/src/main.rs` (run mode), `Makefile`
+(`WORKERS ?= 8`), `crates/worldlab/src/storage.rs` (run-mode metadata only),
+`docs/OPERATIONS.md`, `docs/worldlab.md`.
 Prerequisite: SW7.
-Place-level shards on the busy floor; load balancing; 8 and 18 shard runs.
-Acceptance: 10k/100/20 with 8 shards simulates in ≤49.2 s and with 18 in ≤32.8 s. The
-20-day sharded run peaks at ≤16 GiB, and `scripts/measure-run.sh` records wall, CPU, peak
-RSS, peak state and shard count. `worldlab verify` passes; two runs with the same seed,
-content and shard count have the same final hash. `cargo xtask gate run --case
-sim/scheduler-apply --tier change` and `worldlab/storage --tier edit` pass.
+Barrier mode at full scale; the merge, claims and projection within SW5's serial
+remainder; 8 and 18 worker runs.
+Acceptance: 10k/100/20 in barrier mode simulates in ≤49.2 s on 8 workers and ≤32.8 s on
+18. The 20-day run peaks at ≤16 GiB, and `scripts/measure-run.sh` records wall, CPU, peak
+RSS, peak state, run mode and worker count. `worldlab verify` passes; the 8- and 18-worker
+runs have the same final hash. `cargo xtask gate run --case sim/scheduler-apply --tier
+change` and `worldlab/storage --tier edit` pass.
 
 ### SW9 — Full 90-day run and page
 
 Owns no product files; writes the final run under `runs/` and the measured report. A fix it
 needs goes back to SW3, SW4 or SW8 in its own commit, not into this proof.
-Prerequisite: SW8, or SW4 with SW6-SW8 parked. When the shard path is parked, SW9 proves
+Prerequisite: SW8, or SW4 with SW6-SW8 parked. When the parallel path is parked, SW9 proves
 the serial streamed 10k/100/90 run and its page within the memory budget, reports its wall
 against SW0's per-player-day cost, and records the 10-minute target as missed with SW5's
 measured cause.
-Acceptance: 10k/100/90 with 18 shards completes in ≤10 minutes wall; the run and render
-together peak at ≤32 GiB; the page renders with every floor and the front page, at or under
-the chosen byte cap; `worldlab verify` passes; the same seed/content/shard-count run repeats
-its final hash; `scripts/measure-run.sh` records the figures.
+Acceptance: 10k/100/90 in barrier mode on 18 workers completes in ≤10 minutes wall; the run
+and render together peak at ≤32 GiB; the page renders with every floor and the front page,
+at or under the chosen byte cap; `worldlab verify` passes; a rerun repeats its final hash;
+`scripts/measure-run.sh` records the figures.
 
 ### SW10 — Close
 
 Owns the docs named below and dead-code removal only.
 Prerequisite: SW0-SW9 accepted, or a recorded park with its cause.
 Run `cargo xtask gate plan --changed --tier change`, then every gate it lists; `make
-quick`; `make ci`; `make determinism`; the sharded determinism case. Run the review skill
-(`ultrareview` if installed) and fix P1/P2. Update `ROADMAP.md`, `SCALING.md`, `PERF.md` and
-`DECISIONS.md` with the measured numbers and the 32 GiB supersession. Update
+quick`; `make ci`; `make determinism`; the barrier worker-count determinism case. Run the
+review skill (`ultrareview` if installed) and fix P1/P2. Update `ROADMAP.md`, `SCALING.md`,
+`PERF.md` and `DECISIONS.md` with the measured numbers and the 32 GiB supersession. Update
 `STRUCTURE.md`, `worldlab.md` and `OPERATIONS.md` for the format, run-option and command
 changes. Delete the old whole-history writer and any shim the streaming path leaves unused;
-keep the `--shards 1` serial simulation and the `world` default render. No pushes.
+keep the serial simulation and the `world` default render. No pushes.
 
 ## Acceptance
 
@@ -418,11 +445,11 @@ keep the `--shards 1` serial simulation and the `world` default render. No pushe
 | Streamed history | `scripts/measure-run.sh` on 10k/100/20 `world --no-history` | ≤2.5 GiB peak; ≤1.75× SW0's full-history `world` wall; no segment decoded |
 | Memory budget | run + render on the 90-day run | sum of the two peaks ≤32 GiB; swap flat |
 | History page | `history` on the 20- and 90-day runs | page renders; small page `cmp`; every floor and front page; ≤ cap |
-| Partition | `shard-plan --day-cap 20 --shards 8` and `18` | every place once; barrier ratio ≤1.5; largest place share, cross-shard share and handoff rate printed |
-| Shard parity | disjoint 2-shard fixture; handoff fixture | per-shard hashes equal serial; handed-off player equals serial |
-| Shard behaviour | 2k/10/20, 8 paired seeds serial vs 4 shards | deaths, clear days, careers within the paired spread |
-| Shard speed | 10k/100/20 | 8 shards ≤49.2 s; 18 shards ≤32.8 s |
-| Determinism | `make determinism`; same seed/count shard run | serial passes; sharded hash repeats |
+| Barrier plan | `barrier-plan --day-cap 20 --workers 8` and `18` | predicted speedup ≥4× on 8 and ≥6× on 18; serial remainder, cross-company effects, claims and full-state reads printed |
+| Barrier parity | worker-count, never-meet, join and claim fixtures | same hash on 1, 4 and 18 workers; per-person state equals serial; join lands next minute; one buyer, one counted refusal |
+| Barrier behaviour | 2k/10/20, 8 paired seeds, serial vs barrier mode | deaths, clear days, careers, kept commitments within the paired spread |
+| Barrier speed | 10k/100/20 | 8 workers ≤49.2 s; 18 workers ≤32.8 s |
+| Determinism | `make determinism`; barrier run on 8 and 18 workers | serial passes; barrier hash equal across worker counts and reruns |
 | Balance loop | 500/5/60 `batch --screen`, `A2_WORKERS=1` | ≤1 GiB; within 10 percent of the recorded baseline |
 
 ## Needs environment
@@ -447,18 +474,18 @@ expected); running an all-seed batch or `make ci` outside a named gate; leaving 
 or a dev server running; writing outside the repo or `.work/`; `/tmp` for scratch.
 
 Contract changes to surface in the owning docs when they land: `RUN_FORMAT` 29→30,
-`SAVE_FORMAT` 81→82, `A2CH` v5, the new sharded run mode and its event ordering, the
-two-process `make run`, the derived `story-log.bin`, and the 32 GiB campaign budget
-superseding the roadmap's 8 GiB. Non-goals: no new game rules or content, no visual
-redesign, no SDK/protocol change beyond the sharded run, no old-run migration, no multi-host
-distribution, no balance tuning.
+`SAVE_FORMAT` 81→82, `A2CH` v5, barrier mode with its minute boundary, claim order and
+event ordering, the two-process `make run`, the derived `story-log.bin`, and the 32 GiB
+campaign budget superseding the roadmap's 8 GiB. Non-goals: no new game rules or content,
+no visual redesign, no SDK/protocol change beyond barrier mode, no old-run migration, no
+multi-host distribution, no balance tuning.
 
 ## Reference
 
 | Path:line | Role |
 |---|---|
 | `crates/model/src/chronicle.rs:8` | `ChronicleLog`; `:22` `get`, `:30` `iter`, `:42` `all`, `:56` `retire` |
-| `crates/sim/src/world.rs:55` | `World`; `:86` chronicle, `:104` propagation, `:516` bounded scheduler, `:605` decision |
+| `crates/sim/src/world.rs:55` | `World`; `:86` chronicle, `:104` propagation, `:381` hash, `:516` bounded scheduler, `:605` decision |
 | `crates/sim/src/receipt.rs:187` | `record`; `:194` event id, `:229` push |
 | `crates/sim/src/state.rs:279` | `PropagationHistory`; `:350` seals compressed chunks |
 | `crates/sim/src/presence.rs:7` | place buckets; `:18` `by_place` |
