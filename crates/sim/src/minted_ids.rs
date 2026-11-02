@@ -10,7 +10,19 @@ holds_ids!(Player {
 impl HoldsIds for Life {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let Life::Dead {event, ..} = self { event.rewrite_ids(rewrite); } }
 }
-holds_ids!(Activity { id, attribution, expedition });
+holds_ids!(crate::state::Obligation {duty});
+impl HoldsIds for crate::state::Duty {
+    fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {
+        use crate::state::Duty;
+        match self {
+            Duty::Give(bundle)=>bundle.rewrite_ids(rewrite),
+            Duty::Make {item,..}=>item.rewrite_ids(rewrite),
+            Duty::ReturnItem(item)=>item.rewrite_ids(rewrite),
+            Duty::GuildBacking {..}|Duty::GuildPact {..}|Duty::Membership(_)|Duty::Dues {..}|Duty::BePresent|Duty::Deliver|Duty::Pay(_)=>{}
+        }
+    }
+}
+holds_ids!(Activity { id, action, attribution, expedition });
 holds_ids!(EpisodeAttribution { harm, wrong_belief_causes });
 holds_ids!(Raid { muster });
 holds_ids!(crate::state::ScenePresence { walk_of });
@@ -193,6 +205,19 @@ mod tests {
         rewritten.rewrite_ids(&Provisional);
         let missed = super::paths::settled_paths(&rewritten);
         assert!(missed.is_empty(), "{what} holds minted ids the rewrite does not reach: {missed:?}");
+    }
+
+    #[test]
+    fn the_rewrite_reaches_items_in_actions_plans_and_book_beliefs() {
+        use a2_base::ids::{FactKindId,ItemId,PlayerId};
+        use a2_base::{Permille,SimTime};
+        use a2_protocol::{Action,BoundStep};
+        let action=Action::Repair {item:ItemId(7)};
+        let activity=crate::state::Activity {id:a2_base::ids::EpisodeId(0),action:action.clone(),started:SimTime::ZERO,ends:SimTime(1),attribution:Default::default(),expedition:None};
+        every_id_rewritten("activity action",&activity);
+        every_id_rewritten("plan action",&BoundStep::Action(action));
+        let belief=crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind:FactKindId(0),a:PlayerId(0).0,b:0},value:1,confidence:Permille::ONE,source:crate::state::Source::Book(ItemId(7)),hops:1,learned:SimTime::ZERO,contested:false};
+        every_id_rewritten("book belief",&belief);
     }
 
     #[test]

@@ -3,7 +3,7 @@ use a2_base::ids::{HoldsIds, Rewrite};
 
 use crate::observation::{BoundStep, GoalOrigin, GoalStatus, HandedDown, IntentionStatus, LossStatus, Reason, ReasonRef, RememberedMeal, ShockStatus};
 use crate::romance::{AffairBelief, AffairSource};
-use crate::turn::{Act, Bundle, Gift, Good, Proposal};
+use crate::turn::{Act,Action,Bundle,Gift,Good,Proposal,Turn};
 
 impl HoldsIds for ReasonRef {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) {
@@ -32,7 +32,13 @@ impl HoldsIds for AffairSource {
 holds_ids!(AffairBelief { incident, source });
 holds_ids!(IntentionStatus { steps, reasons });
 impl HoldsIds for BoundStep {
-    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let BoundStep::Act(act) = self { act.rewrite_ids(rewrite); } }
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) {
+        match self {
+            BoundStep::Act(act)=>act.rewrite_ids(rewrite),
+            BoundStep::Action(action)|BoundStep::Repeat {action,..}=>action.rewrite_ids(rewrite),
+            BoundStep::Attend {..}|BoundStep::Pending {..}=>{}
+        }
+    }
 }
 impl HoldsIds for Good {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let Good::Item {item} = self { item.rewrite_ids(rewrite); } }
@@ -62,6 +68,17 @@ impl HoldsIds for Proposal {
             Proposal::Commission {item, materials, payment, ..} => {item.rewrite_ids(rewrite);materials.rewrite_ids(rewrite);payment.rewrite_ids(rewrite);}
             Proposal::Escort {payment, ..} => payment.rewrite_ids(rewrite),
             _ => {}
+        }
+    }
+}
+
+holds_ids!(Turn {acts,action});
+impl HoldsIds for Action {
+    fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {
+        match self {
+            Action::Repair {item}|Action::CopyGuide {item}=>item.rewrite_ids(rewrite),
+            Action::Make {item,..}=>item.rewrite_ids(rewrite),
+            _=>{}
         }
     }
 }
