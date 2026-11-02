@@ -103,6 +103,8 @@ fn detached(mut copy: World) -> World {
     macro_rules! own { ($($field:ident),*) => { $(copy.$field = copy.$field.iter().cloned().collect();)* } }
     own!(players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
     copy.chronicle = copy.chronicle.detached();
+    copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
+    copy.services = copy.services.detached();
     copy
 }
 

@@ -181,7 +181,7 @@ impl From<&World> for LegacyWorld {
         bosses:(world.bosses.clone()).into_inner(),
         floors:(world.floors.clone()).into_inner(),
         market:(world.market.clone()).into_inner(),
-        queue:world.queue.clone(),
+        queue:world.queue.iter().map(|(due,event)|(*due,event.clone())).collect(),
         chronicle:world.chronicle.iter().cloned().collect(),
         decision_events:world.players.iter().map(|player|player.mind.intention.receipt()).collect(),
         goal_events:world.goal_events.iter().copied().collect(),

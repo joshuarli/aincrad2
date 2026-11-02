@@ -108,7 +108,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
-        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + goal_events.backing() + career_events.backing() + vec_backing(wedding_events)
+        + table(market, vec_backing) + queue.backing() + tree_backing(storylet_cooldowns) + goal_events.backing() + career_events.backing() + vec_backing(wedding_events)
         + propagation.allocation_bytes()
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
