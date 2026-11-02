@@ -273,7 +273,7 @@ const PROPAGATION_CHUNK_RECORDS:usize=4096;
 const PROPAGATION_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
-struct PropagationChunk {records:usize,decoded_bytes:usize,compressed:bool,bytes:Vec<u8>}
+struct PropagationChunk {records:usize,decoded_bytes:usize,compressed:bool,bytes:std::sync::Arc<[u8]>}
 
 #[derive(Clone,Default)]
 pub struct PropagationHistory {chunks:Vec<PropagationChunk>,pending:Vec<PropagationRecord>,len:usize}
@@ -339,21 +339,25 @@ impl PropagationHistory {
     }
     pub fn prefix(&self,len:usize)->Option<Self> {
         if len>self.len {return None;}
-        Some(self.iter().take(len).collect())
+        let full=(len/PROPAGATION_CHUNK_RECORDS).min(self.chunks.len());
+        let shared=full*PROPAGATION_CHUNK_RECORDS;
+        let mut prefix=Self {chunks:self.chunks[..full].to_vec(),pending:Vec::new(),len:shared};
+        for record in self.iter_from(shared)?.take(len-shared) {prefix.push(record);}
+        Some(prefix)
     }
     pub fn allocation_bytes(&self)->u64 {
         let records=self.pending.capacity().checked_mul(std::mem::size_of::<PropagationRecord>()).expect("propagation allocation fits");
         let chunks=self.chunks.capacity().checked_mul(std::mem::size_of::<PropagationChunk>()).expect("propagation allocation fits");
-        let compressed=self.chunks.iter().map(|chunk|chunk.bytes.capacity()).sum::<usize>();
+        let compressed=self.chunks.iter().map(|chunk|chunk.bytes.len()).sum::<usize>();
         u64::try_from(records.checked_add(chunks).and_then(|bytes|bytes.checked_add(compressed)).expect("propagation allocation fits")).expect("propagation allocation fits")
     }
     fn seal_pending(&mut self) {
         if self.pending.is_empty() {return;}
         let raw=postcard::to_allocvec(&self.pending).expect("propagation records serialize");
         let decoded_bytes=raw.len();
-        let mut compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
-        let (bytes,compressed)=if compressed.len()<raw.len() {compressed.shrink_to_fit();(compressed,true)} else {let mut raw=raw;raw.shrink_to_fit();(raw,false)};
-        self.chunks.push(PropagationChunk {records:self.pending.len(),decoded_bytes,compressed,bytes});
+        let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
+        let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
+        self.chunks.push(PropagationChunk {records:self.pending.len(),decoded_bytes,compressed,bytes:bytes.into()});
         self.pending=Vec::new();
     }
 }
@@ -436,7 +440,7 @@ impl ExactSizeIterator for PropagationIterRev<'_> {}
 
 impl PropagationChunk {
     fn decode(&self)->Vec<PropagationRecord> {
-        let bytes=if self.compressed {zstd::bulk::decompress(&self.bytes,self.decoded_bytes).expect("propagation chunk decompresses")} else {self.bytes.clone()};
+        let bytes=if self.compressed {zstd::bulk::decompress(&self.bytes,self.decoded_bytes).expect("propagation chunk decompresses")} else {self.bytes.to_vec()};
         assert_eq!(bytes.len(),self.decoded_bytes,"propagation chunk keeps its decoded byte count");
         let records:Vec<PropagationRecord>=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
         assert_eq!(records.len(),self.records,"propagation chunk keeps its record count");
@@ -514,10 +518,16 @@ mod propagation_tests {
         let history:PropagationHistory=records.iter().cloned().collect();
         assert!(history.chunks[0].compressed);
         assert!(history.chunks[0].bytes.len()<postcard::to_allocvec(&records[..PROPAGATION_CHUNK_RECORDS]).unwrap().len());
-        assert_eq!(history.chunks[0].bytes.capacity(),history.chunks[0].bytes.len());
         assert_eq!(history.iter().collect::<Vec<_>>(),records);
         assert_eq!(history.iter_rev().collect::<Vec<_>>(),records.iter().rev().cloned().collect::<Vec<_>>());
         for start in [0,1,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS,records.len()-1,records.len()] {assert_eq!(history.iter_from(start).unwrap().collect::<Vec<_>>(),records[start..]);}
+        for len in [0,1,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS,records.len()-1,records.len()] {
+            let prefix=history.prefix(len).unwrap();
+            assert_eq!(prefix.iter().collect::<Vec<_>>(),records[..len]);
+            assert_eq!(prefix,records[..len].iter().cloned().collect::<PropagationHistory>());
+            if len>=PROPAGATION_CHUNK_RECORDS {assert!(std::sync::Arc::ptr_eq(&prefix.chunks[0].bytes,&history.chunks[0].bytes),"a prefix shares the sealed chunks it holds whole");}
+        }
+        assert!(history.prefix(records.len()+1).is_none());
         for at in [0,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS,records.len()-1] {assert_eq!(history.get(at),records.get(at).cloned());}
         assert_eq!(history.get(records.len()),None);
         assert!(history.iter_from(records.len()+1).is_none());
