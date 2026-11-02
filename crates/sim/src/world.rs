@@ -526,14 +526,15 @@ impl World {
         let mut watched=std::mem::take(&mut self.scheduler_watched);
         loop {
             if work>=budget {break;}
-            if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
+            if self.pending.is_none()&&self.violence.pending.is_some() {crate::allocation::unit(self.time.0,crate::allocation::Unit::Outside(crate::allocation::Outside::Violence),||self.service_player_battle());}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
             if let Some(player)=self.decision_queue.first().copied() {work+=1;self.decision_queue.remove(0);
                 if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
-                let turn=self.decide_player(player);
+                let unit=crate::allocation::Unit::Company(self.acting_company(player).0);
+                let turn=crate::allocation::unit(self.time.0,unit,||self.decide_player(player));
                 if decided>watched_from {watched.push((player,turn));}
                 continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
@@ -541,7 +542,17 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.pending_wakes.dequeued(&event);self.move_clock(time);
             // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
-            let skip_rest=crate::allocation::phase(crate::allocation::Phase::Event, || {
+            let unit={use crate::allocation::{Outside,Unit};match &event {
+                EventKind::Wake {player,..}=>Unit::Company(self.acting_company(*player).0),
+                EventKind::CommitmentWindowOpen {..}|EventKind::CommitmentDeadline {..}=>Unit::Outside(Outside::Commitment),
+                EventKind::TavernSession {..}=>Unit::Outside(Outside::Tavern),
+                EventKind::BossReset {..}=>Unit::Outside(Outside::Boss),
+                EventKind::GuildMeal {..}|EventKind::GuildMeetingDeadline {..}=>Unit::Outside(Outside::Guild),
+                EventKind::CookOffJudged {..}=>Unit::Outside(Outside::CookOff),
+                EventKind::DayStart=>Unit::Outside(Outside::DayStart),
+                _=>Unit::Outside(Outside::Condition),
+            }};
+            let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
                     let completed=self.players[player.index()].activity.is_some();
@@ -583,7 +594,7 @@ impl World {
                 _=>{}
             }
             false
-            });
+            }));
             if skip_rest {continue;}
             // Sequence identifies the precise event that requested the external decision.
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
@@ -602,6 +613,12 @@ impl World {
     /// Asks a living person for their turn and applies it, trying again on a rejected action.
     /// Gives back the last turn applied, or nothing when the person is dead or decides for
     /// themself outside the world.
+    pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {
+        let person=&self.players[player.index()];
+        person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|raid.leader)
+            .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|party.leader))
+            .unwrap_or(player)
+    }
     fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
         if !self.players[player.index()].is_alive(){return None;}
         self.daily_review(player);

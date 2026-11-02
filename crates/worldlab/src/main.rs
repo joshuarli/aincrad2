@@ -80,6 +80,7 @@ Usage: worldlab <COMMAND>
 Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
+  barrier-plan [RUN OPTIONS] [--workers <N,N,...>]   With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each worker count (default 2,4,8,18)
   history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
                                  Render a saved run; --assets reads style, scripts and markup from DIR; the scoring
                                  of the decisions the page links to is replayed for it unless --no-decisions
@@ -154,7 +155,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -183,6 +184,7 @@ impl Default for RunOptions {
 enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool, page:WorldPage },
+    BarrierPlan { options:RunOptions, workers:String },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
     History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
     KeepDecisions { run:PathBuf },
@@ -296,9 +298,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
-        let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
+        let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
@@ -322,6 +324,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
+            Long("workers") if name=="barrier-plan"=>workers=Some(text(&mut parser)?),
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
@@ -385,6 +388,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
         "world"=>{positionals(values,[])?;Cmd::Told {options,progress,page}}
+        "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned())}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
@@ -560,6 +564,10 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {..}|Cmd::Exercise {..}|Cmd::Probe {..}|Cmd::Ablate {..}|Cmd::Bench {..}=>return Err("command requires the authoring feature".into()),
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress,page } => { let path=run_world_with_progress(&options,progress,page)?;println!("{}",path.display()); }
+        #[cfg(not(feature="allocation-audit"))]
+        Cmd::BarrierPlan {..}=>return Err("barrier-plan requires the allocation-audit feature".into()),
+        #[cfg(feature="allocation-audit")]
+        Cmd::BarrierPlan { options,workers } => barrier_plan(&options,&workers)?,
         Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
@@ -1021,6 +1029,38 @@ fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCount
         ratio(metrics,format!("{prefix}.exclusive.requests_per_invocation"),phase.exclusive.allocation_requests(),phase.invocations)?;
         ratio(metrics,format!("{prefix}.gross.ns_per_invocation"),phase.elapsed_nanos,phase.invocations)?;
         ratio(metrics,format!("{prefix}.exclusive.ns_per_invocation"),phase.exclusive_nanos,phase.invocations)?;
+    }
+    Ok(())
+}
+#[cfg(feature="allocation-audit")]
+fn barrier_plan(options:&RunOptions,workers:&str)->Result<()> {
+    let counts=workers.split(',').map(|count|match count.trim().parse::<usize>() {
+        Ok(0)|Err(_)=>Err(format!("--workers takes a comma list of worker counts of at least 1, not `{workers}`")),
+        Ok(count)=>Ok(count),
+    }).collect::<std::result::Result<Vec<_>,_>>()?;
+    let from_minute=a2_base::time::MINUTES_PER_DAY;
+    let (measured,plan)=a2_allocation_audit::barrier::plan_barrier(&counts,from_minute,||run(options));
+    let measured=measured?;
+    let seconds=|nanos:u64|nanos as f64/1e9;
+    let share=|part:u64|part as f64*100.0/plan.window_nanos.max(1) as f64;
+    let outside:u64=plan.outside_nanos.iter().map(|(_,nanos)|nanos).sum();
+    let remainder=plan.serial_remainder_nanos();
+    println!("Barrier plan: seed {}, {} people, {} minutes counted from minute {from_minute}",options.seed,measured.world.players.len(),plan.minutes);
+    println!("Simulation window {:.1} s; company work {:.1} s ({:.1}%); serial remainder {:.1} s ({:.1}%)",seconds(plan.window_nanos),seconds(plan.company_nanos),share(plan.company_nanos),seconds(remainder),share(remainder));
+    let mut kinds=plan.outside_nanos.clone();kinds.sort_by_key(|(_,nanos)|std::cmp::Reverse(*nanos));
+    for (kind,nanos) in kinds {println!("  {:<36} {:>8.1} s ({:.1}%)",kind.name(),seconds(nanos),share(nanos));}
+    println!("  {:<36} {:>8.1} s ({:.1}%)","scheduler and between units",seconds(remainder.saturating_sub(outside)),share(remainder.saturating_sub(outside)));
+    println!("Largest single company-minute {:.1} ms",plan.largest_company_minute_nanos as f64/1e6);
+    println!("{:>7}  {:>18}  {:>13}  {:>17}","workers","slowest-worker sum","barrier ratio","predicted speedup");
+    for bound in &plan.bounds {
+        let mean=plan.company_nanos as f64/bound.workers as f64;
+        println!("{:>7}  {:>16.1} s  {:>13.3}  {:>16.2}x",bound.workers,seconds(bound.slowest_nanos),bound.slowest_nanos as f64/mean.max(1.0),plan.predicted_speedup(bound));
+    }
+    let mut effects=plan.effects.clone();effects.sort_by_key(|effect|std::cmp::Reverse(effect.total));
+    let (crossing,total)=effects.iter().fold((0u64,0u64),|(crossing,total),effect|(crossing+effect.crossing,total+effect.total));
+    println!("Events recorded inside a company that name someone outside it: {crossing} of {total} ({:.1}%)",crossing as f64*100.0/total.max(1) as f64);
+    for effect in effects.iter().take(20) {
+        println!("  {:<36} {:>9} of {:>9} ({:.1}%)",measured.world.content.chronicle_kinds[usize::from(effect.kind)].name,effect.crossing,effect.total,effect.crossing as f64*100.0/effect.total.max(1) as f64);
     }
     Ok(())
 }
@@ -1855,6 +1895,16 @@ mod tests {
         assert!(fronts.iter().all(|front|!front.contains("saved without the scoring of its decisions")),"a front page does not carry the notice");
         assert!(!a2_worldlab::decisions::path(root).exists());
         fs::remove_dir_all(root).unwrap();
+    }
+    #[cfg(feature="allocation-audit")]
+    #[test]
+    fn planning_a_barrier_changes_nothing_the_run_does() {
+        let options=RunOptions {output:None,day_cap:2,players:Some(40),..history_options("barrier-plan")};
+        let plain=run(&options).unwrap().world.hash();
+        let (planned,plan)=a2_allocation_audit::barrier::plan_barrier(&[2,4],a2_base::time::MINUTES_PER_DAY,||run(&options).unwrap());
+        assert_eq!(planned.world.hash(),plain);
+        assert!(plan.minutes>0&&plan.company_nanos>0&&plan.company_nanos<=plan.window_nanos);
+        assert!(plan.bounds.iter().all(|bound|bound.slowest_nanos<=plan.company_nanos&&bound.slowest_nanos*bound.workers as u64>=plan.company_nanos));
     }
     #[test]
     fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {

@@ -10,3 +10,22 @@ pub enum Phase { View, Review, Offers, Decision, Fight, Apply, Event, DayStart }
 #[cfg(not(feature="allocation-audit"))]
 #[inline]
 pub fn phase<R>(_: Phase, operation: impl FnOnce() -> R) -> R { operation() }
+
+#[cfg(feature="allocation-audit")]
+pub use a2_allocation_audit::barrier::{measure_unit as unit, note_effect as effect, Outside, Unit};
+
+#[cfg(not(feature="allocation-audit"))]
+#[derive(Clone, Copy)]
+pub enum Outside { Commitment, Tavern, Boss, Guild, CookOff, DayStart, Condition, Violence }
+
+#[cfg(not(feature="allocation-audit"))]
+#[derive(Clone, Copy)]
+pub enum Unit { Company(u32), Outside(Outside) }
+
+#[cfg(not(feature="allocation-audit"))]
+#[inline]
+pub fn unit<R>(_: u32, _: Unit, operation: impl FnOnce() -> R) -> R { operation() }
+
+#[cfg(not(feature="allocation-audit"))]
+#[inline]
+pub fn effect(_: u16, _: impl FnOnce(u32) -> bool) {}

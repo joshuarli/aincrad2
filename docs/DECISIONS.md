@@ -1977,3 +1977,21 @@ and the climb to 10,000 people over 100 floors. Reason: the MVP proved the world
 remaining product milestone is gated on runs that are still too expensive to screen at the target scale.
 *Reversed by* an owner call on a Stage C lever (climb speed, floor asks or a stage definition), or by a
 decision to take the next MVP slice before the speed work.
+
+### D225 — Divide each minute by company behind a barrier
+
+Owner decision, 2026-11-01; class: fidelity. This reverses
+[D214](#d214--cut-the-cost-of-people-away-from-the-front-not-the-cores)'s rejection of parallel
+decisions, for a new barrier run mode only; the serial run stays the exact reference. Within a
+minute each company (a formed party or raid, otherwise one person) decides and applies against the
+minute-start state, and every effect on anyone outside it waits for the minute boundary, so the
+result does not depend on which worker ran whom and the hash is the same on any worker count. Places
+are shared: their finite resources are claimed and settled at the boundary in keyed order. D214's 2×
+bound held for decisions alone; the barrier also parallelises apply and episode ends. Measured on a
+serial seed-69 run, 10,000 people, 100 floors, 20 days, timing each company's work by minute
+(`worldlab barrier-plan`): company work is 93.0 percent of the simulation, and packed each minute
+onto workers the predicted speedup is 4.82× on 8 workers and 6.25× on 18, before the merge's own
+cost. A place partition stops near 1.6× because one field carries about a third of the work. Inside a
+company, 32 percent of recorded events name someone outside it and become a minute late. The plan
+and its gates are [CAMPAIGN-STREAMING-WORLD](CAMPAIGN-STREAMING-WORLD.md). *Reversed by* the
+campaign's behaviour screen failing, or an owner decision to keep effects between people immediate.

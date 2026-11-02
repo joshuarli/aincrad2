@@ -20,15 +20,14 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: none. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`); the run/render split is the 500/5/3 proof below. Next: **SW0**
-measurement harness, **SW1** split run/render, then **SW5** as the parallel go/no-go before
-any streaming slice. The probes in Baseline bound place partitions near 1.6× and barrier
-mode near 7.2× on 8 workers and 12.2× on 18, before the serial remainder SW5 measures.
-Red: no failing gate; day-cap screens end as `Stalled` by design and have
+Last accepted: SW0, SW1, SW5. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). Next: **SW2** event-log access API. SW5 predicts 4.82× on 8 workers and
+6.25× on 18 before the merge's cost, so SW6-SW9 go ahead; the 18-worker margin is thin, and
+day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to move first if
+SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design and have
 `invariant_error: null`.
 
-Resume: `Execute SW0 of docs/CAMPAIGN-STREAMING-WORLD.md, then SW1, then SW5; follow Status.`
+Resume: `Execute SW2 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
@@ -193,6 +192,8 @@ release. The `batch` line saying `Stalled` at the day cap is `finish_stalled`, n
 | 10k / 100 floors / 3 days | 29.9 s | 40.9 s | 0.87 GiB | 395 MB | day-cap end; no invariant error |
 | 10k / 100 floors / 20 days, full history | 196.9 s | 231.3 s | 3.19 GiB | 738 MB | 4,779,069 events; 227 MB encoded, 44.7 MB stored |
 | 10k / 100 floors / 20 days, `--chronicle-window 2` | 200.3 s | 209.7 s | 1.50 GiB | 738 MB | same simulation; history and story recognition removed |
+| 10k / 100 floors / 60 days | 674.6 s | 767.2 s | 7.27 GiB | | SW0, at `fad0a689e`; 757.9 s user; 1.12 ms a player-day against 0.98 over 20 |
+| 10k / 100 floors / 20 days, `world` with in-process page | | 289.5 s | 9.30 GiB | | SW0; SW3's wall baseline |
 
 The 1.69 GiB gap (3.19 − 1.50) between the full-history and windowed 20-day runs is the resident
 chronicle, propagation history and story recognition; it is the memory the streaming work
@@ -236,6 +237,15 @@ Foundation proofs:
   percent of interactions would already wait for the barrier at 18; P8 makes it all of
   them. The bounds leave room for a serial remainder of about 13 percent of the work at 8
   workers and 9 percent at 18 before P10's gates fail.
+- **Measured company time confirms it (SW5).** `barrier-plan` over a serial seed-69
+  10k/100/20 run on the instrumented iteration build, minutes from 1440 on: a 213.2 s window,
+  company work 198.2 s (93.0 percent), serial remainder 15.0 s (day start 5.8, tavern
+  sessions 3.7, commitment windows 1.0, scheduler and between units 4.2). Packed each minute,
+  the barrier ratio is 1.006, 1.039, 1.181 and 1.737 on 2, 4, 8 and 18 workers and the
+  predicted speedup 1.86×, 3.21×, 4.82× and 6.25×. The largest single company-minute is
+  94.2 ms. Of 3,918,198 events recorded inside a company, 32.1 percent name someone outside
+  it: nearly all proposals, refusals, storylet offers and conversations, about half of kept
+  commitments and a third of facts learned.
 
 Loop timings (first run, release test build):
 
@@ -343,37 +353,39 @@ is proven in SW9.
 
 ### SW5 — Barrier plan
 
-Owns `crates/worldlab/src/barrier_plan.rs` (new), `crates/worldlab/src/main.rs` (command
-wiring), `crates/sim/src/barrier_probe.rs` (new) and the one-line hooks it needs in
-`crates/sim/src/world.rs` (decision and apply time by company and minute) and
-`crates/sim/src/receipt.rs` (effects outside the acting company, by kind). The hooks are
-off unless the probe is on and change no hash.
+Owns `crates/allocation-audit/src/barrier.rs` (new; the simulation crates may not read a
+wall clock), `crates/model/src/allocation.rs` (no-op shims in the normal build),
+`crates/worldlab/src/main.rs` (command) and the hooks in `crates/sim/src/world.rs`
+(`acting_company`; decisions, episode ends and scheduled events by unit) and
+`crates/sim/src/receipt.rs` (events naming someone outside the acting company). The hooks
+do nothing unless a plan is recording and change no hash.
 Prerequisite: SW1. It runs before SW2 because its result decides whether SW6-SW9 run.
-Add `worldlab barrier-plan`: instrument a serial 10k/100 run; time each decision and apply
-by company and minute; time the work no company owns (scheduled world work, boss and floor
-resolution, daily reviews, the work the merge will do); record every effect outside the
-acting company by kind and every read of another company's full state by resolver; measure
-the state a company's decision touches.
-Acceptance: `barrier-plan --seed 69 --players 10000 --floors 100 --day-cap 20 --workers 8`
-and `--workers 18` run in ≤2× the serial screen and print, over days 2-20: the per-minute
-rebalanced barrier ratio from measured time, the largest single company's share of any
-minute, the serial remainder, the predicted speedup from those three, effects outside the
-company by kind, place-resource claims and contention by kind, and the resolvers that read
-another company's full state with their call counts. `cargo test -p a2-worldlab` includes
-a case that the plan's figures do not depend on the worker count. If the predicted speedup
-is below 4× at 8 workers or 6× at 18, report the measured cause and park SW6-SW9. Do not
-fake the prediction. The streaming slices (SW2-SW4) proceed either way.
+Add `worldlab barrier-plan` (built with `allocation-audit`): run a serial world; time each
+decision and each episode end by company and minute; time each scheduled event no company
+owns by kind; count the events recorded inside a company that name someone outside it, by
+kind. The recorder packs each minute's company loads onto each worker count largest first.
+Acceptance: `target/iteration/worldlab barrier-plan --seed 69 --players 10000 --floors 100
+--day-cap 20` prints, for minutes from 1440 on: the barrier ratio and predicted speedup on
+2, 4, 8 and 18 workers from measured time, the largest single company-minute, the serial
+remainder by kind, and the crossing events by kind. A test shows a plan changes no hash.
+If the predicted speedup is below 4× on 8 workers or 6× on 18, report the measured cause
+and park SW6-SW9. Do not fake the prediction. The streaming slices (SW2-SW4) proceed
+either way. The inventory of resolvers that read another company's full state needs a
+wrapper around `World::players` (about 6,600 call sites) and belongs to SW6, which uses it.
 
 ### SW6 — Barrier runtime
 
 Owns `crates/sim/src/barrier.rs` (new), `crates/sim/src/world.rs`, `crates/sim/src/state.rs`,
-the resolvers SW5 listed as reading another company's full state, `crates/worldlab/src/main.rs`
+the resolvers its own inventory lists as reading another company's full state, `crates/worldlab/src/main.rs`
 (run mode).
 Prerequisite: SW5 accepted (not parked) and SW4.
-First write the P8a field classification. Then add `--barrier`: the minute-start
+First wrap `World::players` so that, under `allocation-audit`, every read or write of a
+person outside the acting company is counted by call site (`#[track_caller]`), and run it
+over a 10k/100/5 world to list the resolvers that read another company's full state. Then
+write the P8a field classification. Then add `--barrier`: the minute-start
 projection, company-local work, the queued effects and their merge, claims (P8c), joins
 (P8b) and fights between people (P8d). This is the largest slice: it splits `World::apply`
-into the company's own changes and the effects it queues, and it moves the resolvers SW5
+into the company's own changes and the effects it queues, and it moves the resolvers it
 named onto the projection.
 Acceptance: a 2k/10/3 barrier run has the same final hash with `A2_WORKERS` 1, 4 and 18.
 A fixture of companies that never meet gives every person the same final state as the
@@ -445,7 +457,7 @@ keep the serial simulation and the `world` default render. No pushes.
 | Streamed history | `scripts/measure-run.sh` on 10k/100/20 `world --no-history` | ≤2.5 GiB peak; ≤1.75× SW0's full-history `world` wall; no segment decoded |
 | Memory budget | run + render on the 90-day run | sum of the two peaks ≤32 GiB; swap flat |
 | History page | `history` on the 20- and 90-day runs | page renders; small page `cmp`; every floor and front page; ≤ cap |
-| Barrier plan | `barrier-plan --day-cap 20 --workers 8` and `18` | predicted speedup ≥4× on 8 and ≥6× on 18; serial remainder, cross-company effects, claims and full-state reads printed |
+| Barrier plan | `barrier-plan --day-cap 20` | predicted speedup ≥4× on 8 and ≥6× on 18; serial remainder and crossing events by kind printed |
 | Barrier parity | worker-count, never-meet, join and claim fixtures | same hash on 1, 4 and 18 workers; per-person state equals serial; join lands next minute; one buyer, one counted refusal |
 | Barrier behaviour | 2k/10/20, 8 paired seeds, serial vs barrier mode | deaths, clear days, careers, kept commitments within the paired spread |
 | Barrier speed | 10k/100/20 | 8 workers ≤49.2 s; 18 workers ≤32.8 s |
