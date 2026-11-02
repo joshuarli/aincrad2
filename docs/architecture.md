@@ -509,8 +509,9 @@ runs/<name>/
   inputs.log         length-prefixed postcard frames, one InputRecord each; empty if no externals
   snapshots/d000.bin … dNNN.bin, floor-NN.bin, final.bin
   weekly.bin         checksummed aggregate samples; completion binds the final world hash
-  chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, kept apart for fast queries
-  observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
+  chronicle.bin  fights.bin  propagation.bin                 Tier 2, kept apart for fast queries
+  peak-state-bytes.txt                                       peak of the memory bound
+  story-log.bin  observations.json                           derived by a load and kept by `history`, bound to its executable and the final hash
   decisions.bin      optional: the Tier 3 scoring a history links to (`worldlab keep-decisions`)
   tuning.bin         optional: the opt-in tuning trace
   decisions-replayed.bin  economy-days.bin   derived by a history render and bound to its executable; safe to delete
@@ -518,7 +519,12 @@ runs/<name>/
 
 The chronicle and the propagation records are append-only and are the bulk of a long
 run's state, so they are stored once, in `chronicle.bin` and `propagation.bin`, and no
-checkpoint holds them. `World.propagation` uses `PropagationHistory`, which seals 4,096
+checkpoint holds them. While a run simulates, `ChronicleLog` seals its old events every two days
+into compressed segments of up to 65,536 (`World::seal_chronicle_older_than`): only the events of
+rare kinds and those the world's state still names stay resident, which is all the simulation reads
+by reference, and `ChronicleLog::held` reads the sealed ones back for the hash, snapshots, checkpoint
+digests and the saved history. A floor's checkpoint is written as its boss falls
+(`World::run_until_floor_falls` stops once that minute has settled), so saving a run replays nothing. `World.propagation` uses `PropagationHistory`, which seals 4,096
 records into independently compressed chunks. Its sequence serialization remains the
 flat `Vec<PropagationRecord>` sequence, so snapshots and `propagation.bin` keep their
 existing postcard bytes. The in-memory field's Rust type changes. A daily, final or floor
@@ -530,7 +536,7 @@ state, not the run's past; what still grows in it is live state that changes in 
 (commitments and messages in `standing`, and the people). The run's writer feeds each history's digest only what
 was appended since its previous checkpoint and hashes only the body, so writing one costs
 the day's growth plus the live state (the final checkpoint is written by that same writer, and a
-floor's by a writer that starts from the digest of the day it was replayed from); nothing hashes the complete world while the run
+floor's by a writer that shares the run's digests); nothing hashes the complete world while the run
 goes on. Restoring checks the body digest, takes each prefix from the stored history
 (the run's, or a live world's that went on from the checkpoint), refuses it unless its
 digest matches, so an altered or wrong history cannot become a replay boundary, and

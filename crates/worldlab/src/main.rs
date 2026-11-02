@@ -157,7 +157,7 @@ Options:
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
 const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
-/// `run` and `world` hold their chronicle's old events sealed; nothing they do after the simulation reads them by reference.
+/// `run`, `world` and `batch` hold their chronicle's old events sealed while they simulate.
 const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
 
 #[derive(Clone)]
@@ -323,7 +323,6 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>scope=batch_scope(scope,BatchScope::MetricsOnly)?,
             Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen)?,
-            Long("chronicle-window") if name=="batch"=>options.chronicle=a2_sim::world::ChronicleKeeping::Retire {days:numeric(&mut parser,"--chronicle-window")?},
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
@@ -450,7 +449,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,scope}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options:RunOptions {chronicle:SEALED_RUN,..options},scope}}
         "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
         #[cfg(feature="authoring")]
         "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
@@ -915,18 +914,32 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
     match options.chronicle {
         a2_sim::world::ChronicleKeeping::Whole=>{}
-        a2_sim::world::ChronicleKeeping::Retire {days}=>world.retire_chronicle_older_than(days)?,
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
     }
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
+    let mut floors_written:Vec<storage::FloorMeta>=Vec::new();
     stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
         let before:u64=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum();
-        let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));let duration=start.elapsed();elapsed+=duration;
+        let until=SimTime(day.checked_mul(1440).expect("validated cap"));let mut duration=std::time::Duration::ZERO;
+        loop {
+            let start=Instant::now();let fell=world.run_until_floor_falls(until);duration+=start.elapsed();
+            if !fell {break;}
+            // A floor's world is stored as its boss falls, so the save need not replay to it.
+            if let Some(root)=&options.output {timed(&mut stages.snapshot_submit,||unmeasured(|| -> Result<()> {
+                let now=world.time;
+                let fallen:Vec<_>=floors::clears(&world,content).into_iter().filter(|clear|clear.time==now&&floors_written.iter().all(|written:&storage::FloorMeta|written.floor!=clear.floor)).collect();
+                for clear in fallen {
+                    floors_written.push(storage::write_floor(root,&clear,&mut world,&digests)?);
+                }
+                Ok(())
+            }))?;}
+        }
+        elapsed+=duration;
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
         // A due checkpoint validates the same state itself.
@@ -955,7 +968,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
             let result=timed(&mut stages.save_final,||unmeasured(|| -> Result<_> {
                 let (recognition,prepared)=std::thread::scope(|scope| {
                     let recognition=whole.then(||scope.spawn(|| recognise(story,&world).map_err(|error|error.to_string())));
-                    let prepared=prepare_final(root,&world,&digests);
+                    let prepared=prepare_final(root,&world,&digests,&floors_written);
                     let started=Instant::now();let recognition=recognition.map(|recognition|recognition.join().expect("story recognition panicked")).transpose();
                     waited=started.elapsed();(recognition,prepared)
                 });
@@ -985,7 +998,7 @@ const MEMORY_GATE_BYTES_PER_PLAYER:u64=393_216;
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 
 fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
-    let mut measured=if matches!(run.world.chronicle_keeping,a2_sim::world::ChronicleKeeping::Retire {..}) {metrics::measure_retired(&run.world,&run.world.content)} else {metrics::measure_recognised(&run.world,&run.world.content,&run.recognised)};
+    let mut measured=metrics::measure_recognised(&run.world,&run.world.content,&run.recognised);
     let elapsed=i64::try_from(run.elapsed_micros)?;
     measured.values.insert("elapsed_micros".into(),elapsed);
     measured.values.insert("story.recognition_micros".into(),i64::try_from(run.recognition_micros)?);
@@ -1217,7 +1230,7 @@ fn replay_for_memory_audit(saved:&SavedRun,release:&a2_release::LoadedRelease,in
 /// day: it is reached by replaying from the last day boundary stored before it (or the
 /// run's first state, when days were not stored) with the turns logged up to that minute,
 /// so it is exactly what the run passed through. A floor already stored is read back.
-fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Result<Vec<storage::FloorMeta>> {
+fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests,written:&[storage::FloorMeta])->Result<Vec<storage::FloorMeta>> {
     let content=&world.content;let mut clears=Vec::new();
     for clear in floors::clears(world,content) {
         // Until the run moves past that minute or ends in it, an external player may still act in it.
@@ -1227,6 +1240,7 @@ fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resul
     // Floors are independent worlds, each carrying a chronicle prefix, so only a few are replayed at once.
     const REPLAYED_AT_ONCE:usize=4;
     storage::map_worlds(&clears,REPLAYED_AT_ONCE,|clear|{
+        if let Some(written)=written.iter().find(|written|written.floor==clear.floor) {return Ok(written.clone());}
         let path=storage::floor_path(root,clear.floor);
         let restore=|path:&Path|->Result<World> {storage::restore_snapshot_sharing(content,&world.battle,path,&world.chronicle,&world.propagation,digests).map(|restored|restored.told_in(world.telling.clone()))};
         if path.exists() {return storage::stored_floor_meta(root,clear,world);}
@@ -1248,10 +1262,10 @@ fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Resul
 struct PreparedFinal {floors:Vec<storage::FloorMeta>}
 /// Writes the histories and the floors' stored worlds, which read the finished world and
 /// change nothing in it, so they may run beside other readers of it.
-fn prepare_final(root:&Path,world:&World,digests:&storage::HistoryDigests)->Result<PreparedFinal> {
+fn prepare_final(root:&Path,world:&World,digests:&storage::HistoryDigests,written:&[storage::FloorMeta])->Result<PreparedFinal> {
     std::thread::scope(|scope| {
         let histories=scope.spawn(move || storage::write_histories(root,world).map_err(|error|error.to_string()));
-        let floors=store_floors(root,world,digests);
+        let floors=store_floors(root,world,digests,written);
         histories.join().expect("history writer panicked")?;
         Ok(PreparedFinal {floors:floors?})
     })
@@ -1260,7 +1274,7 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
     // Hashing a long run's final world is costly: it is hashed once, for the weekly series and the metadata.
     let final_hash=world.hash();
     let digests=storage::HistoryDigests::default();
-    let prepared=prepare_final(root,world,&digests)?;
+    let prepared=prepare_final(root,world,&digests,&[])?;
     save_final_prepared(root,content,story,recognised,profile,day_cap,elapsed,peak,weekly,world,prepared,final_hash,&mut storage::CheckpointWriter::default())
 }
 /// Completes a saved run after `prepare_final`. `checkpoints` is the writer that followed the run's daily checkpoints.
@@ -1432,14 +1446,15 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
     if let Some(root)=&options.output {new_output_root(root)?;}
     let operation=|&seed:&u64| -> Result<(BatchRow,String)> {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
-        let run=run_with_release_progress(&per_run,release,false)?;
+        let mut run=run_with_release_progress(&per_run,release,false)?;
+        // A batch row reads the whole chronicle, which the run held sealed.
+        run.world.chronicle.unseal();
+        (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
         let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
         let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        if !matches!(world.chronicle_keeping,a2_sim::world::ChronicleKeeping::Retire {..}) {
-            let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
-            measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-        }
+        let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
+        measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
         let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
         let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
         let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
@@ -2224,7 +2239,7 @@ mod tests {
         // Keep weekly boundaries to exercise replay when exact daily states are absent.
         for day in 1..=15 {if day%7!=0 {fs::remove_file(root.join(format!("snapshots/d{day:03}.bin"))).unwrap();}}
         let at=storage::nearest_snapshot(&saved,SimTime(9*1440)).unwrap();assert_eq!(at.time,SimTime(7*1440));
-        assert!(saved.world.chronicle.prefix_eq(&at.chronicle,at.chronicle.len())&&!at.chronicle.is_retired());
+        assert!(saved.world.chronicle.prefix_eq(&at.chronicle,at.chronicle.len())&&!at.chronicle.is_sealed());
         let mut fresh=World::new(&saved.content,&saved.battle,42);fresh.run_until(at.time);assert_eq!(at.hash(),fresh.hash());
         assert_eq!(replay(&saved,Some(SimTime(9*1440)),saved.world.time).unwrap().hash(),measured.world.hash());
         require_reproduction(&saved,SimTime(9*1440),SimTime(10*1440)).unwrap();
@@ -2328,7 +2343,7 @@ mod tests {
         require_reproduction(&saved,SimTime(900),SimTime(1000)).unwrap();
         // Saving again reads the stored floor back and does not replay it into something else.
         let before=fs::read(storage::floor_path(&root,1)).unwrap();
-        assert_eq!(store_floors(&root,&saved.world,&storage::HistoryDigests::default()).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
+        assert_eq!(store_floors(&root,&saved.world,&storage::HistoryDigests::default(),&[]).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

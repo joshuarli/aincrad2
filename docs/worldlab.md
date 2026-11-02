@@ -544,11 +544,13 @@ equal a saved batch's apart from timings and the observer's share of the allocat
 with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
-`--screen --chronicle-window DAYS` (at least 2) keeps a run's chronicle whole only for the last `DAYS` to twice `DAYS`
-days: older events of the kinds that happen more often than once in a hundred days for each person are counted by
-kind and dropped, unless the world's state still names them (the propagation history is not recorded at all). The run's decisions, clears and deaths equal a
-whole-chronicle screen's; its metrics are the short set `measure_retired` reads (state, the events kept, the
-count of every kind), with no story recognition. Resident size stops growing with the chronicle.
+`run`, `world` and `batch` seal the chronicle while they simulate: every two days, events older than two days of the
+kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
+leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
+digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A batch
+unseals the chronicle after the simulation to measure its metrics and recognise its stories; `world` and `run` leave
+the stories to `history`, which recognises them on load and keeps `story-log.bin` and `observations.json` bound to its
+build and the run's final hash.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in both it prints
 the median in A and B, the paired median difference (seed k against seed k; keyed RNG streams make

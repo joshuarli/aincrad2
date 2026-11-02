@@ -21,7 +21,7 @@ Owner decisions (2026-11-01):
   meet through the minute barrier, one minute late.
 
 Last accepted: SW0, SW1, SW5, SW2. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW3** streamed history, checkpoints and stories. SW5 predicts 4.82× on 8 workers and
+`e4722201abbaec20`). Next: **SW3** remainder: framed `chronicle.bin` (A2CH v5), the format bumps and old-run refusal, and checkpoint bodies written as they encode. Done in SW3 so far: sealing (P3a, 2.24 GiB and 226.8 s for 10k/100/20 `world --no-history`), stories moved to `history` (P6), floors stored as they fall, and the drop-events window deleted. SW5 predicts 4.82× on 8 workers and
 6.25× on 18 before the merge's cost, so SW6-SW9 go ahead; the 18-worker margin is thin, and
 day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to move first if
 SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design and have

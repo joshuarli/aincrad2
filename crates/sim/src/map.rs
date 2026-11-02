@@ -57,7 +57,7 @@ impl World {
         let held=self.players[player.index()].beliefs.binary_search_by_key(&key,|belief|belief.key).is_ok();
         self.settle_belief(player,key,1);
         if known_before||held||!self.content.facts[kind.index()].track||!self.content.locations[place.index()].hidden {return;}
-        if !matches!(self.chronicle_keeping,crate::world::ChronicleKeeping::Retire {..}) {self.propagation.push(PropagationRecord::new(self.time,player,key,1,Permille::ONE,Source::Observed,0));}
+        {self.propagation.push(PropagationRecord::new(self.time,player,key,1,Permille::ONE,Source::Observed,0));}
         self.record(Receipt::FactLearned {learner:player,what:key,value:1,hops:0},self.players[player.index()].body.location);
     }
     /// Puts a way on `player`'s map as they see it now, open or barred, with the places

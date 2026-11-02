@@ -357,22 +357,15 @@ impl World {
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
         if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end,None);}
     }
-    /// Retires the chronicle's old events once every `days` days, from the second such stretch on, so that it holds between
-    /// `days` and twice `days` of them, but for those of a kind rare enough to tell and those the state of the world still names.
-    pub fn retire_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
-        self.keep_chronicle(ChronicleKeeping::Retire {days})
-    }
-    /// Seals the chronicle's old events on the same schedule as retiring them: every event stays in the history, compressed,
-    /// and only those retiring would keep stay resident.
+    /// Seals the chronicle's events older than `days` days every `days` days, from the second such stretch on: every event
+    /// stays in the history, compressed, and only those of a kind rare enough to tell and those the state of the world still
+    /// names stay resident.
     pub fn seal_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
-        self.keep_chronicle(ChronicleKeeping::Seal {days})
+        if days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
+        self.chronicle_keeping=ChronicleKeeping::Seal {days};Ok(())
     }
-    fn keep_chronicle(&mut self,keeping:ChronicleKeeping)->Result<(),String> {
-        if let ChronicleKeeping::Retire {days}|ChronicleKeeping::Seal {days}=keeping && days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
-        self.chronicle_keeping=keeping;Ok(())
-    }
-    pub fn retire_chronicle_when_due(&mut self) {
-        let window=match self.chronicle_keeping {ChronicleKeeping::Whole=>return,ChronicleKeeping::Retire {days}|ChronicleKeeping::Seal {days}=>days};
+    pub fn seal_chronicle_when_due(&mut self) {
+        let ChronicleKeeping::Seal {days:window}=self.chronicle_keeping else {return;};
         let today=self.time.day();
         if today<2*window||today%window!=0 {return;}
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
@@ -380,12 +373,12 @@ impl World {
         let mut held=a2_base::ids::events_held(||{encoded_len(self);});
         held.retain(|id|(*id as usize)<upto);held.sort_unstable();held.dedup();
         let mut seen=vec![0u64;self.content.chronicle_kinds.len()];
-        for (kind,count) in self.chronicle.retired_by_kind().iter().enumerate() {seen[kind]+=count;}
+        for (kind,count) in self.chronicle.unresident_by_kind().iter().enumerate() {seen[kind]+=count;}
         for event in self.chronicle.iter() {seen[event.kind.index()]+=1;}
         let person_days=u64::try_from(self.players.len()).expect("players fit")*u64::from(today.max(1));
         let bulk:Vec<bool>=seen.iter().zip(&self.content.chronicle_kinds).map(|(count,kind)|count.saturating_mul(BULK_KIND_ONE_IN)>=person_days&&!SEARCHED_KINDS.contains(&kind.name.as_str())).collect();
         let keep=|event:&ChronicleEvent|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok();
-        if matches!(self.chronicle_keeping,ChronicleKeeping::Seal {..}) {self.chronicle.seal(upto,keep);} else {self.chronicle.retire(upto,keep);}
+        self.chronicle.seal(upto,keep);
     }
     pub fn hash(&self)->[u8;32] {
         let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};
@@ -394,7 +387,7 @@ impl World {
     }
     /// The length of `snapshot()`, counted without building it.
     pub fn snapshot_len(&self)->usize {SNAPSHOT_MAGIC.len()+std::mem::size_of_val(&SAVE_FORMAT)+encoded_len(self)}
-    pub fn snapshot(&self)->Vec<u8> {assert!(!self.chronicle.dropped_events(),"a world that retired part of its chronicle cannot be saved");let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
+    pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
     /// Rebind and validate a world decoded from the current save format. Its owner
     /// must check the encoded format and any enclosing checksum before calling this.
@@ -503,27 +496,34 @@ impl World {
         if self.pending.is_some()||!self.decision_queue.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
         self.move_clock(until);Ok(())
     }
-    pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
-    pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
+    pub fn run_until(&mut self,until:SimTime) {self.advance_to(until,None);}
+    /// Runs as `run_until` does, but returns once the minute in which a floor's boss first fell has settled, before the
+    /// clock moves on, and says whether it stopped there. Calling it again carries on as `run_until` would have.
+    pub fn run_until_floor_falls(&mut self,until:SimTime)->bool {let fallen=self.floor_bosses_fallen();self.advance_to(until,Some(fallen))}
+    fn floor_bosses_fallen(&self)->usize {self.content.floors.iter().filter_map(|floor|floor.boss).filter(|boss|self.bosses[boss.index()].fallen.is_some()).count()}
+    pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX),None);self.pending.as_ref().map(|p|p.player)}
     /// Legacy handoff reentry starts a new diagnostic window when work can run.
     /// Idle or blocked calls preserve the checkpoint; bounded execution keeps
     /// its window across yields until the simulation minute changes.
-    fn advance_to(&mut self,until:SimTime) {
+    fn advance_to(&mut self,until:SimTime,stop_after_fallen:Option<usize>)->bool {
         let runnable=self.ended.is_none()&&self.pending.is_none();
         let advances=until.0!=u32::MAX||self.players.iter().any(|player|player.is_alive()&&matches!(player.controller,Controller::External(_)));
         let due=!self.decision_queue.is_empty()||self.queue.first_key_value().is_some_and(|((time,_),_)|*time<=until);
         if runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
-        let _=self.advance_bounded(until,u32::MAX);
+        self.begin_presence();
+        let (_,stopped)=self.advance_bounded_within(until,u32::MAX,stop_after_fallen);
+        self.end_presence();
+        stopped
     }
     /// Each event or native decision consumes one work unit. Exhaustion never moves the clock.
     pub fn advance_bounded(&mut self,until:SimTime,budget:u32)->u32 {
         self.begin_presence();
-        let work=self.advance_bounded_within(until,budget);
+        let (work,_)=self.advance_bounded_within(until,budget,None);
         self.end_presence();
         work
     }
-    fn advance_bounded_within(&mut self,until:SimTime,budget:u32)->u32 {
-        let mut work=0u32;
+    fn advance_bounded_within(&mut self,until:SimTime,budget:u32,stop_after_fallen:Option<usize>)->(u32,bool) {
+        let mut work=0u32;let mut stopped=false;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as
         // they decide would never let it move again, so past any number a crowd could
@@ -538,6 +538,7 @@ impl World {
             if self.pending.is_none()&&self.violence.pending.is_some() {crate::allocation::unit(self.time.0,crate::allocation::Unit::Outside(crate::allocation::Outside::Violence),||self.service_player_battle());}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
+            if let Some(before)=stop_after_fallen && self.decision_queue.is_empty() && self.queue.first_key_value().is_none_or(|((time,_),_)|*time>self.time) && self.floor_bosses_fallen()>before {stopped=true;break;}
             if let Some(player)=self.decision_queue.first().copied() {work+=1;self.decision_queue.remove(0);
                 if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
@@ -612,7 +613,7 @@ impl World {
         self.scheduler_minute=minute;self.scheduler_decided=u32::try_from(decided).expect("decision guard fits");self.scheduler_watched=watched;
         if self.ended.is_some(){self.standing.commitments.seal_all_terminal();}else{self.standing.commitments.seal_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        work
+        (work,stopped)
     }
     /// Resolve a pending legacy battle choice from the same doctrine used by native combat.
     pub fn resolve_pending_by_habit(&mut self) {
@@ -804,17 +805,17 @@ impl World {
         report
     }
     pub fn replay_from_snapshot(content:&Content,battle:&BattlePack,snapshot:&[u8],inputs:&[InputRecord],until:SimTime)->Result<Self,String> {let mut world=Self::restore(content,battle,snapshot)?;world.replay_inputs(inputs,until)?;Ok(world)}
-    pub fn replay_inputs(&mut self,inputs:&[InputRecord],until:SimTime)->Result<(),String> {for (index,input) in inputs.iter().enumerate(){self.advance_to(until);let pending=self.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||self.time!=input.time{return Err(format!("replay divergence at input {index}"));}let _=self.submit_external(input.player,input.turn.clone());}self.advance_to(until);if self.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(())}
+    pub fn replay_inputs(&mut self,inputs:&[InputRecord],until:SimTime)->Result<(),String> {for (index,input) in inputs.iter().enumerate(){self.advance_to(until,None);let pending=self.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||self.time!=input.time{return Err(format!("replay divergence at input {index}"));}let _=self.submit_external(input.player,input.turn.clone());}self.advance_to(until,None);if self.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(())}
     pub fn replay(content:&Content,battle:&BattlePack,seed:u64,inputs:&[InputRecord],until:SimTime)->Result<Self,String> {
         let mut world=Self::new(content,battle,seed);let mut external:Vec<PlayerId>=inputs.iter().map(|i|i.player).collect();external.sort();external.dedup();for (slot,p) in external.into_iter().enumerate(){world.setup_external(p,u16::try_from(slot).map_err(|e|e.to_string())?)?;}
-        for (index,input) in inputs.iter().enumerate() {world.advance_to(until);let pending=world.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||world.time!=input.time {return Err(format!("replay divergence at input {index}"));}let _=world.submit_external(input.player,input.turn.clone());}
-        world.advance_to(until);if world.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(world)
+        for (index,input) in inputs.iter().enumerate() {world.advance_to(until,None);let pending=world.pending.as_ref().ok_or_else(||format!("replay divergence at input {index}: no decision"))?;if pending.player!=input.player||pending.seq!=input.seq||pending.attempt!=input.attempt||world.time!=input.time {return Err(format!("replay divergence at input {index}"));}let _=world.submit_external(input.player,input.turn.clone());}
+        world.advance_to(until,None);if world.pending.is_some(){return Err("replay input log ended before decision".into());}Ok(world)
     }
     // Expired cooldowns allow the same offers as absent entries. Keep only
     // active restrictions; the separate story history retains successful casts.
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-        self.retire_chronicle_when_due();
+        self.seal_chronicle_when_due();
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
         self.crime_day();
@@ -1004,7 +1005,7 @@ impl World {
         // Each kind's actor bounds, reckoned once rather than for each of its events.
         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
         let first_recent=self.chronicle.first_recent();
-        if from==0&&!self.chronicle.kept_in_order() {return Err("retired chronicle events are out of order".into());}
+        if from==0&&!self.chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
         for (index,event) in self.chronicle.recent().iter().enumerate().map(|(offset,event)|(first_recent+offset,event)).skip(from.saturating_sub(first_recent)) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
@@ -1021,7 +1022,7 @@ impl World {
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_retired()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
@@ -1034,7 +1035,7 @@ impl World {
                 }
             }
         }
-        if !self.chronicle.is_retired()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+        if !self.chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
         let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
         self.money_conservation()?;
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
@@ -1742,17 +1743,17 @@ impl postcard::ser_flavors::Flavor for SnapshotHasher {
 }
 
 /// The length of `value`'s postcard encoding, counted without building it.
-/// A kind of event is bulk, and retired once old, when it happens more often than once in this many days for each person.
+/// A kind of event is bulk, and sealed out of residence once old, when it happens more often than once in this many days for each person.
 const BULK_KIND_ONE_IN:u64=100;
-/// Kinds the simulation searches the whole chronicle for the latest of, which are never retired however often they happen.
+/// Kinds the simulation searches the whole chronicle for the latest of, which stay resident however often they happen.
 const SEARCHED_KINDS:[&str;5]=["fidelity-breached","room-found","penance-done","attacked-player","pushed-on"];
-/// The fewest days of chronicle a run may keep whole: the day's reading of what happened to people reads back one.
+/// The fewest days of chronicle a run may keep resident: the day's reading of what happened to people reads back one.
 pub const MIN_CHRONICLE_WINDOW_DAYS:u32=2;
 
-/// What a run does with the chronicle's old events: keep them all resident, retire those no rule still reads (dropping
-/// the rest, with the propagation history), or seal them (holding every one compressed and only the read ones resident).
+/// What a run does with the chronicle's old events: keep them all resident, or seal them (holding every one compressed and
+/// only those the simulation still reads resident).
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default)]
-pub enum ChronicleKeeping { #[default] Whole, Retire {days:u32}, Seal {days:u32} }
+pub enum ChronicleKeeping { #[default] Whole, Seal {days:u32} }
 pub fn encoded_len<T:Serialize+?Sized>(value:&T)->usize {postcard::serialize_with_flavor::<T,_,_>(value,ByteCount(0)).expect("serialization cannot fail")}
 struct ByteCount(usize);
 impl postcard::ser_flavors::Flavor for ByteCount {

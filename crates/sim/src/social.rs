@@ -645,7 +645,7 @@ impl World {
         }
         self.settle_fame(player,fame);
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&key,|b|b.key).is_ok() {
-            if !matches!(self.chronicle_keeping,crate::world::ChronicleKeeping::Retire {..}) {self.propagation.push(PropagationRecord::new(self.time,player,key,value,confidence,source.clone(),hops));}
+            {self.propagation.push(PropagationRecord::new(self.time,player,key,value,confidence,source.clone(),hops));}
             let seen_tally=source==Source::Observed&&matches!(self.content.runtime.fact_name(kind_id),Some(FactName::Deed|FactName::GuildDeed));
             if !seen_tally {
                 let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
