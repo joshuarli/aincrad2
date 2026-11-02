@@ -28,6 +28,11 @@ macro_rules! define_id {
                 self.0 as usize
             }
         }
+
+        impl HoldsIds for $name {
+            #[inline]
+            fn rewrite_ids<R: Rewrite>(&mut self, _: &R) {}
+        }
     };
 }
 
@@ -55,8 +60,150 @@ impl EventId {
 impl serde::Serialize for EventId {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         EVENTS_HELD.with(|held| if let Some(found) = held.borrow_mut().as_mut() { found.push(self.0) });
+        note_minted(*self);
         serializer.serialize_u32(self.0)
     }
+}
+
+/// The kinds of runtime id a company mints inside its copy of the world, which the barrier places.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Minted { Event, Episode, Fight, Expedition, Item, Lot, WorkBout }
+impl Minted { pub const COUNT: usize = 7; }
+
+const PROVISIONAL: u32 = 1 << 31;
+
+/// An id a company may mint in its copy of the world. A provisional one has the top bit set and
+/// counts from zero; it is valid only in that copy, until the barrier places it.
+pub trait MintedId: Copy + std::fmt::Debug {
+    const KIND: Minted;
+    fn bits(self) -> u32;
+    fn from_bits(bits: u32) -> Self;
+    fn provisional(local: u32) -> Self {
+        assert!(local < PROVISIONAL, "a company mints fewer than 2^31 {:?} ids in a minute", Self::KIND);
+        Self::from_bits(local | PROVISIONAL)
+    }
+    fn is_provisional(self) -> bool { self.bits() & PROVISIONAL != 0 }
+}
+impl MintedId for EventId {
+    const KIND: Minted = Minted::Event;
+    fn bits(self) -> u32 { self.0 }
+    fn from_bits(bits: u32) -> Self { Self(bits) }
+}
+
+thread_local! { static MINTED_WALK: std::cell::Cell<Option<(u64, u64)>> = const { std::cell::Cell::new(None) }; }
+fn note_minted<I: MintedId>(id: I) {
+    match MINTED_WALK.with(std::cell::Cell::get) {
+        Some((seen, provisional)) => MINTED_WALK.with(|walk| walk.set(Some((seen + 1, provisional + u64::from(id.is_provisional()))))),
+        None => assert!(!id.is_provisional(), "provisional {id:?} outlived its minute"),
+    }
+}
+/// Counts the minted ids `walk` serializes on this thread, and how many of them are provisional;
+/// outside such a walk, serializing a provisional id panics.
+pub fn minted_walk(walk: impl FnOnce()) -> (u64, u64) {
+    MINTED_WALK.with(|state| assert!(state.replace(Some((0, 0))).is_none(), "minted walks do not nest"));
+    walk();
+    MINTED_WALK.with(|state| state.take()).expect("the walk's count is still in place")
+}
+/// The minted ids the walk on this thread has seen so far, and how many were provisional.
+pub fn minted_so_far() -> (u64, u64) { MINTED_WALK.with(std::cell::Cell::get).unwrap_or((0, 0)) }
+
+/// A mapping of minted ids: the barrier's placement of one company's provisional ids, or a test's.
+pub trait Rewrite { fn id<I: MintedId>(&self, id: I) -> I; }
+
+/// Where the barrier puts the ids one company minted in its copy of the world: its `n`th
+/// provisional id of a kind becomes `first[kind] + n`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Placement { pub first: [u32; Minted::COUNT] }
+impl Rewrite for Placement {
+    fn id<I: MintedId>(&self, id: I) -> I {
+        if !id.is_provisional() { return id; }
+        let placed = self.first[I::KIND as usize].checked_add(id.bits() & !PROVISIONAL).filter(|bits| *bits < PROVISIONAL);
+        I::from_bits(placed.unwrap_or_else(|| panic!("{:?} ids stay under 2^31", I::KIND)))
+    }
+}
+
+/// State that may hold minted ids, which the barrier rewrites from provisional to placed.
+/// Map keys are not rewritten by the container impls; a map keyed by minted ids rewrites them itself.
+pub trait HoldsIds {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R);
+}
+impl HoldsIds for EventId {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { *self = rewrite.id(*self); }
+}
+impl<T: HoldsIds> HoldsIds for Option<T> {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let Some(value) = self { value.rewrite_ids(rewrite); } }
+}
+impl<T: HoldsIds> HoldsIds for Vec<T> {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for value in self { value.rewrite_ids(rewrite); } }
+}
+impl<T: HoldsIds> HoldsIds for std::collections::VecDeque<T> {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for value in self { value.rewrite_ids(rewrite); } }
+}
+impl<T: HoldsIds, const N: usize> HoldsIds for [T; N] {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for value in self { value.rewrite_ids(rewrite); } }
+}
+impl<T: HoldsIds> HoldsIds for Box<T> {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { (**self).rewrite_ids(rewrite); }
+}
+impl<K, V: HoldsIds> HoldsIds for std::collections::BTreeMap<K, V> {
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for value in self.values_mut() { value.rewrite_ids(rewrite); } }
+}
+/// Implements `HoldsIds` for a struct by rewriting the named fields, the ones that may hold minted ids.
+#[macro_export]
+macro_rules! holds_ids {
+    ($kind:ty { $($field:ident),* $(,)? }) => {
+        impl $crate::ids::HoldsIds for $kind {
+            fn rewrite_ids<R: $crate::ids::Rewrite>(&mut self, rewrite: &R) {
+                $($crate::ids::HoldsIds::rewrite_ids(&mut self.$field, rewrite);)*
+            }
+        }
+    };
+}
+macro_rules! holds_no_ids {
+    ($($kind:ty),* $(,)?) => { $(impl HoldsIds for $kind { #[inline] fn rewrite_ids<R: Rewrite>(&mut self, _: &R) {} })* };
+}
+holds_no_ids!(bool, u8, u16, u32, u64, i8, i16, i32, i64, usize, String, crate::SimTime);
+macro_rules! tuple_holds_ids {
+    ($($name:ident),+) => {
+        impl<$($name: HoldsIds),+> HoldsIds for ($($name,)+) {
+            #[allow(non_snake_case)]
+            fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { let ($($name,)+) = self; $($name.rewrite_ids(rewrite);)+ }
+        }
+    };
+}
+tuple_holds_ids!(A, B);
+tuple_holds_ids!(A, B, C);
+tuple_holds_ids!(A, B, C, D);
+
+/// Declares a runtime id a company may mint: like `define_id!`, but serializing a provisional one
+/// outside a minted walk panics, and the barrier rewrites it.
+macro_rules! define_minted_id {
+    ($(#[$meta:meta])* $name:ident, $kind:ident) => {
+        $(#[$meta])*
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, serde::Deserialize)]
+        #[serde(transparent)]
+        #[repr(transparent)]
+        pub struct $name(pub u32);
+        impl $name {
+            /// Index into the entity table this ID belongs to.
+            #[inline]
+            pub const fn index(self) -> usize { self.0 as usize }
+        }
+        impl serde::Serialize for $name {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                note_minted(*self);
+                serializer.serialize_u32(self.0)
+            }
+        }
+        impl MintedId for $name {
+            const KIND: Minted = Minted::$kind;
+            fn bits(self) -> u32 { self.0 }
+            fn from_bits(bits: u32) -> Self { Self(bits) }
+        }
+        impl HoldsIds for $name {
+            fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { *self = rewrite.id(*self); }
+        }
+    };
 }
 
 // ── content IDs (u16, from ids.lock) ──────────────────────────────────────────
@@ -134,18 +281,18 @@ define_id!(
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));
 define_id!(PostingId(u32));
-define_id!(ItemId(u32));
+define_minted_id!(ItemId, Item);
 define_id!(GroupId(u32));
 define_id!(PartyId(u32));
 define_id!(RaidId(u32));
 define_id!(CommitmentId(u32));
 define_id!(MarriageId(u32));
 define_id!(MessageId(u32));
-define_id!(EpisodeId(u32));
-define_id!(FightId(u32));
-define_id!(WorkBoutId(u32));
-define_id!(
+define_minted_id!(EpisodeId, Episode);
+define_minted_id!(FightId, Fight);
+define_minted_id!(WorkBoutId, WorkBout);
+define_minted_id!(
     /// One group's outing beyond a safe place.
-    ExpeditionId(u32)
+    ExpeditionId, Expedition
 );
-define_id!(LotId(u32));
+define_minted_id!(LotId, Lot);

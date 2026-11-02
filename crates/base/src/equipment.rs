@@ -29,3 +29,5 @@ impl ArmorLoadout {
         for &slot in ArmorSlot::ALL {if self.get(slot)==Some(item) {self.set(slot,None);}}
     }
 }
+
+crate::holds_ids!(ArmorLoadout { head, torso, arms, legs, shield });
