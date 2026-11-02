@@ -143,6 +143,7 @@ RUN OPTIONS (run, world, batch, ablate, sweep and play):
 
 world-only option:
   --progress                     Print each completed simulation day
+  --no-history                   Save the run without rendering its page; `history RUN` renders it
 
 Other defaults:
   batch --seeds 1..3 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
@@ -181,7 +182,7 @@ impl Default for RunOptions {
 
 enum Cmd {
     Run { options:RunOptions },
-    Told { options:RunOptions, progress:bool },
+    Told { options:RunOptions, progress:bool, page:WorldPage },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
     History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
     KeepDecisions { run:PathBuf },
@@ -295,7 +296,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -320,6 +321,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("chronicle-window") if name=="batch"=>options.chronicle_window=Some(numeric(&mut parser,"--chronicle-window")?),
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
+            Long("no-history") if name=="world"=>page=WorldPage::Skip,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
@@ -382,7 +384,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let retell=Retell {telling:telling.take(),story:if name=="stories" {None} else {story.take()}};
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
-        "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
+        "world"=>{positionals(values,[])?;Cmd::Told {options,progress,page}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
@@ -557,7 +559,7 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(not(feature="authoring"))]
         Cmd::Matrix {..}|Cmd::Exercise {..}|Cmd::Probe {..}|Cmd::Ablate {..}|Cmd::Bench {..}=>return Err("command requires the authoring feature".into()),
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
-        Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
+        Cmd::Told { options,progress,page } => { let path=run_world_with_progress(&options,progress,page)?;println!("{}",path.display()); }
         Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
@@ -1025,7 +1027,10 @@ fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCount
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
-fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+enum WorldPage { Render, Skip }
+
+fn run_world_with_progress(options:&RunOptions,progress:bool,page:WorldPage)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     #[allow(clippy::disallowed_types)]
     let started=Instant::now();
@@ -1037,12 +1042,12 @@ fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     // Recorded causes and reasons are enough to read a history. Replaying the world
     // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
     let path=root.join("history.html");
-    timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)})?;
+    if page==WorldPage::Render {timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)})?;}
     #[cfg(feature="allocation-audit")]
     phase_profile(root,&allocations,simulation_micros,&stages,started.elapsed())?;
     #[cfg(not(feature="allocation-audit"))]
     let _=started;
-    Ok(path)
+    Ok(match page {WorldPage::Render=>path,WorldPage::Skip=>root.clone()})
 }
 /// Writes where the simulation's time went, from the audit's phase clocks, to the run's
 /// `profile-phases.txt`. The
@@ -1833,7 +1838,7 @@ mod tests {
     #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
         let options=history_options("default-history");let root=options.output.as_ref().unwrap();
-        let page=run_world_with_progress(&options,false).unwrap();
+        let page=run_world_with_progress(&options,false,WorldPage::Render).unwrap();
         assert!(!a2_worldlab::decisions::path(root).exists());
         let saved=storage::load(root).unwrap();assert!(saved.decisions.is_empty());
         let recorded=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin")).unwrap(),&saved.content.fingerprint()).unwrap();
@@ -1852,9 +1857,20 @@ mod tests {
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
+    fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {
+        let rendered=history_options("page-in-process");let skipped=history_options("page-separately");
+        let (rendered_root,skipped_root)=(rendered.output.clone().unwrap(),skipped.output.clone().unwrap());
+        let page=run_world_with_progress(&rendered,false,WorldPage::Render).unwrap();
+        assert_eq!(run_world_with_progress(&skipped,false,WorldPage::Skip).unwrap(),skipped_root);
+        assert!(!skipped_root.join("history.html").exists());
+        execute(Cmd::History {run:skipped_root.clone(),output:None,assets:None,retell:Retell::default(),no_decisions:true}).unwrap();
+        assert_eq!(fs::read(skipped_root.join("history.html")).unwrap(),fs::read(page).unwrap());
+        fs::remove_dir_all(rendered_root).unwrap();fs::remove_dir_all(skipped_root).unwrap();
+    }
+    #[test]
     fn keep_decisions_persists_scores_and_rewrites_history_without_changing_the_run() {
         let options=history_options("keep-decisions");let root=options.output.as_ref().unwrap();
-        let page=run_world_with_progress(&options,false).unwrap();
+        let page=run_world_with_progress(&options,false,WorldPage::Render).unwrap();
         let before=storage::load(root).unwrap();fs::write(&page,b"stale report").unwrap();
         execute(Cmd::KeepDecisions {run:root.clone()}).unwrap();
         assert!(a2_worldlab::decisions::path(root).exists());
@@ -2037,7 +2053,7 @@ mod tests {
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
         let options=RunOptions {chronicle_window:None,release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
-        let path=run_world_with_progress(&options,false).unwrap();let saved=storage::load(&root).unwrap();
+        let path=run_world_with_progress(&options,false,WorldPage::Render).unwrap();let saved=storage::load(&root).unwrap();
         let evidence=tuning::read(&saved).unwrap().expect("saved native runs retain passive tuning evidence");
         assert!(!evidence.events.is_empty());
         assert_eq!(tuning::learning(&saved.world,Some(&evidence)).unwrap()["available"],true);

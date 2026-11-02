@@ -212,7 +212,8 @@ default the highest in the pack); `--overlay` (repeatable; [content-cardinal.md
 save a run directory only when given `-o`; `world`, `batch`, `exercise`, `probe`, `ablate` and
 `sweep` require it, and the output directory must not exist. The battle pack must cover the world
 pack. An observer-pattern overlay (`pack "story"`) goes to the story compiler and out of the world
-fingerprint. `world --progress` prints each completed day to stderr.
+fingerprint. `world --progress` prints each completed day to stderr; `world --no-history` saves the run
+without rendering its page, which `history RUN` then renders in its own process.
 
 `make run`, `make probe` and `make exercise` share the authored exercise profile: three built
 floors, `experiments/exercise.kdl`, 180 days for an exercise and 60 for a probe. `probe` and
@@ -220,7 +221,8 @@ floors, `experiments/exercise.kdl`, 180 days for an exercise and 60 for a probe.
 measurements with the budget rows and writes `exercise.json`, and a counter failure or a row past
 its stop line fails the command. `exercise` refuses a build other than `iteration`, `--players`,
 caps or floors other than the profile's, and a pack population other than 200. `make run` runs
-`world --profile exercise` for `DAYS` (default 90) at `SEED` (default 1); `PLAYERS=1000` overrides
+`world --profile exercise --no-history` for `DAYS` (default 90) at `SEED` (default 1), then renders
+the page with `history RUN --no-decisions` in a second process; `PLAYERS=1000` overrides
 the population (default from `content/rules/world/population.kdl`), `FLOORS=1` stops at the first
 floor, `RELEASE=dir` runs a compiled release instead of source.
 
