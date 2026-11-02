@@ -7,8 +7,8 @@ use serde::{Deserialize,Serialize};
 
 const MAGIC:&[u8;4]=b"A2CH";
 pub const CODEC_VERSION:u8=5;
-/// The most events one frame holds.
-pub const FRAME_EVENTS:usize=65_536;
+/// The most events one frame holds: a frame is a frozen chunk of the log it is loaded into.
+pub const FRAME_EVENTS:usize=a2_sim::state::CHUNK_EVENTS;
 const MAX_DECODED_FRAME_BYTES:usize=512*1024*1024;
 type Result<T>=std::result::Result<T,Error>;
 
@@ -203,26 +203,32 @@ fn decompress_zstd(payload:&[u8])->Result<Vec<u8>> {
 /// Decodes a stored chronicle for the expected content pack. Other versions, corrupt envelopes, frames out of order,
 /// rows, dictionary references, truncated bodies and trailing bytes are errors.
 pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
+    Ok(decode_frames(bytes,fingerprint)?.into_iter().flatten().collect())
+}
+/// `decode`, a frame at a time: each frame's events in their own list, every list but the last `FRAME_EVENTS` long.
+pub fn decode_frames(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<Vec<ChronicleEvent>>> {
     let mut input=Reader {remaining:bytes};
     if input.bytes(4)?!=MAGIC {return Err(invalid("invalid chronicle storage marker"));}
     if input.bytes(1)?[0]!=CODEC_VERSION {return Err(invalid("unsupported chronicle storage version; this run was saved by an older build"));}
     if input.bytes(32)?!=fingerprint {return Err(invalid("chronicle content fingerprint mismatch"));}
     let count=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes")) as usize;
-    let mut events=Vec::new();
-    while events.len()<count {
+    let (mut frames,mut decoded)=(Vec::new(),0usize);
+    while decoded<count {
+        if frames.last().is_some_and(|frame:&Vec<ChronicleEvent>|frame.len()!=FRAME_EVENTS) {return Err(invalid("a chronicle frame before the last is not full"));}
         let length=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes"));
-        let frame=decompress_zstd(input.bytes(length as usize)?)?;
-        decode_frame(&frame,&mut events)?;
+        let frame=decode_frame(&decompress_zstd(input.bytes(length as usize)?)?,decoded)?;
+        decoded+=frame.len();frames.push(frame);
     }
-    if events.len()!=count {return Err(invalid("chronicle storage holds more events than its envelope says"));}
+    if decoded!=count {return Err(invalid("chronicle storage holds more events than its envelope says"));}
     if !input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
-    Ok(events)
+    Ok(frames)
 }
 
-fn decode_frame(bytes:&[u8],events:&mut Vec<ChronicleEvent>)->Result<()> {
+fn decode_frame(bytes:&[u8],expected_first:usize)->Result<Vec<ChronicleEvent>> {
     let mut input=Reader {remaining:bytes};
     let first=input.integer()?;
-    if first as usize!=events.len() {return Err(invalid("chronicle frame out of order"));}
+    if first as usize!=expected_first {return Err(invalid("chronicle frame out of order"));}
+    let mut events=Vec::new();
     let count=input.integer()?;
     let headers:Vec<Header>=input.dictionary(parse)?;
     let tails:Vec<Tail>=input.dictionary(parse)?;
@@ -254,7 +260,7 @@ fn decode_frame(bytes:&[u8],events:&mut Vec<ChronicleEvent>)->Result<()> {
         events.push(ChronicleEvent {id,time:SimTime(time),kind:header.kind,actors:header.actors.clone(),location:header.location,reasons,item:tail.item,commitment:tail.commitment,fact:tail.fact,value:tail.value,second:tail.second,expedition:tail.expedition});
     }
     if !input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
-    Ok(())
+    Ok(events)
 }
 
 #[cfg(test)]

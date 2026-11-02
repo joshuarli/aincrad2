@@ -1006,7 +1006,8 @@ impl World {
         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
         let first_recent=self.chronicle.first_recent();
         if from==0&&!self.chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
-        for (index,event) in self.chronicle.recent().iter().enumerate().map(|(offset,event)|(first_recent+offset,event)).skip(from.saturating_sub(first_recent)) {
+        let start=if self.chronicle.is_sealed() {from.max(first_recent)} else {from};
+        for (index,event) in self.chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
@@ -1018,7 +1019,7 @@ impl World {
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=index||!(prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;

@@ -258,13 +258,13 @@ impl HistoryDigest {
 /// (with the digests of its prefixes already computed, when it is a shared world's), or the
 /// whole stored history handed over when the restored world is the one that ends it, which
 /// saves holding the history twice while the run loads.
-enum Prefix<'a> { Borrowed(&'a ChronicleLog,Option<&'a KnownDigests>), Whole(Vec<a2_sim::ChronicleEvent>,Option<&'a KnownDigests>) }
+enum Prefix<'a> { Borrowed(&'a ChronicleLog,Option<&'a KnownDigests>), Whole(ChronicleLog,Option<&'a KnownDigests>) }
 impl Prefix<'_> {
-    fn prefix(self,len:u32,digest:&[u8;32],what:&str)->Result<Vec<a2_sim::ChronicleEvent>> {
+    fn prefix(self,len:u32,digest:&[u8;32],what:&str)->Result<ChronicleLog> {
         let len=usize::try_from(len)?;
         match self {
-            Prefix::Borrowed(saved,known)=>{check_prefix(saved,known,len,digest,what)?;Ok(saved.held(..len).map(std::borrow::Cow::into_owned).collect())}
-            Prefix::Whole(saved,known) if saved.len()==len=>{check_digest(saved.iter(),known,digest,what)?;Ok(saved)}
+            Prefix::Borrowed(saved,known)=>{check_prefix(saved,known,len,digest,what)?;Ok(saved.prefix(len))}
+            Prefix::Whole(saved,known) if saved.len()==len=>{check_digest(saved.held(..),known,digest,what)?;Ok(saved)}
             Prefix::Whole(..)=>Err(format!("final checkpoint does not use the complete stored {what}").into()),
         }
     }
@@ -455,7 +455,7 @@ fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:
     let (mut world,tail):(World,&[u8])=postcard::take_from_bytes(body)?;
     if !tail.is_empty() {return Err("trailing bytes in checkpoint".into());}
     if !world.chronicle.is_empty()||!world.propagation.is_empty() {return Err("checkpoint duplicates the run's stored histories".into());}
-    world.chronicle=chronicle.prefix(head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?.into();
+    world.chronicle=chronicle.prefix(head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?;
     world.propagation=propagation.prefix(head.propagation_len,&head.propagation,"propagation").map_err(|error|format!("{}: {error}",path.display()))?;
     Ok((World::restore_decoded(content,battle,world)?,digest))
 }
@@ -594,7 +594,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let packs=release.packs();
     let content=packs.content().as_ref().clone();let battle=packs.battle().as_ref().clone();let text=packs.narration().as_ref().clone();
     let story=packs.story().as_ref().clone();let story_program=packs.story_program().as_ref().clone();let codex=packs.codex().as_ref().clone();let telling=packs.telling().clone();
-    let chronicle=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?;
+    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
     let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
     // The floors' checkpoints hold prefixes of the same histories. Digesting those prefixes on
     // the way to the whole lets one pass over each history serve the final world and every floor.
@@ -602,7 +602,8 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let digests=PrefixDigests::default();
     for listed in &meta.floors {
         let Ok(Some(head))=read_checkpoint_head(&floor_path(root,listed.floor)) else {continue;};
-        if let Some(prefix)=chronicle.get(..usize::try_from(head.chronicle_len)?) {digest_prefix(prefix.iter(),Some(&digests.chronicle))?;}
+        let len=usize::try_from(head.chronicle_len)?;
+        if len<=chronicle.len() {digest_prefix(chronicle.range(..len),Some(&digests.chronicle))?;}
         if usize::try_from(head.propagation_len)?<=propagation.len() {digest_propagation_prefix(&propagation,usize::try_from(head.propagation_len)?,Some(&digests.propagation))?;}
     }
     let (mut world,_) = restore_shared_checkpoint(&content, &battle, &root.join("snapshots/final.bin"),Prefix::Whole(chronicle,Some(&digests.chronicle)),PropagationPrefix::Whole(propagation,Some(&digests.propagation)))?;
