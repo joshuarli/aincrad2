@@ -323,6 +323,12 @@ pub(crate) struct Tab {
     /// What is derived from the tab's world alone, shared with every other tab that stands on the same world.
     share:Rc<Share>,
 }
+impl Tab {
+    /// Lets go of what the tab found of its world, once no page will read it again.
+    fn release(&mut self) {
+        self.claimed=Default::default();self.ranked=Default::default();self.share=Rc::new(Share::new(None));
+    }
+}
 /// What is derived from one world alone and so is read once for every tab that stands on it: the last floor's tab and the world's tab
 /// stand on the same final world.
 struct Share {
@@ -570,9 +576,12 @@ fn render_tabs(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let progression=Arc::new(moments);
     timings.progression=phase.elapsed();
     let snapshots=Arc::new(economy::DailyEconomies::default());
-    let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
+    let mut tabs=tabs;
+    let mut pages:Vec<Page>=Vec::with_capacity(tabs.len());
+    for index in 0..tabs.len() {
+        let tab=&tabs[index];
         // Every retelling of this moment's events reads the same chronicle: find what they look back for once.
-        a2_analysis::retelling::with_landmarks(&tab.saved.world,||{
+        pages.push(a2_analysis::retelling::with_landmarks(&tab.saved.world,||{
             let phase=RenderClock::start();
             let scores=tab.reckoning().scores();
             let chapters=chapters(tab,&scores);
@@ -581,8 +590,16 @@ fn render_tabs(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
             let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
             timings.pages+=phase.elapsed();
             page
-        })
-    }).collect();
+        }));
+        // A page reads its own tab and the one before; what was found of a world no later tab stands on is let go.
+        if let Some(done)=index.checked_sub(1) {
+            let world=Arc::clone(tabs[done].saved.world.world_arc());
+            if tabs[done..].iter().skip(1).all(|later|!Arc::ptr_eq(later.saved.world.world_arc(),&world))&&!Arc::ptr_eq(saved.world.world_arc(),&world) {
+                a2_analysis::frozen::release(&world);
+                tabs[done].release();
+            }
+        }
+    }
     timings.daily_snapshots=snapshots.elapsed();
     // The page opens on the floor the run is on, not on the whole world: the world is one tab away.
     let mut pages=pages;

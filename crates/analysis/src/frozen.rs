@@ -71,6 +71,12 @@ pub fn scoped<R>(read:impl FnOnce()->R)->R {
     read()
 }
 
+/// Forgets what the scope found of `world`, for a reader done with it; a later read finds it again.
+pub fn release(world:&World) {
+    let key=WorldKey::of(world);
+    SCOPE.with(|scope|if let Some(scope)=scope.borrow_mut().as_mut() {scope.worlds.retain(|(known,_)|*known!=key);});
+}
+
 /// The record of `world` in the scope, made when it is first read; nothing outside a scope.
 fn of(world:&World)->Option<Rc<Frozen>> {
     let key=WorldKey::of(world);

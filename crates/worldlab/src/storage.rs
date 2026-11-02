@@ -151,6 +151,10 @@ pub struct SharedWorld { world:std::sync::Arc<World>, digests:std::sync::Arc<Pre
 impl From<World> for SharedWorld {
     fn from(world: World) -> Self { Self { world:std::sync::Arc::new(world), digests:Default::default() } }
 }
+impl SharedWorld {
+    /// The world itself, to tell whether two holders share it.
+    pub fn world_arc(&self) -> &std::sync::Arc<World> { &self.world }
+}
 impl std::ops::Deref for SharedWorld {
     type Target = World;
     fn deref(&self) -> &World { &self.world }
