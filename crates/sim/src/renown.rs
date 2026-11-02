@@ -179,7 +179,7 @@ impl World {
     #[cfg(test)]
     pub(crate) fn sync_fame_fixture(&mut self) {
         self.fame_totals=self.players.iter().map(|person|self.counted_fame(person.id)).collect();
-        self.guild_deed_totals=self.counted_guild_deeds();
+        self.guild_deed_totals=crate::shared::Shared::from(self.counted_guild_deeds());
         for (index,(days,&fame)) in self.fame_days.iter_mut().zip(&self.fame_totals).enumerate() {
             let start=self.fame_start_days[index];
             while start.checked_add(u32::try_from(days.len()).expect("day count fits")).is_some_and(|day|day<=self.time.day()) {let day=start.checked_add(u32::try_from(days.len()).expect("day count fits")).expect("day fits");days.push(crate::state::FameDay {day,fame});}
@@ -580,7 +580,7 @@ mod tests {
         for holder in &mut world.players {holder.beliefs.clear();}
         std::sync::Arc::make_mut(&mut world.content).deeds.clear();
         let expected=scalar_registry_boards(&world);
-        world.registries.clear();world.post_registries();assert_eq!(world.registries,expected);
+        world.registries.clear();world.post_registries();assert_eq!(world.registries,crate::shared::Shared::from(expected));
         assert!(world.registries.iter().all(|board|board.names.is_empty()));
     }
 
@@ -596,7 +596,7 @@ mod tests {
         world.players[1].beliefs=vec![held(0,50_000_000),held(1,50_000_000)];
         world.players[2].beliefs.clear();
         let expected=scalar_registry_boards(&world);
-        world.post_registries();assert_eq!(world.registries,expected);
+        world.post_registries();assert_eq!(world.registries,crate::shared::Shared::from(expected));
         let named=&world.posted_registry(world.players[0].body.location).unwrap().names[0];
         assert_eq!((named.weight,named.standing),(160_000_000,1_020_000_000));
     }

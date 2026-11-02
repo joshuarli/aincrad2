@@ -1088,7 +1088,7 @@ pub(crate) mod tests {
         work(&mut world,ME,make(ale)).unwrap();
         let laid=world.time;
         let vintage=events(&world,"vintage-laid").first().map(|event|event.id);assert!(vintage.is_some(),"what ages is a vintage");
-        assert_eq!(world.batches,[Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440),reach:300,cask:true,vintage}]);
+        assert_eq!(world.batches,crate::shared::Shared::from(vec![Batch {owner:ME,recipe:ale,at:TOWN,grade:3,ready:SimTime(laid.0+2*1440),reach:300,cask:true,vintage}]));
         assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()],events(&world,"batch-laid").len()),(vec![(GREENS,2,7)],0,1));
         let seen=world.observe(ME).me.making.batches;
         assert_eq!(seen.iter().map(|batch|(batch.batch,batch.recipe,batch.at,batch.grade,batch.ready)).collect::<Vec<_>>(),[(0,ale,TOWN,3,SimTime(laid.0+2*1440))]);

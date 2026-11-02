@@ -269,7 +269,7 @@ mod tests {
     fn cyclic_lot_ancestry_is_rejected() {
         let mut world=world();
         let kind=world.content.dishes[0].item;
-        world.lots=vec![a2_sim::life::Lot {kind,grade:1,count:1,origin:EventId(0),of:Some(LotId(0))}];
+        world.lots=vec![a2_sim::life::Lot {kind,grade:1,count:1,origin:EventId(0),of:Some(LotId(0))}].into();
         assert_eq!(fish_ancestor(&world,LotId(0),&BTreeSet::new()).unwrap_err().to_string(),"cyclic lot ancestry in subsystem report");
     }
 
@@ -325,7 +325,7 @@ mod tests {
         record("lot-passed",vec![PlayerId(1),PlayerId(0)],a2_sim::life::lots::lot_value(LotId(1),1));
         record("lot-used",vec![PlayerId(0)],a2_sim::life::lots::lot_value(LotId(1),1));
         world.lots=vec![a2_sim::life::Lot {kind:fish,grade:5,count:1,origin:caught,of:None},
-            a2_sim::life::Lot {kind:dish,grade:5,count:3,origin:made,of:Some(LotId(0))}];
+            a2_sim::life::Lot {kind:dish,grade:5,count:3,origin:made,of:Some(LotId(0))}].into();
         world.ledger.items[dish.index()].sources[Source::Made as usize]=10;
         world.ledger.items[dish.index()].losses[Loss::Eaten as usize]=7;
         let events=[TuningEvent::Consumed {time:SimTime(90),player:PlayerId(0),item:dish,grade:5,hp_change:0,fatigue_change:0,stress_change:-4,

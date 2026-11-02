@@ -342,7 +342,7 @@ fn read_hooks_are_parity_neutral_on_a_populated_session() {
     let controls=game.controls();let slots=game.slots();
     assert_eq!(controls.len(),game.world.players.len());assert!(controls[0].active&&controls[0].plan.is_some());
     assert_eq!(slots.iter().map(|slot|slot.opportunity.clone()).collect::<Vec<_>>(),game.opportunities());
-    assert_eq!(game.observed_debits(),&game.world.wallet_debits[..]);
+    assert!(game.observed_debits().iter().eq(game.world.wallet_debits.iter()));
     assert_eq!(game.input_log().len(),4);assert_eq!(game.last_order(),4);assert!(game.next_opportunity()>=2);
     assert!(!game.pending_inputs().is_empty());
     let _=(game.turns(),game.encounter_resources(),game.decisions());

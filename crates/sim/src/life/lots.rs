@@ -276,7 +276,7 @@ mod tests {
         assert!(world.players[0].larder.lots.is_empty());
         world.validate_invariants().unwrap();
         // The lot itself stays: what it was and what told of its making.
-        assert_eq!(world.lots,[Lot {kind:STEW,grade:4,count:4,origin:made,of:None}]);
+        assert_eq!(world.lots,crate::shared::Shared::from(vec![Lot {kind:STEW,grade:4,count:4,origin:made,of:None}]));
         assert_eq!(made_of_value(world.chronicle[made.index()].value),(RecipeId(0),Some(640),Some(3)));
     }
 
@@ -342,7 +342,7 @@ mod tests {
         let made=events(&world,"made");
         assert_eq!((made.len(),made[0].actors.clone(),made[0].location,made[0].item,made_of_value(made[0].value)),(1,vec![cook],TOWN,None,(chowder,Some(790),None)));
         let origin=made[0].id;
-        assert_eq!(world.lots,[Lot {kind:table.chowder,grade:4,count:4,origin,of:None}]);
+        assert_eq!(world.lots,crate::shared::Shared::from(vec![Lot {kind:table.chowder,grade:4,count:4,origin,of:None}]));
         assert_eq!(world.players[0].larder.lots,[LotHeld {lot:LotId(0),qty:4}]);
         // Two servings are sold, and the sale says which agreement it was by.
         let window=Window {start:world.time,end:a2_base::SimTime(world.time.0+60)};

@@ -165,10 +165,10 @@ fn an_outing_that_weighs_nothing_is_only_counted_and_the_rest_are_kept_and_told_
     assert_eq!((held(&world),world.outings.ended),(vec![(0,10,true),(1,30,true)],3),"the one that found nothing is counted and gone");
     for finds in [2,1] {outing(&mut world,finds);}
     assert_eq!(held(&world),vec![(1,30,true),(3,20,true),(4,10,false)],"the lightest record went, and of two as light the older");
-    assert_eq!((world.told.clone(),world.outings.ended,world.outings.minutes,world.expedition_count),(vec![ExpeditionId(1),ExpeditionId(3)],5,50,5));
+    assert_eq!((world.told.to_vec(),world.outings.ended,world.outings.minutes,world.expedition_count),(vec![ExpeditionId(1),ExpeditionId(3)],5,50,5));
     // Among equals the older makes room.
     outing(&mut world,2);
-    assert_eq!((held(&world),world.told.clone()),(vec![(1,30,true),(3,20,false),(5,20,true)],vec![ExpeditionId(1),ExpeditionId(5)]));
+    assert_eq!((held(&world),world.told.to_vec()),(vec![(1,30,true),(3,20,false),(5,20,true)],vec![ExpeditionId(1),ExpeditionId(5)]));
 }
 
 #[test]

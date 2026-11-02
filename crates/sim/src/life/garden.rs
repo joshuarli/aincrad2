@@ -309,8 +309,8 @@ impl World {
     pub(crate) fn grown_taken(&mut self,id:PlayerId,kind:ItemKindId,loss:Option<crate::ledger::Loss>) {
         let gone=u32::from(self.clamp_grown(id,kind));
         if gone==0 {return;}
-        let tally=&mut self.garden.tally;
-        match (loss,self.garden.making) {
+        let making=self.garden.making;let tally=&mut self.garden.tally;
+        match (loss,making) {
             (Some(crate::ledger::Loss::Recipe),Some(GardenUse::Cooked))=>tally.cooked+=gone,
             (Some(crate::ledger::Loss::Recipe),Some(GardenUse::Brewed))=>tally.brewed+=gone,
             (Some(crate::ledger::Loss::Recipe),Some(GardenUse::Remedy))=>tally.remedies+=gone,

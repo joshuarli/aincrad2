@@ -158,10 +158,10 @@ pub(crate) mod tests {
         content.resolve_runtime().unwrap();
         for _ in 0..3 {world.locations.push(LocationState {pool:0,replenished:SimTime::ZERO,discovered:true});}
         world.bosses[0].engaged_by=None;
-        world.bosses.push(BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:world.bosses[0].hp,phase:0,engaged_by:None,attempts:0,fallen:None});
+        let hp=world.bosses[0].hp;world.bosses.push(BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp,phase:0,engaged_by:None,attempts:0,fallen:None});
         world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
-        world.floors=World::first_floors(&world.content);
-        world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        world.floors=crate::shared::Shared::from(World::first_floors(&world.content));
+        world.links=crate::shared::Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
         world
     }
     /// Fells `boss` as a won fight leaves it: dead at no vitality, then fallen to `by`.

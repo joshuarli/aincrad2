@@ -66,7 +66,7 @@ pub(super) fn raided()->SavedRun {
         line(4600,Logged::Event {mark:Mark::BossFell,event:fell}),line(4700,Logged::Event {mark:Mark::Came,event:home})];
     let depth=saved.world.depth_of(room);saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(4400),ended:Some(SimTime(4700)),origin:town,deepest:room,depth,leader:PlayerId(0),purpose:None,company:Band::Raid {raid:RaidId(0),boss},members:people,lost:Vec::new(),
         ending:Ending::BossFell(boss),tally:Tally {won:1,kept:1,harm,remedies:2,xp:1800,col:699,reached:1,..Tally::default()},significance:200,detail:Some(Box::new(Detail {nerve:Vec::new(),path:vec![(SimTime(4500),room),(SimTime(4700),town)],log,unlogged:0}))});
-    saved.world.expedition_count=1;saved.world.told=vec![id];saved.world.outings.ended=1;
+    saved.world.expedition_count=1;saved.world.told=vec![id].into();saved.world.outings.ended=1;
     let _=parted;
     saved
 }

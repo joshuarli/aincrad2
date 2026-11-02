@@ -84,7 +84,7 @@ fn the_best_entry_by_the_bout_wins_ties_go_to_the_better_dish_then_the_earlier_a
     let dish = kind(&world.content, "Barley Porridge");
     let entry = |cook, grade, judged| Entry { cook, dish, recipe: porridge, grade, judged };
     let judge = |world: &mut World, entries: Vec<Entry>| {
-        world.cook_offs = vec![CookOff { at: town, day, entries }];
+        world.cook_offs = vec![CookOff { at: town, day, entries }].into();
         world.judge_cook_offs(day);
         assert!(world.cook_offs.is_empty(), "judged, it is gone");
         told(world, "cook-off-won").last().cloned()

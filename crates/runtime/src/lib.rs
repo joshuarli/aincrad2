@@ -53,7 +53,7 @@ impl GameSession {
         world.live_encounters=true;
         world.enable_lifecycle_capture();
         let controls=world.players.iter().map(|player|Control {generation:AuthorityGeneration(0),active:matches!(player.controller,a2_sim::Controller::External(_)),plan:None,spent:0,resource_spent:BTreeMap::new()}).collect();
-        let now=world.time.into();let observed_debits=world.wallet_debits.clone();
+        let now=world.time.into();let observed_debits=world.wallet_debits.iter().copied().collect();
         let population=world.players.len();
         let mut session=Self {world,now,controls,observed_debits,slots:Vec::new(),turns:BTreeMap::new(),pending_inputs:Vec::new(),lifecycle_history:VecDeque::new(),lifecycle_last_sequence:vec![0;population],lifecycle_dropped_through:vec![0;population],lifecycle_origins:BTreeMap::new(),input_log:Vec::new(),encounter_resources:BTreeMap::new(),decisions:Vec::new(),next_opportunity:1,last_order:0,position:0,paused:false};
         session.refresh_slots();session
@@ -150,7 +150,7 @@ impl GameSession {
         if version!=SESSION_FORMAT {return Err(format!("session format {version}, expected {SESSION_FORMAT}"));}
         let mut session:Self=postcard::from_bytes(&bytes[8..]).map_err(|error|error.to_string())?;
         session.world=World::restore_decoded(content,battle,session.world)?;
-        if session.observed_debits.len()!=session.world.players.len()||session.observed_debits!=session.world.wallet_debits||session.controls.len()!=session.world.players.len()||session.now.minute!=session.world.time {return Err("session/world clock or population mismatch".into());}
+        if session.observed_debits.len()!=session.world.players.len()||!session.observed_debits.iter().eq(session.world.wallet_debits.iter())||session.controls.len()!=session.world.players.len()||session.now.minute!=session.world.time {return Err("session/world clock or population mismatch".into());}
         if !session.world.lifecycle_capture||!session.world.episode_transitions.is_empty()||session.lifecycle_history.len()>usize::try_from(MAX_RETAINED_LIFECYCLE_EVENTS).expect("lifecycle retention fits")||session.lifecycle_last_sequence.len()!=session.world.players.len()||session.lifecycle_dropped_through.len()!=session.world.players.len() {return Err("session lifecycle state is inconsistent".into());}
         let mut event_sequences=vec![0;session.world.players.len()];
         for event in &session.lifecycle_history {

@@ -1139,7 +1139,7 @@ mod tests {
         let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.propagation.clear();
         let mut caught=[[0u32;5];6];caught[a2_content::ItemRarity::Poor as usize]=[4,3,0,0,0];caught[a2_content::ItemRarity::Rare as usize][4]=2;
         world.waters=vec![WaterState {stock:3,tally:WaterTally {hours:30,empty:21,caught,hooked:3,lost:2,landed:1}},
-            WaterState {stock:10,tally:WaterTally {hours:5,empty:4,caught:{let mut pool=[[0u32;5];6];pool[a2_content::ItemRarity::Poor as usize][1]=1;pool},hooked:0,lost:0,landed:0}}];
+            WaterState {stock:10,tally:WaterTally {hours:5,empty:4,caught:{let mut pool=[[0u32;5];6];pool[a2_content::ItemRarity::Poor as usize][1]=1;pool},hooked:0,lost:0,landed:0}}].into();
         world.players[0].larder.angling=Angling {hours:20,caught:7,traded:3,to_cooks:2,sold:4,earned:55,records:Vec::new()};
         world.players[1].larder.angling=Angling {hours:15,caught:3,traded:0,to_cooks:0,sold:3,earned:9,records:Vec::new()};
         let kind=|name:&str|content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id;
@@ -1270,7 +1270,7 @@ mod tests {
     #[test]
     fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
         let content=Content::empty("coverage");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);
-        world.misinformation_metrics=a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1};
+        world.misinformation_metrics=a2_sim::shared::Shared::from(a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1});
         let measured=measure(&world,&content);
         assert_eq!(measured.values["misinformation_caused_harms"],1);
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],666);

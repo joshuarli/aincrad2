@@ -1655,7 +1655,7 @@ pub(crate) mod tests {
         attribution_episode(&mut world,a2_protocol::Action::Hunt {hours:1});
         let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,2,|world,fought|fought.won&&world.players[0].body.hp<=180);
         assert_eq!(world.players[0].episode_damage,200-world.players[0].body.hp);
-        assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:1,attributed_harms:0,unknown_episodes:1});
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(MisinformationMetrics {injured_episodes:1,attributed_harms:0,unknown_episodes:1}));
     }
 
     #[test]
@@ -1670,7 +1670,7 @@ pub(crate) mod tests {
         attribution.known=true;attribution.wrong_belief_causes=vec![cause];
         assert!(!world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None).won);
         assert!(world.players[0].activity.is_none());
-        assert_eq!(world.misinformation_metrics,MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0}));
         let harm=events(&world,"misinformation-harm")[0];
         assert_eq!(harm.value,10,"the harm is the hit points the fight took");
         assert!(harm.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(cause)));
@@ -1746,7 +1746,7 @@ pub(crate) mod tests {
         let mut world=fixture(1);veteran(&mut world,PlayerId(0));
         let kind=FactKindId(0);
         std::sync::Arc::make_mut(&mut world.content).facts.push(FactKindDef {id:kind,name:"monster-technique".into(),args:vec![FactType::Monster],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("monster-technique".into()),track:false,floor:0,cap:16});std::sync::Arc::make_mut(&mut world.content).resolve_runtime().unwrap();
-        world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        world.links=crate::shared::Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
         let techniques=world.links.techniques[BOAR.index()].clone();
         assert!(!techniques.is_empty(),"a boar has something worth learning to read");
         assert!(world.combatant(PlayerId(0),ActorId(0),false,&[BOAR]).knowledge.is_empty(),"nothing is known before anything is seen");

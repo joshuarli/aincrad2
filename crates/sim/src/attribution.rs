@@ -97,12 +97,12 @@ mod tests {
     #[test]
     fn captured_wrong_use_survives_correction_and_deduplicates_saved_episode_harm() {
         let mut world=world();begin(&mut world,true);
-        assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics::default());
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(crate::MisinformationMetrics::default()));
         world.observe_facts(PlayerId(0));
         world.record_combat_belief_harm(PlayerId(0),5,false,None);
         let mut restored=World::restore(&world.content,crate::combat::tests::battle_pack(),&world.snapshot()).unwrap();
         restored.record_combat_belief_harm(PlayerId(0),7,true,None);
-        assert_eq!(restored.misinformation_metrics,crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
+        assert_eq!(restored.misinformation_metrics,crate::shared::Shared::from(crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0}));
         let harms:Vec<_>=restored.chronicle.iter().filter(|event|restored.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm").collect();
         assert_eq!(harms.len(),1);assert_eq!(harms[0].value,5);
         assert!(matches!(harms[0].reasons[0].reference,ReasonRef::Event(_)));
@@ -114,10 +114,10 @@ mod tests {
         let mut world=world();begin(&mut world,false);
         world.players[0].beliefs.push(crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:1,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
         world.record_combat_belief_harm(PlayerId(0),0,false,None);
-        assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics::default());
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(crate::MisinformationMetrics::default()));
         world.record_combat_belief_harm(PlayerId(0),10,true,None);
         world.record_combat_belief_harm(PlayerId(0),8,false,None);
-        assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics {injured_episodes:1,attributed_harms:0,unknown_episodes:1});
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(crate::MisinformationMetrics {injured_episodes:1,attributed_harms:0,unknown_episodes:1}));
         assert!(world.journal(PlayerId(0)).is_empty());
         world.validate_invariants().unwrap();
     }
@@ -136,7 +136,7 @@ mod tests {
         let mut world=world();
         std::sync::Arc::make_mut(&mut world.content).tuning.party_xp=vec![1000];
         std::sync::Arc::make_mut(&mut world.content).monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,col_min:0,col_max:0,drops:vec![]});
-        world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        world.links=crate::shared::Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
         std::sync::Arc::make_mut(&mut world.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
         std::sync::Arc::make_mut(&mut world.content).locations[1].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut world.content).locations[1].encounters_per_hour=1;world.locations[1].pool=1;
         begin(&mut world,true);world.time=SimTime(60);world.complete_episode(PlayerId(0));

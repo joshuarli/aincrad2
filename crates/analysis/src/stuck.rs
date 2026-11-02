@@ -150,7 +150,8 @@ mod tests {
         assert_eq!(call.mustered,vec![PlayerId(1),PlayerId(2)]);
         assert_eq!(call.signers[0].status,OStatus::Broken(BreakReason::NoShow));assert!(!call.signers[0].on_floor);
         assert_eq!((call.signers[1].level,call.signers[1].status.clone()),(1,OStatus::Met),"the requested level is not an enforced muster gate");
-        world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(1),created:SimTime(50),created_by:PlayerId(2),recipient:PlayerId(2),proposal:world.standing.commitments.get(0).expect("commitment ID is valid").proposal.clone(),window:Window {start:SimTime(90),end:SimTime(110)},location:world.standing.commitments.get(0).expect("commitment ID is valid").location,obligations:vec![Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Withdrawn}],phase:CPhase::Closed,via:None});
+        let first=world.standing.commitments.get(0).expect("commitment ID is valid").clone();
+        world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(1),created:SimTime(50),created_by:PlayerId(2),recipient:PlayerId(2),proposal:first.proposal.clone(),window:Window {start:SimTime(90),end:SimTime(110)},location:first.location,obligations:vec![Obligation {who:PlayerId(2),duty:Duty::BePresent,status:OStatus::Withdrawn}],phase:CPhase::Closed,via:None});
         let call=inspect(&world).frontier.unwrap().last_call.unwrap();assert_eq!(call.id,CommitmentId(1));assert!(call.mustered.is_empty());assert_eq!(call.signers[0].status,OStatus::Withdrawn);
     }
     #[test]

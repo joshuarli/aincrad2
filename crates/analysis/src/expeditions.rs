@@ -382,8 +382,8 @@ mod tests {
         raid.ending=Ending::BossFell(boss);
         // It took less than the raid and more than the deep one: the richest of what is left once each outing stands under one heading.
         let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:4000,finds:1,..Tally::default()});
-        world.expeditions=vec![deep,dead,raid,rich];world.told=vec![ExpeditionId(5)];world.expedition_count=40;world.time=SimTime(2000);
-        world.outings=a2_sim::expedition::OutingCounts {ended:40,sizes:[30,6,3,1],depths:[33,2,2,1,1,1,0,0],endings:[35,2,1,1,1],fights:120,lost:1,minutes:12000,col:20000};
+        world.expeditions=vec![deep,dead,raid,rich].into();world.told=vec![ExpeditionId(5)].into();world.expedition_count=40;world.time=SimTime(2000);
+        world.outings=a2_sim::shared::Shared::from(a2_sim::expedition::OutingCounts {ended:40,sizes:[30,6,3,1],depths:[33,2,2,1,1,1,0,0],endings:[35,2,1,1,1],fights:120,lost:1,minutes:12000,col:20000});
         world.traps[0].sprung=3;world.traps[1].spotted=2;world.traps[1].disarmed=1;world.rooms[0].found=Some(a2_sim::state::Opening {at:SimTime(10),by:Some(PlayerId(1))});
         let mut values=BTreeMap::new();measure(&world,&content,&mut values);
         let read=|name:&str|values[name];
@@ -408,7 +408,7 @@ mod tests {
         let company=raid(2,&[0,1,2],Tally {won:2,..Tally::default()});
         let mut costly=raid(3,&[0,1],Tally {lost:1,..Tally::default()});costly.lost=vec![PlayerId(1)];costly.ending=Ending::WipedOut;
         let mut felled=raid(4,&[0],Tally {won:1,..Tally::default()});felled.ending=Ending::BossFell(BossId(0));
-        world.expeditions=vec![errand,company,costly,felled];
+        world.expeditions=vec![errand,company,costly,felled].into();
         let raids=|per:usize|notable(&world,&content,&Chronicled::of(&world),|_|true,per).into_iter().filter(|(note,_)|*note==Note::Raid).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!(raids(9),vec![4,3,2],"a boss's fall first, then a loss, then the company; the lone walk is left out");
         assert_eq!(raids(2),vec![4,3],"a heading is capped");
@@ -436,7 +436,7 @@ mod tests {
         let chronicled=Chronicled::of(&world);
         assert_eq!(chronicled.went(&world,&march),[PlayerId(0)]);
         assert_eq!(chronicled.went(&world,&later),[PlayerId(0),PlayerId(3)]);
-        world.expeditions=vec![march];
+        world.expeditions=vec![march].into();
     }
 
     /// The events that name an outing are those the chronicle records between its start and its end, whichever way they are found.
@@ -480,7 +480,7 @@ mod tests {
         // Three outings to the deepest place, and one to a shallower one.
         let mut felled=outing(&content,4,Band::Alone,&[3],&content.locations[shallow.index()].name,world.depth_of(shallow),Tally {won:1,col:9000,..Tally::default()});
         felled.ending=Ending::BossFell(boss);
-        world.expeditions=vec![at(1,deep,10),at(2,deep,20),at(3,deep,30),felled];
+        world.expeditions=vec![at(1,deep,10),at(2,deep,20),at(3,deep,30),felled].into();
         let listed=notable(&world,&content,&Chronicled::of(&world),|_|true,3);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!(under(Note::Deepest),[3],"one place, once, by the outing there that took most");

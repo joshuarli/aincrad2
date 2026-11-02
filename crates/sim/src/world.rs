@@ -51,58 +51,60 @@ impl BattleSnapshotCache {
 impl PartialEq for BattleSnapshotCache {fn eq(&self,_other:&Self)->bool {true}}
 impl Eq for BattleSnapshotCache {}
 
+use crate::by_person::ByPerson;
+use crate::shared::Shared;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
     #[serde(skip)] pub(crate) battle_snapshots:BattleSnapshotCache,
     #[serde(skip)] pub(crate) encounter_reads:crate::encounters::EncounterReads,
-    pub work:crate::bridge::work::Work,
-    pub active_encounters:Vec<crate::encounters::ActiveEncounter>,
-    pub live_episodes:Vec<crate::encounters::EpisodeContinuation>,
-    pub episode_transitions:Vec<crate::lifecycle::EpisodeTransition>,
+    pub work:Shared<crate::bridge::work::Work>,
+    pub active_encounters:Shared<Vec<crate::encounters::ActiveEncounter>>,
+    pub live_episodes:Shared<Vec<crate::encounters::EpisodeContinuation>>,
+    pub episode_transitions:Shared<Vec<crate::lifecycle::EpisodeTransition>>,
     pub lifecycle_capture:bool,
     pub live_encounters:bool, pub battle_tick_millis:u16,
     /// The same-minute decision guard persists across bounded scheduler yields.
     pub scheduler_minute:SimTime, pub scheduler_decided:u32,
     pub scheduler_watched:Vec<(PlayerId,Option<Turn>)>,
     /// Gross resolver debits keep spending ceilings independent of same-turn credits.
-    pub wallet_debits:Vec<u64>,
-    pub external_consent:Vec<Option<ExternalConsent>>,
-    pub encounter_owners:Vec<Option<crate::encounters::EncounterBinding>>,
-    pub encounter_boundaries:Vec<crate::encounters::PendingBoundary>,
-    pub crimes:crate::crime::CrimeState,
-    pub violence:crate::violence::ViolenceState,
-    pub moments:Vec<crate::life::whimsy::MomentState>,
+    pub wallet_debits:ByPerson<u64>,
+    pub external_consent:ByPerson<Option<ExternalConsent>>,
+    pub encounter_owners:ByPerson<Option<crate::encounters::EncounterBinding>>,
+    pub encounter_boundaries:Shared<Vec<crate::encounters::PendingBoundary>>,
+    pub crimes:Shared<crate::crime::CrimeState>,
+    pub violence:Shared<crate::violence::ViolenceState>,
+    pub moments:Shared<Vec<crate::life::whimsy::MomentState>>,
     pub seed:u64, pub content_fp:[u8;32],
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
     pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
-    pub groups:Vec<crate::guilds::Group>,
-    pub players:PlayerTable, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
-    pub standing:CommitmentHistory,
-    pub marriages:Vec<a2_protocol::MarriageStatus>,
-    pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
+    pub groups:Shared<Vec<crate::guilds::Group>>,
+    pub players:PlayerTable, pub items:Shared<Vec<ItemInstance>>, pub parties:Shared<Vec<Party>>, pub raids:Shared<Vec<Raid>>,
+    pub standing:Shared<CommitmentHistory>,
+    pub marriages:Shared<Vec<a2_protocol::MarriageStatus>>,
+    pub locations:Shared<Vec<LocationState>>, pub bosses:Shared<Vec<BossState>>,
     /// One for each built floor of the pack, in its order.
-    pub floors:Vec<FloorState>,
-    pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
+    pub floors:Shared<Vec<FloorState>>,
+    pub market:Shared<Vec<Vec<u32>>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:ChronicleLog,
     /// How a run keeps the chronicle's old events. A harness setting, not part of what a run is.
     #[serde(skip)] pub chronicle_keeping:ChronicleKeeping,
     /// The last week of events the guilds' halls serve, which the weekly reckoning reads instead of the chronicle.
     #[serde(skip)] pub(crate) services:crate::service_log::ServiceLog,
-    pub registries:Vec<crate::renown::RegistryBoard>,
-    pub(crate) fame_totals:Vec<u32>, pub(crate) fame_days:Vec<Vec<FameDay>>, pub(crate) fame_start_days:Vec<u32>,
+    pub registries:Shared<Vec<crate::renown::RegistryBoard>>,
+    pub(crate) fame_totals:ByPerson<u32>, pub(crate) fame_days:ByPerson<Vec<FameDay>>, pub(crate) fame_start_days:ByPerson<u32>,
     /// The adoption event for each live goal, by person.
     /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
-    pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
+    pub(crate) goal_events:ByPerson<[Option<(GoalKindId,EventId)>;3]>,
     /// The event that put each person in the career they follow, by person; none before their first.
-    pub(crate) career_events:Vec<Option<EventId>>,
+    pub(crate) career_events:ByPerson<Option<EventId>>,
     /// The wedding event of each marriage, indexed like `marriages`.
-    pub(crate) wedding_events:Vec<EventId>,
+    pub(crate) wedding_events:Shared<Vec<EventId>>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
-    pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
+    pub fights:Shared<Vec<crate::bridge::FightRecord>>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
     /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
-    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:PropagationHistory,
-    pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
+    pub expeditions:Shared<Vec<crate::expedition::Expedition>>, pub expedition_count:u32, pub told:Shared<Vec<ExpeditionId>>, pub outings:Shared<crate::expedition::OutingCounts>, pub propagation:PropagationHistory,
+    pub storylet_cooldowns:Shared<BTreeMap<(StoryletId,[u32;4]),SimTime>>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
     /// choices already made in fights of the episode it belongs to.
@@ -114,41 +116,41 @@ pub struct World {
     /// Native measurements never enter snapshots or controller observations; disabled worlds allocate no buffer.
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
-    #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
-    #[serde(skip)] pub(crate) chartered:Vec<GroupId>,
-    #[serde(skip)] pub(crate) guild_deed_totals:Vec<u32>,
-    #[serde(skip)] pub(crate) presence:crate::presence::Presence,
+    #[serde(skip)] pub(crate) live_commitments:Shared<crate::social::LiveCommitments>,
+    #[serde(skip)] pub(crate) chartered:Shared<Vec<GroupId>>,
+    #[serde(skip)] pub(crate) guild_deed_totals:Shared<Vec<u32>>,
+    #[serde(skip)] pub(crate) presence:Shared<crate::presence::Presence>,
     #[serde(skip)] pub(crate) wanted_board:std::sync::OnceLock<std::sync::Arc<[a2_protocol::WantedEntry]>>,
-    #[serde(skip)] pub(crate) episode_company:crate::attribution::EpisodeCompany,
-    #[serde(skip)] pub(crate) pending_wakes:PendingWakes,
-    #[serde(skip)] pub(crate) replay_checks:crate::bridge::ReplayChecks,
-    #[serde(skip)] pub(crate) waiting_parties:crate::social::WaitingParties,
-    pub combat_metrics:CombatMetrics,
-    pub misinformation_metrics:MisinformationMetrics,
+    #[serde(skip)] pub(crate) episode_company:Shared<crate::attribution::EpisodeCompany>,
+    #[serde(skip)] pub(crate) pending_wakes:Shared<PendingWakes>,
+    #[serde(skip)] pub(crate) replay_checks:Shared<crate::bridge::ReplayChecks>,
+    #[serde(skip)] pub(crate) waiting_parties:Shared<crate::social::WaitingParties>,
+    pub combat_metrics:Shared<CombatMetrics>,
+    pub misinformation_metrics:Shared<MisinformationMetrics>,
     /// What daily life keeps beyond its people: one entry for each water, chest and
     /// dwelling of the pack, whatever stands until it is ready, and today's weather.
-    pub waters:Vec<crate::life::WaterState>,
+    pub waters:Shared<Vec<crate::life::WaterState>>,
     /// What each place holds of each game of the pack, by the game's id.
-    pub game:Vec<crate::life::game::GameStock>, pub chests:Vec<crate::life::ChestState>, pub batches:Vec<crate::life::Batch>, pub dwellings:Vec<crate::life::DwellingState>, pub taverns:Vec<crate::life::Tavern>, pub weather:a2_base::Weather,
+    pub game:Shared<Vec<crate::life::game::GameStock>>, pub chests:Shared<Vec<crate::life::ChestState>>, pub batches:Shared<Vec<crate::life::Batch>>, pub dwellings:Shared<Vec<crate::life::DwellingState>>, pub taverns:Shared<Vec<crate::life::Tavern>>, pub weather:a2_base::Weather,
     /// The apprenticeships under way, in the order they opened.
-    pub apprenticeships:Vec<crate::life::making::apprenticeship::Term>,
+    pub apprenticeships:Shared<Vec<crate::life::making::apprenticeship::Term>>,
     /// The songs of the towns' taverns, ascending by town and then by when each was made.
-    pub songs:Vec<crate::life::songs::Song>,
+    pub songs:Shared<Vec<crate::life::songs::Song>>,
     pub weather_history:[Option<a2_base::Weather>;2],pub weather_day:Option<u32>,
     /// One entry for each trap and each hidden room of the pack.
-    pub traps:Vec<crate::dungeon::TrapState>, pub rooms:Vec<crate::dungeon::RoomState>,
+    pub traps:Shared<Vec<crate::dungeon::TrapState>>, pub rooms:Shared<Vec<crate::dungeon::RoomState>>,
     /// The recipes something has been made by, ascending.
-    pub first_made:Vec<RecipeId>,
+    pub first_made:Shared<Vec<RecipeId>>,
     /// The best grade of work made of each craft yet, by craft: a piece is told only when it beats this.
     #[serde(skip)] pub(crate) made_best:[u8; crate::life::crafting::CRAFTS.len()],
     /// Every count of something made or caught that is followed from hand to hand, by its id.
-    pub lots:Vec<crate::life::Lot>,
+    pub lots:Shared<Vec<crate::life::Lot>>,
     /// One state for each garden plot of the pack, and what the gardens have come to.
-    pub garden:crate::life::garden::Gardens,
+    pub garden:Shared<crate::life::garden::Gardens>,
     /// Each town's cook-off of the day, by town, while it takes entries; none outlives its feast day.
-    pub cook_offs:Vec<crate::life::larder::feast::CookOff>,
+    pub cook_offs:Shared<Vec<crate::life::larder::feast::CookOff>>,
     /// The meals at counters that may still be reviewed, and the reviews on the towns' notice boards.
-    pub patronage:crate::life::patronage::Patronage,
+    pub patronage:Shared<crate::life::patronage::Patronage>,
     #[serde(skip)] pub trace_player:Option<PlayerId>,
     /// Everyone else whose decisions are traced too, ascending.
     #[serde(skip)] pub traced:Vec<PlayerId>,
@@ -158,7 +160,7 @@ pub struct World {
     /// The words events and offers are told in. Nothing decides on them and nothing hashes them,
     /// so a world without a pack is the same world, and tells its events by their kind's name.
     #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
-    #[serde(skip)] pub links:crate::bridge::Links,
+    #[serde(skip)] pub links:Shared<crate::bridge::Links>,
 }
 /// How much of a world's chronicle has passed validation, and what its events said of the
 /// commitments: the earliest receipt of each commitment the history held, and receipts naming
@@ -228,14 +230,14 @@ impl World {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
         let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
-        let mut world=Self {presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Vec::new(),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Vec::new(),live_episodes:Vec::new(),episode_transitions:Vec::new(),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
-            players:PlayerTable::default(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
+        let mut world=Self {presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Shared::from(Vec::new()),live_episodes:Shared::from(Vec::new()),episode_transitions:Shared::from(Vec::new()),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),external_consent:vec![None;usize::from(content.population.count)].into(),encounter_owners:vec![None;usize::from(content.population.count)].into(),encounter_boundaries:Shared::from(Vec::new()),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
+            players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Shared::from(Vec::new()),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
-            bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:PropagationHistory::default(),
-            storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Vec::new(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
-            moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
+            bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()].into(),queue:BTreeMap::new(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Shared::from(Vec::new()),fame_totals:vec![0;usize::from(content.population.count)].into(),fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)].into(),fame_start_days:vec![0;usize::from(content.population.count)].into(),goal_events:ByPerson::default(),career_events:ByPerson::default(),wedding_events:Shared::from(Vec::new()),fights:Shared::from(Vec::new()),fight_count:0,expeditions:Shared::from(Vec::new()),expedition_count:0,told:Shared::from(Vec::new()),outings:Default::default(),propagation:PropagationHistory::default(),
+            storylet_cooldowns:Shared::from(BTreeMap::new()),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Shared::from(Vec::new()),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:Shared::from(CombatMetrics::default()),misinformation_metrics:Shared::from(MisinformationMetrics::default()),
+            moments:vec![Default::default();content.moments.len()].into(),waters:Shared::from(crate::life::larder::waters(&content)),game:Shared::from(crate::life::game::game_stocks(&content)),chests:Shared::from(crate::life::making::chests(&content)),batches:Shared::from(Vec::new()),apprenticeships:Shared::from(Vec::new()),songs:Shared::from(Vec::new()),traps:Shared::from(crate::dungeon::traps(&content)),rooms:Shared::from(crate::dungeon::rooms(&content)),first_made:Shared::from(Vec::new()),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Shared::from(Vec::new()),cook_offs:Shared::from(Vec::new()),dwellings:Shared::from(crate::life::home::dwellings(&content)),garden:Shared::from(crate::life::garden::gardens(&content)),taverns:Shared::from(crate::life::tavern::taverns(&content)),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.made_best=world.best_work();
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
@@ -334,10 +336,10 @@ impl World {
     }
     /// Read-only views of the future-causal records the chronicle's referential checks use.
     /// Each is indexed as the state holds it: by subject, by player, or by marriage.
-    pub fn fame_totals(&self)->&[u32] {&self.fame_totals}
-    pub fn fame_days(&self)->&[Vec<FameDay>] {&self.fame_days}
-    pub fn goal_events(&self)->&[[Option<(GoalKindId,EventId)>;3]] {&self.goal_events}
-    pub fn career_events(&self)->&[Option<EventId>] {&self.career_events}
+    pub fn fame_totals(&self)->&ByPerson<u32> {&self.fame_totals}
+    pub fn fame_days(&self)->&ByPerson<Vec<FameDay>> {&self.fame_days}
+    pub fn goal_events(&self)->&ByPerson<[Option<(GoalKindId,EventId)>;3]> {&self.goal_events}
+    pub fn career_events(&self)->&ByPerson<Option<EventId>> {&self.career_events}
     pub fn wedding_events(&self)->&[EventId] {&self.wedding_events}
     pub fn enable_lifecycle_capture(&mut self) {self.lifecycle_capture=true;}
     pub fn take_episode_transitions(&mut self)->Vec<crate::lifecycle::EpisodeTransition> {std::mem::take(&mut self.episode_transitions)}
@@ -397,13 +399,13 @@ impl World {
         validate_content_functions(content)?;Self::restore_bound(content,battle,world)
     }
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
-        world.pending_wakes=PendingWakes::of(&world.queue);
+        world.pending_wakes=Shared::from(PendingWakes::of(&world.queue));
         world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
         world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
-        world.guild_deed_totals=world.counted_guild_deeds();
+        world.guild_deed_totals=Shared::from(world.counted_guild_deeds());
         world.made_best=world.best_work();
         if let Some(waiting)=&world.pending_battle {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
@@ -545,7 +547,7 @@ impl World {
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
                 crate::allocation::company_members(||self.company_members(player));
                 let unit=crate::allocation::Unit::Company(self.acting_company(player).0);
-                #[cfg(feature="allocation-audit")] let census=crate::barrier::before(self,player);
+                #[cfg(feature="allocation-audit")] let census=crate::barrier::before(self,player,Some(&|copy:&mut World|{copy.decide_player(player);}));
                 let turn=crate::allocation::unit(self.time.0,unit,||self.decide_player(player));
                 #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
                 if decided>watched_from {watched.push((player,turn));}
@@ -566,7 +568,7 @@ impl World {
                 EventKind::DayStart=>Unit::Outside(Outside::DayStart),
                 _=>Unit::Outside(Outside::Condition),
             }};
-            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,..}=>crate::barrier::before(self,*player),_=>None};
+            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,..}=>crate::barrier::before(self,*player,None),_=>None};
             let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {

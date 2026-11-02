@@ -149,6 +149,6 @@ fn a_turn_given_from_outside_rests_on_the_same_beliefs_as_the_one_a_person_chose
     // Hurt on the way, both are paid for the same.
     for mut world in [given,chosen] {
         world.record_combat_belief_harm(HEARER,5,false,None);
-        assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
+        assert_eq!(world.misinformation_metrics,crate::shared::Shared::from(crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0}));
     }
 }

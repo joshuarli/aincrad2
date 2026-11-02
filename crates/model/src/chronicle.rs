@@ -22,7 +22,7 @@ pub struct ChronicleLog {
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
-enum Past { #[default] Whole, Sealed(Vec<SealedSegment>), Frozen(Vec<Arc<[ChronicleEvent]>>) }
+enum Past { #[default] Whole, Sealed(Vec<SealedSegment>), Frozen(Vec<Arc<[ChronicleEvent]>>), Shared(Arc<ChronicleLog>) }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 struct SealedSegment { first: usize, events: usize, compressed: Arc<[u8]> }
@@ -60,31 +60,67 @@ impl ChronicleLog {
             Some(at) => self.recent.get(at),
             None => match &self.past {
                 Past::Frozen(chunks) => Some(&chunks[index / CHUNK_EVENTS][index % CHUNK_EVENTS]),
+                Past::Shared(base) => base.get(index),
                 _ => self.kept.binary_search_by_key(&index, |event| event.id.index()).ok().map(|at| &self.kept[at]),
             },
         }
     }
-    pub fn last(&self) -> Option<&ChronicleEvent> { self.recent.last().or_else(|| match &self.past { Past::Frozen(chunks) => chunks.last().and_then(|chunk| chunk.last()), _ => None }) }
+    pub fn last(&self) -> Option<&ChronicleEvent> { self.recent.last().or_else(|| match &self.past { Past::Frozen(chunks) => chunks.last().and_then(|chunk| chunk.last()), Past::Shared(base) => base.last(), _ => None }) }
     pub fn last_mut(&mut self) -> Option<&mut ChronicleEvent> { self.thaw_last_if_tail_empty(); self.recent.last_mut() }
     pub fn iter(&self) -> Events<'_> { self.events(0, self.len()) }
     /// The events with ids in `ids`, in id order. Panics if the range reaches events that were sealed away or never recorded.
     pub fn range(&self, ids: impl RangeBounds<usize>) -> Events<'_> {
         let (start, end) = bounds(ids, self.len());
+        if let Past::Shared(base) = &self.past { return self.over(base.range(start.min(self.first_recent)..end.min(self.first_recent)), start, end); }
         if matches!(self.past, Past::Sealed(_)) { let _ = (self.at(start), self.at(end)); }
         self.events(start, end)
     }
     /// The resident events with ids from `from` on: every event, but for a sealed log only those after its sealed stretch.
     pub fn resident_from(&self, from: usize) -> Events<'_> {
+        if let Past::Shared(base) = &self.past { return self.over(base.resident_from(from.min(self.first_recent)), from.min(self.len()), self.len()); }
         let start = if matches!(self.past, Past::Sealed(_)) { from.max(self.first_recent) } else { from };
         self.events(start.min(self.len()), self.len())
     }
     fn events(&self, start: usize, end: usize) -> Events<'_> {
         let tail = &self.recent[start.saturating_sub(self.first_recent).min(self.recent.len())..end.saturating_sub(self.first_recent).min(self.recent.len())];
         match &self.past {
-            Past::Frozen(chunks) => Events { kept: [].iter(), frozen: Chunked::of(chunks, start.min(self.first_recent), end.min(self.first_recent)), recent: tail.iter(), before_done: false },
-            _ if start == 0 && end == self.len() => Events { kept: self.kept.iter(), frozen: Chunked::default(), recent: self.recent.iter(), before_done: false },
-            _ => Events { kept: [].iter(), frozen: Chunked::default(), recent: tail.iter(), before_done: false },
+            Past::Frozen(chunks) => Events { kept: [].iter(), frozen: Chunked::of(chunks, start.min(self.first_recent), end.min(self.first_recent)), base: None, recent: tail.iter(), before_done: false },
+            Past::Shared(base) => self.over(base.events(start.min(self.first_recent), end.min(self.first_recent)), start, end),
+            _ if start == 0 && end == self.len() => Events { kept: self.kept.iter(), frozen: Chunked::default(), base: None, recent: self.recent.iter(), before_done: false },
+            _ => Events { kept: [].iter(), frozen: Chunked::default(), base: None, recent: tail.iter(), before_done: false },
         }
+    }
+    fn over<'a>(&'a self, base: Events<'a>, start: usize, end: usize) -> Events<'a> {
+        let tail = &self.recent[start.saturating_sub(self.first_recent).min(self.recent.len())..end.saturating_sub(self.first_recent).min(self.recent.len())];
+        Events { kept: [].iter(), frozen: Chunked::default(), base: Some(Box::new(base)), recent: tail.iter(), before_done: false }
+    }
+    /// A company's copy of this log: it reads every event recorded so far from a base it shares
+    /// with this log and every other copy, and records its own after them. This log reads the
+    /// same base until `settle` takes it back.
+    pub fn copy(&mut self) -> Self {
+        if !matches!(self.past, Past::Shared(_)) {
+            let base = Arc::new(std::mem::take(self));
+            *self = Self { first_recent: base.len(), past: Past::Shared(base), ..Self::default() };
+        }
+        assert!(self.recent.is_empty(), "a log records nothing of its own while it has copies");
+        let Past::Shared(base) = &self.past else { unreachable!("the log was just shared") };
+        Self { first_recent: self.first_recent, past: Past::Shared(Arc::clone(base)), ..Self::default() }
+    }
+    /// The events a copy recorded after its base.
+    pub fn recorded(&self) -> &[ChronicleEvent] { if matches!(self.past, Past::Shared(_)) { &self.recent } else { &[] } }
+    /// Owns its events again once every copy is gone, with the ones it recorded after the base.
+    pub fn settle(&mut self) {
+        let Past::Shared(base) = std::mem::take(&mut self.past) else { return };
+        let mut log = Arc::try_unwrap(base).unwrap_or_else(|_| panic!("a log settles only after its copies are gone"));
+        log.recent.append(&mut self.recent);
+        *self = log;
+    }
+    /// This log as one that owns all its events, whether or not it shares a base.
+    pub fn detached(&self) -> Self {
+        let Past::Shared(base) = &self.past else { return self.clone() };
+        let mut log = base.detached();
+        log.recent.extend(self.recent.iter().cloned());
+        log
     }
     /// Whether the first `len` events of both logs are recorded and the same.
     pub fn prefix_eq(&self, other: &Self, len: usize) -> bool { len <= self.len() && len <= other.len() && self.held(..len).eq(other.held(..len)) }
@@ -103,7 +139,7 @@ impl ChronicleLog {
     }
     /// Which log this is while it is borrowed: two logs alive at once never share one, and a log that grew has another.
     pub fn identity(&self) -> LogIdentity {
-        let past = match &self.past { Past::Frozen(chunks) => chunks.as_ptr().cast(), Past::Sealed(segments) => segments.as_ptr().cast(), Past::Whole => std::ptr::null() };
+        let past = match &self.past { Past::Frozen(chunks) => chunks.as_ptr().cast(), Past::Sealed(segments) => segments.as_ptr().cast(), Past::Shared(base) => Arc::as_ptr(base).cast(), Past::Whole => std::ptr::null() };
         LogIdentity { kept: self.kept.as_ptr(), recent: self.recent.as_ptr(), past, len: self.len() }
     }
     pub fn iter_mut(&mut self) -> std::iter::Chain<std::slice::IterMut<'_, ChronicleEvent>, std::slice::IterMut<'_, ChronicleEvent>> { self.thaw(); self.kept.iter_mut().chain(self.recent.iter_mut()) }
@@ -117,6 +153,7 @@ impl ChronicleLog {
                 self.first_recent = whole * CHUNK_EVENTS;
                 if whole == 0 { self.past = Past::Whole; }
             }
+            Past::Shared(_) => panic!("a company's copy cannot cut back into the events it shares"),
             _ => panic!("a chronicle cannot be cut back into its sealed stretch"),
         }
     }
@@ -124,12 +161,17 @@ impl ChronicleLog {
     pub fn clear(&mut self) { *self = Self::default(); }
     /// The id of the first resident event that does not satisfy `before`, or the next id if all do. Sealed events that are
     /// not resident are not looked at.
-    pub fn partition_point(&self, mut before: impl FnMut(&ChronicleEvent) -> bool) -> usize {
+    pub fn partition_point(&self, mut before: impl FnMut(&ChronicleEvent) -> bool) -> usize { self.partition_by(&mut before) }
+    fn partition_by(&self, before: &mut dyn FnMut(&ChronicleEvent) -> bool) -> usize {
         match &self.past {
             Past::Frozen(_) => {
                 let (mut low, mut high) = (0, self.len());
                 while low < high { let middle = low + (high - low) / 2; if before(&self[middle]) { low = middle + 1; } else { high = middle; } }
                 low
+            }
+            Past::Shared(base) => {
+                let point = base.partition_by(before);
+                if point < self.first_recent { point } else { self.first_recent + self.recent.partition_point(before) }
             }
             _ => self.first_recent + self.recent.partition_point(before),
         }
@@ -141,12 +183,18 @@ impl ChronicleLog {
     pub fn kept_in_order(&self) -> bool { self.kept.windows(2).all(|pair| pair[0].id < pair[1].id) && self.kept.last().is_none_or(|last| last.id.index() < self.first_recent) }
     pub fn first_recent(&self) -> usize { self.first_recent }
     /// Whether some events are held only sealed, so that by-reference readers see just those kept resident.
-    pub fn is_sealed(&self) -> bool { matches!(self.past, Past::Sealed(_)) && self.first_recent > 0 }
-    pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.len()).sum(), _ => 0 } }
+    pub fn is_sealed(&self) -> bool { match &self.past { Past::Shared(base) => base.is_sealed(), past => matches!(past, Past::Sealed(_)) && self.first_recent > 0 } }
+    pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.len()).sum(), Past::Shared(base) => base.sealed_bytes(), _ => 0 } }
 
     /// Every event with an id in `ids`, in id order: resident ones borrowed, sealed ones decoded a segment at a time.
     pub fn held(&self, ids: impl RangeBounds<usize>) -> Held<'_> {
         let (start, end) = bounds(ids, self.len());
+        if let Past::Shared(base) = &self.past {
+            let base = base.held(start.min(self.first_recent)..end.min(self.first_recent));
+            let resident = self.over(Events::default(), start, end);
+            let remaining = base.len() + resident.len();
+            return Held { base: Some(Box::new(base)), segments: [].iter(), opened: Vec::new().into_iter(), start, end: start, resident, remaining };
+        }
         let (segments, resident): (&[SealedSegment], Events<'_>) = match &self.past {
             Past::Sealed(segments) => (&segments[segments.partition_point(|segment| segment.end() <= start)..segments.partition_point(|segment| segment.first < end)], self.events(start.max(self.first_recent), end.max(self.first_recent))),
             _ => (&[], self.events(start, end)),
@@ -154,11 +202,11 @@ impl ChronicleLog {
         let sealed_end = if segments.is_empty() { start } else { end.min(self.first_recent) };
         let in_segments: usize = segments.iter().map(|segment| segment.end().min(sealed_end) - segment.first.max(start)).sum();
         let remaining = in_segments + resident.len();
-        Held { segments: segments.iter(), opened: Vec::new().into_iter(), start, end: sealed_end, resident, remaining }
+        Held { base: None, segments: segments.iter(), opened: Vec::new().into_iter(), start, end: sealed_end, resident, remaining }
     }
-    pub fn resident(&self) -> usize { match &self.past { Past::Frozen(_) => self.len(), _ => self.kept.len() + self.recent.len() } }
+    pub fn resident(&self) -> usize { match &self.past { Past::Frozen(_) => self.len(), Past::Shared(base) => base.resident() + self.recent.len(), _ => self.kept.len() + self.recent.len() } }
     /// How many sealed events of each kind are not resident, by kind index.
-    pub fn unresident_by_kind(&self) -> &[u64] { &self.unresident }
+    pub fn unresident_by_kind(&self) -> &[u64] { match &self.past { Past::Shared(base) => base.unresident_by_kind(), _ => &self.unresident } }
     /// Makes every event resident again, as a log that never sealed.
     pub fn unseal(&mut self) {
         if !matches!(self.past, Past::Sealed(_)) { return; }
@@ -184,7 +232,7 @@ impl ChronicleLog {
         if matches!(self.past, Past::Frozen(_)) { self.thaw(); }
         let cut = upto.checked_sub(self.first_recent).expect("sealing moves forward");
         assert!(cut <= self.recent.len(), "sealing up to an event that was never recorded");
-        let mut segments = match std::mem::take(&mut self.past) { Past::Whole => Vec::new(), Past::Sealed(segments) => segments, Past::Frozen(_) => unreachable!("thawed above") };
+        let mut segments = match std::mem::take(&mut self.past) { Past::Whole => Vec::new(), Past::Sealed(segments) => segments, Past::Frozen(_) | Past::Shared(_) => unreachable!("thawed above") };
         segments.extend(self.recent[..cut].chunks(CHUNK_EVENTS).map(SealedSegment::seal));
         self.past = Past::Sealed(segments);
         self.move_past(upto, keep);
@@ -202,6 +250,7 @@ impl ChronicleLog {
         if self.recent.capacity() > 2 * self.recent.len().max(1024) { self.recent.shrink_to(self.recent.len() + self.recent.len() / 4); }
     }
     fn thaw(&mut self) {
+        assert!(!matches!(self.past, Past::Shared(_)), "a company's copy changes only the events it recorded");
         if let Past::Frozen(chunks) = std::mem::take(&mut self.past) {
             let mut events: Vec<ChronicleEvent> = chunks.iter().flat_map(|chunk| chunk.iter().cloned()).collect();
             events.append(&mut self.recent);
@@ -210,6 +259,7 @@ impl ChronicleLog {
     }
     fn thaw_last_if_tail_empty(&mut self) {
         if !self.recent.is_empty() { return; }
+        assert!(!matches!(self.past, Past::Shared(_)), "a company's copy changes only the events it recorded");
         if let Past::Frozen(chunks) = &mut self.past && let Some(last) = chunks.pop() {
             self.recent = last.to_vec();
             self.first_recent -= CHUNK_EVENTS;
@@ -258,25 +308,26 @@ impl DoubleEndedIterator for Chunked<'_> {
 }
 
 /// The resident events of a log, in id order: those kept from a sealed stretch or held in frozen chunks, then the recent ones.
-#[derive(Clone)]
-pub struct Events<'a> { kept: std::slice::Iter<'a, ChronicleEvent>, frozen: Chunked<'a>, recent: std::slice::Iter<'a, ChronicleEvent>, before_done: bool }
+#[derive(Clone, Default)]
+pub struct Events<'a> { kept: std::slice::Iter<'a, ChronicleEvent>, frozen: Chunked<'a>, base: Option<Box<Events<'a>>>, recent: std::slice::Iter<'a, ChronicleEvent>, before_done: bool }
 impl<'a> Iterator for Events<'a> {
     type Item = &'a ChronicleEvent;
     fn next(&mut self) -> Option<&'a ChronicleEvent> {
         if !self.before_done {
-            if let Some(event) = self.kept.next().or_else(|| self.frozen.next()) { return Some(event); }
+            if let Some(event) = self.kept.next().or_else(|| self.frozen.next()).or_else(|| self.base.as_mut().and_then(|base| base.next())) { return Some(event); }
             self.before_done = true;
         }
         self.recent.next()
     }
-    fn size_hint(&self) -> (usize, Option<usize>) { let len = self.kept.len() + self.frozen.len + self.recent.len(); (len, Some(len)) }
+    fn size_hint(&self) -> (usize, Option<usize>) { let len = self.kept.len() + self.frozen.len + self.base.as_ref().map_or(0, |base| base.len()) + self.recent.len(); (len, Some(len)) }
 }
-impl DoubleEndedIterator for Events<'_> { fn next_back(&mut self) -> Option<Self::Item> { self.recent.next_back().or_else(|| self.frozen.next_back()).or_else(|| self.kept.next_back()) } }
+impl DoubleEndedIterator for Events<'_> { fn next_back(&mut self) -> Option<Self::Item> { self.recent.next_back().or_else(|| self.base.as_mut().and_then(|base| base.next_back())).or_else(|| self.frozen.next_back()).or_else(|| self.kept.next_back()) } }
 impl ExactSizeIterator for Events<'_> {}
 
 /// The events a log holds in a stretch of ids, sealed ones decoded a segment at a time.
 #[derive(Clone)]
 pub struct Held<'a> {
+    base: Option<Box<Held<'a>>>,
     segments: std::slice::Iter<'a, SealedSegment>,
     opened: std::vec::IntoIter<ChronicleEvent>,
     start: usize,
@@ -288,6 +339,7 @@ impl<'a> Iterator for Held<'a> {
     type Item = Cow<'a, ChronicleEvent>;
     fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
         let next = loop {
+            if let Some(event) = self.base.as_mut().and_then(|base| base.next()) { break Some(event); }
             if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
             let Some(segment) = self.segments.next() else { break self.resident.next().map(Cow::Borrowed) };
             let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
@@ -324,6 +376,7 @@ impl std::ops::IndexMut<usize> for ChronicleLog {
             Some(at) => &mut self.recent[at],
             None => match &mut self.past {
                 Past::Frozen(chunks) => &mut Arc::make_mut(&mut chunks[index / CHUNK_EVENTS])[index % CHUNK_EVENTS],
+                Past::Shared(_) => panic!("a company's copy changes only the events it recorded, not event {index}"),
                 _ => { let at = self.kept.binary_search_by_key(&index, |event| event.id.index()).unwrap_or_else(|_| panic!("event {index} was sealed out of the chronicle's resident events")); &mut self.kept[at] }
             },
         }
@@ -348,6 +401,39 @@ mod tests {
         ChronicleEvent { id: EventId(id), time: SimTime(id * 10), kind: ChronicleKindId(kind), actors: vec![PlayerId(0)], location: LocationId(0), reasons: Vec::new(), item: None, commitment: None, fact: None, value: 0, second: None, expedition: None }
     }
     fn log(count: u32) -> ChronicleLog { (0..count).map(|id| event(id, u16::try_from(id % 2).unwrap())).collect() }
+
+    #[test]
+    fn a_company_copy_reads_its_base_and_records_after_it() {
+        let whole = log(14);
+        for sealed in [false, true] {
+            let mut world = log(10);
+            if sealed { world.seal(4, |event| event.id == EventId(1)); }
+            let before = world.detached();
+            let mut copy = world.copy();
+            let mut other = world.copy();
+            copy.push(event(10, 0));
+            copy.push(event(11, 1));
+            other.push(event(10, 1));
+            assert_eq!((copy.len(), other.len(), world.len()), (12, 11, 10));
+            assert_eq!(copy.is_sealed(), sealed);
+            assert_eq!(copy.recorded().iter().map(|event| event.id.0).collect::<Vec<_>>(), [10, 11]);
+            assert_eq!(copy.get(11), whole.get(11));
+            assert_eq!(copy.get(7), whole.get(7));
+            assert_eq!(copy.last(), whole.get(11));
+            assert_eq!(other.last().map(|event| event.kind), Some(ChronicleKindId(1)));
+            assert!(copy.resident_from(6).eq(whole.range(6..12)));
+            assert!(copy.range(5..11).eq(whole.range(5..11)) && copy.range(5..11).rev().eq(whole.range(5..11).rev()));
+            assert_eq!(copy.partition_point(|event| event.id.0 < 11), 11);
+            assert_eq!(copy.partition_point(|event| event.id.0 < 6), 6);
+            assert!(copy.held(..).map(|event| event.id.0).eq(0..12));
+            assert_eq!(postcard::to_allocvec(&copy).unwrap(), postcard::to_allocvec(&whole.prefix(12)).unwrap());
+            assert_eq!(copy.detached().held(..).map(Cow::into_owned).collect::<Vec<_>>(), whole.held(..12).map(Cow::into_owned).collect::<Vec<_>>());
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| { other.pop(); other.pop(); })).is_err(), "a copy changes only what it recorded");
+            drop((copy, other));
+            world.settle();
+            assert_eq!(world, before, "a world whose copies are gone is the log it was");
+        }
+    }
 
     #[test]
     fn a_sealed_log_reads_back_and_serializes_as_the_whole_log_it_was() {

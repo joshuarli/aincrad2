@@ -685,7 +685,7 @@ pub(crate) mod tests {
         stale.attempt_boss(PlayerId(0),EpisodeId(0));
         let hurt=stale.misinformation_metrics.injured_episodes;
         assert!(hurt>0);
-        assert_eq!(stale.misinformation_metrics,MisinformationMetrics {injured_episodes:hurt,attributed_harms:hurt,unknown_episodes:0});
+        assert_eq!(stale.misinformation_metrics,crate::shared::Shared::from(MisinformationMetrics {injured_episodes:hurt,attributed_harms:hurt,unknown_episodes:0}));
         let uses=events(&stale,"wrong-belief-use");
         assert!(uses.iter().all(|event|event.actors==vec![PlayerId(0)]),"the plan was the leader's");
         assert!(uses[0].fact.is_some_and(|fact|fact.kind==FactKindId(0)&&fact.b==1));
@@ -698,7 +698,7 @@ pub(crate) mod tests {
         blank.attempt_boss(PlayerId(0),EpisodeId(0));
         let hurt=blank.misinformation_metrics.injured_episodes;
         assert!(hurt>0);
-        assert_eq!(blank.misinformation_metrics,MisinformationMetrics {injured_episodes:hurt,attributed_harms:0,unknown_episodes:hurt});
+        assert_eq!(blank.misinformation_metrics,crate::shared::Shared::from(MisinformationMetrics {injured_episodes:hurt,attributed_harms:0,unknown_episodes:hurt}));
     }
 
     #[test]
