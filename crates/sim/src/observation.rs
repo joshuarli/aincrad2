@@ -745,7 +745,7 @@ mod tests {
     fn traveling_raid_members_see_the_active_raid_with_their_party_suspended() {
         let mut world=traveling_party();world.parties[0].suspended=true;
         world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0)});
-        for player in &mut world.players[..3] {player.raid=Some(RaidId(0));}
+        for player in world.players.iter_mut().take(3) {player.raid=Some(RaidId(0));}
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(4)]);
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(2),PlayerId(4)]);
         world.players[2].activity.as_mut().unwrap().id=EpisodeId(99);

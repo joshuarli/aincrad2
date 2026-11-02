@@ -4,7 +4,7 @@ use a2_base::ids::{HoldsIds, Rewrite};
 use crate::state::{Activity, EpisodeAttribution, Life, Player, PlayerTable, Raid};
 
 impl HoldsIds for PlayerTable {
-    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for player in self.as_mut_slice() { player.rewrite_ids(rewrite); } }
+    fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { for player in self.iter_mut() { player.rewrite_ids(rewrite); } }
 }
 holds_ids!(Player {
     activity, group, expedition, unique_items, weapon, armor, fighting, beliefs, incidents, relations, romance, mind, larder,

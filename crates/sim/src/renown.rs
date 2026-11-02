@@ -623,7 +623,7 @@ mod tests {
             }
         }}
         world.players[2].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};
-        let expected=world.players[..2].iter().map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).sum::<u32>();
+        let expected=world.players.iter().take(2).map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).sum::<u32>();
         assert_eq!(world.counted_fame(PlayerId(0)),expected);
         let missing=World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),1);
         assert_eq!(missing.content.runtime.fact(FactName::Deed),None);

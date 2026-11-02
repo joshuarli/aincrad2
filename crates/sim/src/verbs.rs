@@ -883,7 +883,7 @@ mod tests {
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
             world.queue.clear();world.enable_lifecycle_capture();world.live_encounters=true;
             let activity=Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None};
-            for player in &mut world.players[..2] {player.activity=Some(activity.clone());player.body.hp=100;player.body.fatigue=600;}
+            for player in world.players.iter_mut().take(2) {player.activity=Some(activity.clone());player.body.hp=100;player.body.fatigue=600;}
             let before=(0..2).map(|raw|{let id=PlayerId(raw);let p=&world.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(world.chronicle.len()).unwrap(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
             world.time=SimTime(60);
             let replacement=Activity {id:EpisodeId(1),action:Action::Hunt {hours:2},started:world.time,ends:SimTime(180),attribution:Default::default(),expedition:None};
@@ -893,7 +893,7 @@ mod tests {
             world.schedule(replacement.ends,EventKind::Wake {player:PlayerId(1),generation});
             let continuation=world.live_episodes.clone();let queue=world.queue.clone();
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
-            for player in &mut world.players[..2] {player.party=Some(PartyId(0));}
+            for player in world.players.iter_mut().take(2) {player.party=Some(PartyId(0));}
             let replacement_player=world.players[1].clone();
             if resolve {world.complete_episode(PlayerId(0));} else {world.finish_episode(PlayerId(0),activity,60,0,before);}
             assert_eq!(world.players[1].activity,Some(replacement));

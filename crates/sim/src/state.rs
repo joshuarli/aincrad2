@@ -513,6 +513,31 @@ mod propagation_tests {
     }
 
     #[test]
+    fn a_company_copy_writes_only_its_own_people() {
+        let mut content=crate::tests::shipped_pack().clone();
+        content.population.count=6;
+        content.resolve_runtime().unwrap();
+        let mut world=crate::World::new(&content,crate::combat::tests::battle_pack(),7);
+        let original=world.players.clone();
+        let mut copy=world.players.copy();
+        copy[4].wallet=12_345;
+        copy[1].wallet=7;
+        copy[4].wallet=54_321;
+        assert_eq!(copy.written().iter().map(|(at,person)|(*at,person.wallet)).collect::<Vec<_>>(),[(4,54_321),(1,7)]);
+        assert_eq!(world.players,original,"a copy's writes stay in the copy");
+        assert_eq!(copy[2],original[2]);
+        assert_eq!(copy.iter().filter(|person|**person!=original[usize::try_from(person.id.0).unwrap()]).count(),2);
+        drop(copy);
+        world.players[0].wallet=3;
+        world.players.settle();
+        assert_eq!(world.players[0].wallet,3);
+        assert_eq!(world.players.iter().skip(1).collect::<Vec<_>>(),original.iter().skip(1).collect::<Vec<_>>());
+        assert!(world.players.written().is_empty());
+        let mut copy=world.players.copy();
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||copy.push(original[0].clone()))).is_err(),"no one joins inside a copy");
+    }
+
+    #[test]
     fn propagation_history_compresses_chunks_and_reads_in_both_orders() {
         let records:Vec<_>=(0..PROPAGATION_CHUNK_RECORDS+3).map(|index|PropagationRecord::new(SimTime(u32::try_from(index/8).unwrap()),PlayerId(u32::try_from(index%4).unwrap()),FactKey {kind:FactKindId(1),a:4,b:0},2,Permille::ONE,Source::Observed,0)).collect();
         let history:PropagationHistory=records.iter().cloned().collect();
@@ -550,46 +575,138 @@ mod propagation_tests {
     }
 }
 
-/// The people of a world, by id. With `allocation-audit` a barrier plan learns where the simulation reaches outside the
-/// company it is running; otherwise it is the plain list.
-#[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
-#[serde(transparent)]
-pub struct PlayerTable(Vec<Player>);
-impl std::ops::Deref for PlayerTable { type Target = Vec<Player>; fn deref(&self) -> &Vec<Player> { &self.0 } }
-impl std::ops::DerefMut for PlayerTable { fn deref_mut(&mut self) -> &mut Vec<Player> { &mut self.0 } }
-impl From<Vec<Player>> for PlayerTable { fn from(players: Vec<Player>) -> Self { Self(players) } }
-impl FromIterator<Player> for PlayerTable { fn from_iter<I: IntoIterator<Item = Player>>(players: I) -> Self { Self(players.into_iter().collect()) } }
-impl std::ops::Index<usize> for PlayerTable {
-    type Output = Player;
-    #[cfg_attr(feature = "allocation-audit", track_caller)]
-    fn index(&self, index: usize) -> &Player {
-        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Read, std::panic::Location::caller());
-        &self.0[index]
-    }
+/// The people of a world, by id. The world owns them outright; a company's copy of the world
+/// instead reads the minute-start people it shares with every other copy, and keeps its own
+/// copy of each person it writes. With `allocation-audit` a barrier plan learns where the
+/// simulation reaches outside the company it is running.
+#[derive(Clone, Debug)]
+pub struct PlayerTable(Table);
+#[derive(Clone, Debug)]
+enum Table {
+    Owned(Vec<Player>),
+    Copied {shared: std::sync::Arc<Vec<Player>>, written: Vec<(usize, Player)>},
 }
-impl std::ops::IndexMut<usize> for PlayerTable {
-    #[cfg_attr(feature = "allocation-audit", track_caller)]
-    fn index_mut(&mut self, index: usize) -> &mut Player {
-        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Write, std::panic::Location::caller());
-        &mut self.0[index]
-    }
-}
+impl Default for PlayerTable { fn default() -> Self { Self(Table::Owned(Vec::new())) } }
+impl PartialEq for PlayerTable { fn eq(&self, other: &Self) -> bool { self.len() == other.len() && self.iter().eq(other.iter()) } }
+impl Eq for PlayerTable {}
 impl PlayerTable {
+    pub fn len(&self) -> usize { match &self.0 { Table::Owned(people) => people.len(), Table::Copied {shared, ..} => shared.len() } }
+    pub fn is_empty(&self) -> bool { self.len() == 0 }
+    #[inline]
+    pub fn get(&self, index: usize) -> Option<&Player> {
+        match &self.0 {
+            Table::Owned(people) => people.get(index),
+            Table::Copied {shared, written} => written.iter().find(|(at, _)| *at == index).map(|(_, person)| person).or_else(|| shared.get(index)),
+        }
+    }
+    #[inline]
+    pub fn get_mut(&mut self, index: usize) -> Option<&mut Player> {
+        match &mut self.0 {
+            Table::Owned(people) => people.get_mut(index),
+            Table::Copied {shared, written} => {
+                let at = match written.iter().position(|(at, _)| *at == index) {
+                    Some(at) => at,
+                    None => { written.push((index, shared.get(index)?.clone())); written.len() - 1 }
+                };
+                Some(&mut written[at].1)
+            }
+        }
+    }
+    pub fn first(&self) -> Option<&Player> { self.get(0) }
+    pub fn last(&self) -> Option<&Player> { self.len().checked_sub(1).and_then(|last| self.get(last)) }
+    pub fn push(&mut self, player: Player) { self.owned("a person joins the world").push(player); }
+    pub fn pop(&mut self) -> Option<Player> { self.owned("a person leaves the world").pop() }
+    fn owned(&mut self, what: &str) -> &mut Vec<Player> {
+        match &mut self.0 { Table::Owned(people) => people, Table::Copied {..} => panic!("{what} only in the world itself, never in a company's copy") }
+    }
+    /// A company's copy of these people: it shares every person with this table and with every
+    /// other copy until it writes them. The table itself becomes a copy over the same people
+    /// until `settle` takes them back.
+    pub fn copy(&mut self) -> Self {
+        if let Table::Owned(people) = &mut self.0 { self.0 = Table::Copied {shared: std::sync::Arc::new(std::mem::take(people)), written: Vec::new()}; }
+        match &self.0 { Table::Copied {shared, ..} => Self(Table::Copied {shared: std::sync::Arc::clone(shared), written: Vec::new()}), Table::Owned(_) => unreachable!("the table was just shared") }
+    }
+    /// The bytes this table reserves for its people, not counting what each person holds.
+    pub fn backing(&self) -> u64 {
+        let person = std::mem::size_of::<Player>();
+        let bytes = match &self.0 {
+            Table::Owned(people) => people.capacity() * person,
+            Table::Copied {shared, written} => shared.capacity() * person + written.capacity() * std::mem::size_of::<(usize, Player)>(),
+        };
+        u64::try_from(bytes).expect("a table's backing fits u64")
+    }
+    /// The people a copy wrote, by index, in the order it first wrote them.
+    pub fn written(&self) -> &[(usize, Player)] { match &self.0 { Table::Copied {written, ..} => written, Table::Owned(_) => &[] } }
+    /// Owns the people again once every copy is gone, with what this table wrote over them.
+    pub fn settle(&mut self) {
+        let Table::Copied {shared, written} = std::mem::replace(&mut self.0, Table::Owned(Vec::new())) else { return };
+        let mut people = std::sync::Arc::try_unwrap(shared).unwrap_or_else(|_| panic!("a table settles only after its copies are gone"));
+        for (at, person) in written { people[at] = person; }
+        self.0 = Table::Owned(people);
+    }
     #[cfg_attr(feature = "allocation-audit", track_caller)]
-    pub fn iter(&self) -> std::slice::Iter<'_, Player> {
+    pub fn iter(&self) -> People<'_> {
         #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::MAX, crate::allocation::Touch::Scan, std::panic::Location::caller());
-        self.0.iter()
+        People {table: self, front: 0, back: self.len()}
     }
     #[cfg_attr(feature = "allocation-audit", track_caller)]
     pub fn iter_mut(&mut self) -> std::slice::IterMut<'_, Player> {
         #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::MAX, crate::allocation::Touch::Scan, std::panic::Location::caller());
-        self.0.iter_mut()
+        self.owned("everyone is written").iter_mut()
     }
 }
-impl<'a> IntoIterator for &'a PlayerTable { type Item = &'a Player; type IntoIter = std::slice::Iter<'a, Player>; fn into_iter(self) -> Self::IntoIter { self.0.iter() } }
-impl<'a> IntoIterator for &'a mut PlayerTable { type Item = &'a mut Player; type IntoIter = std::slice::IterMut<'a, Player>; fn into_iter(self) -> Self::IntoIter { self.0.iter_mut() } }
-macro_rules! player_ranges { ($($range:ty),*) => {$(
-    impl std::ops::Index<$range> for PlayerTable { type Output = [Player]; fn index(&self, range: $range) -> &[Player] { &self.0[range] } }
-    impl std::ops::IndexMut<$range> for PlayerTable { fn index_mut(&mut self, range: $range) -> &mut [Player] { &mut self.0[range] } }
-)*} }
-player_ranges!(std::ops::Range<usize>, std::ops::RangeFrom<usize>, std::ops::RangeTo<usize>, std::ops::RangeInclusive<usize>, std::ops::RangeFull);
+/// The people of a table in order.
+#[derive(Clone)]
+pub struct People<'a> {table: &'a PlayerTable, front: usize, back: usize}
+impl<'a> Iterator for People<'a> {
+    type Item = &'a Player;
+    #[inline]
+    fn next(&mut self) -> Option<&'a Player> {
+        if self.front == self.back { return None; }
+        self.front += 1;
+        self.table.get(self.front - 1)
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) { (self.back - self.front, Some(self.back - self.front)) }
+    fn nth(&mut self, skip: usize) -> Option<&'a Player> { self.front = self.front.saturating_add(skip).min(self.back); self.next() }
+}
+impl DoubleEndedIterator for People<'_> {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        if self.front == self.back { return None; }
+        self.back -= 1;
+        self.table.get(self.back)
+    }
+}
+impl ExactSizeIterator for People<'_> {}
+impl std::iter::FusedIterator for People<'_> {}
+impl From<Vec<Player>> for PlayerTable { fn from(players: Vec<Player>) -> Self { Self(Table::Owned(players)) } }
+impl FromIterator<Player> for PlayerTable { fn from_iter<I: IntoIterator<Item = Player>>(players: I) -> Self { Self(Table::Owned(players.into_iter().collect())) } }
+impl Serialize for PlayerTable {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> { serializer.collect_seq(self.iter()) }
+}
+impl<'de> Deserialize<'de> for PlayerTable {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> { Vec::<Player>::deserialize(deserializer).map(Self::from) }
+}
+impl std::ops::Index<usize> for PlayerTable {
+    type Output = Player;
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    #[inline]
+    fn index(&self, index: usize) -> &Player {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Read, std::panic::Location::caller());
+        match &self.0 {
+            Table::Owned(people) => &people[index],
+            Table::Copied {..} => self.get(index).unwrap_or_else(|| panic!("person {index} of {}", self.len())),
+        }
+    }
+}
+impl std::ops::IndexMut<usize> for PlayerTable {
+    #[cfg_attr(feature = "allocation-audit", track_caller)]
+    #[inline]
+    fn index_mut(&mut self, index: usize) -> &mut Player {
+        #[cfg(feature = "allocation-audit")] crate::allocation::touch(u32::try_from(index).unwrap_or(u32::MAX), crate::allocation::Touch::Write, std::panic::Location::caller());
+        if let Table::Owned(people) = &mut self.0 { return &mut people[index]; }
+        let len = self.len();
+        self.get_mut(index).unwrap_or_else(|| panic!("person {index} of {len}"))
+    }
+}
+impl<'a> IntoIterator for &'a PlayerTable { type Item = &'a Player; type IntoIter = People<'a>; fn into_iter(self) -> People<'a> { People {table: self, front: 0, back: self.len()} } }
+impl<'a> IntoIterator for &'a mut PlayerTable { type Item = &'a mut Player; type IntoIter = std::slice::IterMut<'a, Player>; fn into_iter(self) -> Self::IntoIter { self.owned("everyone is written").iter_mut() } }

@@ -10,25 +10,25 @@ impl PartialEq for Presence {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for Presence {}
 
 impl Presence {
-    fn rebuilt(players:&[Player],locations:usize,counted:impl Fn(&Player)->bool)->Vec<Vec<PlayerId>> {
+    fn rebuilt(players:&crate::state::PlayerTable,locations:usize,counted:impl Fn(&Player)->bool)->Vec<Vec<PlayerId>> {
         let mut at=vec![Vec::new();locations];
         for player in players.iter().filter(|player|counted(player)) {at[player.body.location.index()].push(player.id);}
         at
     }
-    fn by_place(players:&[Player],locations:usize,place:impl Fn(&Player)->Option<LocationId>)->Vec<Vec<PlayerId>> {
+    fn by_place(players:&crate::state::PlayerTable,locations:usize,place:impl Fn(&Player)->Option<LocationId>)->Vec<Vec<PlayerId>> {
         let mut at=vec![Vec::new();locations];
         for player in players {if let Some(location)=place(player) {at[location.index()].push(player.id);}}
         at
     }
-    fn keepers(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.counter.as_ref().map(|counter|counter.at))}
-    fn practices(players:&[Player],locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.medicine.practice)}
+    fn keepers(players:&crate::state::PlayerTable,locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.counter.as_ref().map(|counter|counter.at))}
+    fn practices(players:&crate::state::PlayerTable,locations:usize)->Vec<Vec<PlayerId>> {Self::by_place(players,locations,|player|player.medicine.practice)}
     fn accusing(crimes:&crate::crime::CrimeState,players:usize)->Vec<Vec<u32>> {
         let mut by=vec![Vec::new();players];
         for (index,accusation) in crimes.accusations.iter().enumerate() {by[accusation.accuser.index()].push(u32::try_from(index).expect("accusations fit"));}
         by
     }
-    fn marked(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|player.renown.mark!=a2_protocol::Mark::Clear).map(|player|player.id).collect()}
-    fn treating(players:&[Player])->Vec<PlayerId> {players.iter().filter(|player|under_a_medic(player)).map(|player|player.id).collect()}
+    fn marked(players:&crate::state::PlayerTable)->Vec<PlayerId> {players.iter().filter(|player|player.renown.mark!=a2_protocol::Mark::Clear).map(|player|player.id).collect()}
+    fn treating(players:&crate::state::PlayerTable)->Vec<PlayerId> {players.iter().filter(|player|under_a_medic(player)).map(|player|player.id).collect()}
 }
 
 fn bucket(buckets:&mut Vec<Vec<PlayerId>>,location:LocationId)->&mut Vec<PlayerId> {

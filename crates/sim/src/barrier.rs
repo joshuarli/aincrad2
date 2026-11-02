@@ -40,7 +40,7 @@ pub(crate) fn before(world: &World, actor: a2_base::ids::PlayerId) -> Option<Bef
 pub(crate) fn after(before: Option<Before>, world: &World) {
     let Some(Before {world: before, members, company}) = before else { return };
     let changed = changed_fields(&before, world);
-    let written: Vec<(&crate::state::Player, &crate::state::Player)> = before.players.as_slice().iter().zip(world.players.as_slice()).enumerate()
+    let written: Vec<(&crate::state::Player, &crate::state::Player)> = before.players.iter().zip(world.players.iter()).enumerate()
         .filter(|(index, (was, is))| was != is && !members.contains(&u32::try_from(*index).expect("ids fit")))
         .map(|(_, pair)| pair).collect();
     let outsiders = written.len() as u64;

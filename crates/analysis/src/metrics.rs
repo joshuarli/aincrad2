@@ -996,7 +996,7 @@ mod tests {
         let mut visible=(*world.content).clone();for location in &mut visible.locations {location.hidden=false;}
         hidden_knowledge(&world,&visible,&mut values);
         assert_eq!(values,hidden_knowledge_reference(&world,&visible));assert!(values.is_empty());
-        world.players.clear();hidden_knowledge(&world,&world.content,&mut values);
+        world.players=Default::default();hidden_knowledge(&world,&world.content,&mut values);
         assert_eq!(values,hidden_knowledge_reference(&world,&world.content));assert!(values.is_empty());
     }
 

@@ -609,7 +609,7 @@ mod tests {
         let mut plain=shipped();let (maker,diner)=(PlayerId(0),PlayerId(1));let dish=plain.content.dishes.iter().find(|dish|dish.keeps).expect("the pack has food that keeps").item;
         let dwelling=plain.content.dwellings.iter().find(|row|row.location==plain.players[0].body.location&&row.beds>=2).unwrap().id;
         plain.dwellings[dwelling.index()].tenants=vec![maker,diner];plain.dwellings[dwelling.index()].paid_through_day=10;
-        for player in &mut plain.players[..2] {player.home.dwelling=Some(dwelling);player.larder.pantry.clear();}
+        for player in plain.players.iter_mut().take(2) {player.home.dwelling=Some(dwelling);player.larder.pantry.clear();}
         let good=Good::Graded {kind:dish,grade:1,qty:1};let bundle=Bundle {goods:vec![good.clone()]};let mut traced=plain.clone();traced.enable_tuning_trace();
         for world in [&mut plain,&mut traced] {world.add_graded(maker,dish,1,1,Some(crate::ledger::Source::Made)).unwrap();}
         let trace_before=traced.tuning_trace.clone();
@@ -669,7 +669,7 @@ mod tests {
     #[test]
     fn passive_healing_requires_a_benefit_to_the_other_patient() {
         let mut plain=shipped();let (medic,patient)=(PlayerId(0),PlayerId(1));let kind=plain.content.items.iter().find(|item|plain.content.remedy(item.id).is_some_and(|remedy|remedy.kind==a2_content::RemedyKind::QuickDraught)).unwrap().id;
-        for player in &mut plain.players[..2] {player.conditions.clear();player.nerve.stress=0;}
+        for player in plain.players.iter_mut().take(2) {player.conditions.clear();player.nerve.stress=0;}
         plain.add_graded(medic,kind,1,2,Some(crate::ledger::Source::Bought)).unwrap();let mut traced=plain.clone();traced.enable_tuning_trace();
         for world in [&mut plain,&mut traced] {world.use_remedy(medic,kind,1,Some(patient)).unwrap();}
         assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {kind:SupportKind::Healed,..})),"giving a full-health patient a health draught has healed nothing");

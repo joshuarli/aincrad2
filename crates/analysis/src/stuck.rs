@@ -114,7 +114,7 @@ mod tests {
         let mut world=fixture();arrived(&mut world);assert_eq!(shortfall(&world),Check::Muster);
         let mut world=fixture();muster(&mut world);assert_eq!(shortfall(&world),Check::Room);
         let boss=frontier(&world);let room=world.content.bosses[boss.index()].location;
-        for player in &mut world.players[..2] {player.body.location=room;}
+        for player in world.players.iter_mut().take(2) {player.body.location=room;}
         assert_eq!(shortfall(&world),Check::Attempt);
         world.bosses[boss.index()].attempts=1;assert_eq!(shortfall(&world),Check::Win);
         assert_eq!(inspect(&world).frontier.unwrap().steps.len(),11,"every later stage is still shown");

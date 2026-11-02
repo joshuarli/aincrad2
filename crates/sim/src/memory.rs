@@ -167,8 +167,8 @@ pub(crate) fn commitment_details_backing(commitment:&crate::state::Commitment)->
     })
 }
 
-fn players_allocation(players: &Vec<Player>) -> u64 {
-    table(players, player_backing)
+fn players_allocation(players: &crate::state::PlayerTable) -> u64 {
+    players.backing() + players.iter().map(player_backing).sum::<u64>()
 }
 
 fn content_allocation(content: &Content, battle: &a2_battle::BattlePack, telling: &a2_content::telling::TellingPack, links: &crate::bridge::Links) -> u64 {

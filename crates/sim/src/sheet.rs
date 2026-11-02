@@ -148,7 +148,7 @@ mod tests {
         let world=World::new(&content,&battle,3);
         for player in &world.players {assert_eq!(player.sheet,generate(&content,3,player.id));}
         let mut fewer=content.clone();fewer.population.count=5;
-        assert_eq!(World::new(&fewer,&battle,3).players.iter().map(|player|player.sheet.clone()).collect::<Vec<_>>(),world.players[..5].iter().map(|player|player.sheet.clone()).collect::<Vec<_>>());
+        assert_eq!(World::new(&fewer,&battle,3).players.iter().map(|player|player.sheet.clone()).collect::<Vec<_>>(),world.players.iter().take(5).map(|player|player.sheet.clone()).collect::<Vec<_>>());
         assert_ne!(generate(&content,3,P),generate(&content,4,P));assert_ne!(generate(&content,3,P),generate(&content,3,PlayerId(1)));
         // Dealing sheets draws on nothing else: the axes everyone had before are what they were.
         let mut before=content.clone();before.population.trait_ranges.pop();
@@ -200,7 +200,7 @@ mod tests {
         assert_eq!(restored.players.iter().map(|player|player.gender).collect::<Vec<_>>(),world.players.iter().map(|player|player.gender).collect::<Vec<_>>());
         assert_eq!(world.players.iter().map(|player|player.gender).collect::<Vec<_>>(),repeated.players.iter().map(|player|player.gender).collect::<Vec<_>>());
         let mut fewer=content.clone();fewer.population.count=5;
-        assert_eq!(World::new(&fewer,&battle,3).players.iter().map(|player|player.gender).collect::<Vec<_>>(),world.players[..5].iter().map(|player|player.gender).collect::<Vec<_>>());
+        assert_eq!(World::new(&fewer,&battle,3).players.iter().map(|player|player.gender).collect::<Vec<_>>(),world.players.iter().take(5).map(|player|player.gender).collect::<Vec<_>>());
         let mut women=content.clone();women.population.gender_weights=vec![(Gender::Woman,1)];
         let women=World::new(&women,&battle,3);
         for (now,then) in women.players.iter().zip(&world.players) {
@@ -590,7 +590,7 @@ mod tests {
             assert!(!content.cast.iter().any(|member|member.handle==now.name),"nobody is given a name that is someone's");
         }
         let first=u32::try_from(cast.len()).unwrap();
-        for (now,then) in world.players[cast.len()..].iter().zip(&plain.players) {
+        for (now,then) in world.players.iter().skip(cast.len()).zip(&plain.players) {
             assert_eq!(now.relations.iter().map(|tie|tie.to.0).collect::<Vec<_>>(),then.relations.iter().map(|tie|tie.to.0+first).collect::<Vec<_>>());
         }
         world.validate_invariants().unwrap();

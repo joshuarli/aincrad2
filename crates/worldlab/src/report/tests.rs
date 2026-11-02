@@ -190,7 +190,7 @@ fn kept_fight_of(saved:&SavedRun,events:Vec<EventId>,episode:u32)->FightRecord {
     use a2_base::ids::{EpisodeId,MonsterId};
     let mut world=saved.world.clone();world.players[0].body.hp=world.players[0].body.hp_max/3;
     // The fight told here is the one two plain bodies fight, whatever sheets this seed dealt them.
-    for player in &mut world.players[..2] {player.sheet.traits.clear();}
+    for player in world.players.iter_mut().take(2) {player.sheet.traits.clear();}
     let monster=MonsterId(u16::try_from(saved.content.monsters.iter().position(|monster|monster.name=="Hill Wolf").unwrap()).unwrap());
     let players=vec![PlayerId(0),PlayerId(1)];
     let setup=world.encounter_setup(&players,monster,2,EpisodeId(episode),0);
@@ -1215,7 +1215,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         let mut trial=saved.clone();let pushed_fight=kept_fight_of(&trial,vec![death],episode);trial.world.fights.push(pushed_fight);
         let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
         let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
-        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))||sheet.contains(&pictured(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))));
+        let named=trial.world.players.iter().take(2).filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))||sheet.contains(&pictured(&ctx.mention_as(Ref::Gear(item),"<old & blade>"))));
         named.then_some((trial,sheet))
     }).expect("some seeded episode's telling names the blade");
     let monster=saved.world.fights[0].monster;
@@ -1226,7 +1226,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     // The expected markup is the report's own link, under the words the telling uses.
     let fighter=|player:u32,words:&str|ctx.mention_as(Ref::Player(PlayerId(player)),words);
     let creature=ctx.mention_as(Ref::Monster(monster),"hill wolf");
-    let blades:Vec<_>=saved.world.players[..2].iter().filter_map(|player|player.weapon)
+    let blades:Vec<_>=saved.world.players.iter().take(2).filter_map(|player|player.weapon)
         .filter(|item|saved.world.items[item.index()].kind==kind).map(|item|ctx.mention_as(Ref::Gear(item),"<old & blade>")).collect();
     // A card carries the piece as its picture, the name kept inside the link.
     let carried:Vec<String>=blades.iter().map(|blade|pictured(blade)).collect();

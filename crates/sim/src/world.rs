@@ -1220,7 +1220,7 @@ mod admission_tests {
         let expected=world.eligible_admission_names().into_iter().find(|name|original.iter().all(|player|player.name!=*name)).unwrap();
         assert_eq!(candidate.name,expected);
         world.admit_player(candidate.actor,candidate.name,1000,u16::try_from(candidate.actor.0).unwrap()).unwrap();
-        assert_eq!(&world.players[..2],original.as_slice());
+        assert!(world.players.iter().take(2).eq(original.iter()));
         assert_eq!(world.players[2].id,candidate.actor);
         assert_eq!(world.players[2].name,candidate.name);
         assert!(world.players[2].relations.is_empty());

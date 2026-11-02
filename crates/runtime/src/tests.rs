@@ -121,7 +121,7 @@ fn late_admission_after_three_days_replays_and_restores_with_both_controllers() 
     game.submit_normalized(admission.clone()).unwrap();
     let admitted=game.advance_through(game.now(),10000).unwrap();
     assert!(admitted.outcomes.iter().any(|outcome|outcome.order==admission.order&&outcome.stage==InputStage::Applied));
-    assert_eq!(&game.world.players[..existing.len()],existing.as_slice());
+    assert!(game.world.players.iter().take(existing.len()).eq(existing.iter()));
     assert_eq!(game.world.players.len(),existing.len()+1);
     assert_eq!(game.world.fame_days()[candidate.actor.index()][0].day,game.now().minute.day());
     assert!(game.controls()[candidate.actor.index()].active);
