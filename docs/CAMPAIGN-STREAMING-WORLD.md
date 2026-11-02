@@ -20,14 +20,20 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: SW0, SW1, SW5, SW2, SW3. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW4** streamed, bounded history page. SW3 done: sealing (P3a, 2.24 GiB and 226.8 s for 10k/100/20 `world --no-history`), stories moved to `history` (P6), floors stored as they fall, the drop-events window deleted, and the framed `chronicle.bin` (P4). The separate 20-day `history` render peaks at 9.14 GiB (67.6 s, 7.3 s to load): SW4's target. SW5 predicts 4.82× on 8 workers and
-6.25× on 18 before the merge's cost, so SW6-SW9 go ahead; the 18-worker margin is thin, and
-day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to move first if
-SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design and have
-`invariant_error: null`.
+Last accepted: SW0, SW1, SW5, SW2, SW3, SW4. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). Next: **SW6** barrier runtime, starting with the decision path; it is a
+restructuring of the simulation crate (see Baseline, SW6 inventory) and spans several sessions.
+SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
+worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
+already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
+cleared), `history` 331.5 s and 23.80 GiB, 28.0 GiB together against 32; the page is 28.8 MB and
+holds floors 1-9. Its wall is 2.2× the 10-minute target, which only the barrier path can meet.
+SW5 predicts 4.82× on 8 workers and 6.25× on 18 before the merge's cost; the 18-worker margin
+is thin, and day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to
+move first if SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design
+and have `invariant_error: null`.
 
-Resume: `Execute SW4 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Resume: `Execute SW6 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
@@ -257,6 +263,33 @@ Foundation proofs:
   `life/nerve.rs:35`, `crime.rs:450-458`), and 9 write sites (4.1 million: `social.rs:582`, `:576`, `:873`, `:892`,
   `:1013`, `:1043`, `incidents.rs:21`, `minds.rs:37`, `:74`). Reads are the minute-start projection's work; the nine
   writes are the effects barrier mode must queue. Rerun the command for the full list.
+- **Every `World` field has a class (P8a).** Company-local, by the person or company that owns the element:
+  `players` (members), `parties`, `raids`, `expeditions`, `wallet_debits`, `external_consent`, `goal_events`,
+  `career_events`, `fame_*`, `items` and `lots` by holder (new ids are merge-only), `batches` by owner, the
+  encounter and episode state (`work`, `active_encounters`, `live_episodes`, `episode_transitions`,
+  `encounter_owners`, `encounter_boundaries`, `encounter_reads`, `battle_snapshots`, `episode_company`) and the
+  per-decision scratch. Place-shared claims (P8c): `market`, `game`, `waters`, `chests`, `dwellings`, `taverns`,
+  `songs`, `traps`, `rooms`, `garden`, `cook_offs`, `patronage`, `bosses` (a fight is a claim on its boss).
+  Minute-start projection: `presence`, `locations`, `wanted_board`, other people's bodies, sheets and appearance,
+  and the run constants (`content`, `battle`, `telling`, `links`, `seed`, fingerprints, battle settings).
+  Barrier-written: `groups`, `chartered`, `guild_deed_totals`, `registries`, `standing`, `live_commitments`,
+  `waiting_parties`, `marriages`, `wedding_events`, `apprenticeships`, `crimes`, `violence`, `moments`,
+  `storylet_cooldowns`, `first_made`, `made_best`, `floors`, `weather*`. Merge-only: `chronicle`, `propagation`,
+  `services`, `seq`, `queue`, `decision_queue`, `pending_wakes`, `scheduler_*`, `next_episode`, `fights`,
+  `fight_count`, `expedition_count`, `told`, `outings`, `money_*`, `tallies`, `ledger`, `combat_metrics`,
+  `misinformation_metrics`, `tuning_trace`, `replay_checks`, `ended`. External controllers (`pending`,
+  `pending_battle`, `battle_inputs`, `input_log`) and decision tracing fit no class: barrier mode refuses a world
+  with an external controller or a traced person, which no worldlab run has.
+- **Parallel decisions alone cannot pass P10.** The latest 10k/100/20 phase profile (`allocation-audit`, 238.4 s)
+  spends 66.9 percent in view, review, offers and decision, and the decision phase still records events and
+  writes minds. Deciding every due company in parallel against the minute-start world and applying serially is
+  bounded by 1 / (0.331 + 0.669 / n): 2.41× on 8 workers, 2.75× on 18. Apply (10.0 percent) and events (13.5
+  percent) must run inside the companies too, which is why P7 divides `World::apply` and not only the choice.
+- **SW6's runtime is a restructuring, not a hook.** The simulation crate has 833 `&mut self` methods and 200
+  functions taking `&mut World`, over 54,292 lines and about 4,856 `players[` sites. Without `unsafe`, companies
+  can only run at once if each owns its members and a queue of effects and reads everyone else through a shared
+  minute-start world, so each resolver a company runs moves from `&mut World` to a company context. That is the
+  XL work; it starts with the decision path (66.9 percent) and the nine write sites above.
 
 Loop timings (first run, release test build):
 
@@ -363,6 +396,11 @@ Acceptance: `cargo xtask gate run --case analysis/story-report --tier edit` pass
 page equal to the pre-change page for the small run (`cmp`). The render path must write
 through a `BufWriter` and never hold the whole 20-day page as one `String`; the 90-day cap
 is proven in SW9.
+Amended: the page is not streamed. It is one template followed by two whole-page passes, and
+it is 20.2 MB at 60 days and 28.8 MB at 90, under 0.2 percent of the render's peak; streaming it
+would rewrite the frozen page for no measurable memory. No byte cap is needed at 90 days.
+Result: 20-day `history` 9.14 → 7.48 GiB; 60-day 19.60 → 18.75 GiB and 268.1 → 192.8 s; every
+page byte-identical to its pre-change page; `analysis/story-report --tier edit` passes.
 
 ### SW5 — Barrier plan
 
