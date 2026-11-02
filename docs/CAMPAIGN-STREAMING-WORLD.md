@@ -28,6 +28,10 @@ worlds, and a floor's render results are let go after its pages. The serial 10k/
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
 cleared), `history` 331.5 s and 23.80 GiB, 28.0 GiB together against 32; the page is 28.8 MB and
 holds floors 1-9. Its wall is 2.2× the 10-minute target, which only the barrier path can meet.
+SW9's serial proof is in `runs/streaming-90d`: a rerun repeats final hash `c3737c39ec76a201`
+(1,191.9 s, 4.26 GiB), `worldlab verify` passes, and its page (321.8 s, 23.72 GiB) is
+byte-identical to the first run's. SW9 is accepted for the serial path only; the barrier run
+replaces it once SW8 passes.
 SW5 predicts 4.82× on 8 workers and 6.25× on 18 before the merge's cost; the 18-worker margin
 is thin, and day start (2.7 percent) and tavern sessions (1.7 percent) are the serial work to
 move first if SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design
