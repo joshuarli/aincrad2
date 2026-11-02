@@ -1,8 +1,21 @@
-use a2_base::ids::{CommitmentId,DeedKindId,EventId,GroupId,HoldsIds,PlayerId,RelRuleId,Rewrite,StressCauseId};
-use a2_protocol::{Answer,Incident,PresumedWhat,ProposalClass};
+use a2_base::ids::{CommitmentId,DeedKindId,EventId,GroupId,HoldsIds,PlayerId,RelRuleId,Rewrite,StressCauseId,LocationId,MessageId,PartyId,StoryletId};
+use a2_protocol::{Act,Answer,Failure,Incident,PresumedWhat,Proposal,ProposalClass,Turn,Window};
 
-use crate::state::Belief;
+use crate::state::{Belief,Obligation};
 use crate::World;
+
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
+pub(crate) struct Continuation {pub turn:Turn,pub uses:Vec<crate::agent::DecisionBeliefUse>,pub scope:TurnScope,pub gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>}
+#[derive(Clone,Copy,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
+pub(crate) enum TurnScope {Ordinary,WithdrawOnly}
+impl Continuation {
+    pub(crate) fn backing(&self)->u64 {
+        u64::try_from(size_of::<Self>()).expect("continuation size fits")+crate::memory::turn_backing(&self.turn)+crate::memory::vec_backing(&self.uses)
+    }
+}
+impl HoldsIds for Continuation {
+    fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {self.turn.rewrite_ids(rewrite);}
+}
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) struct CompanyWork {
@@ -12,6 +25,20 @@ pub(crate) struct CompanyWork {
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) enum Effect {
+    Act {person:PlayerId,act:Act},
+    StartRomantic {person:PlayerId,commitment:CommitmentId,uses:Vec<crate::agent::DecisionBeliefUse>},
+    ContinueTurn {person:PlayerId,continuation:Box<Continuation>},
+    CompleteEpisode {person:PlayerId},
+    InterruptRomantic {person:PlayerId,commitment:CommitmentId},
+    Propose {from:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>},
+    CommitProposal {from:PlayerId,to:PlayerId,proposal:Proposal,window:Window,location:Option<LocationId>,obligations:Vec<Obligation>,via:Option<StoryletId>},
+    Reply {person:PlayerId,message:MessageId,accept:bool},
+    Withdraw {person:PlayerId,commitment:CommitmentId},
+    SendMessage {from:PlayerId,to:PlayerId,commitment:CommitmentId},
+    SettleCommitments {person:PlayerId},
+    JoinParty {leader:PlayerId,member:PlayerId},
+    LeaveParty {person:PlayerId},
+    ActivateParty {party:PartyId},
     Fame {person:PlayerId,removed:u32,added:u32},
     GuildDeeds {group:GroupId,removed:u32,added:u32},
     ReadImpressions {holder:PlayerId},
@@ -32,11 +59,29 @@ pub(crate) enum Effect {
 }
 
 impl CompanyWork {
+    pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
+        for effect in self.effects.iter_mut().rev() {
+            if let Effect::ContinueTurn {person:owner,continuation}=effect && *owner==person {continuation.gate=gate;break;}
+        }
+    }
+    pub(crate) fn deferred_evidence_mut(&mut self,person:PlayerId)->Option<&mut Vec<crate::agent::DecisionBeliefUse>> {
+        self.effects.iter_mut().rev().find_map(|effect|match effect {
+            Effect::ContinueTurn {person:owner,continuation} if *owner==person=>Some(&mut continuation.uses),
+            Effect::StartRomantic {person:owner,uses,..} if *owner==person=>Some(uses),
+            _=>None,
+        })
+    }
+
     pub(crate) fn backing(&self)->u64 {
         u64::try_from(size_of::<Self>()).expect("company work size fits")
             + crate::memory::vec_backing(&self.members) + crate::memory::vec_backing(&self.effects)
             + self.effects.iter().map(|effect|match effect {
                 Effect::Learn {causes,..}|Effect::LearnBelief {causes,..}=>crate::memory::vec_backing(causes),
+                Effect::Act {act,..}=>crate::memory::act_backing(act),
+                Effect::ContinueTurn {continuation,..}=>continuation.backing(),
+                Effect::StartRomantic {uses,..}=>crate::memory::vec_backing(uses),
+                Effect::Propose {proposal,..}=>crate::memory::proposal_backing(proposal),
+                Effect::CommitProposal {proposal,obligations,..}=>crate::memory::proposal_backing(proposal)+crate::memory::obligations_backing(obligations),
                 _=>0,
             }).sum::<u64>()
     }
@@ -46,6 +91,13 @@ impl HoldsIds for CompanyWork {
     fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {
         for effect in &mut self.effects {
             match effect {
+                Effect::Act {act,..}=>act.rewrite_ids(rewrite),
+                Effect::ContinueTurn {continuation,..}=>continuation.rewrite_ids(rewrite),
+                Effect::StartRomantic {..}|Effect::CompleteEpisode {..}|Effect::InterruptRomantic {..}=>{},
+                Effect::Propose {proposal,..}=>proposal.rewrite_ids(rewrite),
+                Effect::CommitProposal {proposal,obligations,..}=>{proposal.rewrite_ids(rewrite);obligations.rewrite_ids(rewrite);}
+                Effect::Reply {..}|Effect::Withdraw {..}|Effect::SendMessage {..}|Effect::SettleCommitments {..}
+                    |Effect::JoinParty {..}|Effect::LeaveParty {..}|Effect::ActivateParty {..}=>{},
                 Effect::Learn {belief,causes,..}|Effect::LearnBelief {belief,causes,..}=>{belief.rewrite_ids(rewrite);causes.rewrite_ids(rewrite);}
                 Effect::TellIncident {cause,..}=>cause.rewrite_ids(rewrite),
                 Effect::TellFact {belief,cause,..}=>{belief.rewrite_ids(rewrite);cause.rewrite_ids(rewrite);}
@@ -59,10 +111,17 @@ impl HoldsIds for CompanyWork {
     }
 }
 
+#[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
+pub(crate) struct Deliveries {pub delivered:u64,pub refused:u64}
+
+enum DeferredStep {Act,Action}
+
 impl World {
     pub(crate) fn company_copy_for(&mut self,actor:PlayerId)->World {
         assert!(self.company_work.is_none(),"a company cannot fork another company");
         let members=self.company_members(actor);
+        if self.continuations.is_empty() {self.continuations=vec![None;self.players.len()].into();}
+        assert_eq!(self.continuations.len(),self.players.len(),"continuations are indexed by person");
         let mut copy=self.company_copy();
         copy.company_work=Some(Box::new(CompanyWork {members,effects:Vec::new()}));
         copy
@@ -77,13 +136,65 @@ impl World {
     pub(crate) fn is_outsider(&self,person:PlayerId)->bool {
         self.company_work.as_ref().is_some_and(|company|!company.members.contains(&person.0))
     }
+    pub(crate) fn company_effect_count(&self)->usize {self.company_work.as_ref().map_or(0,|company|company.effects.len())}
+    pub(crate) fn company_action_is_pending(&self,person:PlayerId)->bool {
+        self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::ContinueTurn {person:owner,..}|Effect::StartRomantic {person:owner,..} if *owner==person)))
+    }
+    pub(crate) fn company_operation_deferred_since(&self,person:PlayerId,first:usize)->bool {
+        self.company_work.as_ref().is_some_and(|company|company.effects[first..].iter().any(|effect|match effect {
+            Effect::Act {person:owner,..}|Effect::Reply {person:owner,..}|Effect::Withdraw {person:owner,..}|Effect::LeaveParty {person:owner}=>*owner==person,
+            Effect::Propose {from,..}|Effect::CommitProposal {from,..}=>*from==person,
+            Effect::JoinParty {leader,member}=>*leader==person||*member==person,
+            _=>false,
+        }))
+    }
+    pub(crate) fn suspend_company_turn(&mut self,person:PlayerId,turn:Turn,scope:TurnScope) {
+        self.defer_effect(Effect::ContinueTurn {person,continuation:Box::new(Continuation {turn,uses:Vec::new(),scope,gate:None})});
+    }
+    pub(crate) fn note_interrupted_continuation(&mut self,continuation:&Continuation) {
+        self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,Ok(()));
+        if let Some((stage,boss))=continuation.gate {self.tallies.note(stage,boss,Ok(()));}
+    }
+    pub(crate) fn continuation_interrupted(&self,person:PlayerId)->bool {
+        !self.players[person.index()].is_alive()||self.encounter_for(person).is_some()
+            ||self.violence.pending.as_ref().is_some_and(|pending|pending.battle.pair.contains(&person))
+    }
     pub(crate) fn defer_effect(&mut self,effect:Effect) {
         self.company_work.as_mut().expect("only company work defers effects").effects.push(effect);
     }
-    pub(crate) fn deliver_company_effects(&mut self,company:CompanyWork) {
+    pub(crate) fn deliver_company_effects(&mut self,company:CompanyWork)->Deliveries {
         assert!(self.company_work.is_none(),"effects are delivered only to the merged world");
+        let mut deliveries=Deliveries {delivered:u64::try_from(company.effects.len()).expect("effect count fits"),refused:0};
         for effect in company.effects {
             match effect {
+                Effect::Act {person,act}=>{let result=self.apply_act(person,act);self.deliver_result(person,result,DeferredStep::Act,&mut deliveries);}
+                Effect::StartRomantic {person,commitment,uses}=>{
+                    let first_episode=self.next_episode;let action=a2_protocol::Action::Relationship {commitment};
+                    let gate=crate::instrumentation::action_gate(self,person,&action);
+                    let result=self.start_romantic(person,commitment);
+                    let outcome=result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from);
+                    self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,outcome);
+                    if let Some((stage,boss))=gate {self.tallies.note(stage,boss,outcome);}
+                    if result.is_ok() {self.capture_decision_evidence(person,first_episode,&action,uses);}
+                    self.deliver_result(person,result,DeferredStep::Action,&mut deliveries);
+                }
+                Effect::ContinueTurn {person,continuation}=>{
+                    if self.continuation_interrupted(person) {self.note_interrupted_continuation(&continuation);continue;}
+                    let held=self.continuations.get_mut(person.index()).expect("continuation person exists");
+                    assert!(held.is_none(),"a person resumes one turn at a time");*held=Some(continuation);
+                    if !self.decision_queue.contains(&person) {self.decision_queue.push(person);}
+                }
+                Effect::CompleteEpisode {person}=>self.complete_episode(person),
+                Effect::InterruptRomantic {person,commitment}=>self.interrupt_romantic(person,commitment),
+                Effect::Propose {from,to,proposal,via}=>{let result=self.propose(from,to,proposal,via);self.deliver_result(from,result,DeferredStep::Act,&mut deliveries);}
+                Effect::CommitProposal {from,to,proposal,window,location,obligations,via}=>{let result=self.commit_proposal(from,to,proposal,(window,location,obligations),via);self.deliver_result(from,result,DeferredStep::Act,&mut deliveries);}
+                Effect::Reply {person,message,accept}=>{let result=self.reply(person,message,accept);self.deliver_result(person,result,DeferredStep::Act,&mut deliveries);}
+                Effect::Withdraw {person,commitment}=>{let result=self.withdraw(person,commitment);self.deliver_result(person,result,DeferredStep::Act,&mut deliveries);}
+                Effect::SendMessage {from,to,commitment}=>self.send_proposal_message(from,to,commitment),
+                Effect::SettleCommitments {person}=>self.settle_commitments(person),
+                Effect::JoinParty {leader,member}=>{let result=self.join_party(leader,member);self.deliver_result(leader,result,DeferredStep::Act,&mut deliveries);}
+                Effect::LeaveParty {person}=>self.leave_party(person),
+                Effect::ActivateParty {party}=>{let joined=self.activate_party_joins(party);self.decision_queue.extend(joined);}
                 Effect::Fame {person,removed,added}=>self.change_fame(person,removed,added),
                 Effect::GuildDeeds {group,removed,added}=>self.change_guild_deeds(group,removed,added),
                 Effect::ReadImpressions {holder}=>self.read_impressions(holder),
@@ -103,5 +214,130 @@ impl World {
                 Effect::WitnessIncident {holder,incident,event}=>self.witness_incident(holder,incident,event),
             }
         }
+        deliveries
+    }
+    fn deliver_result(&mut self,person:PlayerId,result:Result<(),Failure>,step:DeferredStep,deliveries:&mut Deliveries) {
+        if let Err(failure)=result {
+            deliveries.refused=deliveries.refused.checked_add(1).expect("refused delivery count fits");
+            self.players[person.index()].failures.push(failure);
+            let metrics=&mut self.players[person.index()].cognition;
+            let count=match step {DeferredStep::Act=>&mut metrics.rejected_acts,DeferredStep::Action=>&mut metrics.rejected_actions};
+            *count=count.checked_add(1).expect("deferred rejection count fits");
+            if matches!(step,DeferredStep::Action)&&self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {self.wait_after_rejection(person);}
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::SimTime;
+    use a2_protocol::Proposal;
+
+    fn world()->World {
+        let mut content=crate::tests::shipped_pack().clone();
+        content.population.count=8;content.population.cast=false;content.resolve_runtime().unwrap();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+        world.queue.clear();
+        world
+    }
+    fn meet()->Proposal {Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(30),end:SimTime(90)}}}
+    fn deliver(world:&mut World,mut copy:World)->Deliveries {
+        let company=copy.finish_company_work();
+        drop(copy);world.settle_copies();
+        world.deliver_company_effects(*company)
+    }
+
+    #[test]
+    fn proposals_and_replies_change_shared_state_only_when_delivered() {
+        let mut world=world();
+        let mut expected=world.clone();
+        expected.propose(PlayerId(0),PlayerId(1),meet(),None).unwrap();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        copy.propose(PlayerId(0),PlayerId(1),meet(),None).unwrap();
+        assert_eq!(copy.standing,world.standing);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:1,refused:0});
+        assert_eq!(world.hash(),expected.hash());
+        expected.reply(PlayerId(1),MessageId(0),true).unwrap();
+        let mut copy=world.company_copy_for(PlayerId(1));
+        copy.reply(PlayerId(1),MessageId(0),true).unwrap();
+        assert_eq!(copy.standing,world.standing);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:1,refused:0});
+        assert_eq!(world.hash(),expected.hash());
+    }
+
+    #[test]
+    fn a_failed_delivery_is_counted_and_reaches_the_actor() {
+        let mut world=world();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        copy.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(0),end:SimTime(0)}},None).unwrap();
+        assert!(copy.players[0].failures.is_empty());
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:1,refused:1});
+        assert_eq!(world.players[0].failures,vec![Failure::InvalidParams]);
+        assert!(world.standing.commitments.is_empty());
+    }
+
+    #[test]
+    fn a_join_changes_company_at_the_boundary() {
+        let mut world=world();
+        let mut expected=world.clone();
+        expected.time=SimTime(1);expected.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        copy.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        assert_eq!(copy.acting_company(PlayerId(1)),PlayerId(1));
+        assert!(copy.parties.is_empty());
+        world.time=SimTime(1);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:1,refused:0});
+        assert_eq!(world.acting_company(PlayerId(1)),PlayerId(0));
+        assert_eq!(world.hash(),expected.hash());
+    }
+
+    #[test]
+    fn a_turn_waits_for_delivery_then_resumes_without_another_decision() {
+        let mut world=world();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        let turn=Turn {acts:vec![Act::Propose {to:PlayerId(1),proposal:meet(),via:None}],action:a2_protocol::Action::Wait {minutes:10}};
+        let report=copy.apply(PlayerId(0),turn);
+        assert!(report.act_failures.is_empty());assert_eq!(report.action_failure,None);
+        assert!(copy.players[0].activity.is_none());
+        assert_eq!(copy.tallies.count(crate::instrumentation::Stage::ResolverAction).attempts,0);
+        world.time=SimTime(1);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:2,refused:0});
+        assert!(world.continuations[0].is_some());
+        world.decision_queue.clear();world.decide_player(PlayerId(0)).unwrap();
+        let activity=world.players[0].activity.as_ref().unwrap();
+        assert_eq!(activity.action,a2_protocol::Action::Wait {minutes:10});assert_eq!(activity.started,SimTime(1));assert_eq!(activity.ends,SimTime(11));
+        assert!(world.continuations[0].is_none());
+        assert_eq!(world.tallies.count(crate::instrumentation::Stage::ResolverAction).passed,1);
+        assert_eq!(world.players[0].cognition.decisions,0);
+    }
+
+    #[test]
+    fn resuming_a_turn_keeps_the_delivery_failure_for_the_next_decision() {
+        let mut world=world();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        let turn=Turn {acts:vec![Act::Propose {to:PlayerId(1),proposal:Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(0),end:SimTime(0)}},via:None},Act::SetSupportAvailability {available:true}],action:a2_protocol::Action::Wait {minutes:10}};
+        assert_eq!(copy.apply(PlayerId(0),turn).action_failure,None);
+        world.time=SimTime(1);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:2,refused:1});
+        world.decision_queue.clear();world.decide_player(PlayerId(0)).unwrap();
+        assert_eq!(world.players[0].failures,vec![Failure::InvalidParams]);
+        assert!(world.players[0].nerve.course.support_available);
+        assert_eq!(world.players[0].cognition.rejected_acts,1);
+        assert_eq!(world.players[0].cognition.decisions,0);
+    }
+
+    #[test]
+    fn settlement_transfers_both_purses_together_at_delivery() {
+        let mut world=world();
+        world.propose(PlayerId(0),PlayerId(1),Proposal::Pay {amount:10,at:LocationId(0),window:Window {start:SimTime(30),end:SimTime(90)}},None).unwrap();
+        world.reply(PlayerId(1),MessageId(0),true).unwrap();world.time=SimTime(30);
+        let purses=(world.players[0].wallet,world.players[1].wallet);
+        let mut expected=world.clone();expected.settle_commitments(PlayerId(0));
+        assert_eq!((expected.players[0].wallet,expected.players[1].wallet),(purses.0-10,purses.1+10));
+        let mut copy=world.company_copy_for(PlayerId(0));copy.settle_commitments(PlayerId(0));
+        assert_eq!((copy.players[0].wallet,copy.players[1].wallet),purses);
+        assert_eq!(deliver(&mut world,copy),Deliveries {delivered:1,refused:0});
+        assert_eq!(world.hash(),expected.hash());
     }
 }

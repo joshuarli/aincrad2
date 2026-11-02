@@ -872,6 +872,24 @@ pub(crate) mod tests {
     fn told(world:&World,name:&str)->Vec<(Vec<PlayerId>,i32)> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).map(|event|(event.actors.clone(),event.value)).collect()}
     fn train(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[2]=Some(FIRST_AID);world.players[id.index()].proficiency.insert(FIRST_AID,Permille::new(proficiency));}
     #[test]
+    fn treating_an_outsider_completes_and_pays_only_when_delivered() {
+        let mut world=clinic(2);
+        for player in &mut world.players {player.body.location=TOWN;}
+        train(&mut world,ME,500);hurt(&mut world,FRIEND,"left-arm",Some("cut"),0);
+        begin(&mut world,ME,Action::Treat {patient:FRIEND,care:Care::Own}).unwrap();
+        world.time=world.players[ME.index()].activity.as_ref().unwrap().ends;
+        let before=(world.players[ME.index()].clone(),world.players[FRIEND.index()].clone());
+        let mut expected=world.clone();expected.complete_episode(ME);
+        assert_ne!(expected.players[FRIEND.index()],before.1);
+        let mut copy=world.company_copy_for(ME);copy.complete_episode(ME);
+        assert_eq!(copy.players[ME.index()],before.0);
+        assert_eq!(copy.players[FRIEND.index()],before.1);
+        let effects=copy.finish_company_work();drop(copy);world.settle_copies();
+        assert_eq!(world.deliver_company_effects(*effects),crate::company_effects::Deliveries {delivered:1,refused:0});
+        assert_eq!(world.hash(),expected.hash());
+    }
+
+    #[test]
     fn packed_treatment_minimum_sets_the_fastest_practised_care() {
         let mut world=clinic(1);let patient=PlayerId(0);train(&mut world,patient,500);
         hurt(&mut world,patient,"left-arm",Some("gash"),0);

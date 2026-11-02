@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        company_work, presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
+        continuations, company_work, presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
         battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,
@@ -70,6 +70,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
     let crate::state::CommitmentHistory {commitments, messages} = &**standing;
     bytes(1, size_of::<World>())
         + company_work.as_ref().map_or(0,|company|company.backing())
+        + continuations.backing()+continuations.iter().flatten().map(|continuation|continuation.backing()).sum::<u64>()
         + shared_header(work) + shared_header(active_encounters) + shared_header(live_episodes) + shared_header(episode_transitions) + shared_header(encounter_boundaries) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + shared_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + shared_header(pending_wakes) + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + encounter_reads.backing()
         + table(active_encounters, encounter_backing)
@@ -164,7 +165,11 @@ fn commitments_allocation(commitments:&crate::social::CommitmentStore)->u64 {
 }
 
 pub(crate) fn commitment_details_backing(commitment:&crate::state::Commitment)->u64 {
-    proposal_backing(&commitment.proposal)+table(&commitment.obligations,|obligation|match &obligation.duty {
+    proposal_backing(&commitment.proposal)+obligations_backing(&commitment.obligations)
+}
+
+pub(crate) fn obligations_backing(obligations:&Vec<crate::state::Obligation>)->u64 {
+    table(obligations,|obligation|match &obligation.duty {
         Duty::Give(bundle)=>bundle_backing(bundle),
         Duty::GuildBacking {..}|Duty::GuildPact {..}|Duty::Membership(_)|Duty::Dues {..}|Duty::BePresent|Duty::Make {..}|Duty::Deliver|Duty::ReturnItem(_)|Duty::Pay(_)=>0,
     })
@@ -433,7 +438,7 @@ pub fn act_backing(act: &Act) -> u64 {
 
 fn bundle_backing(bundle: &Bundle) -> u64 { vec_backing(&bundle.goods) }
 
-fn proposal_backing(proposal: &Proposal) -> u64 {
+pub(crate) fn proposal_backing(proposal: &Proposal) -> u64 {
     match proposal {
         Proposal::Exchange {give,want,..} => bundle_backing(give) + bundle_backing(want),
         Proposal::Commission {materials,payment,..} => bundle_backing(materials) + bundle_backing(payment),

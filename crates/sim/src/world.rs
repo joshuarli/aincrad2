@@ -55,6 +55,7 @@ use crate::by_person::ByPerson;
 use crate::shared::Shared;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
+    #[serde(skip)] pub(crate) continuations:ByPerson<Option<Box<crate::company_effects::Continuation>>>,
     #[serde(skip)] pub(crate) company_work:Option<Box<crate::company_effects::CompanyWork>>,
     #[serde(skip)] pub(crate) battle_snapshots:BattleSnapshotCache,
     #[serde(skip)] pub(crate) encounter_reads:crate::encounters::EncounterReads,
@@ -231,7 +232,7 @@ impl World {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
         let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
-        let mut world=Self {company_work:None,presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Shared::from(Vec::new()),live_episodes:Shared::from(Vec::new()),episode_transitions:Shared::from(Vec::new()),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),external_consent:vec![None;usize::from(content.population.count)].into(),encounter_owners:vec![None;usize::from(content.population.count)].into(),encounter_boundaries:Shared::from(Vec::new()),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
+        let mut world=Self {continuations:Default::default(),company_work:None,presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Shared::from(Vec::new()),live_episodes:Shared::from(Vec::new()),episode_transitions:Shared::from(Vec::new()),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),external_consent:vec![None;usize::from(content.population.count)].into(),encounter_owners:vec![None;usize::from(content.population.count)].into(),encounter_boundaries:Shared::from(Vec::new()),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
             players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Shared::from(Vec::new()),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
@@ -639,7 +640,13 @@ impl World {
             .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|party.leader))
             .unwrap_or(player)
     }
-    fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
+    pub(crate) fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
+        if self.company_action_is_pending(player) {return None;}
+        if self.continuations.get(player.index()).is_some_and(Option::is_some) {
+            let continuation=self.continuations.get_mut(player.index()).expect("continuation entry exists").take().expect("continuation was present");
+            if self.continuation_interrupted(player) {self.note_interrupted_continuation(&continuation);return None;}
+            return Some(self.resume_company_turn(player,*continuation));
+        }
         if !self.players[player.index()].is_alive(){return None;}
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return None;}
@@ -741,7 +748,7 @@ impl World {
             self.tuning_decision_made(player,bindable);
             let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             self.count_turn_report(player,&report);
-            if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
+            if report.action_failure.is_none(){self.capture_or_defer_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {
                 let method=self.players[player.index()].mind.intention.as_ref().map(|intention|intention.method);
                 self.traces.push(DecisionRecord {time:self.time,player,trace,turn:turn.clone(),report:report.clone(),recorded,method,beliefs});
@@ -754,6 +761,22 @@ impl World {
     }
     /// Who decided most in the watched end of a minute that would not end, most first and then
     /// by id, each with how often they decided and the last turn they took.
+    fn capture_or_defer_decision_evidence(&mut self,player:PlayerId,first_episode:u32,action:&Action,uses:Vec<crate::agent::DecisionBeliefUse>) {
+        if let Some(held)=self.company_work.as_mut().and_then(|company|company.deferred_evidence_mut(player)) {*held=uses;}
+        else {self.capture_decision_evidence(player,first_episode,action,uses);}
+    }
+    fn resume_company_turn(&mut self,player:PlayerId,continuation:crate::company_effects::Continuation)->Turn {
+        let crate::company_effects::Continuation {turn,uses,scope,gate:_}=continuation;
+        let mut failures=std::mem::take(&mut self.players[player.index()].failures);
+        let first_episode=self.next_episode;let report=self.apply_scoped(player,turn.clone(),scope);
+        let metrics=&mut self.players[player.index()].cognition;
+        metrics.rejected_actions=metrics.rejected_actions.checked_add(u32::from(report.action_failure.is_some())).expect("action rejection count fits");
+        metrics.rejected_acts=metrics.rejected_acts.checked_add(u32::try_from(report.act_failures.len()).expect("act failure count fits")).expect("act rejection count fits");
+        failures.append(&mut self.players[player.index()].failures);self.players[player.index()].failures=failures;
+        if report.action_failure.is_none() {self.capture_or_defer_decision_evidence(player,first_episode,&turn.action,uses);}
+        else if self.players[player.index()].activity.is_none() {self.wait_after_rejection(player);}
+        turn
+    }
     fn who_kept_deciding(&self,watched:&[(PlayerId,Option<Turn>)])->String {
         let mut counts:BTreeMap<PlayerId,(usize,Option<&Turn>)>=BTreeMap::new();
         for (player,turn) in watched {let entry=counts.entry(*player).or_insert((0,None));entry.0+=1;entry.1=turn.as_ref();}
@@ -771,9 +794,7 @@ impl World {
         metrics.rejected_actions=metrics.rejected_actions.checked_add(u32::from(report.action_failure.is_some())).expect("action rejection count overflow");
         metrics.rejected_acts=metrics.rejected_acts.checked_add(u32::try_from(report.act_failures.len()).expect("act failure count fits")).expect("act rejection count overflow");
     }
-    // The fallback advances time without replacing the rejected turn's diagnostic.
-    // A course that forbids waiting still needs a later decision after rejected work.
-    fn wait_after_rejection(&mut self,player:PlayerId) {
+    pub(crate) fn wait_after_rejection(&mut self,player:PlayerId) {
         let minutes=self.content.world_physics.rejected_turn_wait_minutes;
         let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);

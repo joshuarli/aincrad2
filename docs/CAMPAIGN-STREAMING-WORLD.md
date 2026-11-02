@@ -35,17 +35,23 @@ This measures the shared queue and services, before the wake-rehearsal extractio
 tallies and propagation stay cloned and merge as deltas. The expanded 500/5/3 census (seed 69,
 allocation-audit release, one worker) rehearses all 34,879 units with no field differences;
 mean copy cost is 6.97 µs per unit, a diagnostic across decisions and wakes, not an
-uninstrumented speed claim. Its peak RSS is 178.9 MiB. The focused census test and
-`sim/scheduler-apply --tier change` pass (8 cases, stable inputs). The post-extraction 500/5/60
-serial run repeats the full reference hash. Typed effects now defer presumptions, answer counts,
-beliefs, incident delivery with its continuation, relationship feedback, news and deaths, fame
-and guild-deed deltas, impressions and stress. A copy carries its company's members and queued
-effects; finishing it refuses undeferred outsider writes. The minds and incident suites pass
-(28 tests); a serial 500/5/60 run keeps the reference hash (24.89 s wall, 23.56 s user,
-272.7 MiB peak, one worker; one observational run, not a new speed claim). Next: defer whole
-commitment/proposal/reply and join operations, treatment and romance completion, and the
-remaining rare outsider writes in the full inventory. Then the barrier scheduler, merge rules,
-claims, joins and fights.
+uninstrumented speed claim. Its peak RSS is 178.9 MiB. The wake-extraction slice passed its census test and
+`sim/scheduler-apply --tier change` (8 cases, stable inputs). Typed effects now defer knowledge,
+incident continuations, relationship feedback, aggregate fame, news and stress, as well as
+whole commitment, join/leave, guild, crime, treatment and romance operations. A copy carries
+its company's members and refuses undeferred outsider writes. A turn suspends after a deferred
+operation and resumes its remaining acts and chosen action after delivery, without deciding
+again; it keeps belief evidence, failure feedback and withdrawal-only restrictions. Combat
+interruptions discard the suffix with the same tally as serial, and failed deferred actions
+schedule the existing rejection wait. Ten focused coupled-operation, medical and handoff tests
+pass, including three regressions from independent review. Item references in actions, plans,
+book beliefs and duties are covered by the ID rewrite (`39de9f55d`). The fresh serial 500/5/60
+seed-3 run keeps the full reference hash (23.63 s wall, 22.28 s user, 280.7 MiB peak, one
+worker; one observational run, not a new speed claim). No barrier CLI is exposed yet; the
+current coupled changes have focused proof, with the full gate due at SW6 integration.
+Next: the native worker owner and minute scheduler, per-field merge rules and placement,
+finite-resource claims, remaining rare outsider writes, and fight ownership. Then SW6's
+worker-count and isolation acceptance, followed by SW7-SW10 without a handoff stop.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors

@@ -5,7 +5,7 @@ use crate::world::World;
 
 macro_rules! world_fields {
     ($callback:ident!($($head:tt)*)) => { $callback!($($head)*
-        company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
+        continuations, company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
         live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp,
         time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue,
@@ -101,7 +101,7 @@ pub(crate) fn before(world: &mut World, actor: a2_base::ids::PlayerId, rehearse:
 
 fn detached(mut copy: World) -> World {
     macro_rules! own { ($($field:ident),*) => { $(copy.$field = copy.$field.iter().cloned().collect();)* } }
-    own!(players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+    own!(continuations, players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
     copy.chronicle = copy.chronicle.detached();
     copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
     copy.services = copy.services.detached();

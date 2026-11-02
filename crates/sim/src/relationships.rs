@@ -82,6 +82,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn start_romantic(&mut self,actor:PlayerId,id:CommitmentId)->Result<(),Failure> {
+        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::StartRomantic {person:actor,commitment:id,uses:Vec::new()});return Ok(());}
         let invitation=self.standing.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if invitation.phase!=CPhase::Open||![invitation.created_by,invitation.recipient].contains(&actor)||self.players[actor.index()].romance.episode!=Some(id)||self.time<invitation.window.start {return Err(Failure::InvalidParams);}
         self.validate_romantic(invitation.created_by,invitation.recipient,&invitation.proposal,Some(id))?;
@@ -176,6 +177,7 @@ impl World {
         }
     }
     pub(crate) fn interrupt_romantic(&mut self,who:PlayerId,id:CommitmentId) {
+        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::InterruptRomantic {person:who,commitment:id});return;}
         let Some(invitation)=self.standing.commitments.get(id.index()) else {return;};
         if !romantic(&invitation.proposal)||!matches!(invitation.phase,CPhase::Open|CPhase::Proposed)||![invitation.created_by,invitation.recipient].contains(&who) {return;}
         let companion=if who==invitation.created_by {invitation.recipient}else{invitation.created_by};
@@ -345,6 +347,37 @@ mod tests {
         assert_eq!(world.reply(C,m2,true),Err(Failure::TargetUnavailable));world.start_romantic(B,first).unwrap();world.time=world.players[B.index()].activity.as_ref().unwrap().ends;world.complete_episode(B);
         assert_eq!(world.marriages.len(),1);assert_eq!(world.spouse(A),Some(B));assert_eq!(world.spouse(B),Some(A));assert_eq!(world.spouse(C),None);world.queue.clear();world.validate_invariants().unwrap();
     }
+    #[test]
+    fn barrier_handoff_keeps_the_withdrawal_scope_for_the_turn_suffix() {
+        for started in [false,true] {
+            let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();
+            world.players[B.index()].policy.tavern_talk=0;
+            let mut policy=world.players[B.index()].policy.clone();policy.tavern_talk=1;
+            if started {world.start_romantic(A,promise).unwrap();world.time=world.time.plus_minutes(10);}
+            let turn=Turn {acts:vec![Act::Withdraw {commitment:promise},Act::SetPolicy {policy}],action:Action::Wait {minutes:1}};
+            let mut serial=world.clone();let report=serial.apply(B,turn.clone());
+            assert_eq!(report.act_failures,vec![(1,Failure::NotAllowedHere)]);assert_eq!(serial.players[B.index()].policy.tavern_talk,0);
+            let mut copy=world.company_copy_for(B);assert_eq!(copy.apply(B,turn).action_failure,None);
+            let effects=copy.finish_company_work();drop(copy);world.settle_copies();world.deliver_company_effects(*effects);
+            world.decision_queue.clear();world.decide_player(B).unwrap();
+            assert_eq!(world.players[B.index()].policy.tavern_talk,0);
+            assert_eq!(world.players[B.index()].cognition.rejected_acts,1);
+        }
+    }
+
+    #[test]
+    fn barrier_handoff_retries_an_invalidated_romantic_start() {
+        let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();
+        let mut copy=world.company_copy_for(B);
+        assert_eq!(copy.apply(B,Turn {acts:Vec::new(),action:Action::Relationship {commitment:promise}}).action_failure,None);
+        let effects=copy.finish_company_work();drop(copy);world.settle_copies();world.withdraw(A,promise).unwrap();
+        assert!(world.players[B.index()].activity.is_none());
+        assert_eq!(world.deliver_company_effects(*effects).refused,1);
+        assert!(world.players[B.index()].activity.is_some());
+        assert_eq!(world.players[B.index()].cognition.retry_fallbacks,1);
+        assert!(!world.players[B.index()].failures.is_empty());
+    }
+
     #[test]
     fn withdrawing_during_or_before_a_shared_episode_releases_both_schedules() {
         for started in [false,true] {let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();if started {world.start_romantic(A,promise).unwrap();world.time=world.time.plus_minutes(10);}

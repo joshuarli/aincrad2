@@ -231,6 +231,20 @@ fn a_stress_response_does_not_execute_an_unowned_attack() {
 }
 
 #[test]
+fn barrier_handoff_discards_the_turn_suffix_after_combat_starts() {
+    let mut world=world();world.live_encounters=true;evil(&mut world,PlayerId(0));
+    world.players[0].nerve.course.support_available=false;
+    let turn=a2_protocol::Turn {acts:vec![a2_protocol::Act::AttackPlayer {target:PlayerId(1),situation:AttackSituation::Evil},a2_protocol::Act::SetSupportAvailability {available:true}],action:a2_protocol::Action::FightBoss};
+    let mut serial=world.clone();assert_eq!(serial.apply(PlayerId(0),turn.clone()).action_failure,None);
+    let mut copy=world.company_copy_for(PlayerId(0));assert_eq!(copy.apply(PlayerId(0),turn).action_failure,None);
+    let effects=copy.finish_company_work();drop(copy);world.settle_copies();world.deliver_company_effects(*effects);
+    assert!(world.encounter_for(PlayerId(0)).is_some());
+    assert!(world.continuations[0].is_none());
+    assert!(!world.players[0].nerve.course.support_available);
+    for stage in [crate::instrumentation::Stage::ResolverAction,crate::instrumentation::Stage::BossFightReady] {assert_eq!(world.tallies.count(stage),serial.tallies.count(stage));}
+}
+
+#[test]
 fn live_player_attack_retains_the_same_engine_across_every_occurrence() {
     let mut world=world();world.live_encounters=true;world.queue.retain(|_,event|matches!(event,crate::state::EventKind::ConditionEnd {..}));evil(&mut world,PlayerId(0));
     world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;
