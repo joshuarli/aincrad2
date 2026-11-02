@@ -176,7 +176,9 @@ Resume: `Execute SW6 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
   the serial run it applies at once, unchanged; in barrier mode it runs against the merged
   world at the barrier. Every id a company mints inside a copy (events, episodes, fights,
   expeditions, items, lots, work bouts) is provisional and rewritten at the merge
-  (`HoldsIds`); serializing a provisional id panics, so a leak fails loudly. Barrier-written
+  (`HoldsIds`); the merge walks what each copy wrote and fails loudly if a provisional id
+  survives placement. A provisional id is only a bit pattern, which an external controller can
+  also send, so serializing one is not itself an error. Barrier-written
   state changes only through effects applied after placement and never holds one. Every changed field has a
   merge rule from P8a; a field two companies changed without one fails the run loudly.
 - **P9 No machine-dependent results.** Barrier mode is an explicit run input recorded in

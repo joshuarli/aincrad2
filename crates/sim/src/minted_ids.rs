@@ -213,10 +213,4 @@ mod tests {
         every_id_rewritten("chronicle", &events);
     }
 
-    #[test]
-    fn a_provisional_id_cannot_be_stored() {
-        let mut world = lived(1);
-        world.players[0].unique_items.push(a2_base::ids::ItemId::provisional(3));
-        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| world.hash())).is_err());
-    }
 }

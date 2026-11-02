@@ -92,13 +92,11 @@ impl MintedId for EventId {
 
 thread_local! { static MINTED_WALK: std::cell::Cell<Option<(u64, u64)>> = const { std::cell::Cell::new(None) }; }
 fn note_minted<I: MintedId>(id: I) {
-    match MINTED_WALK.with(std::cell::Cell::get) {
-        Some((seen, provisional)) => MINTED_WALK.with(|walk| walk.set(Some((seen + 1, provisional + u64::from(id.is_provisional()))))),
-        None => assert!(!id.is_provisional(), "provisional {id:?} outlived its minute"),
+    if let Some((seen, provisional)) = MINTED_WALK.with(std::cell::Cell::get) {
+        MINTED_WALK.with(|walk| walk.set(Some((seen + 1, provisional + u64::from(id.is_provisional())))));
     }
 }
-/// Counts the minted ids `walk` serializes on this thread, and how many of them are provisional;
-/// outside such a walk, serializing a provisional id panics.
+/// Counts the minted ids `walk` serializes on this thread, and how many of them are provisional.
 pub fn minted_walk(walk: impl FnOnce()) -> (u64, u64) {
     MINTED_WALK.with(|state| assert!(state.replace(Some((0, 0))).is_none(), "minted walks do not nest"));
     walk();
