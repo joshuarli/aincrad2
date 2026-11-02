@@ -37,10 +37,14 @@ allocation-audit release, one worker) rehearses all 34,879 units with no field d
 mean copy cost is 6.97 µs per unit, a diagnostic across decisions and wakes, not an
 uninstrumented speed claim. Its peak RSS is 178.9 MiB. The focused census test and
 `sim/scheduler-apply --tier change` pass (8 cases, stable inputs). The post-extraction 500/5/60
-serial run repeats the full reference hash. Next step: the 68 outsider writes as deferred
-effects, starting with `minds.rs` `presume_of`, `incidents.rs` `hold_incident` and `social.rs:576`, `:582`; a copy
-needs to know its company to tell an outsider, and sites that use a deferred write's result
-(`hold_incident` returns `Kept`) need a decision each. Then the barrier scheduler, merge rules,
+serial run repeats the full reference hash. Typed effects now defer presumptions, answer counts,
+beliefs, incident delivery with its continuation, relationship feedback, news and deaths, fame
+and guild-deed deltas, impressions and stress. A copy carries its company's members and queued
+effects; finishing it refuses undeferred outsider writes. The minds and incident suites pass
+(28 tests); a serial 500/5/60 run keeps the reference hash (24.89 s wall, 23.56 s user,
+272.7 MiB peak, one worker; one observational run, not a new speed claim). Next: defer whole
+commitment/proposal/reply and join operations, treatment and romance completion, and the
+remaining rare outsider writes in the full inventory. Then the barrier scheduler, merge rules,
 claims, joins and fights.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is

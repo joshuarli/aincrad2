@@ -5,7 +5,7 @@ use crate::world::World;
 
 macro_rules! world_fields {
     ($callback:ident!($($head:tt)*)) => { $callback!($($head)*
-        battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
+        company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
         live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp,
         time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue,

@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
+        company_work, presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
         battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         external_consent, encounter_owners, encounter_boundaries,
@@ -69,6 +69,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
     } = world;
     let crate::state::CommitmentHistory {commitments, messages} = &**standing;
     bytes(1, size_of::<World>())
+        + company_work.as_ref().map_or(0,|company|company.backing())
         + shared_header(work) + shared_header(active_encounters) + shared_header(live_episodes) + shared_header(episode_transitions) + shared_header(encounter_boundaries) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + shared_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + shared_header(pending_wakes) + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + encounter_reads.backing()
         + table(active_encounters, encounter_backing)

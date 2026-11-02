@@ -28,6 +28,7 @@ impl World {
     }
     /// `player` has seen `gone` die, or has it for certain: it is on their record of them, if they keep one.
     pub(crate) fn learn_death(&mut self,player:PlayerId,gone:PlayerId) {
+        if self.is_outsider(player) {self.defer_effect(crate::company_effects::Effect::LearnDeath {person:player,gone});return;}
         if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|edge|edge.to==gone)&&!edge.dead {edge.dead=true;self.known_loss(player,gone);}
     }
     /// What two people who talk pass each other of people. Each says what they do, which
@@ -35,6 +36,7 @@ impl World {
     /// sighting, and a trade they had not heard. Someone who shares nothing but deaths
     /// says only those. Nothing said of a stranger to the hearer is kept.
     pub(crate) fn exchange_news(&mut self,a:PlayerId,b:PlayerId) {
+        if self.is_outsider(a)||self.is_outsider(b) {self.defer_effect(crate::company_effects::Effect::ExchangeNews {a,b});return;}
         // Each speaks from what they held before the other spoke.
         let said=[self.news_for(a,b),self.news_for(b,a)];
         for ((speaker,hearer),news) in [(a,b),(b,a)].into_iter().zip(said) {

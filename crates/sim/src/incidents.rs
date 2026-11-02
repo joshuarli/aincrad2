@@ -17,6 +17,7 @@ impl World {
     /// bounds. Every way an incident reaches a person ends here. With no room for incidents at
     /// all nothing is kept, which is how a pack switches them off.
     pub(crate) fn hold_incident(&mut self,holder:PlayerId,incident:Incident,learned_event:Option<EventId>)->Kept {
+        assert!(!self.is_outsider(holder),"an outsider receives the whole incident delivery at the barrier");
         let content=&self.content;let today=self.time.day();
         let player=&mut self.players[holder.index()];
         let (incidents,relations)=(&mut player.incidents,&player.relations);
@@ -36,8 +37,9 @@ impl World {
     /// further off, as sure as they would be of a fact from the same mouth, with whoever the teller had
     /// it from kept as its root. With `named`, the teller says that person did it: nothing of how they
     /// came by the true act goes with the false one, and they stand as its only root.
-    pub(crate) fn tell_incident(&mut self,from:PlayerId,to:PlayerId,mut incident:Incident,named:Option<PlayerId>,cause:Option<EventId>)->Kept {
-        if from==to {return Kept::Repeated;}
+    pub(crate) fn tell_incident(&mut self,from:PlayerId,to:PlayerId,mut incident:Incident,named:Option<PlayerId>,cause:Option<EventId>) {
+        if self.is_outsider(to) {self.defer_effect(crate::company_effects::Effect::TellIncident {from,to,incident,named,cause});return;}
+        if from==to {return;}
         if let Some(doer)=named {
             incident.doer=doer;incident.hops=0;incident.learned=self.time;incident.status=IncidentStatus::Held;
             incident.evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:from,at:self.time}),..Default::default()};
@@ -48,7 +50,7 @@ impl World {
         // Of an act of one's own that adds to a name, the word is a boast and is taken as one.
         if incident.doer==from&&self.content.incidents[incident.kind.index()].deed.is_some() {incident.confidence=incident.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         incident.source=IncidentSource::Told {by:from};incident.hops=incident.hops.saturating_add(1);incident.learned=self.time;
-        self.hear_incident(to,incident,from,cause)
+        self.hear_incident(to,incident,from,cause);
     }
     /// Hands `holder` an incident that reached them by `said_by`'s word, and records the learning where it
     /// was one: the incident is new to them, or a root they had not heard from now supports it. Nothing is
@@ -102,12 +104,17 @@ impl World {
             }).collect();
             let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect();
             for (holder,incident) in arrivals {
-                let key=incident.key();self.hold_incident(holder,incident,Some(event));
-                for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
+                self.witness_incident(holder,incident,event);
             }
             self.presume_from_witnessing(&witnessed);
             }
         }
+    }
+    pub(crate) fn witness_incident(&mut self,holder:PlayerId,incident:Incident,event:EventId) {
+        if self.is_outsider(holder) {self.defer_effect(crate::company_effects::Effect::WitnessIncident {holder,incident,event});return;}
+        let key=incident.key();
+        self.hold_incident(holder,incident,Some(event));
+        for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
     }
     /// Whether two incidents are the same act laid to different doers: the same kind, day and person it was
     /// done to. Only an act that can be laid at another's door is ever in question, and only one done to
@@ -270,6 +277,26 @@ mod tests {
     }
     fn causes(event:&crate::state::ChronicleEvent)->Vec<EventId> {event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(cause)=>Some(cause),_=>None}).collect()}
     fn events_of<'a>(world:&'a World,name:&str)->Vec<&'a crate::state::ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).collect()}
+
+    #[test]
+    fn a_company_delivers_an_incident_with_its_learning_record_at_the_barrier() {
+        let mut world=town_world();
+        let (teller,hearer)=(PlayerId(0),PlayerId(1));
+        let held=seen(&mut world,teller,"stole",PlayerId(3),Some(PlayerId(4)));
+        let mut expected=world.clone();
+        expected.tell_incident(teller,hearer,held.clone(),None,None);
+        let before=world.players[hearer.index()].clone();
+        let events=world.chronicle.len();
+        let mut copy=world.company_copy_for(teller);
+        copy.tell_incident(teller,hearer,held,None,None);
+        assert_eq!(copy.players[hearer.index()],before);
+        assert_eq!(copy.chronicle.len(),events);
+        let effects=copy.finish_company_work();
+        drop(copy);world.settle_copies();
+        world.deliver_company_effects(*effects);
+        assert_eq!(world.players[hearer.index()],expected.players[hearer.index()]);
+        assert_eq!(world.chronicle,expected.chronicle);
+    }
 
     #[test]
     fn a_told_incident_reaches_the_hearer_as_told_one_hop_further_and_as_sure_as_a_fact_from_the_same_mouth() {

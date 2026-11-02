@@ -5,6 +5,7 @@ pub mod by_person;
 pub mod shared;
 pub mod event_queue;
 mod company_copy;
+mod company_effects;
 pub mod chance;
 pub mod renown;
 mod incidents;

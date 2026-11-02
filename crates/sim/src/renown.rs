@@ -117,7 +117,8 @@ impl World {
         for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
         for (group,removed) in touch.guilds_before {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
     }
-    fn change_guild_deeds(&mut self,group:GroupId,removed:u32,added:u32) {
+    pub(crate) fn change_guild_deeds(&mut self,group:GroupId,removed:u32,added:u32) {
+        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::GuildDeeds {group,removed,added});return;}
         if removed==added {return;}
         if group.index()>=self.guild_deed_totals.len() {self.guild_deed_totals.resize(group.index()+1,0);}
         let total=&mut self.guild_deed_totals[group.index()];
@@ -136,7 +137,8 @@ impl World {
         }
         totals
     }
-    fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
+    pub(crate) fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
+        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::Fame {person,removed,added});return;}
         if removed==added {return;}
         let total=&mut self.fame_totals[person.index()];
         *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
@@ -227,6 +229,7 @@ impl World {
         }
     }
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
+        if self.is_outsider(person) {self.defer_effect(crate::company_effects::Effect::WitnessDeed {event,person,deed});return;}
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
         if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&self.fame(person)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
