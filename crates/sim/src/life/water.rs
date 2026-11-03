@@ -172,7 +172,7 @@ impl World {
         }
         let line=drawn.expect("a roll under the total falls on a line");
         let shift=self.rod_shift(player);
-        if !self.take_water_claim(leader,id,water,episode,hour) {return;}
+        if stock>0&&!self.take_water_claim(leader,id,water,episode,hour) {return;}
         if let Some(bait)=line.bait {self.spend_bait(id,bait);}
         let named=def.named_fish==Some(line.fish);
         if named {
@@ -205,7 +205,7 @@ impl World {
             state.stock=state.stock.saturating_sub(1);state.tally.caught[rarity_of(&content,line.fish) as usize][usize::from(grade)-1]+=1;
             let caught=&mut self.players[id.index()].larder.angling.caught;*caught=caught.checked_add(1).expect("a catch count fits");
         }
-        if kept {self.note_water_catch(leader,id,water,episode,hour);}
+        if kept&&stock>0 {self.note_water_catch(leader,id,water,episode,hour);}
         if has_a_secret(line) && let Some(kind)=content.runtime.fact(FactName::FishRises) {
             self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
@@ -368,6 +368,36 @@ mod tests {
         world.complete_episode(id);world.queue.clear();world.decision_queue.clear();
         Ok(())
     }
+    #[test]
+    fn a_lucky_catch_from_an_empty_water_claims_nothing() {
+        let mut caught=0;
+        for seed in 0..8 {
+            let mut content=pack();
+            content.curves=crate::tests::shipped_pack().curves.clone();
+            content.waters[BANK.index()].catches.truncate(1);
+            content.waters[BANK.index()].catches[0].weight=1000;content.waters[BANK.index()].catches[0].bait=None;
+            content.waters[BANK.index()].named_fish=None;
+            content.angling.empty_at_novice=0;content.angling.empty_at_master=0;
+            content.renown.karma_limit=100;
+            let bite=content.chance_rules.iter().position(|rule|rule.kind==DrawKind::Bite).expect("fishing has a bite rule");
+            content.chance_rules[bite].lean=50;
+            content.resolve_runtime().unwrap();
+            let mut serial=World::new(&content,&a2_battle::BattlePack::default(),seed);
+            serial.queue.clear();serial.decision_queue.clear();
+            serial.players[ME.index()].body.location=FIELD;serial.players[ME.index()].renown.karma=100;
+            serial.waters[BANK.index()].stock=0;
+            assert_eq!(serial.apply(ME,Turn {acts:Vec::new(),action:Action::Fish {water:BANK,hours:6}}).action_failure,None);
+            let mut barrier=serial.clone();barrier.enable_barrier_with(4).unwrap();
+            serial.run_until(SimTime(360));barrier.run_until(SimTime(360));
+            caught+=held(&serial,ME,"minnow");
+            assert_eq!(serial.waters[BANK.index()].stock,0);
+            assert_eq!(*serial.waters,*barrier.waters);
+            assert!(serial.players.iter().eq(barrier.players.iter()));
+            assert_eq!((barrier.barrier.claims,barrier.barrier.claim_refusals),(0,0),"nothing is taken from an empty water");
+        }
+        assert!(caught>0,"luck lands a fish where the water has none to spare");
+    }
+
     #[test]
     fn isolated_failed_fishing_keeps_serial_bait_and_stock_behavior() {
         let mut content=pack();
