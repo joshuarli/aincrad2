@@ -163,6 +163,17 @@ obligations), dropping copies' private clones of shared tables (8 percent), `set
 the fame flush. That serial remainder alone exceeds the whole serial run, so the 2.5× gate
 needs cross-company commitment work and copy-on-write tables moved off the merge path, not
 further tuning. Paired behaviour is not yet run.
+The redesign's first part is in. One-person writes made outside their person's company wait in
+a barrier inbox and are received inside that company the next minute (`SAVE_FORMAT` 83);
+companies are the closure of raid and party ties; copies record the expedition rows they touch.
+Delivery fell from 23 to about 10 percent of the four-worker main thread. On 2k/10/20 seed 69
+four workers now take 37.8-38.9 s against 25.5 s serial (hash `62e0e50b3b7afc46`; 2k/10/3
+`926f9ac73f4fb2aa` at workers 1, 4 and 18; serial reference `c84245ce9b53c3d1`). Two walls
+remain. Company work costs about 2.5 times its serial CPU (64 s user on four workers), so the
+parallel section alone is about 18 s; and the serial remainder is about 20 s, led by dropping
+copies (whole-table clones of `items` and `expeditions` made on a one-row write),
+`settle_copies`, propagation `take_since` and the fame flush. Per-row copy-on-write for those
+tables changes `World` field types that the frozen history page reads.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
