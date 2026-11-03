@@ -98,6 +98,11 @@ Five serial 500/5/60 pairs retain the reference hash: median wall 25.17 / 25.18 
 (ranges 24.66-25.56 / 24.54-27.40), peak RSS 281.9 / 271.0 MiB. Readiness checks pass
 and swap stays flat. The six propagation cases and nine barrier cases pass; independent
 review finds no demonstrated P1/P2 defect.
+Recipe completion no longer forces a `garden` replay merely by setting and clearing its
+transient ingredient-use marker. A changed pointer is compared with the garden's original
+value before classifying it as a write. The regression merges one recipe to the exact
+serial world hash; all ten focused barrier cases pass. Actual garden changes still require
+a merge rule or a counted rerun.
 Next: classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor

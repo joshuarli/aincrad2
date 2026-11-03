@@ -139,8 +139,6 @@ impl SharedBase {
             lots: world.lots.clone(), garden: world.garden.clone(), cook_offs: world.cook_offs.clone(), patronage: world.patronage.clone(),
         }
     }
-    /// The shared parts a company's copy no longer shares. `presence`, `pending_wakes`,
-    /// `replay_checks` and `links` are derived or caches and are not state to merge.
     fn changed(&self, copy: &World) -> BTreeSet<&'static str> {
         let mut changed = BTreeSet::new();
         macro_rules! shared { ($($field:ident),* $(,)?) => { $(if !copy.$field.shares(&self.$field) { changed.insert(stringify!($field)); })* } }
@@ -148,7 +146,8 @@ impl SharedBase {
             items, parties, raids, standing, marriages, locations, bosses, floors, market, registries, wedding_events, fights,
             expeditions, told, outings, storylet_cooldowns, chartered, guild_deed_totals, episode_company,
             waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns,
-            apprenticeships, songs, traps, rooms, first_made, lots, garden, cook_offs, patronage);
+            apprenticeships, songs, traps, rooms, first_made, lots, cook_offs, patronage);
+        if !copy.garden.shares(&self.garden)&&copy.garden!=self.garden {changed.insert("garden");}
         if copy.active_encounters != self.active_encounters { changed.insert("active_encounters"); }
         if copy.live_episodes != self.live_episodes { changed.insert("live_episodes"); }
         if copy.episode_transitions != self.episode_transitions { changed.insert("episode_transitions"); }
@@ -207,7 +206,6 @@ fn mergeable(field: &'static str) -> bool {
         | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company")
 }
 
-/// The `World` fields a company's copy wrote, found without comparing whole values.
 fn changed_fields(base: &MinuteBase, copy: &World) -> BTreeSet<&'static str> {
     let mut changed = base.shared.changed(copy);
     macro_rules! people { ($($field:ident),* $(,)?) => { $(if !copy.$field.written().is_empty() { changed.insert(stringify!($field)); })* } }
@@ -866,6 +864,32 @@ mod tests {
         content.population.cast = false;
         content.resolve_runtime().unwrap();
         World::new(&content, crate::combat::tests::battle_pack(), seed)
+    }
+
+    #[test]
+    fn finishing_a_recipe_without_grown_ingredients_needs_no_serial_replay() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::Turn;
+        use crate::life::crafting::tests::{COOKING,TROUT,make,recipe};
+        let mut world=crate::life::crafting::tests::world(COOKING,250);
+        world.add_graded(PlayerId(0),TROUT,a2_content::making::PLAIN,1,Some(crate::ledger::Source::Found)).unwrap();
+        let action=make(recipe(&world,"skewer"));
+        assert_eq!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action}).action_failure,None);
+        world.time=world.players[0].activity.as_ref().unwrap().ends;
+        world.sync_fame_fixture();
+        let mut serial=world.clone();
+        serial.complete_episode(PlayerId(0));
+        let mut copy=world.company_copy_for(PlayerId(0));
+        let base=super::MinuteBase::of(&world);
+        copy.complete_episode(PlayerId(0));
+        let company=copy.finish_company_work_checked().unwrap();
+        let changed=super::changed_fields(&base,&copy);
+        assert!(changed.iter().all(|field|super::mergeable(field)),"the recipe can merge without replay: {changed:?}");
+        world.absorb_company(&base,&mut copy,&changed).unwrap();
+        drop(copy);drop(base);
+        world.deliver_company_effects(*company);
+        world.settle_copies();
+        assert_eq!(world.hash(),serial.hash());
     }
 
     #[test]
