@@ -1,157 +1,831 @@
-use std::cell::RefCell;
-use std::collections::BTreeMap;
+//! The minute barrier: companies run on copies of the minute-start world and the barrier
+//! merges what they wrote, in company order, so a run does not depend on which worker ran a
+//! company. A serial world never enters this module; its scheduler is unchanged.
 
+use std::collections::{BTreeMap, BTreeSet};
+
+use a2_base::ids::{EventId, Minted, MintedId, PlayerId, RecipeId, Rewrite, HoldsIds};
+use a2_base::SimTime;
+
+use crate::company_effects::CompanyWork;
+use crate::shared::Shared;
+use crate::state::{EventKind, ItemInstance};
 use crate::world::World;
 
-macro_rules! world_fields {
-    ($callback:ident!($($head:tt)*)) => { $callback!($($head)*
-        continuations, company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
-        live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
-        external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp,
-        time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue,
-        chronicle, chronicle_keeping, services, registries, fame_totals, fame_days, fame_start_days, goal_events,
-        career_events, wedding_events, fights, fight_count, expeditions, expedition_count, told, outings, propagation,
-        storylet_cooldowns, ended, input_log, pending, pending_battle, battle_inputs, decision_queue, next_episode,
-        money_initial, money_sources, money_sinks, tallies, ledger, tuning_trace, decision_scratch, live_commitments,
-        chartered, guild_deed_totals, presence, wanted_board, episode_company, pending_wakes, replay_checks,
-        waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns,
-        weather, apprenticeships, songs, weather_history, weather_day, traps, rooms, first_made, made_best, lots, garden,
-        cook_offs, patronage, trace_player, traced, traces, content, battle, telling, links,
-    ) };
-}
-
-macro_rules! changed {
-    ($kind:path; $before:ident, $after:ident; $($field:ident),* $(,)?) => {{
-        let $kind {$($field: _),*} = $before;
-        let mut changed = Vec::new();
-        $(if $before.$field != $after.$field { changed.push(stringify!($field)); })*
-        changed
-    }};
-}
-
-macro_rules! clone_times {
-    ($world:ident, $times:ident; $($field:ident),* $(,)?) => {{
-        $(let started = std::time::Instant::now(); let copy = $world.$field.clone(); let took = started.elapsed(); let _ = std::hint::black_box(copy);
-        *$times.entry(stringify!($field)).or_default() += u64::try_from(took.as_nanos()).expect("a clone's time fits");)*
-    }};
-}
-
-/// What a serial run's company units wrote: for each `World` field, how many units changed it,
-/// and how many people outside the acting company a unit changed.
+/// Whether a run takes its minutes at the barrier, and what the barrier cost.
 #[derive(Clone, Debug, Default)]
-pub struct Census {
+pub struct BarrierState {
+    pub enabled: bool,
+    pub workers: usize,
+    pub minutes: u64,
     pub units: u64,
-    pub fields: BTreeMap<&'static str, u64>,
-    pub units_writing_outsiders: u64,
-    pub outsiders_written: u64,
-    pub units_changing_company: u64,
-    pub outsider_fields: BTreeMap<&'static str, u64>,
-    pub rehearsal: Rehearsal,
+    pub merged: u64,
+    pub fell_back: u64,
+    pub fallback_fields: BTreeMap<&'static str, u64>,
+    pub late_decisions: u64,
+    /// Whether a minute's companies are running or its effects are being delivered.
+    pub minute_active: bool,
+    /// Holders whose name contributions this minute changed, with what they lent at its start.
+    pub fame_holders: BTreeMap<PlayerId, crate::renown::HeldNames>,
 }
-/// Each company unit run first on a company's copy of the world, then on the world itself.
-#[derive(Clone, Debug, Default)]
-pub struct Rehearsal {
-    pub units: u64,
-    pub copy_nanos: u64,
-    pub copied_run_nanos: u64,
-    pub run_nanos: u64,
-    /// What cloning each field whole took, summed over the units.
-    pub clone_nanos: BTreeMap<&'static str, u64>,
-    /// The fields a copy ended with other than the world did, by how many units.
-    pub differed: BTreeMap<&'static str, u64>,
-}
+/// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
+pub(crate) fn note_fame_holder(world: &mut World, holder: PlayerId, before: crate::renown::HeldNames) { world.barrier.fame_holders.entry(holder).or_insert(before); }
+impl PartialEq for BarrierState { fn eq(&self, _: &Self) -> bool { true } }
+impl Eq for BarrierState {}
 
-thread_local! {
-    static CENSUS: RefCell<Option<Census>> = const { RefCell::new(None) };
+/// One piece of a company's due work in a minute.
+#[derive(Clone, Copy)]
+pub(crate) enum Unit {
+    Decide(PlayerId),
+    Wake { player: PlayerId, generation: u32, time: SimTime, seq: u64 },
 }
 
-/// Runs `operation` with every company unit compared against a copy of the world taken before it.
-pub fn take_census<R>(operation: impl FnOnce() -> R) -> (R, Census) {
-    CENSUS.with(|cell| {
-        let mut slot = cell.borrow_mut();
-        assert!(slot.is_none(), "censuses cannot nest");
-        *slot = Some(Census::default());
-    });
-    let result = operation();
-    let census = CENSUS.with(|cell| cell.borrow_mut().take().expect("the census is still installed"));
-    (result, census)
+/// Where a company's local ids go: its `n`th id of a kind, minted from `base[kind]`, becomes
+/// `first[kind] + n`. Ids below the base are the ones the company started with and stay put.
+#[derive(Clone, Copy, Debug)]
+struct Shifted { first: [u32; Minted::COUNT], base: [u32; Minted::COUNT] }
+impl Rewrite for Shifted {
+    fn id<I: MintedId>(&self, id: I) -> I {
+        let kind = I::KIND as usize;
+        let bits = id.bits();
+        if bits < self.base[kind] { return id; }
+        let placed = self.first[kind].checked_add(bits - self.base[kind]).filter(|placed| *placed < (1 << 31));
+        I::from_bits(placed.unwrap_or_else(|| panic!("{:?} ids stay under 2^31", I::KIND)))
+    }
 }
 
-pub(crate) struct Before {world: Box<World>, members: Vec<u32>, company: a2_base::ids::PlayerId, rehearsed: Option<Rehearsed>}
-struct Rehearsed {world: Box<World>, copy: std::time::Duration, run: std::time::Duration, started: std::time::Instant}
-
-pub(crate) fn before(world: &mut World, actor: a2_base::ids::PlayerId, rehearse: Option<&dyn Fn(&mut World)>) -> Option<Before> {
-    if !CENSUS.with(|cell| cell.borrow().is_some()) { return None; }
-    let rehearsed = rehearse.map(|unit| {
-        let started = std::time::Instant::now();
-        let mut copy = world.company_copy();
-        let copied = started.elapsed();
-        unit(&mut copy);
-        let run = started.elapsed() - copied;
-        let world_after = detached(copy);
-        world.settle_copies();
-        Rehearsed {world: Box::new(world_after), copy: copied, run, started: std::time::Instant::now()}
-    });
-    if rehearsed.is_some() { CENSUS.with(|cell| { let mut slot = cell.borrow_mut(); let times = &mut slot.as_mut().expect("a census is installed").rehearsal.clone_nanos; world_fields!(clone_times!(world, times;)); }); }
-    let snapshot = Box::new(world.clone());
-    let mut rehearsed = rehearsed;
-    if let Some(rehearsed) = &mut rehearsed { rehearsed.started = std::time::Instant::now(); }
-    Some(Before {world: snapshot, members: world.company_members(actor), company: world.acting_company(actor), rehearsed})
+/// The shared parts of the world as the minute began, by pointer: a company copy that still
+/// shares one of these wrote nothing through it.
+struct SharedBase {
+    work: Shared<crate::bridge::work::Work>,
+    active_encounters: Shared<Vec<crate::encounters::ActiveEncounter>>,
+    live_episodes: Shared<Vec<crate::encounters::EpisodeContinuation>>,
+    episode_transitions: Shared<Vec<crate::lifecycle::EpisodeTransition>>,
+    encounter_boundaries: Shared<Vec<crate::encounters::PendingBoundary>>,
+    crimes: Shared<crate::crime::CrimeState>,
+    violence: Shared<crate::violence::ViolenceState>,
+    moments: Shared<Vec<crate::life::whimsy::MomentState>>,
+    groups: Shared<Vec<crate::guilds::Group>>,
+    items: Shared<Vec<ItemInstance>>,
+    parties: Shared<Vec<crate::state::Party>>,
+    raids: Shared<Vec<crate::state::Raid>>,
+    standing: Shared<crate::state::CommitmentHistory>,
+    marriages: Shared<Vec<a2_protocol::MarriageStatus>>,
+    locations: Shared<Vec<crate::state::LocationState>>,
+    bosses: Shared<Vec<crate::state::BossState>>,
+    floors: Shared<Vec<crate::state::FloorState>>,
+    market: Shared<Vec<Vec<u32>>>,
+    registries: Shared<Vec<crate::renown::RegistryBoard>>,
+    wedding_events: Shared<Vec<EventId>>,
+    fights: Shared<Vec<crate::bridge::FightRecord>>,
+    expeditions: Shared<Vec<crate::expedition::Expedition>>,
+    told: Shared<Vec<a2_base::ids::ExpeditionId>>,
+    outings: Shared<crate::expedition::OutingCounts>,
+    storylet_cooldowns: Shared<BTreeMap<(a2_base::ids::StoryletId, [u32; 4]), SimTime>>,
+    chartered: Shared<Vec<a2_base::ids::GroupId>>,
+    guild_deed_totals: Shared<Vec<u32>>,
+    episode_company: Shared<crate::attribution::EpisodeCompany>,
+    waiting_parties: Shared<crate::social::WaitingParties>,
+    combat_metrics: Shared<crate::state::CombatMetrics>,
+    misinformation_metrics: Shared<crate::state::MisinformationMetrics>,
+    waters: Shared<Vec<crate::life::WaterState>>,
+    game: Shared<Vec<crate::life::game::GameStock>>,
+    chests: Shared<Vec<crate::life::ChestState>>,
+    batches: Shared<Vec<crate::life::Batch>>,
+    dwellings: Shared<Vec<crate::life::DwellingState>>,
+    taverns: Shared<Vec<crate::life::Tavern>>,
+    apprenticeships: Shared<Vec<crate::life::making::apprenticeship::Term>>,
+    songs: Shared<Vec<crate::life::songs::Song>>,
+    traps: Shared<Vec<crate::dungeon::TrapState>>,
+    rooms: Shared<Vec<crate::dungeon::RoomState>>,
+    first_made: Shared<Vec<RecipeId>>,
+    lots: Shared<Vec<crate::life::Lot>>,
+    garden: Shared<crate::life::garden::Gardens>,
+    cook_offs: Shared<Vec<crate::life::larder::feast::CookOff>>,
+    patronage: Shared<crate::life::patronage::Patronage>,
 }
-
-fn detached(mut copy: World) -> World {
-    macro_rules! own { ($($field:ident),*) => { $(copy.$field = copy.$field.iter().cloned().collect();)* } }
-    own!(continuations, players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
-    copy.chronicle = copy.chronicle.detached();
-    copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
-    copy.services = copy.services.detached();
-    copy
-}
-
-pub(crate) fn after(before: Option<Before>, world: &World) {
-    let Some(Before {world: before, members, company, rehearsed}) = before else { return };
-    let rehearsal = rehearsed.map(|rehearsed| {
-        let real = rehearsed.started.elapsed();
-        (changed_fields(&rehearsed.world, world), rehearsed.copy, rehearsed.run, real)
-    });
-    let changed = changed_fields(&before, world);
-    let written: Vec<(&crate::state::Player, &crate::state::Player)> = before.players.iter().zip(world.players.iter()).enumerate()
-        .filter(|(index, (was, is))| was != is && !members.contains(&u32::try_from(*index).expect("ids fit")))
-        .map(|(_, pair)| pair).collect();
-    let outsiders = written.len() as u64;
-    let outsider_fields: Vec<&'static str> = written.iter().flat_map(|(was, is)| changed_player_fields(was, is)).collect();
-    let moved = members.iter().any(|member| world.acting_company(a2_base::ids::PlayerId(*member)) != company);
-    CENSUS.with(|cell| {
-        let mut slot = cell.borrow_mut();
-        let census = slot.as_mut().expect("a census is installed");
-        census.units += 1;
-        for field in changed { *census.fields.entry(field).or_default() += 1; }
-        if outsiders > 0 { census.units_writing_outsiders += 1; census.outsiders_written += outsiders; }
-        if moved { census.units_changing_company += 1; }
-        for field in outsider_fields { *census.outsider_fields.entry(field).or_default() += 1; }
-        if let Some((differed, copy, run, real)) = rehearsal {
-            let nanos = |time: std::time::Duration| u64::try_from(time.as_nanos()).expect("a unit's time fits");
-            let rehearsal = &mut census.rehearsal;
-            rehearsal.units += 1;
-            rehearsal.copy_nanos += nanos(copy);
-            rehearsal.copied_run_nanos += nanos(run);
-            rehearsal.run_nanos += nanos(real);
-            for field in differed { *rehearsal.differed.entry(field).or_default() += 1; }
+impl SharedBase {
+    fn of(world: &World) -> Self {
+        Self {
+            work: world.work.clone(), active_encounters: world.active_encounters.clone(), live_episodes: world.live_episodes.clone(),
+            episode_transitions: world.episode_transitions.clone(), encounter_boundaries: world.encounter_boundaries.clone(),
+            crimes: world.crimes.clone(), violence: world.violence.clone(), moments: world.moments.clone(), groups: world.groups.clone(),
+            items: world.items.clone(), parties: world.parties.clone(), raids: world.raids.clone(), standing: world.standing.clone(),
+            marriages: world.marriages.clone(), locations: world.locations.clone(), bosses: world.bosses.clone(), floors: world.floors.clone(),
+            market: world.market.clone(), registries: world.registries.clone(), wedding_events: world.wedding_events.clone(),
+            fights: world.fights.clone(), expeditions: world.expeditions.clone(), told: world.told.clone(), outings: world.outings.clone(),
+            storylet_cooldowns: world.storylet_cooldowns.clone(),
+            chartered: world.chartered.clone(), guild_deed_totals: world.guild_deed_totals.clone(),
+            episode_company: world.episode_company.clone(),
+            waiting_parties: world.waiting_parties.clone(), combat_metrics: world.combat_metrics.clone(), misinformation_metrics: world.misinformation_metrics.clone(),
+            waters: world.waters.clone(), game: world.game.clone(), chests: world.chests.clone(), batches: world.batches.clone(),
+            dwellings: world.dwellings.clone(), taverns: world.taverns.clone(), apprenticeships: world.apprenticeships.clone(),
+            songs: world.songs.clone(), traps: world.traps.clone(), rooms: world.rooms.clone(), first_made: world.first_made.clone(),
+            lots: world.lots.clone(), garden: world.garden.clone(), cook_offs: world.cook_offs.clone(), patronage: world.patronage.clone(),
         }
-    });
+    }
+    /// The shared parts a company's copy no longer shares. `presence`, `pending_wakes`,
+    /// `replay_checks` and `links` are derived or caches and are not state to merge.
+    fn changed(&self, copy: &World) -> BTreeSet<&'static str> {
+        let mut changed = BTreeSet::new();
+        macro_rules! shared { ($($field:ident),* $(,)?) => { $(if !copy.$field.shares(&self.$field) { changed.insert(stringify!($field)); })* } }
+        shared!(work, crimes, violence, moments, groups,
+            items, parties, raids, standing, marriages, locations, bosses, floors, market, registries, wedding_events, fights,
+            expeditions, told, outings, storylet_cooldowns, chartered, guild_deed_totals, episode_company,
+            waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns,
+            apprenticeships, songs, traps, rooms, first_made, lots, garden, cook_offs, patronage);
+        if copy.active_encounters != self.active_encounters { changed.insert("active_encounters"); }
+        if copy.live_episodes != self.live_episodes { changed.insert("live_episodes"); }
+        if copy.episode_transitions != self.episode_transitions { changed.insert("episode_transitions"); }
+        if copy.encounter_boundaries != self.encounter_boundaries { changed.insert("encounter_boundaries"); }
+        changed
+    }
 }
 
-fn changed_fields(before: &World, after: &World) -> Vec<&'static str> {
-    world_fields!(changed!(World; before, after;))
+/// What the world held when the minute's companies were copied, for the merge rules that need
+/// a delta rather than a pointer: counters and the append-only tails.
+struct MinuteBase {
+    shared: SharedBase,
+    tallies: crate::instrumentation::Tallies,
+    ledger: crate::ledger::Ledger,
+    money_sources: u64,
+    money_sinks: u64,
+    combat_metrics: crate::state::CombatMetrics,
+    misinformation_metrics: crate::state::MisinformationMetrics,
+    chronicle_len: usize,
+    propagation_len: usize,
+    decision_queue: Vec<PlayerId>,
+    items_len: usize,
+    lots_len: usize,
+    fights_len: usize,
+    expeditions_len: usize,
+    work_count: u32,
+    next_episode: u32,
+    fight_count: u32,
+    expedition_count: u32,
+    seq: u64,
+    made_best: [u8; crate::life::crafting::CRAFTS.len()],
+    ended: Option<crate::state::EndReason>,
+}
+impl MinuteBase {
+    fn of(world: &World) -> Self {
+        Self {
+            shared: SharedBase::of(world), tallies: world.tallies.clone(), ledger: world.ledger.clone(),
+            money_sources: world.money_sources, money_sinks: world.money_sinks,
+            combat_metrics: (*world.combat_metrics).clone(), misinformation_metrics: (*world.misinformation_metrics).clone(),
+            chronicle_len: world.chronicle.len(), propagation_len: world.propagation.len(),
+            decision_queue: world.decision_queue.clone(), items_len: world.items.len(), lots_len: world.lots.len(),
+            fights_len: world.fights.len(), expeditions_len: world.expeditions.len(), work_count: world.work.count,
+            next_episode: world.next_episode, fight_count: world.fight_count, expedition_count: world.expedition_count, seq: world.seq,
+            made_best: world.made_best, ended: world.ended.clone(),
+        }
+    }
 }
 
-fn changed_player_fields(before: &crate::state::Player, after: &crate::state::Player) -> Vec<&'static str> {
-    changed!(crate::state::Player; before, after;
-        id, name, gender, controller, life, body, activity, wake_gen, group, party, raid, settling, expedition, wallet, policy,
-        inventory, unique_items, weapon, armor, slots, proficiency, traits, base_traits, trait_drift, pending_drift, drift_week,
-        drift_week_day, wealth_loss_active, knowledge_sales, renown, romance, beliefs, incidents, impressions, relations,
-        standing, quests, completed_quests, map, explored_locations, rewarded_discoveries, failures, last_inn, episode_damage,
-        episode_remedies, whimsy, fighting, nerve, mind, last_outcome, cognition, wealth_history, last_review_day, conditions,
-        habits, sheet, making, larder, home, apothecary, medicine, counter, days, scene,
-    )
+/// A field a company's copy may change and the barrier may merge.
+fn mergeable(field: &'static str) -> bool {
+    matches!(field,
+        "players" | "continuations" | "wallet_debits" | "external_consent" | "encounter_owners" | "fame_totals" | "fame_days"
+        | "fame_start_days" | "goal_events" | "career_events" | "tallies" | "ledger" | "money_sources" | "money_sinks"
+        | "combat_metrics" | "misinformation_metrics" | "chronicle" | "services" | "propagation" | "queue" | "decision_queue"
+        | "next_episode" | "fight_count" | "expedition_count" | "seq" | "items" | "lots" | "fights" | "expeditions" | "told"
+        | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company")
+}
+
+/// The `World` fields a company's copy wrote, found without comparing whole values.
+fn changed_fields(base: &MinuteBase, copy: &World) -> BTreeSet<&'static str> {
+    let mut changed = base.shared.changed(copy);
+    macro_rules! people { ($($field:ident),* $(,)?) => { $(if !copy.$field.written().is_empty() { changed.insert(stringify!($field)); })* } }
+    people!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+    if !copy.chronicle.recorded().is_empty() { changed.insert("chronicle"); }
+    if !copy.services.recorded().is_empty() { changed.insert("services"); }
+    if copy.propagation.len() != base.propagation_len { changed.insert("propagation"); }
+    if !copy.queue.changes().0.is_empty() || !copy.queue.changes().1.is_empty() { changed.insert("queue"); }
+    if copy.decision_queue != base.decision_queue { changed.insert("decision_queue"); }
+    if copy.tallies != base.tallies { changed.insert("tallies"); }
+    if copy.ledger != base.ledger { changed.insert("ledger"); }
+    if copy.money_sources != base.money_sources { changed.insert("money_sources"); }
+    if copy.money_sinks != base.money_sinks { changed.insert("money_sinks"); }
+    if copy.next_episode != base.next_episode { changed.insert("next_episode"); }
+    if copy.fight_count != base.fight_count { changed.insert("fight_count"); }
+    if copy.expedition_count != base.expedition_count { changed.insert("expedition_count"); }
+    if copy.seq != base.seq { changed.insert("seq"); }
+    if copy.made_best != base.made_best { changed.insert("made_best"); }
+    if copy.ended != base.ended { changed.insert("ended"); }
+    changed
+}
+
+impl World {
+    /// Makes this run take its minutes at a barrier between companies.
+    pub fn enable_barrier(&mut self) -> Result<(), String> {
+        let workers = match std::env::var("A2_WORKERS") {
+            Ok(value) => value.parse::<usize>().ok().filter(|workers| *workers > 0).ok_or_else(|| format!("A2_WORKERS must be a positive integer, not `{value}`"))?,
+            Err(std::env::VarError::NotPresent) => 8,
+            Err(error) => return Err(format!("A2_WORKERS: {error}")),
+        };
+        self.enable_barrier_with(workers)
+    }
+    /// As `enable_barrier`, on an explicit worker count.
+    pub fn enable_barrier_with(&mut self, workers: usize) -> Result<(), String> {
+        if workers == 0 { return Err("a barrier needs at least one worker".into()); }
+        if self.pending.is_some() { return Err("barrier mode cannot start with a pending decision".into()); }
+        if self.players.iter().any(|player| matches!(player.controller, crate::Controller::External(_))) {
+            return Err("barrier mode has no external controllers; every person decides for themself".into());
+        }
+        if self.trace_player.is_some() || !self.traced.is_empty() { return Err("barrier mode does not trace decisions".into()); }
+        if self.live_encounters { return Err("barrier mode does not run live encounters".into()); }
+        if self.tuning_trace.is_some() { return Err("barrier mode does not keep tuning traces".into()); }
+        self.barrier.enabled = true;
+        self.barrier.workers = workers;
+        Ok(())
+    }
+    pub fn barrier_enabled(&self) -> bool { self.barrier.enabled }
+    pub fn barrier_report(&self) -> &BarrierState { &self.barrier }
+    /// How many worker threads this build may use.
+    pub fn barrier_workers(&self) -> usize { self.barrier.workers }
+
+    /// Runs the next due work as minute batches: outside events serially, then each due
+    /// company on its own copy, then the merge in company order.
+    pub(crate) fn advance_barrier(&mut self, until: SimTime, budget: u32, stop_after_fallen: Option<usize>) -> (u32, bool) {
+        let mut work = 0u32;
+        let mut stopped = false;
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        loop {
+            if work >= budget || self.ended.is_some() || self.pending.is_some() { break; }
+            if until.0 == u32::MAX { break; }
+            if self.pending.is_none() && self.violence.pending.is_some() { self.service_player_battle(); work = work.saturating_add(1); continue; }
+            if let Some(before) = stop_after_fallen && self.decision_queue.is_empty()
+                && self.queue.first_key_value().is_none_or(|((at, _), _)| *at > self.time) && self.floor_bosses_fallen() > before { stopped = true; break; }
+            let next_queue = self.queue.first_key_value().map(|((at, _), _)| *at);
+            let due_decisions = !self.decision_queue.is_empty();
+            if !due_decisions && next_queue.is_none_or(|at| at > until) {
+                if self.time < until { self.move_clock(until); }
+                break;
+            }
+            if let Some(at) = next_queue && at > self.time && at <= until { self.move_clock(at); }
+            if self.time > until { break; }
+            work = work.saturating_add(self.barrier_minute());
+            if self.queue.first_key_value().is_some_and(|((at, _), _)| *at <= self.time) { continue; }
+            if !self.decision_queue.is_empty() {
+                let next = SimTime(self.time.0.checked_add(1).expect("barrier minute fits"));
+                if next <= until { self.move_clock(next); } else { break; }
+            }
+        }
+        #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        (work, stopped)
+    }
+
+    /// One minute: outside events, then every company due, then the merge in company order.
+    fn barrier_minute(&mut self) -> u32 {
+        let minute = self.time;
+        self.barrier.minute_active = true;
+        let mut companies: BTreeMap<PlayerId, Vec<Unit>> = BTreeMap::new();
+        let mut work = 0u32;
+        // Every queued event due at this minute. Companies' wakes are units; everything else is
+        // the serial remainder and runs now, before the minute's copies are taken.
+        loop {
+            let Some(((due, _), _)) = self.queue.first_key_value() else { break; };
+            if *due > minute { break; }
+            let ((due, seq), event) = self.queue.pop_first().expect("the queue holds the event");
+            self.pending_wakes.dequeued(&event);
+            self.move_clock(due);
+            match event {
+                EventKind::Wake { player, generation } => {
+                    work = work.saturating_add(1);
+                    let leader = self.acting_company(player);
+                    companies.entry(leader).or_default().push(Unit::Wake { player, generation, time: due, seq });
+                }
+                event => { self.dispatch_event(due, seq, event); work = work.saturating_add(1); }
+            }
+        }
+        let due = std::mem::take(&mut self.decision_queue);
+        for player in due {
+            work = work.saturating_add(1);
+            let leader = self.acting_company(player);
+            companies.entry(leader).or_default().push(Unit::Decide(player));
+        }
+        if companies.is_empty() { return work; }
+        self.barrier.minutes = self.barrier.minutes.checked_add(1).expect("barrier minute count fits");
+        let base = MinuteBase::of(self);
+        let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
+        for (leader, units) in companies {
+            let mut ordered = units;
+            ordered.sort_by_key(|unit| match unit { Unit::Decide(_) => (0, 0), Unit::Wake { seq, .. } => (1, *seq) });
+            let copy = self.company_copy_for(leader);
+            copies.push((leader, ordered, copy));
+        }
+        // Largest companies first keeps the slowest worker from being handed the largest company last.
+        copies.sort_by_key(|(leader, units, _)| (std::cmp::Reverse(units.len()), *leader));
+        let results = a2_base::native_parallel::map_with_workers(&copies, &|(leader, units, copy)| {
+            let mut run = copy.clone();
+            for unit in units { run.run_company_unit(*unit); }
+            let company = run.finish_company_work_checked();
+            (*leader, units.clone(), company.map(|company| (run, company)), units.len())
+        }, self.barrier.workers);
+        drop(copies);
+        let mut results: Vec<(PlayerId, Vec<Unit>, Result<(World, Box<CompanyWork>), usize>, usize)> = results;
+        results.sort_by_key(|(leader, _, _, _)| *leader);
+        let mut deliveries: Vec<Box<CompanyWork>> = Vec::new();
+        for (leader, units, result, count) in results {
+            self.barrier.units = self.barrier.units.checked_add(u64::try_from(count).expect("unit count fits")).expect("barrier unit count fits");
+            match result {
+                Ok((mut copy, company)) => {
+                    let changed = changed_fields(&base, &copy);
+                    let unsupported = changed.iter().find(|field| !mergeable(field)).copied();
+                    if let Some(field) = unsupported {
+                        self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
+                        *self.barrier.fallback_fields.entry(field).or_default() += 1;
+                        drop(copy); drop(company);
+                        deliveries.push(self.run_company_on_world(leader, &units));
+                    } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed) {
+                        self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
+                        *self.barrier.fallback_fields.entry(field).or_default() += 1;
+                        drop(copy); drop(company);
+                        deliveries.push(self.run_company_on_world(leader, &units));
+                    } else {
+                        self.barrier.merged = self.barrier.merged.checked_add(1).expect("merge count fits");
+                        drop(copy);
+                        deliveries.push(company);
+                    }
+                }
+                Err(_) => {
+                    self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
+                    *self.barrier.fallback_fields.entry("outsider").or_default() += 1;
+                    deliveries.push(self.run_company_on_world(leader, &units));
+                }
+            }
+        }
+        for company in &deliveries { for (holder, before) in &company.fame { self.barrier.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
+        for company in deliveries { self.deliver_company_effects(*company); }
+        self.flush_fame_holders();
+        self.barrier.minute_active = false;
+        self.settle_copies();
+        work
+    }
+
+    fn run_company_unit(&mut self, unit: Unit) {
+        match unit {
+            Unit::Decide(player) => { self.decide_player(player); }
+            Unit::Wake { player, generation, time, seq } => { self.wake_player(player, generation, time, seq); }
+        }
+    }
+
+    /// A unit whose copy the barrier will not merge runs serially on the world, still queueing
+    /// its effects as a company so its outsider writes cross the barrier.
+    /// Reckons each holder's name contributions once, from the minute's merged beliefs.
+    fn flush_fame_holders(&mut self) {
+        let holders = std::mem::take(&mut self.barrier.fame_holders);
+        self.barrier.minute_active = false;
+        for (holder, before) in holders { self.update_held_fame(holder, before); }
+    }
+
+    fn run_company_on_world(&mut self, leader: PlayerId, units: &[Unit]) -> Box<CompanyWork> {
+        let members = self.company_members(leader);
+        assert!(self.company_work.is_none(), "the barrier owns company work");
+        self.company_work = Some(Box::new(CompanyWork::new(members)));
+        for unit in units { self.run_company_unit(*unit); }
+        self.company_work.take().expect("the fallback's company work is active")
+    }
+
+    /// Places every id the copy minted and applies its state to the world. Every merge conflict
+    /// is settled before the first write, so a company the barrier cannot merge leaves the world
+    /// as it found it and can run again on it.
+    fn absorb_company(&mut self, base: &MinuteBase, copy: &mut World, changed: &BTreeSet<&'static str>) -> Result<(), &'static str> {
+        macro_rules! conflicts { ($($field:ident),* $(,)?) => { $(if copy.$field.conflicts(&self.$field) { return Err(stringify!($field)); })* } }
+        conflicts!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        let tallies = copy.tallies.tracked_delta(&base.tallies).map_err(|_| "tallies")?;
+        let ledger = copy.ledger.delta(&base.ledger).map_err(|_| "ledger")?;
+        let money_sources = copy.money_sources.checked_sub(base.money_sources).ok_or("money_sources")?;
+        let money_sinks = copy.money_sinks.checked_sub(base.money_sinks).ok_or("money_sinks")?;
+        let next_episode = copy.next_episode.checked_sub(base.next_episode).ok_or("next_episode")?;
+        let fight_count = copy.fight_count.checked_sub(base.fight_count).ok_or("fight_count")?;
+        let expedition_count = copy.expedition_count.checked_sub(base.expedition_count).ok_or("expedition_count")?;
+        let work = if changed.contains("work") { Some(WorkAddition::of(base, copy)?) } else { None };
+        if changed.contains("items") && !prefix_mergeable(&self.items, &base.shared.items, &copy.items) { return Err("items"); }
+        if changed.contains("lots") && !prefix_mergeable(&self.lots, &base.shared.lots, &copy.lots) { return Err("lots"); }
+        if changed.contains("storylet_cooldowns") && !self.storylet_cooldowns.shares(&base.shared.storylet_cooldowns) { return Err("storylet_cooldowns"); }
+        let outings = if changed.contains("outings") { Some(add_outings(&self.outings, &base.shared.outings, &copy.outings).map_err(|_| "outings")?) } else { None };
+        self.money_sources.checked_add(money_sources).ok_or("money_sources")?;
+        self.money_sinks.checked_add(money_sinks).ok_or("money_sinks")?;
+        self.next_episode.checked_add(next_episode).ok_or("next_episode")?;
+        self.fight_count.checked_add(fight_count).ok_or("fight_count")?;
+        self.expedition_count.checked_add(expedition_count).ok_or("expedition_count")?;
+        if let Some(work) = &work {
+            self.work.count.checked_add(work.count).ok_or("work")?;
+            self.work.cooking.checked_add(work.cooking).ok_or("work")?;
+            self.work.fishing.checked_add(work.fishing).ok_or("work")?;
+            self.work.stalking.checked_add(work.stalking).ok_or("work")?;
+        }
+        let shift = self.placement(base);
+        copy.rewrite_company_ids(&shift, changed);
+        for (index, after) in copy.players.written() {
+            let before = crate::presence::PresenceFacts::of(&self.players[*index]);
+            let after = crate::presence::PresenceFacts::of(after);
+            self.presence.reflect(before, after);
+        }
+        macro_rules! absorb { ($($field:ident),* $(,)?) => { $(let written=copy.$field.take_written();self.$field.absorb(written).expect("company conflicts were checked");)* } }
+        absorb!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        self.tallies.absorb_delta(&tallies).expect("barrier tally deltas only grow");
+        self.ledger.accumulate(&ledger).expect("barrier ledger deltas only grow");
+        self.money_sources = self.money_sources.checked_add(money_sources).expect("money sources were checked");
+        self.money_sinks = self.money_sinks.checked_add(money_sinks).expect("money sinks were checked");
+        self.combat_metrics.absorb(&base.combat_metrics, &copy.combat_metrics).expect("barrier combat metrics only grow");
+        absorb_misinformation(&mut self.misinformation_metrics, &base.misinformation_metrics, &copy.misinformation_metrics).expect("barrier misinformation metrics only grow");
+        self.next_episode = self.next_episode.checked_add(next_episode).expect("episode ids were checked");
+        self.fight_count = self.fight_count.checked_add(fight_count).expect("fight ids were checked");
+        self.expedition_count = self.expedition_count.checked_add(expedition_count).expect("expedition ids were checked");
+        for event in copy.chronicle.recorded() { self.chronicle.push(event.clone()); }
+        let services: Vec<_> = copy.services.recorded().to_vec();
+        self.services.absorb(services);
+        for mut record in copy.propagation.take_since(base.propagation_len) { record.rewrite_source(&shift); self.propagation.push(record); }
+        self.absorb_queue(base, copy);
+        self.decision_queue.extend(copy.decision_queue.iter().copied());
+        if changed.contains("items") { self.absorb_items(base, copy); }
+        if changed.contains("lots") { self.absorb_lots(base, copy); }
+        if changed.contains("fights") { self.absorb_fights(base, copy); }
+        if changed.contains("expeditions") || changed.contains("told") { self.absorb_expeditions(base, copy); }
+        if let Some(outings) = outings { self.outings = Shared::from(outings); }
+        if let Some(work) = work { self.absorb_work(copy, work); }
+        if changed.contains("first_made") {
+            let mut made: Vec<RecipeId> = self.first_made.iter().copied().chain(copy.first_made.iter().copied()).collect();
+            made.sort_unstable();
+            made.dedup();
+            self.first_made = Shared::from(made);
+        }
+        for (held, made) in self.made_best.iter_mut().zip(copy.made_best) { *held = (*held).max(made); }
+        if changed.contains("storylet_cooldowns") { self.storylet_cooldowns = copy.storylet_cooldowns.clone(); }
+        if changed.contains("episode_company") { self.episode_company = copy.episode_company.clone(); }
+        Ok(())
+    }
+
+    fn placement(&self, base: &MinuteBase) -> Shifted {
+        Shifted {
+            first: [
+                u32::try_from(self.chronicle.len()).expect("chronicle fits"), self.next_episode, self.fight_count, self.expedition_count,
+                u32::try_from(self.items.len()).expect("items fit"), u32::try_from(self.lots.len()).expect("lots fit"), self.work.count,
+            ],
+            base: [
+                u32::try_from(base.chronicle_len).expect("chronicle fits"), base.next_episode, base.fight_count, base.expedition_count,
+                u32::try_from(base.items_len).expect("items fit"), u32::try_from(base.lots_len).expect("lots fit"), base.work_count,
+            ],
+        }
+    }
+
+    fn rewrite_company_ids(&mut self, shift: &Shifted, changed: &BTreeSet<&'static str>) {
+        self.players.rewrite_ids(shift);
+        self.continuations.rewrite_ids(shift);
+        self.goal_events.rewrite_ids(shift);
+        self.career_events.rewrite_ids(shift);
+        for event in self.chronicle.recorded_mut() { event.rewrite_ids(shift); }
+        if changed.contains("fights") { self.fights.rewrite_ids(shift); }
+        if changed.contains("expeditions") { self.expeditions.rewrite_ids(shift); }
+        if changed.contains("items") { self.items.rewrite_ids(shift); }
+        if changed.contains("lots") { self.lots.rewrite_ids(shift); }
+        if changed.contains("work") { self.work.records.rewrite_ids(shift); }
+    }
+
+    fn absorb_queue(&mut self, _base: &MinuteBase, copy: &World) {
+        let (own, dropped) = copy.queue.changes();
+        if !dropped.is_empty() {
+            let dropped: BTreeSet<_> = dropped.iter().copied().collect();
+            for due in &dropped { if let Some(event) = self.queue.get(due).cloned() { self.pending_wakes.dequeued(&event); } }
+            self.queue.retain(|due, _| !dropped.contains(due));
+        }
+        let mut own: Vec<_> = own.iter().map(|(due, event)| (*due, event.clone())).collect();
+        own.sort_by_key(|(due, _)| *due);
+        for ((time, _), event) in own {
+            self.seq = self.seq.checked_add(1).expect("scheduler sequence exhausted");
+            self.pending_wakes.queued(&event);
+            self.queue.insert((time, self.seq), event);
+        }
+    }
+
+    fn absorb_items(&mut self, base: &MinuteBase, copy: &World) {
+        for at in 0..base.items_len {
+            if copy.items[at] != base.shared.items[at] { self.items[at] = copy.items[at].clone(); }
+        }
+        let added: Vec<_> = copy.items[base.items_len..].to_vec();
+        self.items.extend(added);
+    }
+
+    fn absorb_lots(&mut self, base: &MinuteBase, copy: &World) {
+        for at in 0..base.lots_len {
+            if copy.lots[at] != base.shared.lots[at] { self.lots[at] = copy.lots[at].clone(); }
+        }
+        let added: Vec<_> = copy.lots[base.lots_len..].to_vec();
+        self.lots.extend(added);
+    }
+
+    /// Keeps every fight either side retained, then trims ordinary fights to the pack's bound.
+    fn absorb_fights(&mut self, base: &MinuteBase, copy: &World) {
+        let mut by_id: BTreeMap<u32, crate::bridge::FightRecord> = self.fights.iter().map(|fight| (fight.id.0, fight.clone())).collect();
+        for (at, fight) in copy.fights.iter().enumerate() {
+            if at < base.fights_len { if *fight != base.shared.fights[at] { by_id.insert(fight.id.0, fight.clone()); } }
+            else { by_id.insert(fight.id.0, fight.clone()); }
+        }
+        let mut fights: Vec<_> = by_id.into_values().collect();
+        let bound = usize::from(self.bridge().retained_fights);
+        while fights.iter().filter(|fight| fight.boss.is_none()).count() > bound {
+            let least = fights.iter().enumerate().filter(|(_, fight)| fight.boss.is_none())
+                .min_by_key(|(_, fight)| (fight.significance, fight.id)).map(|(at, _)| at).expect("ordinary fights are kept");
+            fights.remove(least);
+        }
+        self.fights = Shared::from(fights);
+    }
+
+    /// Keeps every expedition either side retained, then trims to the pack's rules while
+    /// keeping the told ids exactly those whose logs are kept.
+    fn absorb_expeditions(&mut self, base: &MinuteBase, copy: &World) {
+        let mut by_id: BTreeMap<u32, crate::expedition::Expedition> = self.expeditions.iter().map(|expedition| (expedition.id.0, expedition.clone())).collect();
+        for (at, expedition) in copy.expeditions.iter().enumerate() {
+            if at < base.expeditions_len { if *expedition != base.shared.expeditions[at] { by_id.insert(expedition.id.0, expedition.clone()); } }
+            else { by_id.insert(expedition.id.0, expedition.clone()); }
+        }
+        let mut told: BTreeMap<u32, ()> = self.told.iter().chain(copy.told.iter()).map(|id| (id.0, ())).collect();
+        let mut expeditions: Vec<_> = by_id.into_values().collect();
+        for expedition in &mut expeditions {
+            let id = expedition.id.0;
+            if expedition.ended.is_some() {
+                if expedition.detail.is_none() { told.remove(&id); }
+                else if !told.contains_key(&id) { expedition.detail = None; }
+            } else {
+                told.remove(&id);
+            }
+        }
+        let told_limit = usize::from(self.content.expeditions.told);
+        while told.len() > told_limit {
+            let least = expeditions.iter().filter(|expedition| told.contains_key(&expedition.id.0))
+                .min_by_key(|expedition| (expedition.significance, expedition.id)).map(|expedition| expedition.id.0).expect("a told expedition is kept");
+            told.remove(&least);
+            if let Some(expedition) = expeditions.iter_mut().find(|expedition| expedition.id.0 == least) { expedition.detail = None; }
+        }
+        let kept = usize::from(self.content.expeditions.kept);
+        while expeditions.iter().filter(|expedition| expedition.ended.is_some()).count() > kept {
+            let least = expeditions.iter().filter(|expedition| expedition.ended.is_some())
+                .min_by_key(|expedition| (expedition.significance, expedition.id)).map(|expedition| expedition.id.0).expect("ended expeditions are kept");
+            expeditions.retain(|expedition| expedition.id.0 != least);
+            told.remove(&least);
+        }
+        self.expeditions = Shared::from(expeditions);
+        let told: Vec<a2_base::ids::ExpeditionId> = told.into_keys().map(a2_base::ids::ExpeditionId).collect();
+        self.told = Shared::from(told);
+    }
+
+    fn absorb_work(&mut self, copy: &World, work: WorkAddition) {
+        let mut records: BTreeMap<u32, crate::bridge::work::Record> = self.work.records.iter().map(|record| (record.id.0, record.clone())).collect();
+        for record in &copy.work.records { records.insert(record.id.0, record.clone()); }
+        let mut records: Vec<_> = records.into_values().collect();
+        let bound = usize::from(self.bridge().retained_fights);
+        while records.len() > bound {
+            let kind = |subject: crate::bridge::work::Subject| match subject {
+                crate::bridge::work::Subject::Recipe(_) => 0,
+                crate::bridge::work::Subject::Fish(_) => 1,
+                crate::bridge::work::Subject::Game(_) => 2,
+            };
+            let remove = records.iter().enumerate().find(|(_, record)| records.iter().filter(|other| kind(other.subject) == kind(record.subject)).count() > 1).map(|(at, _)| at).unwrap_or(0);
+            records.remove(remove);
+        }
+        self.work.records = records;
+        self.work.count = self.work.count.checked_add(work.count).expect("work ids were checked");
+        self.work.cooking = self.work.cooking.checked_add(work.cooking).expect("work counters were checked");
+        self.work.fishing = self.work.fishing.checked_add(work.fishing).expect("work counters were checked");
+        self.work.stalking = self.work.stalking.checked_add(work.stalking).expect("work counters were checked");
+        let mut attempted: Vec<_> = self.work.attempted.iter().copied().chain(copy.work.attempted.iter().copied()).collect();
+        attempted.sort_unstable();
+        attempted.dedup();
+        self.work.attempted = attempted;
+    }
+}
+
+/// What a company's copy did through the world's work records.
+#[derive(Clone, Copy)]
+struct WorkAddition { count: u32, cooking: u32, fishing: u32, stalking: u32 }
+impl WorkAddition {
+    fn of(base: &MinuteBase, copy: &World) -> Result<Self, &'static str> {
+        Ok(Self {
+            count: copy.work.count.checked_sub(base.work_count).ok_or("work")?,
+            cooking: copy.work.cooking.checked_sub(base.shared.work.cooking).ok_or("work")?,
+            fishing: copy.work.fishing.checked_sub(base.shared.work.fishing).ok_or("work")?,
+            stalking: copy.work.stalking.checked_sub(base.shared.work.stalking).ok_or("work")?,
+        })
+    }
+}
+
+/// Whether a company copy's vector changed only entries this world still holds as the base did,
+/// and added entries at the end.
+fn prefix_mergeable<T: PartialEq>(world: &[T], base: &[T], copy: &[T]) -> bool {
+    if copy.len() < base.len() || world.len() < base.len() { return false; }
+    (0..base.len()).all(|at| copy[at] == base[at] || world[at] == base[at])
+}
+
+fn absorb_misinformation(world: &mut crate::state::MisinformationMetrics, base: &crate::state::MisinformationMetrics, copy: &crate::state::MisinformationMetrics) -> Result<(), ()> {
+    let apply = |held: u32, from: u32, to: u32| -> Result<u32, ()> {
+        let delta = i64::from(to) - i64::from(from);
+        u32::try_from(i64::from(held) + delta).map_err(|_| ())
+    };
+    world.injured_episodes = apply(world.injured_episodes, base.injured_episodes, copy.injured_episodes)?;
+    world.attributed_harms = apply(world.attributed_harms, base.attributed_harms, copy.attributed_harms)?;
+    world.unknown_episodes = apply(world.unknown_episodes, base.unknown_episodes, copy.unknown_episodes)?;
+    Ok(())
+}
+
+fn add_outings(world: &crate::expedition::OutingCounts, base: &crate::expedition::OutingCounts, copy: &crate::expedition::OutingCounts) -> Result<crate::expedition::OutingCounts, ()> {
+    let add = |held: u32, from: u32, to: u32| -> Result<u32, ()> { held.checked_add(to.checked_sub(from).ok_or(())?).ok_or(()) };
+    let mut result = *world;
+    result.ended = add(world.ended, base.ended, copy.ended)?;
+    for at in 0..4 { result.sizes[at] = add(world.sizes[at], base.sizes[at], copy.sizes[at])?; }
+    for at in 0..8 { result.depths[at] = add(world.depths[at], base.depths[at], copy.depths[at])?; }
+    for at in 0..5 { result.endings[at] = add(world.endings[at], base.endings[at], copy.endings[at])?; }
+    result.fights = add(world.fights, base.fights, copy.fights)?;
+    result.lost = add(world.lost, base.lost, copy.lost)?;
+    result.minutes = add(world.minutes, base.minutes, copy.minutes)?;
+    result.col = add(world.col, base.col, copy.col)?;
+    Ok(result)
+}
+
+#[cfg(feature = "allocation-audit")]
+mod census {
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
+
+    use crate::world::World;
+
+    macro_rules! world_fields {
+        ($callback:ident!($($head:tt)*)) => { $callback!($($head)*
+            continuations, company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
+            live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
+            external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp,
+            time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue,
+            chronicle, chronicle_keeping, services, registries, fame_totals, fame_days, fame_start_days, goal_events,
+            career_events, wedding_events, fights, fight_count, expeditions, expedition_count, told, outings, propagation,
+            storylet_cooldowns, ended, input_log, pending, pending_battle, battle_inputs, decision_queue, next_episode,
+            money_initial, money_sources, money_sinks, tallies, ledger, tuning_trace, decision_scratch, barrier, live_commitments,
+            chartered, guild_deed_totals, presence, wanted_board, episode_company, pending_wakes, replay_checks,
+            waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns,
+            weather, apprenticeships, songs, weather_history, weather_day, traps, rooms, first_made, made_best, lots, garden,
+            cook_offs, patronage, trace_player, traced, traces, content, battle, telling, links,
+        ) };
+    }
+
+    macro_rules! changed {
+        ($kind:path; $before:ident, $after:ident; $($field:ident),* $(,)?) => {{
+            let $kind {$($field: _),*} = $before;
+            let mut changed = Vec::new();
+            $(if $before.$field != $after.$field { changed.push(stringify!($field)); })*
+            changed
+        }};
+    }
+
+    macro_rules! clone_times {
+        ($world:ident, $times:ident; $($field:ident),* $(,)?) => {{
+            $(let started = a2_allocation_audit::barrier::Clock::now(); let copy = $world.$field.clone(); let took = started.elapsed_nanos(); let _ = std::hint::black_box(copy);
+            *$times.entry(stringify!($field)).or_default() += took;)*
+        }};
+    }
+
+    /// What a serial run's company units wrote: for each `World` field, how many units changed it,
+    /// and how many people outside the acting company a unit changed.
+    #[derive(Clone, Debug, Default)]
+    pub struct Census {
+        pub units: u64,
+        pub fields: BTreeMap<&'static str, u64>,
+        pub units_writing_outsiders: u64,
+        pub outsiders_written: u64,
+        pub units_changing_company: u64,
+        pub outsider_fields: BTreeMap<&'static str, u64>,
+        pub rehearsal: Rehearsal,
+    }
+    /// Each company unit run first on a company's copy of the world, then on the world itself.
+    #[derive(Clone, Debug, Default)]
+    pub struct Rehearsal {
+        pub units: u64,
+        pub copy_nanos: u64,
+        pub copied_run_nanos: u64,
+        pub run_nanos: u64,
+        pub clone_nanos: BTreeMap<&'static str, u64>,
+        pub differed: BTreeMap<&'static str, u64>,
+    }
+
+    thread_local! {
+        static CENSUS: RefCell<Option<Census>> = const { RefCell::new(None) };
+    }
+
+    /// Runs `operation` with every company unit compared against a copy of the world taken before it.
+    pub fn take_census<R>(operation: impl FnOnce() -> R) -> (R, Census) {
+        CENSUS.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            assert!(slot.is_none(), "censuses cannot nest");
+            *slot = Some(Census::default());
+        });
+        let result = operation();
+        let census = CENSUS.with(|cell| cell.borrow_mut().take().expect("the census is still installed"));
+        (result, census)
+    }
+
+    pub(crate) struct Before {world: Box<World>, members: Vec<u32>, company: a2_base::ids::PlayerId, rehearsed: Option<Rehearsed>}
+    struct Rehearsed {world: Box<World>, copy: u64, run: u64, started: a2_allocation_audit::barrier::Clock}
+
+    pub(crate) fn before(world: &mut World, actor: a2_base::ids::PlayerId, rehearse: Option<&dyn Fn(&mut World)>) -> Option<Before> {
+        if !CENSUS.with(|cell| cell.borrow().is_some()) { return None; }
+        let rehearsed = rehearse.map(|unit| {
+            let started = a2_allocation_audit::barrier::Clock::now();
+            let mut copy = world.company_copy();
+            let copied = started.elapsed_nanos();
+            unit(&mut copy);
+            let run = started.elapsed_nanos() - copied;
+            let world_after = detached(copy);
+            world.settle_copies();
+            Rehearsed {world: Box::new(world_after), copy: copied, run, started: a2_allocation_audit::barrier::Clock::now()}
+        });
+        if rehearsed.is_some() { CENSUS.with(|cell| { let mut slot = cell.borrow_mut(); let times = &mut slot.as_mut().expect("a census is installed").rehearsal.clone_nanos; world_fields!(clone_times!(world, times;)); }); }
+        let snapshot = Box::new(world.clone());
+        let mut rehearsed = rehearsed;
+        if let Some(rehearsed) = &mut rehearsed { rehearsed.started = a2_allocation_audit::barrier::Clock::now(); }
+        Some(Before {world: snapshot, members: world.company_members(actor), company: world.acting_company(actor), rehearsed})
+    }
+
+    fn detached(mut copy: World) -> World {
+        macro_rules! own { ($($field:ident),*) => { $(copy.$field = copy.$field.iter().cloned().collect();)* } }
+        own!(continuations, players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        copy.chronicle = copy.chronicle.detached();
+        copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
+        copy.services = copy.services.detached();
+        copy
+    }
+
+    pub(crate) fn after(before: Option<Before>, world: &World) {
+        let Some(Before {world: before, members, company, rehearsed}) = before else { return };
+        let rehearsal = rehearsed.map(|rehearsed| {
+            let real = rehearsed.started.elapsed_nanos();
+            (changed_fields(&rehearsed.world, world), rehearsed.copy, rehearsed.run, real)
+        });
+        let changed = changed_fields(&before, world);
+        let written: Vec<(&crate::state::Player, &crate::state::Player)> = before.players.iter().zip(world.players.iter()).enumerate()
+            .filter(|(index, (was, is))| was != is && !members.contains(&u32::try_from(*index).expect("ids fit")))
+            .map(|(_, pair)| pair).collect();
+        let outsiders = written.len() as u64;
+        let outsider_fields: Vec<&'static str> = written.iter().flat_map(|(was, is)| changed_player_fields(was, is)).collect();
+        let moved = members.iter().any(|member| world.acting_company(a2_base::ids::PlayerId(*member)) != company);
+        CENSUS.with(|cell| {
+            let mut slot = cell.borrow_mut();
+            let census = slot.as_mut().expect("a census is installed");
+            census.units += 1;
+            for field in changed { *census.fields.entry(field).or_default() += 1; }
+            if outsiders > 0 { census.units_writing_outsiders += 1; census.outsiders_written += outsiders; }
+            if moved { census.units_changing_company += 1; }
+            for field in outsider_fields { *census.outsider_fields.entry(field).or_default() += 1; }
+            if let Some((differed, copy, run, real)) = rehearsal {
+                let rehearsal = &mut census.rehearsal;
+                rehearsal.units += 1;
+                rehearsal.copy_nanos += copy;
+                rehearsal.copied_run_nanos += run;
+                rehearsal.run_nanos += real;
+                for field in differed { *rehearsal.differed.entry(field).or_default() += 1; }
+            }
+        });
+    }
+
+    fn changed_fields(before: &World, after: &World) -> Vec<&'static str> { world_fields!(changed!(World; before, after;)) }
+
+    fn changed_player_fields(before: &crate::state::Player, after: &crate::state::Player) -> Vec<&'static str> {
+        changed!(crate::state::Player; before, after;
+            id, name, gender, controller, life, body, activity, wake_gen, group, party, raid, settling, expedition, wallet, policy,
+            inventory, unique_items, weapon, armor, slots, proficiency, traits, base_traits, trait_drift, pending_drift, drift_week,
+            drift_week_day, wealth_loss_active, knowledge_sales, renown, romance, beliefs, incidents, impressions, relations,
+            standing, quests, completed_quests, map, explored_locations, rewarded_discoveries, failures, last_inn, episode_damage,
+            episode_remedies, whimsy, fighting, nerve, mind, last_outcome, cognition, wealth_history, last_review_day, conditions,
+            habits, sheet, making, larder, home, apothecary, medicine, counter, days, scene,
+        )
+    }
+}
+#[cfg(feature = "allocation-audit")]
+pub use census::*;
+
+#[cfg(test)]
+mod tests {
+    use a2_base::SimTime;
+
+    use crate::world::World;
+
+    fn world(people: u16, seed: u64) -> World {
+        let mut content = crate::tests::shipped_pack().clone();
+        content.population.count = people;
+        content.population.cast = false;
+        content.resolve_runtime().unwrap();
+        World::new(&content, crate::combat::tests::battle_pack(), seed)
+    }
+
+    #[test]
+    fn a_barrier_run_is_the_same_at_any_worker_count() {
+        let mut serial = world(40, 3);
+        let mut parallel = world(40, 3);
+        serial.enable_barrier_with(1).unwrap();
+        parallel.enable_barrier_with(4).unwrap();
+        let until = SimTime(2 * a2_base::time::MINUTES_PER_DAY);
+        serial.run_until(until);
+        parallel.run_until(until);
+        assert_eq!(serial.hash(), parallel.hash());
+        assert!(serial.barrier_report().minutes > 0);
+        assert!(parallel.barrier_report().merged > 0);
+    }
 }

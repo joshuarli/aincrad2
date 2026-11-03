@@ -64,7 +64,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         standing, marriages, locations, bosses, floors, market, queue, chronicle: _, chronicle_keeping: _, services: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings, tallies, ledger, decision_scratch, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings, tallies, ledger, decision_scratch, barrier: _, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
         moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, made_best: _, lots, cook_offs, traps, rooms, patronage,
     } = world;
     let crate::state::CommitmentHistory {commitments, messages} = &**standing;

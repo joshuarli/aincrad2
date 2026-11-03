@@ -35,6 +35,10 @@ impl ServiceLog {
         let base = self.base.as_deref().map_or(&[][..], Vec::as_slice);
         base[base.partition_point(|service| service.time < from)..].iter().chain(self.own[self.own.partition_point(|service| service.time < from)..].iter())
     }
+    /// The services a copy noted after its base.
+    pub fn recorded(&self) -> &[Service] { &self.own }
+    /// Adds services a company's copy noted after its base.
+    pub fn absorb(&mut self, services: impl IntoIterator<Item = Service>) { self.own.extend(services); }
     /// A company's copy: it reads every service noted so far from a base it shares with this log
     /// and every other copy. This log reads the same base until `settle`.
     pub fn copy(&mut self) -> Self {

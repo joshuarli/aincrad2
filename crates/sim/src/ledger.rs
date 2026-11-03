@@ -26,6 +26,7 @@ impl Flow {
     pub fn left(&self)->u64 {total(&self.losses)}
     pub fn is_empty(&self)->bool {self.sources.iter().chain(self.losses.iter()).all(|count|*count==0)&&self.col_spent==0&&self.col_earned==0}
     fn delta(&self,before:&Self)->Result<Self,String> {Ok(Self {sources:subtract(&self.sources,&before.sources)?,losses:subtract(&self.losses,&before.losses)?,col_spent:self.col_spent.checked_sub(before.col_spent).ok_or("spending decreased")?,col_earned:self.col_earned.checked_sub(before.col_earned).ok_or("earnings decreased")?})}
+    fn absorb(&mut self,delta:&Self)->Result<(),String> {for (held,amount) in self.sources.iter_mut().zip(delta.sources) {add(held,amount);}for (held,amount) in self.losses.iter_mut().zip(delta.losses) {add(held,amount);}add(&mut self.col_spent,delta.col_spent);add(&mut self.col_earned,delta.col_earned);Ok(())}
     fn validate(&self,held:u64,label:&str)->Result<(),String> {let expected=checked_total(self.sources)?.checked_sub(checked_total(self.losses)?).ok_or_else(||format!("{label}: losses exceed ingress"))?;if expected!=held {return Err(format!("{label}: ledger holds {expected}, physical holdings {held}"));}Ok(())}
 }
 /// Cumulative counters bounded by the pack's item kinds and fixed resource enums.
@@ -42,6 +43,18 @@ impl Ledger {
         let mut result=Self::new(self.items.len());result.money_sources=subtract(&self.money_sources,&before.money_sources)?;result.money_sinks=subtract(&self.money_sinks,&before.money_sinks)?;result.services=subtract(&self.services,&before.services)?;
         for ((target,now),before) in result.items.iter_mut().zip(&self.items).zip(&before.items) {*target=now.delta(before)?;}
         for index in 0..5 {result.stocks[index]=self.stocks[index].delta(&before.stocks[index])?;result.parts[index]=self.parts[index].delta(&before.parts[index])?;}Ok(result)
+    }
+    /// Adds the flows a company's copy accrued after `delta` was taken from it. A counter that
+    /// went backwards is a merge error, not a silent difference.
+    pub fn accumulate(&mut self,delta:&Self)->Result<(),String> {
+        if self.items.len()!=delta.items.len() {return Err("ledger item cardinality differs".into());}
+        let sum=|target:&mut u64,amount:u64|->Result<(),String> {*target=target.checked_add(amount).ok_or("ledger counter overflow")?;Ok(())};
+        for (target,amount) in self.money_sources.iter_mut().zip(delta.money_sources) {sum(target,amount)?;}
+        for (target,amount) in self.money_sinks.iter_mut().zip(delta.money_sinks) {sum(target,amount)?;}
+        for (target,amount) in self.services.iter_mut().zip(delta.services) {sum(target,amount)?;}
+        for (target,part) in self.items.iter_mut().zip(&delta.items) {target.absorb(part)?;}
+        for index in 0..5 {self.stocks[index].absorb(&delta.stocks[index])?;self.parts[index].absorb(&delta.parts[index])?;}
+        Ok(())
     }
     pub fn validate(&self,held:&Holdings)->Result<(),String> {
         if self.items.len()!=held.items.len() {return Err("ledger item cardinality differs".into());}

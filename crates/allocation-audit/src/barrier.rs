@@ -55,9 +55,17 @@ impl BarrierReport {
     }
 }
 
+/// A host-clock reading for opt-in census timings. Deterministic runs never call it.
+#[derive(Clone, Copy)]
 #[allow(clippy::disallowed_types)]
-struct Recorder {
-    from_minute: u32,
+pub struct Clock(Instant);
+impl Clock {
+    pub fn now() -> Self { Self(Instant::now()) }
+    pub fn elapsed_nanos(self) -> u64 { u64::try_from(self.0.elapsed().as_nanos()).expect("a census interval fits") }
+}
+
+#[allow(clippy::disallowed_types)]
+struct Recorder {    from_minute: u32,
     workers: Vec<usize>,
     window_started: Option<Instant>,
     window_ended: Option<Instant>,

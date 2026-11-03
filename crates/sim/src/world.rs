@@ -118,6 +118,8 @@ pub struct World {
     /// Native measurements never enter snapshots or controller observations; disabled worlds allocate no buffer.
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
+    /// Whether the run takes its minutes at a barrier between companies, and what that cost.
+    #[serde(skip)] pub(crate) barrier:crate::barrier::BarrierState,
     #[serde(skip)] pub(crate) live_commitments:Shared<crate::social::LiveCommitments>,
     #[serde(skip)] pub(crate) chartered:Shared<Vec<GroupId>>,
     #[serde(skip)] pub(crate) guild_deed_totals:Shared<Vec<u32>>,
@@ -238,7 +240,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()].into(),queue:Default::default(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Shared::from(Vec::new()),fame_totals:vec![0;usize::from(content.population.count)].into(),fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)].into(),fame_start_days:vec![0;usize::from(content.population.count)].into(),goal_events:ByPerson::default(),career_events:ByPerson::default(),wedding_events:Shared::from(Vec::new()),fights:Shared::from(Vec::new()),fight_count:0,expeditions:Shared::from(Vec::new()),expedition_count:0,told:Shared::from(Vec::new()),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:Shared::from(BTreeMap::new()),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Shared::from(Vec::new()),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:Shared::from(CombatMetrics::default()),misinformation_metrics:Shared::from(MisinformationMetrics::default()),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),barrier:Default::default(),live_commitments:Default::default(),chartered:Shared::from(Vec::new()),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:Shared::from(CombatMetrics::default()),misinformation_metrics:Shared::from(MisinformationMetrics::default()),
             moments:vec![Default::default();content.moments.len()].into(),waters:Shared::from(crate::life::larder::waters(&content)),game:Shared::from(crate::life::game::game_stocks(&content)),chests:Shared::from(crate::life::making::chests(&content)),batches:Shared::from(Vec::new()),apprenticeships:Shared::from(Vec::new()),songs:Shared::from(Vec::new()),traps:Shared::from(crate::dungeon::traps(&content)),rooms:Shared::from(crate::dungeon::rooms(&content)),first_made:Shared::from(Vec::new()),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Shared::from(Vec::new()),cook_offs:Shared::from(Vec::new()),dwellings:Shared::from(crate::life::home::dwellings(&content)),garden:Shared::from(crate::life::garden::gardens(&content)),taverns:Shared::from(crate::life::tavern::taverns(&content)),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.made_best=world.best_work();
@@ -456,7 +458,7 @@ impl World {
         let intent=a2_battle::Decider::choose(&mut a2_battle::Doctrine::new(&self.battle),&waiting.view);
         self.battle_inputs.push(BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});
     }
-    fn service_player_battle(&mut self) {
+    pub(crate) fn service_player_battle(&mut self) {
         while self.violence.pending.is_some() {
             let waiting=self.pending_battle.take().expect("a player fight waiting for a choice has its question");
             if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {
@@ -504,7 +506,7 @@ impl World {
     /// Runs as `run_until` does, but returns once the minute in which a floor's boss first fell has settled, before the
     /// clock moves on, and says whether it stopped there. Calling it again carries on as `run_until` would have.
     pub fn run_until_floor_falls(&mut self,until:SimTime)->bool {let fallen=self.floor_bosses_fallen();self.advance_to(until,Some(fallen))}
-    fn floor_bosses_fallen(&self)->usize {self.content.floors.iter().filter_map(|floor|floor.boss).filter(|boss|self.bosses[boss.index()].fallen.is_some()).count()}
+    pub(crate) fn floor_bosses_fallen(&self)->usize {self.content.floors.iter().filter_map(|floor|floor.boss).filter(|boss|self.bosses[boss.index()].fallen.is_some()).count()}
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX),None);self.pending.as_ref().map(|p|p.player)}
     /// Legacy handoff reentry starts a new diagnostic window when work can run.
     /// Idle or blocked calls preserve the checkpoint; bounded execution keeps
@@ -527,6 +529,7 @@ impl World {
         work
     }
     fn advance_bounded_within(&mut self,until:SimTime,budget:u32,stop_after_fallen:Option<usize>)->(u32,bool) {
+        if self.barrier.enabled { return self.advance_barrier(until,budget,stop_after_fallen); }
         let mut work=0u32;let mut stopped=false;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as
@@ -571,22 +574,7 @@ impl World {
                 _=>Unit::Outside(Outside::Condition),
             }};
             #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,generation}=>crate::barrier::before(self,*player,Some(&|copy:&mut World|{copy.wake_player(*player,*generation,time,event_seq);} )),_=>None};
-            let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || {
-            match event {
-                EventKind::Wake {player,generation}=>return self.wake_player(player,generation,time,event_seq),
-                EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
-                EventKind::CommitmentDeadline {id}=>self.deadline(id),
-                EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
-                EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()&&self.bosses[boss.index()].hp>0=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.life=a2_battle::LifeState::Active;state.blood=None;state.stabilized_ticks=0;state.engaged_by=None;state.injuries.clear();state.contribution.clear();state.origins.clear();state.injured_at=self.time;state.gear.clear();state.equipment_kept=false;state.guards.clear();state.killer=None;state.extracted.clear();},
-                EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
-                EventKind::CookOffJudged {day}=>self.judge_cook_offs(day),
-                EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
-                EventKind::DayStart=>{crate::allocation::phase(crate::allocation::Phase::DayStart, || self.day_start());},
-                EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
-                _=>{}
-            }
-            false
-            }));
+            let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || self.dispatch_event(time,event_seq,event)));
             #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
             if skip_rest {continue;}
             // Sequence identifies the precise event that requested the external decision.
@@ -598,7 +586,25 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         (work,stopped)
     }
-    fn wake_player(&mut self,player:PlayerId,generation:u32,time:SimTime,event_seq:u64)->bool {
+    /// Runs one due queued event, which the serial scheduler and a barrier minute share. Says
+    /// whether the caller should skip the rest of this scheduler round.
+    pub(crate) fn dispatch_event(&mut self,time:SimTime,event_seq:u64,event:EventKind)->bool {
+        match event {
+            EventKind::Wake {player,generation}=>return self.wake_player(player,generation,time,event_seq),
+            EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
+            EventKind::CommitmentDeadline {id}=>self.deadline(id),
+            EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
+            EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()&&self.bosses[boss.index()].hp>0=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.life=a2_battle::LifeState::Active;state.blood=None;state.stabilized_ticks=0;state.engaged_by=None;state.injuries.clear();state.contribution.clear();state.origins.clear();state.injured_at=self.time;state.gear.clear();state.equipment_kept=false;state.guards.clear();state.killer=None;state.extracted.clear();},
+            EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
+            EventKind::CookOffJudged {day}=>self.judge_cook_offs(day),
+            EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
+            EventKind::DayStart=>{crate::allocation::phase(crate::allocation::Phase::DayStart, || self.day_start());},
+            EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
+            _=>{}
+        }
+        false
+    }
+    pub(crate) fn wake_player(&mut self,player:PlayerId,generation:u32,time:SimTime,event_seq:u64)->bool {
         if self.players[player.index()].wake_gen!=generation {return false;}
         let completed=self.players[player.index()].activity.is_some();
         if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
@@ -1802,12 +1808,12 @@ pub(crate) struct PendingWakes {tracked:usize,counts:BTreeMap<(PlayerId,u32),u32
 impl PartialEq for PendingWakes {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for PendingWakes {}
 impl PendingWakes {
-    fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes}
-    fn queued(&mut self,event:&EventKind) {
+    pub(crate) fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes}
+    pub(crate) fn queued(&mut self,event:&EventKind) {
         self.tracked+=1;
         if let EventKind::Wake {player,generation}=event {*self.counts.entry((*player,*generation)).or_insert(0)+=1;}
     }
-    fn dequeued(&mut self,event:&EventKind) {
+    pub(crate) fn dequeued(&mut self,event:&EventKind) {
         self.tracked=self.tracked.saturating_sub(1);
         if let EventKind::Wake {player,generation}=event && let Some(count)=self.counts.get_mut(&(*player,*generation)) {
             *count-=1;

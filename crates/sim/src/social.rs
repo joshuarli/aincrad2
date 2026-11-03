@@ -570,11 +570,12 @@ impl World {
         let floor_limit=usize::from(self.content.tuning.belief_limit);
         let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
         let kind_count=end-start;
+        let has_room=beliefs.len()<=limit;
         let mut fame=self.fame_touch(player);
-        fame.touch(&self.content,beliefs,incoming.key);
+        { let beliefs=&self.players[player.index()].beliefs; fame.touch(&self.content,beliefs,incoming.key); }
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
-        if let Some(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
+        if let Some(index)=existing && incoming.confidence.get()>=floor&&has_room&&kind_count<=usize::from(cap) {
             self.players[player.index()].beliefs[index]=incoming;
         } else {
             // Protection is asked of very few beliefs: only one that would otherwise be

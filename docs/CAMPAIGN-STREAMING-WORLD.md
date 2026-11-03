@@ -47,11 +47,17 @@ schedule the existing rejection wait. Ten focused coupled-operation, medical and
 pass, including three regressions from independent review. Item references in actions, plans,
 book beliefs and duties are covered by the ID rewrite (`39de9f55d`). The fresh serial 500/5/60
 seed-3 run keeps the full reference hash (23.63 s wall, 22.28 s user, 280.7 MiB peak, one
-worker; one observational run, not a new speed claim). No barrier CLI is exposed yet; the
-current coupled changes have focused proof, with the full gate due at SW6 integration.
-Next: the native worker owner and minute scheduler, per-field merge rules and placement,
-finite-resource claims, remaining rare outsider writes, and fight ownership. Then SW6's
-worker-count and isolation acceptance, followed by SW7-SW10 without a handoff stop.
+worker; one observational run, not a new speed claim). The SW6 runtime is in: `worldlab` run
+commands take `--barrier`, which runs each minute as companies on cheap copies across `A2_WORKERS`
+and merges them in company key order. A changed field with no merge rule, or a merge conflict,
+reruns that company serially on the merged world and is counted by field. Every conflict is settled
+before the first write, so a rejected company leaves the world unchanged; the earlier partial
+absorb corrupted fame history on 1000/10/5. The 2k/10/3 seed-69 run repeats final hash
+`582ec23f13ebe314` at workers 1, 4 and 18: 3,952 minutes, 146,015 units, 126,592 merged and 18,269
+fell back (`locations` 9,390, `garden` 6,828, `waters` 848, `dwellings` 639, `parties` 524,
+`storylet_cooldowns` 27). Barrier mode is a new run mode, off by default. Not yet accepted: the
+never-meet, join and claim fixtures, and the merge rules that would retire the remaining fallbacks
+(12.5 percent of units). SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors

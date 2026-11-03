@@ -108,6 +108,8 @@ impl ChronicleLog {
     }
     /// The events a copy recorded after its base.
     pub fn recorded(&self) -> &[ChronicleEvent] { if matches!(self.past, Past::Shared(_)) { &self.recent } else { &[] } }
+    /// The events a copy recorded after its base, for the barrier to place before merging them.
+    pub fn recorded_mut(&mut self) -> &mut [ChronicleEvent] { if matches!(self.past, Past::Shared(_)) { &mut self.recent } else { &mut [] } }
     /// Owns its events again once every copy is gone, with the ones it recorded after the base.
     pub fn settle(&mut self) {
         let Past::Shared(base) = std::mem::take(&mut self.past) else { return };

@@ -178,10 +178,12 @@ struct RunOptions {
     profile:Option<String>,
     /// Days of the chronicle a screen keeps whole; older events of the commonest kinds are counted and dropped.
     chronicle:a2_sim::world::ChronicleKeeping,
+    /// Run minutes at the barrier between companies, on `A2_WORKERS` workers.
+    barrier:bool,
 }
 
 impl Default for RunOptions {
-    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,chronicle:a2_sim::world::ChronicleKeeping::Whole} }
+    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,chronicle:a2_sim::world::ChronicleKeeping::Whole,barrier:false} }
 }
 
 enum Cmd {
@@ -328,6 +330,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
             Long("workers") if name=="barrier-plan"=>workers=Some(text(&mut parser)?),
             Long("census") if name=="barrier-plan"=>census=true,
+            Long("barrier") if matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep")=>options.barrier=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
@@ -915,6 +918,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut stages=Stages::default();
     let setup_started=Instant::now();
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
+    if options.barrier {world.enable_barrier()?;}
     match options.chronicle {
         a2_sim::world::ChronicleKeeping::Whole=>{}
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
@@ -992,6 +996,10 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     #[cfg(not(feature="allocation-audit"))]
     let result=simulate();
     let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages)=result?;
+    if world.barrier_enabled() {
+        let report=world.barrier_report();
+        eprintln!("Barrier: {} minutes, {} units, {} merged, {} fell back, fields {:?}",report.minutes,report.units,report.merged,report.fell_back,report.fallback_fields);
+    }
     Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages,#[cfg(feature="allocation-audit")] allocations})
 }
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
@@ -1703,7 +1711,7 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None,barrier:false};
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
@@ -2078,7 +2086,7 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,barrier:false};
         batch("42,1",&options,BatchScope::Full).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
@@ -2155,7 +2163,7 @@ mod tests {
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,barrier:false};
         assert!(batch("1,1",&options,BatchScope::Full).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[test]

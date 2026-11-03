@@ -43,6 +43,28 @@ fn settled(player:&Player)->bool {player.is_alive()&&!matches!(player.activity.a
 
 fn under_a_medic(player:&Player)->bool {matches!(player.activity.as_ref().map(|activity|&activity.action),Some(a2_protocol::Action::Treat {care:a2_protocol::Care::Medic {..},..}))}
 
+/// What a person contributes to the presence buckets, small enough to hold while a copy's
+/// entry is merged into the world's.
+#[derive(Clone, Copy)]
+pub(crate) struct PresenceFacts {id:PlayerId,location:LocationId,settled:bool,keeper:Option<LocationId>,practice:Option<LocationId>,marked:bool,treated:bool}
+impl PresenceFacts {
+    pub(crate) fn of(player:&Player)->Self {Self {id:player.id,location:player.body.location,settled:settled(player),keeper:player.counter.as_ref().map(|counter|counter.at),practice:player.medicine.practice,marked:player.renown.mark!=a2_protocol::Mark::Clear,treated:under_a_medic(player)}}
+}
+impl Presence {
+    /// Files one person again after a company's copy wrote them.
+    pub(crate) fn reflect(&mut self,before:PresenceFacts,after:PresenceFacts) {
+        if self.running==0 {return;}
+        if before.location!=after.location {file(bucket(&mut self.at,before.location),before.id,false);file(bucket(&mut self.at,after.location),after.id,true);}
+        if before.location!=after.location||before.settled!=after.settled {file(bucket(&mut self.settled,before.location),before.id,false);file(bucket(&mut self.settled,after.location),after.id,after.settled);}
+        if before.keeper!=after.keeper {if let Some(at)=before.keeper {file(bucket(&mut self.keepers,at),before.id,false);}if let Some(at)=after.keeper {file(bucket(&mut self.keepers,at),after.id,true);}}
+        if before.practice!=after.practice {if let Some(at)=before.practice {file(bucket(&mut self.practices,at),before.id,false);}if let Some(at)=after.practice {file(bucket(&mut self.practices,at),after.id,true);}}
+        if before.marked!=after.marked {file(&mut self.marked,after.id,after.marked);}
+        if before.treated!=after.treated {
+            if after.treated {if let Err(at)=self.treating.binary_search(&after.id) {self.treating.insert(at,after.id);}}
+            else if let Ok(at)=self.treating.binary_search(&after.id) {self.treating.remove(at);}
+        }
+    }
+}
 impl World {
     /// Everyone at `location` who is alive and not travelling, in id order.
     pub(crate) fn settled_at(&self,location:LocationId)->Cow<'_,[PlayerId]> {

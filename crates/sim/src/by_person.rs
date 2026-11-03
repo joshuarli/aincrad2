@@ -43,6 +43,28 @@ impl<T> ByPerson<T> {
     }
     /// The entries a copy wrote, by index, in the order it first wrote them.
     pub fn written(&self) -> &[(usize, T)] { match &self.0 { Table::Copied {written, ..} => written, Table::Owned(_) => &[] } }
+    /// Takes the entries a company's copy wrote, leaving it with none. The barrier applies them
+    /// to the table it was copied from, so an entry moves instead of being cloned again.
+    pub fn take_written(&mut self) -> Vec<(usize, T)> { match &mut self.0 { Table::Copied {written, ..} => std::mem::take(written), Table::Owned(_) => Vec::new() } }
+    /// Writes entries a company's copy made into this table, refusing an entry another company
+    /// already wrote. The copy's entries are moved, not cloned.
+    pub(crate) fn absorb(&mut self, written: Vec<(usize, T)>) -> Result<(),usize> {
+        match &mut self.0 {
+            Table::Copied {written: mine, ..} => {
+                for (at, entry) in written {
+                    if mine.iter().any(|(held, _)| *held == at) { return Err(at); }
+                    mine.push((at, entry));
+                }
+            }
+            Table::Owned(entries) => for (at, entry) in written {
+                let Some(held) = entries.get_mut(at) else { return Err(at); };
+                *held = entry;
+            },
+        }
+        Ok(())
+    }
+    /// Whether this table already wrote an entry the other table wrote.
+    pub(crate) fn conflicts(&self, other:&Self)->bool { other.written().iter().any(|(at,_)| self.written().iter().any(|(held,_)| held==at)) }
     /// The entries this table holds as its own: every entry of the world's table, and only
     /// those a copy wrote.
     pub fn own_mut(&mut self) -> impl Iterator<Item = &mut T> {

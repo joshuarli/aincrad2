@@ -21,6 +21,7 @@ impl HoldsIds for Continuation {
 pub(crate) struct CompanyWork {
     members:Vec<u32>,
     effects:Vec<Effect>,
+    pub(crate) fame:Vec<(PlayerId,crate::renown::HeldNames)>,
 }
 
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -59,6 +60,8 @@ pub(crate) enum Effect {
 }
 
 impl CompanyWork {
+    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new()}}
+    pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
     pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
         for effect in self.effects.iter_mut().rev() {
             if let Effect::ContinueTurn {person:owner,continuation}=effect && *owner==person {continuation.gate=gate;break;}
@@ -123,15 +126,22 @@ impl World {
         if self.continuations.is_empty() {self.continuations=vec![None;self.players.len()].into();}
         assert_eq!(self.continuations.len(),self.players.len(),"continuations are indexed by person");
         let mut copy=self.company_copy();
-        copy.company_work=Some(Box::new(CompanyWork {members,effects:Vec::new()}));
+        copy.decision_queue.clear();
+        copy.barrier.enabled=false;
+        copy.tallies.track();
+        copy.company_work=Some(Box::new(CompanyWork::new(members)));
         copy
     }
     pub(crate) fn finish_company_work(&mut self)->Box<CompanyWork> {
+        self.finish_company_work_checked().unwrap_or_else(|index| panic!("company wrote outsider {index} without deferring an effect"))
+    }
+    /// Takes what the company wrote, naming the first outsider it wrote without an effect.
+    pub(crate) fn finish_company_work_checked(&mut self)->Result<Box<CompanyWork>,usize> {
         let company=self.company_work.take().expect("company work is active");
         for (index,_) in self.players.written() {
-            assert!(company.members.contains(&u32::try_from(*index).expect("person index fits")),"company wrote outsider {index} without deferring an effect");
+            if !company.members.contains(&u32::try_from(*index).expect("person index fits")) {return Err(*index);}
         }
-        company
+        Ok(company)
     }
     pub(crate) fn is_outsider(&self,person:PlayerId)->bool {
         self.company_work.as_ref().is_some_and(|company|!company.members.contains(&person.0))

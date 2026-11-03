@@ -50,6 +50,30 @@ pub struct CombatMetrics {
 /// still going, and were on the field for at the winning of.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct StyleCounts { pub entered:u32, pub deaths:u32, pub flights:u32, pub wins:u32 }
+impl StyleCounts {
+    fn absorb(&mut self,base:&Self,other:&Self)->Result<(),String> {self.entered=add_delta(self.entered,base.entered,other.entered)?;self.deaths=add_delta(self.deaths,base.deaths,other.deaths)?;self.flights=add_delta(self.flights,base.flights,other.flights)?;self.wins=add_delta(self.wins,base.wins,other.wins)?;Ok(())}
+}
+fn add_delta(held:u32,base:u32,now:u32)->Result<u32,String> {held.checked_add(now.checked_sub(base).ok_or("combat metric decreased")?).ok_or_else(||"combat metric overflow".into())}
+impl CombatMetrics {
+    /// Adds what a company's copy counted after `base` was taken from it. Every field is a
+    /// count that only grows, so a decrease is a merge error rather than a silent difference.
+    pub(crate) fn absorb(&mut self,base:&Self,other:&Self)->Result<(),String> {
+        let t=|held:&mut u32,from:u32,to:u32|->Result<(),String> {*held=add_delta(*held,from,to)?;Ok(())};
+        let (now,was)=(&other.tempo,&base.tempo);
+        t(&mut self.tempo.openings,was.openings,now.openings)?;t(&mut self.tempo.ambushes,was.ambushes,now.ambushes)?;t(&mut self.tempo.blunders,was.blunders,now.blunders)?;t(&mut self.tempo.declined,was.declined,now.declined)?;
+        t(&mut self.tempo.ambush_deaths,was.ambush_deaths,now.ambush_deaths)?;t(&mut self.tempo.meeting_deaths,was.meeting_deaths,now.meeting_deaths)?;t(&mut self.tempo.unchosen_fights,was.unchosen_fights,now.unchosen_fights)?;t(&mut self.tempo.unchosen_deaths,was.unchosen_deaths,now.unchosen_deaths)?;
+        t(&mut self.tempo.first_blood_wins,was.first_blood_wins,now.first_blood_wins)?;t(&mut self.tempo.first_blood_fights,was.first_blood_fights,now.first_blood_fights)?;t(&mut self.tempo.first_heartened_wins,was.first_heartened_wins,now.first_heartened_wins)?;t(&mut self.tempo.first_heartened_fights,was.first_heartened_fights,now.first_heartened_fights)?;
+        t(&mut self.tempo.no_turn,was.no_turn,now.no_turn)?;t(&mut self.tempo.one_turn,was.one_turn,now.one_turn)?;t(&mut self.tempo.several_turns,was.several_turns,now.several_turns)?;
+        t(&mut self.flights,base.flights,other.flights)?;t(&mut self.rescues,base.rescues,other.rescues)?;
+        t(&mut self.injuries.permanent,base.injuries.permanent,other.injuries.permanent)?;t(&mut self.injuries.serious,base.injuries.serious,other.injuries.serious)?;t(&mut self.injuries.light,base.injuries.light,other.injuries.light)?;
+        for (key,now) in &other.bands {let was=base.bands.get(key).cloned().unwrap_or_default();let held=self.bands.entry(*key).or_default();held.attempts=add_delta(held.attempts,was.attempts,now.attempts)?;held.deaths=add_delta(held.deaths,was.deaths,now.deaths)?;}
+        for (&key,&count) in &other.wins_by_level {let was=base.wins_by_level.get(&key).copied().unwrap_or(0);let held=self.wins_by_level.entry(key).or_default();*held=add_delta(*held,was,count)?;}
+        for (key,now) in &other.styles {let was=base.styles.get(key).copied().unwrap_or_default();self.styles.entry(*key).or_default().absorb(&was,now)?;}
+        for (key,now) in &other.families {let was=base.families.get(key).copied().unwrap_or_default();self.families.entry(*key).or_default().absorb(&was,now)?;}
+        self.afraid.absorb(&base.afraid,&other.afraid)?;
+        Ok(())
+    }
+}
 // Injuries the living carried out of encounters, by what they cost: a wound that never
 // mends, one that keeps a person from full use of a part for days, and the rest.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -250,6 +274,10 @@ pub struct PropagationRecord {
 #[repr(u8)]
 enum PropagationSourceKind {Observed,Told,Book,Registry}
 impl PropagationRecord {
+    /// Rewrites the item a belief was read from, which a company's copy may have minted.
+    pub(crate) fn rewrite_source<R:a2_base::ids::Rewrite>(&mut self,rewrite:&R) {
+        if matches!(self.source_kind,PropagationSourceKind::Book) {self.source_id=rewrite.id(ItemId(self.source_id)).0;}
+    }
     pub fn new(time:SimTime,learner:PlayerId,key:FactKey,value:i32,confidence:Permille,source:Source,hops:u8)->Self {
         let (source_kind,source_id)=match source {
             Source::Observed=>(PropagationSourceKind::Observed,0),
@@ -320,8 +348,21 @@ impl PropagationHistory {
     pub fn iter(&self)->PropagationIter<'_> {
         PropagationIter {chunks:self.chunks.iter(),pending:Vec::new().into_iter().skip(0),tail:self.pending.iter().skip(0),remaining:self.len}
     }
-    pub fn iter_from(&self,start:usize)->Option<PropagationIter<'_>> {
-        if start>self.len {return None;}
+    /// The records a company's copy added after `from`, for the barrier to place and merge.
+    pub fn records_since(&self,from:usize)->Vec<PropagationRecord> {self.iter().skip(from).collect()}
+    /// Removes and returns the records after `from`, leaving this history as its prefix.
+    pub fn take_since(&mut self,from:usize)->Vec<PropagationRecord> {
+        let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits");
+        if from>=chunked {
+            let start=from-chunked;let tail=self.pending.split_off(start);
+            self.len=self.len.checked_sub(tail.len()).expect("the history holds the tail");
+            return tail;
+        }
+        let tail=self.records_since(from);
+        *self=self.prefix(from).expect("a prefix of the records a copy holds");
+        tail
+    }
+    pub fn iter_from(&self,start:usize)->Option<PropagationIter<'_>> {        if start>self.len {return None;}
         let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
         if start<chunked {
             let chunk=start/PROPAGATION_CHUNK_RECORDS;

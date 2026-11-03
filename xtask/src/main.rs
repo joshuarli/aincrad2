@@ -152,6 +152,9 @@ fn lines_where(crates: &[&str], banned: fn(&str) -> bool) -> Result<Vec<String>,
 }
 
 fn has_float_token(code: &str) -> bool {
+    // serde's `Serializer` requires a method for each float width, so a walker must name
+    // them; no float value is read or written here.
+    if code.contains("serialize_f32") || code.contains("serialize_f64") { return false; }
     let b = code.as_bytes();
     let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
     ["f32", "f64"].iter().any(|t| {
