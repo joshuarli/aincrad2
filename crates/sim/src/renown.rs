@@ -22,10 +22,19 @@ pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confi
 /// A name no belief change touches keeps its weight, so only these are reckoned again.
 /// A dead holder holds no names, so their learning moves none.
 /// A guild's deeds are carried the same way, by the guild they are told of.
-pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>}
+pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>,minute:MinuteFame}
+/// Under the barrier a holder's names are reckoned once the minute merges, against the whole
+/// set held before the first deed or guild deed the learning changes.
+enum MinuteFame {Serial,Unchanged,Before(HeldNames)}
 impl FameTouch {
     /// Notes the name `key` bears on, if it is a deed or a guild's deed, before that belief is first changed or removed.
     pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
+        if Some(key.kind)!=self.deed&&Some(key.kind)!=self.guild_deed {return;}
+        match self.minute {
+            MinuteFame::Serial=>{},
+            MinuteFame::Unchanged=>{self.minute=MinuteFame::Before(held_names_in(content,beliefs));return;},
+            MinuteFame::Before(_)=>return,
+        }
         if Some(key.kind)==self.guild_deed&&!self.guilds_before.iter().any(|(group,_)|group.0==key.a) {self.guilds_before.push((GroupId(key.a),guild_deeds_in(content,beliefs,GroupId(key.a))));}
         if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
         self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
@@ -61,6 +70,21 @@ fn each_change<K:Ord+Copy>(held:&[(K,u32)],now:&[(K,u32)],mut change:impl FnMut(
     }
 }
 /// One holder's reckoning of a person's name from the holder's sorted beliefs.
+fn held_names_in(content:&a2_content::Content,beliefs:&[Belief])->HeldNames {
+    let subjects=|kind:Option<FactKindId>|->Vec<u32> {
+        let Some(kind)=kind else {return Vec::new();};
+        let start=beliefs.partition_point(|belief|belief.key.kind<kind);
+        let end=beliefs.partition_point(|belief|belief.key.kind<=kind);
+        let mut subjects=Vec::new();let mut at=start;
+        while at<end {let subject=beliefs[at].key.a;subjects.push(subject);at+=beliefs[at..end].partition_point(|belief|belief.key.a==subject);}
+        subjects
+    };
+    HeldNames {
+        people:subjects(content.runtime.fact(FactName::Deed)).into_iter().map(|person|(PlayerId(person),name_in(content,beliefs,PlayerId(person)).weight)).collect(),
+        guilds:subjects(content.runtime.fact(FactName::GuildDeed)).into_iter().map(|group|(GroupId(group),guild_deeds_in(content,beliefs,GroupId(group)))).collect(),
+    }
+}
+
 fn name_in(content:&a2_content::Content,beliefs:&[Belief],person:PlayerId)->a2_model::renown::Name {
     let Some(kind)=content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
     // Native belief keys are sorted by kind, subject and argument. Project only
@@ -94,35 +118,27 @@ impl World {
     /// by the authored deed cap; protected beliefs remain subject to the memory bound.
     pub(crate) fn held_fame(&self,holder:PlayerId)->HeldNames {
         if !self.players[holder.index()].is_alive() {return HeldNames {people:Vec::new(),guilds:Vec::new()};}
-        let beliefs=&self.players[holder.index()].beliefs;
-        let subjects=|kind:Option<FactKindId>|->Vec<u32> {
-            let Some(kind)=kind else {return Vec::new();};
-            let start=beliefs.partition_point(|belief|belief.key.kind<kind);
-            let end=beliefs.partition_point(|belief|belief.key.kind<=kind);
-            let mut subjects=Vec::new();let mut at=start;
-            while at<end {let subject=beliefs[at].key.a;subjects.push(subject);at+=beliefs[at..end].partition_point(|belief|belief.key.a==subject);}
-            subjects
-        };
-        HeldNames {
-            people:subjects(self.content.runtime.fact(FactName::Deed)).into_iter().map(|person|(PlayerId(person),self.held_name(holder,PlayerId(person)).weight)).collect(),
-            guilds:subjects(self.content.runtime.fact(FactName::GuildDeed)).into_iter().map(|group|(GroupId(group),guild_deeds_in(&self.content,beliefs,GroupId(group)))).collect(),
-        }
+        held_names_in(&self.content,&self.players[holder.index()].beliefs)
     }
 
     /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
     pub(crate) fn fame_touch(&mut self,holder:PlayerId)->FameTouch {
         let alive=self.players[holder.index()].is_alive();
-        if self.barrier.execution.minute_active {self.note_fame_holder(holder);return FameTouch {deed:None,guild_deed:None,before:Vec::new(),guilds_before:Vec::new()};}
-        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new()}
+        let minute=if self.barrier.execution.minute_active {MinuteFame::Unchanged}else {MinuteFame::Serial};
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new(),minute}
     }
     /// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
-    fn note_fame_holder(&mut self,holder:PlayerId) {
-        let before=self.held_fame(holder);
+    fn note_fame_holder(&mut self,holder:PlayerId,before:HeldNames) {
         if let Some(work)=self.company_work.as_mut() {work.note_fame_holder(holder,before);}
         else {crate::barrier::note_fame_holder(self,holder,before);}
     }
     /// Commits the net change of each name a learning touched.
     pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
+        match touch.minute {
+            MinuteFame::Serial=>{},
+            MinuteFame::Unchanged=>return,
+            MinuteFame::Before(before)=>{self.note_fame_holder(holder,before);return;},
+        }
         for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
         for (group,removed) in touch.guilds_before {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
     }
@@ -157,7 +173,7 @@ impl World {
     /// Commit each subject's net change once, so unchanged weights neither churn
     /// history nor risk overflow from subtracting and adding unchanged totals.
     pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:HeldNames) {
-        if self.barrier.execution.minute_active {if let Some(work)=self.company_work.as_mut() {work.note_fame_holder(holder,before);}else {crate::barrier::note_fame_holder(self,holder,before);}return;}
+        if self.barrier.execution.minute_active {self.note_fame_holder(holder,before);return;}
         let after=self.held_fame(holder);
         let mut people=Vec::new();each_change(&before.people,&after.people,|person,removed,added|people.push((person,removed,added)));
         for (person,removed,added) in people {self.change_fame(person,removed,added);}
