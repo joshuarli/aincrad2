@@ -367,15 +367,14 @@ impl World {
         }
         let base = MinuteBase::of(self);
         copies.sort_by_key(|(company, _)| (std::cmp::Reverse(company.work()), company.leader));
-        let results = a2_base::native_parallel::map_with_workers(&copies, &|(company, copy)| {
-            let mut run = copy.clone();
+        let results = a2_base::native_parallel::map_owned_with_workers(copies, &|(company, mut run): (MinuteCompany, World)| {
             run.receive_company_writes(&company.writes);
             run.run_company_units(&company.units);
             let requests=run.company_work.as_ref().expect("the company owns its requests").stocks.submission().clone();
             let work = run.finish_company_work_checked();
-            ((company.leader, company.clone()), work.map(|work| (run, work)), company.work(),requests)
+            let count = company.work();
+            ((company.leader, company), work.map(|work| (run, work)), count, requests)
         }, self.barrier.execution.workers);
-        drop(copies);
         let mut results=results;
         results.sort_by_key(|((leader, _), _, _,_)| *leader);
         let submitted:Vec<_>=results.iter_mut().map(|((leader,_),_,_,requests)|(*leader,std::mem::take(requests))).collect();

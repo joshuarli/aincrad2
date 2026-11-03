@@ -48,6 +48,13 @@ pub fn map_with_workers<T: Sync, R: Send>(inputs: &[T], operation: &(impl Fn(&T)
     ordered.into_iter().map(|result| result.expect("every native job completed")).collect()
 }
 
+/// Evaluate jobs that each take their input by value, so a job owns what it works on
+/// without copying it. Results retain input order just as they do under `map`.
+pub fn map_owned_with_workers<T: Send, R: Send>(inputs: Vec<T>, operation: &(impl Fn(T) -> R + Sync), workers: usize) -> Vec<R> {
+    let slots: Vec<std::sync::Mutex<Option<T>>> = inputs.into_iter().map(|input| std::sync::Mutex::new(Some(input))).collect();
+    map_with_workers(&slots, &|slot| operation(slot.lock().expect("an input slot is never poisoned").take().expect("each input is taken once")), workers)
+}
+
 /// Accumulate independent counters on each worker without keeping every job's
 /// result. Only use operations whose aggregate is unchanged by grouping and order,
 /// such as integer counts; worker assignment depends on which jobs finish first.
@@ -98,6 +105,16 @@ mod tests {
         }, 4);
         assert_eq!(output, inputs.iter().map(|index| index * 3).collect::<Vec<_>>());
         assert!(visits.iter().all(|visits| visits.load(Ordering::Relaxed) == 1));
+    }
+
+    #[test]
+    fn owned_jobs_take_each_input_once_and_keep_input_order() {
+        let inputs: Vec<String> = (0..127).map(|index| index.to_string()).collect();
+        let output = map_owned_with_workers(inputs.clone(), &|input: String| {
+            std::thread::yield_now();
+            input + "!"
+        }, 4);
+        assert_eq!(output, inputs.iter().map(|input| format!("{input}!")).collect::<Vec<_>>());
     }
 
     #[test]
