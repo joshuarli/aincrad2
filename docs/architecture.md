@@ -205,6 +205,13 @@ Water stock uses the same allocation. Each fishing hour reads the minute-start s
 catch is granted by company, water, episode and hour, so a rerun keeps its original requests
 and a failed bite that spends bait leaves the stock alone. A refused catch suspends the party
 leader; members wait for that turn instead of deciding alone in the same minute.
+A company is everyone joined through active raids and parties, led by its lowest raid leader,
+else its lowest party leader. A write that touches one person (learning, witnessing, strain,
+ease, presumption, relationship feedback) made outside that person's company, or by the
+barrier between companies, waits in the barrier inbox and is received inside the person's
+company at the start of the next minute, before it decides. The delivering company's own
+people take their writes at once. Companies with only writes to receive share a copy, 32 to
+a copy in leader order. Serial execution applies every write at once.
 
 **Conditions and stats.** A person holds at most one condition in each of seven slots
 (`meal`, `drink`, `stimulant`, `mood`, `sleep`, `bleeding`, `infection`) and at most

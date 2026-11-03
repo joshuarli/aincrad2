@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=82;
+pub const SAVE_FORMAT:u32=83;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -419,13 +419,14 @@ impl World {
         if world.episode_transitions.iter().any(|transition|transition.player.index()>=world.players.len()) {return Err("episode transition actor identity violated".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
         if world.continuations.len()>world.players.len() {return Err("suspended turn actor is outside the population".into());}
+        if world.barrier.inbox.iter().any(|(person,_)|person.index()>=world.players.len()) {return Err("an inboxed write is for someone outside the population".into());}
         if world.barrier_enabled() {
             world.continuations.resize(world.players.len(),None);
             if world.continuations.iter().enumerate().any(|(index,turn)|turn.is_some()&&!world.decision_queue.contains(&PlayerId(u32::try_from(index).expect("person index fits")))) {
                 return Err("suspended turn has no ready decision".into());
             }
             world.enable_barrier_with(world.barrier_workers())?;
-        }else if world.continuations.iter().any(Option::is_some)||world.barrier.decisions_at.is_some() {
+        }else if world.continuations.iter().any(Option::is_some)||world.barrier.decisions_at.is_some()||!world.barrier.inbox.is_empty() {
             return Err("serial snapshots cannot hold suspended barrier turns".into());
         }
         world.validate_invariants()?;world.validate_live_encounters()?;
@@ -509,7 +510,7 @@ impl World {
     /// The session may move through an interval only after every due causal event is settled.
     pub fn advance_idle_clock(&mut self,until:SimTime)->Result<(),String> {
         if until<self.time {return Err("idle clock cannot rewind".into());}
-        if self.pending.is_some()||!self.decision_queue.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
+        if self.pending.is_some()||!self.decision_queue.is_empty()||!self.barrier.inbox.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
         self.move_clock(until);Ok(())
     }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until,None);}

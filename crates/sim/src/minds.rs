@@ -31,7 +31,7 @@ impl World {
     /// outweighs what the holder said to them, who may not have believed it: of the two at the same
     /// minute, it stands.
     pub(crate) fn presume_of(&mut self,holder:PlayerId,other:PlayerId,what:PresumedWhat,said_by_them:bool) {
-        if self.is_outsider(holder) {self.defer_effect(crate::company_effects::Effect::Presume {holder,other,what,said_by_them});return;}
+        if self.delivers_later(holder) {self.defer_effect(crate::company_effects::Effect::Presume {holder,other,what,said_by_them});return;}
         let limit=usize::from(self.content.tuning.presumed_limit);
         if limit==0||holder==other {return;}
         let when=self.time;

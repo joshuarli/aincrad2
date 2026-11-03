@@ -33,17 +33,37 @@ pub struct BarrierState {
     pub deliveries: u64,
     pub delivery_refusals: u64,
     pub(crate) decisions_at: Option<SimTime>,
+    pub(crate) inbox: Vec<(PlayerId, crate::company_effects::Inboxed)>,
     #[serde(skip)] pub(crate) execution:BarrierExecution,
 }
 #[derive(Clone,Debug)]
 pub(crate) struct BarrierExecution {
     pub workers:usize,pub minute_active:bool,pub fame_holders:Shared<BTreeMap<PlayerId,crate::renown::HeldNames>>,
+    /// The company whose effects the barrier is delivering: writes to its own people land at once.
+    pub delivering:Vec<u32>,
 }
-impl Default for BarrierExecution {fn default()->Self {Self {workers:1,minute_active:false,fame_holders:Shared::default()}}}
+impl Default for BarrierExecution {fn default()->Self {Self {workers:1,minute_active:false,fame_holders:Shared::default(),delivering:Vec::new()}}}
 impl PartialEq for BarrierExecution {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for BarrierExecution {}
 /// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
 pub(crate) fn note_fame_holder(world: &mut World, holder: PlayerId, before: crate::renown::HeldNames) { world.barrier.execution.fame_holders.entry(holder).or_insert(before); }
+
+/// Companies with only inbox writes to receive share a copy in groups of this many, taken in
+/// leader order, so a minute's copies do not grow with everyone a deed was witnessed by.
+const RECEIVING_COMPANIES_PER_COPY: usize = 32;
+
+/// The people a minute's copy runs and what it runs: a company due this minute, or a group of
+/// companies that only receive inbox writes, keyed by their lowest leader.
+#[derive(Clone)]
+struct MinuteCompany {
+    leader: PlayerId,
+    members: Vec<u32>,
+    units: Vec<Unit>,
+    writes: Vec<(PlayerId, crate::company_effects::Inboxed)>,
+}
+impl MinuteCompany {
+    fn work(&self) -> usize { self.units.len() + self.writes.len() }
+}
 
 /// One piece of a company's due work in a minute.
 #[derive(Clone, Copy)]
@@ -278,7 +298,8 @@ impl World {
                 && self.queue.first_key_value().is_none_or(|((at, _), _)| *at > self.time) && self.floor_bosses_fallen() > before { stopped = true; break; }
             let next_queue = self.queue.first_key_value().map(|((at, _), _)| *at);
             let next_decision = (!self.decision_queue.is_empty()).then_some(self.barrier.decisions_at.unwrap_or(self.time));
-            let next = next_queue.into_iter().chain(next_decision).min();
+            let next_receipt = (!self.barrier.inbox.is_empty()).then(|| self.time.plus_minutes(1));
+            let next = next_queue.into_iter().chain(next_decision).chain(next_receipt).min();
             if next.is_none_or(|at| at > until) {
                 if self.time < until { self.move_clock(until); }
                 break;
@@ -320,30 +341,44 @@ impl World {
             let leader = self.acting_company(player);
             companies.entry(leader).or_default().push(Unit::Decide(player));
         }
-        if companies.is_empty() { self.flush_fame_holders(); return work; }
+        let mut received: BTreeMap<PlayerId, Vec<(PlayerId, crate::company_effects::Inboxed)>> = BTreeMap::new();
+        for (person, write) in std::mem::take(&mut self.barrier.inbox) {
+            received.entry(self.acting_company(person)).or_default().push((person, write));
+        }
+        if companies.is_empty() && received.is_empty() { self.flush_fame_holders(); return work; }
         self.barrier.minutes = self.barrier.minutes.checked_add(1).expect("barrier minute count fits");
         self.pending_wakes.settle();
         if self.standing.commitments.unfiled() {self.standing.commitments.file_touched();}
-        let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
-        for (leader, units) in companies {
-            let mut ordered = units;
-            ordered.sort_by_key(|unit| match unit { Unit::Decide(_) => (0, 0), Unit::Wake { seq, .. }|Unit::ConditionEnd {seq,..} => (1, *seq) });
-            let copy = self.company_copy_for(leader);
-            copies.push((leader, ordered, copy));
+        let mut due_companies: Vec<MinuteCompany> = Vec::with_capacity(companies.len());
+        for (leader, mut units) in companies {
+            units.sort_by_key(|unit| match unit { Unit::Decide(_) => (0, 0), Unit::Wake { seq, .. }|Unit::ConditionEnd {seq,..} => (1, *seq) });
+            due_companies.push(MinuteCompany {leader, members: self.company_members(leader), units, writes: received.remove(&leader).unwrap_or_default()});
+        }
+        let receiving: Vec<_> = std::mem::take(&mut received).into_iter().collect();
+        for group in receiving.chunks(RECEIVING_COMPANIES_PER_COPY) {
+            let mut members: Vec<u32> = group.iter().flat_map(|(leader, _)| self.company_members(*leader)).collect();
+            members.sort_unstable();
+            due_companies.push(MinuteCompany {leader: group[0].0, members, units: Vec::new(), writes: group.iter().flat_map(|(_, writes)| writes.iter().cloned()).collect()});
+        }
+        let mut copies: Vec<(MinuteCompany, World)> = Vec::with_capacity(due_companies.len());
+        for company in due_companies {
+            let copy = self.company_copy_with(company.members.clone());
+            copies.push((company, copy));
         }
         let base = MinuteBase::of(self);
-        copies.sort_by_key(|(leader, units, _)| (std::cmp::Reverse(units.len()), *leader));
-        let results = a2_base::native_parallel::map_with_workers(&copies, &|(leader, units, copy)| {
+        copies.sort_by_key(|(company, _)| (std::cmp::Reverse(company.work()), company.leader));
+        let results = a2_base::native_parallel::map_with_workers(&copies, &|(company, copy)| {
             let mut run = copy.clone();
-            run.run_company_units(units);
+            run.receive_company_writes(&company.writes);
+            run.run_company_units(&company.units);
             let requests=run.company_work.as_ref().expect("the company owns its requests").stocks.submission().clone();
-            let company = run.finish_company_work_checked();
-            (*leader, units.clone(), company.map(|company| (run, company)), units.len(),requests)
+            let work = run.finish_company_work_checked();
+            ((company.leader, company.clone()), work.map(|work| (run, work)), company.work(),requests)
         }, self.barrier.execution.workers);
         drop(copies);
         let mut results=results;
-        results.sort_by_key(|(leader, _, _, _,_)| *leader);
-        let submitted:Vec<_>=results.iter_mut().map(|(leader,_,_,_,requests)|(*leader,std::mem::take(requests))).collect();
+        results.sort_by_key(|((leader, _), _, _,_)| *leader);
+        let submitted:Vec<_>=results.iter_mut().map(|((leader,_),_,_,requests)|(*leader,std::mem::take(requests))).collect();
         let mut settlement=crate::place_claims::settle_stock_claims(self.seed,minute,submitted,|resource|match resource {
             crate::place_claims::StockResource::Encounters(place)=>(place,base.shared.locations[place.index()].pool),
             crate::place_claims::StockResource::Water(water)=>(self.content.waters[water.index()].location,base.shared.waters[water.index()].stock),
@@ -351,7 +386,7 @@ impl World {
         self.barrier.claims=self.barrier.claims.checked_add(settlement.claims).expect("claim count fits");
         self.barrier.claim_refusals=self.barrier.claim_refusals.checked_add(settlement.refused).expect("claim refusal count fits");
         let mut deliveries: Vec<Box<CompanyWork>> = Vec::new();
-        for (leader, units, result, count,_) in results {
+        for ((leader, minute_company), result, count,_) in results {
             let grants=settlement.allocations.remove(&leader).expect("every company has a stock allocation");
             let limited=grants.is_limited();
             self.barrier.units = self.barrier.units.checked_add(u64::try_from(count).expect("unit count fits")).expect("barrier unit count fits");
@@ -363,12 +398,12 @@ impl World {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
                         drop(copy); drop(company);
-                        deliveries.push(self.run_company_on_world(leader, &units,grants));
+                        deliveries.push(self.run_company_on_world(&minute_company, grants));
                     } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed, &mut company) {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
                         drop(copy); drop(company);
-                        deliveries.push(self.run_company_on_world(leader, &units,grants));
+                        deliveries.push(self.run_company_on_world(&minute_company, grants));
                     } else {
                         self.barrier.merged = self.barrier.merged.checked_add(1).expect("merge count fits");
                         drop(copy);
@@ -378,7 +413,7 @@ impl World {
                 Err(_) => {
                     self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                     *self.barrier.fallback_fields.entry("outsider".to_owned()).or_default() += 1;
-                    deliveries.push(self.run_company_on_world(leader, &units,grants));
+                    deliveries.push(self.run_company_on_world(&minute_company, grants));
                 }
             }
         }
@@ -418,6 +453,11 @@ impl World {
         }
     }
 
+    fn receive_company_writes(&mut self, writes: &[(PlayerId, crate::company_effects::Inboxed)]) {
+        for (person, write) in writes { self.receive_inboxed(*person, write.clone()); }
+        self.decide_company_ready();
+    }
+
     fn run_company_units(&mut self,units:&[Unit]) {
         for unit in units {self.run_company_unit(*unit);self.decide_company_ready();}
         loop {
@@ -446,13 +486,13 @@ impl World {
         for (holder, before) in holders { self.update_held_fame(holder, before); }
     }
 
-    fn run_company_on_world(&mut self, leader: PlayerId, units: &[Unit],grants:crate::place_claims::StockAllocation) -> Box<CompanyWork> {
-        let members = self.company_members(leader);
+    fn run_company_on_world(&mut self, minute_company: &MinuteCompany, grants:crate::place_claims::StockAllocation) -> Box<CompanyWork> {
         assert!(self.company_work.is_none(), "the barrier owns company work");
-        let mut company=CompanyWork::new(members);
+        let mut company=CompanyWork::new(minute_company.members.clone());
         company.stocks=crate::place_claims::StockClaims::Allocated(grants);
         self.company_work = Some(Box::new(company));
-        self.run_company_units(units);
+        self.receive_company_writes(&minute_company.writes);
+        self.run_company_units(&minute_company.units);
         self.company_work.take().expect("the fallback's company work is active")
     }
 
@@ -1336,6 +1376,7 @@ mod tests {
         barrier.queue.clear();
         let other=barrier.content.locations.iter().find(|place|place.safe&&place.id!=barrier.players[0].body.location).unwrap().id;
         barrier.players[1].body.location=other;
+        for person in 0..2 {barrier.players[person].relations.retain(|tie|!tie.friend);}
         for person in [PlayerId(0),PlayerId(1)] {
             assert_eq!(barrier.apply(person,Turn {acts:Vec::new(),action:Action::Wait {minutes:10}}).action_failure,None);
         }
@@ -1343,10 +1384,40 @@ mod tests {
         barrier.enable_barrier_with(4).unwrap();
         serial.run_until(SimTime(10));
         barrier.run_until(SimTime(10));
+        assert!(barrier.barrier.inbox.is_empty(),"isolated people send each other nothing");
         for person in 0..2 {
             assert_eq!(barrier.players[person].activity,serial.players[person].activity);
             assert!(barrier.players[person]==serial.players[person],"isolated person {person} matches serial");
         }
+    }
+
+    #[test]
+    fn a_friend_told_from_another_company_learns_it_at_the_next_minute() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action, Turn};
+        let mut barrier=world(2,3);
+        barrier.queue.clear();
+        let other=barrier.content.locations.iter().find(|place|place.safe&&place.id!=barrier.players[0].body.location).unwrap().id;
+        barrier.players[1].body.location=other;
+        for person in [PlayerId(0),PlayerId(1)] {
+            assert_eq!(barrier.apply(person,Turn {acts:Vec::new(),action:Action::Wait {minutes:10}}).action_failure,None);
+        }
+        let mut serial=barrier.clone();
+        barrier.enable_barrier_with(4).unwrap();
+        serial.run_until(SimTime(10));
+        barrier.run_until(SimTime(10));
+        let told:Vec<_>=barrier.barrier.inbox.iter().filter_map(|(person,write)|match write {
+            crate::company_effects::Inboxed::TellFact {from,belief,..} if *person==PlayerId(0)&&*from==PlayerId(1)=>Some(belief.key),
+            _=>None,
+        }).collect();
+        assert!(!told.is_empty(),"the friend's tell waits for the next minute");
+        assert!(barrier.players[0]!=serial.players[0],"nothing told reaches them before it arrives");
+        let saved:super::BarrierState=postcard::from_bytes(&postcard::to_allocvec(&barrier.barrier).unwrap()).unwrap();
+        assert_eq!(saved.inbox,barrier.barrier.inbox,"a checkpoint keeps what is on its way");
+        barrier.run_until(SimTime(11));serial.run_until(SimTime(11));
+        assert!(barrier.barrier.inbox.is_empty());
+        let ties=|world:&World|world.players[0].relations.iter().map(|tie|(tie.to,tie.familiarity,tie.trust,tie.affinity,tie.presumed.iter().map(|presumed|presumed.what.clone()).collect::<Vec<_>>())).collect::<Vec<_>>();
+        assert_eq!(ties(&barrier),ties(&serial),"the tell lands as serial had it, stamped with the minute it arrived");
     }
 
     #[test]

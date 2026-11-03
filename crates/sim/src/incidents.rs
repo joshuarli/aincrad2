@@ -111,7 +111,7 @@ impl World {
         }
     }
     pub(crate) fn witness_incident(&mut self,holder:PlayerId,incident:Incident,event:EventId) {
-        if self.is_outsider(holder) {self.defer_effect(crate::company_effects::Effect::WitnessIncident {holder,incident,event});return;}
+        if self.delivers_later(holder) {self.defer_effect(crate::company_effects::Effect::WitnessIncident {holder,incident,event});return;}
         let key=incident.key();
         self.hold_incident(holder,incident,Some(event));
         for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}

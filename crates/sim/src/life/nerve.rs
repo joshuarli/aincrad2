@@ -40,7 +40,7 @@ impl World {
     pub fn ease_nerve(&mut self,id:PlayerId,amount:u16) {self.ease_nerve_from(id,amount,None);}
     pub fn ease_nerve_from(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>) {self.ease_nerve_caused(id,amount,source,None);}
     pub(crate) fn ease_nerve_caused(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>,event:Option<EventId>) {
-        if self.is_outsider(id) {self.defer_effect(crate::company_effects::Effect::Ease {person:id,amount,cause:source,event});return;}if self.encounter_felt_stress(id,-i32::from(amount),source,event) {return;}let before=self.players[id.index()].nerve.stress;self.players[id.index()].nerve.stress=before.saturating_sub(amount);self.nerve_changed_caused(id,before,source,event);if self.content.nerve.levels.len()==5 {self.settle_nerve(id);}}
+        if self.delivers_later(id) {self.defer_effect(crate::company_effects::Effect::Ease {person:id,amount,cause:source,event});return;}if self.encounter_felt_stress(id,-i32::from(amount),source,event) {return;}let before=self.players[id.index()].nerve.stress;self.players[id.index()].nerve.stress=before.saturating_sub(amount);self.nerve_changed_caused(id,before,source,event);if self.content.nerve.levels.len()==5 {self.settle_nerve(id);}}
     pub(crate) fn nerve_changed(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>) {self.nerve_changed_caused(id,before,cause,None);}
     pub(crate) fn nerve_changed_caused(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>,event:Option<EventId>) {
         let after=self.players[id.index()].nerve.stress;

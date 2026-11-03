@@ -475,7 +475,7 @@ impl World {
     }
     // Causes need owned storage only when a changed, retained fact is recorded.
     pub(crate) fn learn_with_causes(&mut self,player:PlayerId,incoming:Belief,causes:&[EventId]) {
-        if self.is_outsider(player) {self.defer_effect(crate::company_effects::Effect::Learn {holder:player,belief:incoming,causes:causes.to_vec()});return;}
+        if self.delivers_later(player) {self.defer_effect(crate::company_effects::Effect::Learn {holder:player,belief:incoming,causes:causes.to_vec()});return;}
         if self.map_answers(player,&incoming.key) {return;}
         self.learn_belief_with_causes(player,incoming,causes);
     }
@@ -484,7 +484,7 @@ impl World {
         self.learn_belief_with_causes(player,incoming,&[]);
     }
     pub(crate) fn learn_belief_with_causes(&mut self, player:PlayerId, mut incoming:Belief,causes:&[EventId]) {
-        if self.is_outsider(player) {self.defer_effect(crate::company_effects::Effect::LearnBelief {holder:player,belief:incoming,causes:causes.to_vec()});return;}
+        if self.delivers_later(player) {self.defer_effect(crate::company_effects::Effect::LearnBelief {holder:player,belief:incoming,causes:causes.to_vec()});return;}
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -844,7 +844,7 @@ impl World {
         Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32)
     }
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
-        if self.is_outsider(to) {self.defer_effect(crate::company_effects::Effect::TellFact {from,to,belief,cause});return;}
+        if self.delivers_later(to) {self.defer_effect(crate::company_effects::Effect::TellFact {from,to,belief,cause});return;}
         if from==to {return;}
         if belief.source==Source::Observed&&belief.origin.is_none() {
             belief.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
@@ -882,7 +882,7 @@ impl World {
         a2_model::state::tie(&self.players[from.index()].relations,to)
     }
     pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
-        if self.is_outsider(from) {self.defer_effect(crate::company_effects::Effect::Relation {from,to,rule:rule_id,event,commitment});return;}
+        if self.delivers_later(from) {self.defer_effect(crate::company_effects::Effect::Relation {from,to,rule:rule_id,event,commitment});return;}
         if from==to {return;}
         let definition=&self.content.rel_rules[rule_id.index()];
         let domain=match definition.name.as_str() {"misinformed-me"=>Some(0),"made-my-limb"|"fair-trade"=>Some(1),"treated-me"|"saved"=>Some(2),"commitment-kept"|"commitment-broken"=>Some(3),_=>None};

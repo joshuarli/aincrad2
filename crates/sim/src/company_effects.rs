@@ -123,6 +123,43 @@ pub(crate) enum Effect {
     WitnessIncident {holder:PlayerId,incident:Incident,event:EventId},
 }
 
+/// A write that touches one person alone. Under the barrier one made outside that person's
+/// company waits in the inbox and is received inside their company at the next minute.
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) enum Inboxed {
+    ReadImpressions,
+    LearnDeath {gone:PlayerId},
+    Strain {cause:StressCauseId,amount:i64,event:Option<EventId>},
+    Ease {amount:u16,cause:Option<StressCauseId>,event:Option<EventId>},
+    KnownLoss {dead:PlayerId},
+    Presume {other:PlayerId,what:PresumedWhat,said_by_them:bool},
+    Relation {to:PlayerId,rule:RelRuleId,event:EventId,commitment:Option<CommitmentId>},
+    TellFact {from:PlayerId,belief:Belief,cause:Option<EventId>},
+    Learn {belief:Belief,causes:Vec<EventId>},
+    LearnBelief {belief:Belief,causes:Vec<EventId>},
+    WitnessIncident {incident:Incident,event:EventId},
+}
+impl Effect {
+    /// The person a one-person write is for, and the write, or the effect back when it touches more.
+    fn inboxed(self)->Result<(PlayerId,Inboxed),Self> {
+        Ok(match self {
+            Effect::ReadImpressions {holder}=>(holder,Inboxed::ReadImpressions),
+            Effect::LearnDeath {person,gone}=>(person,Inboxed::LearnDeath {gone}),
+            Effect::Strain {person,cause,amount,event}=>(person,Inboxed::Strain {cause,amount,event}),
+            Effect::Ease {person,amount,cause,event}=>(person,Inboxed::Ease {amount,cause,event}),
+            Effect::KnownLoss {person,dead}=>(person,Inboxed::KnownLoss {dead}),
+            Effect::Presume {holder,other,what,said_by_them}=>(holder,Inboxed::Presume {other,what,said_by_them}),
+            Effect::Relation {from,to,rule,event,commitment}=>(from,Inboxed::Relation {to,rule,event,commitment}),
+            Effect::TellFact {from,to,belief,cause}=>(to,Inboxed::TellFact {from,belief,cause}),
+            Effect::Learn {holder,belief,causes}=>(holder,Inboxed::Learn {belief,causes}),
+            Effect::LearnBelief {holder,belief,causes}=>(holder,Inboxed::LearnBelief {belief,causes}),
+            Effect::WitnessIncident {holder,incident,event}=>(holder,Inboxed::WitnessIncident {incident,event}),
+            other=>return Err(other),
+        })
+    }
+}
+
 impl CompanyWork {
     pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),stocks:Default::default(),refused_people:Vec::new()}}
     pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
@@ -187,9 +224,10 @@ pub(crate) struct Deliveries {pub delivered:u64,pub refused:u64}
 enum DeferredStep {Act,Action}
 
 impl World {
-    pub(crate) fn company_copy_for(&mut self,actor:PlayerId)->World {
+    #[cfg(test)]
+    pub(crate) fn company_copy_for(&mut self,actor:PlayerId)->World {let members=self.company_members(actor);self.company_copy_with(members)}
+    pub(crate) fn company_copy_with(&mut self,members:Vec<u32>)->World {
         assert!(self.company_work.is_none(),"a company cannot fork another company");
-        let members=self.company_members(actor);
         if self.continuations.is_empty() {self.continuations=vec![None;self.players.len()].into();}
         assert_eq!(self.continuations.len(),self.players.len(),"continuations are indexed by person");
         let mut copy=self.company_copy();
@@ -245,14 +283,43 @@ impl World {
         !self.players[person.index()].is_alive()||self.encounter_for(person).is_some()
             ||self.violence.pending.as_ref().is_some_and(|pending|pending.battle.pair.contains(&person))
     }
+    /// Whether a write to `person` must wait: for someone outside the company a copy runs, and
+    /// for anyone while the barrier works on the world itself between companies.
+    pub(crate) fn delivers_later(&self,person:PlayerId)->bool {
+        match &self.company_work {
+            Some(_)=>self.is_outsider(person),
+            None=>self.barrier.execution.minute_active&&!self.barrier.execution.delivering.contains(&person.0),
+        }
+    }
     pub(crate) fn defer_effect(&mut self,effect:Effect) {
-        self.company_work.as_mut().expect("only company work defers effects").effects.push(effect);
+        if let Some(company)=self.company_work.as_mut() {company.effects.push(effect);return;}
+        assert!(self.barrier.execution.minute_active,"only company work or the barrier defers effects");
+        let (person,write)=effect.inboxed().unwrap_or_else(|effect|panic!("the barrier inboxes only one-person writes, not {effect:?}"));
+        self.barrier.inbox.push((person,write));
+    }
+    /// Applies a one-person write inside the company of the person it is for.
+    pub(crate) fn receive_inboxed(&mut self,person:PlayerId,write:Inboxed) {
+        assert!(!self.delivers_later(person),"a write is received by its own person's company");
+        match write {
+            Inboxed::ReadImpressions=>self.read_impressions(person),
+            Inboxed::LearnDeath {gone}=>self.learn_death(person,gone),
+            Inboxed::Strain {cause,amount,event}=>self.strain_by_caused(person,cause,amount,event),
+            Inboxed::Ease {amount,cause,event}=>self.ease_nerve_caused(person,amount,cause,event),
+            Inboxed::KnownLoss {dead}=>self.known_loss(person,dead),
+            Inboxed::Presume {other,what,said_by_them}=>self.presume_of(person,other,what,said_by_them),
+            Inboxed::Relation {to,rule,event,commitment}=>self.relation_effect_id(person,to,rule,event,commitment),
+            Inboxed::TellFact {from,belief,cause}=>self.tell_fact_with_cause(from,person,belief,cause),
+            Inboxed::Learn {belief,causes}=>self.learn_with_causes(person,belief,&causes),
+            Inboxed::LearnBelief {belief,causes}=>self.learn_belief_with_causes(person,belief,&causes),
+            Inboxed::WitnessIncident {incident,event}=>self.witness_incident(person,incident,event),
+        }
     }
     pub(crate) fn deliver_purchase_claims(&mut self,mut claims:Vec<PurchaseClaim>) {
         claims.sort_by_key(|claim| {
             (claim.place,crate::place_claims::place_claim_order(self.seed,self.time,claim.place,claim.person))
         });
         for claim in claims {
+            self.barrier.execution.delivering=vec![claim.person.0];
             let result=if self.players[claim.person.index()].body.location!=claim.place {Err(Failure::NotAtLocation)}else {
                 if self.estate_stock(claim.person,claim.vendor,claim.item) {
                     self.apply_act(claim.person,Act::Buy {vendor:claim.vendor,item:claim.item,qty:claim.qty})
@@ -270,10 +337,12 @@ impl World {
             self.barrier.claims=self.barrier.claims.checked_add(1).expect("claim count fits");
             self.barrier.claim_refusals=self.barrier.claim_refusals.checked_add(deliveries.refused).expect("claim refusal count fits");
         }
+        self.barrier.execution.delivering.clear();
     }
     pub(crate) fn deliver_company_effects(&mut self,company:CompanyWork)->Deliveries {
         assert!(self.company_work.is_none(),"effects are delivered only to the merged world");
         let mut deliveries=Deliveries {delivered:u64::try_from(company.effects.len()).expect("effect count fits"),refused:0};
+        self.barrier.execution.delivering=company.members;
         for effect in company.effects {
             match effect {
                 Effect::Act {person,act}=>{let result=self.apply_act(person,act);self.deliver_result(person,result,DeferredStep::Act,&mut deliveries);}
@@ -324,6 +393,7 @@ impl World {
                 Effect::WitnessIncident {holder,incident,event}=>self.witness_incident(holder,incident,event),
             }
         }
+        self.barrier.execution.delivering.clear();
         deliveries
     }
     pub(crate) fn refuse_place_claim(&mut self,person:PlayerId) {

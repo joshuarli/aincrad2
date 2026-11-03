@@ -124,8 +124,9 @@ impressions a controller sees, the incidents a `Tell` carries and the impression
 The current chronicle writer and reader use framed version 5 with independent Zstandard
 frames; older codecs and trailing bytes are refused. A decoded frame is limited to 512 MiB.
 
-`SAVE_FORMAT` 82 also stores the `serial` or `barrier` run mode, cumulative barrier counters,
-the next decision minute and suspended turns in ascending actor order. Empty turn slots take
+`SAVE_FORMAT` 83 also stores the `serial` or `barrier` run mode, cumulative barrier counters,
+the next decision minute, suspended turns in ascending actor order and the barrier inbox of
+one-person writes in delivery order; a serial snapshot's inbox is empty. Empty turn slots take
 no bytes. A restored barrier resumes its pending work on one worker; its worker budget can
 be changed without changing the snapshot. `RUN_FORMAT` 31 records the mode in metadata and
 the retained scenario, and loading checks it against the saved world. Earlier save and run
