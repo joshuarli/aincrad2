@@ -100,6 +100,9 @@ impl<T: Clone> ByPerson<T> {
     /// other copy until it writes them. The table itself becomes a copy over the same entries
     /// until `settle` takes them back.
     pub fn copy(&mut self) -> Self {
+        if matches!(&self.0,Table::Copied {written,..} if !written.is_empty()) {
+            self.0=Table::Owned(self.iter().cloned().collect());
+        }
         if let Table::Owned(entries) = &mut self.0 { self.0 = Table::Copied {shared: Arc::new(std::mem::take(entries)), written: Vec::new()}; }
         match &self.0 { Table::Copied {shared, ..} => Self(Table::Copied {shared: Arc::clone(shared), written: Vec::new()}), Table::Owned(_) => unreachable!("the table was just shared") }
     }
@@ -169,6 +172,18 @@ impl<T: Clone> std::ops::IndexMut<usize> for ByPerson<T> {
 #[cfg(test)]
 mod tests {
     use super::ByPerson;
+
+    #[test]
+    fn a_later_copy_includes_writes_without_changing_earlier_copies() {
+        let mut people=ByPerson::from(vec![10,20]);
+        let earlier=people.copy();
+        people[1]=30;
+        let later=people.copy();
+        assert_eq!(earlier[1],20);
+        assert_eq!(later[1],30);
+        assert_eq!(people[1],30);
+        assert_eq!(postcard::to_allocvec(&later).unwrap(),postcard::to_allocvec(&vec![10,30]).unwrap());
+    }
 
     #[test]
     fn settling_preserves_owned_entries_and_applies_copied_writes_once() {
