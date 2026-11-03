@@ -281,7 +281,9 @@ impl World {
             if let Some(at) = next && at > self.time { self.move_clock(at); }
             if self.time > until { break; }
             work = work.saturating_add(self.barrier_minute());
+            if !self.players.is_empty()&&self.players.iter().all(|person|!person.is_alive()) {self.finish(crate::state::EndReason::AllDead);}
         }
+        if self.ended.is_some() {self.standing.commitments.seal_all_terminal();} else {self.standing.commitments.seal_terminal();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         (work, stopped)
     }
@@ -918,7 +920,7 @@ mod tests {
         use a2_base::ids::PlayerId;
         use a2_protocol::{Action,Turn};
         let mut content=crate::tests::shipped_pack().clone();
-        content.population.count=2;
+        content.population.count=1;
         content.population.cast=false;
         content.medicine.throws_off.fill(0);
         content.resolve_runtime().unwrap();
@@ -932,6 +934,7 @@ mod tests {
         world.run_until(SimTime(4));
         assert!(!world.players[0].is_alive());
         assert_eq!(world.time,SimTime(4));
+        assert_eq!(world.ended,Some(crate::state::EndReason::AllDead));
     }
 
     #[test]

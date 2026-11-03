@@ -74,7 +74,9 @@ completed: serial outside-event handling kept renewing a terminal condition whil
 wake waited in company work. That run was stopped and its timing discarded. Condition ends
 now run with their owner's wakes, including same-minute follow-ups. A condition behind a
 deferred treatment completes after that treatment at delivery. Both regressions pass, and
-the full optimized simulation suite passes (1,369 passed, 3 ignored). Next: rebuild release,
+the full optimized simulation suite passes (1,369 passed, 3 ignored). A one-person terminal
+fixture also exposed the missing `AllDead` marker. Barrier exits now mark the last death
+and seal terminal commitments as serial exits do; all nine focused barrier cases pass. Next: rebuild release,
 refresh the 2k worker-count hashes and memory, then classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
