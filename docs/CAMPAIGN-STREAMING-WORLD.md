@@ -109,6 +109,13 @@ event and a resumed turn could target its item. The regression failed with event
 of the placed event 1; it now delivers the correct cause and repairs each company's own
 new item. All eleven focused barrier cases pass. `sim/scheduler-apply --tier change`
 passes all eight cases with stable inputs, including its agent, replay and storage sentinels.
+The fresh 2k/10/3 seed-69 iteration run at `f0d53e207` repeats hash `48eff2ca629fa8e83`
+at workers 1, 4 and 18: 13,269 reruns, including 10,822 `locations`, 1,078 `dwellings`,
+742 `waters`, 537 `parties` and only four real `garden` changes. These are correctness
+and counter checks, not timing evidence. Independent party rows now merge without a
+serial replay; changes to the same row are refused before any person is written, and
+party-table cardinality changes retain the counted rerun. Both merge orders reproduce
+the expected full world hash. All thirteen focused barrier cases pass.
 Next: classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor

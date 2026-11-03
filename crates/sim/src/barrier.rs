@@ -203,7 +203,7 @@ fn mergeable(field: &'static str) -> bool {
         | "fame_start_days" | "goal_events" | "career_events" | "tallies" | "ledger" | "money_sources" | "money_sinks"
         | "combat_metrics" | "misinformation_metrics" | "chronicle" | "services" | "propagation" | "queue" | "decision_queue"
         | "next_episode" | "fight_count" | "expedition_count" | "seq" | "items" | "lots" | "fights" | "expeditions" | "told"
-        | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company")
+        | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company" | "parties")
 }
 
 fn changed_fields(base: &MinuteBase, copy: &World) -> BTreeSet<&'static str> {
@@ -450,6 +450,16 @@ impl World {
         let work = if changed.contains("work") { Some(WorkAddition::of(base, copy)?) } else { None };
         if changed.contains("items") && !prefix_mergeable(&self.items, &base.shared.items, &copy.items) { return Err("items"); }
         if changed.contains("lots") && !prefix_mergeable(&self.lots, &base.shared.lots, &copy.lots) { return Err("lots"); }
+        let mut parties=Vec::new();
+        if changed.contains("parties") {
+            if self.parties.len()!=base.shared.parties.len()||copy.parties.len()!=base.shared.parties.len() {return Err("parties");}
+            for (index,(before,after)) in base.shared.parties.iter().zip(copy.parties.iter()).enumerate() {
+                if before!=after {
+                    if self.parties[index]!=*before {return Err("parties");}
+                    parties.push((index,after.clone()));
+                }
+            }
+        }
         if changed.contains("storylet_cooldowns") && !self.storylet_cooldowns.shares(&base.shared.storylet_cooldowns) { return Err("storylet_cooldowns"); }
         let outings = if changed.contains("outings") { Some(add_outings(&self.outings, &base.shared.outings, &copy.outings).map_err(|_| "outings")?) } else { None };
         self.money_sources.checked_add(money_sources).ok_or("money_sources")?;
@@ -473,6 +483,7 @@ impl World {
         }
         macro_rules! absorb { ($($field:ident),* $(,)?) => { $(let written=copy.$field.take_written();self.$field.absorb(written).expect("company conflicts were checked");)* } }
         absorb!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        for (index,party) in parties {self.parties[index]=party;}
         self.tallies.absorb_delta(&tallies).expect("barrier tally deltas only grow");
         self.ledger.accumulate(&ledger).expect("barrier ledger deltas only grow");
         self.money_sources = self.money_sources.checked_add(money_sources).expect("money sources were checked");
@@ -932,6 +943,55 @@ mod tests {
             world.decide_player(person).unwrap();
             assert_eq!(world.players[person.index()].activity.as_ref().unwrap().action,Action::Repair {item});
         }
+    }
+
+    #[test]
+    fn separate_parties_keep_both_companies_hunt_history() {
+        use a2_base::ids::PlayerId;
+        for leaders in [[PlayerId(0),PlayerId(2)],[PlayerId(2),PlayerId(0)]] {
+            let mut world=world(4,3);
+            world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+            world.join_party(PlayerId(2),PlayerId(3)).unwrap();
+            let mut expected=world.clone();
+            let mut copies=Vec::new();
+            for leader in leaders {
+                let party=world.players[leader.index()].party.unwrap();
+                let mut copy=world.company_copy_for(leader);
+                copy.parties[party.index()].hunts+=1;
+                copy.parties[party.index()].loot_cursor+=2;
+                expected.parties[party.index()].hunts+=1;
+                expected.parties[party.index()].loot_cursor+=2;
+                let effects=copy.finish_company_work_checked().unwrap();
+                copies.push((copy,effects));
+            }
+            let base=super::MinuteBase::of(&world);
+            for (mut copy,mut effects) in copies {
+                let changed=super::changed_fields(&base,&copy);
+                assert!(changed.iter().all(|field|super::mergeable(field)),"{changed:?}");
+                world.absorb_company(&base,&mut copy,&changed,&mut effects).unwrap();
+                world.deliver_company_effects(*effects);
+            }
+            drop(base);world.settle_copies();
+            assert_eq!(world.hash(),expected.hash());
+        }
+    }
+
+    #[test]
+    fn a_changed_party_refuses_the_company_before_any_person_is_written() {
+        use a2_base::ids::PlayerId;
+        let mut world=world(2,3);
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        let party=world.players[0].party.unwrap();
+        let mut copy=world.company_copy_for(PlayerId(0));
+        let base=super::MinuteBase::of(&world);
+        copy.parties[party.index()].hunts+=1;
+        copy.players[0].wallet+=1;
+        let mut effects=copy.finish_company_work_checked().unwrap();
+        world.parties[party.index()].hunts+=2;
+        let before=world.hash();
+        let changed=super::changed_fields(&base,&copy);
+        assert_eq!(world.absorb_company(&base,&mut copy,&changed,&mut effects),Err("parties"));
+        assert_eq!(world.hash(),before);
     }
 
     #[test]
