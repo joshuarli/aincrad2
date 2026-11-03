@@ -190,6 +190,11 @@ day decided on, and passive cognition metrics. The world keeps the full commitme
 message histories; people hold bounded references into them. Those histories grow with
 the run (a meal offered at a host's table is one commitment and one message whether
 taken or not). Snapshots of an earlier `SAVE_FORMAT` are rejected rather than migrated.
+Format 82 includes the run mode and barrier counters, the next ready minute, and a sparse
+sequence of suspended turns. The sequence contains only pending actors, in ascending order;
+restore rejects actors outside the population and turns with no ready decision. Serial
+snapshots cannot carry suspended barrier turns. Worker budgets and active minute scratch
+are execution state and are excluded; a restored barrier uses one worker until changed.
 
 **Conditions and stats.** A person holds at most one condition in each of seven slots
 (`meal`, `drink`, `stimulant`, `mood`, `sleep`, `bleeding`, `infection`) and at most

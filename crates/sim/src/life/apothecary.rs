@@ -533,7 +533,7 @@ pub(crate) mod tests {
     fn tuning_trace_distinguishes_instant_care_and_delivered_healing() {
         let Shelved {mut world,me,salve,draught,..}=shelf_world();world.players[me.index()].body.hp=10;
         let content=std::sync::Arc::make_mut(&mut world.content);let aid=SkillId(u16::try_from(content.skills.len()).unwrap());content.skills.push(a2_content::SkillDef {id:aid,name:"first-aid".into()});content.resolve_runtime().unwrap();world.players[me.index()].slots[1]=Some(aid);
-        world.add_graded(me,salve,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.enable_tuning_trace();
+        world.add_graded(me,salve,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.enable_tuning_trace().unwrap();
         act(&mut world,me,Act::Use {kind:salve,grade:2,on:None}).unwrap();act(&mut world,me,Act::Use {kind:draught,grade:2,on:None}).unwrap();let events=world.take_tuning_trace();
         assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,source:SkillLearningSource::Remedy,practice_minutes:Some(0),..} if *player==me&&*skill==aid)));
         assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::Consumed {player,item,hp_change,..} if *player==me&&*item==draught&&*hp_change>0)));

@@ -60,7 +60,7 @@ fn climb()->&'static (SavedRun,String) {
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone().into()};
         world.run_until(SimTime(8*1440));
-        let meta=RunMeta {format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![first]};
         let html=render(&saved);
@@ -126,7 +126,7 @@ fn make_fixture()->SavedRun {
     content.population.count=6;content.population.cast=false;
     let (pack,text)=(&first.battle,&first.text);
     let mut world=crate::test_support::told_world(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
-    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+    let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(&content,&world);
     SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]}
 }
@@ -161,7 +161,7 @@ fn fame_fixture()->&'static SavedRun {
     FAME.get_or_init(|| {
         let world=corpus(1).clone();world.validate_invariants().unwrap();
         let content=world.content.as_ref().clone();let (pack,text)=battle();
-        let meta=RunMeta {
+        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,
             format:RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),
             battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),
             players:u32::try_from(world.players.len()).unwrap(),day_cap:8,
@@ -1124,7 +1124,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let floors=floors_completed(&world,seed);
             world.validate_invariants().unwrap();
             assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
-            let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+            let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
             let (story,story_program,recognised)=story_runtime(&content,&world);
             let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors};
             let ctx=context(&saved);
@@ -1896,7 +1896,7 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     content.resolve_runtime().unwrap();
     let (pack,text)=battle();let world=crate::test_support::told_world(&content,pack,1);world.validate_invariants().unwrap();
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+    let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
     let boss=|name:&str|saved.content.bosses.iter().find(|boss|boss.name==name).unwrap();
     let built=[boss("Bullbous Bow"),boss("Asterius The Taurus King")];

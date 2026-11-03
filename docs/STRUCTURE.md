@@ -121,9 +121,17 @@ What the constants cover for what the world remembers of acts: `SAVE_FORMAT` cov
 event, each person's incident store and their held impressions; `PROTOCOL_VERSION` the incidents and
 impressions a controller sees, the incidents a `Tell` carries and the impression reason term; `PACK_FORMAT` the
 `incident` and `impression` families; `CODEC_VERSION` the saved chronicle's reason references and compression.
-The current writer uses version 4 with Zstandard compression. The reader also accepts
-version 3 DEFLATE files and uncompressed version 2 files. Decoded history is limited
-to 512 MiB and compressed trailing bytes are rejected.
+The current chronicle writer and reader use framed version 5 with independent Zstandard
+frames; older codecs and trailing bytes are refused. A decoded frame is limited to 512 MiB.
+
+`SAVE_FORMAT` 82 also stores the `serial` or `barrier` run mode, cumulative barrier counters,
+the next decision minute and suspended turns in ascending actor order. Empty turn slots take
+no bytes. A restored barrier resumes its pending work on one worker; its worker budget can
+be changed without changing the snapshot. `RUN_FORMAT` 31 records the mode in metadata and
+the retained scenario, and loading checks it against the saved world. Earlier save and run
+formats are refused; use their preserved executable.
+`World::enable_tuning_trace` returns a result and refuses barrier mode or a second activation.
+Barrier run archives omit serial-only tuning evidence rather than publish incomplete traces.
 
 Content IDs are dense indexes from deterministic source order within one pack,
 recorded in the lock files, which are regenerated on build and committed ([content-cardinal.md](content-cardinal.md)).

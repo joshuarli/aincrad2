@@ -1359,7 +1359,7 @@ pub(crate) mod tests {
     #[test]
     fn tuning_trace_captures_weak_unretained_encounters_with_effective_danger() {
         let mut world=fixture(1);world.players[0].body.level=30;world.players[0].body.hp=5000;world.players[0].body.hp_max=5000;world.players[0].policy.encounters=a2_protocol::EncounterPolicy::AlwaysFight;
-        world.enable_tuning_trace();world.combat(&[PlayerId(0)],LocationId(0),BOAR,4,EpisodeId(0),0,None);
+        world.enable_tuning_trace().unwrap();world.combat(&[PlayerId(0)],LocationId(0),BOAR,4,EpisodeId(0),0,None);
         let events=world.take_tuning_trace();let rows:Vec<_>=events.iter().filter(|event|matches!(event,TuningEvent::Encounter {fight:FightId(0),..})).collect();
         assert_eq!(rows.len(),1);assert!(matches!(rows[0],TuningEvent::Encounter {starting_level:30,effective_danger:Some(3),xp:0,..}));
         assert!(world.fights.is_empty(),"weak uneventful fights do not enter retained history");

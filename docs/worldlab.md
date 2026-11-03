@@ -14,7 +14,16 @@ A simulation run is serial by default. Experimental `--barrier` divides each min
 copies and merges them independently of the worker count. Cross-company effects arrive at the
 boundary. Estate purchases claim the available lots in seed/minute/place order. The report counts
 claims, refusals, deliveries and serial fallbacks. Barrier mode has not passed behaviour or scale
-qualification and is not yet recorded in saved-run metadata.
+qualification. The mode is recorded in saved-run metadata, its retained scenario and each
+snapshot, together with suspended turns and their ready minute. Worker budgets are not saved;
+restored worlds use one worker until the caller changes the budget.
+Detailed passive tuning traces are serial-only. Barrier archives omit `tuning.bin` and its
+progression report; their state, chronicle, weekly series and basic metrics remain available.
+Requesting a tuning capture on a barrier world returns an error.
+The tuning-based `audit-memory` replay is serial-only; measure barrier memory on its original run.
+Decision scoring replay (`trace`, `keep-decisions`, and automatic history scoring) is serial-only.
+Render a barrier archive with `history RUN --no-decisions` to retain its recorded causes
+and reasons without requesting unsupported scoring traces.
 
 The native tools use scoped standard-library workers for independent
 work: `batch` runs its seeds and its replay and duplicate-run checks concurrently, and
@@ -240,7 +249,8 @@ replay and refuse a window the executable cannot reproduce to the stored hash.
 
 ### A run directory
 
-`meta.json` holds `format` (`RUN_FORMAT`, **29**; unknown fields are refused), seed, content and
+`meta.json` holds `format` (`RUN_FORMAT`, **31**; unknown fields are refused), `run_mode`
+(`serial` or `barrier`), seed, content and
 battle fingerprints, code identity, players, day cap, end reason, final hash, elapsed time, optional
 profile, the `release` binding and `floors`: each floor completed, in the order they fell, with
 number, boss, the minute and day the boss fell, the hash of the world stored for that minute and
@@ -275,8 +285,8 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 79, `PACK_FORMAT` 93, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
-directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
+`SAVE_FORMAT` 82, `PACK_FORMAT` 93, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+directory with another `RUN_FORMAT` is refused: `run format N, expected 31; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
 and both numbers (a run saved under telling format 4 fails with `telling.pack format 4, expected 5`).

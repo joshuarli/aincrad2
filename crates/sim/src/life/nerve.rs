@@ -463,7 +463,7 @@ mod tests {
         use crate::tuning_trace::TuningEvent;
         let mut world=world(false);let skill=world.content.skills[1].id;
         world.players[0].slots[1]=Some(skill);world.players[0].proficiency.insert(skill,Permille::new(371));
-        let before=world.players[0].proficiency.clone();world.enable_tuning_trace();cross(&mut world,100);
+        let before=world.players[0].proficiency.clone();world.enable_tuning_trace().unwrap();cross(&mut world,100);
         assert_eq!(world.players[0].proficiency,before);
         assert!(!world.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SkillLost {..})));
     }

@@ -1018,7 +1018,7 @@ mod tests {
         let content=crate::tests::fixture();
         let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);
         let mut traced=plain.clone();
-        traced.enable_tuning_trace();
+        traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {
             assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
             let p=&world.players[0];

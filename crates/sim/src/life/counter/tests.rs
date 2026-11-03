@@ -360,7 +360,7 @@ fn a_fine_dish_served_at_a_counter_is_told_and_the_diner_remembers_who_served_it
 fn a_cooks_kitchen_hours_and_a_stalls_pitch_are_traced_as_col_food_takes_out_of_the_world() {
     use crate::tuning_trace::{FoodFee, TuningEvent};
     let mut world = world();
-    world.enable_tuning_trace();
+    world.enable_tuning_trace().unwrap();
     give(&mut world, P, "Barley", 2, 2);
     give(&mut world, P, "Milk", 2, 1);
     let (wallet, pot) = (world.players[P.index()].wallet, recipe(&world.content, "porridge"));

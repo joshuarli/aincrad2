@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=81;
+pub const SAVE_FORMAT:u32=82;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -55,7 +55,6 @@ use crate::by_person::ByPerson;
 use crate::shared::Shared;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
-    #[serde(skip)] pub(crate) continuations:ByPerson<Option<Box<crate::company_effects::Continuation>>>,
     #[serde(skip)] pub(crate) company_work:Option<Box<crate::company_effects::CompanyWork>>,
     #[serde(skip)] pub(crate) battle_snapshots:BattleSnapshotCache,
     #[serde(skip)] pub(crate) encounter_reads:crate::encounters::EncounterReads,
@@ -118,8 +117,6 @@ pub struct World {
     /// Native measurements never enter snapshots or controller observations; disabled worlds allocate no buffer.
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
-    /// Whether the run takes its minutes at a barrier between companies, and what that cost.
-    #[serde(skip)] pub(crate) barrier:crate::barrier::BarrierState,
     #[serde(skip)] pub(crate) live_commitments:Shared<crate::social::LiveCommitments>,
     #[serde(skip)] pub(crate) chartered:Shared<Vec<GroupId>>,
     #[serde(skip)] pub(crate) guild_deed_totals:Shared<Vec<u32>>,
@@ -165,6 +162,9 @@ pub struct World {
     /// so a world without a pack is the same world, and tells its events by their kind's name.
     #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
     #[serde(skip)] pub links:Shared<crate::bridge::Links>,
+    pub(crate) barrier:crate::barrier::BarrierState,
+    #[serde(with="crate::company_effects::saved_continuations")]
+    pub(crate) continuations:ByPerson<Option<Box<crate::company_effects::Continuation>>>,
 }
 /// How much of a world's chronicle has passed validation, and what its events said of the
 /// commitments: the earliest receipt of each commitment the history held, and receipts naming
@@ -418,6 +418,16 @@ impl World {
         if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len()||world.encounter_owners.len()!=world.players.len() {return Err("actor-indexed resolver state cardinality differs".into());}
         if world.episode_transitions.iter().any(|transition|transition.player.index()>=world.players.len()) {return Err("episode transition actor identity violated".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
+        if world.continuations.len()>world.players.len() {return Err("suspended turn actor is outside the population".into());}
+        if world.barrier_enabled() {
+            world.continuations.resize(world.players.len(),None);
+            if world.continuations.iter().enumerate().any(|(index,turn)|turn.is_some()&&!world.decision_queue.contains(&PlayerId(u32::try_from(index).expect("person index fits")))) {
+                return Err("suspended turn has no ready decision".into());
+            }
+            world.enable_barrier_with(world.barrier_workers())?;
+        }else if world.continuations.iter().any(Option::is_some)||world.barrier.decisions_at.is_some() {
+            return Err("serial snapshots cannot hold suspended barrier turns".into());
+        }
         world.validate_invariants()?;world.validate_live_encounters()?;
         // Readers of a restored world ask after open commitments; list them once, not per question.
         world.live_commitments.refresh(&world.standing.commitments);
@@ -529,7 +539,7 @@ impl World {
         work
     }
     fn advance_bounded_within(&mut self,until:SimTime,budget:u32,stop_after_fallen:Option<usize>)->(u32,bool) {
-        if self.barrier.enabled { return self.advance_barrier(until,budget,stop_after_fallen); }
+        if self.barrier_enabled() { return self.advance_barrier(until,budget,stop_after_fallen); }
         let mut work=0u32;let mut stopped=false;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as

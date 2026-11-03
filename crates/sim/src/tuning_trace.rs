@@ -180,15 +180,20 @@ pub(crate) struct BenefitBefore { hp:u32, fatigue:u16, stress:u16, conditions:Ve
 impl Drop for BenefitBefore {fn drop(&mut self) {observer(||drop(std::mem::take(&mut self.conditions)));}}
 
 impl World {
-    /// Capture from this timestamp onward. Existing activity starts are marked as partially observed.
-    pub fn enable_tuning_trace(&mut self) {observer(|| {
-        assert!(self.tuning_trace.is_none(),"tuning trace is already enabled");
+    /// Capture serial measurements from this timestamp; existing activity is partially observed.
+    /// Returns an error for barrier mode or an already enabled trace.
+    pub fn enable_tuning_trace(&mut self)->Result<(),String> {
+        if self.barrier_enabled() {return Err("barrier mode does not keep tuning traces".into());}
+        if self.tuning_trace.is_some() {return Err("tuning trace is already enabled".into());}
+        observer(|| {
         self.tuning_trace=TuningTrace::enabled();
         for raw in 0..self.players.len() {let player=PlayerId(u32::try_from(raw).expect("player fits"));
         let p=&self.players[raw];let goods:Vec<_>=p.inventory.iter().map(|(&kind,&qty)|(TraceGood::Items(kind),qty)).chain(p.larder.pantry.iter().map(|row|(TraceGood::Graded(row.kind,row.grade),row.qty))).chain(a2_base::Stock::ALL.iter().map(|&stock|(TraceGood::Stock(stock),p.making.stocks[stock.index()]))).chain(a2_base::Part::ALL.iter().map(|&part|(TraceGood::Parts(part),u16::from(p.making.parts[part.index()])))).filter(|(_,qty)|*qty>0).collect();
         for (good,qty) in goods {self.tuning_good_added(player,good,qty,Some(crate::ledger::Source::Birth));}
         self.tuning_nerve_state(player);if self.players[raw].activity.as_ref().is_some_and(|a|matches!(a.action,Action::Wait {..})) {let bindable=crate::agent::has_bindable_method_view(&self.observe_view_minding(player,self.players[raw].mind.status()),&self.content);self.tuning_trace.as_mut().expect("trace enabled").bindable.insert(player,bindable);}self.tuning_activity_state(player);self.capture_tuning_episode(player,EpisodeCapture::Existing);}
-    })}
+        });
+        Ok(())
+    }
     /// Drain completed measurements while preserving observed starts of activities still in progress.
     pub fn take_tuning_trace(&mut self)->Vec<TuningEvent> {observer(|| {
         std::mem::take(&mut self.tuning_trace.as_mut().expect("tuning trace is not enabled").events)
@@ -454,6 +459,21 @@ fn battle_cause_actor(log:&a2_battle::Log,mut cause:Option<a2_battle::EventId>)-
 mod tests {
     use super::*;
     use a2_protocol::Turn;
+    #[test]
+    fn barrier_mode_cannot_start_a_serial_tuning_buffer() {
+        let content=a2_content::Content::empty("barrier trace exclusion");
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        world.enable_barrier_with(1).unwrap();
+        let before=world.snapshot();
+        assert!(world.enable_tuning_trace().is_err());
+        assert!(world.tuning_trace.is_none());
+        assert_eq!(world.snapshot(),before);
+        let mut serial=World::new(&content,&a2_battle::BattlePack::default(),1);
+        serial.enable_tuning_trace().unwrap();
+        assert!(serial.enable_barrier_with(1).is_err());
+        assert!(serial.enable_tuning_trace().is_err());
+    }
+
     fn trace_tree_bytes(trace:&TraceBuffer)->u64 {
         use crate::memory::{tree_backing,tree_set_backing};
         tree_backing(&trace.open)+tree_backing(&trace.nerve)+tree_backing(&trace.bindable)+tree_backing(&trace.waiting)+tree_backing(&trace.sleeping)+tree_backing(&trace.item_support)+tree_backing(&trace.goods)+tree_backing(&trace.removed)+tree_backing(&trace.stored)+tree_backing(&trace.lessons)+tree_set_backing(&trace.used)
@@ -515,7 +535,7 @@ mod tests {
             base.chronicle=if with_receipt {vec![receipt(0,99,learned_kind,key),receipt(1,100,learned_kind,key),receipt(2,100,sold_kind,key),receipt(3,100,sold_kind,other),receipt(4,101,sold_kind,key)].into()}else{a2_model::state::ChronicleLog::new()};
             let histories=[Vec::new(),vec![record(100,learner,key,20,crate::Source::Observed)],vec![record(99,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,21,crate::Source::Told(provider)),record(100,provider,key,20,crate::Source::Told(learner)),record(100,learner,other,20,crate::Source::Told(provider)),record(101,learner,key,20,crate::Source::Told(provider))],vec![record(100,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,20,crate::Source::Book(ItemId(0))),record(101,learner,key,21,crate::Source::Observed)]];
             for history in histories {
-                let mut world=base.clone();world.propagation=history.into_iter().collect();world.enable_tuning_trace();world.take_tuning_trace();let before=world.snapshot();
+                let mut world=base.clone();world.propagation=history.into_iter().collect();world.enable_tuning_trace().unwrap();world.take_tuning_trace();let before=world.snapshot();
                 world.tuning_belief_used(learner,key);world.tuning_belief_used(learner,key);
                 assert_eq!(world.take_tuning_trace(),vec![TuningEvent::SupportUsed {time:SimTime(200),provider,recipient:learner,source_event:with_receipt.then_some(EventId(2)),provider_action_at:learned,kind:SupportKind::Told}]);
                 assert_eq!(world.snapshot(),before,"support attribution never changes causal state");
@@ -535,7 +555,7 @@ mod tests {
         let mut plain=shipped();let player=PlayerId(0);plain.players[0].sheet.traits.clear();plain.players[0].conditions.clear();plain.players[0].nerve.stress=plain.content.nerve.levels[2].at;
         let content=std::sync::Arc::make_mut(&mut plain.content);let condition=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(a2_content::ConditionDef {id:condition,name:"passive-test-steadiness".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:10,graded:false,modifiers:vec![a2_content::stats::ModifierDef {stat:a2_content::stats::Stat::Steadiness,kind:a2_content::stats::ModifierKind::Flat,amount:60,per_level:false}],in_a_fight:None,then:None});content.resolve_runtime().unwrap();
-        let mut traced=plain.clone();traced.enable_tuning_trace();
+        let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {world.apply_condition(player,condition,1);world.time=SimTime(10);world.end_condition(player,condition,SimTime(10));world.gain_xp(player,2*u32::from(world.content.tuning.xp_first_level));world.ease_nerve(player,100);}
         assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
         let states:Vec<_>=traced.take_tuning_trace().into_iter().filter(|event|matches!(event,TuningEvent::NerveState {player:PlayerId(0),..})).collect();
@@ -545,7 +565,7 @@ mod tests {
     #[test]
     fn passive_wait_and_sleep_intervals_close_after_interruptions_and_actual_nights() {
         let mut plain=shipped();let player=PlayerId(0);plain.players[0].policy.lodging=a2_base::Lodging::Bunk;
-        let mut traced=plain.clone();traced.enable_tuning_trace();
+        let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {
             assert!(world.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());world.time=SimTime(10);world.finish_wait(player);
             world.time=SimTime(360);assert!(world.apply(player,Turn {acts:Vec::new(),action:Action::Rest {hours:6}}).action_failure.is_none());world.time=SimTime(720);world.complete_episode(player);
@@ -561,7 +581,7 @@ mod tests {
     fn passive_support_requires_actual_other_person_use_of_plain_player_cooked_fare() {
         use a2_protocol::{Act,Bundle,Good,Proposal,Window};
         let mut plain=shipped();let (maker,buyer)=(PlayerId(0),PlayerId(1));let dish=plain.content.dishes[0].item;
-        plain.players[0].larder.pantry.clear();plain.players[1].larder.pantry.clear();let mut traced=plain.clone();traced.enable_tuning_trace();
+        plain.players[0].larder.pantry.clear();plain.players[1].larder.pantry.clear();let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {
             world.add_graded(maker,dish,1,2,Some(crate::ledger::Source::Made)).unwrap();
             let window=Window {start:SimTime(1),end:SimTime(61)};
@@ -582,7 +602,7 @@ mod tests {
         let mut world=shipped();let (host,guest)=(PlayerId(0),PlayerId(1));
         let dish=world.content.dishes.iter().map(|dish|dish.item).find(|kind|world.content.cooked_dish(*kind)).expect("the pack has a cooked dish");
         world.players[0].larder.pantry.clear();world.players[1].larder.pantry.clear();
-        world.enable_tuning_trace();
+        world.enable_tuning_trace().unwrap();
         world.add_graded(host,dish,1,2,Some(crate::ledger::Source::Made)).unwrap();
         let at=world.players[0].body.location;
         world.propose(host,guest,Proposal::Meal {dish,at,window:Window {start:world.time,end:world.time.plus_minutes(60)}},None).unwrap();
@@ -595,7 +615,7 @@ mod tests {
         use a2_protocol::{Act};
         let mut world=shipped();let dish=world.content.dishes[0].item;let people=[PlayerId(0),PlayerId(1),PlayerId(2)];
         for person in people {world.players[person.index()].larder.pantry.clear();}
-        world.enable_tuning_trace();
+        world.enable_tuning_trace().unwrap();
         world.add_graded(people[0],dish,1,1,Some(crate::ledger::Source::Made)).unwrap();
         world.add_graded(people[1],dish,1,1,Some(crate::ledger::Source::Bought)).unwrap();
         world.add_graded(people[2],dish,1,1,Some(crate::ledger::Source::Found)).unwrap();
@@ -610,7 +630,7 @@ mod tests {
         let dwelling=plain.content.dwellings.iter().find(|row|row.location==plain.players[0].body.location&&row.beds>=2).unwrap().id;
         plain.dwellings[dwelling.index()].tenants=vec![maker,diner];plain.dwellings[dwelling.index()].paid_through_day=10;
         for player in plain.players.iter_mut().take(2) {player.home.dwelling=Some(dwelling);player.larder.pantry.clear();}
-        let good=Good::Graded {kind:dish,grade:1,qty:1};let bundle=Bundle {goods:vec![good.clone()]};let mut traced=plain.clone();traced.enable_tuning_trace();
+        let good=Good::Graded {kind:dish,grade:1,qty:1};let bundle=Bundle {goods:vec![good.clone()]};let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {world.add_graded(maker,dish,1,1,Some(crate::ledger::Source::Made)).unwrap();}
         let trace_before=traced.tuning_trace.clone();
         for world in [&mut plain,&mut traced] {assert!(world.stow(maker,&Bundle {goods:vec![good.clone(),good.clone()]}).is_err());}
@@ -623,7 +643,7 @@ mod tests {
     fn passive_telling_counts_only_an_accepted_action_that_uses_the_heard_route() {
         let mut content=crate::tests::fixture();content.edges[0].hidden=true;content.tuning.hop_decay=1000;
         content.facts=vec![a2_content::FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![a2_content::FactType::Location,a2_content::FactType::Location],value:a2_content::FactType::Minutes,secrecy:a2_base::Permille::ZERO,news:a2_base::Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
-        let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);let mut traced=plain.clone();traced.enable_tuning_trace();
+        let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         let key=crate::FactKey {kind:FactKindId(0),a:0,b:1};
         for world in [&mut plain,&mut traced] {world.tell_fact(PlayerId(1),PlayerId(0),crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
         assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {..})),"being told a route is not using it");
@@ -651,7 +671,7 @@ mod tests {
     }
     #[test]
     fn passive_native_decisions_do_not_change_the_run_and_begin_at_the_actual_decision() {
-        let mut plain=shipped();for raw in 0..plain.players.len() {plain.decision_queue.push(PlayerId(raw as u32));}let mut traced=plain.clone();traced.enable_tuning_trace();
+        let mut plain=shipped();for raw in 0..plain.players.len() {plain.decision_queue.push(PlayerId(raw as u32));}let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::DecisionMade {..})));
         plain.run_until(SimTime(60));traced.run_until(SimTime(60));assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
         assert!(traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::DecisionMade {time:SimTime(0),..})));
@@ -659,7 +679,7 @@ mod tests {
     #[test]
     fn passive_mending_requires_improved_equipment_that_the_other_owner_then_uses() {
         let mut plain=shipped();let (smith,owner)=(PlayerId(0),PlayerId(1));let item=plain.players[owner.index()].weapon.unwrap();plain.items[item.index()].durability=1;
-        let mut traced=plain.clone();traced.enable_tuning_trace();
+        let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {world.mend_item(item,Some(smith));}
         assert!(plain.items[item.index()].durability>1);assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {kind:SupportKind::Mended,..})));
         for world in [&mut plain,&mut traced] {assert!(world.apply(owner,Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}).action_failure.is_none());}
@@ -670,7 +690,7 @@ mod tests {
     fn passive_healing_requires_a_benefit_to_the_other_patient() {
         let mut plain=shipped();let (medic,patient)=(PlayerId(0),PlayerId(1));let kind=plain.content.items.iter().find(|item|plain.content.remedy(item.id).is_some_and(|remedy|remedy.kind==a2_content::RemedyKind::QuickDraught)).unwrap().id;
         for player in plain.players.iter_mut().take(2) {player.conditions.clear();player.nerve.stress=0;}
-        plain.add_graded(medic,kind,1,2,Some(crate::ledger::Source::Bought)).unwrap();let mut traced=plain.clone();traced.enable_tuning_trace();
+        plain.add_graded(medic,kind,1,2,Some(crate::ledger::Source::Bought)).unwrap();let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         for world in [&mut plain,&mut traced] {world.use_remedy(medic,kind,1,Some(patient)).unwrap();}
         assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {kind:SupportKind::Healed,..})),"giving a full-health patient a health draught has healed nothing");
         for world in [&mut plain,&mut traced] {world.players[patient.index()].body.hp=1;world.use_remedy(medic,kind,1,Some(patient)).unwrap();}
@@ -680,7 +700,7 @@ mod tests {
     #[test]
     fn tuning_capture_does_not_change_snapshots_or_hashes() {
         let content=crate::tests::fixture();let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);let mut traced=plain.clone();
-        traced.enable_tuning_trace();assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
+        traced.enable_tuning_trace().unwrap();assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
         for world in [&mut plain,&mut traced] {
             assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure.is_none());
             world.time=SimTime(20);world.complete_episode(PlayerId(0));
@@ -695,7 +715,7 @@ mod tests {
     #[test]
     fn tuning_trace_closes_member_activity_when_a_group_start_replaces_it() {
         let content=crate::tests::fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        let leader=PlayerId(0);let member=PlayerId(1);world.join_party(leader,member).unwrap();world.enable_tuning_trace();
+        let leader=PlayerId(0);let member=PlayerId(1);world.join_party(leader,member).unwrap();world.enable_tuning_trace().unwrap();
         assert!(world.apply(leader,Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
         let old=world.players[member.index()].activity.as_ref().unwrap().id;
         world.time=SimTime(10);world.finish_wait(leader);
@@ -710,7 +730,7 @@ mod tests {
     #[test]
     fn replacing_a_skill_slot_records_the_discarded_proficiency() {
         let content=crate::tests::fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].proficiency.insert(SkillId(0),a2_base::Permille::new(400));world.enable_tuning_trace();
+        world.players[0].proficiency.insert(SkillId(0),a2_base::Permille::new(400));world.enable_tuning_trace().unwrap();
         let report=world.apply(PlayerId(0),Turn {acts:vec![a2_protocol::Act::SetSkillSlot {slot:0,skill:SkillId(1)}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
         assert!(world.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SkillSlotChanged {player:PlayerId(0),slot:0,before:Some(SkillId(0)),after:SkillId(1),reset_proficiency:Some(400),..})));
         assert_eq!(world.players[0].proficiency[&SkillId(0)].get(),0);
@@ -719,7 +739,7 @@ mod tests {
     fn enabling_during_an_activity_and_finishing_capture_marks_only_observed_minutes() {
         let content=crate::tests::fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
-        world.time=SimTime(20);world.enable_tuning_trace();world.time=SimTime(30);let snapshot=world.snapshot();
+        world.time=SimTime(20);world.enable_tuning_trace().unwrap();world.time=SimTime(30);let snapshot=world.snapshot();
         let events=world.finish_tuning_trace();assert_eq!(world.snapshot(),snapshot);assert!(world.players[0].activity.is_some());
         assert!(events.iter().any(|event|matches!(event,TuningEvent::Episode {start:SimTime(0),observed_from:SimTime(20),end:SimTime(30),end_reason:EpisodeEnd::Censored,xp:Some(0),col:Some(0),..})));
     }
@@ -728,7 +748,7 @@ mod tests {
     fn finish_tuning_trace_peak_includes_the_observer_before_it_is_cleared() {
         let content=crate::tests::fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
-        world.time=SimTime(20);world.enable_tuning_trace();world.time=SimTime(30);
+        world.time=SimTime(20);world.enable_tuning_trace().unwrap();world.time=SimTime(30);
         let (events,audit)=crate::memory::audit(||world.finish_tuning_trace());
         let after=crate::memory::state_allocation_bound(&world);
         assert!(!events.is_empty());

@@ -357,7 +357,7 @@ mod tests {
     }
     #[test]
     fn tuning_trace_records_actual_fishing_practice_and_actor_episode() {
-        let mut world=world();skilled(&mut world,ME,0);world.enable_tuning_trace();fish(&mut world,ME,BANK,2).unwrap();
+        let mut world=world();skilled(&mut world,ME,0);world.enable_tuning_trace().unwrap();fish(&mut world,ME,BANK,2).unwrap();
         let events=world.take_tuning_trace();
         assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,before:0,after,source:SkillLearningSource::Fishing,practice_minutes:Some(120),..} if *player==ME&&*skill==FISHING&&*after>0)));
         assert_eq!(events.iter().filter(|event|matches!(event,crate::tuning_trace::TuningEvent::Episode {player,action:Action::Fish {..},..} if *player==ME)).count(),1);

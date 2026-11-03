@@ -19,6 +19,11 @@ under a new `runs/run.*` directory; `make history` re-renders the newest run. Fo
 inspection, use `target/iteration/worldlab --help`. The local realm server below is an
 operator interface, not a public service.
 
+`worldlab run` and `worldlab world` accept experimental `--barrier`; set `A2_WORKERS` to a
+positive worker budget. Saved mode and pending turns survive restore. Restored worlds use
+one worker until the caller changes the budget; worker counts do not enter saved hashes.
+Run format 31 and snapshot format 82 refuse older files, which need their preserved executable.
+
 `a2-server` owns one private `a2-runtime::GameSession` per writer. It loads an
 immutable release through `a2-release`; its production dependency graph reaches
 neither Cardinal nor Worldlab. PostgreSQL holds the recovery journal, complete

@@ -208,7 +208,7 @@ pub(crate) mod tests {
         world.players[0].controller=Controller::External(0);
         assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::RouteBarred));
         {let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
-        world.enable_tuning_trace();
+        world.enable_tuning_trace().unwrap();
         assert!(world.floors[1].reached.is_none());
         let quote=world.observe(first).here.routes.into_iter().find(|route|route.to==hubs[1]).unwrap();assert_eq!((quote.minutes,quote.fee),(0,5));
         assert_eq!(route(&world,hubs[0],hubs[1]),Some(0));
@@ -249,7 +249,7 @@ pub(crate) mod tests {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);
         {let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
         assert_eq!(walk(&mut world,first,hubs[1]),None);let paid=world.players[0].wallet;let at=world.time;
-        world.enable_tuning_trace();world.complete_episode(first);
+        world.enable_tuning_trace().unwrap();world.complete_episode(first);
         assert_eq!(world.time,at);assert_eq!(world.players[0].wallet,paid);
         assert_eq!(world.players[0].last_outcome.as_ref().unwrap().col,-5);
         let events=world.take_tuning_trace();

@@ -47,6 +47,7 @@ fn guild_deeds_in(content:&a2_content::Content,beliefs:&[Belief],group:GroupId)-
 /// The names one holder lends, of people and of guilds, each with its weight.
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) struct HeldNames {people:Vec<(PlayerId,u32)>,guilds:Vec<(GroupId,u32)>}
+impl HeldNames {pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.people)+crate::memory::vec_backing(&self.guilds)}}
 /// Visits each subject of `held` and `now` once, in order, with what it weighed in each.
 fn each_change<K:Ord+Copy>(held:&[(K,u32)],now:&[(K,u32)],mut change:impl FnMut(K,u32,u32)) {
     let (mut old,mut new)=(0,0);
@@ -111,7 +112,7 @@ impl World {
     /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
     pub(crate) fn fame_touch(&mut self,holder:PlayerId)->FameTouch {
         let alive=self.players[holder.index()].is_alive();
-        if self.barrier.minute_active {self.note_fame_holder(holder);return FameTouch {deed:None,guild_deed:None,before:Vec::new(),guilds_before:Vec::new()};}
+        if self.barrier.execution.minute_active {self.note_fame_holder(holder);return FameTouch {deed:None,guild_deed:None,before:Vec::new(),guilds_before:Vec::new()};}
         FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new()}
     }
     /// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
@@ -156,7 +157,7 @@ impl World {
     /// Commit each subject's net change once, so unchanged weights neither churn
     /// history nor risk overflow from subtracting and adding unchanged totals.
     pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:HeldNames) {
-        if self.barrier.minute_active {if let Some(work)=self.company_work.as_mut() {work.note_fame_holder(holder,before);}else {crate::barrier::note_fame_holder(self,holder,before);}return;}
+        if self.barrier.execution.minute_active {if let Some(work)=self.company_work.as_mut() {work.note_fame_holder(holder,before);}else {crate::barrier::note_fame_holder(self,holder,before);}return;}
         let after=self.held_fame(holder);
         let mut people=Vec::new();each_change(&before.people,&after.people,|person,removed,added|people.push((person,removed,added)));
         for (person,removed,added) in people {self.change_fame(person,removed,added);}

@@ -3396,7 +3396,7 @@ mod tests {
     #[test]
     fn tuning_trace_accounts_interrupted_wait_once_at_actual_elapsed_time() {
         let mut world=fixture();world.players[1].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:60},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});
-        world.enable_tuning_trace();world.time=SimTime(10);world.finish_wait(PlayerId(1));world.finish_wait(PlayerId(1));
+        world.enable_tuning_trace().unwrap();world.time=SimTime(10);world.finish_wait(PlayerId(1));world.finish_wait(PlayerId(1));
         let events=world.take_tuning_trace();let rows:Vec<_>=events.iter().filter(|event|matches!(event,crate::tuning_trace::TuningEvent::Episode {player:PlayerId(1),..})).collect();
         assert_eq!(rows.len(),1);assert!(matches!(rows[0],crate::tuning_trace::TuningEvent::Episode {start:SimTime(0),observed_from:SimTime(0),end:SimTime(10),end_reason:EpisodeEnd::Interrupted,..}));
     }

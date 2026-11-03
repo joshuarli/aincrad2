@@ -925,7 +925,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
     }
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
-    let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
+    let mut tuning=if world.barrier_enabled() {None}else {options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?};
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();
     stages.setup=setup_started.elapsed();
@@ -981,7 +981,12 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
                     waited=started.elapsed();(recognition,prepared)
                 });
                 let recognised=recognition?;
-                save_final_prepared(root,content,story,recognised.as_ref().map(|(recognised,_)|recognised),options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,final_hash.expect("saved runs close their tuning evidence"),&mut checkpoints)?;
+                let saved_hash=match final_hash {
+                    Some(hash)=>hash,
+                    None if world.barrier_enabled()=>world.hash(),
+                    None=>return Err("saved serial run did not close its tuning evidence".into()),
+                };
+                save_final_prepared(root,content,story,recognised.as_ref().map(|(recognised,_)|recognised),options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,saved_hash,&mut checkpoints)?;
                 Ok(recognised.unwrap_or_default())
             }));
             stages.recognise=waited;stages.save_final=stages.save_final.saturating_sub(waited);
@@ -1216,6 +1221,7 @@ fn audit_memory(path:&Path)->Result<()> {
 #[cfg(feature="memory-audit")]
 fn audit_saved_memory(saved:&SavedRun)->Result<(World,a2_sim::memory::MemoryAudit)> {
     storage::require_execution(saved)?;
+    if saved.world.barrier_enabled() {return Err("tuning-based memory audit supports serial runs only; measure barrier memory on the original run".into());}
     let release=a2_release::load(&saved.root.join("release"),&a2_release::EngineDescriptor::current())?;
     let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|error|error.to_string())?;
     let (result,audit)=a2_sim::memory::audit(||replay_for_memory_audit(saved,&release,&initial));
@@ -1230,7 +1236,7 @@ fn replay_for_memory_audit(saved:&SavedRun,release:&a2_release::LoadedRelease,in
     a2_sim::memory::capture(&world);
     if world.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}
     let mut progression=progression_health::Recorder::new(&world);
-    world.enable_tuning_trace();
+    world.enable_tuning_trace()?;
     let mut checkpoints=storage::CheckpointWriter::default();
     a2_sim::memory::capture(&world);
     let mut next_input=world.input_log.len();
@@ -1317,7 +1323,7 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
 /// Completes a saved run after `prepare_final`. `checkpoints` is the writer that followed the run's daily checkpoints.
 fn save_final_prepared(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:Option<&stories::Recognised>,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World,prepared:PreparedFinal,final_hash:[u8;32],checkpoints:&mut storage::CheckpointWriter)->Result<()> {
     weekly.checkpoint(world,&final_hash)?;
-    let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
+    let meta=RunMeta {run_mode:world.run_mode(),format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:prepared.floors};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
 
@@ -1342,6 +1348,7 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
         let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|e|e.to_string())?;
         let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed).told_in(saved.world.telling.clone());
+        if initial.barrier_enabled() {fresh.enable_barrier_with(initial.barrier_workers())?;}
         for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|e.to_string())?;}}
         if fresh.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}fresh
     };
@@ -1418,6 +1425,7 @@ fn print_summary(saved:&SavedRun)->Result<()> {
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
 }
 fn trace(saved:&SavedRun,player:PlayerId,from:SimTime,to:SimTime)->Result<()> {
+    if saved.world.barrier_enabled() {return Err("barrier mode does not trace decisions".into());}
     if from>to {return Err("trace start follows end".into());}
     if to>saved.world.time{return Err("trace window extends beyond the recorded run".into());}
     require_reproduction(saved,from,to)?;
@@ -1788,7 +1796,7 @@ mod tests {
         let mut peak=PeakState::default();peak.sample(&world);
         assert_eq!(peak.bytes,state_bytes(&world));
         assert_eq!(peak.observer_bytes,0);
-        world.enable_tuning_trace();world.propagation.push(a2_sim::PropagationRecord::new(SimTime::ZERO,PlayerId(0),a2_sim::state::FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},0,a2_base::Permille::ZERO,a2_sim::Source::Observed,0));
+        world.enable_tuning_trace().unwrap();world.propagation.push(a2_sim::PropagationRecord::new(SimTime::ZERO,PlayerId(0),a2_sim::state::FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},0,a2_base::Permille::ZERO,a2_sim::Source::Observed,0));
         let snapshot=world.snapshot();
         peak.sample(&world);
         assert_eq!(peak.bytes,state_bytes(&world));
@@ -1938,6 +1946,23 @@ mod tests {
         RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
     }
     #[test]
+    fn a_saved_barrier_run_verifies_in_its_recorded_mode() {
+        let options=RunOptions {barrier:true,chronicle:SEALED_RUN,..history_options("barrier-verify")};
+        let root=options.output.as_ref().unwrap();
+        run_world_with_progress(&options,false,WorldPage::Skip).unwrap();
+        let saved=storage::load(root).unwrap();
+        assert_eq!(saved.meta.run_mode,a2_sim::barrier::RunMode::Barrier);
+        assert!(saved.world.barrier_enabled());
+        assert_eq!(saved.world.barrier_workers(),1);
+        assert!(tuning::read(&saved).unwrap().is_none());
+        execute(Cmd::Verify {run:root.clone()}).unwrap();
+        assert!(a2_worldlab::decisions::keep(&saved).unwrap_err().to_string().contains("barrier"));
+        assert!(a2_worldlab::decisions::for_page(&saved).unwrap_err().to_string().contains("barrier"));
+        assert!(trace(&saved,PlayerId(0),SimTime(0),saved.world.time).unwrap_err().to_string().contains("barrier"));
+        assert!(a2_worldlab::decisions::trace((*saved.world).clone(),&[],&[],saved.world.time).unwrap_err().to_string().contains("barrier"));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
         let options=history_options("default-history");let root=options.output.as_ref().unwrap();
         let page=run_world_with_progress(&options,false,WorldPage::Render).unwrap();
@@ -2052,7 +2077,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);

@@ -17,6 +17,63 @@ impl HoldsIds for Continuation {
     fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {self.turn.rewrite_ids(rewrite);}
 }
 
+pub(crate) mod saved_continuations {
+    use serde::ser::SerializeSeq;
+    use a2_base::ids::PlayerId;
+    use crate::by_person::ByPerson;
+    use super::Continuation;
+
+    pub fn serialize<S:serde::Serializer>(turns:&ByPerson<Option<Box<Continuation>>>,serializer:S)->Result<S::Ok,S::Error> {
+        let mut sequence=serializer.serialize_seq(Some(turns.iter().filter(|turn|turn.is_some()).count()))?;
+        for (index,turn) in turns.iter().enumerate() {
+            if let Some(turn)=turn {sequence.serialize_element(&(PlayerId(u32::try_from(index).expect("person index fits")),turn))?;}
+        }
+        sequence.end()
+    }
+    pub fn deserialize<'de,D:serde::Deserializer<'de>>(deserializer:D)->Result<ByPerson<Option<Box<Continuation>>>,D::Error> {
+        struct Turns;
+        impl<'de> serde::de::Visitor<'de> for Turns {
+            type Value=ByPerson<Option<Box<Continuation>>>;
+            fn expecting(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.write_str("suspended turns in ascending actor order")}
+            fn visit_seq<A:serde::de::SeqAccess<'de>>(self,mut sequence:A)->Result<Self::Value,A::Error> {
+                if sequence.size_hint().is_some_and(|len|len>usize::from(u16::MAX)) {return Err(serde::de::Error::custom("too many suspended turns"));}
+                let mut turns=Vec::new();
+                let mut previous=None;
+                while let Some((person,turn))=sequence.next_element::<(PlayerId,Box<Continuation>)>()? {
+                    if previous.is_some_and(|before|before>=person)||person.0>=u32::from(u16::MAX) {
+                        return Err(serde::de::Error::custom("suspended turn actors must be unique, ascending and inside the population domain"));
+                    }
+                    turns.resize(person.index()+1,None);turns[person.index()]=Some(turn);previous=Some(person);
+                }
+                Ok(turns.into())
+            }
+        }
+        deserializer.deserialize_seq(Turns)
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[derive(Debug,serde::Deserialize)]
+        struct Saved(#[serde(with="super")] ByPerson<Option<Box<Continuation>>>);
+
+        #[test]
+        fn suspended_turn_decoding_bounds_counts_and_stops_at_duplicate_actors() {
+            let turn=Continuation {turn:a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:10}},uses:Vec::new(),scope:super::super::TurnScope::Ordinary,gate:None};
+            let value=serde_json::to_value(&turn).unwrap();
+            let valid=serde_json::json!([[0,value.clone()]]);
+            assert!(serde_json::from_value::<Saved>(valid).unwrap().0[0].is_some());
+            let duplicate=serde_json::json!([[0,value.clone()],[0,value],[1,null]]);
+            assert!(serde_json::from_value::<Saved>(duplicate).unwrap_err().to_string().contains("unique, ascending"));
+            let excessive=serde_json::Value::Array(vec![serde_json::Value::Null;usize::from(u16::MAX)+1]);
+            assert!(serde_json::from_value::<Saved>(excessive).unwrap_err().to_string().contains("too many suspended turns"));
+            let mut truncated=postcard::to_allocvec(&vec![(PlayerId(0),turn.clone()),(PlayerId(0),turn)]).unwrap();
+            assert_eq!(truncated[0],2);truncated[0]=3;
+            assert_eq!(postcard::from_bytes::<Saved>(&truncated).unwrap_err(),postcard::Error::SerdeDeCustom);
+        }
+    }
+}
+
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) struct CompanyWork {
     members:Vec<u32>,
@@ -133,7 +190,7 @@ impl World {
         assert_eq!(self.continuations.len(),self.players.len(),"continuations are indexed by person");
         let mut copy=self.company_copy();
         copy.decision_queue.clear();
-        copy.barrier.enabled=false;
+        copy.barrier.mode=crate::barrier::RunMode::Serial;
         copy.tallies.track();
         copy.company_work=Some(Box::new(CompanyWork::new(members)));
         copy

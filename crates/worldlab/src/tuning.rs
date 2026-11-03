@@ -30,6 +30,7 @@ pub(super) struct Writer {
 }
 impl Writer {
     pub(super) fn begin(root:&Path,world:&mut World)->Result<Self> {
+        world.enable_tuning_trace()?;
         let header=Header {format:FORMAT,seed:world.seed,code:storage::code_identity()?,content:world.content_fp,battle:world.battle_fp,
             initial_minute:world.time.0,initial_hash:world.hash(),players:world.players.iter().map(|player|InitialPlayer {
                 player:player.id,alive:player.is_alive(),level:player.body.level,location:player.body.location,
@@ -38,7 +39,6 @@ impl Writer {
         let file=OpenOptions::new().write(true).create_new(true).open(root.join(FILE))?;
         let mut writer=Self {file,through_minute:world.time.0,event_count:0,progression:progression_health::Recorder::new(world)};
         writer.append(&Frame::Header(header))?;
-        world.enable_tuning_trace();
         Ok(writer)
     }
     fn append(&mut self,frame:&Frame)->Result<()> {

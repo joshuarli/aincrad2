@@ -12,31 +12,38 @@ use crate::shared::Shared;
 use crate::state::{EventKind, ItemInstance};
 use crate::world::World;
 
-/// Whether a run takes its minutes at the barrier, and what the barrier cost.
-#[derive(Clone, Debug, Default)]
+/// The execution semantics stored in a run; worker budgets do not select the mode.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum RunMode {#[default] Serial,Barrier}
+
+/// The run's execution semantics, pending decision minute and cumulative barrier counters.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct BarrierState {
-    pub enabled: bool,
-    pub workers: usize,
+    pub mode: RunMode,
     pub minutes: u64,
     pub units: u64,
     pub merged: u64,
     pub fell_back: u64,
-    pub fallback_fields: BTreeMap<&'static str, u64>,
+    pub fallback_fields: Shared<BTreeMap<String, u64>>,
     pub late_decisions: u64,
     pub claims: u64,
     pub claim_refusals: u64,
     pub deliveries: u64,
     pub delivery_refusals: u64,
     pub(crate) decisions_at: Option<SimTime>,
-    /// Whether a minute's companies are running or its effects are being delivered.
-    pub minute_active: bool,
-    /// Holders whose name contributions this minute changed, with what they lent at its start.
-    pub fame_holders: BTreeMap<PlayerId, crate::renown::HeldNames>,
+    #[serde(skip)] pub(crate) execution:BarrierExecution,
 }
+#[derive(Clone,Debug)]
+pub(crate) struct BarrierExecution {
+    pub workers:usize,pub minute_active:bool,pub fame_holders:Shared<BTreeMap<PlayerId,crate::renown::HeldNames>>,
+}
+impl Default for BarrierExecution {fn default()->Self {Self {workers:1,minute_active:false,fame_holders:Shared::default()}}}
+impl PartialEq for BarrierExecution {fn eq(&self,_:&Self)->bool {true}}
+impl Eq for BarrierExecution {}
 /// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
-pub(crate) fn note_fame_holder(world: &mut World, holder: PlayerId, before: crate::renown::HeldNames) { world.barrier.fame_holders.entry(holder).or_insert(before); }
-impl PartialEq for BarrierState { fn eq(&self, _: &Self) -> bool { true } }
-impl Eq for BarrierState {}
+pub(crate) fn note_fame_holder(world: &mut World, holder: PlayerId, before: crate::renown::HeldNames) { world.barrier.execution.fame_holders.entry(holder).or_insert(before); }
 
 /// One piece of a company's due work in a minute.
 #[derive(Clone, Copy)]
@@ -248,14 +255,15 @@ impl World {
         if self.trace_player.is_some() || !self.traced.is_empty() { return Err("barrier mode does not trace decisions".into()); }
         if self.live_encounters { return Err("barrier mode does not run live encounters".into()); }
         if self.tuning_trace.is_some() { return Err("barrier mode does not keep tuning traces".into()); }
-        self.barrier.enabled = true;
-        self.barrier.workers = workers;
+        self.barrier.mode = RunMode::Barrier;
+        self.barrier.execution.workers = workers;
         Ok(())
     }
-    pub fn barrier_enabled(&self) -> bool { self.barrier.enabled }
+    pub fn run_mode(&self)->RunMode {self.barrier.mode}
+    pub fn barrier_enabled(&self) -> bool { self.run_mode()==RunMode::Barrier }
     pub fn barrier_report(&self) -> &BarrierState { &self.barrier }
-    /// How many worker threads this build may use.
-    pub fn barrier_workers(&self) -> usize { self.barrier.workers }
+    /// The current worker budget. Restored runs use one worker until explicitly changed.
+    pub fn barrier_workers(&self) -> usize { self.barrier.execution.workers }
 
     /// Runs the next due work as minute batches: outside events serially, then each due
     /// company on its own copy, then the merge in company order.
@@ -289,7 +297,7 @@ impl World {
     /// One minute: outside events, then every company due, then the merge in company order.
     fn barrier_minute(&mut self) -> u32 {
         let minute = self.time;
-        self.barrier.minute_active = true;
+        self.barrier.execution.minute_active = true;
         let mut companies: BTreeMap<PlayerId, Vec<Unit>> = BTreeMap::new();
         let mut work = 0u32;
         loop {
@@ -330,7 +338,7 @@ impl World {
             run.run_company_units(units);
             let company = run.finish_company_work_checked();
             (*leader, units.clone(), company.map(|company| (run, company)), units.len())
-        }, self.barrier.workers);
+        }, self.barrier.execution.workers);
         drop(copies);
         let mut results: Vec<(PlayerId, Vec<Unit>, Result<(World, Box<CompanyWork>), usize>, usize)> = results;
         results.sort_by_key(|(leader, _, _, _)| *leader);
@@ -343,12 +351,12 @@ impl World {
                     let unsupported = changed.iter().find(|field| !mergeable(field)).copied();
                     if let Some(field) = unsupported {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
-                        *self.barrier.fallback_fields.entry(field).or_default() += 1;
+                        *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
                         drop(copy); drop(company);
                         deliveries.push(self.run_company_on_world(leader, &units));
                     } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed, &mut company) {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
-                        *self.barrier.fallback_fields.entry(field).or_default() += 1;
+                        *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
                         drop(copy); drop(company);
                         deliveries.push(self.run_company_on_world(leader, &units));
                     } else {
@@ -359,13 +367,13 @@ impl World {
                 }
                 Err(_) => {
                     self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
-                    *self.barrier.fallback_fields.entry("outsider").or_default() += 1;
+                    *self.barrier.fallback_fields.entry("outsider".to_owned()).or_default() += 1;
                     deliveries.push(self.run_company_on_world(leader, &units));
                 }
             }
         }
         drop(base);
-        for company in &deliveries { for (holder, before) in &company.fame { self.barrier.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
+        for company in &deliveries { for (holder, before) in &company.fame { self.barrier.execution.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
         let mut purchases = Vec::new();
         for mut company in deliveries {
             purchases.append(&mut company.purchases);
@@ -383,7 +391,7 @@ impl World {
             self.barrier.decisions_at=Some(next_minute);
         }
         self.flush_fame_holders();
-        self.barrier.minute_active = false;
+        self.barrier.execution.minute_active = false;
         self.settle_copies();
         work
     }
@@ -424,8 +432,8 @@ impl World {
     /// its effects as a company so its outsider writes cross the barrier.
     /// Reckons each holder's name contributions once, from the minute's merged beliefs.
     fn flush_fame_holders(&mut self) {
-        let holders = std::mem::take(&mut self.barrier.fame_holders);
-        self.barrier.minute_active = false;
+        let holders = std::mem::take(&mut self.barrier.execution.fame_holders);
+        self.barrier.execution.minute_active = false;
         for (holder, before) in holders { self.update_held_fame(holder, before); }
     }
 
@@ -995,6 +1003,67 @@ mod tests {
     }
 
     #[test]
+    fn snapshots_bind_the_run_mode_but_exclude_the_worker_budget() {
+        let mut serial=world(2,3);
+        let before=serial.snapshot();
+        let copy=serial.company_copy_for(a2_base::ids::PlayerId(0));
+        drop(copy);serial.settle_copies();
+        assert_eq!(serial.snapshot(),before);
+        let mut one=serial.clone();
+        one.enable_barrier_with(1).unwrap();
+        let mut many=serial.clone();
+        many.enable_barrier_with(18).unwrap();
+        assert_ne!(serial.hash(),one.hash());
+        assert_eq!(one.snapshot(),many.snapshot());
+    }
+
+    #[test]
+    fn a_restored_barrier_resumes_its_suspended_turn_at_the_ready_minute() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action,Turn};
+        let mut direct=world(2,3);
+        direct.queue.retain(|_,event|!matches!(event,crate::state::EventKind::Wake {..}));
+        direct.decision_queue=vec![PlayerId(0)];
+        direct.continuations=vec![Some(Box::new(crate::company_effects::Continuation {
+            turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:10}},uses:Vec::new(),
+            scope:crate::company_effects::TurnScope::Ordinary,gate:None,
+        })),None].into();
+        direct.enable_barrier_with(4).unwrap();
+        direct.barrier.decisions_at=Some(SimTime(5));
+        direct.barrier.claims=2;direct.barrier.claim_refusals=1;
+        let mut restored=World::restore(&direct.content,&direct.battle,&direct.snapshot()).unwrap();
+        assert!(restored.barrier_enabled());
+        assert_eq!(restored.barrier_workers(),1);
+        assert_eq!(restored.barrier_report().claims,2);
+        assert_eq!(restored.barrier_report().claim_refusals,1);
+        direct.run_until(SimTime(4));restored.run_until(SimTime(4));
+        assert!(restored.players[0].activity.is_none());
+        assert_eq!(restored.snapshot(),direct.snapshot());
+        direct.run_until(SimTime(6));restored.run_until(SimTime(6));
+        assert_eq!(restored.players[0].activity.as_ref().unwrap().started,SimTime(5));
+        assert_eq!(restored.players[0].activity.as_ref().unwrap().action,Action::Wait {minutes:10});
+        assert_eq!(restored.snapshot(),direct.snapshot());
+    }
+
+    #[test]
+    fn restored_suspended_turns_require_queued_barrier_people() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action,Turn};
+        let mut world=world(2,3);
+        let turn=Box::new(crate::company_effects::Continuation {
+            turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:10}},uses:Vec::new(),
+            scope:crate::company_effects::TurnScope::Ordinary,gate:None,
+        });
+        world.enable_barrier_with(1).unwrap();
+        world.continuations=vec![None,None,Some(turn.clone())].into();
+        assert!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap_err().contains("outside the population"));
+        world.continuations=vec![Some(turn),None].into();world.decision_queue.clear();
+        assert!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap_err().contains("no ready decision"));
+        world.decision_queue=vec![PlayerId(0)];world.barrier.mode=super::RunMode::Serial;
+        assert!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap_err().contains("serial snapshots"));
+    }
+
+    #[test]
     fn the_last_estate_item_has_one_keyed_buyer_and_one_counted_refusal() {
         use a2_base::ids::PlayerId;
         use a2_protocol::{Act, Action, Good, Turn};
@@ -1132,8 +1201,8 @@ mod tests {
         let before = world.held_fame(holder);
         super::note_fame_holder(&mut world, holder, before);
         world.barrier_minute();
-        assert!(!world.barrier.minute_active);
-        assert!(world.barrier.fame_holders.is_empty());
+        assert!(!world.barrier.execution.minute_active);
+        assert!(world.barrier.execution.fame_holders.is_empty());
     }
 
     #[test]

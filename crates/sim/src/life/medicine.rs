@@ -923,7 +923,7 @@ pub(crate) mod tests {
     #[test]
     fn tuning_trace_records_actual_treatment_time_and_instant_medic_practice_separately() {
         let mut world=clinic(2);world.players[ME.index()].body.location=TOWN;world.players[FRIEND.index()].body.location=TOWN;
-        train(&mut world,ME,0);hurt(&mut world,ME,"left-arm",Some("cut"),0);world.enable_tuning_trace();
+        train(&mut world,ME,0);hurt(&mut world,ME,"left-arm",Some("cut"),0);world.enable_tuning_trace().unwrap();
         treat(&mut world,ME,ME,Care::Own).unwrap();let events=world.take_tuning_trace();
         assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,source:SkillLearningSource::Treatment,practice_minutes:Some(minutes),..} if *player==ME&&*skill==FIRST_AID&&*minutes>0)));
         train(&mut world,ME,500);world.players[ME.index()].medicine.practice=Some(TOWN);hurt(&mut world,FRIEND,"left-arm",Some("cut"),0);

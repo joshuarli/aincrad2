@@ -116,8 +116,18 @@ and counter checks, not timing evidence. Independent party rows now merge withou
 serial replay; changes to the same row are refused before any person is written, and
 party-table cardinality changes retain the counted rerun. Both merge orders reproduce
 the expected full world hash. All thirteen focused barrier cases pass.
-Next: classify fallbacks and place claims for
-the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
+Run-mode persistence from SW7 is pulled forward so the remaining runtime experiments can
+be saved and verified. Run format 31 and snapshot format 82 bind serial/barrier mode and
+retain sparse suspended turns, their ready minute and cumulative counters. Worker budgets
+remain unsaved and restore to one worker. All 53 checkpoints of the serial 500/5/60 seed-3
+reference preserve the entire previous serialized world body, followed by 13 zero bytes;
+chronicle, propagation, fights and input files are byte-identical. The new format's final
+hash is `bfdc2195e93126fb`, and saved serial verification passes. Detailed tuning and decision
+scoring traces are serial-only; barrier archives retain basic metrics and recorded reasons.
+The saved barrier regression verifies the recorded mode and rejects unsupported scoring;
+the changed-path Change gate passes all 12 cases with stable inputs. Next: classify fallbacks
+and place claims for the other finite resources. SW6 and SW7 remain open; paired behaviour
+and speed gates are not accepted.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
