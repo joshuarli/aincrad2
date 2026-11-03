@@ -636,7 +636,7 @@ mod propagation_tests {
         copy[4].wallet=12_345;
         copy[1].wallet=7;
         copy[4].wallet=54_321;
-        assert_eq!(copy.written().iter().map(|(at,person)|(*at,person.wallet)).collect::<Vec<_>>(),[(4,54_321),(1,7)]);
+        assert_eq!(copy.written().iter().map(|(at,person)|(*at,person.wallet)).collect::<Vec<_>>(),[(1,7),(4,54_321)]);
         assert_eq!(world.players,original,"a copy's writes stay in the copy");
         assert_eq!(copy[2],original[2]);
         assert_eq!(copy.iter().filter(|person|**person!=original[usize::try_from(person.id.0).unwrap()]).count(),2);

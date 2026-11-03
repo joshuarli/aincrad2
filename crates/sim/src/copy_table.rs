@@ -28,7 +28,7 @@ impl<T> CopyTable<T> {
     pub fn get(&self, index: usize) -> Option<&T> {
         match &self.0 {
             Table::Owned(entries) => entries.get(index),
-            Table::Copied {shared, written} => written.iter().find(|(at, _)| *at == index).map(|(_, entry)| entry).or_else(|| shared.get(index)),
+            Table::Copied {shared, written} => match written.binary_search_by_key(&index, |(at, _)| *at) {Ok(at) => Some(&written[at].1), Err(_) => shared.get(index)},
         }
     }
     pub fn first(&self) -> Option<&T> { self.get(0) }
@@ -46,7 +46,7 @@ impl<T> CopyTable<T> {
         };
         u64::try_from(bytes).expect("a table's backing fits u64")
     }
-    /// The entries a copy wrote, by index, in the order it first wrote them.
+    /// The entries a copy wrote, in index order.
     pub fn written(&self) -> &[(usize, T)] { match &self.0 { Table::Copied {written, ..} => written, Table::Owned(_) => &[] } }
     /// Takes the entries a company's copy wrote, leaving it with none. The barrier applies them
     /// to the table it was copied from, so an entry moves instead of being cloned again.
@@ -57,8 +57,7 @@ impl<T> CopyTable<T> {
         match &mut self.0 {
             Table::Copied {written: mine, ..} => {
                 for (at, entry) in written {
-                    if mine.iter().any(|(held, _)| *held == at) { return Err(at); }
-                    mine.push((at, entry));
+                    match mine.binary_search_by_key(&at, |(held, _)| *held) {Ok(_) => return Err(at), Err(slot) => mine.insert(slot, (at, entry))}
                 }
             }
             Table::Owned(entries) => for (at, entry) in written {
@@ -69,7 +68,7 @@ impl<T> CopyTable<T> {
         Ok(())
     }
     /// Whether this table already wrote an entry the other table wrote.
-    pub(crate) fn conflicts(&self, other:&Self)->bool { other.written().iter().any(|(at,_)| self.written().iter().any(|(held,_)| held==at)) }
+    pub(crate) fn conflicts(&self, other:&Self)->bool { let mine=self.written(); other.written().iter().any(|(at,_)| mine.binary_search_by_key(at,|(held,_)| *held).is_ok()) }
     pub(crate) fn writes_from(&self,base:&Self)->Option<&[(usize,T)]> {
         match (&self.0,&base.0) {
             (Table::Copied {shared,written},Table::Copied {shared:before,written:prior}) if Arc::ptr_eq(shared,before)&&prior.is_empty()=>Some(written),
@@ -96,9 +95,9 @@ impl<T: Clone> CopyTable<T> {
         match &mut self.0 {
             Table::Owned(entries) => entries.get_mut(index),
             Table::Copied {shared, written} => {
-                let at = match written.iter().position(|(at, _)| *at == index) {
-                    Some(at) => at,
-                    None => { written.push((index, shared.get(index)?.clone())); written.len() - 1 }
+                let at = match written.binary_search_by_key(&index, |(at, _)| *at) {
+                    Ok(at) => at,
+                    Err(slot) => { written.insert(slot, (index, shared.get(index)?.clone())); slot }
                 };
                 Some(&mut written[at].1)
             }
