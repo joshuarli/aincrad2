@@ -105,6 +105,7 @@ impl<T: Clone> ByPerson<T> {
     }
     /// Owns the entries again once every copy is gone, with what this table wrote over them.
     pub fn settle(&mut self) {
+        if matches!(&self.0, Table::Owned(_)) { return; }
         let Table::Copied {shared, written} = std::mem::replace(&mut self.0, Table::Owned(Vec::new())) else { return };
         let mut entries = Arc::try_unwrap(shared).unwrap_or_else(|_| panic!("a table settles only after its copies are gone"));
         for (at, entry) in written { entries[at] = entry; }
@@ -162,6 +163,24 @@ impl<T: Clone> std::ops::IndexMut<usize> for ByPerson<T> {
         if let Table::Owned(entries) = &mut self.0 { return &mut entries[index]; }
         let len = self.len();
         self.get_mut(index).unwrap_or_else(|| panic!("person {index} of {len}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ByPerson;
+
+    #[test]
+    fn settling_preserves_owned_entries_and_applies_copied_writes_once() {
+        let mut people = ByPerson::from(vec![10, 20]);
+        people.settle();
+        assert_eq!(people.iter().copied().collect::<Vec<_>>(), vec![10, 20]);
+        let copy = people.copy();
+        people[1] = 30;
+        drop(copy);
+        people.settle();
+        people.settle();
+        assert_eq!(people.iter().copied().collect::<Vec<_>>(), vec![10, 30]);
     }
 }
 impl<'a, T> IntoIterator for &'a ByPerson<T> { type Item = &'a T; type IntoIter = Entries<'a, T>; fn into_iter(self) -> Entries<'a, T> { Entries {table: self, front: 0, back: self.len()} } }
