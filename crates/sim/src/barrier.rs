@@ -304,7 +304,7 @@ impl World {
             let leader = self.acting_company(player);
             companies.entry(leader).or_default().push(Unit::Decide(player));
         }
-        if companies.is_empty() { return work; }
+        if companies.is_empty() { self.flush_fame_holders(); return work; }
         self.barrier.minutes = self.barrier.minutes.checked_add(1).expect("barrier minute count fits");
         let base = MinuteBase::of(self);
         let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
@@ -813,6 +813,66 @@ mod tests {
         content.population.cast = false;
         content.resolve_runtime().unwrap();
         World::new(&content, crate::combat::tests::battle_pack(), seed)
+    }
+
+    #[test]
+    fn an_empty_minute_finishes_its_fame_updates() {
+        let mut world = world(2, 3);
+        world.queue.clear();
+        world.decision_queue.clear();
+        let holder = a2_base::ids::PlayerId(0);
+        let before = world.held_fame(holder);
+        super::note_fame_holder(&mut world, holder, before);
+        world.barrier_minute();
+        assert!(!world.barrier.minute_active);
+        assert!(world.barrier.fame_holders.is_empty());
+    }
+
+    #[test]
+    fn rejected_company_leaves_every_field_unchanged() {
+        let mut world = world(2, 3);
+        world.settle_copies();
+        let base = super::MinuteBase::of(&world);
+        let mut copy = world.company_copy_for(a2_base::ids::PlayerId(0));
+        copy.players[0].wallet += 1;
+        copy.fame_start_days[0] += 1;
+        copy.finish_company_work();
+        world.fame_start_days[0] += 2;
+        let before = world.hash();
+        let changed = super::changed_fields(&base, &copy);
+        assert_eq!(world.absorb_company(&base, &mut copy, &changed), Err("fame_start_days"));
+        assert_eq!(world.hash(), before);
+    }
+
+    #[test]
+    fn isolated_waits_merge_to_the_serial_person_states() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action, Turn};
+
+        let mut world = world(2, 3);
+        world.queue.clear();
+        world.decision_queue.clear();
+        let mut serial = world.clone();
+        world.settle_copies();
+        let base = super::MinuteBase::of(&world);
+        let mut copies = Vec::new();
+        for person in [PlayerId(0), PlayerId(1)] {
+            let turn = Turn { acts: Vec::new(), action: Action::Wait { minutes: 10 } };
+            assert_eq!(serial.apply(person, turn.clone()).action_failure, None);
+            let mut copy = world.company_copy_for(person);
+            assert_eq!(copy.apply(person, turn).action_failure, None);
+            let effects = copy.finish_company_work();
+            copies.push((copy, effects));
+        }
+        for (mut copy, effects) in copies {
+            let changed = super::changed_fields(&base, &copy);
+            assert!(changed.iter().all(|field| super::mergeable(field)));
+            world.absorb_company(&base, &mut copy, &changed).unwrap();
+            world.deliver_company_effects(*effects);
+        }
+        for person in 0..2 {
+            assert_eq!(world.players[person], serial.players[person]);
+        }
     }
 
     #[test]

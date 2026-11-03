@@ -57,7 +57,16 @@ absorb corrupted fame history on 1000/10/5. The 2k/10/3 seed-69 run repeats fina
 fell back (`locations` 9,390, `garden` 6,828, `waters` 848, `dwellings` 639, `parties` 524,
 `storylet_cooldowns` 27). Barrier mode is a new run mode, off by default. Not yet accepted: the
 never-meet, join and claim fixtures, and the merge rules that would retire the remaining fallbacks
-(12.5 percent of units). SW6's acceptance, then SW7-SW10, follow from there.
+(12.5 percent of units). Resume found that settling an already-owned `ByPerson` erased its
+entries; a regression now covers owned and repeated settlement. A minute with no due companies
+now flushes fame changes and ends its active state before returning. Focused tests also cover
+unchanged world state after a late-field merge conflict and serial person-state parity for
+isolated wait turns. These do not replace the full scheduler isolation and claim fixtures.
+Counted serial reruns remain an interim implementation, not acceptance of P8c: company-id
+ordering still favours low ids, and delivery refusal totals are currently discarded by the
+runtime. Ordinary vendor stock is unlimited; use finite estate-sale inventory for the last-item
+claim fixture. Next: place-keyed claims with retained refusal counts, then scheduler isolation
+and join fixtures and fallback merge rules. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
