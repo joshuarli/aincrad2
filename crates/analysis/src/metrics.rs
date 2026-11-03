@@ -713,23 +713,26 @@ fn game_metrics(world:&World)->BTreeMap<String,i64> {
     values
 }
 fn ledger_metrics(world:&World,values:&mut BTreeMap<String,i64>) {
-    use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
-    let held=world.ledger_holdings();let mut put=|key:String,value:u64|{values.insert(key,i64::try_from(value).expect("ledger count fits metrics"));};
-    put("ledger.item_count".into(),u64::try_from(world.ledger.items.len()).expect("item cardinality fits"));put("ledger.col.held".into(),held.col);put("ledger.col.estates".into(),held.estates_col);
-    for source in MoneySource::ALL {put(format!("ledger.col.source.{}",source.name()),world.ledger.money_sources[*source as usize]);}
-    for sink in MoneySink::ALL {put(format!("ledger.col.sink.{}",sink.name()),world.ledger.money_sinks[*sink as usize]);}
-    for service in Service::ALL {put(format!("ledger.service.{}.paid",service.name()),world.ledger.services[*service as usize]);}
-    for (name,flows,held) in [("items",world.ledger.items.as_slice(),held.items.as_slice()),("stocks",world.ledger.stocks.as_slice(),held.stocks.as_slice()),("parts",world.ledger.parts.as_slice(),held.parts.as_slice())] {
+    use a2_sim::ledger::{Flow,Source,Loss,MoneySource,MoneySink,Service};
+    fn put_flows<'a>(name:&str,flows:impl Iterator<Item=&'a Flow>+Clone,held:&[u64],put:&mut impl FnMut(String,u64)) {
         put(format!("ledger.{name}.held"),held.iter().sum());
-        for source in Source::ALL {put(format!("ledger.{name}.source.{}",source.name()),flows.iter().map(|flow|flow.sources[*source as usize]).sum());}
-        for loss in Loss::ALL {put(format!("ledger.{name}.loss.{}",loss.name()),flows.iter().map(|flow|flow.losses[*loss as usize]).sum());}
-        for (index,(flow,held)) in flows.iter().zip(held).enumerate() {
+        for source in Source::ALL {put(format!("ledger.{name}.source.{}",source.name()),flows.clone().map(|flow|flow.sources[*source as usize]).sum());}
+        for loss in Loss::ALL {put(format!("ledger.{name}.loss.{}",loss.name()),flows.clone().map(|flow|flow.losses[*loss as usize]).sum());}
+        for (index,(flow,held)) in flows.clone().zip(held).enumerate() {
             if flow.is_empty()&&*held==0 {continue;}
             let prefix=format!("ledger.{name}.{index}");put(format!("{prefix}.entered"),flow.entered());put(format!("{prefix}.left"),flow.left());put(format!("{prefix}.held"),*held);put(format!("{prefix}.col_spent"),flow.col_spent);put(format!("{prefix}.col_earned"),flow.col_earned);
             for source in Source::ALL {let count=flow.sources[*source as usize];if count>0 {put(format!("{prefix}.source.{}",source.name()),count);}}
             for loss in Loss::ALL {let count=flow.losses[*loss as usize];if count>0 {put(format!("{prefix}.loss.{}",loss.name()),count);}}
         }
     }
+    let held=world.ledger_holdings();let mut put=|key:String,value:u64|{values.insert(key,i64::try_from(value).expect("ledger count fits metrics"));};
+    put("ledger.item_count".into(),u64::try_from(world.ledger.items.len()).expect("item cardinality fits"));put("ledger.col.held".into(),held.col);put("ledger.col.estates".into(),held.estates_col);
+    for source in MoneySource::ALL {put(format!("ledger.col.source.{}",source.name()),world.ledger.money_sources[*source as usize]);}
+    for sink in MoneySink::ALL {put(format!("ledger.col.sink.{}",sink.name()),world.ledger.money_sinks[*sink as usize]);}
+    for service in Service::ALL {put(format!("ledger.service.{}.paid",service.name()),world.ledger.services[*service as usize]);}
+    put_flows("items",world.ledger.items.iter(),&held.items,&mut put);
+    put_flows("stocks",world.ledger.stocks.iter(),&held.stocks,&mut put);
+    put_flows("parts",world.ledger.parts.iter(),&held.parts,&mut put);
 }
 
 fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {

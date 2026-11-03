@@ -1,6 +1,7 @@
 //! Cumulative physical flows, with transfers kept separate from creation and loss.
 use a2_base::{Part,Stock,ids::ItemKindId};
 use serde::{Deserialize,Serialize};
+use crate::copy_table::CopyTable;
 
 macro_rules! domain_enum {($name:ident {$($variant:ident=>$label:literal),*$(,)?})=>{
     #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize,Deserialize)]
@@ -33,26 +34,50 @@ impl Flow {
 /// Services include payments to other people; only payments leaving the world are
 /// money sinks. Death leaves a purse held by its estate until a rule removes it.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Ledger {pub money_sources:[u64;MoneySource::ALL.len()],pub money_sinks:[u64;MoneySink::ALL.len()],pub services:[u64;Service::ALL.len()],pub items:Vec<Flow>,pub stocks:[Flow;5],pub parts:[Flow;5]}
+pub struct Ledger {pub money_sources:[u64;MoneySource::ALL.len()],pub money_sinks:[u64;MoneySink::ALL.len()],pub services:[u64;Service::ALL.len()],pub items:CopyTable<Flow>,pub stocks:[Flow;5],pub parts:[Flow;5]}
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct LedgerDelta {
+    pub money_sources:[u64;MoneySource::ALL.len()],pub money_sinks:[u64;MoneySink::ALL.len()],pub services:[u64;Service::ALL.len()],
+    item_kinds:usize,items:Vec<(ItemKindId,Flow)>,pub stocks:[Flow;5],pub parts:[Flow;5],
+}
+impl LedgerDelta {
+    pub fn items(&self)->&[(ItemKindId,Flow)] {&self.items}
+}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Holdings {pub col:u64,pub estates_col:u64,pub items:Vec<u64>,pub stocks:[u64;5],pub parts:[u64;5]}
 impl Ledger {
-    pub fn new(item_kinds:usize)->Self {Self {money_sources:[0;MoneySource::ALL.len()],money_sinks:[0;MoneySink::ALL.len()],services:[0;Service::ALL.len()],items:vec![Flow::default();item_kinds],stocks:[Flow::default();5],parts:[Flow::default();5]}}
-    pub fn delta(&self,before:&Self)->Result<Self,String> {
-        if self.items.len()!=before.items.len() {return Err("ledger item cardinality differs".into());}
-        let mut result=Self::new(self.items.len());result.money_sources=subtract(&self.money_sources,&before.money_sources)?;result.money_sinks=subtract(&self.money_sinks,&before.money_sinks)?;result.services=subtract(&self.services,&before.services)?;
-        for ((target,now),before) in result.items.iter_mut().zip(&self.items).zip(&before.items) {*target=now.delta(before)?;}
-        for index in 0..5 {result.stocks[index]=self.stocks[index].delta(&before.stocks[index])?;result.parts[index]=self.parts[index].delta(&before.parts[index])?;}Ok(result)
+    pub fn new(item_kinds:usize)->Self {Self {money_sources:[0;MoneySource::ALL.len()],money_sinks:[0;MoneySink::ALL.len()],services:[0;Service::ALL.len()],items:vec![Flow::default();item_kinds].into(),stocks:[Flow::default();5],parts:[Flow::default();5]}}
+    pub(crate) fn copy(&mut self)->Self {
+        Self {money_sources:self.money_sources,money_sinks:self.money_sinks,services:self.services,items:self.items.copy(),stocks:self.stocks,parts:self.parts}
     }
-    /// Adds the flows a company's copy accrued after `delta` was taken from it. A counter that
-    /// went backwards is a merge error, not a silent difference.
-    pub fn accumulate(&mut self,delta:&Self)->Result<(),String> {
-        if self.items.len()!=delta.items.len() {return Err("ledger item cardinality differs".into());}
+    pub(crate) fn settle(&mut self) {self.items.settle();}
+    pub fn delta(&self,before:&Self)->Result<LedgerDelta,String> {
+        if self.items.len()!=before.items.len() {return Err("ledger item cardinality differs".into());}
+        let mut result=LedgerDelta {money_sources:subtract(&self.money_sources,&before.money_sources)?,money_sinks:subtract(&self.money_sinks,&before.money_sinks)?,services:subtract(&self.services,&before.services)?,item_kinds:self.items.len(),items:Vec::new(),stocks:[Flow::default();5],parts:[Flow::default();5]};
+        let mut item=|at:usize,now:&Flow|->Result<(),String> {
+            let was=&before.items[at];
+            if now!=was {
+                let flow=now.delta(was)?;
+                if !flow.is_empty() {result.items.push((ItemKindId(u16::try_from(at).map_err(|_|"ledger item kind exceeds u16")?),flow));}
+            }
+            Ok(())
+        };
+        if let Some(written)=self.items.writes_from(&before.items) {
+            for (at,flow) in written {item(*at,flow)?;}
+        } else {
+            for (at,flow) in self.items.iter().enumerate() {item(at,flow)?;}
+        }
+        result.items.sort_unstable_by_key(|(kind,_)|*kind);
+        for index in 0..5 {result.stocks[index]=self.stocks[index].delta(&before.stocks[index])?;result.parts[index]=self.parts[index].delta(&before.parts[index])?;}
+        Ok(result)
+    }
+    pub fn accumulate(&mut self,delta:&LedgerDelta)->Result<(),String> {
+        if self.items.len()!=delta.item_kinds {return Err("ledger item cardinality differs".into());}
         let sum=|target:&mut u64,amount:u64|->Result<(),String> {*target=target.checked_add(amount).ok_or("ledger counter overflow")?;Ok(())};
         for (target,amount) in self.money_sources.iter_mut().zip(delta.money_sources) {sum(target,amount)?;}
         for (target,amount) in self.money_sinks.iter_mut().zip(delta.money_sinks) {sum(target,amount)?;}
         for (target,amount) in self.services.iter_mut().zip(delta.services) {sum(target,amount)?;}
-        for (target,part) in self.items.iter_mut().zip(&delta.items) {target.absorb(part)?;}
+        for (kind,flow) in &delta.items {self.items[kind.index()].absorb(flow)?;}
         for index in 0..5 {self.stocks[index].absorb(&delta.stocks[index])?;self.parts[index].absorb(&delta.parts[index])?;}
         Ok(())
     }
@@ -70,7 +95,7 @@ impl Ledger {
         for part in Part::ALL {self.parts[part.index()].validate(held.parts[part.index()],part.name())?;}Ok(())
     }
     pub fn state_bytes(&self)->u64 {u64::try_from(std::mem::size_of::<Self>()).expect("size fits")+self.backing()}
-    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.items)}
+    pub(crate) fn backing(&self)->u64 {self.items.backing()}
     pub(crate) fn item_source(&mut self,kind:ItemKindId,source:Source,count:u64) {add(&mut self.items[kind.index()].sources[source as usize],count);}
     pub(crate) fn item_loss(&mut self,kind:ItemKindId,loss:Loss,count:u64) {add(&mut self.items[kind.index()].losses[loss as usize],count);}
     pub(crate) fn stock_source(&mut self,stock:Stock,source:Source,count:u64) {add(&mut self.stocks[stock.index()].sources[source as usize],count);}
@@ -117,6 +142,43 @@ impl crate::World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn company_ledgers_merge_only_changed_kinds_and_keep_sequence_bytes() {
+        let kind=ItemKindId(10);
+        let other=ItemKindId(210);
+        let mut ledger=Ledger::new(256);
+        ledger.item_source(kind,Source::Birth,7);
+        let mut expected=ledger.clone();
+        let mut first=ledger.copy();
+        let mut second=ledger.copy();
+        let before=ledger.clone();
+        first.item_source(kind,Source::Dropped,3);
+        first.item_source(other,Source::Found,1);
+        second.item_source(kind,Source::Dropped,5);
+        assert_ne!(first,before);
+        assert_ne!(first,second);
+        let mut unchanged=before.clone();
+        unchanged.item_source(other,Source::Found,0);
+        assert_eq!(unchanged,before);
+        assert!(unchanged.delta(&before).unwrap().items().is_empty());
+        drop(unchanged);
+        let one=first.delta(&before).unwrap();
+        let two=second.delta(&before).unwrap();
+        assert_eq!(one.items().len(),2);
+        assert_eq!(two.items().len(),1);
+        ledger.accumulate(&one).unwrap();
+        ledger.accumulate(&two).unwrap();
+        expected.item_source(kind,Source::Dropped,8);
+        expected.item_source(other,Source::Found,1);
+        assert_eq!(ledger,expected);
+        assert_eq!(ledger.items[kind.index()].entered(),15);
+        let old_layout=(expected.money_sources,expected.money_sinks,expected.services,expected.items.iter().copied().collect::<Vec<_>>(),expected.stocks,expected.parts);
+        assert_eq!(postcard::to_allocvec(&ledger).unwrap(),postcard::to_allocvec(&old_layout).unwrap());
+        drop(first);drop(second);drop(before);
+        ledger.settle();
+        assert_eq!(ledger,expected);
+    }
+
     #[test]
     fn initial_world_accounts_for_every_purse_weapon_and_arrival_kit() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");

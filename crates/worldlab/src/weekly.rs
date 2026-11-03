@@ -30,6 +30,11 @@ enum Frame {Header(Header),Sample(Sample),Finished {time:SimTime,hash:[u8;32],sa
 
 fn ordered<T:Ord,U>(entries:&[(T,U)])->bool {entries.windows(2).all(|pair|pair[0].0<pair[1].0)}
 impl Flows {
+    fn from_delta(delta:&a2_sim::ledger::LedgerDelta)->Self {
+        Self {money_sources:delta.money_sources,money_sinks:delta.money_sinks,services:delta.services,items:delta.items().to_vec(),
+            stocks:Stock::ALL.iter().copied().filter(|stock|!delta.stocks[stock.index()].is_empty()).map(|stock|(stock,delta.stocks[stock.index()])).collect(),
+            parts:Part::ALL.iter().copied().filter(|part|!delta.parts[part.index()].is_empty()).map(|part|(part,delta.parts[part.index()])).collect()}
+    }
     fn from_ledger(ledger:&Ledger)->Self {
         Self {money_sources:ledger.money_sources,money_sinks:ledger.money_sinks,services:ledger.services,
             items:ledger.items.iter().enumerate().filter(|(_,flow)|!flow.is_empty()).map(|(at,flow)|(ItemKindId(u16::try_from(at).expect("item ID fits")),*flow)).collect(),
@@ -76,8 +81,8 @@ fn sample(world:&World,previous:Option<&Sample>,previous_ledger:Option<&Ledger>,
         trades.push(Trade {skill:trade.skill,practitioners:trade.practitioners,output_total:trade.output_total,output_since_previous:trade.output_total.checked_sub(prior).ok_or("weekly lifetime output decreased")?});
     }
     let held=world.ledger_holdings();world.ledger.validate(&held)?;
-    let flows=match previous_ledger {Some(previous)=>world.ledger.delta(previous)?,None=>world.ledger.clone()};
-    Ok(Sample {role,time:row.time,floors:row.floors,trades,markets:row.towns.into_iter().map(|town|Market {location:town.location,stock_prices:town.stock_prices}).collect(),flows:Flows::from_ledger(&flows),held:Held::from_holdings(held)})
+    let flows=match previous_ledger {Some(previous)=>Flows::from_delta(&world.ledger.delta(previous)?),None=>Flows::from_ledger(&world.ledger)};
+    Ok(Sample {role,time:row.time,floors:row.floors,trades,markets:row.towns.into_iter().map(|town|Market {location:town.location,stock_prices:town.stock_prices}).collect(),flows,held:Held::from_holdings(held)})
 }
 
 /// Only the last permanent sample and its cumulative ledger stay in memory. Checkpoints

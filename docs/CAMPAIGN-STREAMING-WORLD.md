@@ -76,8 +76,21 @@ now run with their owner's wakes, including same-minute follow-ups. A condition 
 deferred treatment completes after that treatment at delivery. Both regressions pass, and
 the full optimized simulation suite passes (1,369 passed, 3 ignored). A one-person terminal
 fixture also exposed the missing `AllDead` marker. Barrier exits now mark the last death
-and seal terminal commitments as serial exits do; all nine focused barrier cases pass. Next: rebuild release,
-refresh the 2k worker-count hashes and memory, then classify fallbacks and place claims for
+and seal terminal commitments as serial exits do; all nine focused barrier cases pass. The rebuilt
+2k/10/3 seed-69 run at `572766153` repeats hash `6b158e809202eb30` at workers 1, 4 and 18.
+It peaks at 2.86 GiB on one worker, with swap flat. Timing was discarded because the host
+became busy. The 2k/10/20 diagnostic also completes with valid daily invariants. Its profile
+finds full item-ledger copying and delta/merge scans on the serial path. The ledger now shares
+untouched item counters and merges sparse `LedgerDelta`s; its copy table also backs `ByPerson`.
+The dense snapshot sequence is unchanged. Five interleaved release pairs against `572766153`
+on 2k/10/3, seed 69, four workers, repeat the full barrier hash: median wall 12.66 / 7.97 s
+(ranges 12.26-13.03 / 7.84-8.53), user CPU 16.10 / 11.09 s, peak RSS 2.93 / 1.48 GiB.
+Five interleaved serial 500/5/60 seed-3 pairs keep hash `9479fef13a59e244`: median wall
+24.42 / 24.46 s (ranges 23.70-25.55 / 23.99-25.18), median user CPU 23.92 / 23.92 s,
+peak RSS 281.2 MiB on either side, within the 10 percent and 1 GiB budgets.
+All readiness checks pass and swap stays flat. The optimized all-feature simulation suite
+passes (1,379 passed, 3 ignored), as do seven weekly-flow and ten economy-marker cases.
+Next: classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is

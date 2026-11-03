@@ -76,7 +76,7 @@ impl World {
             money_sources:money_sources.clone(),
             money_sinks:money_sinks.clone(),
             tallies:tallies.clone(),
-            ledger:ledger.clone(),
+            ledger:ledger.copy(),
             tuning_trace:tuning_trace.clone(),
             decision_scratch:decision_scratch.clone(),
             barrier:barrier.clone(),
@@ -120,5 +120,5 @@ impl World {
         }
     }
     /// Owns everything this world shares again, once every copy of it is gone.
-    pub fn settle_copies(&mut self) { self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.external_consent.settle(); self.encounter_owners.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
+    pub fn settle_copies(&mut self) { self.ledger.settle(); self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.external_consent.settle(); self.encounter_owners.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
 }

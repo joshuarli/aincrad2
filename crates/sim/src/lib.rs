@@ -2,6 +2,7 @@
 #![deny(clippy::float_arithmetic)]
 pub mod rng;
 pub mod by_person;
+pub mod copy_table;
 pub mod shared;
 pub mod event_queue;
 mod company_copy;

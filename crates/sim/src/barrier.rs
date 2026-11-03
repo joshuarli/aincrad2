@@ -317,7 +317,6 @@ impl World {
         }
         if companies.is_empty() { self.flush_fame_holders(); return work; }
         self.barrier.minutes = self.barrier.minutes.checked_add(1).expect("barrier minute count fits");
-        let base = MinuteBase::of(self);
         let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
         for (leader, units) in companies {
             let mut ordered = units;
@@ -325,6 +324,7 @@ impl World {
             let copy = self.company_copy_for(leader);
             copies.push((leader, ordered, copy));
         }
+        let base = MinuteBase::of(self);
         // Largest companies first keeps the slowest worker from being handed the largest company last.
         copies.sort_by_key(|(leader, units, _)| (std::cmp::Reverse(units.len()), *leader));
         let results = a2_base::native_parallel::map_with_workers(&copies, &|(leader, units, copy)| {
@@ -366,6 +366,7 @@ impl World {
                 }
             }
         }
+        drop(base);
         for company in &deliveries { for (holder, before) in &company.fame { self.barrier.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
         let mut purchases = Vec::new();
         for mut company in deliveries {

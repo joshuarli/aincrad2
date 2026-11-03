@@ -255,7 +255,7 @@ pub(super) fn food_col(world: &World, events: &[TuningEvent], window: Option<(u3
 /// pitches), of all col taken out, with what it passes between people beside it (dishes and
 /// drinks paid for at counters, and food and ingredients sold by exchange) and the col in the
 /// world at both ends of the week. A payment at a counter is a transfer and is not a sink.
-fn food_money(context: &super::balance_markers::Context<'_>, world: &World, before: &World, delta: &a2_sim::ledger::Ledger, day: u32) -> Result<Value> {
+fn food_money(context: &super::balance_markers::Context<'_>, world: &World, before: &World, delta: &a2_sim::ledger::LedgerDelta, day: u32) -> Result<Value> {
     use a2_sim::ledger::MoneySink;
     let Some(events) = context.events.filter(|_|super::meal_share::covers(context.trace_from_minute,before.time.0)) else {
         return Ok(missing(ECONOMY,ECONOMY_ROWS[26],day,"passive capture of cooking fees and counter payments does not cover the seven-day window"));
@@ -303,7 +303,7 @@ fn weekly(context: &super::balance_markers::Context<'_>, world: &World, day: u32
         if let Some(median)=statistics::median(&growth) {rows[17]=fraction(ECONOMY,ECONOMY_ROWS[17],day,median,1000);}
     } else {rows[17]=missing(ECONOMY,ECONOMY_ROWS[17],day,"percentage growth is undefined for living players with a zero purse at the start of the week");}
     rows[17]["details"]=json!({"living_people":living,"zero_start_purses":zero,"defined_growth_observations":growth.len()});
-    let shop_goods=i64::try_from(delta.items.iter().chain(&delta.stocks).chain(&delta.parts).map(|flow|flow.col_spent).sum::<u64>())?;
+    let shop_goods=i64::try_from(delta.items().iter().map(|(_,flow)|flow).chain(&delta.stocks).chain(&delta.parts).map(|flow|flow.col_spent).sum::<u64>())?;
     rows[18]=fraction(ECONOMY,ECONOMY_ROWS[18],day,player_goods,player_goods+shop_goods);
     rows[18]["details"]=json!({"player_goods_col":player_goods,"shop_goods_col":shop_goods,"barter":"unpriced barter is excluded; only actual positive-col consideration is valued"});
     Ok(())

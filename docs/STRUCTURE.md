@@ -163,6 +163,12 @@ transfer), and creating a unique item requires a source, so the physical flow le
 balance every row against current holdings. Flow-ledger and gate-tally data never enter
 the controller protocol.
 
+`Ledger.items` is a dense `CopyTable<Flow>` that shares unchanged counters between company
+copies. `ByPerson` uses the same storage with person-read auditing. `Ledger::delta` returns
+a `LedgerDelta`; its `items()` contains sorted, nonzero item deltas, and `Ledger::accumulate`
+adds that delta. The counter tables serialize as their original dense postcard sequences.
+This storage change does not change `SAVE_FORMAT`.
+
 ## 5. Testing
 
 | Layer | Where | Run by |
