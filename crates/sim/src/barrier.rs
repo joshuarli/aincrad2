@@ -512,17 +512,30 @@ impl World {
         let mut expedition_rows=Vec::new();
         let mut removed_expeditions=Vec::new();
         if changed.contains("expeditions") {
-            for (index,after) in copy.expeditions.iter().enumerate() {
-                let before=base.shared.expeditions.binary_search_by_key(&after.id,|expedition|expedition.id).ok().map(|at|&base.shared.expeditions[at]);
-                if before==Some(after) {continue;}
-                if before.is_some()&&self.expedition(after.id)!=before {return Err("expeditions");}
-                expedition_rows.push(index);
-            }
-            for before in base.shared.expeditions.iter().filter(|expedition|expedition.ended.is_none()) {
-                if copy.expedition(before.id).is_none() {
-                    if self.expedition(before.id)!=Some(before) {return Err("expeditions");}
-                    removed_expeditions.push(before.id);
+            let mut touched=std::mem::take(&mut company.touched_expeditions);
+            touched.sort_unstable();
+            touched.dedup();
+            let row=|table:&[crate::expedition::Expedition],id|table.binary_search_by_key(&id,|expedition:&crate::expedition::Expedition|expedition.id).ok();
+            for id in touched {
+                let before=row(&base.shared.expeditions,id).map(|at|&base.shared.expeditions[at]);
+                match row(&copy.expeditions,id) {
+                    Some(index)=>{
+                        let after=&copy.expeditions[index];
+                        if before==Some(after) {continue;}
+                        if before.is_some()&&self.expedition(id)!=before {return Err("expeditions");}
+                        expedition_rows.push(index);
+                    },
+                    None=>if let Some(before)=before.filter(|before|before.ended.is_none()) {
+                        if self.expedition(id)!=Some(before) {return Err("expeditions");}
+                        removed_expeditions.push(id);
+                    },
                 }
+            }
+            #[cfg(debug_assertions)]
+            {
+                let changed_rows:Vec<_>=copy.expeditions.iter().enumerate().filter(|(_,after)|row(&base.shared.expeditions,after.id).map(|at|&base.shared.expeditions[at])!=Some(*after)).map(|(index,_)|index).collect();
+                let open_removed:Vec<_>=base.shared.expeditions.iter().filter(|before|before.ended.is_none()&&copy.expedition(before.id).is_none()).map(|before|before.id).collect();
+                assert_eq!((&expedition_rows,&removed_expeditions),(&changed_rows,&open_removed),"every changed expedition row was touched");
             }
         }
         let mut parties=Vec::new();

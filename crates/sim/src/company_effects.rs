@@ -82,6 +82,7 @@ pub(crate) struct CompanyWork {
     pub(crate) purchases:Vec<PurchaseClaim>,
     pub(crate) stocks:crate::place_claims::StockClaims,
     refused_people:Vec<PlayerId>,
+    pub(crate) touched_expeditions:Vec<a2_base::ids::ExpeditionId>,
 }
 
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -161,7 +162,7 @@ impl Effect {
 }
 
 impl CompanyWork {
-    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),stocks:Default::default(),refused_people:Vec::new()}}
+    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),stocks:Default::default(),refused_people:Vec::new(),touched_expeditions:Vec::new()}}
     pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
     pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
         for effect in self.effects.iter_mut().rev() {
@@ -179,7 +180,7 @@ impl CompanyWork {
     pub(crate) fn backing(&self)->u64 {
         u64::try_from(size_of::<Self>()).expect("company work size fits")
             + crate::memory::vec_backing(&self.members) + crate::memory::vec_backing(&self.effects)
-            + crate::memory::vec_backing(&self.purchases) + self.stocks.backing()+crate::memory::vec_backing(&self.refused_people)
+            + crate::memory::vec_backing(&self.purchases) + self.stocks.backing()+crate::memory::vec_backing(&self.refused_people)+crate::memory::vec_backing(&self.touched_expeditions)
             + self.effects.iter().map(|effect|match effect {
                 Effect::Learn {causes,..}|Effect::LearnBelief {causes,..}=>crate::memory::vec_backing(causes),
                 Effect::Act {act,..}=>crate::memory::act_backing(act),

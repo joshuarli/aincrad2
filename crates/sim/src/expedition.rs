@@ -204,7 +204,9 @@ impl World {
     /// over the ones that weighed something, as far as there is room for them.
     pub fn expedition(&self,id:ExpeditionId)->Option<&Expedition> {self.kept_at(id).map(|at|&self.expeditions[at])}
     /// The record of an expedition that is out. Nothing is done to one that is over.
-    fn out(&mut self,id:ExpeditionId)->&mut Expedition {let at=self.kept_at(id).expect("an expedition that is out is kept");&mut self.expeditions[at]}
+    fn out(&mut self,id:ExpeditionId)->&mut Expedition {self.touch_expedition(id);let at=self.kept_at(id).expect("an expedition that is out is kept");&mut self.expeditions[at]}
+    /// Notes that a company's copy changed this expedition's row, so its merge reads only the rows it touched.
+    pub(crate) fn touch_expedition(&mut self,id:ExpeditionId) {if let Some(company)=self.company_work.as_mut() {company.touched_expeditions.push(id);}}
     /// Each time a raid set out, in order.
     pub fn expeditions_of_raid(&self,raid:RaidId)->impl Iterator<Item=&Expedition>+'_ {self.expeditions.iter().filter(move |expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid))}
     /// The expedition a fight was fought on: the one its record names if it was kept,
@@ -269,6 +271,7 @@ impl World {
         for member in &members {self.players[member.index()].expedition=Some(id);}
         // The newest id is the greatest: the table stays ascending.
         let nerve=members.iter().map(|&player|MemberNerve {player,entered:self.players[player.index()].nerve.stress,after:self.players[player.index()].nerve.stress,strain:0,eased:0}).collect();
+        self.touch_expedition(id);
         self.expeditions.push(Expedition {nerve,id,started:self.time,ended:None,origin,deepest:origin,depth:0,leader,purpose,company,members,lost:Vec::new(),ending:Ending::Home,tally:Tally::default(),significance:0,detail:Some(Box::default())});
     }
 
@@ -398,6 +401,7 @@ impl World {
         let expedition=&self.expeditions[at];
         if expedition.ended.is_some()||expedition.members.iter().any(|member|self.players[member.index()].expedition==Some(id)) {return;}
         let (rules,weigh,time)=(self.content.expeditions,self.content.expeditions.weigh,self.time);
+        self.touch_expedition(id);
         let expedition=&mut self.expeditions[at];
         expedition.ended=Some(time);
         if expedition.lost.len()==expedition.members.len() {expedition.ending=Ending::WipedOut;}
@@ -435,6 +439,7 @@ impl World {
         if over>usize::from(rules.kept) {
             let least=self.expeditions.iter().enumerate().filter(|(_,expedition)|expedition.ended.is_some()).min_by_key(|(_,expedition)|(expedition.significance,expedition.id)).map(|(at,_)|at).expect("ended expeditions are kept");
             let dropped=self.expeditions.remove(least);
+            self.touch_expedition(dropped.id);
             self.told.retain(|told|*told!=dropped.id);
         }
     }

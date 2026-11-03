@@ -272,6 +272,7 @@ impl World {
     pub(crate) fn nerve_mark(&self,id:PlayerId,effect:NerveEffect)->bool {self.players[id.index()].nerve.course.marks.iter().any(|mark|self.content.nerve_entries[mark.entry.index()].effect==effect)}
     fn expedition_nerve(&mut self,id:PlayerId,before:u16,after:u16) {
         let Some(outing)=self.players[id.index()].expedition else {return;};let Some(at)=self.expeditions.iter().position(|entry|entry.id==outing) else {return;};
+        self.touch_expedition(outing);
         let entry=&mut self.expeditions[at];let Some(member)=entry.nerve.iter_mut().find(|member|member.player==id) else {return;};
         member.after=after;if after>before {member.strain=member.strain.saturating_add(u32::from(after-before));} else {member.eased=member.eased.saturating_add(u32::from(before-after));}
         if let Some(detail)=&mut entry.detail&&detail.nerve.len()<usize::from(self.content.expeditions.log_entries) {detail.nerve.push(crate::expedition::NerveStage {time:self.time,player:id,stress:after});}
