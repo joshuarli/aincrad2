@@ -120,7 +120,7 @@ struct SharedBase {
     registries: Shared<Vec<crate::renown::RegistryBoard>>,
     wedding_events: Shared<Vec<EventId>>,
     fights: Shared<Vec<crate::bridge::FightRecord>>,
-    expeditions: Shared<Vec<crate::expedition::Expedition>>,
+    expeditions: crate::shared::Rows<crate::expedition::Expedition>,
     told: Shared<Vec<a2_base::ids::ExpeditionId>>,
     outings: Shared<crate::expedition::OutingCounts>,
     storylet_cooldowns: Shared<BTreeMap<(a2_base::ids::StoryletId, [u32; 4]), SimTime>>,
@@ -512,30 +512,28 @@ impl World {
         let mut expedition_rows=Vec::new();
         let mut removed_expeditions=Vec::new();
         if changed.contains("expeditions") {
-            let mut touched=std::mem::take(&mut company.touched_expeditions);
-            touched.sort_unstable();
-            touched.dedup();
-            let row=|table:&[crate::expedition::Expedition],id|table.binary_search_by_key(&id,|expedition:&crate::expedition::Expedition|expedition.id).ok();
-            for id in touched {
-                let before=row(&base.shared.expeditions,id).map(|at|&base.shared.expeditions[at]);
-                match row(&copy.expeditions,id) {
-                    Some(index)=>{
-                        let after=&copy.expeditions[index];
-                        if before==Some(after) {continue;}
-                        if before.is_some()&&self.expedition(id)!=before {return Err("expeditions");}
-                        expedition_rows.push(index);
+            let (before,after)=(&base.shared.expeditions,&copy.expeditions);
+            let held_unchanged=|id,at_before:usize| self.expeditions.binary_search_by_key(&id,|held|held.id).is_ok_and(|at|self.expeditions.shares_row(at,before,at_before)||self.expeditions[at]==before[at_before]);
+            let (mut at_before,mut at_after)=(0,0);
+            loop {
+                match (before.get(at_before).map(|row|row.id),after.get(at_after).map(|row|row.id)) {
+                    (None,None)=>break,
+                    (Some(was),Some(is)) if was==is=>{
+                        if !after.shares_row(at_after,before,at_before)&&after[at_after]!=before[at_before] {
+                            if !held_unchanged(was,at_before) {return Err("expeditions");}
+                            expedition_rows.push(at_after);
+                        }
+                        at_before+=1;at_after+=1;
                     },
-                    None=>if let Some(before)=before.filter(|before|before.ended.is_none()) {
-                        if self.expedition(id)!=Some(before) {return Err("expeditions");}
-                        removed_expeditions.push(id);
+                    (Some(was),is) if is.is_none_or(|is|was<is)=>{
+                        if before[at_before].ended.is_none() {
+                            if !held_unchanged(was,at_before) {return Err("expeditions");}
+                            removed_expeditions.push(was);
+                        }
+                        at_before+=1;
                     },
+                    _=>{expedition_rows.push(at_after);at_after+=1;},
                 }
-            }
-            #[cfg(debug_assertions)]
-            {
-                let changed_rows:Vec<_>=copy.expeditions.iter().enumerate().filter(|(_,after)|row(&base.shared.expeditions,after.id).map(|at|&base.shared.expeditions[at])!=Some(*after)).map(|(index,_)|index).collect();
-                let open_removed:Vec<_>=base.shared.expeditions.iter().filter(|before|before.ended.is_none()&&copy.expedition(before.id).is_none()).map(|before|before.id).collect();
-                assert_eq!((&expedition_rows,&removed_expeditions),(&changed_rows,&open_removed),"every changed expedition row was touched");
             }
         }
         let mut parties=Vec::new();
@@ -592,6 +590,7 @@ impl World {
         let shift = self.placement(base);
         copy.rewrite_company_ids(&shift, changed);
         company.rewrite_ids(&shift);
+        for index in &expedition_rows { copy.expeditions[*index].rewrite_ids(&shift); }
         for (index, after) in copy.players.written() {
             let before = crate::presence::PresenceFacts::of(&self.players[*index]);
             let after = crate::presence::PresenceFacts::of(after);
@@ -655,7 +654,6 @@ impl World {
         self.career_events.rewrite_ids(shift);
         for event in self.chronicle.recorded_mut() { event.rewrite_ids(shift); }
         if changed.contains("fights") { self.fights.rewrite_ids(shift); }
-        if changed.contains("expeditions") { self.expeditions.rewrite_ids(shift); }
         if changed.contains("items") { self.items.rewrite_ids(shift); }
         if changed.contains("lots") { self.lots.rewrite_ids(shift); }
         if changed.contains("work") { self.work.records.rewrite_ids(shift); }
@@ -715,20 +713,21 @@ impl World {
         told.sort_unstable();
         told.dedup();
         let untell = |told: &mut Vec<u32>, id: u32| if let Ok(at) = told.binary_search(&id) { told.remove(at); };
-        let expeditions = &mut *self.expeditions;
+        let expeditions = &mut self.expeditions;
         for id in removed { if let Ok(at) = expeditions.binary_search_by_key(id, |expedition| expedition.id) { expeditions.remove(at); } }
         for index in rows {
-            let expedition = &copy.expeditions[*index];
+            let expedition = copy.expeditions.row(*index).clone();
             match expeditions.binary_search_by_key(&expedition.id, |held| held.id) {
-                Ok(at) => expeditions[at].clone_from(expedition),
-                Err(at) => expeditions.insert(at, expedition.clone()),
+                Ok(at) => expeditions.set_shared(at, expedition),
+                Err(at) => expeditions.insert_shared(at, expedition),
             }
         }
-        for expedition in expeditions.iter_mut() {
+        for at in 0..expeditions.len() {
+            let expedition = &expeditions[at];
             let id = expedition.id.0;
             if expedition.ended.is_some() {
                 if expedition.detail.is_none() { untell(&mut told, id); }
-                else if told.binary_search(&id).is_err() { expedition.detail = None; }
+                else if told.binary_search(&id).is_err() { expeditions[at].detail = None; }
             } else {
                 untell(&mut told, id);
             }
@@ -738,7 +737,8 @@ impl World {
             let least = expeditions.iter().filter(|expedition| told.binary_search(&expedition.id.0).is_ok())
                 .min_by_key(|expedition| (expedition.significance, expedition.id)).map(|expedition| expedition.id.0).expect("a told expedition is kept");
             untell(&mut told, least);
-            if let Some(expedition) = expeditions.iter_mut().find(|expedition| expedition.id.0 == least) { expedition.detail = None; }
+            let held = expeditions.iter().position(|expedition| expedition.id.0 == least);
+            if let Some(at) = held { expeditions[at].detail = None; }
         }
         let kept = usize::from(self.content.expeditions.kept);
         while expeditions.iter().filter(|expedition| expedition.ended.is_some()).count() > kept {

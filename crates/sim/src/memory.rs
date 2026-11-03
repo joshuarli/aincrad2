@@ -73,7 +73,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + shared_header(&barrier.fallback_fields)+tree_backing(&barrier.fallback_fields)+barrier.fallback_fields.keys().map(string_backing).sum::<u64>()
         + shared_header(&barrier.execution.fame_holders)+tree_backing(&barrier.execution.fame_holders)+barrier.execution.fame_holders.values().map(crate::renown::HeldNames::backing).sum::<u64>()
         + continuations.backing()+continuations.iter().flatten().map(|continuation|continuation.backing()).sum::<u64>()
-        + shared_header(work) + shared_header(active_encounters) + shared_header(live_episodes) + shared_header(episode_transitions) + shared_header(encounter_boundaries) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + shared_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
+        + shared_header(work) + shared_header(active_encounters) + shared_header(live_episodes) + shared_header(episode_transitions) + shared_header(encounter_boundaries) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + rows_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + encounter_reads.backing()
         + table(active_encounters, encounter_backing)
         + table(live_episodes, |episode| activity_backing(&episode.activity) + vec_backing(&episode.members) + vec_backing(&episode.encounters)
@@ -125,7 +125,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
                 + vec_backing(&record.report.act_failures) + vec_backing(&record.beliefs)
         })
         + table(fights, fight_backing)
-        + table(expeditions, crate::expedition::Expedition::backing) + vec_backing(told) + vec_backing(traps) + vec_backing(rooms)
+        + rows(expeditions, crate::expedition::Expedition::backing) + vec_backing(told) + vec_backing(traps) + vec_backing(rooms)
         + combat_metrics_backing(combat_metrics) + misinformation_metrics_backing(misinformation_metrics)
         + content_allocation(content, battle, telling, links)
 }
@@ -254,6 +254,10 @@ fn shared_header<T>(_: &crate::shared::Shared<T>) -> u64 { bytes(1, size_of::<T>
 pub(crate) fn vec_backing<T>(values: &Vec<T>) -> u64 { bytes(values.capacity(), size_of::<T>()) }
 fn string_backing(value: &String) -> u64 { bytes(value.capacity(), 1) }
 fn optional_string_backing(value: &Option<String>) -> u64 { value.as_ref().map_or(0, string_backing) }
+fn rows_header<T>(_: &crate::shared::Rows<T>) -> u64 { bytes(1, size_of::<Vec<crate::shared::Shared<T>>>() + 2 * size_of::<usize>()) }
+fn rows<T>(values: &crate::shared::Rows<T>, child: impl Fn(&T) -> u64) -> u64 {
+    bytes(values.spine_capacity(), size_of::<crate::shared::Shared<T>>()) + values.iter().map(|row| bytes(1, size_of::<T>() + 2 * size_of::<usize>()) + child(row)).sum::<u64>()
+}
 fn table<T>(values: &Vec<T>, child: impl Fn(&T) -> u64) -> u64 {
     vec_backing(values) + values.iter().map(child).sum::<u64>()
 }
@@ -1521,7 +1525,7 @@ mod tests {
         world.expeditions.push(outing(None));
         world.expeditions.push(outing(Some(Box::new(Detail {nerve:Vec::new(),path:Vec::with_capacity(5),log:Vec::with_capacity(7),unlogged:0}))));
         world.told.reserve_exact(4);
-        let expected=2*size_of::<Expedition>()+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
+        let expected=2*(size_of::<usize>()+size_of::<Expedition>()+2*size_of::<usize>())+2*4*size_of::<PlayerId>()+size_of::<Detail>()+5*size_of::<(SimTime,LocationId)>()+7*size_of::<LogEntry>()+4*size_of::<ExpeditionId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
         assert_eq!(size_of::<crate::expedition::OutingCounts>(),88,"every ended outing is counted in 88 B the world holds once");
         // What the world keeps of a dungeon: one entry for each trap and each hidden room of the pack.
