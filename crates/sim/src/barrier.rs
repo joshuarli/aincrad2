@@ -322,7 +322,7 @@ impl World {
         copies.sort_by_key(|(leader, units, _)| (std::cmp::Reverse(units.len()), *leader));
         let results = a2_base::native_parallel::map_with_workers(&copies, &|(leader, units, copy)| {
             let mut run = copy.clone();
-            for unit in units { run.run_company_unit(*unit); }
+            run.run_company_units(units);
             let company = run.finish_company_work_checked();
             (*leader, units.clone(), company.map(|company| (run, company)), units.len())
         }, self.barrier.workers);
@@ -368,8 +368,13 @@ impl World {
             self.barrier.delivery_refusals = self.barrier.delivery_refusals.checked_add(report.refused).expect("refusal count fits");
         }
         self.deliver_purchase_claims(purchases);
+        let next_minute=SimTime(minute.0.checked_add(1).expect("barrier minute fits"));
+        while self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=minute) {
+            let ((_,seq),event)=self.queue.pop_first().expect("a due event exists");
+            self.queue.insert((next_minute,seq),event);
+        }
         if !self.decision_queue.is_empty() {
-            self.barrier.decisions_at=Some(SimTime(minute.0.checked_add(1).expect("barrier minute fits")));
+            self.barrier.decisions_at=Some(next_minute);
         }
         self.flush_fame_holders();
         self.barrier.minute_active = false;
@@ -381,6 +386,15 @@ impl World {
         match unit {
             Unit::Decide(player) => { self.decide_player(player); }
             Unit::Wake { player, generation, time, seq } => { self.wake_player(player, generation, time, seq); }
+        }
+    }
+
+    fn run_company_units(&mut self,units:&[Unit]) {
+        for unit in units {self.run_company_unit(*unit);}
+        let due=std::mem::take(&mut self.decision_queue);
+        for person in due {
+            if self.is_outsider(person)||self.company_action_is_pending(person) {self.decision_queue.push(person);}
+            else {self.decide_player(person);}
         }
     }
 
@@ -397,7 +411,7 @@ impl World {
         let members = self.company_members(leader);
         assert!(self.company_work.is_none(), "the barrier owns company work");
         self.company_work = Some(Box::new(CompanyWork::new(members)));
-        for unit in units { self.run_company_unit(*unit); }
+        self.run_company_units(units);
         self.company_work.take().expect("the fallback's company work is active")
     }
 
@@ -876,6 +890,51 @@ mod tests {
             assert_eq!(wait.action,Action::Wait {minutes:world.content.world_physics.rejected_turn_wait_minutes});
         }
         assert_eq!(winners,BTreeSet::from([PlayerId(1),PlayerId(2)]));
+    }
+
+    #[test]
+    fn isolated_companies_finish_and_decide_like_serial() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action, Turn};
+        let mut barrier=world(2,3);
+        barrier.queue.clear();
+        let other=barrier.content.locations.iter().find(|place|place.safe&&place.id!=barrier.players[0].body.location).unwrap().id;
+        barrier.players[1].body.location=other;
+        for person in [PlayerId(0),PlayerId(1)] {
+            assert_eq!(barrier.apply(person,Turn {acts:Vec::new(),action:Action::Wait {minutes:10}}).action_failure,None);
+        }
+        let mut serial=barrier.clone();
+        barrier.enable_barrier_with(4).unwrap();
+        serial.run_until(SimTime(10));
+        barrier.run_until(SimTime(10));
+        for person in 0..2 {
+            assert_eq!(barrier.players[person].activity,serial.players[person].activity);
+            assert!(barrier.players[person]==serial.players[person],"isolated person {person} matches serial");
+        }
+    }
+
+    #[test]
+    fn an_accepted_invite_joins_the_next_minutes_company() {
+        use a2_base::ids::{MessageId, PlayerId};
+        use a2_protocol::{Act, Action, Proposal, Turn};
+        let mut world=world(2,3);
+        world.queue.clear();
+        world.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None).unwrap();
+        world.continuations=vec![None;2].into();
+        world.continuations[1]=Some(Box::new(crate::company_effects::Continuation {
+            turn:Turn {acts:vec![Act::Reply {message:MessageId(0),accept:true}],action:Action::Wait {minutes:10}},
+            uses:Vec::new(),scope:crate::company_effects::TurnScope::Ordinary,gate:None,
+        }));
+        world.decision_queue=vec![PlayerId(1)];
+        assert_eq!(world.acting_company(PlayerId(1)),PlayerId(1));
+        world.enable_barrier_with(4).unwrap();
+        world.run_until(SimTime(0));
+        assert_eq!(world.acting_company(PlayerId(1)),PlayerId(0));
+        assert!(world.players[0].activity.is_none());
+        assert!(world.queue.first_key_value().is_none_or(|((due,_),_)|*due>=SimTime(1)));
+        world.run_until(SimTime(1));
+        assert_eq!(world.acting_company(PlayerId(1)),PlayerId(0));
+        assert_eq!(world.company_members(PlayerId(1)),vec![0,1]);
     }
 
     #[test]

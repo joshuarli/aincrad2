@@ -55,20 +55,22 @@ before the first write, so a rejected company leaves the world unchanged; the ea
 absorb corrupted fame history on 1000/10/5. The 2k/10/3 seed-69 run repeats final hash
 `582ec23f13ebe314` at workers 1, 4 and 18: 3,952 minutes, 146,015 units, 126,592 merged and 18,269
 fell back (`locations` 9,390, `garden` 6,828, `waters` 848, `dwellings` 639, `parties` 524,
-`storylet_cooldowns` 27). Barrier mode is a new run mode, off by default. Not yet accepted: the
-never-meet, join and claim fixtures, and the merge rules that would retire the remaining fallbacks
-(12.5 percent of units). Resume found that settling an already-owned `ByPerson` erased its
+`storylet_cooldowns` 27). Barrier mode is a new run mode, off by default. Those fallback counts predate the scheduler fixes
+below. Merge rules for the remaining fallbacks are still open. Resume found that settling an already-owned `ByPerson` erased its
 entries; a regression now covers owned and repeated settlement. A minute with no due companies
 now flushes fame changes and ends its active state before returning. Focused tests also cover
 unchanged world state after a late-field merge conflict and serial person-state parity for
-isolated wait turns. These do not replace the full scheduler isolation and claim fixtures.
+isolated wait turns. The scheduler fixture now also finishes isolated episodes and decides again with each person
+identical to serial. The join fixture accepts a party invite and checks the next minute
+company. Companies finish their own ready decisions before merging. Newly due work created
+at delivery waits until the next minute, and a company lists its leader only once.
 Estate purchases now claim finite lots in seed/minute/place order and preserve a refusal
 when the last lot has gone. The runtime reports claim and delivery refusal totals. The claim
 fixture covers eight seeds, reversed input order, workers 1 and 4, one payment and one refusal.
 Pending decisions carry a ready minute, so a bounded caller cannot resume a continuation in
 its old minute or skip it for a later queued event. Counted serial reruns remain interim,
-not acceptance of P8c. Next: scheduler isolation and join fixtures, place claims for other
-finite resources and fallback merge rules. SW6's acceptance, then SW7-SW10, follow from there.
+not acceptance of P8c. Next: refresh the 2k worker-count hashes and memory on a release build, then classify
+fallbacks and place claims for the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors

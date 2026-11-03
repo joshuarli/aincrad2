@@ -638,7 +638,10 @@ impl World {
         let person=&self.players[player.index()];
         let members=person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|(raid.leader,&raid.members))
             .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|(party.leader,&party.members)));
-        match members {Some((leader,members))=>std::iter::once(leader).chain(members.iter().copied()).map(|member|member.0).collect(),None=>vec![player.0]}
+        match members {Some((leader,members))=>{
+            let mut company:Vec<_>=std::iter::once(leader).chain(members.iter().copied()).map(|member|member.0).collect();
+            company.sort_unstable();company.dedup();company
+        },None=>vec![player.0]}
     }
     pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {
         let person=&self.players[player.index()];
