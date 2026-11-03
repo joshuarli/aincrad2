@@ -42,6 +42,18 @@ impl Angling {
 /// grade, and how often its named fish was hooked, lost and landed.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct WaterTally { pub hours:u32, pub empty:u32, pub caught:[[u32;5];6], pub hooked:u16, pub lost:u16, pub landed:u16 }
+impl WaterTally {
+    pub(crate) fn accumulate_delta(&mut self,before:&Self,after:&Self)->Result<(),()> {
+        let Self {hours,empty,caught,hooked,lost,landed}=self;
+        macro_rules! add {($held:expr,$before:expr,$after:expr)=>{*$held=($held).checked_add(($after).checked_sub($before).ok_or(())?).ok_or(())?;};}
+        add!(hours,before.hours,after.hours);add!(empty,before.empty,after.empty);
+        add!(hooked,before.hooked,after.hooked);add!(lost,before.lost,after.lost);add!(landed,before.landed,after.landed);
+        for ((held,before),after) in caught.iter_mut().zip(&before.caught).zip(&after.caught) {
+            for ((held,before),after) in held.iter_mut().zip(before).zip(after) {add!(held,*before,*after);}
+        }
+        Ok(())
+    }
+}
 
 fn rarity_of(content:&Content,fish:ItemKindId)->ItemRarity {content.items[fish.index()].rarity}
 /// Draws for the search of a place sit past every hour an episode could hold.
@@ -117,7 +129,7 @@ impl World {
         let pastime=content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Water));
         for member in self.group_members(id) {
             if !self.players[member.index()].is_alive()||!self.knows_water(&self.players[member.index()],water) {continue;}
-            for hour in 0..hours {self.fish_hour(member,water,episode,SimTime(started.0+hour*60),hour);}
+            for hour in 0..hours {self.fish_hour(id,member,water,episode,SimTime(started.0+hour*60),hour);}
             // What a bout taught is known when it is over, and counted once: an hour's gain alone is too small to count against what is already known.
             self.grow_skill(member,SkillName::Fishing,u16::try_from(u32::from(content.angling.skill_gain)*hours).expect("a bout's gain fits"),SkillLearningSource::Fishing,Some(minutes));
             self.fatigue(member,minutes,tiring);
@@ -130,7 +142,7 @@ impl World {
     }
     /// One hour of one person's line. The draws are the person's, the episode's and the
     /// hour's alone, so the same hour always brings the same thing.
-    fn fish_hour(&mut self,id:PlayerId,water:WaterId,episode:EpisodeId,at:SimTime,hour:u32) {
+    fn fish_hour(&mut self,leader:PlayerId,id:PlayerId,water:WaterId,episode:EpisodeId,at:SimTime,hour:u32) {
         let content=Arc::clone(&self.content);
         let (def,rules)=(&content.waters[water.index()],&content.angling);
         let mut rng=self.chance_stream(RngTag::Fishing,u64::from(id.0)<<32|u64::from(episode.0),u64::from(hour));
@@ -138,8 +150,7 @@ impl World {
         let location=def.location;
         let spent=&mut self.players[id.index()].larder.angling.hours;*spent=spent.checked_add(1).expect("hours by the water fit");
         self.waters[water.index()].tally.hours+=1;
-        // Fewer hours come to nothing as skill grows, and more as the day's fish are taken.
-        let stock=self.waters[water.index()].stock;
+        let stock=self.begin_fishing_claims(leader,id,water,episode,hour);
         let empty=i64::from(rules.empty_at_novice)-mul_div(i64::from(rules.empty_at_novice)-i64::from(rules.empty_at_master),proficiency,1000);
         let comes=content.runtime.skill(SkillName::Fishing).map_or(1000,|skill|self.rate(id,Stat::Yield(skill)));
         let skilled=mul_div(1000-empty,comes,1000).clamp(0,1000);
@@ -161,6 +172,7 @@ impl World {
         }
         let line=drawn.expect("a roll under the total falls on a line");
         let shift=self.rod_shift(player);
+        if !self.take_water_claim(leader,id,water,episode,hour) {return;}
         if let Some(bait)=line.bait {self.spend_bait(id,bait);}
         let named=def.named_fish==Some(line.fish);
         if named {
@@ -193,6 +205,7 @@ impl World {
             state.stock=state.stock.saturating_sub(1);state.tally.caught[rarity_of(&content,line.fish) as usize][usize::from(grade)-1]+=1;
             let caught=&mut self.players[id.index()].larder.angling.caught;*caught=caught.checked_add(1).expect("a catch count fits");
         }
+        if kept {self.note_water_catch(leader,id,water,episode,hour);}
         if has_a_secret(line) && let Some(kind)=content.runtime.fact(FactName::FishRises) {
             self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
@@ -355,6 +368,108 @@ mod tests {
         world.complete_episode(id);world.queue.clear();world.decision_queue.clear();
         Ok(())
     }
+    #[test]
+    fn isolated_failed_fishing_keeps_serial_bait_and_stock_behavior() {
+        let mut content=pack();
+        content.curves=crate::tests::shipped_pack().curves.clone();
+        content.waters[BANK.index()].stock_per_day=1;
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("king"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:Some(kind("worm"))}];
+        content.angling.empty_at_novice=0;content.angling.empty_at_master=0;
+        content.angling.contest_floor=0;content.angling.contest_cap=0;
+        content.resolve_runtime().unwrap();
+        let mut serial=World::new(&content,&a2_battle::BattlePack::default(),7);
+        serial.queue.clear();serial.decision_queue.clear();
+        serial.players[ME.index()].body.location=FIELD;
+        serial.add_graded(ME,kind("worm"),1,10,Some(crate::ledger::Source::Birth)).unwrap();
+        assert_eq!(serial.apply(ME,Turn {acts:Vec::new(),action:Action::Fish {water:BANK,hours:6}}).action_failure,None);
+        let mut barrier=serial.clone();barrier.enable_barrier_with(4).unwrap();
+        serial.run_until(SimTime(360));barrier.run_until(SimTime(360));
+        assert_eq!(serial.waters[BANK.index()].stock,1);
+        assert_eq!(serial.waters[BANK.index()].tally.lost,6);
+        assert_eq!(held(&serial,ME,"worm"),4);
+        assert_eq!(*serial.waters,*barrier.waters);
+        assert!(serial.players.iter().eq(barrier.players.iter()));
+    }
+
+    #[test]
+    fn a_refused_fishing_leader_waits_before_its_company_decides() {
+        let third=PlayerId(2);
+        let mut company_refusals=0;
+        for seed in 0..8 {
+            let mut content=pack();content.population.count=3;content.names.push("Three".into());
+            content.curves=crate::tests::shipped_pack().curves.clone();
+            content.waters[BANK.index()].stock_per_day=1;content.waters[BANK.index()].catches.truncate(1);
+            content.waters[BANK.index()].catches[0].weight=1000;content.waters[BANK.index()].named_fish=None;
+            content.angling.empty_at_novice=0;content.angling.empty_at_master=0;
+            content.resolve_runtime().unwrap();
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),seed);
+            for person in [ME,OTHER,third] {world.players[person.index()].body.location=FIELD;}
+            world.join_party(ME,OTHER).unwrap();world.queue.clear();world.decision_queue.clear();
+            for person in [ME,third] {assert_eq!(world.apply(person,Turn {acts:Vec::new(),action:Action::Fish {water:BANK,hours:1}}).action_failure,None);}
+            world.enable_barrier_with(4).unwrap();world.run_until(SimTime(60));
+            assert_eq!(world.waters[BANK.index()].stock,0);
+            assert_eq!(world.barrier.claims,2);assert_eq!(world.barrier.claim_refusals,1);
+            if held(&world,third,"minnow")==1 {
+                company_refusals+=1;
+                assert_eq!(world.players[ME.index()].failures,vec![Failure::TargetUnavailable]);
+                assert!(world.players[ME.index()].activity.is_none());
+                assert!(world.players[OTHER.index()].activity.is_none());
+                assert_eq!(world.players[OTHER.index()].party,world.players[ME.index()].party);
+                assert!(world.players[ME.index()].party.is_some()&&world.decision_queue.contains(&OTHER));
+                world.run_until(SimTime(61));
+                let leader=world.players[ME.index()].activity.as_ref().unwrap();
+                assert_eq!(leader.started,SimTime(61));
+                assert_eq!(leader.action,Action::Wait {minutes:world.content.world_physics.rejected_turn_wait_minutes});
+            }
+        }
+        assert!(company_refusals>0);
+    }
+
+    #[test]
+    fn the_last_fish_has_one_keyed_angler_and_one_counted_refusal() {
+        let mut winners=std::collections::BTreeSet::new();
+        for (seed,hours) in (0..8).flat_map(|seed|[1,2].map(move |hours|(seed,hours))) {
+            let mut content=pack();
+            content.curves=crate::tests::shipped_pack().curves.clone();
+            content.waters[BANK.index()].stock_per_day=1;
+            content.waters[BANK.index()].catches.truncate(1);
+            content.waters[BANK.index()].catches[0].weight=1000;
+            content.waters[BANK.index()].catches[0].bait=Some(kind("worm"));
+            content.waters[BANK.index()].named_fish=None;
+            content.angling.empty_at_novice=0;content.angling.empty_at_master=0;
+            content.resolve_runtime().unwrap();
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),seed);
+            world.queue.clear();world.decision_queue.clear();
+            for person in [ME,OTHER] {
+                world.players[person.index()].body.location=FIELD;
+                world.add_graded(person,kind("worm"),1,2,Some(crate::ledger::Source::Birth)).unwrap();
+                assert_eq!(world.apply(person,Turn {acts:Vec::new(),action:Action::Fish {water:BANK,hours}}).action_failure,None);
+            }
+            let mut other=world.clone();
+            world.enable_barrier_with(1).unwrap();other.enable_barrier_with(4).unwrap();
+            let until=SimTime(u32::from(hours)*60);
+            world.run_until(until);other.run_until(until);
+            assert_eq!(world.hash(),other.hash());
+            assert_eq!(world.waters[BANK.index()].stock,0);
+            assert_eq!(held(&world,ME,"minnow")+held(&world,OTHER,"minnow"),1);
+            assert_eq!(world.barrier.claims,2);assert_eq!(world.barrier.claim_refusals,1);
+            let winner=if held(&world,ME,"minnow")==1 {ME}else {OTHER};
+            let expected=[ME,OTHER].into_iter().min_by_key(|person|crate::place_claims::place_claim_order(seed,until,FIELD,*person)).unwrap();
+            assert_eq!(winner,expected);winners.insert(winner);
+            let loser=if winner==ME {OTHER}else {ME};
+            assert_eq!(world.players[loser.index()].failures,vec![Failure::TargetUnavailable]);
+            assert_eq!(world.players[loser.index()].cognition.retry_fallbacks,1);
+            assert_eq!(held(&world,loser,"worm"),2);
+            assert_eq!(held(&world,winner,"worm"),1);
+            assert!(world.players[loser.index()].activity.is_none());
+            let ready=SimTime(until.0+1);world.run_until(ready);
+            let wait=world.players[loser.index()].activity.as_ref().unwrap();
+            assert_eq!(wait.started,ready);
+            assert_eq!(wait.action,Action::Wait {minutes:world.content.world_physics.rejected_turn_wait_minutes});
+        }
+        assert_eq!(winners.len(),2);
+    }
+
     #[test]
     fn tuning_trace_records_actual_fishing_practice_and_actor_episode() {
         let mut world=world();skilled(&mut world,ME,0);world.enable_tuning_trace().unwrap();fish(&mut world,ME,BANK,2).unwrap();

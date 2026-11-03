@@ -201,6 +201,10 @@ only their assigned quota. Pool deltas and first-discovery writes are checked be
 company state is placed. A refused encounter attempt suspends the actor until the next
 minute, then applies the configured rejection wait. Unused allocations stay available in
 the pool for a later minute. Serial execution keeps its existing encounter resolver.
+Water stock uses the same allocation. Each fishing hour reads the minute-start stock, and a
+catch is granted by company, water, episode and hour, so a rerun keeps its original requests
+and a failed bite that spends bait leaves the stock alone. A refused catch suspends the party
+leader; members wait for that turn instead of deciding alone in the same minute.
 
 **Conditions and stats.** A person holds at most one condition in each of seven slots
 (`meal`, `drink`, `stimulant`, `mood`, `sleep`, `bleeding`, `infection`) and at most

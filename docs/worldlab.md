@@ -12,12 +12,12 @@ reference runs (`make refs`) and disk notes are in [OPERATIONS.md](OPERATIONS.md
 
 A simulation run is serial by default. Experimental `--barrier` divides each minute into company
 copies and merges them independently of the worker count. Cross-company effects arrive at the
-boundary. Estate purchases and encounter spawns claim finite stock in seed/minute/place order.
-Encounter claims allocate each company's speculative requests before any copy merges. A company
+boundary. Estate purchases, encounter spawns and caught fish claim finite stock in seed/minute/place order.
+Encounter and water claims allocate each company's speculative requests before any copy merges. A company
 with a reduced allocation reruns under that quota; a refused attempt records `TargetUnavailable`
 and queues the configured rejection wait for the next minute. Accepted pool debits merge without
 overwriting other companies' consumption. The report counts requested slots, refusals, deliveries
-and serial fallbacks; an unplanned encounter request during a fallback is refused and counted. Barrier mode has not passed behaviour or scale
+and serial fallbacks; an unplanned stock request during a fallback is refused and counted. Barrier mode has not passed behaviour or scale
 qualification. The mode is recorded in saved-run metadata, its retained scenario and each
 snapshot, together with suspended turns and their ready minute. Worker budgets are not saved;
 restored worlds use one worker until the caller changes the budget.

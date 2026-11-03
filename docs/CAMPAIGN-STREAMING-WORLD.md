@@ -144,7 +144,12 @@ reference still has hash `bfdc2195e93126fb`. The current 2k/10/20 archive verifi
 slots and 13,468 reruns, led by `waters` (8,593) and `dwellings` (1,758). All 11 selected
 Change gate cases pass with stable inputs. The iteration correctness run peaks at 1.40 GiB
 RSS and rendering at 0.98 GiB, with no swap growth; these are not release performance gates.
-Next: water-stock claims, then classify the other finite resources and fallbacks. SW6 and SW7 remain open;
+Water stock now has keyed claims too: the 2k/10/3 seed-69 runtime repeats hash
+`6b911da0414d7f63` at workers 1, 4 and 18 with 3,060 claims, 566 refused slots and 2,030
+reruns, none of them `waters` (759 before); the 500/5/60 seed-3 serial reference is
+unchanged. The 2k/10/20 archive verifies hash `5a81cd24af8e8c8f` and renders with
+`--no-decisions`; its reruns fall from 13,468 to 9,302, led by `standing` (3,834), `dwellings`
+(1,518) and `outsider` (1,281). Next: classify those and the other finite resources. SW6 and SW7 remain open;
 paired behaviour and speed gates are not accepted.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is

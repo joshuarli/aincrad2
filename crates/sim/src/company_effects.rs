@@ -80,7 +80,8 @@ pub(crate) struct CompanyWork {
     effects:Vec<Effect>,
     pub(crate) fame:Vec<(PlayerId,crate::renown::HeldNames)>,
     pub(crate) purchases:Vec<PurchaseClaim>,
-    pub(crate) encounters:crate::place_claims::EncounterClaims,
+    pub(crate) stocks:crate::place_claims::StockClaims,
+    refused_people:Vec<PlayerId>,
 }
 
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -123,7 +124,7 @@ pub(crate) enum Effect {
 }
 
 impl CompanyWork {
-    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),encounters:Default::default()}}
+    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),stocks:Default::default(),refused_people:Vec::new()}}
     pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
     pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
         for effect in self.effects.iter_mut().rev() {
@@ -141,7 +142,7 @@ impl CompanyWork {
     pub(crate) fn backing(&self)->u64 {
         u64::try_from(size_of::<Self>()).expect("company work size fits")
             + crate::memory::vec_backing(&self.members) + crate::memory::vec_backing(&self.effects)
-            + crate::memory::vec_backing(&self.purchases) + self.encounters.backing()
+            + crate::memory::vec_backing(&self.purchases) + self.stocks.backing()+crate::memory::vec_backing(&self.refused_people)
             + self.effects.iter().map(|effect|match effect {
                 Effect::Learn {causes,..}|Effect::LearnBelief {causes,..}=>crate::memory::vec_backing(causes),
                 Effect::Act {act,..}=>crate::memory::act_backing(act),
@@ -156,6 +157,7 @@ impl CompanyWork {
 
 impl HoldsIds for CompanyWork {
     fn rewrite_ids<R:Rewrite>(&mut self,rewrite:&R) {
+        self.stocks.rewrite_ids(rewrite);
         for effect in &mut self.effects {
             match effect {
                 Effect::Act {act,..}=>act.rewrite_ids(rewrite),
@@ -214,6 +216,10 @@ impl World {
     pub(crate) fn company_effect_count(&self)->usize {self.company_work.as_ref().map_or(0,|company|company.effects.len())}
     pub(crate) fn company_action_is_pending(&self,person:PlayerId)->bool {
         self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::ContinueTurn {person:owner,..}|Effect::StartRomantic {person:owner,..} if *owner==person)))
+    }
+    pub(crate) fn awaits_company_turn(&self,person:PlayerId)->bool {
+        let leader=self.acting_company(person);
+        leader!=person&&(self.company_action_is_pending(leader)||self.continuations.get(leader.index()).is_some_and(Option::is_some))
     }
     pub(crate) fn defer_condition_after_completion(&mut self,person:PlayerId,condition:a2_base::ids::ConditionId,until:a2_base::SimTime)->bool {
         if !self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::CompleteEpisode {person:owner} if *owner==person))) {return false;}
@@ -320,8 +326,10 @@ impl World {
         }
         deliveries
     }
-    pub(crate) fn refuse_encounter_claim(&mut self,person:PlayerId) {
-        assert!(!self.company_action_is_pending(person),"an encounter refusal suspends one turn");
+    pub(crate) fn refuse_place_claim(&mut self,person:PlayerId) {
+        if self.company_work.as_ref().expect("a refused claim has company work").refused_people.contains(&person) {return;}
+        assert!(!self.company_action_is_pending(person),"a refused claim suspends one turn");
+        self.company_work.as_mut().expect("a refused claim has company work").refused_people.push(person);
         self.note_delivery_refusal(person,Failure::TargetUnavailable,DeferredStep::Action);
         let retries=&mut self.players[person.index()].cognition.retry_fallbacks;
         *retries=retries.checked_add(1).expect("retry fallback count fits");

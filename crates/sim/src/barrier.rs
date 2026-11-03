@@ -209,7 +209,7 @@ fn mergeable(field: &'static str) -> bool {
         | "fame_start_days" | "goal_events" | "career_events" | "tallies" | "ledger" | "money_sources" | "money_sinks"
         | "combat_metrics" | "misinformation_metrics" | "chronicle" | "services" | "propagation" | "queue" | "decision_queue"
         | "next_episode" | "fight_count" | "expedition_count" | "seq" | "items" | "lots" | "fights" | "expeditions" | "told"
-        | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company" | "parties" | "locations")
+        | "outings" | "work" | "first_made" | "made_best" | "storylet_cooldowns" | "episode_company" | "parties" | "locations" | "waters")
 }
 
 fn changed_fields(base: &MinuteBase, copy: &World) -> BTreeSet<&'static str> {
@@ -334,7 +334,7 @@ impl World {
         let results = a2_base::native_parallel::map_with_workers(&copies, &|(leader, units, copy)| {
             let mut run = copy.clone();
             run.run_company_units(units);
-            let requests=run.company_work.as_ref().expect("the company owns its requests").encounters.requests().to_vec();
+            let requests=run.company_work.as_ref().expect("the company owns its requests").stocks.submission().clone();
             let company = run.finish_company_work_checked();
             (*leader, units.clone(), company.map(|company| (run, company)), units.len(),requests)
         }, self.barrier.execution.workers);
@@ -342,18 +342,21 @@ impl World {
         let mut results=results;
         results.sort_by_key(|(leader, _, _, _,_)| *leader);
         let submitted:Vec<_>=results.iter_mut().map(|(leader,_,_,_,requests)|(*leader,std::mem::take(requests))).collect();
-        let mut settlement=crate::place_claims::settle_encounter_claims(self.seed,minute,&base.shared.locations,&submitted);
+        let mut settlement=crate::place_claims::settle_stock_claims(self.seed,minute,submitted,|resource|match resource {
+            crate::place_claims::StockResource::Encounters(place)=>(place,base.shared.locations[place.index()].pool),
+            crate::place_claims::StockResource::Water(water)=>(self.content.waters[water.index()].location,base.shared.waters[water.index()].stock),
+        });
         self.barrier.claims=self.barrier.claims.checked_add(settlement.claims).expect("claim count fits");
         self.barrier.claim_refusals=self.barrier.claim_refusals.checked_add(settlement.refused).expect("claim refusal count fits");
         let mut deliveries: Vec<Box<CompanyWork>> = Vec::new();
         for (leader, units, result, count,_) in results {
-            let grants=settlement.grants.remove(&leader).expect("every company has an encounter allocation");
-            let limited=grants.iter().any(|grant|grant.granted<grant.request.count);
+            let grants=settlement.allocations.remove(&leader).expect("every company has a stock allocation");
+            let limited=grants.is_limited();
             self.barrier.units = self.barrier.units.checked_add(u64::try_from(count).expect("unit count fits")).expect("barrier unit count fits");
             match result {
                 Ok((mut copy, mut company)) => {
                     let changed = changed_fields(&base, &copy);
-                    let unsupported = if limited {Some("encounter_claim")}else {changed.iter().find(|field| !mergeable(field)).copied()};
+                    let unsupported = if limited {Some("stock_claim")}else {changed.iter().find(|field| !mergeable(field)).copied()};
                     if let Some(field) = unsupported {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
@@ -403,7 +406,9 @@ impl World {
 
     fn run_company_unit(&mut self, unit: Unit) {
         match unit {
-            Unit::Decide(player) => { self.decide_player(player); }
+            Unit::Decide(player) => {
+                if self.awaits_company_turn(player) {self.decision_queue.push(player);} else {self.decide_player(player);}
+            }
             Unit::Wake { player, generation, time, seq } => { self.wake_player(player, generation, time, seq); }
             Unit::ConditionEnd {player,condition,until,..}=>{
                 if !self.defer_condition_after_completion(player,condition,until) {self.end_condition(player,condition,until);}
@@ -428,7 +433,7 @@ impl World {
     fn decide_company_ready(&mut self) {
         let due=std::mem::take(&mut self.decision_queue);
         for person in due {
-            if self.is_outsider(person)||self.company_action_is_pending(person) {self.decision_queue.push(person);}
+            if self.is_outsider(person)||self.company_action_is_pending(person)||self.awaits_company_turn(person) {self.decision_queue.push(person);}
             else {self.decide_player(person);}
         }
     }
@@ -439,11 +444,11 @@ impl World {
         for (holder, before) in holders { self.update_held_fame(holder, before); }
     }
 
-    fn run_company_on_world(&mut self, leader: PlayerId, units: &[Unit],grants:Vec<crate::place_claims::EncounterGrant>) -> Box<CompanyWork> {
+    fn run_company_on_world(&mut self, leader: PlayerId, units: &[Unit],grants:crate::place_claims::StockAllocation) -> Box<CompanyWork> {
         let members = self.company_members(leader);
         assert!(self.company_work.is_none(), "the barrier owns company work");
         let mut company=CompanyWork::new(members);
-        company.encounters=crate::place_claims::EncounterClaims::Allocated(grants);
+        company.stocks=crate::place_claims::StockClaims::Allocated(grants);
         self.company_work = Some(Box::new(company));
         self.run_company_units(units);
         self.company_work.take().expect("the fallback's company work is active")
@@ -504,6 +509,18 @@ impl World {
                 locations.push((index,merged));
             }
         }
+        let mut waters=Vec::new();
+        if changed.contains("waters") {
+            if self.waters.len()!=base.shared.waters.len()||copy.waters.len()!=base.shared.waters.len() {return Err("waters");}
+            for (index,(before,after)) in base.shared.waters.iter().zip(copy.waters.iter()).enumerate() {
+                if before==after {continue;}
+                let held=&self.waters[index];
+                let used=before.stock.checked_sub(after.stock).ok_or("waters")?;
+                let mut merged=held.clone();merged.stock=held.stock.checked_sub(used).ok_or("waters")?;
+                merged.tally.accumulate_delta(&before.tally,&after.tally).map_err(|()|"waters")?;
+                waters.push((index,merged));
+            }
+        }
         if changed.contains("storylet_cooldowns") && !self.storylet_cooldowns.shares(&base.shared.storylet_cooldowns) { return Err("storylet_cooldowns"); }
         let outings = if changed.contains("outings") { Some(add_outings(&self.outings, &base.shared.outings, &copy.outings).map_err(|_| "outings")?) } else { None };
         self.money_sources.checked_add(money_sources).ok_or("money_sources")?;
@@ -529,6 +546,7 @@ impl World {
         absorb!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
         for (index,party) in parties {self.parties[index]=party;}
         for (index,location) in locations {self.locations[index]=location;}
+        for (index,water) in waters {self.waters[index]=water;}
         self.tallies.absorb_delta(&tallies).expect("barrier tally deltas only grow");
         self.ledger.accumulate(&ledger).expect("barrier ledger deltas only grow");
         self.money_sources = self.money_sources.checked_add(money_sources).expect("money sources were checked");
@@ -1142,6 +1160,35 @@ mod tests {
         assert!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap_err().contains("no ready decision"));
         world.decision_queue=vec![PlayerId(0)];world.barrier.mode=super::RunMode::Serial;
         assert!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap_err().contains("serial snapshots"));
+    }
+
+    #[test]
+    fn water_debits_and_tallies_merge_until_capacity_without_partial_writes() {
+        use a2_base::ids::PlayerId;
+        for stock in [1,2] {
+            let mut world=world(2,3);world.waters[0].stock=stock;
+            let mut expected=world.clone();expected.waters[0].stock=0;
+            expected.players[0].body.fatigue+=1;
+            expected.waters[0].tally.hours+=u32::from(stock);
+            expected.waters[0].tally.caught[0][0]+=u32::from(stock);
+            if stock==2 {expected.players[1].body.fatigue+=1;}
+            let mut first=world.company_copy_for(PlayerId(0));
+            let mut second=world.company_copy_for(PlayerId(1));
+            let base=super::MinuteBase::of(&world);
+            for (copy,person) in [(&mut first,PlayerId(0)),(&mut second,PlayerId(1))] {
+                copy.waters[0].stock-=1;copy.waters[0].tally.hours+=1;copy.waters[0].tally.caught[0][0]+=1;
+                copy.players[person.index()].body.fatigue+=1;
+            }
+            let mut first_work=first.finish_company_work_checked().unwrap();
+            let mut second_work=second.finish_company_work_checked().unwrap();
+            let changed=super::changed_fields(&base,&first);
+            world.absorb_company(&base,&mut first,&changed,&mut first_work).unwrap();
+            let before=world.hash();
+            let changed=super::changed_fields(&base,&second);
+            let result=world.absorb_company(&base,&mut second,&changed,&mut second_work);
+            if stock==1 {assert_eq!(result,Err("waters"));assert_eq!(world.hash(),before);}else {result.unwrap();}
+            assert_eq!(world.hash(),expected.hash());
+        }
     }
 
     #[test]
