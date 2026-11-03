@@ -8,14 +8,14 @@ pub struct CopyTable<T>(Table<T>);
 #[derive(Clone, Debug)]
 enum Table<T> {
     Owned(Vec<T>),
-    Copied {shared: Arc<Vec<T>>, written: Vec<(usize, T)>},
+    Copied {shared: Arc<Vec<T>>, written: Vec<(usize, Box<T>)>},
 }
 impl<T> Default for CopyTable<T> { fn default() -> Self { Self(Table::Owned(Vec::new())) } }
 impl<T: Eq> PartialEq for CopyTable<T> {
     fn eq(&self,other:&Self)->bool {
         if let (Table::Copied {shared,written},Table::Copied {shared:base,written:theirs})=(&self.0,&other.0)
             &&Arc::ptr_eq(shared,base) {
-            return written.iter().all(|(at,value)|other.get(*at)==Some(value))&&theirs.iter().all(|(at,value)|self.get(*at)==Some(value));
+            return written.iter().all(|(at,value)|other.get(*at)==Some(&**value))&&theirs.iter().all(|(at,value)|self.get(*at)==Some(&**value));
         }
         self.len()==other.len()&&self.iter().eq(other.iter())
     }
@@ -28,7 +28,7 @@ impl<T> CopyTable<T> {
     pub fn get(&self, index: usize) -> Option<&T> {
         match &self.0 {
             Table::Owned(entries) => entries.get(index),
-            Table::Copied {shared, written} => match written.binary_search_by_key(&index, |(at, _)| *at) {Ok(at) => Some(&written[at].1), Err(_) => shared.get(index)},
+            Table::Copied {shared, written} => match written.binary_search_by_key(&index, |(at, _)| *at) {Ok(at) => Some(&*written[at].1), Err(_) => shared.get(index)},
         }
     }
     pub fn first(&self) -> Option<&T> { self.get(0) }
@@ -42,18 +42,18 @@ impl<T> CopyTable<T> {
     pub fn backing(&self) -> u64 {
         let bytes = match &self.0 {
             Table::Owned(entries) => entries.capacity() * size_of::<T>(),
-            Table::Copied {shared, written} => shared.capacity() * size_of::<T>() + written.capacity() * size_of::<(usize, T)>(),
+            Table::Copied {shared, written} => shared.capacity() * size_of::<T>() + written.capacity() * size_of::<(usize, Box<T>)>() + written.len() * size_of::<T>(),
         };
         u64::try_from(bytes).expect("a table's backing fits u64")
     }
     /// The entries a copy wrote, in index order.
-    pub fn written(&self) -> &[(usize, T)] { match &self.0 { Table::Copied {written, ..} => written, Table::Owned(_) => &[] } }
+    pub fn written(&self) -> &[(usize, Box<T>)] { match &self.0 { Table::Copied {written, ..} => written, Table::Owned(_) => &[] } }
     /// Takes the entries a company's copy wrote, leaving it with none. The barrier applies them
     /// to the table it was copied from, so an entry moves instead of being cloned again.
-    pub fn take_written(&mut self) -> Vec<(usize, T)> { match &mut self.0 { Table::Copied {written, ..} => std::mem::take(written), Table::Owned(_) => Vec::new() } }
+    pub fn take_written(&mut self) -> Vec<(usize, Box<T>)> { match &mut self.0 { Table::Copied {written, ..} => std::mem::take(written), Table::Owned(_) => Vec::new() } }
     /// Writes entries a company's copy made into this table, refusing an entry another company
     /// already wrote. The copy's entries are moved, not cloned.
-    pub(crate) fn absorb(&mut self, written: Vec<(usize, T)>) -> Result<(),usize> {
+    pub(crate) fn absorb(&mut self, written: Vec<(usize, Box<T>)>) -> Result<(),usize> {
         match &mut self.0 {
             Table::Copied {written: mine, ..} => {
                 for (at, entry) in written {
@@ -62,14 +62,14 @@ impl<T> CopyTable<T> {
             }
             Table::Owned(entries) => for (at, entry) in written {
                 let Some(held) = entries.get_mut(at) else { return Err(at); };
-                *held = entry;
+                *held = *entry;
             },
         }
         Ok(())
     }
     /// Whether this table already wrote an entry the other table wrote.
     pub(crate) fn conflicts(&self, other:&Self)->bool { let mine=self.written(); other.written().iter().any(|(at,_)| mine.binary_search_by_key(at,|(held,_)| *held).is_ok()) }
-    pub(crate) fn writes_from(&self,base:&Self)->Option<&[(usize,T)]> {
+    pub(crate) fn writes_from(&self,base:&Self)->Option<&[(usize,Box<T>)]> {
         match (&self.0,&base.0) {
             (Table::Copied {shared,written},Table::Copied {shared:before,written:prior}) if Arc::ptr_eq(shared,before)&&prior.is_empty()=>Some(written),
             _=>None,
@@ -79,7 +79,7 @@ impl<T> CopyTable<T> {
     /// those a copy wrote.
     pub fn own_mut(&mut self) -> impl Iterator<Item = &mut T> {
         let (owned, written) = match &mut self.0 { Table::Owned(entries) => (Some(entries), None), Table::Copied {written, ..} => (None, Some(written)) };
-        owned.into_iter().flatten().chain(written.into_iter().flatten().map(|(_, entry)| entry))
+        owned.into_iter().flatten().chain(written.into_iter().flatten().map(|(_, entry)| &mut **entry))
     }
     pub fn iter(&self) -> Entries<'_, T> {
         Entries {table: self, front: 0, back: self.len()}
@@ -97,9 +97,9 @@ impl<T: Clone> CopyTable<T> {
             Table::Copied {shared, written} => {
                 let at = match written.binary_search_by_key(&index, |(at, _)| *at) {
                     Ok(at) => at,
-                    Err(slot) => { written.insert(slot, (index, shared.get(index)?.clone())); slot }
+                    Err(slot) => { written.insert(slot, (index, Box::new(shared.get(index)?.clone()))); slot }
                 };
-                Some(&mut written[at].1)
+                Some(&mut *written[at].1)
             }
         }
     }
@@ -118,7 +118,7 @@ impl<T: Clone> CopyTable<T> {
         if matches!(&self.0, Table::Owned(_)) { return; }
         let Table::Copied {shared, written} = std::mem::replace(&mut self.0, Table::Owned(Vec::new())) else { return };
         let mut entries = Arc::try_unwrap(shared).unwrap_or_else(|_| panic!("a table settles only after its copies are gone"));
-        for (at, entry) in written { entries[at] = entry; }
+        for (at, entry) in written { entries[at] = *entry; }
         self.0 = Table::Owned(entries);
     }
 }

@@ -222,6 +222,26 @@ impl MinuteBase {
     }
 }
 
+type Crew<'a> = a2_base::native_parallel::Crew<'a, CrewJob, CrewDone>;
+/// What the barrier's workers do in a minute: run a company on its copy, or free a copy the
+/// merge has finished with.
+enum CrewJob { Run(MinuteCompany, World), Drop(World) }
+type Ran = ((PlayerId, MinuteCompany), Result<(World, Box<CompanyWork>), usize>, usize, crate::place_claims::StockSubmission);
+enum CrewDone { Ran(Box<Ran>), Dropped }
+fn crew_job(job: CrewJob) -> CrewDone {
+    match job {
+        CrewJob::Run(company, mut run) => {
+            run.receive_company_writes(&company.writes);
+            run.run_company_units(&company.units);
+            let requests=run.company_work.as_ref().expect("the company owns its requests").stocks.submission().clone();
+            let work = run.finish_company_work_checked();
+            let count = company.work();
+            CrewDone::Ran(Box::new(((company.leader, company), work.map(|work| (run, work)), count, requests)))
+        }
+        CrewJob::Drop(copy) => { drop(copy); CrewDone::Dropped }
+    }
+}
+
 /// A field a company's copy may change and the barrier may merge.
 fn mergeable(field: &'static str) -> bool {
     matches!(field,
@@ -287,6 +307,11 @@ impl World {
     /// Runs the next due work as minute batches: outside events serially, then each due
     /// company on its own copy, then the merge in company order.
     pub(crate) fn advance_barrier(&mut self, until: SimTime, budget: u32, stop_after_fallen: Option<usize>) -> (u32, bool) {
+        let workers = self.barrier.execution.workers;
+        a2_base::native_parallel::with_crew(workers, &crew_job, |crew| self.advance_barrier_with(crew, until, budget, stop_after_fallen))
+    }
+
+    fn advance_barrier_with(&mut self, crew: &Crew<'_>, until: SimTime, budget: u32, stop_after_fallen: Option<usize>) -> (u32, bool) {
         let mut work = 0u32;
         let mut stopped = false;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -306,7 +331,7 @@ impl World {
             }
             if let Some(at) = next && at > self.time { self.move_clock(at); }
             if self.time > until { break; }
-            work = work.saturating_add(self.barrier_minute());
+            work = work.saturating_add(self.barrier_minute(crew));
             if !self.players.is_empty()&&self.players.iter().all(|person|!person.is_alive()) {self.finish(crate::state::EndReason::AllDead);}
         }
         if self.ended.is_some() {self.standing.commitments.seal_all_terminal();} else {self.standing.commitments.seal_terminal();}
@@ -315,7 +340,7 @@ impl World {
     }
 
     /// One minute: outside events, then every company due, then the merge in company order.
-    fn barrier_minute(&mut self) -> u32 {
+    fn barrier_minute(&mut self, crew: &Crew<'_>) -> u32 {
         let minute = self.time;
         self.barrier.execution.minute_active = true;
         let mut companies: BTreeMap<PlayerId, Vec<Unit>> = BTreeMap::new();
@@ -367,14 +392,8 @@ impl World {
         }
         let base = MinuteBase::of(self);
         copies.sort_by_key(|(company, _)| (std::cmp::Reverse(company.work()), company.leader));
-        let results = a2_base::native_parallel::map_owned_with_workers(copies, &|(company, mut run): (MinuteCompany, World)| {
-            run.receive_company_writes(&company.writes);
-            run.run_company_units(&company.units);
-            let requests=run.company_work.as_ref().expect("the company owns its requests").stocks.submission().clone();
-            let work = run.finish_company_work_checked();
-            let count = company.work();
-            ((company.leader, company), work.map(|work| (run, work)), count, requests)
-        }, self.barrier.execution.workers);
+        let results: Vec<_> = crew.map(copies.into_iter().map(|(company, copy)| CrewJob::Run(company, copy)).collect()).into_iter()
+            .map(|done| match done { CrewDone::Ran(ran) => *ran, CrewDone::Dropped => unreachable!("a company job runs its company") }).collect();
         let mut results=results;
         results.sort_by_key(|((leader, _), _, _,_)| *leader);
         let submitted:Vec<_>=results.iter_mut().map(|((leader,_),_,_,requests)|(*leader,std::mem::take(requests))).collect();
@@ -385,6 +404,7 @@ impl World {
         self.barrier.claims=self.barrier.claims.checked_add(settlement.claims).expect("claim count fits");
         self.barrier.claim_refusals=self.barrier.claim_refusals.checked_add(settlement.refused).expect("claim refusal count fits");
         let mut deliveries: Vec<Box<CompanyWork>> = Vec::new();
+        let mut spent: Vec<World> = Vec::new();
         for ((leader, minute_company), result, count,_) in results {
             let grants=settlement.allocations.remove(&leader).expect("every company has a stock allocation");
             let limited=grants.is_limited();
@@ -396,16 +416,16 @@ impl World {
                     if let Some(field) = unsupported {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
-                        drop(copy); drop(company);
+                        spent.push(copy); drop(company);
                         deliveries.push(self.run_company_on_world(&minute_company, grants));
                     } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed, &mut company) {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field.to_owned()).or_default() += 1;
-                        drop(copy); drop(company);
+                        spent.push(copy); drop(company);
                         deliveries.push(self.run_company_on_world(&minute_company, grants));
                     } else {
                         self.barrier.merged = self.barrier.merged.checked_add(1).expect("merge count fits");
-                        drop(copy);
+                        spent.push(copy);
                         deliveries.push(company);
                     }
                 }
@@ -416,6 +436,7 @@ impl World {
                 }
             }
         }
+        crew.map(spent.into_iter().map(CrewJob::Drop).collect());
         drop(base);
         for company in &deliveries { for (holder, before) in &company.fame { self.barrier.execution.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
         let mut purchases = Vec::new();
@@ -482,7 +503,10 @@ impl World {
     fn flush_fame_holders(&mut self) {
         let holders = std::mem::take(&mut self.barrier.execution.fame_holders);
         self.barrier.execution.minute_active = false;
-        for (holder, before) in holders { self.update_held_fame(holder, before); }
+        let holders: Vec<_> = holders.into_inner().into_iter().collect();
+        let world = &*self;
+        let after = a2_base::native_parallel::map_with_workers(&holders, &|(holder, _)| world.held_fame(*holder), self.barrier.execution.workers);
+        for ((_, before), after) in holders.iter().zip(after) { self.change_held_fame(before, &after); }
     }
 
     fn run_company_on_world(&mut self, minute_company: &MinuteCompany, grants:crate::place_claims::StockAllocation) -> Box<CompanyWork> {
@@ -768,10 +792,7 @@ impl World {
         self.work.cooking = self.work.cooking.checked_add(work.cooking).expect("work counters were checked");
         self.work.fishing = self.work.fishing.checked_add(work.fishing).expect("work counters were checked");
         self.work.stalking = self.work.stalking.checked_add(work.stalking).expect("work counters were checked");
-        let mut attempted: Vec<_> = self.work.attempted.iter().copied().chain(copy.work.attempted.iter().copied()).collect();
-        attempted.sort_unstable();
-        attempted.dedup();
-        self.work.attempted = attempted;
+        self.work.attempted = union_sorted(&self.work.attempted, &copy.work.attempted);
     }
 }
 
@@ -787,6 +808,21 @@ impl WorkAddition {
             stalking: copy.work.stalking.checked_sub(base.shared.work.stalking).ok_or("work")?,
         })
     }
+}
+
+/// Every entry of two ascending lists without repeats, ascending and without repeats.
+fn union_sorted<T: Ord + Copy>(held: &[T], added: &[T]) -> Vec<T> {
+    let mut union = Vec::with_capacity(held.len().max(added.len()));
+    let (mut at_held, mut at_added) = (0, 0);
+    while at_held < held.len() && at_added < added.len() {
+        let (mine, theirs) = (held[at_held], added[at_added]);
+        union.push(mine.min(theirs));
+        if mine <= theirs { at_held += 1; }
+        if theirs <= mine { at_added += 1; }
+    }
+    union.extend_from_slice(&held[at_held..]);
+    union.extend_from_slice(&added[at_added..]);
+    union
 }
 
 /// Whether a company copy's vector changed only entries this world still holds as the base did,
@@ -1489,7 +1525,7 @@ mod tests {
         let holder = a2_base::ids::PlayerId(0);
         let before = world.held_fame(holder);
         super::note_fame_holder(&mut world, holder, before);
-        world.barrier_minute();
+        a2_base::native_parallel::with_crew(1, &super::crew_job, |crew| world.barrier_minute(crew));
         assert!(!world.barrier.execution.minute_active);
         assert!(world.barrier.execution.fame_holders.is_empty());
     }

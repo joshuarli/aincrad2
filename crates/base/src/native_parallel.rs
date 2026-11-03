@@ -55,6 +55,69 @@ pub fn map_owned_with_workers<T: Send, R: Send>(inputs: Vec<T>, operation: &(imp
     map_with_workers(&slots, &|slot| operation(slot.lock().expect("an input slot is never poisoned").take().expect("each input is taken once")), workers)
 }
 
+/// Workers that stay up across many batches of owned jobs, so a caller that maps a small
+/// batch often does not start threads for each one. The caller works through each batch
+/// beside them, and results keep input order just as they do under `map`.
+pub struct Crew<'a, T, R> {board: &'a Board<T, R>, operation: &'a (dyn Fn(T) -> R + Sync)}
+struct Board<T, R> {state: std::sync::Mutex<Batch<T, R>>, posted: std::sync::Condvar, finished: std::sync::Condvar}
+struct Batch<T, R> {jobs: std::collections::VecDeque<(usize, T)>, results: Vec<(usize, std::thread::Result<R>)>, closed: bool}
+impl<T, R> Board<T, R> {
+    fn lock(&self) -> std::sync::MutexGuard<'_, Batch<T, R>> { self.state.lock().expect("a crew's board is never poisoned") }
+    fn take(&self, wait: bool) -> Option<(usize, T)> {
+        let mut batch = self.lock();
+        loop {
+            if let Some(job) = batch.jobs.pop_front() { return Some(job); }
+            if batch.closed || !wait { return None; }
+            batch = self.posted.wait(batch).expect("a crew's board is never poisoned");
+        }
+    }
+    fn finish(&self, index: usize, result: std::thread::Result<R>) {
+        self.lock().results.push((index, result));
+        self.finished.notify_one();
+    }
+}
+fn work_job<T, R>(board: &Board<T, R>, operation: &(dyn Fn(T) -> R + Sync), (index, input): (usize, T)) {
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| while_working(|| operation(input))));
+    board.finish(index, result);
+}
+
+/// Runs `body` with a crew of `workers` that runs `operation` on owned inputs; the crew's
+/// threads end when `body` returns. One worker means the caller runs every job itself.
+pub fn with_crew<T: Send, R: Send, O>(workers: usize, operation: &(impl Fn(T) -> R + Sync), body: impl FnOnce(&Crew<'_, T, R>) -> O) -> O {
+    assert!(workers > 0, "native worker budget must be positive");
+    let workers = if WORKING.get() { 1 } else { workers };
+    let board = Board {state: std::sync::Mutex::new(Batch {jobs: std::collections::VecDeque::new(), results: Vec::new(), closed: false}), posted: std::sync::Condvar::new(), finished: std::sync::Condvar::new()};
+    std::thread::scope(|scope| {
+        let board = &board;
+        for _ in 1..workers {
+            scope.spawn(move || { while let Some(job) = board.take(true) { work_job(board, operation, job); } });
+        }
+        struct Close<'a, T, R>(&'a Board<T, R>);
+        impl<T, R> Drop for Close<'_, T, R> { fn drop(&mut self) { self.0.lock().closed = true; self.0.posted.notify_all(); } }
+        let _close = Close(board);
+        body(&Crew {board, operation})
+    })
+}
+impl<T, R> Crew<'_, T, R> {
+    /// Runs every input as one job and returns the results in input order.
+    pub fn map(&self, inputs: Vec<T>) -> Vec<R> {
+        let count = inputs.len();
+        {
+            let mut batch = self.board.lock();
+            assert!(batch.jobs.is_empty() && batch.results.is_empty(), "a crew runs one batch at a time");
+            batch.jobs.extend(inputs.into_iter().enumerate());
+        }
+        self.board.posted.notify_all();
+        while let Some(job) = self.board.take(false) { work_job(self.board, self.operation, job); }
+        let mut batch = self.board.lock();
+        while batch.results.len() < count { batch = self.board.finished.wait(batch).expect("a crew's board is never poisoned"); }
+        let mut results = std::mem::take(&mut batch.results);
+        drop(batch);
+        results.sort_unstable_by_key(|(index, _)| *index);
+        results.into_iter().map(|(_, result)| result.unwrap_or_else(|panic| std::panic::resume_unwind(panic))).collect()
+    }
+}
+
 /// Accumulate independent counters on each worker without keeping every job's
 /// result. Only use operations whose aggregate is unchanged by grouping and order,
 /// such as integer counts; worker assignment depends on which jobs finish first.
@@ -115,6 +178,26 @@ mod tests {
             input + "!"
         }, 4);
         assert_eq!(output, inputs.iter().map(|input| format!("{input}!")).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_crew_runs_batch_after_batch_in_input_order() {
+        let operation = |input: String| { std::thread::yield_now(); input + "!" };
+        with_crew(4, &operation, |crew| {
+            for size in [0, 1, 3, 127] {
+                let inputs: Vec<String> = (0..size).map(|index| index.to_string()).collect();
+                assert_eq!(crew.map(inputs.clone()), inputs.iter().map(|input| format!("{input}!")).collect::<Vec<_>>());
+            }
+        });
+    }
+
+    #[test]
+    fn a_job_that_panics_panics_its_caller_once_the_batch_is_done() {
+        let finished = AtomicUsize::new(0);
+        let operation = |input: usize| { assert_ne!(input, 5, "job five fails"); finished.fetch_add(1, Ordering::Relaxed); };
+        let caught = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| with_crew(4, &operation, |crew| crew.map((0..64).collect()))));
+        assert!(caught.is_err());
+        assert_eq!(finished.load(Ordering::Relaxed), 63);
     }
 
     #[test]

@@ -75,7 +75,7 @@ impl EventQueue {
         let Some(base) = self.base.take() else { return };
         let mut events = Arc::try_unwrap(base).unwrap_or_else(|_| panic!("a queue settles only after its copies are gone"));
         for due in std::mem::take(&mut self.dropped) { events.remove(&due); }
-        events.append(&mut self.own);
+        for (due, event) in std::mem::take(&mut self.own) { events.insert(due, event); }
         self.own = events;
     }
 }

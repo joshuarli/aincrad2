@@ -175,6 +175,10 @@ impl World {
     pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:HeldNames) {
         if self.barrier.execution.minute_active {self.note_fame_holder(holder,before);return;}
         let after=self.held_fame(holder);
+        self.change_held_fame(&before,&after);
+    }
+    /// Moves each name from what a holder held before to what they hold now.
+    pub(crate) fn change_held_fame(&mut self,before:&HeldNames,after:&HeldNames) {
         let mut people=Vec::new();each_change(&before.people,&after.people,|person,removed,added|people.push((person,removed,added)));
         for (person,removed,added) in people {self.change_fame(person,removed,added);}
         let mut guilds=Vec::new();each_change(&before.guilds,&after.guilds,|group,removed,added|guilds.push((group,removed,added)));

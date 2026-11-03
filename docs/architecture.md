@@ -480,7 +480,7 @@ prices, population generation, subjective offer sampling) keep their own streams
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | hash tables banned in causal crates; read-side lookup indexes preserve explicit output order |
-| Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four by default, or `A2_WORKERS`), results collected in input order; nested work stays on its worker. The scheduler and causal mutation are serial |
+| Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four by default, or `A2_WORKERS`), results collected in input order; nested work stays on its worker. A barrier advance keeps one scoped crew up for all its minutes rather than starting threads for each batch. The scheduler and causal mutation are serial |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |

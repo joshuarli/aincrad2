@@ -372,7 +372,7 @@ impl PropagationHistory {
         PropagationIter {chunks:self.chunks.iter(),pending:Vec::new().into_iter().skip(0),tail:self.unsealed().skip(0),remaining:self.len}
     }
     /// The records a company's copy added after `from`, for the barrier to place and merge.
-    pub fn records_since(&self,from:usize)->Vec<PropagationRecord> {self.iter().skip(from).collect()}
+    pub fn records_since(&self,from:usize)->Vec<PropagationRecord> {self.iter_from(from).map_or_else(Vec::new,Iterator::collect)}
     /// Removes and returns the records after `from`, leaving this history as its prefix.
     pub fn take_since(&mut self,from:usize)->Vec<PropagationRecord> {
         let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits");
