@@ -1179,6 +1179,17 @@ mod tests {
     }
 
     #[test]
+    fn separate_run_calls_preserve_the_barrier_schedule() {
+        let mut whole=world(8,3);
+        let mut split=whole.clone();
+        whole.enable_barrier_with(1).unwrap();
+        split.enable_barrier_with(4).unwrap();
+        whole.run_until(SimTime(240));
+        for minute in [1,60,120,180,240] {split.run_until(SimTime(minute));}
+        assert_eq!(whole.hash(),split.hash(),"guard minutes: whole {:?}, split {:?}",whole.scheduler_minute,split.scheduler_minute);
+    }
+
+    #[test]
     fn bounded_calls_preserve_the_barrier_schedule() {
         let mut whole=world(8,3);
         let mut bounded=whole.clone();

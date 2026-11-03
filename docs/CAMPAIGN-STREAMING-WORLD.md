@@ -124,9 +124,15 @@ reference preserve the entire previous serialized world body, followed by 13 zer
 chronicle, propagation, fights and input files are byte-identical. The new format's final
 hash is `bfdc2195e93126fb`, and saved serial verification passes. Detailed tuning and decision
 scoring traces are serial-only; barrier archives retain basic metrics and recorded reasons.
-The saved barrier regression verifies the recorded mode and rejects unsupported scoring;
-the changed-path Change gate passes all 12 cases with stable inputs. Next: classify fallbacks
-and place claims for the other finite resources. SW6 and SW7 remain open; paired behaviour
+Multi-day archive verification exposed a serialized serial-scheduler guard being reset by
+each barrier `run_until` call. Restricting that reset to serial mode makes split and whole
+calls agree. All 17 barrier cases, the two-day saved regression with all features, and all
+12 changed-path Change gate cases pass. The 2k/10/3 seed-69 run repeats hash
+`431285360b638e1b` at workers 1, 4 and 18. The fresh 2k/10/20 barrier archive verifies
+hash `48dcac6f6140a333` and renders with `--no-decisions`. Its iteration-build correctness
+run peaks at 1.46 GiB RSS, verification at 1.72 GiB and rendering at 1.01 GiB, with swap
+flat; these are diagnostics, not release performance gates. Next: classify fallbacks and
+place claims for the other finite resources. SW6 and SW7 remain open; paired behaviour
 and speed gates are not accepted.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is

@@ -1947,7 +1947,7 @@ mod tests {
     }
     #[test]
     fn a_saved_barrier_run_verifies_in_its_recorded_mode() {
-        let options=RunOptions {barrier:true,chronicle:SEALED_RUN,..history_options("barrier-verify")};
+        let options=RunOptions {barrier:true,chronicle:SEALED_RUN,day_cap:2,..history_options("barrier-verify")};
         let root=options.output.as_ref().unwrap();
         run_world_with_progress(&options,false,WorldPage::Skip).unwrap();
         let saved=storage::load(root).unwrap();

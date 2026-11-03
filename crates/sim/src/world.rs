@@ -518,14 +518,11 @@ impl World {
     pub fn run_until_floor_falls(&mut self,until:SimTime)->bool {let fallen=self.floor_bosses_fallen();self.advance_to(until,Some(fallen))}
     pub(crate) fn floor_bosses_fallen(&self)->usize {self.content.floors.iter().filter_map(|floor|floor.boss).filter(|boss|self.bosses[boss.index()].fallen.is_some()).count()}
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX),None);self.pending.as_ref().map(|p|p.player)}
-    /// Legacy handoff reentry starts a new diagnostic window when work can run.
-    /// Idle or blocked calls preserve the checkpoint; bounded execution keeps
-    /// its window across yields until the simulation minute changes.
     fn advance_to(&mut self,until:SimTime,stop_after_fallen:Option<usize>)->bool {
         let runnable=self.ended.is_none()&&self.pending.is_none();
         let advances=until.0!=u32::MAX||self.players.iter().any(|player|player.is_alive()&&matches!(player.controller,Controller::External(_)));
         let due=!self.decision_queue.is_empty()||self.queue.first_key_value().is_some_and(|((time,_),_)|*time<=until);
-        if runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
+        if !self.barrier_enabled()&&runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
         self.begin_presence();
         let (_,stopped)=self.advance_bounded_within(until,u32::MAX,stop_after_fallen);
         self.end_presence();
