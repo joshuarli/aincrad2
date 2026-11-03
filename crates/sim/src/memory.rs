@@ -1538,9 +1538,10 @@ mod tests {
         world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
         world.chronicle.reserve_exact(100);
         assert_eq!(state_allocation_bound(&world), before);
+        let propagation_before=world.propagation.allocation_bytes();
         world.propagation.push(PropagationRecord::new(SimTime::ZERO,PlayerId(0),FactKey {kind:FactKindId(0),a:0,b:0},0,Permille::ZERO,Source::Observed,0));
         let propagation = state_allocation_bound(&world);
-        assert_eq!(propagation - before, world.propagation.allocation_bytes());
+        assert_eq!(propagation - before, world.propagation.allocation_bytes()-propagation_before);
         world.input_log.reserve_exact(5);
         let inputs = state_allocation_bound(&world);
         assert_eq!(inputs - propagation, u64::try_from(world.input_log.capacity() * std::mem::size_of::<InputRecord>()).unwrap());
