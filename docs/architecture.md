@@ -195,6 +195,12 @@ sequence of suspended turns. The sequence contains only pending actors, in ascen
 restore rejects actors outside the population and turns with no ready decision. Serial
 snapshots cannot carry suspended barrier turns. Worker budgets and active minute scratch
 are execution state and are excluded; a restored barrier uses one worker until changed.
+Encounter pools are allocated before company merges, with a keyed order for each seed,
+minute and place. Copies record the slots they attempted; companies needing a rerun consume
+only their assigned quota. Pool deltas and first-discovery writes are checked before any
+company state is placed. A refused encounter attempt suspends the actor until the next
+minute, then applies the configured rejection wait. Unused allocations stay available in
+the pool for a later minute. Serial execution keeps its existing encounter resolver.
 
 **Conditions and stats.** A person holds at most one condition in each of seven slots
 (`meal`, `drink`, `stimulant`, `mood`, `sleep`, `bleeding`, `infection`) and at most

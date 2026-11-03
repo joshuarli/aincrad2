@@ -80,6 +80,7 @@ pub(crate) struct CompanyWork {
     effects:Vec<Effect>,
     pub(crate) fame:Vec<(PlayerId,crate::renown::HeldNames)>,
     pub(crate) purchases:Vec<PurchaseClaim>,
+    pub(crate) encounters:crate::place_claims::EncounterClaims,
 }
 
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -122,7 +123,7 @@ pub(crate) enum Effect {
 }
 
 impl CompanyWork {
-    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new()}}
+    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new(),encounters:Default::default()}}
     pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
     pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
         for effect in self.effects.iter_mut().rev() {
@@ -140,7 +141,7 @@ impl CompanyWork {
     pub(crate) fn backing(&self)->u64 {
         u64::try_from(size_of::<Self>()).expect("company work size fits")
             + crate::memory::vec_backing(&self.members) + crate::memory::vec_backing(&self.effects)
-            + crate::memory::vec_backing(&self.purchases)
+            + crate::memory::vec_backing(&self.purchases) + self.encounters.backing()
             + self.effects.iter().map(|effect|match effect {
                 Effect::Learn {causes,..}|Effect::LearnBelief {causes,..}=>crate::memory::vec_backing(causes),
                 Effect::Act {act,..}=>crate::memory::act_backing(act),
@@ -180,6 +181,7 @@ impl HoldsIds for CompanyWork {
 #[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
 pub(crate) struct Deliveries {pub delivered:u64,pub refused:u64}
 
+#[derive(Clone,Copy)]
 enum DeferredStep {Act,Action}
 
 impl World {
@@ -242,10 +244,7 @@ impl World {
     }
     pub(crate) fn deliver_purchase_claims(&mut self,mut claims:Vec<PurchaseClaim>) {
         claims.sort_by_key(|claim| {
-            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::PlaceClaim,u64::from(self.time.0),u64::from(claim.place.0));
-            let salt=u64::from(rng.next_u32())<<32|u64::from(rng.next_u32());
-            let mut person=crate::rng::stream(salt,crate::rng::RngTag::PlaceClaim,u64::from(claim.person.0),0);
-            (claim.place,person.next_u32(),claim.person)
+            (claim.place,crate::place_claims::place_claim_order(self.seed,self.time,claim.place,claim.person))
         });
         for claim in claims {
             let result=if self.players[claim.person.index()].body.location!=claim.place {Err(Failure::NotAtLocation)}else {
@@ -321,13 +320,27 @@ impl World {
         }
         deliveries
     }
+    pub(crate) fn refuse_encounter_claim(&mut self,person:PlayerId) {
+        assert!(!self.company_action_is_pending(person),"an encounter refusal suspends one turn");
+        self.note_delivery_refusal(person,Failure::TargetUnavailable,DeferredStep::Action);
+        let retries=&mut self.players[person.index()].cognition.retry_fallbacks;
+        *retries=retries.checked_add(1).expect("retry fallback count fits");
+        let continuation=Continuation {
+            turn:Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:self.content.world_physics.rejected_turn_wait_minutes}},
+            uses:Vec::new(),scope:TurnScope::Ordinary,gate:None,
+        };
+        self.defer_effect(Effect::ContinueTurn {person,continuation:Box::new(continuation)});
+    }
+    fn note_delivery_refusal(&mut self,person:PlayerId,failure:Failure,step:DeferredStep) {
+        self.players[person.index()].failures.push(failure);
+        let metrics=&mut self.players[person.index()].cognition;
+        let count=match step {DeferredStep::Act=>&mut metrics.rejected_acts,DeferredStep::Action=>&mut metrics.rejected_actions};
+        *count=count.checked_add(1).expect("deferred rejection count fits");
+    }
     fn deliver_result(&mut self,person:PlayerId,result:Result<(),Failure>,step:DeferredStep,deliveries:&mut Deliveries) {
         if let Err(failure)=result {
             deliveries.refused=deliveries.refused.checked_add(1).expect("refused delivery count fits");
-            self.players[person.index()].failures.push(failure);
-            let metrics=&mut self.players[person.index()].cognition;
-            let count=match step {DeferredStep::Act=>&mut metrics.rejected_acts,DeferredStep::Action=>&mut metrics.rejected_actions};
-            *count=count.checked_add(1).expect("deferred rejection count fits");
+            self.note_delivery_refusal(person,failure,step);
             if matches!(step,DeferredStep::Action)&&self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {self.wait_after_rejection(person);}
         }
     }

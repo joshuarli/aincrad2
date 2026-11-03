@@ -126,14 +126,26 @@ hash is `bfdc2195e93126fb`, and saved serial verification passes. Detailed tunin
 scoring traces are serial-only; barrier archives retain basic metrics and recorded reasons.
 Multi-day archive verification exposed a serialized serial-scheduler guard being reset by
 each barrier `run_until` call. Restricting that reset to serial mode makes split and whole
-calls agree. All 17 barrier cases, the two-day saved regression with all features, and all
-12 changed-path Change gate cases pass. The 2k/10/3 seed-69 run repeats hash
-`431285360b638e1b` at workers 1, 4 and 18. The fresh 2k/10/20 barrier archive verifies
-hash `48dcac6f6140a333` and renders with `--no-decisions`. Its iteration-build correctness
-run peaks at 1.46 GiB RSS, verification at 1.72 GiB and rendering at 1.01 GiB, with swap
-flat; these are diagnostics, not release performance gates. Next: classify fallbacks and
-place claims for the other finite resources. SW6 and SW7 remain open; paired behaviour
-and speed gates are not accepted.
+calls agree. The two-day saved regression with all features and all 12 changed-path Change
+gate cases pass. Before encounter claims, the 2k/10/20 barrier archive verifies hash
+`48dcac6f6140a333` and renders with `--no-decisions`. Encounter pools now have keyed
+admission before merge. Speculative requests allocate the minute-start stock; reduced
+allocations and other serial reruns obey their quotas. Refused attempts queue the next-minute
+rejection wait. Location pool debits merge with capacity and first-discovery preflight.
+Qualification exposed a pre-existing expedition merge bug: an insignificant closure removes
+its row, and later rows shift. The merge now preflights changes and closures by expedition ID
+and leaves other companies' updates intact (`c6a988ee4`). All 21 integrated barrier cases,
+the allocation-order case and static determinism checks pass. Independent review of claim
+admission finds no demonstrated P1/P2 defect. The current 2k/10/3 seed-69 runtime repeats
+hash `b3f842e4cd35a3c2` at workers 1, 4 and 18. It reports 2,500 encounter claims, 553 refused
+slots and 2,745 serial reruns, with only two `locations` reruns; the 500/5/60 seed-3 serial
+reference still has hash `bfdc2195e93126fb`. The current 2k/10/20 archive verifies hash
+`a40d8fd0082ef878` and renders with `--no-decisions`. It reports 9,759 claims, 650 refused
+slots and 13,468 reruns, led by `waters` (8,593) and `dwellings` (1,758). All 11 selected
+Change gate cases pass with stable inputs. The iteration correctness run peaks at 1.40 GiB
+RSS and rendering at 0.98 GiB, with no swap growth; these are not release performance gates.
+Next: water-stock claims, then classify the other finite resources and fallbacks. SW6 and SW7 remain open;
+paired behaviour and speed gates are not accepted.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
