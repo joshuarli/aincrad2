@@ -123,7 +123,7 @@ pub struct World {
     #[serde(skip)] pub(crate) presence:Shared<crate::presence::Presence>,
     #[serde(skip)] pub(crate) wanted_board:std::sync::OnceLock<std::sync::Arc<[a2_protocol::WantedEntry]>>,
     #[serde(skip)] pub(crate) episode_company:Shared<crate::attribution::EpisodeCompany>,
-    #[serde(skip)] pub(crate) pending_wakes:Shared<PendingWakes>,
+    #[serde(skip)] pub(crate) pending_wakes:PendingWakes,
     #[serde(skip)] pub(crate) replay_checks:Shared<crate::bridge::ReplayChecks>,
     #[serde(skip)] pub(crate) waiting_parties:Shared<crate::social::WaitingParties>,
     pub combat_metrics:Shared<CombatMetrics>,
@@ -403,7 +403,7 @@ impl World {
         validate_content_functions(content)?;Self::restore_bound(content,battle,world)
     }
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
-        world.pending_wakes=Shared::from(PendingWakes::of(&world.queue));
+        world.pending_wakes=PendingWakes::of(&world.queue);
         world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
@@ -479,10 +479,10 @@ impl World {
     }
     pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.pending_wakes.queued(&event);self.queue.insert((time,self.seq),event);}
     /// Removes the queued events `drop` names, keeping the pending wakes in step.
-    pub(crate) fn unschedule(&mut self,drop:impl Fn(&EventKind)->bool) {let before=self.queue.len();self.queue.retain(|_,event|!drop(event));self.pending_wakes.tracked=self.pending_wakes.tracked.saturating_sub(before-self.queue.len());}
+    pub(crate) fn unschedule(&mut self,drop:impl Fn(&EventKind)->bool) {let before=self.queue.len();self.queue.retain(|_,event|!drop(event));self.pending_wakes.untrack(before-self.queue.len());}
     /// Whether a wake of `player`'s current generation `generation` is queued from now on.
     pub(crate) fn wake_pending(&self,player:PlayerId,generation:u32)->bool {
-        if self.pending_wakes.tracked==self.queue.len()&&self.queue.first_key_value().is_none_or(|((at,_),_)|*at>=self.time) {return self.pending_wakes.counts.contains_key(&(player,generation));}
+        if self.pending_wakes.tracked==self.queue.len()&&self.queue.first_key_value().is_none_or(|((at,_),_)|*at>=self.time) {return self.pending_wakes.holds(player,generation);}
         self.queue.iter().any(|((at,_),event)|*at>=self.time&&matches!(event,EventKind::Wake {player:who,generation:held} if *who==player&&*held==generation))
     }
     pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);self.standing.commitments.seal_all_terminal();}
@@ -1814,20 +1814,34 @@ impl postcard::ser_flavors::Flavor for ByteCount {
 /// How many wakes of each person and generation the queue holds, counted through every
 /// change the simulation makes to it; trusted only while the queue is as long as counted.
 #[derive(Clone,Debug,Default)]
-pub(crate) struct PendingWakes {tracked:usize,counts:BTreeMap<(PlayerId,u32),u32>}
+pub(crate) struct PendingWakes {tracked:usize,settled:Shared<BTreeMap<(PlayerId,u32),u32>>,recent:BTreeMap<(PlayerId,u32),i32>}
 impl PartialEq for PendingWakes {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for PendingWakes {}
 impl PendingWakes {
-    pub(crate) fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes}
+    pub(crate) fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes.settle();wakes}
     pub(crate) fn queued(&mut self,event:&EventKind) {
         self.tracked+=1;
-        if let EventKind::Wake {player,generation}=event {*self.counts.entry((*player,*generation)).or_insert(0)+=1;}
+        if let EventKind::Wake {player,generation}=event {self.shift((*player,*generation),1);}
     }
     pub(crate) fn dequeued(&mut self,event:&EventKind) {
         self.tracked=self.tracked.saturating_sub(1);
-        if let EventKind::Wake {player,generation}=event && let Some(count)=self.counts.get_mut(&(*player,*generation)) {
-            *count-=1;
-            if *count==0 {self.counts.remove(&(*player,*generation));}
+        if let EventKind::Wake {player,generation}=event && self.holds(*player,*generation) {self.shift((*player,*generation),-1);}
+    }
+    pub(crate) fn untrack(&mut self,events:usize) {self.tracked=self.tracked.saturating_sub(events);}
+    pub(crate) fn holds(&self,player:PlayerId,generation:u32)->bool {self.count((player,generation))>0}
+    fn count(&self,key:(PlayerId,u32))->i64 {i64::from(self.settled.get(&key).copied().unwrap_or(0))+i64::from(self.recent.get(&key).copied().unwrap_or(0))}
+    fn shift(&mut self,key:(PlayerId,u32),by:i32) {
+        let entry=self.recent.entry(key).or_insert(0);*entry+=by;
+        if *entry==0 {self.recent.remove(&key);}
+    }
+    /// Folds this world's own changes into the part its company copies share.
+    pub(crate) fn settle(&mut self) {
+        if self.recent.is_empty() {return;}
+        let settled=&mut *self.settled;
+        for (key,by) in std::mem::take(&mut self.recent) {
+            let count=i64::from(settled.get(&key).copied().unwrap_or(0))+i64::from(by);
+            if count==0 {settled.remove(&key);} else {settled.insert(key,u32::try_from(count).expect("a queued wake count is positive"));}
         }
     }
+    pub(crate) fn backing(&self)->u64 {crate::memory::tree_backing(&self.recent)+u64::try_from(size_of::<BTreeMap<(PlayerId,u32),u32>>()+2*size_of::<usize>()).expect("header fits")}
 }
