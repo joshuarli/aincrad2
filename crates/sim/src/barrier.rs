@@ -179,7 +179,6 @@ struct MinuteBase {
     items_len: usize,
     lots_len: usize,
     fights_len: usize,
-    expeditions_len: usize,
     work_count: u32,
     next_episode: u32,
     fight_count: u32,
@@ -196,7 +195,7 @@ impl MinuteBase {
             combat_metrics: (*world.combat_metrics).clone(), misinformation_metrics: (*world.misinformation_metrics).clone(),
             chronicle_len: world.chronicle.len(), propagation_len: world.propagation.len(),
             decision_queue: world.decision_queue.clone(), items_len: world.items.len(), lots_len: world.lots.len(),
-            fights_len: world.fights.len(), expeditions_len: world.expeditions.len(), work_count: world.work.count,
+            fights_len: world.fights.len(), work_count: world.work.count,
             next_episode: world.next_episode, fight_count: world.fight_count, expedition_count: world.expedition_count, seq: world.seq,
             made_best: world.made_best, ended: world.ended.clone(),
         }
@@ -458,6 +457,22 @@ impl World {
         let work = if changed.contains("work") { Some(WorkAddition::of(base, copy)?) } else { None };
         if changed.contains("items") && !prefix_mergeable(&self.items, &base.shared.items, &copy.items) { return Err("items"); }
         if changed.contains("lots") && !prefix_mergeable(&self.lots, &base.shared.lots, &copy.lots) { return Err("lots"); }
+        let mut expedition_rows=Vec::new();
+        let mut removed_expeditions=Vec::new();
+        if changed.contains("expeditions") {
+            for (index,after) in copy.expeditions.iter().enumerate() {
+                let before=base.shared.expeditions.binary_search_by_key(&after.id,|expedition|expedition.id).ok().map(|at|&base.shared.expeditions[at]);
+                if before==Some(after) {continue;}
+                if before.is_some()&&self.expedition(after.id)!=before {return Err("expeditions");}
+                expedition_rows.push(index);
+            }
+            for before in base.shared.expeditions.iter().filter(|expedition|expedition.ended.is_none()) {
+                if copy.expedition(before.id).is_none() {
+                    if self.expedition(before.id)!=Some(before) {return Err("expeditions");}
+                    removed_expeditions.push(before.id);
+                }
+            }
+        }
         let mut parties=Vec::new();
         if changed.contains("parties") {
             if self.parties.len()!=base.shared.parties.len()||copy.parties.len()!=base.shared.parties.len() {return Err("parties");}
@@ -510,7 +525,7 @@ impl World {
         if changed.contains("items") { self.absorb_items(base, copy); }
         if changed.contains("lots") { self.absorb_lots(base, copy); }
         if changed.contains("fights") { self.absorb_fights(base, copy); }
-        if changed.contains("expeditions") || changed.contains("told") { self.absorb_expeditions(base, copy); }
+        if changed.contains("expeditions") || changed.contains("told") { self.absorb_expeditions(copy,&expedition_rows,&removed_expeditions); }
         if let Some(outings) = outings { self.outings = Shared::from(outings); }
         if let Some(work) = work { self.absorb_work(copy, work); }
         if changed.contains("first_made") {
@@ -600,13 +615,12 @@ impl World {
         self.fights = Shared::from(fights);
     }
 
-    /// Keeps every expedition either side retained, then trims to the pack's rules while
-    /// keeping the told ids exactly those whose logs are kept.
-    fn absorb_expeditions(&mut self, base: &MinuteBase, copy: &World) {
+    fn absorb_expeditions(&mut self, copy: &World,rows:&[usize],removed:&[a2_base::ids::ExpeditionId]) {
         let mut by_id: BTreeMap<u32, crate::expedition::Expedition> = self.expeditions.iter().map(|expedition| (expedition.id.0, expedition.clone())).collect();
-        for (at, expedition) in copy.expeditions.iter().enumerate() {
-            if at < base.expeditions_len { if *expedition != base.shared.expeditions[at] { by_id.insert(expedition.id.0, expedition.clone()); } }
-            else { by_id.insert(expedition.id.0, expedition.clone()); }
+        for id in removed {by_id.remove(&id.0);}
+        for index in rows {
+            let expedition=&copy.expeditions[*index];
+            by_id.insert(expedition.id.0,expedition.clone());
         }
         let mut told: BTreeMap<u32, ()> = self.told.iter().chain(copy.told.iter()).map(|id| (id.0, ())).collect();
         let mut expeditions: Vec<_> = by_id.into_values().collect();
@@ -1000,6 +1014,51 @@ mod tests {
         let changed=super::changed_fields(&base,&copy);
         assert_eq!(world.absorb_company(&base,&mut copy,&changed,&mut effects),Err("parties"));
         assert_eq!(world.hash(),before);
+    }
+
+    #[test]
+    fn an_expedition_conflict_refuses_before_writing_people() {
+        use a2_base::ids::PlayerId;
+        let mut world=world(2,3);
+        let origin=world.players[0].body.location;
+        world.begin_expedition(PlayerId(0),&[PlayerId(0)],origin);
+        let mut copy=world.company_copy_for(PlayerId(0));
+        let base=super::MinuteBase::of(&world);
+        copy.expedition_home(PlayerId(0));
+        let mut work=copy.finish_company_work_checked().unwrap();
+        world.expedition_takings(PlayerId(0),7);
+        let before=world.hash();
+        let changed=super::changed_fields(&base,&copy);
+        assert_eq!(world.absorb_company(&base,&mut copy,&changed,&mut work),Err("expeditions"));
+        assert_eq!(world.hash(),before);
+    }
+
+    #[test]
+    fn closing_a_pruned_expedition_preserves_other_companies_updates() {
+        use a2_base::ids::PlayerId;
+        for reverse in [false,true] {
+            let mut world=world(2,3);
+            let origin=world.players[0].body.location;
+            for person in [PlayerId(0),PlayerId(1)] {world.begin_expedition(person,&[person],origin);}
+            let mut expected=world.clone();
+            expected.expedition_takings(PlayerId(1),7);expected.expedition_home(PlayerId(0));
+            expected.validate_expeditions().unwrap();
+            let mut first=world.company_copy_for(PlayerId(1));
+            let mut second=world.company_copy_for(PlayerId(0));
+            let base=super::MinuteBase::of(&world);
+            first.expedition_takings(PlayerId(1),7);second.expedition_home(PlayerId(0));
+            assert_eq!(second.expeditions.len(),1);
+            let first_work=first.finish_company_work_checked().unwrap();
+            let second_work=second.finish_company_work_checked().unwrap();
+            let mut copies=vec![(first,first_work),(second,second_work)];
+            if reverse {copies.reverse();}
+            for (mut copy,mut work) in copies {
+                let changed=super::changed_fields(&base,&copy);
+                world.absorb_company(&base,&mut copy,&changed,&mut work).unwrap();
+            }
+            world.validate_expeditions().unwrap();
+            assert_eq!(world.hash(),expected.hash());
+        }
     }
 
     #[test]
