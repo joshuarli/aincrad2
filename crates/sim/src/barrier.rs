@@ -656,28 +656,33 @@ impl World {
     }
 
     fn absorb_expeditions(&mut self, copy: &World,rows:&[usize],removed:&[a2_base::ids::ExpeditionId]) {
-        let mut by_id: BTreeMap<u32, crate::expedition::Expedition> = self.expeditions.iter().map(|expedition| (expedition.id.0, expedition.clone())).collect();
-        for id in removed {by_id.remove(&id.0);}
+        let mut told: Vec<u32> = self.told.iter().chain(copy.told.iter()).map(|id| id.0).collect();
+        told.sort_unstable();
+        told.dedup();
+        let untell = |told: &mut Vec<u32>, id: u32| if let Ok(at) = told.binary_search(&id) { told.remove(at); };
+        let expeditions = &mut *self.expeditions;
+        for id in removed { if let Ok(at) = expeditions.binary_search_by_key(id, |expedition| expedition.id) { expeditions.remove(at); } }
         for index in rows {
-            let expedition=&copy.expeditions[*index];
-            by_id.insert(expedition.id.0,expedition.clone());
+            let expedition = &copy.expeditions[*index];
+            match expeditions.binary_search_by_key(&expedition.id, |held| held.id) {
+                Ok(at) => expeditions[at].clone_from(expedition),
+                Err(at) => expeditions.insert(at, expedition.clone()),
+            }
         }
-        let mut told: BTreeMap<u32, ()> = self.told.iter().chain(copy.told.iter()).map(|id| (id.0, ())).collect();
-        let mut expeditions: Vec<_> = by_id.into_values().collect();
-        for expedition in &mut expeditions {
+        for expedition in expeditions.iter_mut() {
             let id = expedition.id.0;
             if expedition.ended.is_some() {
-                if expedition.detail.is_none() { told.remove(&id); }
-                else if !told.contains_key(&id) { expedition.detail = None; }
+                if expedition.detail.is_none() { untell(&mut told, id); }
+                else if told.binary_search(&id).is_err() { expedition.detail = None; }
             } else {
-                told.remove(&id);
+                untell(&mut told, id);
             }
         }
         let told_limit = usize::from(self.content.expeditions.told);
         while told.len() > told_limit {
-            let least = expeditions.iter().filter(|expedition| told.contains_key(&expedition.id.0))
+            let least = expeditions.iter().filter(|expedition| told.binary_search(&expedition.id.0).is_ok())
                 .min_by_key(|expedition| (expedition.significance, expedition.id)).map(|expedition| expedition.id.0).expect("a told expedition is kept");
-            told.remove(&least);
+            untell(&mut told, least);
             if let Some(expedition) = expeditions.iter_mut().find(|expedition| expedition.id.0 == least) { expedition.detail = None; }
         }
         let kept = usize::from(self.content.expeditions.kept);
@@ -685,11 +690,9 @@ impl World {
             let least = expeditions.iter().filter(|expedition| expedition.ended.is_some())
                 .min_by_key(|expedition| (expedition.significance, expedition.id)).map(|expedition| expedition.id.0).expect("ended expeditions are kept");
             expeditions.retain(|expedition| expedition.id.0 != least);
-            told.remove(&least);
+            untell(&mut told, least);
         }
-        self.expeditions = Shared::from(expeditions);
-        let told: Vec<a2_base::ids::ExpeditionId> = told.into_keys().map(a2_base::ids::ExpeditionId).collect();
-        self.told = Shared::from(told);
+        self.told = Shared::from(told.into_iter().map(a2_base::ids::ExpeditionId).collect::<Vec<_>>());
     }
 
     fn absorb_work(&mut self, copy: &World, work: WorkAddition) {
