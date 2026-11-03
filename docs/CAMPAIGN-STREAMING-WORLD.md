@@ -20,8 +20,8 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: SW0, SW1, SW5, SW2, SW3, SW4. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW6** barrier runtime by P8e's steps. It spans several sessions.
+Last accepted: SW0, SW1, SW5, SW2, SW3, SW4, SW6. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). Next: **SW7**, blocked on barrier speed (below). SW6 history:
 Done: the census and provisional ids (`51408691e`); the cheaply copied world (`f7ab4ef2b`,
 `eba617373`, `dfda03117`): `World::company_copy` and `settle_copies`, per-person fields as
 `ByPerson` overlays, the chronicle, event queue and service log as a shared base plus the copy's
@@ -149,8 +149,20 @@ Water stock now has keyed claims too: the 2k/10/3 seed-69 runtime repeats hash
 reruns, none of them `waters` (759 before); the 500/5/60 seed-3 serial reference is
 unchanged. The 2k/10/20 archive verifies hash `5a81cd24af8e8c8f` and renders with
 `--no-decisions`; its reruns fall from 13,468 to 9,302, led by `standing` (3,834), `dwellings`
-(1,518) and `outsider` (1,281). Next: classify those and the other finite resources. SW6 and SW7 remain open;
-paired behaviour and speed gates are not accepted.
+(1,518) and `outsider` (1,281).
+SW6 accepted: the worker-count, never-meet, join and claim fixtures pass, the full `a2-sim`
+suite passes, and `sim/scheduler-apply --tier change` passes all eight cases with stable inputs.
+SW7 speed is the open problem. On 2k/10/20 seed 69 the serial run takes 25.5 s; barrier mode
+took 62.3 s on four workers and 87.9 s on one. Lazy barrier fame capture, in-place expedition
+merges, shared settled pending wakes and a read-only open-commitment index bring one worker to
+56.1 s and cut reruns to 6,267 (`standing` 3,834 to 8); the 2k/10/3 hash is
+`c587ea467aefce60` at workers 1, 4 and 18. Four workers then take 40.9 s (host busy; indicative).
+A four-worker profile puts 69 percent of the main thread outside the parallel section: delivery of
+deferred acts on the merged world (23 percent, chiefly commitment replies settling their
+obligations), dropping copies' private clones of shared tables (8 percent), `settle_copies` and
+the fame flush. That serial remainder alone exceeds the whole serial run, so the 2.5× gate
+needs cross-company commitment work and copy-on-write tables moved off the merge path, not
+further tuning. Paired behaviour is not yet run.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
@@ -165,7 +177,7 @@ is thin, and day start (2.7 percent) and tavern sessions (1.7 percent) are the s
 move first if SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design
 and have `invariant_error: null`.
 
-Resume: `Execute SW6 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Resume: `Execute SW7 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
