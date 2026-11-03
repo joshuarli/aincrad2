@@ -90,6 +90,14 @@ Five interleaved serial 500/5/60 seed-3 pairs keep hash `9479fef13a59e244`: medi
 peak RSS 281.2 MiB on either side, within the 10 percent and 1 GiB budgets.
 All readiness checks pass and swap stays flat. The optimized all-feature simulation suite
 passes (1,379 passed, 3 ignored), as do seven weekly-flow and ten economy-marker cases.
+Propagation now shares its chunk table and unsealed prefix between company copies, with
+private appended records and unchanged sequence bytes. Five interleaved 2k/10/3 release
+pairs against the ledger build retain the hash: peak RSS 1,520.5 / 1,412.3 MiB, median
+wall 7.64 / 7.61 s (ranges 7.55-8.12 / 7.29-8.20), with no measurable elapsed improvement.
+Five serial 500/5/60 pairs retain the reference hash: median wall 25.17 / 25.18 s
+(ranges 24.66-25.56 / 24.54-27.40), peak RSS 281.9 / 271.0 MiB. Readiness checks pass
+and swap stays flat. The six propagation cases and nine barrier cases pass; independent
+review finds no demonstrated P1/P2 defect.
 Next: classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor

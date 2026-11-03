@@ -63,7 +63,7 @@ impl World {
             expedition_count:expedition_count.clone(),
             told:told.clone(),
             outings:outings.clone(),
-            propagation:propagation.clone(),
+            propagation:propagation.copy(),
             storylet_cooldowns:storylet_cooldowns.clone(),
             ended:ended.clone(),
             input_log:input_log.clone(),
@@ -120,5 +120,5 @@ impl World {
         }
     }
     /// Owns everything this world shares again, once every copy of it is gone.
-    pub fn settle_copies(&mut self) { self.ledger.settle(); self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.external_consent.settle(); self.encounter_owners.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
+    pub fn settle_copies(&mut self) { self.ledger.settle(); self.propagation.settle(); self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.external_consent.settle(); self.encounter_owners.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
 }

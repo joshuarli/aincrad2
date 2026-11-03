@@ -525,7 +525,9 @@ rare kinds and those the world's state still names stay resident, which is all t
 by reference, and `ChronicleLog::held` reads the sealed ones back for the hash, snapshots, checkpoint
 digests and the saved history. A floor's checkpoint is written as its boss falls
 (`World::run_until_floor_falls` stops once that minute has settled), so saving a run replays nothing. `World.propagation` uses `PropagationHistory`, which seals 4,096
-records into independently compressed chunks. Its sequence serialization remains the
+records into independently compressed chunks. Company copies share both the chunk table and
+the unsealed prefix, append their own suffix, and return that suffix for placement at the barrier.
+After the copies are gone, the world takes back its unsealed prefix. Its sequence serialization remains the
 flat `Vec<PropagationRecord>` sequence, so snapshots and `propagation.bin` keep their
 existing postcard bytes. The in-memory field's Rust type changes. A daily, final or floor
 checkpoint (`A2C2`) is a head (the world's

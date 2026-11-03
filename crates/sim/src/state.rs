@@ -304,11 +304,11 @@ const PROPAGATION_COMPRESSION_LEVEL:i32=1;
 struct PropagationChunk {records:usize,decoded_bytes:usize,compressed:bool,bytes:std::sync::Arc<[u8]>}
 
 #[derive(Clone,Default)]
-pub struct PropagationHistory {chunks:Vec<PropagationChunk>,pending:Vec<PropagationRecord>,len:usize}
+pub struct PropagationHistory {chunks:std::sync::Arc<Vec<PropagationChunk>>,shared_pending:Option<std::sync::Arc<Vec<PropagationRecord>>>,pending:Vec<PropagationRecord>,len:usize}
 
 impl std::fmt::Debug for PropagationHistory {
     fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {
-        formatter.debug_struct("PropagationHistory").field("len",&self.len).field("chunks",&self.chunks.len()).field("pending",&self.pending.len()).finish()
+        formatter.debug_struct("PropagationHistory").field("len",&self.len).field("chunks",&self.chunks.len()).field("pending",&(self.shared_pending().len()+self.pending.len())).finish()
     }
 }
 
@@ -321,11 +321,32 @@ impl PropagationHistory {
     pub fn len(&self)->usize {self.len}
     pub fn is_empty(&self)->bool {self.len==0}
     pub fn clear(&mut self) {*self=Self::default();}
+    /// Shares the sealed chunks and the current unsealed prefix; appends stay in each copy.
+    pub fn copy(&mut self)->Self {
+        if self.shared_pending.is_none()||!self.pending.is_empty() {
+            let mut pending=self.take_pending();
+            pending.append(&mut self.pending);
+            self.shared_pending=Some(std::sync::Arc::new(pending));
+        }
+        Self {chunks:std::sync::Arc::clone(&self.chunks),shared_pending:self.shared_pending.clone(),pending:Vec::new(),len:self.len}
+    }
+    /// Takes back the unsealed prefix after all company copies have gone.
+    pub fn settle(&mut self) {
+        let Some(shared)=self.shared_pending.take() else {return;};
+        let mut pending=std::sync::Arc::try_unwrap(shared).unwrap_or_else(|_|panic!("propagation settles only after its copies are gone"));
+        pending.append(&mut self.pending);
+        self.pending=pending;
+    }
+    fn shared_pending(&self)->&[PropagationRecord] {self.shared_pending.as_deref().map_or(&[],Vec::as_slice)}
+    fn unsealed(&self)->PropagationTail<'_> {self.shared_pending().iter().chain(self.pending.iter())}
+    fn take_pending(&mut self)->Vec<PropagationRecord> {
+        self.shared_pending.take().map_or_else(Vec::new,std::sync::Arc::unwrap_or_clone)
+    }
     pub fn push(&mut self,record:PropagationRecord) {
-        if self.pending.capacity()==0 {self.pending.reserve_exact(PROPAGATION_CHUNK_RECORDS);}
+        if self.shared_pending.is_none()&&self.pending.capacity()==0 {self.pending.reserve_exact(PROPAGATION_CHUNK_RECORDS);}
         self.pending.push(record);
         self.len=self.len.checked_add(1).expect("propagation length fits usize");
-        if self.pending.len()==PROPAGATION_CHUNK_RECORDS {self.seal_pending();}
+        if self.shared_pending().len()+self.pending.len()==PROPAGATION_CHUNK_RECORDS {self.seal_pending();}
     }
     pub fn get(&self,index:usize)->Option<PropagationRecord> {
         if index>=self.len {return None;}
@@ -335,7 +356,9 @@ impl PropagationHistory {
         if end>self.len {return None;}
         let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
         let pending=end.saturating_sub(chunked);
-        if let Some(offset)=self.pending.get(..pending).and_then(|records|records.iter().rposition(&mut matches)) {return Some(chunked+offset);}
+        let shared=self.shared_pending();
+        if let Some(offset)=self.pending[..pending.saturating_sub(shared.len())].iter().rposition(&mut matches) {return Some(chunked+shared.len()+offset);}
+        if let Some(offset)=shared[..pending.min(shared.len())].iter().rposition(&mut matches) {return Some(chunked+offset);}
         let full=end.min(chunked)/PROPAGATION_CHUNK_RECORDS;
         let partial=end.min(chunked)%PROPAGATION_CHUNK_RECORDS;
         if partial>0 {
@@ -346,7 +369,7 @@ impl PropagationHistory {
     }
     pub fn reader(&self)->PropagationReader<'_> {PropagationReader {history:self,cached:None}}
     pub fn iter(&self)->PropagationIter<'_> {
-        PropagationIter {chunks:self.chunks.iter(),pending:Vec::new().into_iter().skip(0),tail:self.pending.iter().skip(0),remaining:self.len}
+        PropagationIter {chunks:self.chunks.iter(),pending:Vec::new().into_iter().skip(0),tail:self.unsealed().skip(0),remaining:self.len}
     }
     /// The records a company's copy added after `from`, for the barrier to place and merge.
     pub fn records_since(&self,from:usize)->Vec<PropagationRecord> {self.iter().skip(from).collect()}
@@ -354,7 +377,15 @@ impl PropagationHistory {
     pub fn take_since(&mut self,from:usize)->Vec<PropagationRecord> {
         let chunked=self.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits");
         if from>=chunked {
-            let start=from-chunked;let tail=self.pending.split_off(start);
+            let start=from-chunked;
+            let shared=self.shared_pending().len();
+            let tail=if start>=shared {self.pending.split_off(start-shared)}else {
+                let mut pending=self.take_pending();
+                let mut tail=pending.split_off(start);
+                tail.append(&mut self.pending);
+                self.shared_pending=Some(std::sync::Arc::new(pending));
+                tail
+            };
             self.len=self.len.checked_sub(tail.len()).expect("the history holds the tail");
             return tail;
         }
@@ -367,13 +398,13 @@ impl PropagationHistory {
         if start<chunked {
             let chunk=start/PROPAGATION_CHUNK_RECORDS;
             let offset=start%PROPAGATION_CHUNK_RECORDS;
-            Some(PropagationIter {chunks:self.chunks[chunk+1..].iter(),pending:self.chunks[chunk].decode().into_iter().skip(offset),tail:self.pending.iter().skip(0),remaining:self.len-start})
+            Some(PropagationIter {chunks:self.chunks[chunk+1..].iter(),pending:self.chunks[chunk].decode().into_iter().skip(offset),tail:self.unsealed().skip(0),remaining:self.len-start})
         } else {
-            Some(PropagationIter {chunks:self.chunks[self.chunks.len()..].iter(),pending:Vec::new().into_iter().skip(0),tail:self.pending.iter().skip(start-chunked),remaining:self.len-start})
+            Some(PropagationIter {chunks:self.chunks[self.chunks.len()..].iter(),pending:Vec::new().into_iter().skip(0),tail:self.unsealed().skip(start-chunked),remaining:self.len-start})
         }
     }
     pub fn iter_rev(&self)->PropagationIterRev<'_> {
-        PropagationIterRev {chunks:self.chunks.iter().rev(),pending:Vec::new().into_iter().rev(),tail:self.pending.iter().rev(),remaining:self.len}
+        PropagationIterRev {chunks:self.chunks.iter().rev(),pending:Vec::new().into_iter().rev(),tail:self.unsealed().rev(),remaining:self.len}
     }
     pub fn prefix_eq(&self,other:&Self,len:usize)->bool {
         len<=self.len&&len<=other.len&&self.iter().take(len).eq(other.iter().take(len))
@@ -382,23 +413,27 @@ impl PropagationHistory {
         if len>self.len {return None;}
         let full=(len/PROPAGATION_CHUNK_RECORDS).min(self.chunks.len());
         let shared=full*PROPAGATION_CHUNK_RECORDS;
-        let mut prefix=Self {chunks:self.chunks[..full].to_vec(),pending:Vec::new(),len:shared};
+        let mut prefix=Self {chunks:std::sync::Arc::new(self.chunks[..full].to_vec()),shared_pending:None,pending:Vec::new(),len:shared};
         for record in self.iter_from(shared)?.take(len-shared) {prefix.push(record);}
         Some(prefix)
     }
     pub fn allocation_bytes(&self)->u64 {
-        let records=self.pending.capacity().checked_mul(std::mem::size_of::<PropagationRecord>()).expect("propagation allocation fits");
+        let records=(self.pending.capacity()+self.shared_pending.as_ref().map_or(0,|pending|pending.capacity())).checked_mul(std::mem::size_of::<PropagationRecord>()).expect("propagation allocation fits");
         let chunks=self.chunks.capacity().checked_mul(std::mem::size_of::<PropagationChunk>()).expect("propagation allocation fits");
         let compressed=self.chunks.iter().map(|chunk|chunk.bytes.len()).sum::<usize>();
-        u64::try_from(records.checked_add(chunks).and_then(|bytes|bytes.checked_add(compressed)).expect("propagation allocation fits")).expect("propagation allocation fits")
+        let shared=std::mem::size_of::<[usize;2]>()+std::mem::size_of::<Vec<PropagationChunk>>()
+            +self.shared_pending.as_ref().map_or(0,|_|std::mem::size_of::<[usize;2]>()+std::mem::size_of::<Vec<PropagationRecord>>());
+        u64::try_from(records.checked_add(chunks).and_then(|bytes|bytes.checked_add(compressed)).and_then(|bytes|bytes.checked_add(shared)).expect("propagation allocation fits")).expect("propagation allocation fits")
     }
     fn seal_pending(&mut self) {
-        if self.pending.is_empty() {return;}
-        let raw=postcard::to_allocvec(&self.pending).expect("propagation records serialize");
+        if self.pending.is_empty()&&self.shared_pending().is_empty() {return;}
+        let mut pending=self.take_pending();
+        if pending.is_empty() {pending=std::mem::take(&mut self.pending);}else {pending.append(&mut self.pending);}
+        let raw=postcard::to_allocvec(&pending).expect("propagation records serialize");
         let decoded_bytes=raw.len();
         let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
         let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
-        self.chunks.push(PropagationChunk {records:self.pending.len(),decoded_bytes,compressed,bytes:bytes.into()});
+        std::sync::Arc::make_mut(&mut self.chunks).push(PropagationChunk {records:pending.len(),decoded_bytes,compressed,bytes:bytes.into()});
         self.pending=Vec::new();
     }
 }
@@ -408,7 +443,7 @@ impl PropagationReader<'_> {
     pub fn get(&mut self,index:usize)->Option<&PropagationRecord> {
         if index>=self.history.len {return None;}
         let chunked=self.history.chunks.len().checked_mul(PROPAGATION_CHUNK_RECORDS).expect("propagation length fits usize");
-        if index>=chunked {return self.history.pending.get(index-chunked);}
+        if index>=chunked {let at=index-chunked;let shared=self.history.shared_pending();return if at<shared.len() {shared.get(at)}else {self.history.pending.get(at-shared.len())};}
         let chunk=index/PROPAGATION_CHUNK_RECORDS;
         if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=chunk) {self.cached=Some((chunk,self.history.chunks[chunk].decode()));}
         self.cached.as_ref().and_then(|(_,records)|records.get(index%PROPAGATION_CHUNK_RECORDS))
@@ -448,7 +483,9 @@ impl<'de> Deserialize<'de> for PropagationHistory {
     }
 }
 
-pub struct PropagationIter<'a> {chunks:std::slice::Iter<'a,PropagationChunk>,pending:std::iter::Skip<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Skip<std::slice::Iter<'a,PropagationRecord>>,remaining:usize}
+type PropagationTail<'a>=std::iter::Chain<std::slice::Iter<'a,PropagationRecord>,std::slice::Iter<'a,PropagationRecord>>;
+
+pub struct PropagationIter<'a> {chunks:std::slice::Iter<'a,PropagationChunk>,pending:std::iter::Skip<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Skip<PropagationTail<'a>>,remaining:usize}
 impl Iterator for PropagationIter<'_> {
     type Item=PropagationRecord;
     fn next(&mut self)->Option<Self::Item> {
@@ -463,7 +500,7 @@ impl Iterator for PropagationIter<'_> {
 }
 impl ExactSizeIterator for PropagationIter<'_> {}
 
-pub struct PropagationIterRev<'a> {chunks:std::iter::Rev<std::slice::Iter<'a,PropagationChunk>>,pending:std::iter::Rev<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Rev<std::slice::Iter<'a,PropagationRecord>>,remaining:usize}
+pub struct PropagationIterRev<'a> {chunks:std::iter::Rev<std::slice::Iter<'a,PropagationChunk>>,pending:std::iter::Rev<std::vec::IntoIter<PropagationRecord>>,tail:std::iter::Rev<PropagationTail<'a>>,remaining:usize}
 impl Iterator for PropagationIterRev<'_> {
     type Item=PropagationRecord;
     fn next(&mut self)->Option<Self::Item> {
@@ -551,6 +588,41 @@ mod propagation_tests {
         assert_eq!(postcard::from_bytes::<PropagationHistory>(&bytes).unwrap(),records);
         assert_eq!(postcard::from_bytes::<Vec<PropagationRecord>>(&bytes).unwrap(),records.iter().collect::<Vec<_>>());
         assert_eq!(postcard::from_bytes::<Vec<OriginalPropagationRecord>>(&postcard::to_allocvec(&records).unwrap()).unwrap(),originals);
+    }
+
+    #[test]
+    fn propagation_copies_keep_their_prefix_when_another_copy_seals_or_appends() {
+        let records:Vec<_>=(0..PROPAGATION_CHUNK_RECORDS*2+3).map(|index|PropagationRecord::new(SimTime(u32::try_from(index).unwrap()),PlayerId(0),FactKey {kind:FactKindId(1),a:0,b:0},2,Permille::ONE,Source::Observed,0)).collect();
+        for length in [0,3,PROPAGATION_CHUNK_RECORDS-1,PROPAGATION_CHUNK_RECORDS+3] {
+            let mut history:PropagationHistory=records[..length].iter().cloned().collect();
+            let mut first=history.copy();
+            let mut second=history.copy();
+            for record in &records[length..] {first.push(record.clone());}
+            second.push(records[length].clone());
+            let later=second.copy();
+            assert_eq!(later.iter().collect::<Vec<_>>(),records[..length+1]);
+            drop(later);
+            assert_eq!(history.iter().collect::<Vec<_>>(),records[..length]);
+            assert_eq!(first.iter().collect::<Vec<_>>(),records);
+            assert_eq!(second.iter().collect::<Vec<_>>(),records[..length+1]);
+            assert_eq!(first.take_since(length),records[length..]);
+            assert_eq!(first.iter().collect::<Vec<_>>(),records[..length]);
+            for state in [&history,&first,&second] {
+                let expected=&records[..state.len()];
+                assert_eq!(state.iter_rev().collect::<Vec<_>>(),expected.iter().rev().cloned().collect::<Vec<_>>());
+                assert_eq!(postcard::to_allocvec(state).unwrap(),postcard::to_allocvec(expected).unwrap());
+                for end in [0,length,state.len()] {
+                    assert_eq!(state.rposition_before(end,|_|true),end.checked_sub(1));
+                    assert_eq!(state.iter_from(end).unwrap().collect::<Vec<_>>(),expected[end..]);
+                }
+                let mut reader=state.reader();
+                for (index,record) in expected.iter().enumerate() {assert_eq!(reader.get(index),Some(record));}
+            }
+            drop(first);drop(second);
+            history.push(records[length].clone());
+            history.settle();history.settle();
+            assert_eq!(history.iter().collect::<Vec<_>>(),records[..length+1]);
+        }
     }
 
     #[test]
