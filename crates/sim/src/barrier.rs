@@ -23,6 +23,11 @@ pub struct BarrierState {
     pub fell_back: u64,
     pub fallback_fields: BTreeMap<&'static str, u64>,
     pub late_decisions: u64,
+    pub claims: u64,
+    pub claim_refusals: u64,
+    pub deliveries: u64,
+    pub delivery_refusals: u64,
+    pub(crate) decisions_at: Option<SimTime>,
     /// Whether a minute's companies are running or its effects are being delivered.
     pub minute_active: bool,
     /// Holders whose name contributions this minute changed, with what they lent at its start.
@@ -257,19 +262,15 @@ impl World {
             if let Some(before) = stop_after_fallen && self.decision_queue.is_empty()
                 && self.queue.first_key_value().is_none_or(|((at, _), _)| *at > self.time) && self.floor_bosses_fallen() > before { stopped = true; break; }
             let next_queue = self.queue.first_key_value().map(|((at, _), _)| *at);
-            let due_decisions = !self.decision_queue.is_empty();
-            if !due_decisions && next_queue.is_none_or(|at| at > until) {
+            let next_decision = (!self.decision_queue.is_empty()).then_some(self.barrier.decisions_at.unwrap_or(self.time));
+            let next = next_queue.into_iter().chain(next_decision).min();
+            if next.is_none_or(|at| at > until) {
                 if self.time < until { self.move_clock(until); }
                 break;
             }
-            if let Some(at) = next_queue && at > self.time && at <= until { self.move_clock(at); }
+            if let Some(at) = next && at > self.time { self.move_clock(at); }
             if self.time > until { break; }
             work = work.saturating_add(self.barrier_minute());
-            if self.queue.first_key_value().is_some_and(|((at, _), _)| *at <= self.time) { continue; }
-            if !self.decision_queue.is_empty() {
-                let next = SimTime(self.time.0.checked_add(1).expect("barrier minute fits"));
-                if next <= until { self.move_clock(next); } else { break; }
-            }
         }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         (work, stopped)
@@ -298,7 +299,10 @@ impl World {
                 event => { self.dispatch_event(due, seq, event); work = work.saturating_add(1); }
             }
         }
-        let due = std::mem::take(&mut self.decision_queue);
+        let due = if self.barrier.decisions_at.is_none_or(|at|at<=minute) {
+            self.barrier.decisions_at=None;
+            std::mem::take(&mut self.decision_queue)
+        } else {Vec::new()};
         for player in due {
             work = work.saturating_add(1);
             let leader = self.acting_company(player);
@@ -356,7 +360,17 @@ impl World {
             }
         }
         for company in &deliveries { for (holder, before) in &company.fame { self.barrier.fame_holders.entry(*holder).or_insert_with(|| before.clone()); } }
-        for company in deliveries { self.deliver_company_effects(*company); }
+        let mut purchases = Vec::new();
+        for mut company in deliveries {
+            purchases.append(&mut company.purchases);
+            let report = self.deliver_company_effects(*company);
+            self.barrier.deliveries = self.barrier.deliveries.checked_add(report.delivered).expect("delivery count fits");
+            self.barrier.delivery_refusals = self.barrier.delivery_refusals.checked_add(report.refused).expect("refusal count fits");
+        }
+        self.deliver_purchase_claims(purchases);
+        if !self.decision_queue.is_empty() {
+            self.barrier.decisions_at=Some(SimTime(minute.0.checked_add(1).expect("barrier minute fits")));
+        }
         self.flush_fame_holders();
         self.barrier.minute_active = false;
         self.settle_copies();
@@ -803,6 +817,7 @@ pub use census::*;
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
     use a2_base::SimTime;
 
     use crate::world::World;
@@ -813,6 +828,68 @@ mod tests {
         content.population.cast = false;
         content.resolve_runtime().unwrap();
         World::new(&content, crate::combat::tests::battle_pack(), seed)
+    }
+
+    #[test]
+    fn the_last_estate_item_has_one_keyed_buyer_and_one_counted_refusal() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Act, Action, Good, Turn};
+        let mut winners = BTreeSet::new();
+        for seed in 0..8 {
+            let mut world = world(3, seed);
+            world.queue.clear();
+            let dwelling = world.content.dwellings.iter().find(|home|world.content.vendors.iter().any(|vendor|vendor.location==home.location&&!vendor.smith)).unwrap().clone();
+            let vendor = world.content.vendors.iter().find(|vendor|vendor.location==dwelling.location&&!vendor.smith).unwrap().id;
+            let item = world.players[0].weapon.unwrap();
+            let kind = world.items[item.index()].kind;
+            world.transfer_item(item,crate::state::ItemOwner::Dwelling(dwelling.id));
+            world.dwellings[dwelling.id.index()].sale.push(crate::life::home::SaleLot {of:PlayerId(0),good:Good::Item {item},price:100});
+            world.continuations=vec![None;3].into();
+            for person in [PlayerId(1), PlayerId(2)] {
+                world.players[person.index()].body.location=dwelling.location;
+                world.players[person.index()].wallet=1000;
+                world.continuations[person.index()]=Some(Box::new(crate::company_effects::Continuation {
+                    turn:Turn {acts:vec![Act::Buy {vendor,item:kind,qty:1}],action:Action::Wait {minutes:10}},
+                    uses:Vec::new(),scope:crate::company_effects::TurnScope::Ordinary,gate:None,
+                }));
+            }
+            world.decision_queue=vec![PlayerId(2),PlayerId(1)];
+            let mut other=world.clone();
+            other.decision_queue.reverse();
+            world.enable_barrier_with(1).unwrap();
+            other.enable_barrier_with(4).unwrap();
+            world.run_until(SimTime(0));
+            other.run_until(SimTime(0));
+            assert_eq!(world.hash(),other.hash());
+            assert_eq!(world.barrier.claims,2);
+            assert_eq!(world.barrier.claim_refusals,1);
+            assert!(world.dwellings[dwelling.id.index()].sale.is_empty());
+            let crate::state::ItemOwner::Player(winner)=world.items[item.index()].owner else {panic!("one buyer owns the item")};
+            winners.insert(winner);
+            let loser=if winner==PlayerId(1) {PlayerId(2)} else {PlayerId(1)};
+            assert_eq!(world.players[loser.index()].wallet,1000);
+            assert_eq!(world.players[loser.index()].failures,vec![a2_protocol::Failure::MissingItems]);
+            assert!(world.players[winner.index()].wallet<1000);
+            world.run_until(SimTime(1));
+            let wait=world.players[loser.index()].activity.as_ref().unwrap();
+            assert_eq!(wait.started,SimTime(1));
+            assert_eq!(wait.action,Action::Wait {minutes:world.content.world_physics.rejected_turn_wait_minutes});
+        }
+        assert_eq!(winners,BTreeSet::from([PlayerId(1),PlayerId(2)]));
+    }
+
+    #[test]
+    fn bounded_calls_preserve_the_barrier_schedule() {
+        let mut whole=world(8,3);
+        let mut bounded=whole.clone();
+        whole.enable_barrier_with(1).unwrap();
+        bounded.enable_barrier_with(4).unwrap();
+        let until=SimTime(240);
+        whole.run_until(until);
+        while bounded.time<until {
+            bounded.advance_bounded(until,1);
+        }
+        assert_eq!(whole.hash(),bounded.hash());
     }
 
     #[test]

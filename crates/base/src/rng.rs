@@ -66,10 +66,11 @@ pub enum RngTag {
     Variant = 34,
     /// What ammunition is recovered after a won fight, per episode and encounter.
     Recovery = 35,
+    PlaceClaim = 36,
 }
 
 impl RngTag {
-    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking, Self::Garden, Self::Variant, Self::Recovery];
+    pub const ALL: &'static [Self] = &[Self::Spawn, Self::Traits, Self::Names, Self::Encounter, Self::Combat, Self::Drop, Self::Upgrade, Self::Gossip, Self::Boss, Self::LastAttack, Self::Storylet, Self::BattleSeed, Self::Character, Self::Fishing, Self::Making, Self::Chest, Self::Weather, Self::Fare, Self::Market, Self::Infection, Self::Forage, Self::Trap, Self::Room, Self::Chance, Self::Fortune, Self::Moment, Self::GroupNames, Self::Break, Self::LocalAttention, Self::Crime, Self::Gender, Self::Stalking, Self::Garden, Self::Variant, Self::Recovery, Self::PlaceClaim];
     pub fn name(self) -> &'static str { match self {
         Self::Crime => "crime",
         Self::Spawn => "spawn",
@@ -106,6 +107,7 @@ impl RngTag {
         Self::Garden => "garden",
         Self::Variant => "variant",
         Self::Recovery => "recovery",
+        Self::PlaceClaim => "place-claim",
     } }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().copied().find(|tag| tag.name() == name) }
 }
@@ -279,9 +281,10 @@ mod tests {
                 RngTag::Garden => ("garden", 33),
                 RngTag::Variant => ("variant", 34),
                 RngTag::Recovery => ("recovery", 35),
+                RngTag::PlaceClaim => ("place-claim", 36),
             }
         }
-        assert_eq!(RngTag::ALL.len(), 35);
+        assert_eq!(RngTag::ALL.len(), 36);
         for (index, &tag) in RngTag::ALL.iter().enumerate() {
             let (name, number) = expected(tag);
             assert_eq!(number, index as u64 + 1, "missing or reordered RNG tag");

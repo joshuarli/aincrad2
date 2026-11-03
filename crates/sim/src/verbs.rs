@@ -148,6 +148,14 @@ impl World {
         Ok(None)
     }
     pub(crate) fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
+        if self.company_work.is_some()&&let Act::Buy {vendor,item,qty}=&act
+            &&*qty>0
+            &&self.content.items.get(item.index()).is_some_and(|kind|self.content.material(*item).is_none()&&!(self.content.fare.is_some()&&matches!(kind.kind,ItemKind::Food|ItemKind::Drink|ItemKind::Ingredient)))
+            &&self.estate_stock(id,*vendor,*item) {
+            let claim=crate::company_effects::PurchaseClaim {person:id,place:self.players[id.index()].body.location,vendor:*vendor,item:*item,qty:*qty};
+            self.company_work.as_mut().expect("company work is active").purchases.push(claim);
+            return Ok(());
+        }
         if self.company_work.is_some()&&match &act {
             Act::Lift {..}|Act::Steal {..}|Act::Rob {..}|Act::Accuse {..}|Act::AnswerPosting {..}|Act::AttackPlayer {..}|Act::PostBounty {..}
                 |Act::NameMoment {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}|Act::EnterCookOff {..}

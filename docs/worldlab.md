@@ -10,7 +10,13 @@ Build and loop: `cargo build --profile iteration -p a2-worldlab` writes `target/
 reference runs (`make refs`) and disk notes are in [OPERATIONS.md](OPERATIONS.md#development-loop); Makefile targets in
 [STRUCTURE.md](STRUCTURE.md#6-makefile).
 
-A simulation run is serial. The native tools use scoped standard-library workers for independent
+A simulation run is serial by default. Experimental `--barrier` divides each minute into company
+copies and merges them independently of the worker count. Cross-company effects arrive at the
+boundary. Estate purchases claim the available lots in seed/minute/place order. The report counts
+claims, refusals, deliveries and serial fallbacks. Barrier mode has not passed behaviour or scale
+qualification and is not yet recorded in saved-run metadata.
+
+The native tools use scoped standard-library workers for independent
 work: `batch` runs its seeds and its replay and duplicate-run checks concurrently, and
 `cargo xtask determinism` its seeds. Workers are capped at four by default (fewer on a smaller
 host); `A2_WORKERS=n` sets the count and `A2_WORKERS=1` gives serial work on a busy host. Batch

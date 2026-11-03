@@ -22,7 +22,11 @@ pub(crate) struct CompanyWork {
     members:Vec<u32>,
     effects:Vec<Effect>,
     pub(crate) fame:Vec<(PlayerId,crate::renown::HeldNames)>,
+    pub(crate) purchases:Vec<PurchaseClaim>,
 }
+
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub(crate) struct PurchaseClaim {pub person:PlayerId,pub place:LocationId,pub vendor:a2_base::ids::VendorId,pub item:a2_base::ids::ItemKindId,pub qty:u16}
 
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) enum Effect {
@@ -60,7 +64,7 @@ pub(crate) enum Effect {
 }
 
 impl CompanyWork {
-    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new()}}
+    pub(crate) fn new(members:Vec<u32>)->Self {Self {members,effects:Vec::new(),fame:Vec::new(),purchases:Vec::new()}}
     pub(crate) fn note_fame_holder(&mut self,holder:PlayerId,before:crate::renown::HeldNames) {if !self.fame.iter().any(|(known,_)|*known==holder) {self.fame.push((holder,before));}}
     pub(crate) fn set_deferred_action_gate(&mut self,person:PlayerId,gate:Option<(crate::instrumentation::Stage,Option<a2_base::ids::BossId>)>) {
         for effect in self.effects.iter_mut().rev() {
@@ -78,6 +82,7 @@ impl CompanyWork {
     pub(crate) fn backing(&self)->u64 {
         u64::try_from(size_of::<Self>()).expect("company work size fits")
             + crate::memory::vec_backing(&self.members) + crate::memory::vec_backing(&self.effects)
+            + crate::memory::vec_backing(&self.purchases)
             + self.effects.iter().map(|effect|match effect {
                 Effect::Learn {causes,..}|Effect::LearnBelief {causes,..}=>crate::memory::vec_backing(causes),
                 Effect::Act {act,..}=>crate::memory::act_backing(act),
@@ -151,7 +156,7 @@ impl World {
         self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::ContinueTurn {person:owner,..}|Effect::StartRomantic {person:owner,..} if *owner==person)))
     }
     pub(crate) fn company_operation_deferred_since(&self,person:PlayerId,first:usize)->bool {
-        self.company_work.as_ref().is_some_and(|company|company.effects[first..].iter().any(|effect|match effect {
+        self.company_work.as_ref().is_some_and(|company|company.purchases.iter().any(|claim|claim.person==person)||company.effects[first..].iter().any(|effect|match effect {
             Effect::Act {person:owner,..}|Effect::Reply {person:owner,..}|Effect::Withdraw {person:owner,..}|Effect::LeaveParty {person:owner}=>*owner==person,
             Effect::Propose {from,..}|Effect::CommitProposal {from,..}=>*from==person,
             Effect::JoinParty {leader,member}=>*leader==person||*member==person,
@@ -171,6 +176,32 @@ impl World {
     }
     pub(crate) fn defer_effect(&mut self,effect:Effect) {
         self.company_work.as_mut().expect("only company work defers effects").effects.push(effect);
+    }
+    pub(crate) fn deliver_purchase_claims(&mut self,mut claims:Vec<PurchaseClaim>) {
+        claims.sort_by_key(|claim| {
+            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::PlaceClaim,u64::from(self.time.0),u64::from(claim.place.0));
+            let salt=u64::from(rng.next_u32())<<32|u64::from(rng.next_u32());
+            let mut person=crate::rng::stream(salt,crate::rng::RngTag::PlaceClaim,u64::from(claim.person.0),0);
+            (claim.place,person.next_u32(),claim.person)
+        });
+        for claim in claims {
+            let result=if self.players[claim.person.index()].body.location!=claim.place {Err(Failure::NotAtLocation)}else {
+                if self.estate_stock(claim.person,claim.vendor,claim.item) {
+                    self.apply_act(claim.person,Act::Buy {vendor:claim.vendor,item:claim.item,qty:claim.qty})
+                } else {Err(Failure::MissingItems)}
+            };
+            let mut deliveries=Deliveries {delivered:1,refused:0};
+            self.deliver_result(claim.person,result,DeferredStep::Act,&mut deliveries);
+            if deliveries.refused>0&&let Some(Some(continuation))=self.continuations.get_mut(claim.person.index()) {
+                continuation.turn=Turn {acts:Vec::new(),action:a2_protocol::Action::Wait {minutes:self.content.world_physics.rejected_turn_wait_minutes}};
+                continuation.uses.clear();
+                continuation.gate=None;
+                let retries=&mut self.players[claim.person.index()].cognition.retry_fallbacks;
+                *retries=retries.checked_add(1).expect("retry fallback count fits");
+            }
+            self.barrier.claims=self.barrier.claims.checked_add(1).expect("claim count fits");
+            self.barrier.claim_refusals=self.barrier.claim_refusals.checked_add(deliveries.refused).expect("claim refusal count fits");
+        }
     }
     pub(crate) fn deliver_company_effects(&mut self,company:CompanyWork)->Deliveries {
         assert!(self.company_work.is_none(),"effects are delivered only to the merged world");

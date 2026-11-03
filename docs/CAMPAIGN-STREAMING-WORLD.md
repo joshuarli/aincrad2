@@ -62,11 +62,13 @@ entries; a regression now covers owned and repeated settlement. A minute with no
 now flushes fame changes and ends its active state before returning. Focused tests also cover
 unchanged world state after a late-field merge conflict and serial person-state parity for
 isolated wait turns. These do not replace the full scheduler isolation and claim fixtures.
-Counted serial reruns remain an interim implementation, not acceptance of P8c: company-id
-ordering still favours low ids, and delivery refusal totals are currently discarded by the
-runtime. Ordinary vendor stock is unlimited; use finite estate-sale inventory for the last-item
-claim fixture. Next: place-keyed claims with retained refusal counts, then scheduler isolation
-and join fixtures and fallback merge rules. SW6's acceptance, then SW7-SW10, follow from there.
+Estate purchases now claim finite lots in seed/minute/place order and preserve a refusal
+when the last lot has gone. The runtime reports claim and delivery refusal totals. The claim
+fixture covers eight seeds, reversed input order, workers 1 and 4, one payment and one refusal.
+Pending decisions carry a ready minute, so a bounded caller cannot resume a continuation in
+its old minute or skip it for a later queued event. Counted serial reruns remain interim,
+not acceptance of P8c. Next: scheduler isolation and join fixtures, place claims for other
+finite resources and fallback merge rules. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors

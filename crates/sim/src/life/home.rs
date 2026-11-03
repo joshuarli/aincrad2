@@ -885,15 +885,27 @@ impl World {
     pub(crate) fn buy_estate(&mut self,id:PlayerId,vendor:VendorId,kind:ItemKindId,qty:u16)->Option<Result<(),Failure>> {
         let location=self.players[id.index()].body.location;
         if qty==0||self.general_vendor(location)!=Some(vendor) {return None;}
-        let found:Vec<(DwellingId,usize)>=self.content.dwellings.iter().filter(|def|def.location==location).flat_map(|def|{
-            let sale=&self.dwellings[def.id.index()].sale;
-            (0..sale.len()).filter(|&at|match &sale[at].good {Good::Item {item}=>self.items[item.index()].kind==kind,Good::Items {kind:held,..}|Good::Graded {kind:held,..}=>*held==kind,_=>false}).map(|at|(def.id,at)).collect::<Vec<_>>()
-        }).collect();
+        let found:Vec<_>=self.estate_lots(location,kind).collect();
         if found.is_empty() {return None;}
         let purse=self.players[id.index()].wallet;
         let bought=self.buy_from_sale(id,location,&found,qty);
         if bought.is_ok() {let paid=purse-self.players[id.index()].wallet;self.ledger.money_sink(crate::ledger::bought_kind(self.content.items[kind.index()].kind),u64::from(paid));self.ledger.item_bought(kind,u64::from(paid));self.note_spent(id,self.content.items[kind.index()].kind,paid);}
         Some(bought)
+    }
+    pub(crate) fn estate_stock(&self,id:PlayerId,vendor:VendorId,kind:ItemKindId)->bool {
+        let location=self.players[id.index()].body.location;
+        self.general_vendor(location)==Some(vendor)&&self.estate_lots(location,kind).next().is_some()
+    }
+    fn estate_lots(&self,location:LocationId,kind:ItemKindId)->impl Iterator<Item=(DwellingId,usize)>+'_ {
+        self.content.dwellings.iter().filter(move |def|def.location==location).flat_map(move |def|
+            self.dwellings[def.id.index()].sale.iter().enumerate().filter_map(move |(at,lot)| {
+                let matches=match &lot.good {
+                    Good::Item {item}=>self.items[item.index()].kind==kind,
+                    Good::Items {kind:held,..}|Good::Graded {kind:held,..}=>*held==kind,
+                    _=>false,
+                };
+                matches.then_some((def.id,at))
+            }))
     }
     fn buy_from_sale(&mut self,id:PlayerId,location:LocationId,found:&[(DwellingId,usize)],qty:u16)->Result<(),Failure> {
         // What is bought of each lot, cheapest first; a lot is taken whole before the next is opened.

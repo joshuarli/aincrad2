@@ -998,7 +998,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages)=result?;
     if world.barrier_enabled() {
         let report=world.barrier_report();
-        eprintln!("Barrier: {} minutes, {} units, {} merged, {} fell back, fields {:?}",report.minutes,report.units,report.merged,report.fell_back,report.fallback_fields);
+        eprintln!("Barrier: {} minutes, {} units, {} merged, {} fell back, fields {:?}; {} claims, {} refused; {} deliveries, {} refused",report.minutes,report.units,report.merged,report.fell_back,report.fallback_fields,report.claims,report.claim_refusals,report.deliveries,report.delivery_refusals);
     }
     Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages,#[cfg(feature="allocation-audit")] allocations})
 }
