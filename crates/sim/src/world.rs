@@ -640,21 +640,28 @@ impl World {
     /// Asks a living person for their turn and applies it, trying again on a rejected action.
     /// Gives back the last turn applied, or nothing when the person is dead or decides for
     /// themself outside the world.
-    /// The people of the company `player` acts in: a formed raid's or party's members, otherwise the one person.
-    pub(crate) fn company_members(&self,player:PlayerId)->Vec<u32> {
-        let person=&self.players[player.index()];
-        let members=person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|(raid.leader,&raid.members))
-            .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|(party.leader,&party.members)));
-        match members {Some((leader,members))=>{
-            let mut company:Vec<_>=std::iter::once(leader).chain(members.iter().copied()).map(|member|member.0).collect();
-            company.sort_unstable();company.dedup();company
-        },None=>vec![player.0]}
-    }
-    pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {
-        let person=&self.players[player.index()];
-        person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active).map(|raid|raid.leader)
-            .or_else(||person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active).map(|party|party.leader))
-            .unwrap_or(player)
+    /// The people of the company `player` acts in: everyone joined to them through a formed raid or
+    /// party, however many ties away, so a party member whose leader is in a raid acts in the raid's company.
+    pub(crate) fn company_members(&self,player:PlayerId)->Vec<u32> {self.company_of(player).0}
+    /// The leader whose key orders `player`'s company: its lowest-numbered raid leader, else its
+    /// lowest-numbered party leader, else the one person.
+    pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {self.company_of(player).1}
+    fn company_of(&self,player:PlayerId)->(Vec<u32>,PlayerId) {
+        let (mut members,mut raid_leader,mut party_leader)=(vec![player.0],None::<PlayerId>,None::<PlayerId>);
+        let mut next=0;
+        while let Some(&raw)=members.get(next) {
+            next+=1;
+            let person=&self.players[usize::try_from(raw).expect("person index fits")];
+            let raid=person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active);
+            let party=person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active);
+            if let Some(raid)=raid {raid_leader=Some(raid_leader.map_or(raid.leader,|held|held.min(raid.leader)));}
+            if let Some(party)=party {party_leader=Some(party_leader.map_or(party.leader,|held|held.min(party.leader)));}
+            let joined=raid.into_iter().flat_map(|raid|std::iter::once(raid.leader).chain(raid.members.iter().copied()))
+                .chain(party.into_iter().flat_map(|party|std::iter::once(party.leader).chain(party.members.iter().copied())));
+            for member in joined {if !members.contains(&member.0) {members.push(member.0);}}
+        }
+        members.sort_unstable();
+        (members,raid_leader.or(party_leader).unwrap_or(player))
     }
     pub(crate) fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
         if self.company_action_is_pending(player) {return None;}
