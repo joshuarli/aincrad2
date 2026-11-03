@@ -34,6 +34,7 @@ pub(crate) enum Effect {
     StartRomantic {person:PlayerId,commitment:CommitmentId,uses:Vec<crate::agent::DecisionBeliefUse>},
     ContinueTurn {person:PlayerId,continuation:Box<Continuation>},
     CompleteEpisode {person:PlayerId},
+    EndCondition {person:PlayerId,condition:a2_base::ids::ConditionId,until:a2_base::SimTime},
     InterruptRomantic {person:PlayerId,commitment:CommitmentId},
     Propose {from:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>},
     CommitProposal {from:PlayerId,to:PlayerId,proposal:Proposal,window:Window,location:Option<LocationId>,obligations:Vec<Obligation>,via:Option<StoryletId>},
@@ -101,7 +102,7 @@ impl HoldsIds for CompanyWork {
             match effect {
                 Effect::Act {act,..}=>act.rewrite_ids(rewrite),
                 Effect::ContinueTurn {continuation,..}=>continuation.rewrite_ids(rewrite),
-                Effect::StartRomantic {..}|Effect::CompleteEpisode {..}|Effect::InterruptRomantic {..}=>{},
+                Effect::StartRomantic {..}|Effect::CompleteEpisode {..}|Effect::EndCondition {..}|Effect::InterruptRomantic {..}=>{},
                 Effect::Propose {proposal,..}=>proposal.rewrite_ids(rewrite),
                 Effect::CommitProposal {proposal,obligations,..}=>{proposal.rewrite_ids(rewrite);obligations.rewrite_ids(rewrite);}
                 Effect::Reply {..}|Effect::Withdraw {..}|Effect::SendMessage {..}|Effect::SettleCommitments {..}
@@ -154,6 +155,11 @@ impl World {
     pub(crate) fn company_effect_count(&self)->usize {self.company_work.as_ref().map_or(0,|company|company.effects.len())}
     pub(crate) fn company_action_is_pending(&self,person:PlayerId)->bool {
         self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::ContinueTurn {person:owner,..}|Effect::StartRomantic {person:owner,..} if *owner==person)))
+    }
+    pub(crate) fn defer_condition_after_completion(&mut self,person:PlayerId,condition:a2_base::ids::ConditionId,until:a2_base::SimTime)->bool {
+        if !self.company_work.as_ref().is_some_and(|company|company.effects.iter().any(|effect|matches!(effect,Effect::CompleteEpisode {person:owner} if *owner==person))) {return false;}
+        self.defer_effect(Effect::EndCondition {person,condition,until});
+        true
     }
     pub(crate) fn company_operation_deferred_since(&self,person:PlayerId,first:usize)->bool {
         self.company_work.as_ref().is_some_and(|company|company.purchases.iter().any(|claim|claim.person==person)||company.effects[first..].iter().any(|effect|match effect {
@@ -226,6 +232,7 @@ impl World {
                     if !self.decision_queue.contains(&person) {self.decision_queue.push(person);}
                 }
                 Effect::CompleteEpisode {person}=>self.complete_episode(person),
+                Effect::EndCondition {person,condition,until}=>self.end_condition(person,condition,until),
                 Effect::InterruptRomantic {person,commitment}=>self.interrupt_romantic(person,commitment),
                 Effect::Propose {from,to,proposal,via}=>{let result=self.propose(from,to,proposal,via);self.deliver_result(from,result,DeferredStep::Act,&mut deliveries);}
                 Effect::CommitProposal {from,to,proposal,window,location,obligations,via}=>{let result=self.commit_proposal(from,to,proposal,(window,location,obligations),via);self.deliver_result(from,result,DeferredStep::Act,&mut deliveries);}

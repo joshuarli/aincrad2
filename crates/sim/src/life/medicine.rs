@@ -872,6 +872,26 @@ pub(crate) mod tests {
     fn told(world:&World,name:&str)->Vec<(Vec<PlayerId>,i32)> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).map(|event|(event.actors.clone(),event.value)).collect()}
     fn train(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[2]=Some(FIRST_AID);world.players[id.index()].proficiency.insert(FIRST_AID,Permille::new(proficiency));}
     #[test]
+    fn a_dying_company_medic_finishes_deferred_treatment_before_the_condition() {
+        let mut content=clinic_content(2);
+        content.medicine.throws_off.fill(0);
+        let terminal=*content.medicine.stages.last().unwrap();
+        let mut world=World::new(&content,battle_pack(),4);
+        world.queue.clear();
+        for player in &mut world.players {player.body.location=TOWN;}
+        train(&mut world,ME,500);
+        hurt(&mut world,FRIEND,"left-arm",Some("cut"),0);
+        world.time=SimTime(1);
+        world.apply_condition_lasting(ME,terminal,1,1);
+        begin(&mut world,ME,Action::Treat {patient:FRIEND,care:Care::Own}).unwrap();
+        let until=world.players[0].activity.as_ref().unwrap().ends;
+        world.enable_barrier_with(1).unwrap();
+        world.run_until(until);
+        assert!(!world.players[0].is_alive());
+        assert!(world.players[1].fighting.injuries[0].dressing>0);
+    }
+
+    #[test]
     fn treating_an_outsider_completes_and_pays_only_when_delivered() {
         let mut world=clinic(2);
         for player in &mut world.players {player.body.location=TOWN;}

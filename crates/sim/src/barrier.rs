@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use a2_base::ids::{EventId, Minted, MintedId, PlayerId, RecipeId, Rewrite, HoldsIds};
+use a2_base::ids::{ConditionId, EventId, Minted, MintedId, PlayerId, RecipeId, Rewrite, HoldsIds};
 use a2_base::SimTime;
 
 use crate::company_effects::CompanyWork;
@@ -43,6 +43,16 @@ impl Eq for BarrierState {}
 pub(crate) enum Unit {
     Decide(PlayerId),
     Wake { player: PlayerId, generation: u32, time: SimTime, seq: u64 },
+    ConditionEnd { player: PlayerId, condition: ConditionId, until: SimTime, seq: u64 },
+}
+impl Unit {
+    fn scheduled(time:SimTime,seq:u64,event:&EventKind)->Option<(PlayerId,Self)> {
+        match *event {
+            EventKind::Wake {player,generation}=>Some((player,Self::Wake {player,generation,time,seq})),
+            EventKind::ConditionEnd {player,condition,until}=>Some((player,Self::ConditionEnd {player,condition,until,seq})),
+            _=>None,
+        }
+    }
 }
 
 /// Where a company's local ids go: its `n`th id of a kind, minted from `base[kind]`, becomes
@@ -282,22 +292,17 @@ impl World {
         self.barrier.minute_active = true;
         let mut companies: BTreeMap<PlayerId, Vec<Unit>> = BTreeMap::new();
         let mut work = 0u32;
-        // Every queued event due at this minute. Companies' wakes are units; everything else is
-        // the serial remainder and runs now, before the minute's copies are taken.
         loop {
             let Some(((due, _), _)) = self.queue.first_key_value() else { break; };
             if *due > minute { break; }
             let ((due, seq), event) = self.queue.pop_first().expect("the queue holds the event");
             self.pending_wakes.dequeued(&event);
             self.move_clock(due);
-            match event {
-                EventKind::Wake { player, generation } => {
-                    work = work.saturating_add(1);
-                    let leader = self.acting_company(player);
-                    companies.entry(leader).or_default().push(Unit::Wake { player, generation, time: due, seq });
-                }
-                event => { self.dispatch_event(due, seq, event); work = work.saturating_add(1); }
-            }
+            work = work.saturating_add(1);
+            if let Some((player,unit))=Unit::scheduled(due,seq,&event) {
+                let leader=self.acting_company(player);
+                companies.entry(leader).or_default().push(unit);
+            } else {self.dispatch_event(due,seq,event);}
         }
         let due = if self.barrier.decisions_at.is_none_or(|at|at<=minute) {
             self.barrier.decisions_at=None;
@@ -314,7 +319,7 @@ impl World {
         let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
         for (leader, units) in companies {
             let mut ordered = units;
-            ordered.sort_by_key(|unit| match unit { Unit::Decide(_) => (0, 0), Unit::Wake { seq, .. } => (1, *seq) });
+            ordered.sort_by_key(|unit| match unit { Unit::Decide(_) => (0, 0), Unit::Wake { seq, .. }|Unit::ConditionEnd {seq,..} => (1, *seq) });
             let copy = self.company_copy_for(leader);
             copies.push((leader, ordered, copy));
         }
@@ -386,11 +391,27 @@ impl World {
         match unit {
             Unit::Decide(player) => { self.decide_player(player); }
             Unit::Wake { player, generation, time, seq } => { self.wake_player(player, generation, time, seq); }
+            Unit::ConditionEnd {player,condition,until,..}=>{
+                if !self.defer_condition_after_completion(player,condition,until) {self.end_condition(player,condition,until);}
+            }
         }
     }
 
     fn run_company_units(&mut self,units:&[Unit]) {
-        for unit in units {self.run_company_unit(*unit);}
+        for unit in units {self.run_company_unit(*unit);self.decide_company_ready();}
+        loop {
+            let Some((&(time,seq),event))=self.queue.first_key_value() else {break;};
+            if time>self.time {break;}
+            let Some((person,unit))=Unit::scheduled(time,seq,event) else {break;};
+            if self.is_outsider(person) {break;}
+            let (_,event)=self.queue.pop_first().expect("a local event is due");
+            self.pending_wakes.dequeued(&event);
+            self.run_company_unit(unit);
+            self.decide_company_ready();
+        }
+    }
+
+    fn decide_company_ready(&mut self) {
         let due=std::mem::take(&mut self.decision_queue);
         for person in due {
             if self.is_outsider(person)||self.company_action_is_pending(person) {self.decision_queue.push(person);}
@@ -890,6 +911,27 @@ mod tests {
             assert_eq!(wait.action,Action::Wait {minutes:world.content.world_physics.rejected_turn_wait_minutes});
         }
         assert_eq!(winners,BTreeSet::from([PlayerId(1),PlayerId(2)]));
+    }
+
+    #[test]
+    fn a_terminal_condition_waits_for_the_companys_due_wake() {
+        use a2_base::ids::PlayerId;
+        use a2_protocol::{Action,Turn};
+        let mut content=crate::tests::shipped_pack().clone();
+        content.population.count=2;
+        content.population.cast=false;
+        content.medicine.throws_off.fill(0);
+        content.resolve_runtime().unwrap();
+        let terminal=*content.medicine.stages.last().unwrap();
+        let mut world=World::new(&content,crate::combat::tests::battle_pack(),3);
+        world.queue.clear();
+        world.time=SimTime(1);
+        world.apply_condition_lasting(PlayerId(0),terminal,1,1);
+        assert_eq!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:3}}).action_failure,None);
+        world.enable_barrier_with(1).unwrap();
+        world.run_until(SimTime(4));
+        assert!(!world.players[0].is_alive());
+        assert_eq!(world.time,SimTime(4));
     }
 
     #[test]

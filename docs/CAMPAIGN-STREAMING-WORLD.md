@@ -69,8 +69,14 @@ when the last lot has gone. The runtime reports claim and delivery refusal total
 fixture covers eight seeds, reversed input order, workers 1 and 4, one payment and one refusal.
 Pending decisions carry a ready minute, so a bounded caller cannot resume a continuation in
 its old minute or skip it for a later queued event. Counted serial reruns remain interim,
-not acceptance of P8c. Next: refresh the 2k worker-count hashes and memory on a release build, then classify
-fallbacks and place claims for the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
+not acceptance of P8c. A release 2k/10/3 run exposed a medical expiry loop before it
+completed: serial outside-event handling kept renewing a terminal condition while its due
+wake waited in company work. That run was stopped and its timing discarded. Condition ends
+now run with their owner's wakes, including same-minute follow-ups. A condition behind a
+deferred treatment completes after that treatment at delivery. Both regressions pass, and
+the full optimized simulation suite passes (1,369 passed, 3 ignored). Next: rebuild release,
+refresh the 2k worker-count hashes and memory, then classify fallbacks and place claims for
+the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
