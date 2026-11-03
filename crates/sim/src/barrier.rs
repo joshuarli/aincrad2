@@ -323,6 +323,7 @@ impl World {
         if companies.is_empty() { self.flush_fame_holders(); return work; }
         self.barrier.minutes = self.barrier.minutes.checked_add(1).expect("barrier minute count fits");
         self.pending_wakes.settle();
+        if self.standing.commitments.unfiled() {self.standing.commitments.file_touched();}
         let mut copies: Vec<(PlayerId, Vec<Unit>, World)> = Vec::with_capacity(companies.len());
         for (leader, units) in companies {
             let mut ordered = units;

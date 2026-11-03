@@ -182,13 +182,15 @@ impl CommitmentStore {
         records.get_mut(index%COMMITMENT_PAGE_RECORDS)
     }
     /// The other party to each open commitment `who` made or received, read after bringing the index up to date.
-    pub(crate) fn open_counterparts(&mut self,who:PlayerId)->impl Iterator<Item=PlayerId>+'_ {
-        self.file_touched();
+    /// Who `who` holds open commitments with, by the filed index; `file_touched` brings it up to date.
+    pub(crate) fn open_counterparts(&self,who:PlayerId)->impl Iterator<Item=PlayerId>+'_ {
+        assert!(self.open_index.touched.is_empty(),"open counterparts are read from a filed index");
         let open=&self.open_index;
         open.by_person.get(who.index()).into_iter().flatten().map(move |id|{let (created_by,recipient)=open.filed[id];if created_by==who {recipient} else {created_by}})
     }
     /// Files each commitment touched since the last filing by whether it is open now.
-    fn file_touched(&mut self) {
+    pub(crate) fn unfiled(&self)->bool {!self.open_index.touched.is_empty()}
+    pub(crate) fn file_touched(&mut self) {
         let mut touched=std::mem::take(&mut self.open_index.touched);touched.sort_unstable();touched.dedup();
         let mut reader=CommitmentReader {store:self,cached:None};let mut changes=Vec::new();
         for &index in &touched {
@@ -869,6 +871,7 @@ impl World {
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
         if let Some(at)=a2_model::state::tie(&self.players[from.index()].relations,to) {return Some(at);}
         if self.players[from.index()].relations.len()>=limit {
+            if self.standing.commitments.unfiled() {self.standing.commitments.file_touched();}
             let bound_by_agreement:Vec<PlayerId>=self.standing.commitments.open_counterparts(from).collect();
             let edges=&mut self.players[from.index()].relations;
             let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!bound_by_agreement.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
@@ -2057,7 +2060,7 @@ mod tests {
             location:Some(LocationId(0)),obligations:Vec::new(),phase,via:None,receipt:None,
         };
         let mut store:CommitmentStore=(0..300).map(|raw|record(raw,raw%5,5,if raw<290 {CPhase::Closed} else {CPhase::Proposed})).collect();
-        let parties=|store:&mut CommitmentStore,who:u32|{let mut held:Vec<u32>=store.open_counterparts(PlayerId(who)).map(|person|person.0).collect();held.sort_unstable();held};
+        let parties=|store:&mut CommitmentStore,who:u32|{store.file_touched();let mut held:Vec<u32>=store.open_counterparts(PlayerId(who)).map(|person|person.0).collect();held.sort_unstable();held};
         assert_eq!(parties(&mut store,5),Vec::<u32>::new(),"a proposal binds nobody yet");
         store.get_mut(290).unwrap().phase=CPhase::Open;store.get_mut(291).unwrap().phase=CPhase::Open;store.get_mut(297).unwrap().phase=CPhase::Open;
         assert_eq!(parties(&mut store,5),vec![0,1,2]);
