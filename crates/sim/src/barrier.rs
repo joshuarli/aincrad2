@@ -338,7 +338,7 @@ impl World {
         for (leader, units, result, count) in results {
             self.barrier.units = self.barrier.units.checked_add(u64::try_from(count).expect("unit count fits")).expect("barrier unit count fits");
             match result {
-                Ok((mut copy, company)) => {
+                Ok((mut copy, mut company)) => {
                     let changed = changed_fields(&base, &copy);
                     let unsupported = changed.iter().find(|field| !mergeable(field)).copied();
                     if let Some(field) = unsupported {
@@ -346,7 +346,7 @@ impl World {
                         *self.barrier.fallback_fields.entry(field).or_default() += 1;
                         drop(copy); drop(company);
                         deliveries.push(self.run_company_on_world(leader, &units));
-                    } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed) {
+                    } else if let Err(field) = self.absorb_company(&base, &mut copy, &changed, &mut company) {
                         self.barrier.fell_back = self.barrier.fell_back.checked_add(1).expect("fallback count fits");
                         *self.barrier.fallback_fields.entry(field).or_default() += 1;
                         drop(copy); drop(company);
@@ -437,10 +437,7 @@ impl World {
         self.company_work.take().expect("the fallback's company work is active")
     }
 
-    /// Places every id the copy minted and applies its state to the world. Every merge conflict
-    /// is settled before the first write, so a company the barrier cannot merge leaves the world
-    /// as it found it and can run again on it.
-    fn absorb_company(&mut self, base: &MinuteBase, copy: &mut World, changed: &BTreeSet<&'static str>) -> Result<(), &'static str> {
+    fn absorb_company(&mut self, base: &MinuteBase, copy: &mut World, changed: &BTreeSet<&'static str>, company: &mut CompanyWork) -> Result<(), &'static str> {
         macro_rules! conflicts { ($($field:ident),* $(,)?) => { $(if copy.$field.conflicts(&self.$field) { return Err(stringify!($field)); })* } }
         conflicts!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
         let tallies = copy.tallies.tracked_delta(&base.tallies).map_err(|_| "tallies")?;
@@ -468,6 +465,7 @@ impl World {
         }
         let shift = self.placement(base);
         copy.rewrite_company_ids(&shift, changed);
+        company.rewrite_ids(&shift);
         for (index, after) in copy.players.written() {
             let before = crate::presence::PresenceFacts::of(&self.players[*index]);
             let after = crate::presence::PresenceFacts::of(after);
@@ -882,14 +880,58 @@ mod tests {
         let mut copy=world.company_copy_for(PlayerId(0));
         let base=super::MinuteBase::of(&world);
         copy.complete_episode(PlayerId(0));
-        let company=copy.finish_company_work_checked().unwrap();
+        let mut company=copy.finish_company_work_checked().unwrap();
         let changed=super::changed_fields(&base,&copy);
         assert!(changed.iter().all(|field|super::mergeable(field)),"the recipe can merge without replay: {changed:?}");
-        world.absorb_company(&base,&mut copy,&changed).unwrap();
+        world.absorb_company(&base,&mut copy,&changed,&mut company).unwrap();
         drop(copy);drop(base);
         world.deliver_company_effects(*company);
         world.settle_copies();
         assert_eq!(world.hash(),serial.hash());
+    }
+
+    #[test]
+    fn queued_causes_and_turns_follow_their_companys_placed_ids() {
+        use a2_base::{Permille,ids::PlayerId};
+        use a2_content::runtime::{FactName,SkillName};
+        use a2_protocol::{Action,Reason,ReasonRef,Turn};
+        use crate::state::{Belief,FactKey,Source};
+        let mut world=world(4,3);
+        world.queue.clear();world.decision_queue.clear();
+        let smith=world.content.runtime.skill(SkillName::Smithing).unwrap();
+        let key=FactKey {kind:world.content.runtime.fact(FactName::BossFallen).unwrap(),a:0,b:0};
+        let kind=world.content.items.iter().find(|kind|kind.kind==a2_content::ItemKind::Weapon&&kind.durability>0).unwrap().id;
+        for person in [PlayerId(0),PlayerId(1)] {world.players[person.index()].slots[1]=Some(smith);}
+        for person in [PlayerId(2),PlayerId(3)] {world.players[person.index()].beliefs.retain(|held|held.key!=key);}
+        let mut copies=Vec::new();
+        for (person,learner) in [(PlayerId(0),PlayerId(2)),(PlayerId(1),PlayerId(3))] {
+            let mut copy=world.company_copy_for(person);
+            let event=copy.record_with_decision(crate::receipt::Receipt::Rest {resters:[person].into(),minutes:1},copy.players[person.index()].body.location,person);
+            let item=copy.create_item(kind,person,crate::ledger::Source::Made);
+            copy.learn_belief_with_causes(learner,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Told(person),hops:1,learned:copy.time,contested:false},&[event]);
+            copy.suspend_company_turn(person,Turn {acts:Vec::new(),action:Action::Repair {item}},crate::company_effects::TurnScope::Ordinary);
+            let effects=copy.finish_company_work_checked().unwrap();
+            copies.push((copy,effects));
+        }
+        let base=super::MinuteBase::of(&world);
+        let mut deliveries=Vec::new();
+        for (mut copy,mut effects) in copies {
+            let changed=super::changed_fields(&base,&copy);
+            assert!(changed.iter().all(|field|super::mergeable(field)),"{changed:?}");
+            world.absorb_company(&base,&mut copy,&changed,&mut effects).unwrap();
+            deliveries.push(effects);
+        }
+        drop(base);
+        for effects in deliveries {world.deliver_company_effects(*effects);}
+        world.settle_copies();
+        for (person,learner) in [(PlayerId(0),PlayerId(2)),(PlayerId(1),PlayerId(3))] {
+            let rest=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="rest"&&event.actors.contains(&person)).unwrap().id;
+            let learned=world.chronicle.iter().find(|event|event.fact==Some(key)&&event.actors.contains(&learner)).unwrap();
+            assert_eq!(learned.reasons,vec![Reason {reference:ReasonRef::Event(rest),weight:1000}]);
+            let item=*world.players[person.index()].unique_items.last().unwrap();
+            world.decide_player(person).unwrap();
+            assert_eq!(world.players[person.index()].activity.as_ref().unwrap().action,Action::Repair {item});
+        }
     }
 
     #[test]
@@ -1042,11 +1084,11 @@ mod tests {
         let mut copy = world.company_copy_for(a2_base::ids::PlayerId(0));
         copy.players[0].wallet += 1;
         copy.fame_start_days[0] += 1;
-        copy.finish_company_work();
+        let mut company=copy.finish_company_work();
         world.fame_start_days[0] += 2;
         let before = world.hash();
         let changed = super::changed_fields(&base, &copy);
-        assert_eq!(world.absorb_company(&base, &mut copy, &changed), Err("fame_start_days"));
+        assert_eq!(world.absorb_company(&base, &mut copy, &changed, &mut company), Err("fame_start_days"));
         assert_eq!(world.hash(), before);
     }
 
@@ -1070,10 +1112,10 @@ mod tests {
             let effects = copy.finish_company_work();
             copies.push((copy, effects));
         }
-        for (mut copy, effects) in copies {
+        for (mut copy, mut effects) in copies {
             let changed = super::changed_fields(&base, &copy);
             assert!(changed.iter().all(|field| super::mergeable(field)));
-            world.absorb_company(&base, &mut copy, &changed).unwrap();
+            world.absorb_company(&base, &mut copy, &changed, &mut effects).unwrap();
             world.deliver_company_effects(*effects);
         }
         for person in 0..2 {

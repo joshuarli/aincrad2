@@ -103,6 +103,12 @@ transient ingredient-use marker. A changed pointer is compared with the garden's
 value before classifying it as a write. The regression merges one recipe to the exact
 serial world hash; all ten focused barrier cases pass. Actual garden changes still require
 a merge rule or a counted rerun.
+ID placement now also rewrites the company's extracted delivery work. Previously only the
+copied world was rewritten, so a later company's learning could cite an earlier company's
+event and a resumed turn could target its item. The regression failed with event 0 instead
+of the placed event 1; it now delivers the correct cause and repairs each company's own
+new item. All eleven focused barrier cases pass. `sim/scheduler-apply --tier change`
+passes all eight cases with stable inputs, including its agent, replay and storage sentinels.
 Next: classify fallbacks and place claims for
 the other finite resources. SW6's acceptance, then SW7-SW10, follow from there.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
