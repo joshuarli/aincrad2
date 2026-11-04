@@ -393,6 +393,7 @@ impl World {
             let slain=u32::try_from(outcome.carryover.iter().skip(party.len()).filter(|carry|carry.status==LifeState::Dead).count()).expect("monsters fit");
             let party_factor=self.content.tuning.party_xp[members.len().saturating_sub(1).min(self.content.tuning.party_xp.len()-1)];
             let xp=mul_div(i64::from(self.content.tuning.encounter_xp),i64::from(share),1000);
+            let xp=mul_div(xp,i64::from(self.content.tuning.xp_to_next(u8::try_from(definition.level.max(1)).expect("a creature level fits the XP curve"))),i64::from(self.content.tuning.xp_first_level));
             let xp=u32::try_from(mul_div(xp,i64::from(party_factor),1000)).expect("xp fits");
             let mut rng=self.chance_stream(RngTag::Drop,u64::from(episode.0),u64::from(index));
             let col=rng.range(self,DrawKind::DropCol,winners[0],definition.col_min,definition.col_max+1).checked_mul(slain).expect("kill pay fits");
@@ -1002,6 +1003,7 @@ pub(crate) mod tests {
         let coat=world.create_item(COAT,me, crate::ledger::Source::Birth);world.players[0].armor.torso=Some(coat);
         let full=world.content.items[COAT.index()].durability;
         world.players[0].body.location=LocationId(0);veteran(&mut world,me);
+        let hp=world.content.tuning.hp_at_level(6);world.players[0].body.hp_max=hp;world.players[0].body.hp=hp;
         // A beast's teeth barely mark a coat; a kobold's iron does.
         let (mut worn,_)=episode_where(&world,&[me],SENTINEL,1,|world,_|world.players[0].is_alive()&&world.items[coat.index()].durability<full);
         let left=worn.items[coat.index()].durability;
@@ -1578,6 +1580,20 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_kill_pays_by_its_creatures_level_as_a_level_costs() {
+        for level in [1u8,3] {
+            let mut world=fixture(1);
+            std::sync::Arc::make_mut(&mut world.content).monsters[BOAR.index()].level=u16::from(level);
+            world.players[0].body.level=level;
+            let blade=world.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);world.items[blade.index()].plus=8;world.players[0].weapon=Some(blade);
+            let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor.torso=Some(coat);
+            let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,1,|_,fought|fought.won);
+            let tuning=&world.content.tuning;
+            assert_eq!(i64::from(world.players[0].body.xp),i64::from(200u32)*i64::from(tuning.xp_to_next(level))/i64::from(tuning.xp_first_level));
+        }
+    }
+
+    #[test]
     fn larger_monster_groups_raise_danger_rewards() {
         for (count,xp) in [(1,200),(2,200),(3,300),(4,450)] {
             let mut world=fixture(1);
@@ -1700,6 +1716,8 @@ pub(crate) mod tests {
         let base=fixture(1);assert_eq!(base.players[0].body.level,1);
         let (mut world,_)=episode_where(&base,&[PlayerId(0)],SENTINEL,2,|world,_|world.players[0].is_alive()&&world.players[0].fighting.injuries.iter().any(|injury|injury.permanent));
         let injury=*world.players[0].fighting.injuries.iter().find(|injury|injury.permanent).unwrap();
+        let novice=&base.players[0].body;let body=&mut world.players[0].body;
+        (body.level,body.xp,body.hp_max)=(novice.level,novice.xp,novice.hp_max);body.hp=body.hp.min(body.hp_max);
         assert_eq!(injury.mends,None);assert!(world.combat_metrics.injuries.permanent>=1);
         let chronicled=events(&world,"lasting-injury");
         assert!(chronicled.iter().any(|event|event.actors==vec![PlayerId(0)]&&crate::bridge::injury_of_value(event.value)==(injury.part,injury.wound)));

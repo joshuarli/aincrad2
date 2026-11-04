@@ -2071,3 +2071,16 @@ people, ten floors, 60 days), paired against D229, the median fall day moves by 
 days on floors 3 to 7, floor 7 falls in 8 of 8 (by day 50 to 58), and deaths by day 60 go from a median of
 1,111 to 1,236. *Reversed by* a paired screen in which raids are kept less or the climb is deadlier per
 floor.
+
+### D231 — A kill pays by its creature's level as a level costs
+
+Balance, 2026-11-04; class: pacing. A kill paid a flat `encounter-xp` (times the level-difference share and
+the party factor) while each level cost `xp-growth` more than the last, so equal-level fights per level
+grew from 5 at level 1 to about 71 at level 20 and about a million at level 88, where the ladder
+([LADDER](LADDER.md)) puts floor 75. A kill now pays its creature's level cost over the first level's,
+`encounter-xp × xp_to_next(level) / xp-first-level`, so a level takes the same number of equal-level
+fights at any height and level-one kills pay as before. On seeds 601 to 608 (10,000 people, ten floors,
+60 days), paired against D230, floors 1 to 6 move by 0 to +1 day, floor 7 by −2, floor 8 falls in 1 of 8
+against 0, and deaths by day 60 fall from a median of 1,236 to 1,144. The ten-floor screen barely
+exercises it (living levels stay under 10); its purpose is the hundred-floor ladder. *Reversed by* a
+paired screen at 25 floors or more in which the climb is slower or deadlier per floor than under flat XP.

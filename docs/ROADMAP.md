@@ -48,6 +48,7 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | median fall day | 8 | 18.5 | 25.5 | 37 | 47 | 53.5 |
 | with [D229](DECISIONS.md#d229--a-raid-call-carries-the-callers-way-to-the-boss-room) | 6 | 13.5 | 20.5 | 29 | 40 | 46 |
 | with [D230](DECISIONS.md#d230--a-place-in-a-raid-is-kept-as-firmly-as-the-wish-for-its-boss-to-fall) | 6 | 13 | 18 | 26 | 34.5 | 40 |
+| with [D231](DECISIONS.md#d231--a-kill-pays-by-its-creatures-level-as-a-level-costs) | 6 | 13 | 18 | 25.5 | 36 | 40.5 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
 with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 floors 1 to 3 are on the curve
