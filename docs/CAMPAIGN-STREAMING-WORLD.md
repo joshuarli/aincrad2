@@ -21,7 +21,11 @@ Owner decisions (2026-11-01):
   meet through the minute barrier, one minute late.
 
 Last accepted: SW0, SW1, SW5, SW2, SW3, SW4, SW6; SW9 for the serial path. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). **SW7 and SW8 are parked** (owner decision, 2026-11-03); next: **SW10**.
+`e4722201abbaec20`). **SW7 and SW8 are parked** (owner decision, 2026-11-03), and SW10 closed the campaign
+([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)). Every gate the change plan lists passes at the
+campaign's head. `make ci` passes its determinism, battle and layout stages; its tests stage fails
+only on two frozen report tests that already fail at `033a7ef5f` ([BACKLOG](BACKLOG.md)). The review's
+three P2 findings are fixed.
 SW7 parks on two measured causes. Speed: the serial merge and delivery cost more than half a
 serial run (below). Behaviour: on 8 paired seeds of 2k/10/20 (seeds 1-8), barrier mode creates
 far fewer commitments. Party invites fall from 330,902 to 49,969 and meals from 217,530 to
@@ -201,7 +205,7 @@ is thin, and day start (2.7 percent) and tavern sessions (1.7 percent) are the s
 move first if SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design
 and have `invariant_error: null`.
 
-Resume: `Execute SW10 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Closed; nothing to resume.
 
 ## Charter
 
