@@ -35,7 +35,25 @@ A1 baselines; variant rates tuned to deaths 44-70). Contracts live in [BATTLE](B
 (variant knowledge/gossip/bounty, fletching recipes, typed ammo tiers, daily affix draws) are
 deferred to the backlog with an owner call.
 
-## Now: a fast simulation
+## Now: tune at 10,000 people
+
+[D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now) puts balance ahead of further speed work and
+tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-floors) where it is judged.
+The screen is eight seeds of 10,000 people over ten floors for 60 days, run at once (`A2_WORKERS=8 worldlab
+batch --screen --players 10000 --floors 10 --day-cap 60`, about 9 minutes and 27 GiB); four seeds over 120
+days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
+
+| floor | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| median fall day | 8 | 18.5 | 25.5 | 37 | 47 | 53.5 |
+| target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
+
+with 854 to 1,015 dead by day 60. Floor 1 is on the curve; every later floor takes about 9 to 11 days
+against about 4. On each floor the field boss falls within one to three days of the floor opening and the
+floor boss's first attempt usually wins, so the days go between the field boss and the first attempt:
+calls that do not muster. That step is the first one to tune.
+
+## Now: a fast simulation (paused by D228)
 
 **Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
 simulation itself must get faster, and memory may now be spent to buy it. The parallel barrier mode is
@@ -221,9 +239,8 @@ the 500-person stages do. The pace is judged only at 10,000 players.
   as many seeds at a time as the host's memory allows. Determinism and the invariants hold
   throughout.
 
-Balance work is paused ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)): stage B passes and
-stage C does not, and its wall is the front's size and how it gathers rather than the boss, the call or
-the boss memory, so the next move is an owner call on a structural lever. Stage B and the later stages
+Balance work resumed at 10,000 people ([D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now)); stage B passes and
+stage C, whose 1,500-person front was too small to gather at floor 10, is no longer the gate. Stage B and the later stages
 are defined in [TUNING](TUNING.md), and their status is in [BALANCE](BALANCE.md#open).
 
 ## Frozen

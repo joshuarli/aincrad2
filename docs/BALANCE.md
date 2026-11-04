@@ -246,11 +246,8 @@ floor 2 opened, and is not on the critical path as defined here).
   logarithmic scale and the current boss asks.
 - The battle gate's reference-company bands have not been re-measured against current
   content.
-- Stage C is paused ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)). The 20-seed gate on
-  fresh seeds 490 to 509 cleared floor 10 in 0 of 20 against the 18 the stage asks; the wall is the
-  front's size and how it gathers, not the boss, the call or the boss memory, since 12 to 18 people
-  stand on floor 10 at the end of a run and none of the level-11 ones is free. Moving it needs a
-  structural lever — how fast people climb, what the floor asks, or what the stage judges — so balance
-  screening stops until the owner chooses one ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)).
-  Speed work ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)) is the active
-  roadmap item.
+- Stage C's 20-seed gate on fresh seeds 490 to 509 cleared floor 10 in 0 of 20 against the 18 the stage
+  asks; 12 to 18 people stood on floor 10 at the end of a run and none of the level-11 ones was free. The
+  stage now judges what it was a proxy for: balance is tuned at 10,000 people
+  ([D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now)), with its baseline in the
+  [ROADMAP](ROADMAP.md#now-tune-at-10000-people).

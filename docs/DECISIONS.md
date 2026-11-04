@@ -2028,3 +2028,19 @@ run many seeds at once. A memory-for-speed change must leave the final hash unch
 against the build before it. Pace and balance work are deferred until the simulation is many times faster. *Reversed by* an
 owner decision, or by a screen that needs more seeds at once than the larger peak allows.
 
+
+### D228 — Tune the world at 10,000 people now
+
+Owner decision, 2026-11-03; class: priority. Balance work resumes ahead of further speed work, and the
+pace of [D207](#d207--clear-aincrad-at-canons-pace) is tuned at the population it is judged at. A
+10,000-person world over 100 floors simulates about 11 s a day on one core under 4 GiB (seed 69, 189
+days in 2,080 s), so two years is about two hours, and over ten built floors about 7 s a day with the same
+floor days (seed 69 floors 1 to 9 fell on days 9, 18, 27, 37, 48, 56, 64, 82 and 106 against 9, 19, 28,
+38, 51, 58, 78, 86 and 114 over a hundred). A finished long run of an untuned world measures a world about
+to change, and the remaining speed lever (D217's town-day settlement) changes behaviour, so it waits for a
+tuned world. The screen is eight seeds of 10,000 people over ten floors for 60 days, all at once: 8.8
+minutes and a 27 GiB peak, where a seed's end-of-run metrics add about 2 GiB to its 3 GiB of simulation;
+a 120-day screen at four seeds confirms the later floors. Stage C's 1,500-person front was too small to
+gather at floor 10 ([D224](#d224--park-the-mvp-and-pause-stage-c)); at 10,000 people the front is not.
+This reverses D224's pause and D227's deferral of pace; D227's memory bound stands. *Reversed by* an owner
+decision, or by a tuned world whose screens no longer fit the host.
