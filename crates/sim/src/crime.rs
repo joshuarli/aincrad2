@@ -393,7 +393,8 @@ impl World {
             }
         }}
         self.recognise_stolen_items();
-        for raw in 0..self.players.len() {if self.players[raw].is_alive() {self.read_crime_board(PlayerId(u32::try_from(raw).expect("players fit")));}}
+        let posted=self.posted_bounties();
+        for raw in 0..self.players.len() {if self.players[raw].is_alive() {self.read_crime_board_from(PlayerId(u32::try_from(raw).expect("players fit")),&posted);}}
         for raw in 0..self.players.len() {
             let id=PlayerId(u32::try_from(raw).expect("players fit"));let person=&self.players[raw];
             if !person.is_alive()||person.renown.mark!=Mark::Orange||self.time.day().saturating_sub(person.renown.harmed_at.day())<u32::from(self.content.crime.penance_days) {continue;}
@@ -427,13 +428,19 @@ impl World {
             self.witness_incidents(event,&[witness]);
         }
     }
-    pub fn read_crime_board(&mut self,id:PlayerId) {
+    pub fn read_crime_board(&mut self,id:PlayerId) {let posted=self.posted_bounties();self.read_crime_board_from(id,&posted);}
+    /// Each person a standing bounty names, with the col posted on them and the last posting's event.
+    fn posted_bounties(&self)->Vec<(PlayerId,(u32,EventId))> {
+        let mut posted=std::collections::BTreeMap::<PlayerId,(u32,EventId)>::new();
+        for bounty in &self.crimes.bounties {if bounty.collected.is_none() {let entry=posted.entry(bounty.target).or_insert((0,bounty.event));entry.0=entry.0.checked_add(bounty.amount).expect("bounties fit");entry.1=bounty.event;}}
+        posted.into_iter().collect()
+    }
+    /// `read_crime_board` with the board's standing bounties already gathered.
+    fn read_crime_board_from(&mut self,id:PlayerId,posted:&[(PlayerId,(u32,EventId))]) {
         let at=self.players[id.index()].body.location;
         if self.content.locations[at.index()].kind!=LocationKind::Town {return;}
         let Some(kind)=self.content.runtime.fact(FactName::Bounty) else {return;};
-        let mut posted=std::collections::BTreeMap::<PlayerId,(u32,EventId)>::new();
-        for bounty in &self.crimes.bounties {if bounty.collected.is_none() {let entry=posted.entry(bounty.target).or_insert((0,bounty.event));entry.0=entry.0.checked_add(bounty.amount).expect("bounties fit");entry.1=bounty.event;}}
-        for (person,(amount,event)) in posted {
+        for &(person,(amount,event)) in posted {
             let key=FactKey {kind,a:person.0,b:u32::from(at.0)};
             if self.knowledge_of(id,&key).is_some_and(|belief|belief.value==i32::try_from(amount).expect("board col fits")) {continue;}
             self.learn_with_causes(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);

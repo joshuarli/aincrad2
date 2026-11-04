@@ -85,7 +85,7 @@ impl World {
     }
     /// The waters of the place a person is in that they could fish, and what is left in each today.
     pub(crate) fn observe_waters(&self,player:&Player)->Vec<WaterHere> {
-        self.content.waters.iter().filter(|water|water.location==player.body.location&&self.knows_water(player,water.id)).map(|water|WaterHere {water:water.id,stock:self.waters[water.id.index()].stock}).collect()
+        self.content.waters_at(player.body.location).iter().filter(|&&water|self.knows_water(player,water)).map(|&water|WaterHere {water,stock:self.waters[water.index()].stock}).collect()
     }
     /// Each water begins the day with its whole stock.
     pub(crate) fn day_water(&mut self) {

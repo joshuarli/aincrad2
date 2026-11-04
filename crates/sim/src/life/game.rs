@@ -49,7 +49,7 @@ impl World {
     /// The game of the place a person stands in that is in season today, and the head of each.
     pub(crate) fn observe_game(&self,player:&Player)->Vec<GameHere> {
         let day=self.time.day();
-        self.content.game.iter().filter(|game|game.location==player.body.location&&game_in_season(&self.content,game,day)).map(|game|GameHere {game:game.id,head:self.game[game.id.index()].head}).collect()
+        self.content.game_at(player.body.location).iter().map(|game|&self.content.game[game.index()]).filter(|game|game_in_season(&self.content,game,day)).map(|game|GameHere {game:game.id,head:self.game[game.id.index()].head}).collect()
     }
     /// The day turns on every game: one that stands hunted out counts the day, and then each
     /// in season comes back toward what its place holds. Out of season it neither comes back nor is taken.

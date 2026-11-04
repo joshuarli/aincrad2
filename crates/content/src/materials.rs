@@ -58,6 +58,20 @@ pub struct ApprenticeshipDef {
 pub enum Need { Stock(Stock,u16), Items(ItemKindId,u16) }
 
 impl Content {
+    /// The waters at `place`, ascending by id, from the resolved index when it matches the pack.
+    pub fn waters_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::WaterId]> {
+        match self.runtime.waters_at(place, (self.locations.len(), self.waters.len(), self.game.len())) {
+            Some(ids) => std::borrow::Cow::Borrowed(ids),
+            None => std::borrow::Cow::Owned(self.waters.iter().filter(|water| water.location == place).map(|water| water.id).collect()),
+        }
+    }
+    /// The game at `place`, ascending by id, from the resolved index when it matches the pack.
+    pub fn game_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::GameId]> {
+        match self.runtime.game_at(place, (self.locations.len(), self.waters.len(), self.game.len())) {
+            Some(ids) => std::borrow::Cow::Borrowed(ids),
+            None => std::borrow::Cow::Owned(self.game.iter().filter(|game| game.location == place).map(|game| game.id).collect()),
+        }
+    }
     pub fn material(&self,item:ItemKindId)->Option<&MaterialDef> {
         // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
         if let Some(found)=self.runtime.material_position(item,self.items.len())&&found.is_none_or(|at|self.materials.get(at).is_some_and(|def|def.item==item)) {
