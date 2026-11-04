@@ -905,6 +905,9 @@ fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: Lo
         ways.sort_by_key(|belief|(belief.value,belief.fact.a,belief.fact.b));
         facts.extend(ways.into_iter().take(usize::from(content.agent_scoring.raid_call_route_limit)).map(|belief|belief.fact));
     }
+    if let Some(ways)=held_route_facts(view,content,location) {
+        for way in ways {if !facts.contains(&way) {facts.push(way);}}
+    }
     // A later objective needs the caller's news of earlier clears, or listeners
     // can still plan against those bosses. Unknown or uncertain falls stay unsaid.
     if let Some(kind)=fact_kind(content,FactName::BossFallen) {
@@ -1530,6 +1533,23 @@ mod tests {
             assert_eq!(facts[..2], [FactRef { kind: FactKindId(3), a: 0, b: actor.me.id.0 }, FactRef { kind: FactKindId(4), a: 0, b: actor.me.id.0 }]);
             assert_eq!(facts.iter().filter(|fact| fact.kind == kind).map(|fact| fact.b).collect::<Vec<_>>(), destinations);
         }
+    }
+
+    #[test]
+    fn a_raid_call_carries_the_callers_way_to_the_boss_room() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let route = FactKindId(2);
+        actor.here.routes.clear();
+        actor.map.ways.clear();
+        actor.beliefs.clear();
+        actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 2, b: 0 }, value: 1, ..zone_belief(0, 0) });
+        for (from, to) in [(0, 1), (1, 2)] {
+            actor.beliefs.push(BeliefStatus { fact: FactRef { kind: route, a: from, b: to }, value: 10, ..zone_belief(0, 0) });
+        }
+        let held = subjective(&actor, &mut content);
+        let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
+        let ways: Vec<_> = facts.iter().filter(|fact| fact.kind == route).map(|fact| (fact.a, fact.b)).collect();
+        assert_eq!(ways, vec![(0, 1), (1, 2)], "the hop into the room does not touch the meeting place and still goes with the call");
     }
 
     #[test]

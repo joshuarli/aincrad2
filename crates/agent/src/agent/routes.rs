@@ -220,11 +220,16 @@ pub fn boss_navigation_facts_view(view:&AgentView<'_>,content:&Content)->Option<
     let boss=standing_boss(view,content)?;let exists=fact_kind(content,FactName::LocationExists)?;
     let room=FactRef {kind:exists,a:u32::from(boss.location.0),b:0};
     view.knowledge_of(content,&room).filter(|held|held.value>0&&held.confidence.get()>=content.tuning.assumption_confidence)?;
-    let route=fact_kind(content,FactName::Route)?;
-    let proof=search_routes(view,content,&known_routes(view,content,true),Some(boss.location)).1?;
-    let mut facts=vec![room];facts.extend(proof.into_iter().map(|(from,to,_,_)|FactRef {kind:route,a:u32::from(from.0),b:u32::from(to.0)}));
+    let mut facts=vec![room];facts.extend(held_route_facts(view,content,boss.location)?);
     facts.sort_by_key(|fact|(fact.kind,fact.a,fact.b));facts.dedup();
     (facts.len()<=16).then_some(facts)
+}
+
+/// The ways of the person's shortest publishable route from where they stand to `target`, as route facts.
+pub(super) fn held_route_facts(view:&AgentView<'_>,content:&Content,target:LocationId)->Option<Vec<FactRef>> {
+    let route=fact_kind(content,FactName::Route)?;
+    let proof=search_routes(view,content,&known_routes(view,content,true),Some(target)).1?;
+    Some(proof.into_iter().map(|(from,to,_,_)|FactRef {kind:route,a:u32::from(from.0),b:u32::from(to.0)}).collect())
 }
 
 /// The first known step toward the nearest safe place, using perception, map, or belief.

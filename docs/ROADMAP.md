@@ -46,10 +46,11 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | floor | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
 | median fall day | 8 | 18.5 | 25.5 | 37 | 47 | 53.5 |
+| with [D229](DECISIONS.md#d229--a-raid-call-carries-the-callers-way-to-the-boss-room) | 6 | 13.5 | 20.5 | 29 | 40 | 46 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
-with 854 to 1,015 dead by day 60. Floor 1 is on the curve; every later floor takes about 9 to 11 days
-against about 4. On each floor the field boss falls within one to three days of the floor opening and the
+with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 floors 1 to 3 are on the curve
+and floors 4 to 6 take about 7 to 11 days against about 4. On each floor the field boss falls within one to three days of the floor opening and the
 floor boss's first attempt usually wins, so the days go between the field boss and the first attempt:
 calls that do not muster. That step is the first one to tune.
 

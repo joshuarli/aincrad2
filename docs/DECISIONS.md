@@ -2044,3 +2044,18 @@ a 120-day screen at four seeds confirms the later floors. Stage C's 1,500-person
 gather at floor 10 ([D224](#d224--park-the-mvp-and-pause-stage-c)); at 10,000 people the front is not.
 This reverses D224's pause and D227's deferral of pace; D227's memory bound stands. *Reversed by* an owner
 decision, or by a tuned world whose screens no longer fit the host.
+
+### D229 — A raid call carries the caller's way to the boss room
+
+Balance, 2026-11-03; class: knowledge. At 10,000 people a floor's room was found within about two days
+of the floor opening, yet on floor 3 of seed 601 only 2, 13 and 74 people held a way to it on days 20,
+22 and 24, and calls failed for want of a second signer: hearers who held the clear-boss goal chose to
+scout the room themselves (about 4,200 against 2,500 for joining). A call told the meeting, the room's
+existence and the ways into the meeting place, but not the way on to the room. It now also tells the
+caller's shortest held route from where they stand to the room. On seeds 601 to 608 (10,000 people,
+ten floors, 60 days) the median fall days of floors 1 to 6 move from 8, 18.5, 25.5, 37, 47 and 53.5 to
+6, 13.5, 20.5, 29, 40 and 46, every seed faster on floor 6 (by 3 to 10 days), floor 7 falls in 7 of
+8, and deaths by day 60 go from a median of 934 to 1,128. Rejected beside it: letting a joinable call
+silence scouting (every floor slower, floor 6 in 1 of 8), and letting a caller value any fitting
+recruit (no change). *Reversed by* a paired screen in which the call's route makes the climb slower or
+deadlier per floor.
