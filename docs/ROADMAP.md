@@ -37,6 +37,25 @@ deferred to the backlog with an owner call.
 
 ## Now: a fast simulation
 
+**Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
+simulation itself must get faster, and memory may now be spent to buy it. The parallel barrier mode is
+parked ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)), so the
+serial cost of a player-day is the lever. Today it is about 1.44 ms at 10,000 people over 100 floors
+and 90 days, and it climbs with the run's length (0.98 ms over 20 days, 1.12 over 60). Two years would
+be roughly 3 to 5 hours if that climb stops. The target is under an hour, about 0.45 ms. In order:
+
+1. **Measure the long run.** Run serial 10,000 people over 100 floors for 180 days (seed 69,
+   `world --no-history`) and record the cost and resident size of each day. That shows what grows
+   with time, and whether two years is a matter of hours or of days.
+2. **Profile a late day at 10,000 people** once people have spread out, and cut what grows with the
+   run's length first.
+3. **Spend memory for speed.** Exact caches, indexes and incrementally kept values that earlier work
+   declined only for their memory: for instance a perceived person's nerve level carried through its
+   writes, per-place and per-career scans of the pack's content kept resident, and history segments
+   kept decoded. Each must leave the final hash unchanged and is timed against the build before it.
+4. **Then pace** (owner call). Clearing floor 100 by day 760 needs the structural balance lever Stage
+   C stopped at; at 10,000 people the 90-day run clears 8 floors where the pace needs about 20.
+
 Resumed 2026-11-01 ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)); Stage C balance is
 paused behind it. [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) made the simulation's
 speed and memory the only priority, first so the balance loop turns over in minutes, then step by step
@@ -155,8 +174,9 @@ the 500-person stages do. The pace is judged only at 10,000 players.
 - **Lives stay full.** Every floor's few days are busy: the anti-flatness targets in
   [agents](agents.md#13-anti-flatness-metrics) hold over the whole ascent.
 - **It runs.** One seed's full ascent screens in under an hour on this host (about 0.45 ms of CPU per
-  player-day, against 2.3 to 6.1 ms today) and peaks under 8 GiB, flat in the run's length, so an
-  eight-seed screen of the whole ascent finishes overnight. Determinism and the invariants hold
+  player-day, against about 1.44 ms today) and its simulation peaks under 16 GiB
+  ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)), flat in the run's length, so an
+  eight-seed screen of the whole ascent finishes overnight two or three seeds at a time. Determinism and the invariants hold
   throughout.
 
 Balance work is paused ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)): stage B passes and
