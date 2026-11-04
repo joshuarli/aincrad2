@@ -168,12 +168,15 @@ a barrier inbox and are received inside that company the next minute (`SAVE_FORM
 companies are the closure of raid and party ties; copies record the expedition rows they touch.
 Delivery fell from 23 to about 10 percent of the four-worker main thread. On 2k/10/20 seed 69
 four workers now take 37.8-38.9 s against 25.5 s serial (hash `62e0e50b3b7afc46`; 2k/10/3
-`926f9ac73f4fb2aa` at workers 1, 4 and 18; serial reference `c84245ce9b53c3d1`). Two walls
-remain. Company work costs about 2.5 times its serial CPU (64 s user on four workers), so the
-parallel section alone is about 18 s; and the serial remainder is about 20 s, led by dropping
-copies (whole-table clones of `items` and `expeditions` made on a one-row write),
-`settle_copies`, propagation `take_since` and the fame flush. Per-row copy-on-write for those
-tables changes `World` field types that the frozen history page reads.
+`926f9ac73f4fb2aa` at workers 1, 4 and 18; serial reference `c84245ce9b53c3d1`). Expeditions
+then became per-row copy-on-write (`Rows`; `World.expeditions` changed type with owner approval,
+the history page compiled unchanged), workers own their copies, the merge lost its worst
+serial items and a barrier advance keeps one scoped crew of workers: four workers take 24.5 s
+against 24.0 s serial on the current code. The wall is now the barrier itself. On 2k/10/5 serial
+takes 5.4 s, one worker 10.3 s, two 8.0 s, four 6.7 s and eight 6.6 s: about 3.4 s is serial
+merge and delivery, which alone is more than half the serial run, and the parallel part runs at
+about half efficiency on four workers (10 to 12 s user). The 2.5× gate needs the merge under
+about 1 s, so it needs the merge and delivery themselves to run in parallel, not further tuning.
 SW4 done: a loaded run shares its frozen chronicle and sealed propagation chunks with its floor
 worlds, and a floor's render results are let go after its pages. The serial 10k/100/90 run is
 already inside the memory budget: `world --no-history` 1,296.3 s wall and 4.24 GiB peak (8 floors
