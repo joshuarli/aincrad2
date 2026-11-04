@@ -2143,3 +2143,15 @@ nature now counts as the attacker's crime for the day, and natively an evil pers
 have not yet tried one that day; defence, a bounty and vengeance are unchanged. Screened with D235 on
 seeds 601 to 608, killings by day 60 go from a median of 81 to 53 against D235's stricter form alone.
 *Reversed by* a paired screen in which killers held to one a day turn to something that kills more.
+
+### D237 — A scout for a boss goes into its labyrinth first
+
+Balance, 2026-11-04; class: knowledge. With D235, front scouts no longer walked into labyrinths they had
+no reason to think safe, and the way to each boss was found late: on seed 603 the floor-3 room stayed
+unknown to everyone until day 18, four days after the floor opened, while a scout for its boss explored a
+grove, a road and a spider cave of the floor nearest first. `boss-frontier` now takes the floor's
+labyrinth ground before its other ground, and `gather-boss-scouts` travels to it as `scout-boss-room`
+does, not to the general frontier. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired
+against D236, floors 2 and 4 to 8 fall 2 days sooner (floor 8 on days 51 to 58) and deaths by day 60 go
+from a median of 419 to 434. *Reversed by* a paired screen in which scouts sent to the labyrinth first
+find the boss rooms later.

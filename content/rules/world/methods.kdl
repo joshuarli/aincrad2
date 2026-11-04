@@ -187,7 +187,7 @@ method "gather-boss-scouts" {
     consider "curious"
     step "propose" selector="party-candidates" argument="party-invite"
     step "attend"
-    step "travel" selector="frontier-target"
+    step "travel" selector="boss-frontier"
     step "explore"
 }
 

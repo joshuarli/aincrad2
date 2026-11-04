@@ -419,10 +419,13 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
     *view.frontier.get_or_init(|| frontier_among(view, content, |_| true))
 }
 
-/// The frontier on the floor of the boss the person means to see fall: where the way to its room is still to be found.
+/// The frontier on the floor of the boss the person means to see fall: where the way to its room is still to be found,
+/// in its labyrinth before its other ground.
 pub(super) fn boss_frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
     let floor = content.runtime.floor_of(standing_boss(view, content)?.location);
-    frontier_among(view, content, |place| content.runtime.floor_of(place) == floor)
+    let on_floor = |place: LocationId| content.runtime.floor_of(place) == floor;
+    frontier_among(view, content, |place| on_floor(place) && content.locations[place.index()].kind == a2_content::LocationKind::Labyrinth)
+        .or_else(|| frontier_among(view, content, on_floor))
 }
 
 fn frontier_among(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool) -> Option<LocationId> {
@@ -1211,6 +1214,27 @@ mod tests {
         let deliberation = Deliberation::new(&scene, &content);
         assert_eq!(frontier(&deliberation, &content), Some(LocationId(1)), "the nearest ground still to learn is below the boss's floor");
         assert_eq!(boss_frontier(&deliberation, &content), Some(LocationId(2)));
+    }
+
+    #[test]
+    fn a_scout_for_a_boss_goes_into_its_labyrinth_before_nearer_ground_on_its_floor() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        content.locations[2].kind = LocationKind::Boss;
+        for (id, kind) in [(3, LocationKind::Field), (4, LocationKind::Labyrinth)] {
+            let mut place = content.locations[1].clone();
+            place.id = LocationId(id);
+            place.kind = kind;
+            content.locations.push(place);
+        }
+        let floor = |number, locations| a2_content::FloorDef {number, locations, monsters: Vec::new(), boss: None, items: Vec::new(), vendors: Vec::new(), quests: Vec::new()};
+        content.floors = vec![floor(1, vec![LocationId(0), LocationId(1)]), floor(2, vec![LocationId(2), LocationId(3), LocationId(4)])];
+        actor.here.routes.extend([RouteStatus { fee: 0, to: LocationId(3), minutes: 10 }, RouteStatus { fee: 0, to: LocationId(4), minutes: 40 }]);
+        let deliberation = |actor: &Observation, content: &mut Content| boss_frontier(&Deliberation::new(&subjective(actor, content), content), content);
+        assert_eq!(deliberation(&actor, &mut content), Some(LocationId(4)), "the labyrinth, though the field is nearer");
+        actor.me.explored_locations.push(LocationId(4));
+        actor.map.places.push(LocationId(4));
+        actor.beliefs.push(zone_belief(4, 8));
+        assert_eq!(deliberation(&actor, &mut content), Some(LocationId(3)), "with the labyrinth learned, the rest of the floor");
     }
 
     #[test]
