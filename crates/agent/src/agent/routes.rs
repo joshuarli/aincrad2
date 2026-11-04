@@ -357,7 +357,7 @@ fn risk_with_companions(view: &Deliberation, content: &Content, location: Locati
     let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
         // A safe origin says nothing about an unknown wilderness destination. Longer
         // unobserved journeys add uncertainty to the lowest known wilderness danger.
-        let baseline = view.danger_baseline(content);
+        let baseline = view.danger_baseline(content, content.runtime.floor_of(location));
         let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
         let uncertainty = content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()])
             .expect("unknown route uncertainty curve exists").curve.eval(minutes);
@@ -1259,6 +1259,28 @@ mod tests {
         actor.here.routes[1].minutes = 240;
         assert!(risk(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, LocationId(2)) > 0);
         assert_eq!(frontier(&Deliberation::new(&subjective(&actor,&mut content), &content), &content), Some(LocationId(1)));
+    }
+
+    #[test]
+    fn unknown_ground_floors_above_what_is_known_is_judged_a_level_harder_for_each_floor_past_the_next() {
+        let mut content = pack();
+        for id in 3..5 {
+            let mut place = content.locations[1].clone();
+            place.id = LocationId(id);
+            content.locations.push(place);
+        }
+        let floor = |number, locations| a2_content::FloorDef {number, locations, monsters: Vec::new(), boss: None, items: Vec::new(), vendors: Vec::new(), quests: Vec::new()};
+        content.floors = vec![floor(1, vec![LocationId(0), LocationId(1), LocationId(2)]), floor(2, vec![LocationId(4)]), floor(3, vec![LocationId(3)])];
+        let mut actor = view();
+        actor.me.level = 3;
+        actor.mind.traits[0].value = Permille::ZERO;
+        actor.beliefs = vec![zone_belief(1, 2), zone_belief(2, 5)];
+        actor.here.routes.extend([RouteStatus { fee: 0, to: LocationId(3), minutes: 20 }, RouteStatus { fee: 0, to: LocationId(4), minutes: 20 }]);
+        let risk_of = |actor: &Observation, content: &mut Content, place| risk(&Deliberation::new(&subjective(actor, content), content), content, LocationId(place));
+        assert_eq!(risk_of(&actor, &mut content, 4), 0, "the floor above the known is judged like the mildest ground known");
+        assert!(risk_of(&actor, &mut content, 3) > 0, "two floors up is a level harder than that");
+        actor.beliefs.push(zone_belief(4, 2));
+        assert_eq!(risk_of(&actor, &mut content, 3), 0, "what is held of a nearer floor is what further ground is judged from");
     }
 
     #[test]

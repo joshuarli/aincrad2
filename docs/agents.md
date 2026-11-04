@@ -348,8 +348,9 @@ another. Step operators are the verbs plus `attend`, a macro and not a verb
 Subjective-risk rules the inputs share:
 
 - Risk to an unknown unsafe destination starts from the lowest positive high-confidence wilderness danger
-  belief, or the player's own level if none, plus the `uncertainty-danger-by-travel-minutes` curve at the known
-  route's duration. A safe origin's zero danger never becomes the baseline, and no remote encounter truth enters.
+  belief held of the highest floor up to the destination's that the player holds any of, a level more for each
+  floor past the one above that, or the player's own level if none, plus the
+  `uncertainty-danger-by-travel-minutes` curve at the known route's duration. A safe origin's zero danger never becomes the baseline, and no remote encounter truth enters.
 - Labyrinth risk adds `dungeon-caution-by-companions`, counting only companions actually perceived alongside.
   The recruitment input asks whether locally recruitable company could make a frontier safe under this same
   model; it does not credit invitations as company for travel.

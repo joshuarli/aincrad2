@@ -112,6 +112,9 @@ pub struct RetentionScore {
     pub retained: bool,
 }
 
+/// The wilderness dangers a person holds of one floor.
+struct HeldFloorDanger { floor: u8, lowest: i32 }
+
 /// What one deliberation has already worked out about its own observation.
 ///
 /// A review or decision asks the same subjective questions over and over: how far is
@@ -132,9 +135,9 @@ pub struct Deliberation<'a, 'v> {
     routes: OnceCell<routes::RouteTable>,
     /// The places the person knows, ascending.
     known: OnceCell<Vec<LocationId>>,
-    /// The lowest positive danger believed of any wilderness place, or the person's own
-    /// level when none is: what an unknown destination is judged from.
-    danger_baseline: OnceCell<i32>,
+    /// The lowest positive danger believed of the wilderness on each floor the
+    /// person holds any of: what an unknown destination is judged from.
+    danger_baseline: OnceCell<Vec<HeldFloorDanger>>,
     /// The risk already reckoned for a place this deliberation asked about.
     risks: std::cell::RefCell<Vec<(LocationId,i32)>>,
     frontier: OnceCell<Option<LocationId>>,
@@ -222,23 +225,32 @@ impl<'a, 'v> Deliberation<'a, 'v> {
         self.risks.borrow_mut().push((location, risk));
         risk
     }
-    /// The lowest positive danger believed of a wilderness place, or the person's own level
-    /// when they believe none: read once from the first belief held of each place.
-    fn danger_baseline(&self, content: &Content) -> i32 {
+    /// What an unknown wilderness place on `floor` is judged from: the lowest positive danger
+    /// believed of a wilderness place on the highest floor up to it that the person holds any of,
+    /// a level more for each floor past the one above that, else the person's own level.
+    fn danger_baseline(&self, content: &Content, floor: u8) -> i32 {
         self.same_pack(content);
-        *self.danger_baseline.get_or_init(|| {
-            let own = i32::from(self.me.level);
-            let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return own; };
+        let held = self.danger_baseline.get_or_init(|| {
+            let mut held: Vec<HeldFloorDanger> = Vec::new();
+            let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return held; };
             let threshold = content.tuning.assumption_confidence;
             let mut last = None;
-            self.beliefs.of_kind(kind).filter(|belief| belief.fact.b == 0).filter(|belief| {
+            for belief in self.beliefs.of_kind(kind).filter(|belief| belief.fact.b == 0).filter(|belief| {
                 if last == Some(belief.fact.a) { return false; }
                 last = Some(belief.fact.a);
                 true
             }).filter(|belief| belief.confidence.get() >= threshold && belief.value > 0
-                && content.locations.get(belief.fact.a as usize).is_some_and(|place| !place.safe))
-                .map(|belief| belief.value).min().unwrap_or(own)
-        })
+                && content.locations.get(belief.fact.a as usize).is_some_and(|place| !place.safe)) {
+                let floor = content.runtime.floor_of(LocationId(u16::try_from(belief.fact.a).expect("a place id fits")));
+                match held.iter_mut().find(|known| known.floor == floor) {
+                    Some(known) => known.lowest = known.lowest.min(belief.value),
+                    None => held.push(HeldFloorDanger { floor, lowest: belief.value }),
+                }
+            }
+            held
+        });
+        held.iter().filter(|known| known.floor <= floor).max_by_key(|known| known.floor)
+            .map_or(i32::from(self.me.level), |known| known.lowest + i32::from(floor.saturating_sub(known.floor).saturating_sub(1)))
     }
 }
 
