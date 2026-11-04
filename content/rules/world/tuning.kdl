@@ -164,8 +164,8 @@ tuning {
     settle-full-every 480
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
-    xp-danger -2 0
-    xp-danger -1 0
+    xp-danger -2 200
+    xp-danger -1 500
     xp-danger 0 1000
     xp-danger 1 1500
     xp-danger 2 2250

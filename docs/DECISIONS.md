@@ -2084,3 +2084,14 @@ fights at any height and level-one kills pay as before. On seeds 601 to 608 (10,
 against 0, and deaths by day 60 fall from a median of 1,236 to 1,144. The ten-floor screen barely
 exercises it (living levels stay under 10); its purpose is the hundred-floor ladder. *Reversed by* a
 paired screen at 25 floors or more in which the climb is slower or deadlier per floor than under flat XP.
+
+### D232 — A kill below one's level still teaches something
+
+Balance, 2026-11-04; class: pacing. With D231 in place, two thirds of seed 601's fights (about 49,500 of
+74,000 by day 60) were against a creature one or more levels beneath the fighter, and such a kill paid no
+experience (`xp-danger -1 0`), so the safe hunting that most people do never brought them to the next
+boss's level ask. A kill one level beneath now pays half and two levels beneath a fifth; three or more
+still pay nothing. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired against D231, every
+floor falls sooner (−1 to −4 days, floor 7 by −4), floor 8 falls in 2 of 8 against 1, the highest living
+level at day 60 goes from 9 to 11, and deaths fall from a median of 1,144 to 1,055. *Reversed by* a paired
+screen in which safe farming beneath one's level crowds out the front.
