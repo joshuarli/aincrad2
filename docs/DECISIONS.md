@@ -2197,3 +2197,15 @@ the labyrinth's caution does. On seeds 601 to 608 (10,000 people, ten floors, 60
 floors 3 to 7 fall 2 to 5 days sooner (floor 7 on day 52.5 against 57.5), floor 8 falls on 3 of 8 seeds against
 none, and deaths by day 60 go from a median of 246 to 283, about 38 a floor against 35. *Reversed by* a paired
 screen in which companies that trust their numbers lose more than they gain.
+
+### D241 — Whether to slip past weighs the pack and the company
+
+Balance, 2026-11-04; class: violence. A group that sees creatures first may slip past them, and
+`avoid-stronger` declined a creature whose level was above the leader's; four giant apes of level 8 were not
+stronger than a person of level 8, and Bridge Grove's apes killed 666 people on eight seeds by day 60 (D240).
+The meeting is now judged as the fight reckons it, the pack counted as D238 counts it in a place's danger and the
+company as D240 counts it in a person's risk. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired
+against D240, deaths by day 60 go from a median of 283 to 253 and Bridge Grove's from 666 to 445, meetings
+slipped past from 3,108 to 3,740, floors 1 to 6 fall within a day and floor 7 one to two days later (day 54.5
+against 52.5), and floor 8 falls on 1 of 8 seeds by day 60 against 3. *Reversed by* a paired screen in which
+slipping past packs costs more days than it saves lives.

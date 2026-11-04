@@ -88,8 +88,11 @@ The engine emits one `opening` event (approaches, notices with parts, reading, d
 
 ### 3.5 Seeing them first and not fighting
 
-A side with the drop need not fight. `avoid-stronger` declines a creature whose authored
-level is above the leader's, `take-weaker` one at or above it, `always-fight` enters.
+A side with the drop need not fight. The meeting is judged as the fight reckons it: the
+creature's level, a level more for a pack beyond `encounter-group-danger-after` and a level
+less for a company beyond it, each up to `encounter-group-danger-cap`. `avoid-stronger`
+declines a meeting so judged above the leader's level, `take-weaker` one at or above it,
+`always-fight` enters.
 `combat.rs` reads the leader's policy before the fight is built; a member whose own policy
 disagrees records `encounter-disagreed` and remembers it of the leader. A declined meeting is `slipped-past`. Only a party's drop or
 ambush against monsters can be declined; bosses never are.

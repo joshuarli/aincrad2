@@ -171,6 +171,11 @@ impl World {
         self.engage(members,location,Met::Monsters {monster,count},episode,index,decision).fought
     }
 
+    /// How strong a meeting is to a company of `party_size`: as a fight reckons the pack, less as much again for the company.
+    fn judged_meeting(&self,monster:MonsterId,count:u16,party_size:u16)->u16 {
+        let company=i32::from(party_size.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap));
+        u16::try_from((self.effective_monster_danger(monster,count)-company).max(0)).expect("a judged meeting fits a level")
+    }
     fn encounter_policy_avoids(&self,id:PlayerId,level:u16)->bool {
         let own=u16::from(self.players[id.index()].body.level);
         match self.players[id.index()].policy.encounters {a2_protocol::EncounterPolicy::AlwaysFight=>false,a2_protocol::EncounterPolicy::AvoidStronger=>level>own,a2_protocol::EncounterPolicy::TakeWeaker=>level>=own}
@@ -201,13 +206,14 @@ impl World {
         let mut setup=match met {Met::Monsters {monster,count}=>self.encounter_setup(&party,monster,count,episode,index),Met::Boss(boss)=>self.boss_setup(&party,boss,episode,index)};
         let origins=self.prepare_damage_origins(&mut setup,&party,match met {Met::Boss(boss)=>Some(boss),_=>None},episode,index);
         self.prepare_opening(&mut setup,&party,matches!(met,Met::Boss(_)),location);
-        if let (Some(opening),Some((monster,_,definition)))=(&setup.opening,&hunted) {
+        if let (Some(opening),Some((monster,count,_)))=(&setup.opening,&hunted) {
             let reading=opening.reading(&self.battle,setup.seed);
             if matches!(reading,a2_battle::tempo::Meeting::Drop(0)|a2_battle::tempo::Meeting::Ambush(0)) {
                 let leader=party.iter().copied().find(|id|self.players[id.index()].party.is_some_and(|group|self.parties[group.index()].leader==*id)).or(party.first().copied());
                 if let Some(leader)=leader {
-                    let avoid=self.encounter_policy_avoids(leader,definition.level);
-                    self.remember_encounter_disagreement(&party,leader,*monster,definition.level,avoid,location,decision);
+                    let judged=self.judged_meeting(*monster,*count,party_size);
+                    let avoid=self.encounter_policy_avoids(leader,judged);
+                    self.remember_encounter_disagreement(&party,leader,*monster,judged,avoid,location,decision);
                     if avoid {
                         self.combat_metrics.tempo.declined+=1;
                         self.record(Receipt::SlippedPast {who:party.iter().copied().collect(),monster:*monster},location);
@@ -1373,6 +1379,18 @@ pub(crate) mod tests {
         assert_eq!(w.danger_share(&[PlayerId(0)],BOAR,4),200);
         std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_after=1;std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_cap=3;
         assert_eq!(w.danger_share(&[PlayerId(0)],BOAR,4),650);
+    }
+
+    #[test]
+    fn whether_to_slip_past_weighs_the_pack_and_the_company_as_the_fight_does() {
+        let mut w=fixture(1);std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_after=2;std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_cap=1;
+        let level=w.content.monsters[BOAR.index()].level;
+        assert_eq!(w.judged_meeting(BOAR,2,1),level,"a pair met alone is its level");
+        assert_eq!(w.judged_meeting(BOAR,4,1),level+1,"a pack of four is a level stronger");
+        assert_eq!(w.judged_meeting(BOAR,4,3),level,"and a company of three takes that level back");
+        w.players[0].body.level=u8::try_from(level).unwrap();w.players[0].policy.encounters=a2_protocol::EncounterPolicy::AvoidStronger;
+        assert!(!w.encounter_policy_avoids(PlayerId(0),w.judged_meeting(BOAR,2,1)));
+        assert!(w.encounter_policy_avoids(PlayerId(0),w.judged_meeting(BOAR,4,1)),"someone who avoids the stronger slips past a pack of their own level");
     }
 
     #[test]
