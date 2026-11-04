@@ -130,6 +130,16 @@ fn finish_with_offered_choices(world:&mut World,attack:bool) {
 }
 
 #[test]
+fn an_unprovoked_attack_counts_as_the_attackers_crime_for_the_day() {
+    let mut world=world();evil(&mut world,PlayerId(0));
+    let today=world.time.day();
+    assert_eq!(world.crimes.attempted.get(&PlayerId(0)),None);
+    world.attack_player(PlayerId(0),PlayerId(1),AttackSituation::Evil).unwrap();
+    assert_eq!(world.crimes.attempted.get(&PlayerId(0)),Some(&today));
+    assert_eq!(world.crimes.attempted.get(&PlayerId(1)),None);
+}
+
+#[test]
 fn by_hand_player_fights_wait_without_applying_a_blow_twice() {
     let mut world=world();evil(&mut world,PlayerId(0));
     world.setup_external(PlayerId(0),0).unwrap();world.players[0].policy.fights=a2_protocol::FightMode::ByHand;

@@ -320,7 +320,8 @@ modifiers, dealt at arrival by independent `Crime`-stream draws at the `*-chance
 never bought, raised or lost.
 
 - **Evil.** Feels no strain from harm, and a killing eases them; for them alone harming a person is an
-  ordinary option (natively they steal or attack when short of col). Karma falls as for anyone.
+  ordinary option (natively they steal or attack when short of col, and an unprovoked attack is the day's
+  one crime, as a theft is). Karma falls as for anyone.
 - **Selfless.** Cannot pass visible grave trouble without strain; treats injured strangers;
   refuses bribes.
 - **Vain.** Refuses bribes; calls public duels.

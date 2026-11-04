@@ -57,7 +57,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
             let defense=attacked.is_some_and(|kind|view.beliefs.of_subject(kind,view.me.id.0).any(|held|held.value>0&&held.fact.b==other.player.0&&held.learned==now(view)));
             let vengeance=killed.is_some_and(|kind|view.beliefs.of_kind(kind).any(|held|held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend)));
             let bounty=other.mark!=Mark::Clear&&view.here.crime.wanted.iter().any(|wanted|wanted.person==other.player&&wanted.bounty>0);
-            let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=content.agent_scoring.vengeance_nerve_level {Some(AttackSituation::Vengeance)} else if evil&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
+            let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=content.agent_scoring.vengeance_nerve_level {Some(AttackSituation::Vengeance)} else if evil&&!view.here.crime.attempted_today&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
             if let Some(situation)=situation {acts.push(Act::AttackPlayer {target:other.player,situation});return;}
         }
     }
@@ -132,6 +132,16 @@ mod tests {
         observation.relationships=vec![tie(2,-800,false)];
         fixtures::subjective(&observation,&mut content);
         assert!(matches!(&chosen(&content,&observation)[..],[Act::Lift {from:PlayerId(2),..}]));
+        observation.here.crime.attempted_today=true;assert!(chosen(&content,&observation).is_empty());
+    }
+    #[test]
+    fn an_evil_person_short_of_col_strikes_a_weaker_one_once_a_day() {
+        let mut content=fixtures::pack();let kind=with_nature(&mut content,"evil");content.crime.theft_col=20;
+        let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
+        observation.me.col=0;observation.me.location=LocationId(1);observation.here.location=LocationId(1);
+        observation.here.players=vec![present(1,2)];
+        fixtures::subjective(&observation,&mut content);
+        assert!(matches!(&chosen(&content,&observation)[..],[Act::AttackPlayer {target:PlayerId(1),situation:AttackSituation::Evil}]));
         observation.here.crime.attempted_today=true;assert!(chosen(&content,&observation).is_empty());
     }
     #[test]

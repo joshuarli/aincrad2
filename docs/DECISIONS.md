@@ -2116,3 +2116,30 @@ halved from 720 to 360, so a call gathers six hours after it is made and not twe
 (10,000 people, ten floors, 60 days), paired against D233, every floor falls 1 to 2 days sooner, floor 9
 falls in 1 of 8 against 0, and deaths by day 60 go from a median of 1,090 to 1,113. Changes run hashes.
 *Reversed by* a paired screen in which shorter notice lowers attendance enough to slow the climb.
+
+### D235 — Unknown ground is judged from what is held of its floor
+
+Balance, 2026-11-04; class: knowledge. An unknown wild place was judged from the mildest wild danger the
+person held anywhere, so a level-2 broker holding floor 1 weighed a floor-4 chapel as a floor-1 field,
+took the gates up and died to its creatures. On seed 601 (D234) to day 42, 630 people died: 167 exploring
+the frontier and 177 to the fight an alarm wire brought, most of them people well below the floor they
+had walked into. The baseline is now the mildest danger held of the highest floor up to the place's own
+that the person holds any of, a level more for each floor past the one above that: the next floor up is
+taken to be like the mildest ground known, and further floors a level harder each. A stricter first form,
+the worst held danger beneath the floor, cut deaths to a median of 488 and delayed floor 8 by 5 days.
+On seeds 601 to 608 (10,000 people, ten floors, 60 days), screened together with D236 and paired against
+D234, deaths by day 60 go from a median of 1,113 to 419 and every floor from 2 falls later, by 2 days
+at floor 2, 4 at floor 4 and 5 at floor 8 (days 56 to 59 against 47 to 54): the front had found its boss
+rooms by walking into labyrinths it had no reason to think safe, and now waits for company or levels.
+*Reversed by* a paired screen in which another baseline keeps the deaths and the old pace.
+
+### D236 — An unprovoked attack is the day's one crime
+
+Balance, 2026-11-04; class: violence. An evil person short of col attacked any weaker person in the wild,
+as often as one was in sight; a theft is once a day and an attack was not. On seed 601 (D234), one killer
+of level 4, robbed in turn and so never out of want, killed 46 people on the floor-1 fields in twelve
+days, 12 of them on one day, and 178 of the 630 deaths to day 42 were killings. An attack for an evil
+nature now counts as the attacker's crime for the day, and natively an evil person attacks only when they
+have not yet tried one that day; defence, a bounty and vengeance are unchanged. Screened with D235 on
+seeds 601 to 608, killings by day 60 go from a median of 81 to 53 against D235's stricter form alone.
+*Reversed by* a paired screen in which killers held to one a day turn to something that kills more.

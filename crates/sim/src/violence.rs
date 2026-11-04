@@ -65,6 +65,7 @@ impl World {
         if !self.attack_situation_held(attacker,target,situation) {return Err(Failure::InvalidParams);}
         if self.battle.bridge.is_none() {return Err(Failure::NotAllowedHere);}
         let exempt=match situation {AttackSituation::Defense=>self.defense_truth(attacker,target)||self.caught_thief(attacker,target),AttackSituation::Bounty=>self.marked_bounty(target),_=>false};
+        if situation==AttackSituation::Evil {self.note_crime_attempt(attacker);}
         let witnesses=self.player_fight_witnesses([attacker,target],true);
         if self.live_encounters {for person in [attacker,target] {self.interrupt_activity_for_live_combat(person);}}
         let battle=self.player_battle(attacker,target,None);
