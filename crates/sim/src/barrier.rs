@@ -964,6 +964,10 @@ mod census {
         copy.chronicle = copy.chronicle.detached();
         copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
         copy.services = copy.services.detached();
+        copy.ledger.items = copy.ledger.items.iter().cloned().collect();
+        let mut propagation = crate::state::PropagationHistory::default();
+        for record in copy.propagation.iter() { propagation.push(record); }
+        copy.propagation = propagation;
         copy
     }
 
