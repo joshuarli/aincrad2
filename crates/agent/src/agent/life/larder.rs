@@ -1124,6 +1124,13 @@ mod tests {
         let mut acts = Vec::new();
         assert_eq!(super::super::upkeep(&Deliberation::new(&subject, &content), &content, &mut acts, false), None);
         assert_eq!(acts, supper);
+        // Someone who leads a company eats with it and does not keep it waiting through an evening of drinks.
+        let mut leading = actor.clone();
+        leading.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: leading.me.id, members: vec![leading.me.id, PlayerId(1)], next_action: None });
+        let subject = subjective(&leading, &mut content);
+        let mut acts = Vec::new();
+        assert_eq!(super::super::upkeep(&Deliberation::new(&subject, &content), &content, &mut acts, true), None);
+        assert_eq!(acts, supper);
     }
 
     #[test]

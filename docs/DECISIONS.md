@@ -2170,3 +2170,18 @@ from 120 to 146 a seed to 13 to 56; floors fall later, floors 2 to 7 on days 17,
 against 13, 18.5, 25.5, 33.5, 38.5 and 48.5, and floor 8 does not fall by day 60. That is about 30 deaths a
 floor, under the 40 the ascent allows, at a pace behind canon's. *Reversed by* a paired screen in which another
 reading of a place's danger keeps the deaths at a pace nearer canon's.
+
+### D239 — A leader keeps their company's time
+
+Balance, 2026-11-04; class: social. Only one fight in eight was fought in company, though a pair dies at a fifth
+of the rate of someone alone. A party was left as soon as its leader turned to their own day: on seed 603 over
+six days, of 12,590 followers who left because their own plan outweighed staying, the leader was making
+something at a station in 3,409 cases, waiting, resting, relaxing or at the tavern in about 3,800, and hunting in
+821. Someone who leads a company now takes from daily life only the timed things a company waits for, a meal
+cooked at a kitchen or a campfire and wounds seen to, with everything in passing as before; making, leisure,
+evenings out, stalls and the rest wait until they lead nobody. On seeds 601 to 608 (10,000 people, ten floors,
+60 days), paired against D238, the share of fights fought in company goes from 119 to 233 per mille, floors fall
+within a day of D238 (floor 7 on one fewer seed by day 60), and deaths by day 60 go from a median of 213 to
+246, the rise in killings (349 to 407 over the eight seeds) and boss fights (73 to 93) while deaths in fights with
+creatures stay at about 1,330. *Reversed by* a paired screen in which leaders kept to their company climb slower
+or lose more.

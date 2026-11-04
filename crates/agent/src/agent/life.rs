@@ -404,6 +404,15 @@ pub(super) fn upkeep_reserving(view:&Deliberation,content:&Content,acts:&mut Vec
     debug_assert!(chosen.is_none(),"passing upkeep never selects another timed action");
 }
 
+/// What a company waits for its leader to do: a meal cooked at a kitchen or a campfire, and wounds seen to.
+pub(super) fn company_waits_for(content:&Content,action:&Action)->bool {
+    match action {
+        Action::Make {recipe,..}=>matches!(content.recipes[recipe.index()].station,a2_content::Station::Kitchen|a2_content::Station::Campfire),
+        Action::Treat {..}=>true,
+        _=>false,
+    }
+}
+
 fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,timed:bool,reserved:u64)->Option<Action> {
     use crate::instrumentation::Stage;
     let offered=leisure::light_candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)).chain(making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
@@ -420,7 +429,8 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(counter::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
         .chain(bar::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(wants::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
-        .chain(critics::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
+        .chain(critics::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
+        .filter(|(_,candidate)|!crate::agent::leads_company(view)||candidate.action.as_ref().is_none_or(|action|company_waits_for(content,action))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),

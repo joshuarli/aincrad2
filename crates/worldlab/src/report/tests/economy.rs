@@ -153,7 +153,8 @@ fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_
     std::fs::write(saved.root.join("snapshots/d003.bin"),b"not a snapshot").unwrap();
     let expected=a2_analysis::economy::economy(&daily,&saved.content);
     saved.world=daily.clone().into();saved.world.time=SimTime(3*1440);
-    saved.world.players[0].wallet-=25;saved.world.players[0].home.inn_paid+=25;saved.world.money_sinks+=25;
+    let payer=(0..saved.world.players.len()).max_by_key(|index|(saved.world.players[*index].wallet,std::cmp::Reverse(*index))).unwrap();
+    saved.world.players[payer].wallet-=25;saved.world.players[payer].home.inn_paid+=25;saved.world.money_sinks+=25;
     saved.world.ledger.money_sinks[MoneySink::Beds as usize]+=25;saved.world.ledger.services[Service::Beds as usize]+=25;
     let snapshots=Arc::new(super::super::economy::DailyEconomies::default());
     let early=Ctx::new(&saved,Standings::new(&saved),biographies(&saved,&history::significance_scores(&saved.world,&saved.content))).with_economy_snapshots(snapshots.clone());
@@ -164,7 +165,7 @@ fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_
     // The shared reduction survives a later tab without decoding the day again.
     std::fs::remove_file(saved.root.join("snapshots/d001.bin")).unwrap();
     let mut later=saved.clone();later.world.time=SimTime(4*1440);
-    later.world.players[0].wallet-=75;later.world.players[0].home.inn_paid+=75;later.world.money_sinks+=75;
+    later.world.players[payer].wallet-=75;later.world.players[payer].home.inn_paid+=75;later.world.money_sinks+=75;
     later.world.ledger.money_sinks[MoneySink::Beds as usize]+=75;later.world.ledger.services[Service::Beds as usize]+=75;
     let invalid=Ctx::new(&later,Standings::new(&later),biographies(&later,&history::significance_scores(&later.world,&later.content))).with_economy_snapshots(snapshots.clone());
     assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||invalid.economy_moments())).is_err(),"an invalid checkpoint fails when a later tab needs it");

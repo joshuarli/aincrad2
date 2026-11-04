@@ -225,7 +225,8 @@ itself or at a shop it can afford, travelling for it; worn-out armor is mended w
 
 Between the plan's steps a person lives: `agent/life/` offers scored candidates (lights, making, the larder,
 fishing, game, home, leisure, remedies and treatment, courtship), chosen in a fixed order within the purse not
-already committed this turn. Candidate priorities are in `agent_scoring` (`*_priority`); each module's header
+already committed this turn. Someone who leads a company takes only the timed candidates a company waits for (a
+meal cooked at a kitchen or campfire, treatment) and the rest only in passing. Candidate priorities are in `agent_scoring` (`*_priority`); each module's header
 comment is the detailed rulebook. What all of it shares: it reads only the person's own view (pantry, purse,
 plots, counter, beliefs and what the place shows), it spends only what the person has to spare beyond the days of
 bed and board they keep back (`Means::spare`), and a candidate competes with the plan through `outweighs` like
