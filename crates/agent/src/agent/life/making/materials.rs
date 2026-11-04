@@ -151,9 +151,9 @@ fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// The keys the person is after for themself and does not hold: for the next tempering
 /// of their weapon, for a quest they have taken, or for a piece their own craft would
 /// make if they had it.
-fn wanted_keys<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
+fn wanted_keys<'a>(view:&'a Deliberation,content:&'a Content)->impl Iterator<Item=(ItemKindId,u16)>+'a {
     tempering(view,content).into_iter().filter(|_|means_to_temper(view,content)).chain(view.me.quests.iter().filter(|quest|quest.accepted&&!quest.completed).map(|quest|(quest.needs.kind,quest.needs.qty)))
-        .chain(crate::agent::craft::craft_keys(view,content))
+        .chain(view.craft_keys().iter().copied())
         .filter(|(kind,qty)|content.key(*kind).is_some()&&holds(view,*kind)<u32::from(*qty))
 }
 
@@ -190,7 +190,7 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let tempering=crate::agent::craft::next_tempering(view,content).filter(|_|means_to_temper(view,content)).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)).filter(|short|short.other==0&&short.total()>0);
     // Whoever deals in bulk and is here is asked first: they ask less than the shop does.
     // One ask is out at a time, and after an ask that came to nothing the shop will do.
-    let wanted=tempering.or_else(||crate::agent::craft::fuel_wanted(view,content).map(|recipe|crate::agent::craft::shortfall(view,content,recipe))).and_then(|short|short.stock());
+    let wanted=tempering.or_else(||view.fuel_wanted().map(|recipe|crate::agent::craft::shortfall(view,content,recipe))).and_then(|short|short.stock());
     let asking=|commitment:&CommitmentStatus|commitment.proposer==view.me.id&&open(commitment)&&matches!(&commitment.proposal,Proposal::Exchange {want,..} if want.goods.iter().any(|good|matches!(good,Good::Stock {..})));
     if view.commitments.iter().any(asking) {return;}
     if let Some((stock,missing))=wanted&&view.failures.is_empty()&&!deals_in_bulk(view,content)&&let Some(dealer)=dealer_here(view,content) {
@@ -213,7 +213,7 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     }
     // A maker lays in what the next piece worth making is short of, a stock at a time and
     // as far as the share runs: fuel bought a little each day is still a piece made.
-    let Some(short)=crate::agent::craft::fuel_wanted(view,content).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)) else {return;};
+    let Some(short)=view.fuel_wanted().map(|recipe|crate::agent::craft::shortfall(view,content,recipe)) else {return;};
     let Some((stock,missing))=short.stock() else {return;};
     let price=i64::from(market.buy[stock.index()]);
     if price<=0 {return;}

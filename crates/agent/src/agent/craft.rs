@@ -423,9 +423,9 @@ pub(crate) fn craft_keys(view: &AgentView<'_>, content: &Content) -> Vec<(ItemKi
 /// The things a maker would go out for, most wanted first: what feeds the stock the next
 /// piece worth making is short of, and then each key their craft asks for that they do
 /// not hold.
-pub(crate) fn wanted_materials(view: &AgentView<'_>, content: &Content) -> Vec<ItemKindId> {
-    fuel_wanted(view, content).and_then(|recipe| missing_material(view, content, recipe)).into_iter()
-        .chain(craft_keys(view, content).into_iter().filter(|(key, qty)| carried(view, *key) < u32::from(*qty)).map(|(key, _)| key)).collect()
+pub(crate) fn wanted_materials(view: &crate::agent::Deliberation, content: &Content) -> Vec<ItemKindId> {
+    view.fuel_wanted().and_then(|recipe| missing_material(view, content, recipe)).into_iter()
+        .chain(view.craft_keys().iter().filter(|(key, qty)| carried(view, *key) < u32::from(*qty)).map(|(key, _)| *key)).collect()
 }
 
 /// Whether a carried kind is what the person's craft is made from: bulk that feeds a
@@ -542,7 +542,7 @@ mod tests {
                 let fuel=ids.iter().map(|id|&content.recipes[id.index()]).filter(|recipe|worth_making(&held,&content,recipe)).filter_map(|recipe|{let short=shortfall(&held,&content,recipe);(short.other==0&&short.total()>0).then_some((short.total(),recipe.id))}).min().map(|(_,id)|id);
                 assert_eq!(fuel_wanted(&held,&content).map(|recipe|recipe.id),fuel);
                 let expected_materials=fuel.and_then(|id|missing_material(&held,&content,&content.recipes[id.index()])).into_iter().chain(keys.into_iter().filter(|(key,qty)|carried(&held,*key)<u32::from(*qty)).map(|(key,_)|key)).collect::<Vec<_>>();
-                assert_eq!(wanted_materials(&held,&content),expected_materials);
+                assert_eq!(wanted_materials(&crate::agent::Deliberation::new(&held,&content),&content),expected_materials);
             }
         }
     }

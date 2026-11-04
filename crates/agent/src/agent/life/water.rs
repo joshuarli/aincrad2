@@ -112,13 +112,15 @@ fn named_within_reach(view: &Deliberation, content: &Content, water: &WaterDef) 
 /// The water most worth going to now, counting the walk there against the bout. With
 /// `named` it is the nearest water whose great fish is within reach.
 pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Content, named: bool) -> Option<&'c WaterDef> {
-    let bout = i64::from(bout_hours(content)) * 60;
-    content.waters.iter().filter(|water| knows_water(view, content, water) && risk(view, content, water.location) <= 0)
-        .filter_map(|water| {
-            let walk = i64::from(route(view, content, water.location)?.1);
-            let worth = if named { i64::from(named_within_reach(view, content, water)) } else { hour_worth(view, content, water) };
-            (worth > 0).then(|| (mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
-        }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water)
+    view.fishing_water(named, || {
+        let bout = i64::from(bout_hours(content)) * 60;
+        content.waters.iter().filter(|water| knows_water(view, content, water) && risk(view, content, water.location) <= 0)
+            .filter_map(|water| {
+                let walk = i64::from(route(view, content, water.location)?.1);
+                let worth = if named { i64::from(named_within_reach(view, content, water)) } else { hour_worth(view, content, water) };
+                (worth > 0).then(|| (mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
+            }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water.id)
+    }).map(|water| &content.waters[water.index()])
 }
 /// The water a day's work would be done at now: the one most worth going to, while the
 /// working day lasts. Fishing for a living is the day's work, and stops with it.
@@ -223,13 +225,15 @@ pub(in crate::agent) fn graded_value(view: &Deliberation, content: &Content, kin
 /// Whether an angler wants more of a bait: they keep fewer by them than an angler keeps,
 /// and a water they know of has a line that takes it which they are skilled enough to work.
 pub(in crate::agent) fn bait_wanted(view: &Deliberation, content: &Content, kind: ItemKindId) -> bool {
-    let skill = proficiency(view, content);
     if !is_angler(view, content) || held(view, kind) >= u32::from(content.angling.bait_stock) { return false; }
-    let Some(waters) = content.runtime.waters_taking_bait(kind, content.waters.len()) else {
-        return content.waters.iter().any(|water| knows_water(view, content, water)
-            && water.catches.iter().any(|line| line.bait == Some(kind) && skill >= i32::from(line.min_proficiency)));
-    };
-    waters.iter().any(|(water, least)| skill >= i32::from(*least) && knows_water(view, content, &content.waters[water.index()]))
+    view.workable_bait(kind, || {
+        let skill = proficiency(view, content);
+        let Some(waters) = content.runtime.waters_taking_bait(kind, content.waters.len()) else {
+            return content.waters.iter().any(|water| knows_water(view, content, water)
+                && water.catches.iter().any(|line| line.bait == Some(kind) && skill >= i32::from(line.min_proficiency)));
+        };
+        waters.iter().any(|(water, least)| skill >= i32::from(*least) && knows_water(view, content, &content.waters[water.index()]))
+    })
 }
 /// What someone who does not fish for a living does with bait in their pantry that no
 /// shelf where they stand sells: they offer it to someone here they hold to be an angler,
