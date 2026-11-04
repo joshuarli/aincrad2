@@ -150,10 +150,15 @@ impl World {
 
     /// A promise by what was agreed, as a noun phrase a sentence can hang on ("a meeting at
     /// Tolbana by day 12"). A world with no words for promises says "commitment N".
-    pub fn promise_words(&self, id: CommitmentId) -> String {
+    pub fn promise_words(&self, id: CommitmentId) -> String { self.promise_words_by(id, |_, value| value) }
+
+    /// The same words for a surface that marks some of them up: `term` renders each value the
+    /// promise's template names, given the value's name and its plain words.
+    pub fn promise_words_by(&self, id: CommitmentId, term: impl Fn(&str, String) -> String) -> String {
         let plain = || format!("commitment {}", id.0);
         let Some(commitment) = self.standing.commitments.get(id.index()) else { return plain(); };
         let (kind, values) = self.promise_terms(&commitment.proposal);
+        let values: Vec<(&str, String)> = values.into_iter().map(|(name, value)| (name, term(name, value))).collect();
         self.told_word(&format!("promise-{kind}")).map_or_else(plain, |template| filled(template, &values))
     }
 

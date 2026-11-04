@@ -59,6 +59,11 @@ impl Ctx<'_> {
     }
     /// A chronicle's noun phrase comes from its telling template. Its argument links
     /// use the world's words so removing markup preserves the plain sentence exactly.
+    pub(super) fn promise_told(&self,id:a2_base::ids::CommitmentId)->String {
+        let world=&self.saved.world;
+        let dish=match world.standing.commitments.get(id.index()) {Some(a2_sim::state::Commitment {proposal:a2_protocol::Proposal::Meal {dish,..},..})=>Some(dish),_=>None};
+        world.promise_words_by(id,|name,words|match dish {Some(dish) if name=="dish"=>self.mention_as(Ref::Kind(dish),&words),_=>escape(&words)})
+    }
     pub(super) fn fact_told(&self,key:FactKey)->String {
         let world=&self.saved.world;let def=&self.saved.content.facts[key.kind.index()];
         let template=format!("fact-{}",def.name);

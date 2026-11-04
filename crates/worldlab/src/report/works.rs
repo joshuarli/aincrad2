@@ -210,7 +210,7 @@ impl<'a> Ctx<'a> {
         if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
             return Some(match field.slot {
                 ChronicleFieldSlot::Item|ChronicleFieldSlot::ItemKind=>event.item.map_or_else(||"nothing".to_owned(),held),
-                ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|escape(&saved.world.promise_words(id))),
+                ChronicleFieldSlot::Commitment=>event.commitment.map_or_else(||"nothing".to_owned(),|id|self.promise_told(id)),
                 ChronicleFieldSlot::Fact=>event.fact.map_or_else(||"nothing".to_owned(),|fact|self.fact_told(fact)),
                 _=>event.second.map_or_else(||"nothing".to_owned(),|raw|typed(field.value_type,raw)),
             });
