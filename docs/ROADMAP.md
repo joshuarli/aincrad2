@@ -50,6 +50,7 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D230](DECISIONS.md#d230--a-place-in-a-raid-is-kept-as-firmly-as-the-wish-for-its-boss-to-fall) | 6 | 13 | 18 | 26 | 34.5 | 40 |
 | with [D231](DECISIONS.md#d231--a-kill-pays-by-its-creatures-level-as-a-level-costs) | 6 | 13 | 18 | 25.5 | 36 | 40.5 |
 | with [D232](DECISIONS.md#d232--a-kill-below-ones-level-still-teaches-something) | 5.5 | 12 | 17 | 24 | 33 | 40 |
+| with [D233](DECISIONS.md#d233--a-scout-for-a-boss-looks-on-its-floor) | 5.5 | 12 | 16 | 24 | 32 | 37 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
 with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 to D232, seeds 601 to 604 over 120

@@ -213,7 +213,7 @@ method "scout-boss-room" {
     consider "frontier-risk-fits" gate=#true
     consider "bold"
     consider "curious"
-    step "travel" selector="frontier-target"
+    step "travel" selector="boss-frontier"
     step "explore"
 }
 

@@ -18,6 +18,7 @@ pub const SELECTORS: &[&str] = &[
     Selector::BestKnownSmith.name(),
     Selector::BestKnownSmithLocation.name(),
     Selector::BestTrainingZone.name(),
+    Selector::BossFrontier.name(),
     Selector::BossRoom.name(),
     Selector::CatchBuyer.name(),
     Selector::CatchBuyerLocation.name(),

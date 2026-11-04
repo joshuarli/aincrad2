@@ -2095,3 +2095,16 @@ still pay nothing. On seeds 601 to 608 (10,000 people, ten floors, 60 days), pai
 floor falls sooner (−1 to −4 days, floor 7 by −4), floor 8 falls in 2 of 8 against 1, the highest living
 level at day 60 goes from 9 to 11, and deaths fall from a median of 1,144 to 1,055. *Reversed by* a paired
 screen in which safe farming beneath one's level crowds out the front.
+
+### D233 — A scout for a boss looks on its floor
+
+Balance, 2026-11-04; class: knowledge. `scout-boss-room` travelled to the generic frontier, the nearest known
+place with something left to learn, which for most of the front was ground on the floors below. On floor 7
+of seed 601 (D232), 510 decisions over days 41 to 43 chose to scout the way to the boss and none of them
+reached the Wyrm Labyrinth; 150 people stood at the level ask and none held a way to the room until day 45.
+The method now travels to a new selector, `boss-frontier`: the same choice of ground still to learn, among
+places on the floor of the boss the person means to see fall. With none, the method does not bind and
+another plan is chosen. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired against D232,
+floors 6 and 7 fall 3 days sooner, floor 8 falls in 8 of 8 against 2 (median day 53.5), and deaths by
+day 60 go from a median of 1,055 to 1,090. *Reversed by* a paired screen in which scouts confined to the
+boss's floor find its room later.

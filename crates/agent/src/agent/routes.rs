@@ -416,10 +416,19 @@ pub(super) fn dungeon_goal_priority(view: &AgentView<'_>, content: &Content) -> 
 /// Town travel reveals onward public routes without requiring a wilderness action.
 /// Examined ground with known danger cannot hide a frontier that still needs training.
 pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    *view.frontier.get_or_init(|| {
+    *view.frontier.get_or_init(|| frontier_among(view, content, |_| true))
+}
+
+/// The frontier on the floor of the boss the person means to see fall: where the way to its room is still to be found.
+pub(super) fn boss_frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    let floor = content.runtime.floor_of(standing_boss(view, content)?.location);
+    frontier_among(view, content, |place| content.runtime.floor_of(place) == floor)
+}
+
+fn frontier_among(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool) -> Option<LocationId> {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
-        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss)
+        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && within(l.id))
             .filter_map(|l| {
                 use crate::instrumentation::{Stage,Reason as R};
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
@@ -432,7 +441,6 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
                 Some((explored(l.id),distance,visited(l.id),zone_danger(view,content,l.id).is_some(),l.id))
             })
             .min().map(|(_, _, _, _, id)| id)
-    })
 }
 
 pub(super) fn skill_id(content: &Content, name: SkillName) -> Option<SkillId> { content.runtime.skill(name) }
@@ -752,6 +760,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::KnownPageVendorLocation => known_page_vendor(view, content),
         Selector::Tavern => safe_town(view, content, true),
         Selector::FrontierTarget => frontier(view, content),
+        Selector::BossFrontier => boss_frontier(view, content),
         Selector::UpgradeMaterialZone => material_zone(view, content, missing_upgrade_material(view, content)?),
         Selector::QuestMaterialZone => {
             let quest = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && !quest_ready(view, content, quest)).min_by_key(|quest| quest.quest)?;
@@ -1189,6 +1198,19 @@ mod tests {
         assert_eq!(information_gain(&deliberation, &content, LocationId(1)), 0);
         assert_eq!(information_gain(&deliberation, &content, LocationId(2)), 1000);
         assert_eq!(frontier(&deliberation, &content), Some(LocationId(2)));
+    }
+
+    #[test]
+    fn a_scout_for_a_boss_looks_on_its_floor_and_not_at_nearer_ground_below() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let floor = |number, locations| a2_content::FloorDef {number, locations, monsters: Vec::new(), boss: None, items: Vec::new(), vendors: Vec::new(), quests: Vec::new()};
+        content.floors = vec![floor(1, vec![LocationId(0), LocationId(1)]), floor(2, vec![LocationId(2)])];
+        actor.map.places.push(LocationId(0));
+        actor.me.explored_locations.push(LocationId(0));
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(frontier(&deliberation, &content), Some(LocationId(1)), "the nearest ground still to learn is below the boss's floor");
+        assert_eq!(boss_frontier(&deliberation, &content), Some(LocationId(2)));
     }
 
     #[test]

@@ -449,6 +449,7 @@ names!(Selector {
     BestKnownSmith => "best-known-smith",
     BestKnownSmithLocation => "best-known-smith-location",
     BestTrainingZone => "best-training-zone",
+    BossFrontier => "boss-frontier",
     BossRoom => "boss-room",
     CatchBuyer => "catch-buyer",
     CatchBuyerLocation => "catch-buyer-location",
