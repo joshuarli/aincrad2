@@ -87,14 +87,14 @@ pub fn with_crew<T: Send, R: Send, O>(workers: usize, operation: &(impl Fn(T) ->
     assert!(workers > 0, "native worker budget must be positive");
     let workers = if WORKING.get() { 1 } else { workers };
     let board = Board {state: std::sync::Mutex::new(Batch {jobs: std::collections::VecDeque::new(), results: Vec::new(), closed: false}), posted: std::sync::Condvar::new(), finished: std::sync::Condvar::new()};
+    struct Close<'a, T, R>(&'a Board<T, R>);
+    impl<T, R> Drop for Close<'_, T, R> { fn drop(&mut self) { self.0.lock().closed = true; self.0.posted.notify_all(); } }
     std::thread::scope(|scope| {
         let board = &board;
+        let _close = Close(board);
         for _ in 1..workers {
             scope.spawn(move || { while let Some(job) = board.take(true) { work_job(board, operation, job); } });
         }
-        struct Close<'a, T, R>(&'a Board<T, R>);
-        impl<T, R> Drop for Close<'_, T, R> { fn drop(&mut self) { self.0.lock().closed = true; self.0.posted.notify_all(); } }
-        let _close = Close(board);
         body(&Crew {board, operation})
     })
 }
@@ -104,7 +104,8 @@ impl<T, R> Crew<'_, T, R> {
         let count = inputs.len();
         {
             let mut batch = self.board.lock();
-            assert!(batch.jobs.is_empty() && batch.results.is_empty(), "a crew runs one batch at a time");
+            let idle = batch.jobs.is_empty() && batch.results.is_empty();
+            if !idle { drop(batch); panic!("a crew runs one batch at a time"); }
             batch.jobs.extend(inputs.into_iter().enumerate());
         }
         self.board.posted.notify_all();

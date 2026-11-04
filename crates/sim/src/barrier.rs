@@ -198,7 +198,6 @@ struct MinuteBase {
     decision_queue: Vec<PlayerId>,
     items_len: usize,
     lots_len: usize,
-    fights_len: usize,
     work_count: u32,
     next_episode: u32,
     fight_count: u32,
@@ -215,7 +214,7 @@ impl MinuteBase {
             combat_metrics: (*world.combat_metrics).clone(), misinformation_metrics: (*world.misinformation_metrics).clone(),
             chronicle_len: world.chronicle.len(), propagation_len: world.propagation.len(),
             decision_queue: world.decision_queue.clone(), items_len: world.items.len(), lots_len: world.lots.len(),
-            fights_len: world.fights.len(), work_count: world.work.count,
+            work_count: world.work.count,
             next_episode: world.next_episode, fight_count: world.fight_count, expedition_count: world.expedition_count, seq: world.seq,
             made_best: world.made_best, ended: world.ended.clone(),
         }
@@ -677,6 +676,7 @@ impl World {
         self.career_events.rewrite_ids(shift);
         for event in self.chronicle.recorded_mut() { event.rewrite_ids(shift); }
         if changed.contains("fights") { self.fights.rewrite_ids(shift); }
+        if changed.contains("told") { self.told.rewrite_ids(shift); }
         if changed.contains("items") { self.items.rewrite_ids(shift); }
         if changed.contains("lots") { self.lots.rewrite_ids(shift); }
         if changed.contains("work") { self.work.records.rewrite_ids(shift); }
@@ -717,9 +717,9 @@ impl World {
     /// Keeps every fight either side retained, then trims ordinary fights to the pack's bound.
     fn absorb_fights(&mut self, base: &MinuteBase, copy: &World) {
         let mut by_id: BTreeMap<u32, crate::bridge::FightRecord> = self.fights.iter().map(|fight| (fight.id.0, fight.clone())).collect();
-        for (at, fight) in copy.fights.iter().enumerate() {
-            if at < base.fights_len { if *fight != base.shared.fights[at] { by_id.insert(fight.id.0, fight.clone()); } }
-            else { by_id.insert(fight.id.0, fight.clone()); }
+        for fight in copy.fights.iter() {
+            let before = base.shared.fights.binary_search_by_key(&fight.id, |held| held.id).ok().map(|at| &base.shared.fights[at]);
+            if before != Some(fight) { by_id.insert(fight.id.0, fight.clone()); }
         }
         let mut fights: Vec<_> = by_id.into_values().collect();
         let bound = usize::from(self.bridge().retained_fights);
@@ -1192,6 +1192,30 @@ mod tests {
             world.validate_expeditions().unwrap();
             assert_eq!(world.hash(),expected.hash());
         }
+    }
+
+    #[test]
+    fn a_fight_another_company_trims_keeps_this_minutes_update_to_a_later_one() {
+        use a2_base::ids::{EpisodeId,EventId,FightId,LocationId,MonsterId,PlayerId};
+        let mut world=world(2,3);
+        for id in 0..3 {
+            world.fights.push(crate::bridge::FightRecord {id:FightId(id),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,players:Vec::new(),
+                setup:a2_battle::Setup {opening:None,seed:0,limits:a2_battle::Limits {max_events:1,max_ticks:1},arena:a2_battle::Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new()},
+                result:crate::bridge::FightResult::Defeated,events:Vec::new(),significance:1,digest:[0;32],choices:Vec::new(),boundaries:Vec::new(),rewards:Vec::new()});
+        }
+        world.fight_count=3;
+        let mut updating=world.company_copy_for(PlayerId(1));
+        let mut trimming=world.company_copy_for(PlayerId(0));
+        let base=super::MinuteBase::of(&world);
+        updating.fights[2].events.push(EventId(0));
+        trimming.fights.remove(0);
+        for mut copy in [updating,trimming] {
+            let mut work=copy.finish_company_work_checked().unwrap();
+            let changed=super::changed_fields(&base,&copy);
+            world.absorb_company(&base,&mut copy,&changed,&mut work).unwrap();
+        }
+        let kept=world.fights.iter().find(|fight|fight.id==FightId(2)).expect("the updated fight is kept");
+        assert_eq!(kept.events,[EventId(0)]);
     }
 
     #[test]
