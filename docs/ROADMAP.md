@@ -52,7 +52,9 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D232](DECISIONS.md#d232--a-kill-below-ones-level-still-teaches-something) | 5.5 | 12 | 17 | 24 | 33 | 40 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
-with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 floors 1 to 3 are on the curve
+with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 to D232, seeds 601 to 604 over 120
+days clear floor 10 on days 78 to 81 with 1,557 to 1,769 dead, where the baseline build cleared it on day 108
+on one of two seeds and not at all on the other; floor 9 is then the slowest, at 11 to 15 days. With D229 floors 1 to 3 are on the curve
 and floors 4 to 6 take about 7 to 11 days against about 4. On each floor the field boss falls within one to three days of the floor opening and the
 floor boss's first attempt usually wins, so the days go between the field boss and the first attempt:
 calls that do not muster. That step is the first one to tune.
