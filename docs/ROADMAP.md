@@ -49,8 +49,8 @@ be roughly 3 to 5 hours if that climb stops. The target is under an hour, about 
    with time, and whether two years is a matter of hours or of days.
 2. **Profile a late day at 10,000 people** once people have spread out, and cut what grows with the
    run's length first.
-3. **Spend memory for speed.** Exact caches, indexes and incrementally kept values that earlier work
-   declined only for their memory: for instance a perceived person's nerve level carried through its
+3. **Spend memory for speed**, up to three quarters of the host's memory, sized when the run starts.
+   Exact caches, indexes and incrementally kept values that earlier work declined only for their memory: for instance a perceived person's nerve level carried through its
    writes, per-place and per-career scans of the pack's content kept resident, and history segments
    kept decoded. Each must leave the final hash unchanged and is timed against the build before it.
 4. **Then pace** (owner call). Clearing floor 100 by day 760 needs the structural balance lever Stage
@@ -174,9 +174,10 @@ the 500-person stages do. The pace is judged only at 10,000 players.
 - **Lives stay full.** Every floor's few days are busy: the anti-flatness targets in
   [agents](agents.md#13-anti-flatness-metrics) hold over the whole ascent.
 - **It runs.** One seed's full ascent screens in under an hour on this host (about 0.45 ms of CPU per
-  player-day, against about 1.44 ms today) and its simulation peaks under 16 GiB
-  ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)), flat in the run's length, so an
-  eight-seed screen of the whole ascent finishes overnight two or three seeds at a time. Determinism and the invariants hold
+  player-day, against about 1.44 ms today), and its simulation stays within three quarters of the host's
+  memory ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)), sized from the host when the run
+  starts and flat in the run's length. An eight-seed screen of the whole ascent then finishes overnight,
+  as many seeds at a time as the host's memory allows. Determinism and the invariants hold
   throughout.
 
 Balance work is paused ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)): stage B passes and

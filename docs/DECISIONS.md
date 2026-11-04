@@ -2016,11 +2016,15 @@ proposals between companies and merges in parallel, screened again against both 
 ### D227 — Trade memory for simulation speed
 
 Owner decision, 2026-11-03; class: scope. The serial simulation must get faster, and memory may be spent
-to buy it. One 10,000-person, 100-floor run's simulation may peak at up to 16 GiB, where it was 8 GiB
-([ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)). Its simulation and render peaks
-together stay within [D226](#d226--close-the-streaming-world-campaign-on-the-serial-path)'s 32 GiB, and
-the 80 percent host rule still applies. The 500-person balance loop keeps its 1 GiB a worker so screens
-still run many seeds at once. A memory-for-speed change must leave the final hash unchanged and be timed
+to buy it. A run sizes what it keeps for speed from the host: one run's simulation may peak at up to
+three quarters of the host's physical memory (36 GiB on this 48 GiB host), where it was 8 GiB
+([ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)). Caches and indexes read that bound
+when the run starts and stay inside it. What they hold never changes what the run does, so the final hash
+is the same on any host. The simulation and its render are separate processes, so each has the bound
+alone. This supersedes the summed 32 GiB of
+[D226](#d226--close-the-streaming-world-campaign-on-the-serial-path). The 80 percent host rule still
+counts everything else running, and the 500-person balance loop keeps its 1 GiB a worker so screens still
+run many seeds at once. A memory-for-speed change must leave the final hash unchanged and be timed
 against the build before it. *Reversed by* an owner decision, or by a screen that needs more seeds at
 once than the larger peak allows.
 
