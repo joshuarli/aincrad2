@@ -52,7 +52,6 @@ impl ChronicleLog {
     pub fn new() -> Self { Self::default() }
     pub fn len(&self) -> usize { self.first_recent + self.recent.len() }
     pub fn is_empty(&self) -> bool { self.len() == 0 }
-    pub fn capacity(&self) -> usize { self.recent.capacity() }
     pub fn reserve_exact(&mut self, additional: usize) { self.recent.reserve_exact(additional); }
     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {

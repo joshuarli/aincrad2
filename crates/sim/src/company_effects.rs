@@ -237,6 +237,7 @@ impl World {
         copy.company_work=Some(Box::new(CompanyWork::new(members)));
         copy
     }
+    #[cfg(test)]
     pub(crate) fn finish_company_work(&mut self)->Box<CompanyWork> {
         self.finish_company_work_checked().unwrap_or_else(|index| panic!("company wrote outsider {index} without deferring an effect"))
     }

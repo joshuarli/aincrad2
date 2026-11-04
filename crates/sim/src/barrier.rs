@@ -637,7 +637,7 @@ impl World {
         let services: Vec<_> = copy.services.recorded().to_vec();
         self.services.absorb(services);
         for mut record in copy.propagation.take_since(base.propagation_len) { record.rewrite_source(&shift); self.propagation.push(record); }
-        self.absorb_queue(base, copy);
+        self.absorb_queue(copy);
         self.decision_queue.extend(copy.decision_queue.iter().copied());
         if changed.contains("items") { self.absorb_items(base, copy); }
         if changed.contains("lots") { self.absorb_lots(base, copy); }
@@ -682,7 +682,7 @@ impl World {
         if changed.contains("work") { self.work.records.rewrite_ids(shift); }
     }
 
-    fn absorb_queue(&mut self, _base: &MinuteBase, copy: &World) {
+    fn absorb_queue(&mut self, copy: &World) {
         let (own, dropped) = copy.queue.changes();
         if !dropped.is_empty() {
             let dropped: BTreeSet<_> = dropped.iter().copied().collect();
