@@ -14,14 +14,6 @@ this file keeps cross-cutting acceptance work and unresolved findings from retir
   `tests/conformance/paired-hidden-worlds-v43.json` changed with the larger name pool
   ([content-cardinal §5](content-cardinal.md)); `packages/sdk/tests/bot/helpers.test.ts` reads the file
   and its tests were not run.
-- **The report sheet lint fails at this commit.** `make quick` fails on `a2-worldlab`'s
-  `report::tests::no_sheet_names_a_followed_item_kind_without_linking_it` (seed 1, sheet
-  x1424 names "Bullbous Horn Maul" without linking it). It fails with the `boss-fallen` cap at
-  256 and at 16, so the floor-10 call change did not introduce it. The report crate is frozen;
-  the owner decides whether the lint or the sheet wording is wrong. Beside it,
-  `the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses` expects Bullbous's sheet
-  to say "felling it opens", but in the fixture run the boss has fallen, so the sheet says "its fall
-  on day 8 opened". Both tests fail at the streaming-world baseline `033a7ef5f` too.
 
 ## Scaling follow-ups
 
