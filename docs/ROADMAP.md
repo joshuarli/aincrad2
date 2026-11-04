@@ -54,12 +54,23 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D234](DECISIONS.md#d234--a-raid-gives-six-hours-notice) | 5 | 11.5 | 15.5 | 22.5 | 30.5 | 35.5 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
-with 854 to 1,015 dead by day 60 (1,025 to 1,339 with D229). With D229 to D232, seeds 601 to 604 over 120
-days clear floor 10 on days 78 to 81 with 1,557 to 1,769 dead, where the baseline build cleared it on day 108
-on one of two seeds and not at all on the other; floor 9 is then the slowest, at 11 to 15 days. With D229 floors 1 to 3 are on the curve
-and floors 4 to 6 take about 7 to 11 days against about 4. On each floor the field boss falls within one to three days of the floor opening and the
-floor boss's first attempt usually wins, so the days go between the field boss and the first attempt:
-calls that do not muster. That step is the first one to tune.
+with 854 to 1,015 dead by day 60.
+
+Status, 2026-11-04, with D229 to D234: floors 1 to 3 are on the curve and floors 4 to 6 take 5 to 8 days
+against about 4. Seeds 601 to 604 over 120 days clear floor 10 on days 66 to 71 (days 78 to 81 with D229 to
+D232; the baseline cleared it on day 108 on one of two seeds and not at all on the other), with 1,330 to
+1,478 dead. Floor 9 is the slowest, at 9 to 13 days. Within a floor, the field boss falls one to three days
+after it opens; finding the floor boss's room and making the first call takes about three more, and calls
+muster for about three days before one company of four to ten reaches the room and wins.
+
+Deaths are the larger gap: about 140 a floor, where the ascent allows about 40. Almost all of them are of
+people hunting alone (15 deaths per thousand fights, against 3 for a pair and under 1 for three or more), and
+floor 8 kills 305 to 385 a seed, two to three times any other floor, mostly to the Branch Ape on Bridge
+Grove. Making the Branch Ape and the Quarry Golem come one to three at a time rather than two to four
+lowered floor 8's toll on three of four seeds and not on the fourth, which then stalled on floor 10, so it
+was not adopted; a sign-up to company valued for its safety made more parties agree but no fewer people hunt
+alone. The next steps are why parties that agree do not hunt together, and the Branch Ape's fight against
+a lone fighter of its level beside its floor's other apes (`battlelab`).
 
 ## Now: a fast simulation (paused by D228)
 
