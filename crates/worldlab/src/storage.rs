@@ -736,6 +736,19 @@ pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>
     snapshot_paths(run)?.into_iter().find(|(at,_)|*at>=time&&*at<run.world.time)
         .map(|(at,path)|restore_checkpoint(run,at,&path)).transpose()
 }
+/// A saved run's checkpoint at the end of `day`, restored under this build from the run's own
+/// release packs and histories, for timing what follows it. The run's code identity is not
+/// checked, so the world may go on differently from the recorded run; nothing is saved.
+pub fn restore_day_for_timing(root:&Path,day:u32)->Result<World> {
+    let release=a2_release::inspect(&root.join("release"))?;
+    let packs=release.packs();
+    let (content,battle)=(packs.content().as_ref().clone(),packs.battle().as_ref().clone());
+    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
+    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    let path=root.join(format!("snapshots/d{day:03}.bin"));
+    let world=restore_snapshot_from(&content,&battle,&path,Prefix::Borrowed(&chronicle,None),PropagationPrefix::Borrowed(&propagation,None))?;
+    Ok(world.told_in(packs.telling().clone()))
+}
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
     let (at,path)=snapshot_paths(run)?.into_iter().rev().find(|(at,_)|*at<=time)
         .ok_or_else(||format!("no snapshot precedes minute {}",time.0))?;

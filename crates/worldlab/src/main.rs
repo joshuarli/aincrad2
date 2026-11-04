@@ -98,6 +98,7 @@ Commands:
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
   sdk-session-verify <ARCHIVE>
   summary <RUN>
+  time-from <RUN> <DAY> <DAYS>  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation; prints the final hash, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
@@ -156,7 +157,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","play"];
 
 /// `run`, `world` and `batch` hold their chronicle's old events sealed while they simulate.
 const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
@@ -198,6 +199,7 @@ enum Cmd {
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
+    TimeFrom { run:PathBuf, day:u32, days:u32 },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -420,6 +422,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             }
         }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
+        "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::TimeFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
@@ -625,6 +628,7 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
+        Cmd::TimeFrom { run,day,days } => time_from(&run,day,days)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};
@@ -800,6 +804,18 @@ fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2
         if values.insert(variable.to_owned(),value).is_some(){return Err(format!("story variable `{variable}` is bound more than once").into());}
     }
     Ok(values)
+}
+/// Times `days` days of simulation from a saved run's checkpoint at the end of `day`, under
+/// this build, and prints the simulated days, the elapsed time and the final hash.
+fn time_from(run:&std::path::Path,day:u32,days:u32)->Result<()> {
+    if days==0 {return Err("DAYS must be positive".into());}
+    let mut world=storage::restore_day_for_timing(run,day)?;
+    let until=day.checked_add(days).and_then(|end|end.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the timed days exceed simulation time")?;
+    let started=std::time::Instant::now();
+    world.run_until(SimTime(until));
+    let elapsed=started.elapsed();
+    println!("days {day}..{} in {:.3} s; final hash {}",day+days,elapsed.as_secs_f64(),a2_sim::world::hex(&world.hash()));
+    Ok(())
 }
 fn parse_time(value:&str)->Result<SimTime> {
     if let Some(day)=value.strip_prefix('d') { let day:u32=day.parse()?;
