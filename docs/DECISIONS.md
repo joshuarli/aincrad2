@@ -2155,3 +2155,18 @@ does, not to the general frontier. On seeds 601 to 608 (10,000 people, ten floor
 against D236, floors 2 and 4 to 8 fall 2 days sooner (floor 8 on days 51 to 58) and deaths by day 60 go
 from a median of 419 to 434. *Reversed by* a paired screen in which scouts sent to the labyrinth first
 find the boss rooms later.
+
+### D238 — A place is as dangerous as the worst it commonly sends
+
+Balance, 2026-11-04; class: knowledge. A place's `zone-danger` was the mean level of what lives there, packs
+not counted, so Bridge Grove, the floor-8 hub every way out of Frieven crosses, read as an ordinary level-8
+field while a third of its meetings are packs of three or four giant Branch Apes; the Branch Ape caused 1,221
+of the 3,470 deaths on eight seeds by day 60. The truth is now the danger of the worst meetings that make up a
+tenth of a place's table, each reckoned as a fight reckons it, the monster's level plus one for a pack beyond
+`encounter-group-danger-after` up to `encounter-group-danger-cap`. Fights are unchanged: people now hold a place
+to be as hard as the fights it sends. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired against
+D237, deaths by day 60 go from a median of 434 to 213, Branch Ape deaths from 1,221 to 343 and Bridge Grove's
+from 120 to 146 a seed to 13 to 56; floors fall later, floors 2 to 7 on days 17, 24, 30, 37.5, 45 and 56
+against 13, 18.5, 25.5, 33.5, 38.5 and 48.5, and floor 8 does not fall by day 60. That is about 30 deaths a
+floor, under the 40 the ascent allows, at a pace behind canon's. *Reversed by* a paired screen in which another
+reading of a place's danger keeps the deaths at a pace nearer canon's.

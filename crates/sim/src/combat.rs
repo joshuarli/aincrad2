@@ -110,7 +110,7 @@ impl World {
         })
     }
 
-    fn effective_monster_danger(&self,monster:MonsterId,count:u16)->i32 {i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap))}
+    pub(crate) fn effective_monster_danger(&self,monster:MonsterId,count:u16)->i32 {i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap))}
     fn danger_share(&self,members:&[PlayerId],monster:MonsterId,count:u16)->u16 {
         let level=self.effective_monster_danger(monster,count);
         let highest=members.iter().map(|id|i32::from(self.players[id.index()].body.level)).max().expect("combat group exists");

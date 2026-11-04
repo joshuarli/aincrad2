@@ -26,6 +26,7 @@ fn insert_belief_with_growth(beliefs:&mut Vec<Belief>,index:usize,belief:Belief)
 /// How many of the things an answer weighed about its asker it names the learning of: beliefs
 /// about them and the incidents behind impressions of them, reckoned together.
 const REPLY_BELIEF_CAUSES:usize=3;
+const WORST_COMMON_MEETINGS_PERMILLE:i64=100;
 /// One thing an answer weighed that its holder learned somewhere. Of two that weighed alike a
 /// belief comes first, by its fact; then an incident, by its impression and how new it is.
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
@@ -698,10 +699,13 @@ impl World {
                 let Some(table_id)=location.encounter_table else {return Some(0);};
                 if self.content.is_retired(table_id){return None;}
                 let table=self.content.encounter_tables.get(table_id.index())?;
-                let mut level_weight=0i64;let mut weight=0i64;
-                for group in &table.groups {if self.content.is_retired(group.monster)||group.count==0||group.weight==0{continue;}let monster=self.content.monsters.get(group.monster.index())?;level_weight+=i64::from(monster.level)*i64::from(group.weight);weight+=i64::from(group.weight);}
+                let mut meetings=Vec::new();
+                for group in &table.groups {if self.content.is_retired(group.monster)||group.count==0||group.weight==0{continue;}self.content.monsters.get(group.monster.index())?;meetings.push((self.effective_monster_danger(group.monster,group.count),i64::from(group.weight)));}
+                let weight:i64=meetings.iter().map(|(_,weight)|weight).sum();
                 if weight==0{return None;}
-                Some(i32::try_from(mul_div(level_weight,1,weight)).expect("characteristic monster level fits fact"))
+                meetings.sort_by_key(|(danger,_)|std::cmp::Reverse(*danger));
+                let mut reached=0i64;
+                meetings.into_iter().find(|(_,weight_of)|{reached+=weight_of;reached*1000>=weight*WORST_COMMON_MEETINGS_PERMILLE}).map(|(danger,_)|danger)
             },
             Truth::ZoneMaterial=> {
                 let location=self.content.locations.get(usize::try_from(key.a).ok()?)?;
@@ -3478,11 +3482,13 @@ mod tests {
     }
 
     #[test]
-    fn zone_danger_uses_weighted_encounter_levels_without_group_count_or_remote_revelation() {
+    fn zone_danger_is_the_worst_a_tenth_of_meetings_bring_with_packs_counted_and_no_remote_revelation() {
         let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).locations[0].safe=false;std::sync::Arc::make_mut(&mut w.content).locations[0].level_max=3;std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=Some(EncounterTableId(0));
         for (id,name,level) in [(MonsterId(0),"boar",1),(MonsterId(1),"wolf",3)] {std::sync::Arc::make_mut(&mut w.content).monsters.push(MonsterDef {id,name:name.into(),level,col_min:0,col_max:0,drops:Vec::new()});}
         std::sync::Arc::make_mut(&mut w.content).encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"mixed".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:85},EncounterGroupDef {monster:MonsterId(1),count:10,weight:15}]});
-        let key=FactKey {kind:FactKindId(0),a:0,b:0};assert_eq!(w.truth(&key),Some(1));w.players[0].beliefs.clear();w.observe_facts(PlayerId(0));assert_eq!(w.players[0].beliefs.iter().find(|b|b.key==key).unwrap().value,1);assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.key.a==1));
+        {let tuning=&mut std::sync::Arc::make_mut(&mut w.content).tuning;tuning.encounter_group_danger_after=2;tuning.encounter_group_danger_cap=1;}
+        let key=FactKey {kind:FactKindId(0),a:0,b:0};assert_eq!(w.truth(&key),Some(4),"a pack of ten wolves at level 3 is met in fifteen meetings of a hundred");w.players[0].beliefs.clear();w.observe_facts(PlayerId(0));assert_eq!(w.players[0].beliefs.iter().find(|b|b.key==key).unwrap().value,4);
+        std::sync::Arc::make_mut(&mut w.content).encounter_tables[0].groups[1].weight=5;assert_eq!(w.truth(&key),Some(1),"a pack met once in twenty meetings is not what the place is held to be");std::sync::Arc::make_mut(&mut w.content).encounter_tables[0].groups[1].weight=15;assert!(!w.players[0].beliefs.iter().any(|b|b.key.kind==FactKindId(0)&&b.key.a==1));
         std::sync::Arc::make_mut(&mut w.content).locations[0].safe=true;assert_eq!(w.truth(&key),Some(0));std::sync::Arc::make_mut(&mut w.content).locations[0].safe=false;std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=None;assert_eq!(w.truth(&key),Some(0),"where nothing wanders nothing is met, whatever level the place is written for");
         std::sync::Arc::make_mut(&mut w.content).locations[0].encounter_table=Some(EncounterTableId(0));std::sync::Arc::make_mut(&mut w.content).retired.push(RetiredId::Monster(MonsterId(1)));std::sync::Arc::make_mut(&mut w.content).retired.sort();assert_eq!(w.truth(&key),Some(1));
     }

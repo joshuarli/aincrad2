@@ -41,9 +41,11 @@ told false. Three things a person knows are **not** beliefs:
   someone with a use for the thing carries a price away as a `vendor-price` belief (§2).
 
 `zone-danger` truth: 0 for a safe location or one without an encounter table; otherwise the
-floor-rounded weight-weighted mean of the table's active monster levels (zero-count groups and
-retired definitions excluded, multiplicity not weighted). Observation teaches only the
-current location's danger.
+worst a tenth of its meetings bring: each active group's danger as a fight reckons it (the
+monster's level, plus one for each of the pack beyond `encounter-group-danger-after`, up to
+`encounter-group-danger-cap`), taken from the worst down until the groups reached make up a
+tenth of the table's weight (zero-count groups and retired definitions excluded). Observation
+teaches only the current location's danger.
 
 **What perception teaches** (`observe_facts`: at spawn, each daily review and the end of a
 travel, hunt or explore episode). Onto the map: the place and the ways out in plain sight. Onto
