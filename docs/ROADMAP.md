@@ -40,13 +40,20 @@ deferred to the backlog with an owner call.
 **Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
 simulation itself must get faster, and memory may now be spent to buy it. The parallel barrier mode is
 parked ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)), so the
-serial cost of a player-day is the lever. Today it is about 1.44 ms at 10,000 people over 100 floors
-and 90 days, and it climbs with the run's length (0.98 ms over 20 days, 1.12 over 60). Two years would
-be roughly 3 to 5 hours if that climb stops. The target is under an hour, about 0.45 ms. In order:
+serial cost of a player-day is the lever. Today it is about 1.44 ms at 10,000 people over 100 floors,
+flat after the first month, so two years would take about 3 hours. The target is under an hour,
+about 0.45 ms, a 3.2× cut. In order:
 
-1. **Measure the long run.** Run serial 10,000 people over 100 floors for 180 days (seed 69,
-   `world --no-history`) and record the cost and resident size of each day. That shows what grows
-   with time, and whether two years is a matter of hours or of days.
+1. **Measure the long run.** Done 2026-11-03: serial 10,000 people over 100 floors for 180 days
+   (seed 69, `world --no-history`, final hash `dfde4a1fbcd7eb56`) took 2,601 s of wall time and 2,608 s
+   of CPU, 1.44 ms a player-day.
+   - **Cost:** about 1.3 ms a player-day over the first 30 days, then flat at 1.36 to 1.51 ms from day
+     30 to day 180.
+   - **Memory:** resident size climbs to about 4 GiB by day 90 and stays there. The run peaked at
+     5.9 GB while saving.
+   - **Two years** at this cost is about 3 hours on one core, and memory is not the limit.
+   - **Pace:** floors 1 to 9 fell on days 9, 19, 28, 38, 51, 58, 78, 86 and 114. Floor 10 still
+     stood at day 180, where the canon pace needs about floor 45.
 2. **Profile a late day at 10,000 people** once people have spread out, and cut what grows with the
    run's length first.
 3. **Spend memory for speed**, up to three quarters of the host's memory, sized when the run starts.
