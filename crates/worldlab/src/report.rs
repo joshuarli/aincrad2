@@ -134,6 +134,8 @@ fn btok(id:BossId)->String {format!("\0B{}\0",id.0)}
 fn mtok(id:MonsterId,label:&str)->String {format!("\0M{}:{label}\0",id.0)}
 /// A piece of gear under its name.
 fn gtok(id:ItemId)->String {format!("\0G{}\0",id.0)}
+/// A kind of item under its name.
+fn ktok(kind:a2_base::ids::ItemKindId,name:&str)->String {format!("\0K{}:{name}\0",kind.0)}
 /// A person's death sheet under the words a sentence uses for it ("49 people").
 fn dtok(id:PlayerId,label:&str)->String {format!("\0D{}:{label}\0",id.0)}
 /// The why of an event, offered after the sentence that tells it where that has anything to say.
@@ -158,6 +160,7 @@ fn token_ref(token:&str)->(Ref,Option<&str>) {
         "B"=>Ref::Boss(BossId(raw.parse().expect("boss token carries an ID"))),
         "M"=>Ref::Monster(MonsterId(raw.parse().expect("creature token carries an ID"))),
         "G"=>Ref::Gear(ItemId(raw.parse().expect("gear token carries an ID"))),
+        "K"=>Ref::Kind(a2_base::ids::ItemKindId(raw.parse().expect("item kind token carries an ID"))),
         "D"=>Ref::Death(PlayerId(raw.parse().expect("death token carries an ID"))),
         "W"=>Ref::Term(Term::Word(Word::ALL[raw.parse::<usize>().expect("word token carries an index")])),
         "C"=>Ref::Term(Term::Career(a2_base::ids::CareerId(raw.parse().expect("career token carries an ID")))),

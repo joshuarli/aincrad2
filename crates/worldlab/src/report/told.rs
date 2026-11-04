@@ -9,7 +9,7 @@ use a2_base::ids::PlayerId;
 use a2_sim::state::ChronicleEvent;
 use crate::storage::SavedRun;
 use super::deaths::{self,DeathCard};
-use super::{btok,ltok,ptok};
+use super::{btok,ktok,ltok,ptok};
 
 pub(in crate::report) struct Told {
     pub(in crate::report) reckoning:std::sync::Arc<Reckoning>,
@@ -128,7 +128,7 @@ pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String
     let people=|who:&[PlayerId]|roster(telling,who.len(),|at|ptok(who[at]));
     let (boss,place)=(btok(fall.boss),ltok(fall.place));
     let opening=match (fall.struck.map(|(striker,_)|striker),fall.company.len()) {
-        (_,1) if fall.reward.is_some()=>say(telling,"fall-alone-took",&[("{who}",ptok(fall.leader)),("{boss}",boss),("{loc}",place),("{piece}",fall.reward.map_or_else(String::new,|piece|content.items[piece.index()].name.clone()))]),
+        (_,1) if fall.reward.is_some()=>say(telling,"fall-alone-took",&[("{who}",ptok(fall.leader)),("{boss}",boss),("{loc}",place),("{piece}",fall.reward.map_or_else(String::new,|piece|ktok(piece,&content.items[piece.index()].name)))]),
         (_,1)=>say(telling,"fall-alone",&[("{who}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
         (Some(striker),_) if striker==fall.leader=>say(telling,"fall-led-struck",&[("{leader}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
         (Some(striker),_)=>say(telling,"fall-struck",&[("{striker}",ptok(striker)),("{leader}",ptok(fall.leader)),("{boss}",boss),("{loc}",place)]),
@@ -147,7 +147,7 @@ pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String
         });
     }
     if !fall.ran.is_empty() {after.push(say(telling,"fall-ran",&[("{names}",people(&fall.ran))]));}
-    if let (Some((striker,_)),Some(piece),true)=(fall.struck,fall.reward,fall.company.len()>1) {after.push(say(telling,"fall-took",&[("{striker}",ptok(striker)),("{piece}",content.items[piece.index()].name.clone())]));}
+    if let (Some((striker,_)),Some(piece),true)=(fall.struck,fall.reward,fall.company.len()>1) {after.push(say(telling,"fall-took",&[("{striker}",ptok(striker)),("{piece}",ktok(piece,&content.items[piece.index()].name))]));}
     let mut text=opening;
     if !after.is_empty() {text.push(' ');text.push_str(&say(telling,"fall-after",&[("{parts}",after.join("; "))]));}
     // Nobody was lost is news of a company; for one person alone it only says again that they came out.
