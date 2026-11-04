@@ -1995,3 +1995,21 @@ cost. A place partition stops near 1.6× because one field carries about a third
 company, 32 percent of recorded events name someone outside it and become a minute late. The plan
 and its gates are [CAMPAIGN-STREAMING-WORLD](CAMPAIGN-STREAMING-WORLD.md). *Reversed by* the
 campaign's behaviour screen failing, or an owner decision to keep effects between people immediate.
+
+### D226 — Close the streaming-world campaign on the serial path
+
+Owner decision, 2026-11-03; class: scope. The streamed history is accepted. The campaign's
+memory budget is 32 GiB for the simulation and render peaks together, which supersedes the
+roadmap's 8 GiB for runs of this size; the 80 percent host rule still applies. The serial
+10,000-person, 100-floor, 90-day run fits it: `world --no-history` took 1,296.3 s at a 4.24 GiB
+peak and `history` 331.5 s at 23.80 GiB, 28.0 GiB together, for a 28.8 MB page holding floors
+1-9. A rerun repeats final hash `c3737c39ec76a201`. The 10-minute target is missed by 2.2×.
+The barrier run mode of [D225](#d225--divide-each-minute-by-company-behind-a-barrier) is parked
+by its own reversal condition, because its behaviour screen failed. On 8 paired seeds (2,000
+people, 10 floors, 20 days), kept commitments fall about 70 percent: cross-company proposals
+mostly never land. Deaths and floor clears fall with them. It also misses its speed gate. Four
+workers match the serial run (24.5 s against 24.0 s on 2k/10/20) because the serial merge and
+delivery alone cost more than half a serial run. The mode stays in the code, off by default and
+marked experimental, with its worker-count determinism. *Reversed by* a design that lands
+proposals between companies and merges in parallel, screened again against both gates.
+

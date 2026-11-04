@@ -133,6 +133,11 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    instructions with the hundred floor trees in the pack and 1.47 T with only ten floors' content;
    the floors themselves add nothing, as the same content over ten and a hundred built floors made
    the same run.
+   Status, 2026-11-03 ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)):
+   history streams. The serial 10,000-person, 100-floor, 90-day run and its page fit 28.0 GiB of
+   the campaign's 32 GiB budget (1,296.3 s to simulate, 331.5 s to render), 2.2× the 10-minute
+   target. The parallel barrier mode that was to close that gap is parked: it changes behaviour too
+   much and does not yet beat the serial run.
 
 ## Final acceptance: 10,000 players, 100 floors
 

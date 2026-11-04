@@ -94,6 +94,12 @@ cannot hold the history.
 - **Names.** `population` takes append-only `more-given-names` and `more-family-names`; the shipped pack
   has 100 given and 105 family names (10,500 pairs). Existing name IDs and `ids.lock` entries did not
   move. A 10,000-player world now starts.
+- **Streamed history** ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)). The
+  chronicle seals into compressed segments, checkpoints and final histories stream to disk, and the
+  page loads the log lazily. The serial 10,000-person, 100-floor, 90-day run simulates in 1,296.3 s
+  at a 4.24 GiB peak and renders in 331.5 s at 23.80 GiB. The parallel barrier mode is parked: on
+  2,000 people, 10 floors and 20 days its merge alone costs more than half a serial run, and
+  cross-company proposals mostly never land.
 - **Location index.** `presence.rs`: people bucketed by place in id order while the clock runs,
   rebuilt on entry to `advance_bounded`, checked against a rebuild in debug builds. Output is
   byte-identical to the scan it replaces.

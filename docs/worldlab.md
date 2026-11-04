@@ -10,7 +10,8 @@ Build and loop: `cargo build --profile iteration -p a2-worldlab` writes `target/
 reference runs (`make refs`) and disk notes are in [OPERATIONS.md](OPERATIONS.md#development-loop); Makefile targets in
 [STRUCTURE.md](STRUCTURE.md#6-makefile).
 
-A simulation run is serial by default. Experimental `--barrier` divides each minute into company
+A simulation run is serial by default. Experimental `--barrier`, parked by
+[D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path), divides each minute into company
 copies and merges them independently of the worker count. Cross-company effects arrive at the
 boundary. Estate purchases, encounter spawns and caught fish claim finite stock in seed/minute/place order.
 Encounter and water claims allocate each company's speculative requests before any copy merges. A company
