@@ -191,6 +191,7 @@ impl<'a> Ctx<'a> {
             },
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
+            ChronicleValueType::Id(ChronicleDomain::ItemKind)=>usize::try_from(raw).ok().and_then(|at|content.items.get(at)).map_or_else(||raw.to_string(),|item|self.mention_as(Ref::Kind(item.id),&item.name)),
             // What the world names by its pack name (a goal, a career) is said in words, without the hyphens.
             ChronicleValueType::Id(domain)=>escape(&super::readable(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string()))),
             ChronicleValueType::Number=>figure(raw),
