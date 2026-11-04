@@ -312,7 +312,7 @@ impl World {
         for reason in causal {
             match reason.reference {
                 ReasonRef::Event(prior)=>assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name),
-                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).and_then(|receipt|self.chronicle.get(receipt.index()).filter(|event|event.id==receipt)).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
+                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).filter(|receipt|receipt.index()<self.chronicle.len()).and_then(|receipt|self.chronicle.held(receipt.index()..=receipt.index()).next().filter(|event|event.id==receipt)).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
                 _=>unreachable!("only event and commitment references are causal"),
             }
         }
@@ -383,6 +383,15 @@ mod tests {
         let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
         assert!(first<later);
         assert_eq!(world.standing.commitments.get(promise.index()).unwrap().receipt,Some(first));
+    }
+    #[test]
+    fn a_cause_may_cite_a_commitment_whose_receipt_is_sealed_and_not_resident() {
+        let mut world=world();let promise=promise(&mut world);
+        world.standing.commitments.seal_all_terminal();
+        let upto=world.chronicle.len();world.chronicle.seal(upto,|_|false);
+        assert!(world.chronicle.get(world.standing.commitments.get(promise.index()).unwrap().receipt.unwrap().index()).is_none());
+        let event=world.record_with_causes(change(),LocationId(0),Some(Vec::new()),vec![reason(ReasonRef::Commitment(promise),23)],None);
+        assert_eq!(world.chronicle[event.index()].reasons,vec![reason(ReasonRef::Commitment(promise),23)]);
     }
     fn rejection(world:&mut World,receipt:Receipt,terms:Vec<Reason>,causes:Vec<Reason>)->String {
         let before=world.snapshot();
