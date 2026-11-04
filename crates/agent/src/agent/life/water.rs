@@ -224,8 +224,12 @@ pub(in crate::agent) fn graded_value(view: &Deliberation, content: &Content, kin
 /// and a water they know of has a line that takes it which they are skilled enough to work.
 pub(in crate::agent) fn bait_wanted(view: &Deliberation, content: &Content, kind: ItemKindId) -> bool {
     let skill = proficiency(view, content);
-    is_angler(view, content) && held(view, kind) < u32::from(content.angling.bait_stock) && content.waters.iter().any(|water| knows_water(view, content, water)
-        && water.catches.iter().any(|line| line.bait == Some(kind) && skill >= i32::from(line.min_proficiency)))
+    if !is_angler(view, content) || held(view, kind) >= u32::from(content.angling.bait_stock) { return false; }
+    let Some(waters) = content.runtime.waters_taking_bait(kind, content.waters.len()) else {
+        return content.waters.iter().any(|water| knows_water(view, content, water)
+            && water.catches.iter().any(|line| line.bait == Some(kind) && skill >= i32::from(line.min_proficiency)));
+    };
+    waters.iter().any(|(water, least)| skill >= i32::from(*least) && knows_water(view, content, &content.waters[water.index()]))
 }
 /// What someone who does not fish for a living does with bait in their pantry that no
 /// shelf where they stand sells: they offer it to someone here they hold to be an angler,

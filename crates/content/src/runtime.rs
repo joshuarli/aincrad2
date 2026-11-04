@@ -755,6 +755,11 @@ pub struct RuntimeRefs {
     ingredients_by_group: Option<Vec<Vec<a2_base::ids::ItemKindId>>>,
     /// How many ingredient rows the food-group index was resolved against.
     ingredient_table: usize,
+    /// The waters whose lines take each bait, by bait item: each water once, with the least
+    /// proficiency any of its lines on that bait asks, in water order.
+    waters_by_bait: Option<Vec<Vec<(a2_base::ids::WaterId,u16)>>>,
+    /// How many waters the bait index was resolved against.
+    bait_table: usize,
     /// The first book teaching each recipe, by recipe, and the first book of each item
     /// kind, by item, as resolved against `book_table_books` books. Retired books count:
     /// the tables answer what a scan of every book would.
@@ -830,7 +835,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -920,6 +925,10 @@ impl RuntimeRefs {
         if let Some(groups)=&self.ingredients_by_group {
             bytes += backing(groups.capacity(), core::mem::size_of::<Vec<a2_base::ids::ItemKindId>>());
             for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::ItemKindId>());}
+        }
+        if let Some(baits)=&self.waters_by_bait {
+            bytes += backing(baits.capacity(), core::mem::size_of::<Vec<(a2_base::ids::WaterId,u16)>>());
+            for waters in baits {bytes += backing(waters.capacity(), core::mem::size_of::<(a2_base::ids::WaterId,u16)>());}
         }
         for positions in [&self.book_teaching, &self.book_items, &self.temperings].into_iter().flatten() {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(groups)=&self.food_groups {bytes += backing(groups.capacity(), core::mem::size_of::<Option<crate::FoodGroup>>());}
@@ -1046,6 +1055,13 @@ impl RuntimeRefs {
     pub fn ingredients_of_group(&self,group:crate::FoodGroup,ingredients:usize)->Option<&[ItemKindId]> {
         let groups=self.ingredients_by_group.as_ref()?;
         (self.ingredient_table==ingredients).then(||groups.get(group as usize).map_or(&[][..],Vec::as_slice))
+    }
+    /// The waters with a line taking `bait`, each with the least proficiency such a line asks,
+    /// in water order: `None` when the pack has not been resolved against `waters` waters.
+    #[inline]
+    pub fn waters_taking_bait(&self,bait:ItemKindId,waters:usize)->Option<&[(a2_base::ids::WaterId,u16)]> {
+        let baits=self.waters_by_bait.as_ref()?;
+        (self.bait_table==waters).then(||baits.get(bait.index()).map_or(&[][..],Vec::as_slice))
     }
     /// Where the first book teaching `recipe` stands, if the book tables were resolved
     /// against `books` books and reach the recipe: `None` when they cannot say.
@@ -1195,6 +1211,18 @@ impl Content {
         for ingredient in &self.ingredients {if let Some(group)=ingredient.group {ingredients_by_group[group as usize].push(ingredient.item);}}
         runtime.ingredients_by_group=Some(ingredients_by_group);
         runtime.ingredient_table=self.ingredients.len();
+        let mut waters_by_bait:Vec<Vec<(a2_base::ids::WaterId,u16)>>=vec![Vec::new();self.items.len()];
+        for water in &self.waters {
+            for line in &water.catches {
+                let Some(bait)=line.bait else {continue;};
+                let waters=waters_by_bait.get_mut(bait.index()).ok_or_else(||format!("bait item {} is outside its item table",bait.0))?;
+                match waters.last_mut() {
+                    Some((held,least)) if *held==water.id=>*least=(*least).min(line.min_proficiency),
+                    _=>waters.push((water.id,line.min_proficiency)),
+                }
+            }
+        }
+        (runtime.waters_by_bait,runtime.bait_table)=(Some(waters_by_bait),self.waters.len());
         let mut hazard_positions=vec![None;self.items.len()];
         for (index,hazard) in self.hazards.iter().enumerate() {
             let slot=hazard_positions.get_mut(hazard.item.index()).ok_or_else(||format!("hazard item {} is outside its item table",hazard.item.0))?;
