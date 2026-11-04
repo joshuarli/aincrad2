@@ -1,7 +1,7 @@
 use a2_base::holds_ids;
 use a2_base::ids::{HoldsIds, Rewrite};
 
-use crate::observation::{BoundStep, GoalOrigin, GoalStatus, HandedDown, IntentionStatus, LossStatus, Reason, ReasonRef, RememberedMeal, ShockStatus};
+use crate::observation::{ActionOutcome, BoundStep, GoalOrigin, GoalStatus, HandedDown, IntentionStatus, LossStatus, Reason, ReasonRef, RememberedMeal, ShockStatus};
 use crate::romance::{AffairBelief, AffairSource};
 use crate::turn::{Act,Action,Bundle,Gift,Good,Proposal,Turn};
 
@@ -19,6 +19,7 @@ impl HoldsIds for GoalOrigin {
 holds_ids!(GoalStatus { origin });
 holds_ids!(LossStatus { event, supported });
 holds_ids!(ShockStatus { event });
+holds_ids!(ActionOutcome { action });
 holds_ids!(RememberedMeal { event });
 holds_ids!(HandedDown { event });
 impl HoldsIds for AffairSource {

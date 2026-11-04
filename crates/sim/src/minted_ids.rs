@@ -5,7 +5,7 @@ use crate::state::{Activity, EpisodeAttribution, Life, Player, Raid};
 
 holds_ids!(Player {
     activity, group, expedition, unique_items, weapon, armor, fighting, beliefs, incidents, relations, romance, mind, larder,
-    nerve, making, life, scene,
+    nerve, making, life, scene, last_outcome,
 });
 impl HoldsIds for Life {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let Life::Dead {event, ..} = self { event.rewrite_ids(rewrite); } }
@@ -44,7 +44,8 @@ holds_ids!(crate::life::Larder { remembered, lots });
 holds_ids!(crate::life::lots::LotHeld { lot });
 holds_ids!(crate::life::lots::Lot { origin, of });
 holds_ids!(crate::life::leisure::Nerve { course });
-holds_ids!(crate::life::nerve::Course { losses, marks });
+holds_ids!(crate::life::nerve::Course { losses, marks, wakes });
+holds_ids!(crate::life::nerve::KeptWake { event });
 holds_ids!(crate::life::nerve::MarkGrade { event });
 holds_ids!(crate::life::Making { handed });
 holds_ids!(crate::life::making::Batch { vintage });
