@@ -2025,6 +2025,6 @@ alone. This supersedes the summed 32 GiB of
 [D226](#d226--close-the-streaming-world-campaign-on-the-serial-path). The 80 percent host rule still
 counts everything else running, and the 500-person balance loop keeps its 1 GiB a worker so screens still
 run many seeds at once. A memory-for-speed change must leave the final hash unchanged and be timed
-against the build before it. *Reversed by* an owner decision, or by a screen that needs more seeds at
-once than the larger peak allows.
+against the build before it. Pace and balance work are deferred until the simulation is many times faster. *Reversed by* an
+owner decision, or by a screen that needs more seeds at once than the larger peak allows.
 

@@ -54,14 +54,31 @@ about 0.45 ms, a 3.2× cut. In order:
    - **Two years** at this cost is about 3 hours on one core, and memory is not the limit.
    - **Pace:** floors 1 to 9 fell on days 9, 19, 28, 38, 51, 58, 78, 86 and 114. Floor 10 still
      stood at day 180, where the canon pace needs about floor 45.
-2. **Profile a late day at 10,000 people** once people have spread out, and cut what grows with the
-   run's length first.
+2. **Profile a late day at 10,000 people.** Done 2026-11-03. `worldlab time-from RUN DAY DAYS`
+   restores a saved run's day checkpoint under any build and times the days after it, so a change is
+   timed and its final hash compared from the same late-game state. Days 150 to 156 of the seed-69
+   180-day run spend 84 percent of the simulation deciding. Of the simulation:
+   - **The mind's scans of the pack** (crafting shortfalls, ingredients, fuel, materials, cooking and
+     larder candidates): about 20 percent.
+   - **The subjective view:** 16 percent.
+   - **Water and bait:** 11 percent. One pack-wide scan alone was 7.7 percent.
+   - **Routes:** about 10 percent (route search, risk, known places).
+   - **A perceived person's nerve:** 4 percent.
+   - **Hashing and invariant checks** run only when replaying.
 3. **Spend memory for speed**, up to three quarters of the host's memory, sized when the run starts.
-   Exact caches, indexes and incrementally kept values that earlier work declined only for their memory: for instance a perceived person's nerve level carried through its
-   writes, per-place and per-career scans of the pack's content kept resident, and history segments
-   kept decoded. Each must leave the final hash unchanged and is timed against the build before it.
-4. **Then pace** (owner call). Clearing floor 100 by day 760 needs the structural balance lever Stage
-   C stopped at; at 10,000 people the 90-day run clears 8 floors where the pace needs about 20.
+   Every slice is exact: its final hash from `time-from` equals the build before it. In order:
+   - **Pack indexes,** built once at load. Every question a decision asks of the hundred-floor pack is
+     answered by an index keyed by item, place, skill or floor instead of a scan. The pack, not the
+     floors, is what makes a hundred-floor run cost four times a ten-floor one. The first index, the
+     waters that take each bait, saves 10 percent of a late day.
+   - **Per-person state carried through its writes** instead of recomputed for each decision: the
+     places and waters a person knows, what they hold toward each recipe, their nerve level.
+   - **A decision's own memo:** a question asked many times in one deliberation is answered once.
+   - **The view:** reuse what one minute's views at a place share.
+4. **Pace is deferred** until the simulation is many times faster
+   ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)). Clearing floor 100 by day 760 needs
+   the structural balance lever Stage C stopped at. The 180-day run clears 9 floors where the pace
+   needs about 45.
 
 Resumed 2026-11-01 ([D224](DECISIONS.md#d224--park-the-mvp-and-pause-stage-c)); Stage C balance is
 paused behind it. [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) made the simulation's
