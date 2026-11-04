@@ -1874,8 +1874,11 @@ fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
     assert!(field.contains("data-eyebrow=\"Field boss\"")&&!field.contains("data-eyebrow=\"Floor 2 boss\""),"Bullbous is the field boss: {field}");
     assert!(floor.contains("data-eyebrow=\"Floor 2 boss\""),"Asterius clears the floor: {floor}");
     let lapis=saved.content.locations.iter().find(|place|place.name=="Lapis Labyrinth").unwrap();
-    assert!(field.contains("felling it opens")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("clears the floor"),"the field boss opens its barred labyrinth level: {field}");
-    assert!(floor.contains("felling it clears the floor")&&!floor.contains("felling it opens"),"the floor boss clears its floor: {floor}");
+    let fallen=|id:a2_base::ids::BossId|saved.world.bosses[id.index()].fallen.is_some();
+    let (opens,clears_the_floor)=if fallen(bullbous.id) {("opened","cleared the floor")} else {("opens","clears the floor")};
+    let floor_clears=if fallen(asterius.id) {"cleared the floor"} else {"clears the floor"};
+    assert!(field.contains(opens)&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains(clears_the_floor),"the field boss opens its barred labyrinth level: {field}");
+    assert!(floor.contains(floor_clears)&&!floor.contains(&format!("data-ref=\"l{}\"",lapis.id.0)),"the floor boss clears its floor: {floor}");
     let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Complete));
     assert!(directory.contains("<h2>Bosses</h2>"),"the part lists both roles: {directory}");
     let guide=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
