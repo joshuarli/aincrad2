@@ -2185,3 +2185,15 @@ within a day of D238 (floor 7 on one fewer seed by day 60), and deaths by day 60
 246, the rise in killings (349 to 407 over the eight seeds) and boss fights (73 to 93) while deaths in fights with
 creatures stay at about 1,330. *Reversed by* a paired screen in which leaders kept to their company climb slower
 or lose more.
+
+### D240 — A company counts for those in it as a pack counts against them
+
+Balance, 2026-11-04; class: knowledge. A fight reckons a pack beyond two as a level stronger, and a person in
+company dies far less often than one alone at the same gap (0.4 against 3 deaths a thousand fights at their own
+level, D239), but a person weighed ground as if alone wherever they stood; a labyrinth only took off the
+caution of being there alone. Risk now takes a level off for a company beyond `encounter-group-danger-after`,
+the person included, up to `encounter-group-danger-cap`, counting the companions actually seen alongside, as
+the labyrinth's caution does. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired against D239,
+floors 3 to 7 fall 2 to 5 days sooner (floor 7 on day 52.5 against 57.5), floor 8 falls on 3 of 8 seeds against
+none, and deaths by day 60 go from a median of 246 to 283, about 38 a floor against 35. *Reversed by* a paired
+screen in which companies that trust their numbers lose more than they gain.

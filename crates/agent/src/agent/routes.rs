@@ -371,7 +371,9 @@ fn risk_with_companions(view: &Deliberation, content: &Content, location: Locati
         content.curves[content.runtime.curve(CurveName::DungeonCautionByCompanions).expect("dungeon company caution curve exists").index()]
             .curve.eval(i32::try_from(companions).expect("bounded perceived companions"))
     } else { 0 };
-    (estimate + feared_danger(view, content, location) + solitude - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow") + fog
+    let company = i32::from(u16::try_from(companions + 1).expect("bounded perceived companions")
+        .saturating_sub(content.tuning.encounter_group_danger_after).min(content.tuning.encounter_group_danger_cap));
+    (estimate + feared_danger(view, content, location) + solitude - company - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow") + fog
 }
 
 fn recruitable_companions(view: &AgentView<'_>, content: &Content) -> usize {
@@ -1305,6 +1307,21 @@ mod tests {
         assert!(risk_of(&actor, &mut content, 3) > 0, "two floors up is a level harder than that");
         actor.beliefs.push(zone_belief(4, 2));
         assert_eq!(risk_of(&actor, &mut content, 3), 0, "what is held of a nearer floor is what further ground is judged from");
+    }
+
+    #[test]
+    fn a_company_counts_for_those_in_it_as_a_pack_counts_against_them() {
+        let mut content = pack();
+        content.tuning.encounter_group_danger_after = 2;
+        content.tuning.encounter_group_danger_cap = 1;
+        let mut actor = view();
+        let alone = risk(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(1));
+        let companion = |id: u32| PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() };
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1), PlayerId(2)], next_action: None });
+        actor.here.players = vec![companion(1)];
+        assert_eq!(risk(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(1)), alone, "a pair is no pack");
+        actor.here.players.push(companion(2));
+        assert_eq!(risk(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(1)), alone - 1000, "a third takes a level off");
     }
 
     #[test]

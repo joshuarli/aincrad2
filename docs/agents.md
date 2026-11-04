@@ -353,6 +353,9 @@ Subjective-risk rules the inputs share:
   floor past the one above that, or the player's own level if none, plus the
   `uncertainty-danger-by-travel-minutes` curve at the known route's duration. A safe origin's zero danger never becomes the baseline, and no remote encounter truth enters.
 - Labyrinth risk adds `dungeon-caution-by-companions`, counting only companions actually perceived alongside.
+- A company counts for those in it as a pack counts against them: each person beyond
+  `encounter-group-danger-after`, the person included, takes a level off, up to `encounter-group-danger-cap`,
+  counting the same perceived companions.
   The recruitment input asks whether locally recruitable company could make a frontier safe under this same
   model; it does not credit invitations as company for travel.
 - `friend-to-accompany` selects an actual friend and has no stranger fallback; party recruitment can select
