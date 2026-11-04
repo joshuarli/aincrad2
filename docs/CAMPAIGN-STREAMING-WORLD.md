@@ -20,8 +20,18 @@ Owner decisions (2026-11-01):
 - **Split places by person.** Work is divided by people, not places. People in one place
   meet through the minute barrier, one minute late.
 
-Last accepted: SW0, SW1, SW5, SW2, SW3, SW4, SW6. Baseline and gates are measured at `033a7ef5f` (release
-`e4722201abbaec20`). Next: **SW7**, blocked on barrier speed (below). SW6 history:
+Last accepted: SW0, SW1, SW5, SW2, SW3, SW4, SW6; SW9 for the serial path. Baseline and gates are measured at `033a7ef5f` (release
+`e4722201abbaec20`). **SW7 and SW8 are parked** (owner decision, 2026-11-03); next: **SW10**.
+SW7 parks on two measured causes. Speed: the serial merge and delivery cost more than half a
+serial run (below). Behaviour: on 8 paired seeds of 2k/10/20 (seeds 1-8), barrier mode creates
+far fewer commitments. Party invites fall from 330,902 to 49,969 and meals from 217,530 to
+68,750, so kept commitments per seed fall from 23,299-26,183 to 5,686-8,949. Deaths per
+seed fall from 32-60 to 2-31, and floors cleared from 2 on every seed to 0-2: Floor 2
+opened on days 5-7 serially, but on days 6-14 or never under the barrier. Each barrier seed
+refuses 659-847 of 13,162-14,990 stock claims and 152,171-188,384 of 1,162,285-2,019,908
+deliveries, and reruns 3,973-5,897 companies. The parallel path needs cross-company proposals
+to land, not only a faster merge, before it can be screened again. SW8 needs SW7, so it parks
+with it. SW6 history:
 Done: the census and provisional ids (`51408691e`); the cheaply copied world (`f7ab4ef2b`,
 `eba617373`, `dfda03117`): `World::company_copy` and `settle_copies`, per-person fields as
 `ByPerson` overlays, the chronicle, event queue and service log as a shared base plus the copy's
@@ -191,7 +201,7 @@ is thin, and day start (2.7 percent) and tavern sessions (1.7 percent) are the s
 move first if SW8 falls short. Red: no failing gate; day-cap screens end as `Stalled` by design
 and have `invariant_error: null`.
 
-Resume: `Execute SW7 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
+Resume: `Execute SW10 of docs/CAMPAIGN-STREAMING-WORLD.md; follow Status.`
 
 ## Charter
 
