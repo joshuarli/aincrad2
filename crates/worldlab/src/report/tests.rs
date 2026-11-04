@@ -32,7 +32,7 @@ mod work_bouts;
 
 fn render(saved:&SavedRun)->String { super::sheets::as_templates(&super::fragments::expand_for_test(&compact_render(saved))) }
 
-/// A real run of the shipped world with two tabs, and its page: seed 3 through four days,
+/// A real run of the shipped world with two tabs, and its page: seed 1 through four days,
 /// where floor 1's boss is recorded as fallen to the strongest of the living (the world's
 /// own doing of it: the boss's state, the way up, the chronicle), then on through the
 /// eighth day with floor 2 open and unfinished. Nothing else of the run is touched. The
@@ -42,7 +42,7 @@ fn climb()->&'static (SavedRun,String) {
     static CLIMB:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     CLIMB.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
-        let mut world=crate::test_support::told_world(content,pack,3);
+        let mut world=crate::test_support::told_world(content,pack,1);
         world.run_until(SimTime(4*1440));
         let boss=content.floors[0].boss.expect("the first floor has a boss");
         assert!(world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none(),"the seed leaves floor 1 standing for its first four days");
@@ -60,7 +60,7 @@ fn climb()->&'static (SavedRun,String) {
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone().into()};
         world.run_until(SimTime(8*1440));
-        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![first]};
         let html=render(&saved);
@@ -1614,6 +1614,10 @@ fn outside_links(html:&str)->String {
         rest=&rest[start+rest[start..].find("</a>").expect("a link closes")+4..];
     }
     out.push_str(rest);
+    while let Some(start)=out.find("<m data-deferred-ref=\"") {
+        let close=start+out[start..].find("</m>").expect("a deferred link closes")+"</m>".len();
+        out.replace_range(start..close,"");
+    }
     // A folded block's key is an address, not words.
     while let Some(start)=out.find(" data-fold=\"") {
         let close=start+" data-fold=\"".len()+out[start+" data-fold=\"".len()..].find('"').expect("a key closes")+1;
@@ -1702,8 +1706,8 @@ fn without_quiet(html:&str)->String {
 }
 /// Every item kind the run follows is linked wherever a sheet names it: a name that
 /// stands as plain text is a missing `mention`, which degrades to plain text on its
-/// own where the run follows no such kind. Titles, tooltips and repeat mentions are
-/// not prose and are taken out before reading.
+/// own where the run follows no such kind. Titles, tooltips, repeat mentions and the
+/// deferred links of a calculation, which open as links, are not prose and are taken out before reading.
 #[test]
 fn no_sheet_names_a_followed_item_kind_without_linking_it() {
     use a2_analysis::works;
