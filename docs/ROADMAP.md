@@ -55,33 +55,35 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D235](DECISIONS.md#d235--unknown-ground-is-judged-from-what-is-held-of-its-floor) and [D236](DECISIONS.md#d236--an-unprovoked-attack-is-the-days-one-crime) | 5 | 14 | 18.5 | 26 | 35 | 40.5 |
 | with [D237](DECISIONS.md#d237--a-scout-for-a-boss-goes-into-its-labyrinth-first) | 5 | 13 | 18.5 | 25.5 | 33.5 | 38.5 |
 | with [D238](DECISIONS.md#d238--a-place-is-as-dangerous-as-the-worst-it-commonly-sends) | 5 | 17 | 24 | 30 | 37.5 | 45 |
+| with [D239](DECISIONS.md#d239--a-leader-keeps-their-companys-time) | 5.5 | 16 | 23.5 | 30 | 40 | 46 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
 with 854 to 1,015 dead by day 60.
 
-Status, 2026-11-04, with D229 to D238: seeds 601 to 604 over 120 days clear floor 10 on days 84 to 95 with
-499 to 671 dead, about 50 to 67 a floor (days 74 to 80 and 716 to 808 with D229 to D236; days 66 to 71 and
-1,330 to 1,478 with D229 to D234). Deaths are near the 40 a floor the ascent allows and the pace is now the
-larger gap: floors 2 to 6 take 5 to 8 days each against about 4.
+Status, 2026-11-04, with D229 to D239: seeds 601 to 604 over 120 days clear floor 10 on days 86 to 95 with
+573 to 708 dead, about 57 to 71 a floor (days 84 to 95 and 499 to 671 with D229 to D238; days 74 to 80 and 716
+to 808 with D229 to D236). Deaths are near the 40 a floor the ascent allows; the pace is the larger gap,
+floors 2 to 6 taking 5 to 8 days each against about 4.
 
-Floor 8 still kills 151 to 263 a seed, three times any other floor, mostly to the Branch Ape packs on
-Bridge Grove, the hub every way out of Frieven crosses, and most of those to its alarm wire, which brings a
-pack down on whoever trips it; trap facts are guarded (secrecy 400, so nobody of guarded habit tells them)
-and a newcomer's first crossing is the one that kills. Front-liners keep to bed for every mending wound of
-severity 2, which is most of them most of the time; battles are meant to be this hard, and letting them
-out wounded nearly tripled deaths.
+On floor 2 of seed 603 the boss's room stays unknown for six days with 200 to 290 people at its level ask:
+read by the worst tenth of their meetings (D238), the labyrinth's lower levels are danger 5 (packs of three
+level-4 creatures), so a lone scout needs about level 7 and a bold party of three level 4, while the boss asks
+level 3. The approach to a boss is harder than the boss's own ask, and the climb waits on levels.
 
-Rejected against D237 or D238 on the eight seeds: leaving bed with a severity-2 wound (floor 8 25 days
-sooner, deaths 434 to 1,213), the same with a level of wound caution (838), sharing trap facts freely (434
-to 419, a sixth slower to run), a follower valuing a company hunt that trains them, gathering included
-(no change), a follower keeping a party as firmly as their sociability (no change in departures, deaths 213
-to 251), and more pay for kills one and two levels down (700 and 400 per mille: mixed, floor 7 missed on a
-seed, deaths 213 to 229). About as many parties are left as formed, mostly before they hunt, and neither
-staying term moved that: a follower re-plans on arrival somewhere and takes the new plan, so the cause is
-that a joined party is not the follower's own plan.
+Floor 8 still kills 205 to 230 a seed, three times any other floor, mostly to the Branch Ape on Bridge Grove
+and its alarm wire. Front-liners keep to bed for every mending wound of severity 2; battles are meant to be
+this hard, and letting them out wounded nearly tripled deaths. With D239 one fight in four is fought in
+company, against one in eight.
 
-The next steps are a follower taking the party's hunt as their own plan when they accept, and the wait for
-a boss's room on floors 2 to 7.
+Rejected against D237 to D239 on the eight seeds: leaving bed with a severity-2 wound (deaths 434 to 1,213),
+the same with a level of wound caution (838), sharing trap facts freely (434 to 419, a sixth slower to run),
+a follower valuing a company hunt that trains them, gathering included (company fights 119 to 120 per mille),
+a follower keeping a party as firmly as their sociability (132 per mille, deaths 213 to 251), and more pay for
+kills one and two levels down (mixed, floor 7 missed on a seed). Whether parties work is read from the share
+of fights fought in company, not from departures, which every party ends in.
+
+The next steps are the approach to each boss against its level ask, and scouting parties of three that
+form and stay together for the labyrinth.
 
 ## Now: a fast simulation (paused by D228)
 
