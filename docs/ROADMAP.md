@@ -75,6 +75,23 @@ about 0.45 ms, a 3.2× cut. In order:
      places and waters a person knows, what they hold toward each recipe, their nerve level.
    - **A decision's own memo:** a question asked many times in one deliberation is answered once.
    - **The view:** reuse what one minute's views at a place share.
+
+   Status, 2026-11-03.
+   - **Exact slices** (pack indexes for bait, waters, game, quests, errands and a floor's field levels;
+     deliberation memos; the daily bounty board read once) take a late day from 27.5 to about 24 s of
+     simulation. A second 180-day run repeats final hash `dfde4a1fbcd7eb56` in 2,428 s, against 2,601 s.
+   - **Exact cuts are now at the noise floor**, as D217 found. The profile is flat, and no leaf passes
+     3 percent.
+   - **Speculative parallel decisions don't work.** Decisions computed on the minute's starting state
+     almost never match: a person decides right after their own episode ends, which has just changed them.
+   - **A saved run costs about 14 percent more than the simulation alone,** on a quiet host: daily
+     checkpoints and their invariant check.
+   - **What still decides in full** on day 150, of about 66,000 decision points: settled 17,908; in the
+     field 17,978 (travel hops 10,382, hunts 3,683); the periodic full decision 9,000; party or raid
+     6,547; above the floor's fields 5,638; too short a stretch 5,181; unread messages 2,753.
+     [SCALING](SCALING.md#order-of-work) found layers over hops or hunts alone bounded near a fifth of
+     decision cost, so the under-an-hour target needs D217's next form: a town's day settled together,
+     its promises among its people included.
 4. **Pace is deferred** until the simulation is many times faster
    ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)). Clearing floor 100 by day 760 needs
    the structural balance lever Stage C stopped at. The 180-day run clears 9 floors where the pace
