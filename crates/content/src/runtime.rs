@@ -814,6 +814,10 @@ pub struct RuntimeRefs {
     storylets: Vec<RuntimeStorylet>,
     /// The floor each place was written under, by place; 0 for a place of no floor.
     location_floors: Vec<u8>,
+    /// The highest level any field of each floor asks, by floor number, as resolved against
+    /// `fields_table` places.
+    fields_top: Option<Vec<u16>>,
+    fields_table: usize,
     /// Each floor's hub, by floor number: its first safe authored place.
     floor_hubs: Option<Vec<Option<a2_base::ids::LocationId>>>,
     /// The ways touching each place, by place, in the pack's order: both ends of each way.
@@ -850,7 +854,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, vendors_at: None, vendor_table: 0, boss_order: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), fields_top: None, fields_table: 0, floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, vendors_at: None, vendor_table: 0, boss_order: Vec::new(),
     } }
 }
 /// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
@@ -895,6 +899,7 @@ impl RuntimeRefs {
         bytes += backing(self.steps.capacity(), core::mem::size_of::<Vec<RuntimeStep>>());
         bytes += backing(self.truths.capacity(), core::mem::size_of::<Option<Truth>>());
         bytes += backing(self.storylets.capacity(), core::mem::size_of::<RuntimeStorylet>());
+        if let Some(tops)=&self.fields_top {bytes += backing(tops.capacity(), core::mem::size_of::<u16>());}
         bytes += backing(self.location_floors.capacity(), 1) + backing(self.boss_order.capacity(), core::mem::size_of::<BossId>());
         if let Some(hubs)=&self.floor_hubs {bytes += backing(hubs.capacity(), core::mem::size_of::<Option<LocationId>>());}
         if let Some(ways)=&self.edges_at {
@@ -1140,6 +1145,12 @@ impl RuntimeRefs {
     pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
     /// The number of the floor a place was written under; 0 for a place of no floor.
     pub fn floor_of(&self, location: LocationId) -> u8 { self.location_floors.get(location.index()).copied().unwrap_or(0) }
+    /// The highest level any field of `floor` asks, or 0 for a floor without fields: `None`
+    /// unless the table was resolved against `places` places.
+    pub fn fields_top(&self, floor: u8, places: usize) -> Option<u16> {
+        let tops=self.fields_top.as_ref()?;
+        (self.fields_table==places).then(||tops.get(usize::from(floor)).copied().unwrap_or(0))
+    }
     /// Each floor's hub where the table was resolved: its first safe authored place.
     pub fn floor_hub(&self, number: u8) -> Option<LocationId> { self.floor_hubs.as_ref().and_then(|hubs| hubs.get(usize::from(number)).copied().flatten()) }
     /// The ways touching a place where the table was resolved against `edges` ways:
@@ -1364,6 +1375,12 @@ impl Content {
         runtime.location_floors = vec![0; self.locations.len()];
         // A small fixture may name a floor's places without defining them.
         for floor in &self.floors { for location in &floor.locations { if let Some(slot) = runtime.location_floors.get_mut(location.index()) { *slot = floor.number; } } }
+        let mut fields_top = vec![0u16; usize::from(u8::MAX) + 1];
+        for place in self.locations.iter().filter(|place| !place.safe) {
+            let floor = usize::from(runtime.location_floors.get(place.id.index()).copied().unwrap_or(0));
+            fields_top[floor] = fields_top[floor].max(place.level_max);
+        }
+        (runtime.fields_top, runtime.fields_table) = (Some(fields_top), self.locations.len());
         let mut floor_hubs=vec![None;usize::from(u8::MAX)+1];
         for floor in &self.floors {
             floor_hubs[usize::from(floor.number)]=floor.locations.iter().copied().find(|location|self.locations.get(location.index()).is_some_and(|place|place.safe&&!self.is_retired(*location)));

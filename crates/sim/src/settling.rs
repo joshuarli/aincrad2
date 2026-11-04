@@ -45,7 +45,7 @@ impl World {
         let day=career.settled.as_ref()?;
         let location=person.body.location;
         let floor=self.content.runtime.floor_of(location);
-        let fields_top=self.content.locations.iter().filter(|place|!place.safe&&self.content.runtime.floor_of(place.id)==floor).map(|place|place.level_max).max().unwrap_or(0);
+        let fields_top=self.content.runtime.fields_top(floor,self.content.locations.len()).unwrap_or_else(||self.content.locations.iter().filter(|place|!place.safe&&self.content.runtime.floor_of(place.id)==floor).map(|place|place.level_max).max().unwrap_or(0));
         let goes_to_the_boss=person.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss));
         let front=self.content.floors.iter().find(|held|held.boss.is_none_or(|boss|self.bosses[boss.index()].fallen.is_none())).map_or(u8::MAX,|held|held.number);
         if floor>=front&&!day.at_the_front {return None;}
