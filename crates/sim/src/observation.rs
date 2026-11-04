@@ -194,7 +194,7 @@ impl World {
                 Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
                 None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             },
-            quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|q.id).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
+            quest_givers:self.content.quests_at(location).iter().copied().filter(|quest|!self.content.is_retired(*quest)).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),routes,barred};
         if !player.is_alive(){here.inn=None;here.players.clear();here.vendors.clear();here.quest_givers.clear();here.landmarks.clear();here.routes.clear();here.barred.clear();}
         if player.renown.mark!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town {

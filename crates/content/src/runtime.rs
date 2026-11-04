@@ -764,7 +764,9 @@ pub struct RuntimeRefs {
     /// `place_tables` places, waters and game.
     waters_by_place: Option<Vec<Vec<a2_base::ids::WaterId>>>,
     game_by_place: Option<Vec<Vec<a2_base::ids::GameId>>>,
-    place_tables: (usize,usize,usize),
+    quests_by_place: Option<Vec<Vec<a2_base::ids::QuestId>>>,
+    errands_by_place: Option<Vec<Vec<a2_base::ids::ErrandId>>>,
+    place_tables: (usize,usize,usize,usize,usize),
     /// The first book teaching each recipe, by recipe, and the first book of each item
     /// kind, by item, as resolved against `book_table_books` books. Retired books count:
     /// the tables answer what a scan of every book would.
@@ -844,7 +846,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, place_tables: (0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -939,6 +941,14 @@ impl RuntimeRefs {
         if let Some(places)=&self.waters_by_place {
             bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::WaterId>>());
             for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::WaterId>());}
+        }
+        if let Some(places)=&self.errands_by_place {
+            bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::ErrandId>>());
+            for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::ErrandId>());}
+        }
+        if let Some(places)=&self.quests_by_place {
+            bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::QuestId>>());
+            for ids in places {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::QuestId>());}
         }
         if let Some(places)=&self.game_by_place {
             bytes += backing(places.capacity(), core::mem::size_of::<Vec<a2_base::ids::GameId>>());
@@ -1077,15 +1087,29 @@ impl RuntimeRefs {
     /// The waters at `place`, ascending: `None` unless the pack was resolved against these
     /// tables' sizes.
     #[inline]
-    pub fn waters_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize))->Option<&[a2_base::ids::WaterId]> {
+    pub fn waters_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize,usize,usize))->Option<&[a2_base::ids::WaterId]> {
         let places=self.waters_by_place.as_ref()?;
         (self.place_tables==tables).then(||places.get(place.index()).map_or(&[][..],Vec::as_slice))
     }
     /// The game at `place`, ascending: `None` unless the pack was resolved against these
     /// tables' sizes.
     #[inline]
-    pub fn game_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize))->Option<&[a2_base::ids::GameId]> {
+    pub fn game_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize,usize,usize))->Option<&[a2_base::ids::GameId]> {
         let places=self.game_by_place.as_ref()?;
+        (self.place_tables==tables).then(||places.get(place.index()).map_or(&[][..],Vec::as_slice))
+    }
+    /// The errands given at `place`, ascending: `None` unless the pack was resolved against
+    /// these tables' sizes.
+    #[inline]
+    pub fn errands_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize,usize,usize))->Option<&[a2_base::ids::ErrandId]> {
+        let places=self.errands_by_place.as_ref()?;
+        (self.place_tables==tables).then(||places.get(place.index()).map_or(&[][..],Vec::as_slice))
+    }
+    /// The quests given at `place`, ascending: `None` unless the pack was resolved against
+    /// these tables' sizes.
+    #[inline]
+    pub fn quests_at(&self,place:a2_base::ids::LocationId,tables:(usize,usize,usize,usize,usize))->Option<&[a2_base::ids::QuestId]> {
+        let places=self.quests_by_place.as_ref()?;
         (self.place_tables==tables).then(||places.get(place.index()).map_or(&[][..],Vec::as_slice))
     }
     /// The waters with a line taking `bait`, each with the least proficiency such a line asks,
@@ -1265,7 +1289,11 @@ impl Content {
         for water in &self.waters {waters_by_place.get_mut(water.location.index()).ok_or_else(||format!("water {} stands outside the place table",water.name))?.push(water.id);}
         let mut game_by_place=vec![Vec::new();self.locations.len()];
         for game in &self.game {game_by_place.get_mut(game.location.index()).ok_or_else(||format!("game {} ranges outside the place table",game.id.0))?.push(game.id);}
-        (runtime.waters_by_place,runtime.game_by_place,runtime.place_tables)=(Some(waters_by_place),Some(game_by_place),(self.locations.len(),self.waters.len(),self.game.len()));
+        let mut quests_by_place=vec![Vec::new();self.locations.len()];
+        for quest in &self.quests {quests_by_place.get_mut(quest.location.index()).ok_or_else(||format!("quest {} is given outside the place table",quest.id.0))?.push(quest.id);}
+        let mut errands_by_place=vec![Vec::new();self.locations.len()];
+        for errand in &self.errands {errands_by_place.get_mut(errand.giver.index()).ok_or_else(||format!("errand {} is given outside the place table",errand.name))?.push(errand.id);}
+        (runtime.waters_by_place,runtime.game_by_place,runtime.quests_by_place,runtime.errands_by_place,runtime.place_tables)=(Some(waters_by_place),Some(game_by_place),Some(quests_by_place),Some(errands_by_place),(self.locations.len(),self.waters.len(),self.game.len(),self.quests.len(),self.errands.len()));
         let mut hazard_positions=vec![None;self.items.len()];
         for (index,hazard) in self.hazards.iter().enumerate() {
             let slot=hazard_positions.get_mut(hazard.item.index()).ok_or_else(||format!("hazard item {} is outside its item table",hazard.item.0))?;

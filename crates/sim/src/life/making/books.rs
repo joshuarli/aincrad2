@@ -197,7 +197,7 @@ impl World {
     /// The errands given at a place that can be told as a quest is: those that ask for
     /// something and give a thing of their own.
     pub(crate) fn errands_at(&self,location:LocationId)->impl Iterator<Item=QuestId>+'_ {
-        self.content.errands.iter().filter(move |errand|errand.giver==location&&offered(errand)).map(|errand|self.content.errand_quest(errand.id))
+        self.content.errands_at(location).into_owned().into_iter().map(|errand|&self.content.errands[errand.index()]).filter(|errand|offered(errand)).map(|errand|self.content.errand_quest(errand.id))
     }
 
     // ── What a death takes with it ──────────────────────────────────────────

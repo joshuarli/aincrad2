@@ -156,13 +156,15 @@ pub struct Deliberation<'a, 'v> {
     workable_baits: std::cell::RefCell<Vec<(a2_base::ids::ItemKindId, bool)>>,
     /// The water most worth a bout of fishing, by whether the great fish is what is sought, once asked.
     fishing_waters: [OnceCell<Option<a2_base::ids::WaterId>>; 2],
+    /// Whether the person has made things or parts to spare to offer, once asked.
+    wares: OnceCell<bool>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), danger_baseline: OnceCell::new(), risks: std::cell::RefCell::new(Vec::new()),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()),
-            fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()] }
+            fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], wares: OnceCell::new() }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
@@ -203,6 +205,8 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn fishing_water(&self, named: bool, reckon: impl FnOnce() -> Option<a2_base::ids::WaterId>) -> Option<a2_base::ids::WaterId> {
         *self.fishing_waters[usize::from(named)].get_or_init(reckon)
     }
+    /// `craft::has_wares`, reckoned once for the deliberation.
+    pub(crate) fn has_wares(&self) -> bool { *self.wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
         self.same_pack(content);
         if let Some(&(_, _, value)) = self.stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }

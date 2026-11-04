@@ -60,14 +60,28 @@ pub enum Need { Stock(Stock,u16), Items(ItemKindId,u16) }
 impl Content {
     /// The waters at `place`, ascending by id, from the resolved index when it matches the pack.
     pub fn waters_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::WaterId]> {
-        match self.runtime.waters_at(place, (self.locations.len(), self.waters.len(), self.game.len())) {
+        match self.runtime.waters_at(place, (self.locations.len(), self.waters.len(), self.game.len(), self.quests.len(), self.errands.len())) {
             Some(ids) => std::borrow::Cow::Borrowed(ids),
             None => std::borrow::Cow::Owned(self.waters.iter().filter(|water| water.location == place).map(|water| water.id).collect()),
         }
     }
+    /// The errands given at `place`, ascending by id, from the resolved index when it matches the pack.
+    pub fn errands_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::ErrandId]> {
+        match self.runtime.errands_at(place, (self.locations.len(), self.waters.len(), self.game.len(), self.quests.len(), self.errands.len())) {
+            Some(ids) => std::borrow::Cow::Borrowed(ids),
+            None => std::borrow::Cow::Owned(self.errands.iter().filter(|errand| errand.giver == place).map(|errand| errand.id).collect()),
+        }
+    }
+    /// The quests given at `place`, ascending by id, from the resolved index when it matches the pack.
+    pub fn quests_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::QuestId]> {
+        match self.runtime.quests_at(place, (self.locations.len(), self.waters.len(), self.game.len(), self.quests.len(), self.errands.len())) {
+            Some(ids) => std::borrow::Cow::Borrowed(ids),
+            None => std::borrow::Cow::Owned(self.quests.iter().filter(|quest| quest.location == place).map(|quest| quest.id).collect()),
+        }
+    }
     /// The game at `place`, ascending by id, from the resolved index when it matches the pack.
     pub fn game_at(&self, place: LocationId) -> std::borrow::Cow<'_, [a2_base::ids::GameId]> {
-        match self.runtime.game_at(place, (self.locations.len(), self.waters.len(), self.game.len())) {
+        match self.runtime.game_at(place, (self.locations.len(), self.waters.len(), self.game.len(), self.quests.len(), self.errands.len())) {
             Some(ids) => std::borrow::Cow::Borrowed(ids),
             None => std::borrow::Cow::Owned(self.game.iter().filter(|game| game.location == place).map(|game| game.id).collect()),
         }
