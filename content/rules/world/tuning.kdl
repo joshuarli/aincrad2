@@ -110,8 +110,8 @@ tuning {
     // Social opportunity trait threshold in permille; raid meeting grace in minutes.
     offer-trait-threshold 600
     raid-grace-minutes 180
-    // A raid gives twelve hours for word, current work and travel to its meeting.
-    raid-notice-minutes 720
+    // A raid gives six hours for word, current work and travel to its meeting.
+    raid-notice-minutes 360
     // Confidence multiplier per information hop in permille; daily relationship decay weights in points.
     hop-decay 900
     // Contradictory evidence reduces confidence by losing evidence divided by this positive divisor.

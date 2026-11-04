@@ -2108,3 +2108,11 @@ another plan is chosen. On seeds 601 to 608 (10,000 people, ten floors, 60 days)
 floors 6 and 7 fall 3 days sooner, floor 8 falls in 8 of 8 against 2 (median day 53.5), and deaths by
 day 60 go from a median of 1,055 to 1,090. *Reversed by* a paired screen in which scouts confined to the
 boss's floor find its room later.
+
+### D234 — A raid gives six hours' notice
+
+Balance, 2026-11-04; class: pacing. Calls failed for days before one mustered; `raid-notice-minutes` is
+halved from 720 to 360, so a call gathers six hours after it is made and not twelve. On seeds 601 to 608
+(10,000 people, ten floors, 60 days), paired against D233, every floor falls 1 to 2 days sooner, floor 9
+falls in 1 of 8 against 0, and deaths by day 60 go from a median of 1,090 to 1,113. Changes run hashes.
+*Reversed by* a paired screen in which shorter notice lowers attendance enough to slow the climb.
