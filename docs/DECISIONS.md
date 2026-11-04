@@ -2059,3 +2059,15 @@ ten floors, 60 days) the median fall days of floors 1 to 6 move from 8, 18.5, 25
 silence scouting (every floor slower, floor 6 in 1 of 8), and letting a caller value any fitting
 recruit (no change). *Reversed by* a paired screen in which the call's route makes the climb slower or
 deadlier per floor.
+
+### D230 — A place in a raid is kept as firmly as the wish for its boss to fall
+
+Balance, 2026-11-04; class: coordination. After D229 floor 5's calls mustered (24 by day 38 on seed 601)
+but no company reached the room: of eleven signers to one call three mustered, and the rest had left on
+errands worth more than the promise. A sign-up was kept at the strength of any promise (about 1,700 to
+2,600) while the boss-defeat goal it serves weighs 1,800 and its rival plans 3,800 to 4,200. Keeping a
+raid sign-up now also counts the priority of the person's boss-defeat goal. On seeds 601 to 608 (10,000
+people, ten floors, 60 days), paired against D229, the median fall day moves by −2, −3, −5, −6 and −5
+days on floors 3 to 7, floor 7 falls in 8 of 8 (by day 50 to 58), and deaths by day 60 go from a median of
+1,111 to 1,236. *Reversed by* a paired screen in which raids are kept less or the climb is deadlier per
+floor.

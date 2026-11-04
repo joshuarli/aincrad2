@@ -493,7 +493,8 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("relationship score fits")
         + if romance::shared(&c.proposal) {proposal_value(view,content,&c.proposal) + relationship + life::ease_urge(view,content,false)} else {0}
         // Someone who can see others signed to the same call keeps their name on it the more firmly.
-        + super::roster::kept_by(view, content, c);
+        + super::roster::kept_by(view, content, c)
+        + if matches!(c.proposal, Proposal::RaidSignup { .. }) {boss_goal_priority(view, content)} else {0};
     let travel = c.location.as_ref().and_then(|l| route(view, content, *l)).map(|(_, minutes)| minutes);
     let horizon = view.mind.intention.as_ref().and_then(|i| i.steps.get(usize::from(i.step))).map_or(0, |step| match step {
         BoundStep::Action(Action::Hunt { hours } | Action::Rest { hours }) | BoundStep::Repeat { action: Action::Hunt { hours } | Action::Rest { hours }, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
@@ -515,6 +516,11 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
     // muster and is still gathering people for it does not weigh the muster against the gathering.
     let alternative = if of_plan_in_hand(view, c) { 0 } else { alternative };
     ObligationScore { commitment: c.id, keep, alternative, due }
+}
+
+/// How much the person wants a boss to fall, by the priority of the goal that asks it: a place in a raid is the way to it.
+fn boss_goal_priority(view: &AgentView<'_>, content: &Content) -> i32 {
+    view.mind.goals.iter().filter(|goal| content.runtime.goal_complete(goal.kind) == Condition::BossDefeated).map(|goal| goal.priority).max().unwrap_or(0)
 }
 
 /// What this person owes on an open promise to pay that they made: a debt, such as a tab.
@@ -554,6 +560,21 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn a_raid_place_is_kept_as_firmly_as_the_wish_for_its_boss_to_fall() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        actor.mind = review(&actor, &content);
+        let caller = PlayerId(1);
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: caller, recipient: caller, proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(Window { start: SimTime(60), end: SimTime(360) }), location: Some(actor.me.location) });
+        let priority = actor.mind.goals.iter().find(|goal| goal.kind == GoalKindId(0)).expect("the career's goal is held").priority;
+        assert!(priority > 0);
+        let keep = |actor: &Observation, content: &mut Content| obligation_score(&Deliberation::new(&subjective(actor, content), content), content, &actor.commitments[0], 0).keep;
+        let without = keep(&actor, &mut content);
+        content.goals[0].complete = "boss-defeated".into();
+        assert_eq!(keep(&actor, &mut content), without + priority);
+    }
 
     #[test]
     fn practical_proposals_use_craft_and_promise_reliability_without_changing_affection() {

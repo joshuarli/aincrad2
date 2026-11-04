@@ -1526,7 +1526,7 @@ mod tests {
         for (to, minutes) in [(2, 50), (3, 40), (4, 30), (5, 20), (6, 10)] {
             actor.beliefs.push(BeliefStatus { fact: FactRef { kind, a: 0, b: to }, value: minutes, ..zone_belief(0, 0) });
         }
-        for (limit, destinations) in [(4, vec![6, 5, 4, 3]), (1, vec![6]), (0, vec![])] {
+        for (limit, destinations) in [(4, vec![6, 5, 4, 3, 2]), (1, vec![6, 2]), (0, vec![2])] {
             content.agent_scoring.raid_call_route_limit = limit;
             let held = subjective(&actor, &mut content);
             let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
