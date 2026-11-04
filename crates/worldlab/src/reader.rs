@@ -453,7 +453,7 @@ impl Reader<'_> {
         // The map and the beliefs run to dozens, so the whole reading counts them and `map` and `beliefs` list them.
         lines.push(format!("Map: {} place{} stood in, {} way{} known (`map` lists them)",view.map.places.len(),if view.map.places.len()==1 {""} else {"s"},view.map.ways.len(),if view.map.ways.len()==1 {""} else {"s"}));
         if !view.beliefs.is_empty() {lines.push(format!("Beliefs: {} held (`beliefs [kind]` lists them)",view.beliefs.len()));}
-        for (heading,section) in [("Known people",(!view.relationships.is_empty()).then(||self.relationships())),
+        for (heading,section) in [("Known people",Some(self.relationships())),
             ("Messages",(!view.inbox.is_empty()).then(||self.messages())),("Commitments",(!view.commitments.is_empty()).then(||self.commitments()))] {
             if let Some(section)=section {lines.push(format!("{heading}:"));lines.extend(section.into_iter().map(|line|format!("  {line}")));}
         }
@@ -476,7 +476,8 @@ mod tests {
         // Journals are told in the shipped words, as a world a run saves is.
         let mut world=crate::test_support::told_world(&content,pack,1);
         // Long enough that the people this one knows have been in the same place as them.
-        world.run_until(SimTime(1500));
+        let mut until=1500;world.run_until(SimTime(until));
+        while !world.observe(PlayerId(0)).relationships.iter().any(|known|known.seen.is_some()) {until+=60;assert!(until<=3*1440,"the first person has seen someone they know within three days");world.run_until(SimTime(until));}
         let graded=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition").id;
         world.apply_condition(PlayerId(0),graded,3);
         world.use_habit(PlayerId(0),content.habits[0].id);
