@@ -69,8 +69,26 @@ floor they had walked into (a level-2 broker exploring a floor-4 chapel) and kil
 who never stopped being short of col (one killed 46 in twelve days); D235 and D236 take most of those away.
 Deaths by day 60 on the eight seeds went from a median of 1,113 to 434. What is left is still mostly people
 hunting alone (15 deaths per thousand fights, against 3 for a pair), and about 50 killings a seed by day 60.
-The next steps are the wait for a boss's room, why parties that agree do not hunt together, and the floor
-8 toll (the Branch Ape on Bridge Grove).
+
+Where the days go: front-liners keep to bed for every mending wound of severity 2 (a gash, a sprain, cracked
+ribs), which is most of them most of the time. Letting them out with such wounds brought floor 8 down 25
+days sooner and nearly tripled deaths (434 to 1,213 by day 60), since a wounded fighter dies two to five
+times as often in every band; weighing ground a level harder while wounded still doubled them (838) and
+stalled floor 8 on two seeds. Battles are meant to be this hard, so the rest stands.
+
+Floor 8 kills about 160 a seed in its first days, and the Branch Ape a third of all the dead: Bridge Grove
+is the hub every way out of Frieven crosses, its packs are two to four giant apes, and a place's believed
+danger is the mean level of what lives there, so it reads as level 8. Most of its dead had walked into
+its alarm wire, which brings a pack down on whoever trips it; trap facts are guarded (secrecy 400, so
+nobody of guarded habit tells them) and the first crossing of each newcomer is the one that kills. Sharing
+trap facts freely (secrecy 200, news 900) lowered deaths only from 434 to 419 and slowed the simulation by
+a sixth. A party is left before it hunts in most cases (party-left is about as common as party-formed):
+while its leader gathers it the company's next action is a wait, which serves no follower's plan; valuing
+a company hunt that would train the follower changed nothing, as the leaving happens before any hunt is
+in view.
+
+The next steps are what a party is for while it is gathered (a follower sees only a wait), how a pack's
+size enters the danger a place is believed to have, and the floor 8 hub.
 
 ## Now: a fast simulation (paused by D228)
 
