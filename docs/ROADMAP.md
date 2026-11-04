@@ -52,25 +52,25 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D232](DECISIONS.md#d232--a-kill-below-ones-level-still-teaches-something) | 5.5 | 12 | 17 | 24 | 33 | 40 |
 | with [D233](DECISIONS.md#d233--a-scout-for-a-boss-looks-on-its-floor) | 5.5 | 12 | 16 | 24 | 32 | 37 |
 | with [D234](DECISIONS.md#d234--a-raid-gives-six-hours-notice) | 5 | 11.5 | 15.5 | 22.5 | 30.5 | 35.5 |
+| with [D235](DECISIONS.md#d235--unknown-ground-is-judged-from-what-is-held-of-its-floor) and [D236](DECISIONS.md#d236--an-unprovoked-attack-is-the-days-one-crime) | 5 | 14 | 18.5 | 26 | 35 | 40.5 |
+| with [D237](DECISIONS.md#d237--a-scout-for-a-boss-goes-into-its-labyrinth-first) | 5 | 13 | 18.5 | 25.5 | 33.5 | 38.5 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
 with 854 to 1,015 dead by day 60.
 
-Status, 2026-11-04, with D229 to D234: floors 1 to 3 are on the curve and floors 4 to 6 take 5 to 8 days
-against about 4. Seeds 601 to 604 over 120 days clear floor 10 on days 66 to 71 (days 78 to 81 with D229 to
-D232; the baseline cleared it on day 108 on one of two seeds and not at all on the other), with 1,330 to
-1,478 dead. Floor 9 is the slowest, at 9 to 13 days. Within a floor, the field boss falls one to three days
-after it opens; finding the floor boss's room and making the first call takes about three more, and calls
-muster for about three days before one company of four to ten reaches the room and wins.
+Status, 2026-11-04, with D229 to D236: seeds 601 to 604 over 120 days clear floor 10 on days 74 to 80
+(days 66 to 71 with D229 to D234; the baseline cleared it on day 108 on one of two seeds and not at all on
+the other), with 716 to 808 dead (1,330 to 1,478 with D229 to D234). D237 then brings floors 4 to 8 two days
+sooner at 60 days. Floors 1 to 3 are on the curve; floors 4 to 8 take 7 to 10 days against about 4, and
+within a floor finding the boss's room is still the longest wait.
 
-Deaths are the larger gap: about 140 a floor, where the ascent allows about 40. Almost all of them are of
-people hunting alone (15 deaths per thousand fights, against 3 for a pair and under 1 for three or more), and
-floor 8 kills 305 to 385 a seed, two to three times any other floor, mostly to the Branch Ape on Bridge
-Grove. Making the Branch Ape and the Quarry Golem come one to three at a time rather than two to four
-lowered floor 8's toll on three of four seeds and not on the fourth, which then stalled on floor 10, so it
-was not adopted; a sign-up to company valued for its safety made more parties agree but no fewer people hunt
-alone. The next steps are why parties that agree do not hunt together, and the Branch Ape's fight against
-a lone fighter of its level beside its floor's other apes (`battlelab`).
+Deaths are about 75 a floor, where the ascent allows about 40. Before D235 most were people far below the
+floor they had walked into (a level-2 broker exploring a floor-4 chapel) and killings by a few evil people
+who never stopped being short of col (one killed 46 in twelve days); D235 and D236 take most of those away.
+Deaths by day 60 on the eight seeds went from a median of 1,113 to 434. What is left is still mostly people
+hunting alone (15 deaths per thousand fights, against 3 for a pair), and about 50 killings a seed by day 60.
+The next steps are the wait for a boss's room, why parties that agree do not hunt together, and the floor
+8 toll (the Branch Ape on Bridge Grove).
 
 ## Now: a fast simulation (paused by D228)
 
