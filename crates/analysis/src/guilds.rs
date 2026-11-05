@@ -27,7 +27,7 @@ pub fn histories(world:&World)->Vec<GroupHistory> {
 /// This page is an observer projection of recorded state, separate from a member's private view.
 #[derive(Clone,Debug,Serialize)]
 pub struct GuildPage {
-    pub group:GroupId,pub name:String,pub level:u8,pub prestige:u32,pub purse:u32,
+    pub group:GroupId,pub name:String,pub level:u8,pub prestige:u64,pub purse:u32,
     pub leader:Option<a2_base::ids::PlayerId>,pub rule:Option<a2_protocol::GuildRule>,
     pub officers:Vec<a2_protocol::GuildOfficer>,pub squads:Vec<a2_protocol::GuildSquad>,
     pub halls:Vec<a2_base::ids::DwellingId>,pub works:Vec<a2_protocol::GuildBuiltWork>,

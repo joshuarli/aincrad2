@@ -187,7 +187,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let luck=content.runtime.fact(a2_content::runtime::FactName::Luck);
     values.insert("renown.deed_holders".into(),world.players.iter().filter(|person|person.is_alive()&&person.beliefs.iter().any(|belief|Some(belief.key.kind)==deeds)).count() as i64);
     values.insert("renown.luck_holders".into(),world.players.iter().filter(|person|person.is_alive()&&person.beliefs.iter().any(|belief|Some(belief.key.kind)==luck)).count() as i64);
-    values.insert("renown.max_fame".into(),world.players.iter().map(|person|i64::from(world.fame(person.id))).max().unwrap_or(0));
+    values.insert("renown.max_fame".into(),world.players.iter().map(|person|i64::try_from(world.fame(person.id)).expect("fame fits a metric")).max().unwrap_or(0));
     values.insert("renown.karma_min".into(),world.players.iter().map(|person|i64::from(person.renown.karma)).min().unwrap_or(0));
     values.insert("renown.karma_max".into(),world.players.iter().map(|person|i64::from(person.renown.karma)).max().unwrap_or(0));
     values.insert("renown.posted_boards".into(),world.registries.len() as i64);

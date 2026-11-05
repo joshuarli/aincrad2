@@ -249,7 +249,7 @@ fn a_lifeline_draws_level_purse_karma_fame_and_stress_as_lanes_on_one_scale_of_d
 #[test]
 fn a_dead_persons_fame_lane_is_that_of_the_day_they_died() {
     use a2_sim::state::FameDay;
-    let series:Vec<FameDay>=(0..=90).map(|day|FameDay {day,fame:day*10}).collect();
+    let series:Vec<FameDay>=(0..=90).map(|day|FameDay {day,fame:u64::from(day)*10}).collect();
     let until=super::super::renown::fame_until(&series,SimTime(71*1440+300));
     assert_eq!((until.first().map(|sample|sample.day),until.last().map(|sample|sample.day)),(Some(0),Some(71)),"the lane runs to the day of the death, not the end of the run");
     assert_eq!(super::super::renown::fame_until(&series,SimTime(90*1440)).len(),series.len(),"a life that has not ended runs to the present");

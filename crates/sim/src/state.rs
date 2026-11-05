@@ -97,7 +97,7 @@ pub struct DayMark { pub day:u16, pub level:u8,
 /// Fame held by living observers at the end of a calendar day. The final entry
 /// is the current minute's value until the clock crosses into the next day.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct FameDay {pub day:u32,pub fame:u32}
+pub struct FameDay {pub day:u32,pub fame:u64}
 impl DayMark {
     /// A home of their own.
     pub const HOUSED:u8=1;

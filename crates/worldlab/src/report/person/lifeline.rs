@@ -85,9 +85,9 @@ impl Ctx<'_> {
         let fame=fame_until(self.fame_course(id),end);
         if !content.deeds.is_empty()&&fame.iter().any(|day|day.fame>0) {
             let at=|day:u32|day_start(day+1).min(end);
-            let points:Vec<(SimTime,i64)>=fame.iter().map(|day|(at(day.day),i64::from(day.fame))).collect();
+            let points:Vec<(SimTime,i64)>=fame.iter().map(|day|(at(day.day),i64::try_from(day.fame).expect("fame fits a chart"))).collect();
             let (last,peak)=(fame.last().map_or(0,|day|day.fame),fame.iter().map(|day|day.fame).max().unwrap_or(0));
-            let y=|value:i64|lane_y(value,0,i64::from(peak.max(1)),COURSE_HEIGHT,4);
+            let y=|value:i64|lane_y(value,0,i64::try_from(peak.max(1)).expect("fame fits a chart"),COURSE_HEIGHT,4);
             let note=if peak>last {format!("peak {}",grouped(u64::from(peak)))} else {String::new()};
             lanes.push(Lane {name:"Fame",note,class:format!("s-tier t{}",self.standings.players[id.index()].strength),said:"Fame over the run".into(),height:COURSE_HEIGHT,zero:None,path:steps(&scale,&points,y,end)});
         }

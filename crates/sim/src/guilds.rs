@@ -30,7 +30,7 @@ pub struct Group {
 }
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct GuildState {
- pub backing_promises:Vec<CommitmentId>,pub combat_commands:Vec<a2_protocol::GuildCombatCommand>,pub visitors:Vec<(PlayerId,SimTime)>,pub deeds:Vec<u32>,pub level:u8,pub rule:Option<a2_protocol::GuildRule>,pub heir:Option<PlayerId>,pub prestige:u32,
+ pub backing_promises:Vec<CommitmentId>,pub combat_commands:Vec<a2_protocol::GuildCombatCommand>,pub visitors:Vec<(PlayerId,SimTime)>,pub deeds:Vec<u32>,pub level:u8,pub rule:Option<a2_protocol::GuildRule>,pub heir:Option<PlayerId>,pub prestige:u64,
  pub officers:Vec<a2_protocol::GuildOfficer>,pub halls:Vec<DwellingId>,pub works:Vec<a2_protocol::GuildBuiltWork>,
  pub standards:Vec<a2_protocol::GuildStandard>,pub standards_changed:Option<SimTime>,pub squads:Vec<a2_protocol::GuildSquad>,
  pub aim:Option<a2_protocol::GuildAim>,pub probation_days:u16,pub open_admission:bool,pub shelter:bool,pub sheltered_marked:bool,pub red:bool,

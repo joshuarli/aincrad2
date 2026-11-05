@@ -29,11 +29,11 @@ impl World {
         self.ledger.money_sink(crate::ledger::MoneySink::Service,u64::from(amount));
         self.groups[group.index()].note(self.time,who,LedgerKind::Paid,amount,None);Ok(())
     }
-    pub fn guild_prestige(&self,group:GroupId)->u32 {
+    pub fn guild_prestige(&self,group:GroupId)->u64 {
         let group=&self.groups[group.index()];
-        let personal=group.members.iter().try_fold(0u32,|sum,person|sum.checked_add(self.fame(*person))).expect("guild name fits");
-        let prestige=personal.checked_add(self.guild_deeds(group.id)).expect("guild prestige fits");
-        prestige.saturating_sub(if group.guild.sheltered_marked {self.content.guilds.prestige_shelter_penalty}else{0})
+        let personal:u64=group.members.iter().map(|person|self.fame(*person)).sum();
+        let prestige=personal.checked_add(u64::from(self.guild_deeds(group.id))).expect("guild prestige fits");
+        prestige.saturating_sub(if group.guild.sheltered_marked {u64::from(self.content.guilds.prestige_shelter_penalty)}else{0})
     }
     fn at_registry(&self,who:PlayerId)->Result<(),Failure> {
         if self.criminal_mark(who)!=a2_protocol::Mark::Clear{return Err(Failure::NotAllowedHere);}
@@ -43,7 +43,7 @@ impl World {
         let group=self.leader_group(who)?;self.at_registry(who)?;
         let rules=&self.content.guilds;
         if self.groups[group.index()].guild.level!=0||rules.levels.len()!=6||self.groups[group.index()].members.len()<usize::from(rules.registration_members){return Err(Failure::InvalidParams);}
-        let fame=self.guild_prestige(group);if fame<rules.registration_fame{return Err(Failure::InvalidParams);}
+        let fame=self.guild_prestige(group);if fame<u64::from(rules.registration_fame){return Err(Failure::InvalidParams);}
         let fee=rules.registration_fee;let probation=rules.probation_days;
         self.guild_charge(group,who,fee)?;
         self.charter(group);
@@ -57,7 +57,7 @@ impl World {
         let level=self.groups[group.index()].guild.level;
         if !(1..5).contains(&level){return Err(Failure::InvalidParams);}
         let next=self.content.guilds.levels.get(usize::from(level+1)).ok_or(Failure::InvalidParams)?;
-        let fame=self.guild_prestige(group);if fame<next.prestige{return Err(Failure::InvalidParams);}
+        let fame=self.guild_prestige(group);if fame<u64::from(next.prestige){return Err(Failure::InvalidParams);}
         let fee=next.fee;self.guild_charge(group,who,fee)?;
         self.groups[group.index()].guild.level+=1;self.groups[group.index()].guild.prestige=fame;self.groups[group.index()].guild.missed_fees=0;
         self.guild_event(who,group,1,None,i32::from(level+1));Ok(())
@@ -222,11 +222,11 @@ impl World {
     pub(crate) fn guild_status(&self,who:PlayerId,group:&Group)->GuildStatus {
         let member=self.players[who.index()].group.expect("status is own membership");let guild=&group.guild;
         let next=self.content.guilds.levels.get(usize::from(guild.level)+1);
-        GuildStatus {level:guild.level,capacity:u8::try_from(self.guild_capacity(group.id)).expect("bounded guild"),prestige:guild.prestige,registration_shortfall:self.content.guilds.registration_fame.saturating_sub(guild.prestige),registration_members:self.content.guilds.registration_members,registration_fee:self.content.guilds.registration_fee,rule:guild.rule.unwrap_or(GuildRule::Founder),officers:guild.officers.clone(),halls:guild.halls.clone(),works:guild.works.clone(),combat_commands:guild.combat_commands.clone(),standards:guild.standards.clone(),standards_changed:guild.standards_changed,squads:guild.squads.clone(),aim:guild.aim.clone(),probation_days:guild.probation_days,open_admission:guild.open_admission,shelter:guild.shelter,red:guild.red,rank:self.guild_rank(who),attack_order:member.attack_order.filter(|(_,target)|self.blood_order(who,*target)),knowledge_day:member.knowledge_day,standing:self.guild_standing(who),backing:member.backing,grievances:member.last_grievance.map(|(event,reason)|vec![(self.chronicle[event.index()].time,reason)]).unwrap_or_default(),meeting:guild.meeting.clone(),stances:guild.stances.clone(),pool_count:u8::try_from(guild.pool.len()).expect("bounded pool"),missed_fees:guild.missed_fees,next_level_fee:next.map(|level|level.fee),next_level_mark:next.map(|level|level.prestige)}
+        GuildStatus {level:guild.level,capacity:u8::try_from(self.guild_capacity(group.id)).expect("bounded guild"),prestige:told_prestige(guild.prestige),registration_shortfall:told_prestige(u64::from(self.content.guilds.registration_fame).saturating_sub(guild.prestige)),registration_members:self.content.guilds.registration_members,registration_fee:self.content.guilds.registration_fee,rule:guild.rule.unwrap_or(GuildRule::Founder),officers:guild.officers.clone(),halls:guild.halls.clone(),works:guild.works.clone(),combat_commands:guild.combat_commands.clone(),standards:guild.standards.clone(),standards_changed:guild.standards_changed,squads:guild.squads.clone(),aim:guild.aim.clone(),probation_days:guild.probation_days,open_admission:guild.open_admission,shelter:guild.shelter,red:guild.red,rank:self.guild_rank(who),attack_order:member.attack_order.filter(|(_,target)|self.blood_order(who,*target)),knowledge_day:member.knowledge_day,standing:self.guild_standing(who),backing:member.backing,grievances:member.last_grievance.map(|(event,reason)|vec![(self.chronicle[event.index()].time,reason)]).unwrap_or_default(),meeting:guild.meeting.clone(),stances:guild.stances.clone(),pool_count:u8::try_from(guild.pool.len()).expect("bounded pool"),missed_fees:guild.missed_fees,next_level_fee:next.map(|level|level.fee),next_level_mark:next.map(|level|level.prestige)}
     }
     pub(crate) fn guild_registry(&self,location:LocationId)->Vec<GuildRegistryEntry> {
         if self.content.locations[location.index()].kind!=a2_content::LocationKind::Town{return Vec::new();}
-        let mut groups:Vec<_>=self.groups.iter().filter(|group|group.guild.level>0&&group.dissolved.is_none()).map(|group|GuildRegistryEntry {leader:group.leader,group:group.id,name:group.title(&self.content.bands),level:group.guild.level,prestige:group.guild.prestige,red:group.guild.red}).collect();
+        let mut groups:Vec<_>=self.groups.iter().filter(|group|group.guild.level>0&&group.dissolved.is_none()).map(|group|GuildRegistryEntry {leader:group.leader,group:group.id,name:group.title(&self.content.bands),level:group.guild.level,prestige:told_prestige(group.guild.prestige),red:group.guild.red}).collect();
         groups.sort_by_key(|group|(std::cmp::Reverse(group.prestige),group.group));groups
     }
 }
@@ -483,3 +483,6 @@ impl crate::World {
         }
     }
 }
+
+/// A guild's standing as a person is told it: the wire carries 32 bits, and a standing past that is told as its most.
+fn told_prestige(prestige:u64)->u32 {u32::try_from(prestige).unwrap_or(u32::MAX)}

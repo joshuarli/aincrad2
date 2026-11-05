@@ -92,7 +92,7 @@ pub struct World {
     /// The last week of events the guilds' halls serve, which the weekly reckoning reads instead of the chronicle.
     #[serde(skip)] pub(crate) services:crate::service_log::ServiceLog,
     pub registries:Shared<Vec<crate::renown::RegistryBoard>>,
-    pub(crate) fame_totals:ByPerson<u32>, pub(crate) fame_days:ByPerson<Vec<FameDay>>, pub(crate) fame_start_days:ByPerson<u32>,
+    pub(crate) fame_totals:ByPerson<u64>, pub(crate) fame_days:ByPerson<Vec<FameDay>>, pub(crate) fame_start_days:ByPerson<u32>,
     /// The adoption event for each live goal, by person.
     /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
     pub(crate) goal_events:ByPerson<[Option<(GoalKindId,EventId)>;3]>,
@@ -340,7 +340,7 @@ impl World {
     }
     /// Read-only views of the future-causal records the chronicle's referential checks use.
     /// Each is indexed as the state holds it: by subject, by player, or by marriage.
-    pub fn fame_totals(&self)->&ByPerson<u32> {&self.fame_totals}
+    pub fn fame_totals(&self)->&ByPerson<u64> {&self.fame_totals}
     pub fn fame_days(&self)->&ByPerson<Vec<FameDay>> {&self.fame_days}
     pub fn goal_events(&self)->&ByPerson<[Option<(GoalKindId,EventId)>;3]> {&self.goal_events}
     pub fn career_events(&self)->&ByPerson<Option<EventId>> {&self.career_events}

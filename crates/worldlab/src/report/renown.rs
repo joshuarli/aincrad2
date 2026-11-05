@@ -191,7 +191,7 @@ impl Ctx<'_> {
     /// accounts and confidence decay. The last recorded day is the current minute.
     pub(super) fn fame_course(&self,id:PlayerId)->&[a2_sim::state::FameDay] {self.saved.world.fame_series(id)}
     /// The latest authoritative fame sample, shared by the drawing, figures and ranking.
-    pub(super) fn fame_now(&self,id:PlayerId)->u32 {self.fame_course(id).last().expect("every person has an initial fame sample").fame}
+    pub(super) fn fame_now(&self,id:PlayerId)->u64 {self.fame_course(id).last().expect("every person has an initial fame sample").fame}
     /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment, killing and
     /// righteous duel moves it within the limits, and each new day settles it toward zero.
     pub(super) fn karma_course(&self,id:PlayerId,until:SimTime)->Vec<(SimTime,i16)> {

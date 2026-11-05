@@ -2374,7 +2374,7 @@ mod tests {
         let deed=world.content.deeds.iter().find(|deed|deed.name=="boss-last-attack").unwrap().id;
         let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:1,b:u32::from(deed.0)};
         world.learn(PlayerId(0),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
-        assert!(world.fame(PlayerId(1))>=world.content.renown.cost_threshold);
+        assert!(world.fame(PlayerId(1))>=u64::from(world.content.renown.cost_threshold));
         let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};(world,at,window,key)
     }
 
