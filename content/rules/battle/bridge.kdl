@@ -24,7 +24,7 @@ bridge {
     untreated-heal 2000
     // An hour in bed is worth four of going about: three more hours of mending, and it
     // settles the nerves.
-    convalesce mending=180 stress=5
+    convalesce mending=360 stress=5
     // Past this, nerve is shaken: a person breaks off half again as early.
     stress-shaken 60 retreat=1500
     // A mended piece is as whole as the hand that mended it is sure: seven tenths from a

@@ -2221,3 +2221,15 @@ a level. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired agains
 of fights fought in company goes from 238 to 244 per mille, killings from 386 to 334, and deaths by day 60 hold
 at a median of 251 against 253. *Reversed by* a paired screen in which parties joined to train cost more lives
 or days than they save.
+
+### D243 — Bed rest mends twice as fast
+
+Balance, 2026-11-05; class: pacing. With D241 a floor's wait was mostly front-liners kept to bed by mending wounds
+of severity 2, and each hour of bed rest took three hours off a wound (`convalesce mending=180`), so a gash of six
+days benched someone for a day and a half and a sprain from a pit for nearly two. Battles stay as hard: letting the
+wounded fight (deaths 434 to 1,213) or making a sprain a light wound (253 to 707) was rejected. Bed rest now takes
+six hours off for each hour (`mending=360`); a wound keeps its person to bed as before, for half as long. On seeds
+601 to 608 (10,000 people, ten floors, 60 days), paired against D242, floors 2 to 6 fall on days 12.5, 17, 22, 28
+and 35 against 15, 21, 27.5, 35.5 and 41.5, floor 8 falls on all eight seeds by day 60 (day 48 against 59.5) and
+floor 9 on seven; deaths by day 60 go from a median of 251 to 391, about 43 a floor cleared against 33, close to
+the 40 the ascent allows. *Reversed by* a paired screen in which slower mending gives the D207 pace with fewer dead.
