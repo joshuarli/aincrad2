@@ -94,7 +94,13 @@ the population hunting floors 6 to 10 at their own level long after the front ha
 Road 380, Black Moor 344, Mason Vault 304, Hound Fields 283, Bamboo Hills 245). A twenty-floor screen of two seeds
 runs in about 32 minutes at 26 GiB on two workers.
 
-The next steps are the steady death rate of the people who stay behind the front, and floors 11 to 20.
+On seed 601 to day 66, the dead after day 50 were mostly explorers (84 of 247 exploring the frontier, 39 scouting
+for a boss, 16 exploring known ground) and some 40 to alarm wires; hunters for training or col were few. Rejected
+against D245 on the eight seeds: the timid keeping a level in hand (risk tolerance -1 under boldness 300; one seed
+never cleared floor 3) and unknown ground judged by the worst held of its floor (deaths 327 to 296 but floors 5 to
+8 two to four days later and floor 9 on 2 of 8 seeds against 7).
+
+The next steps are the explorers who die behind the front, and floors 11 to 20.
 
 ## Now: a fast simulation (paused by D228)
 
