@@ -134,7 +134,13 @@ day) is not met: floors 11 to 19 take 7 to 19 days each, and floors 8 to 10 stil
 way two more overflows of the same kind turned up and were fixed: a guild's deed totals (now 64-bit) and the duel
 loop behind them (D248).
 
-The next steps are floors 11 to 20, which take two to four times D207's days, and the dead on floors 8 to 10.
+**Paused 2026-11-05** to move hosts; resume with "continue D246 step 2". Main at D248 is the last accepted
+revision. Scratch and run outputs were not kept, so rerun the ten-floor screen above at main as the
+baseline before comparing. One branch is parked:
+`park/scout-without-level-gate` scouts a boss room by risk alone, without the raid-level gate. On the
+ten-floor screen it brings floors 1 to 9 a median 0 to 2 days sooner, with median deaths unchanged (285);
+merge it if a twenty-floor run of seeds 601 and 603 at 150 days brings floors 11 to 20 sooner without more
+dead. After that come floors 11 to 20, which take two to four times D207's days, and the dead on floors 8 to 10.
 
 ## Now: a fast simulation (paused by D228)
 
@@ -243,7 +249,7 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    arithmetic, so only a level carried through every write of stress, conditions, lifestyle, ways and traits would
    remove it. A coarse layer over the hunt-and-sell loop cannot pay ([SCALING](SCALING.md#order-of-work) 4a): hunting
    is about a fifth of a run and most of its decisions carry acts.
-   Parked: `fix/memory-audit-lifecycle` and `park/visual-acceptance-review` predate this work and are untouched.
+   Parked: `park/visual-acceptance-review` predates this work and is untouched.
    Next slice: the coarse layer as [D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)
    shapes it. Its per-person form is kept, on the front floor too for careers that do not fight there: at 10,000 people
    a player-day falls from 1.21 to 0.68 ms (10 floors, 20 days, seed 3) and sixteen paired 500-person seeds hold

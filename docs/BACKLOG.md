@@ -22,6 +22,14 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 - **An `EventLog` type** behind the roughly 700 reads of the chronicle, backed first by a `Vec`, then by
   sealed segments, so a run's resident size stops growing with its length; the evaluation then streams.
 - **A smaller event.** 168 to 220 bytes today (`Reason` carries a `String`); 40 to 60 is the aim.
+- **The end of a metrics-only run doubles its peak.** At 2,000 people over ten floors for 60 days a worker
+  holds about 1.1 GiB while simulating and peaks at 2.3 GiB in `batch_release_kernel`: the chronicle is
+  unsealed into one `Vec` (cloning the resident events), then `typed_events` copies it again as story
+  events, and `Index::build` indexes those. Recognising stories from a streamed read of the sealed
+  chronicle, before the unseal, should bring the peak to about 1.5 GiB (estimated, not measured) and let
+  more ten-floor workers run at once; `Teller::lines`, `Reader` and `Causes::new` index the unsealed
+  chronicle directly and would have to stream too. Results must stay identical (seed 601 at that size
+  ends on hash `3bf207ec87a30dbe…`).
 - **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
   floor's places, items and recipes in the tables, and decisions walk them: with the same code a
   10,000-person ten-floor day on the hundred-floor content costs about six times the same day on
@@ -53,10 +61,9 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   `crates/sim/src/world.rs` clones the world to see whether a fight stops for a choice. Heuristic agents
   spawn `Habit` and never reach it, so it costs nothing in the headless batch path; it matters for live
   and external sessions. Probe without the clone when those return to scope.
-- **Branches left unmerged.** `fix/memory-audit-lifecycle` (conflicts in seven places; it removes a
-  memory capture that `main` has since added, and its own message calls it incomplete),
-  `park/visual-acceptance-review` (parked on purpose), and the remotes `campaign-webgame` and
-  `prototype/vendored-minisearch`.
+- **Branches left unmerged.** `park/visual-acceptance-review` and `park/scout-without-level-gate`
+  (both parked on purpose), `exp/settled-day` (the [SCALING](SCALING.md) prototype), and the remotes
+  `campaign-webgame` and `prototype/vendored-minisearch`.
 
 ## Storytelling
 
