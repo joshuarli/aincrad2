@@ -125,7 +125,14 @@ On the way a scheduler bug turned up: an agreed outing roused a party leader who
 minute, stranding the followers in a wait that had already ended (fixed: a wait that ends now is left to its own
 waking).
 
-The next steps are step 2 of D246 (twenty floors with D247) and floors 11 to 20.
+Step 2 of D246 with D247 and D248 (seeds 601 and 603, twenty floors, 150 days): seed 601 clears floor 19 on day
+149 and seed 603 floor 17 on day 131 (floor 10 on day 61 on both), with 1,353 and 1,388 dead against 1,862 and 1,704
+before; from day 80 deaths run about 12 a day against 18. The gate (floor 20 by about day 90, at most about 6 deaths a
+day) is not met: floors 11 to 19 take 7 to 19 days each, and floors 8 to 10 still cost about 270 to 310 each. On the
+way two more overflows of the same kind turned up and were fixed: a guild's deed totals (now 64-bit) and the duel
+loop behind them (D248).
+
+The next steps are floors 11 to 20, which take two to four times D207's days, and the dead on floors 8 to 10.
 
 ## Now: a fast simulation (paused by D228)
 
