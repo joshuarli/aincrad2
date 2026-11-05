@@ -117,7 +117,15 @@ against D245 on the eight seeds: the timid keeping a level in hand (risk toleran
 never cleared floor 3) and unknown ground judged by the worst held of its floor (deaths 327 to 296 but floors 5 to
 8 two to four days later and floor 9 on 2 of 8 seeds against 7).
 
-The next steps are the explorers who die behind the front, and floors 11 to 20.
+Of those dead after day 50, 156 of 255 carried only the practice weapon they started with: a weapon was bought only
+as a plan for levelling or a boss. D247 has a clearly better weapon of one's own kind bought in passing, as armor is,
+which at 60 days took deaths from a median of 346 to 273 and days 40 to 60 from 1,828 to 1,399 with every floor up
+to two days sooner; plans to buy gear for exploring and for hunting were tried first and changed almost nothing.
+On the way a scheduler bug turned up: an agreed outing roused a party leader whose shared wait was ending that very
+minute, stranding the followers in a wait that had already ended (fixed: a wait that ends now is left to its own
+waking).
+
+The next steps are step 2 of D246 (twenty floors with D247) and floors 11 to 20.
 
 ## Now: a fast simulation (paused by D228)
 
