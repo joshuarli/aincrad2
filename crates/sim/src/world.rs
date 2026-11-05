@@ -119,7 +119,7 @@ pub struct World {
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     #[serde(skip)] pub(crate) live_commitments:Shared<crate::social::LiveCommitments>,
     #[serde(skip)] pub(crate) chartered:Shared<Vec<GroupId>>,
-    #[serde(skip)] pub(crate) guild_deed_totals:Shared<Vec<u32>>,
+    #[serde(skip)] pub(crate) guild_deed_totals:Shared<Vec<u64>>,
     #[serde(skip)] pub(crate) presence:Shared<crate::presence::Presence>,
     #[serde(skip)] pub(crate) wanted_board:std::sync::OnceLock<std::sync::Arc<[a2_protocol::WantedEntry]>>,
     #[serde(skip)] pub(crate) episode_company:Shared<crate::attribution::EpisodeCompany>,

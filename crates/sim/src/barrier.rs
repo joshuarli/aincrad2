@@ -125,7 +125,7 @@ struct SharedBase {
     outings: Shared<crate::expedition::OutingCounts>,
     storylet_cooldowns: Shared<BTreeMap<(a2_base::ids::StoryletId, [u32; 4]), SimTime>>,
     chartered: Shared<Vec<a2_base::ids::GroupId>>,
-    guild_deed_totals: Shared<Vec<u32>>,
+    guild_deed_totals: Shared<Vec<u64>>,
     episode_company: Shared<crate::attribution::EpisodeCompany>,
     waiting_parties: Shared<crate::social::WaitingParties>,
     combat_metrics: Shared<crate::state::CombatMetrics>,

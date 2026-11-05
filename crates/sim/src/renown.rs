@@ -147,17 +147,17 @@ impl World {
         if removed==added {return;}
         if group.index()>=self.guild_deed_totals.len() {self.guild_deed_totals.resize(group.index()+1,0);}
         let total=&mut self.guild_deed_totals[group.index()];
-        *total=if added>removed {total.checked_add(added-removed).expect("guild prestige fits")} else {total.checked_sub(removed-added).expect("held guild deeds were counted")};
+        *total=if added>removed {total.checked_add(u64::from(added-removed)).expect("guild prestige fits")} else {total.checked_sub(u64::from(removed-added)).expect("held guild deeds were counted")};
     }
     /// What every living holder's beliefs lend `group`'s name, carried through every change.
-    pub(crate) fn guild_deeds(&self,group:GroupId)->u32 {self.guild_deed_totals.get(group.index()).copied().unwrap_or(0)}
+    pub(crate) fn guild_deeds(&self,group:GroupId)->u64 {self.guild_deed_totals.get(group.index()).copied().unwrap_or(0)}
     /// What every living holder's beliefs lend each guild's name, counted afresh.
-    pub(crate) fn counted_guild_deeds(&self)->Vec<u32> {
+    pub(crate) fn counted_guild_deeds(&self)->Vec<u64> {
         let mut totals=Vec::new();
         for holder in self.players.iter().filter(|holder|holder.is_alive()) {
             for (group,weight) in self.held_fame(holder.id).guilds {
-                if group.index()>=totals.len() {totals.resize(group.index()+1,0u32);}
-                totals[group.index()]=totals[group.index()].checked_add(weight).expect("guild prestige fits");
+                if group.index()>=totals.len() {totals.resize(group.index()+1,0u64);}
+                totals[group.index()]=totals[group.index()].checked_add(u64::from(weight)).expect("guild prestige fits");
             }
         }
         totals
