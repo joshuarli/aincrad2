@@ -138,8 +138,16 @@ Rejected against D248, after the move to a new host, where main reproduces step 
 screen within a death (median 286 dead against 285): scouting a boss room by risk alone, without the raid-level gate. On
 the ten-floor screen it took median deaths to 292 and the mean from 283 to 300, worse on six of eight seeds. At
 twenty floors it brought floors 13 to 18 of seed 601 8 to 11 days sooner but with 1,412 dead against 1,353, while
-seed 603 cleared floor 18 on day 147 but took floors 11 to 17 1 to 6 days later. Next come floors 11 to 20, which
-take two to four times D207's days, and the dead on floors 8 to 10.
+seed 603 cleared floor 18 on day 147 but took floors 11 to 17 1 to 6 days later.
+
+Rejected against D248 too: holding Clear Boss through six failed steps instead of three. The ten-floor screen
+cleared floor 9 a median 3.5 days sooner and floor 10 on five seeds against none, at about the same dead per floor
+but a median of 316.5 dead against 286. At twenty floors seed 601 took floors 11 to 19 6 to 16 days sooner, with
+1,409 dead against 1,353, but seed 603 never cleared floor 15: by day 120 its field boss, asking one person of
+level 16, had been attacked 107 times and fled every time, with 45 people of that level on the floor (main cleared
+it on day 109). Main's seed 601 stalled the same way on floor 13 (49 attempts, mostly fled). Next come a company
+that flees a boss going on attacking it instead of training, floors 11 to 20, which take two to four times D207's
+days, and the dead on floors 8 to 10.
 
 ## Now: a fast simulation (paused by D228)
 
