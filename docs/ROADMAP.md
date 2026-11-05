@@ -42,8 +42,8 @@ tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-flo
 The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=8 worldlab batch
 --metrics-only --players 10000 --floors 10 --day-cap 60`, about 25 minutes and 38 GiB; `--screen` gives the same
 metrics at about 6 GiB more a seed); four seeds over 120 days on three workers confirm floors 6 to 10. The host's
-6 performance cores carry four workers at full speed; past them the 12 efficiency cores run a seed two to three
-times slower, so more workers buy little, and fewer bytes per world is what would let more run at once.
+8 performance cores carry the eight workers, with 2 efficiency cores and 64 GiB beside them, so more workers buy
+little, and fewer bytes per world is what would let more run at once.
 
 The world is tuned up to a hundred floors in steps ([D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)),
 each tuned at its own scale before the next, with the ten-floor screen rerun for every change so nothing smaller
@@ -248,7 +248,6 @@ the confirmation ([PERF](PERF.md#where-a-batch-workers-memory-goes)).
    arithmetic, so only a level carried through every write of stress, conditions, lifestyle, ways and traits would
    remove it. A coarse layer over the hunt-and-sell loop cannot pay ([SCALING](SCALING.md#order-of-work) 4a): hunting
    is about a fifth of a run and most of its decisions carry acts.
-   Parked: `park/visual-acceptance-review` predates this work and is untouched.
    Next slice: the coarse layer as [D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)
    shapes it. Its per-person form is kept, on the front floor too for careers that do not fight there: at 10,000 people
    a player-day falls from 1.21 to 0.68 ms (10 floors, 20 days, seed 3) and sixteen paired 500-person seeds hold
