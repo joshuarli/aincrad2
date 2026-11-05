@@ -82,7 +82,11 @@ or answer from someone kept to bed past the rally (half the raids formed), a cal
 their word (no change), and timid people choosing to gather a party (no more company fights). Whether parties work
 is read from the share of fights fought in company (one in four), not from departures.
 
-The next steps are floors 7 to 10, which take twice the days of floors 2 to 6, and floor 8's hub.
+D245 then made floor 8's hub one to three apes at a time, which at 60 days cut its toll by a third (925 to 604
+on eight seeds) and deaths from a median of 370 to 327 with every floor falling on the same day. Reading a place
+by the worst fifth of its meetings rather than a tenth was rejected (a day or two sooner, deaths 370 to 409).
+
+The next steps are floors 7 to 10, which take twice the days of floors 2 to 6, and a first look at twenty floors.
 
 ## Now: a fast simulation (paused by D228)
 
