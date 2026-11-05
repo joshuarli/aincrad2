@@ -559,7 +559,8 @@ learned within the three learnings a refusal names ([STORY.md §3.2](STORY.md)).
 
 `proposal_value` and `proposal_score` are in `crates/agent/src/agent/social.rs`. `value` is, by kind: the exchange
 surplus (curve `proposal-exchange-surplus`) for an exchange; the payment for a commission or escort; the amount
-for a pay; the player's own sociability for a friend, membership, party invitation or meeting; ambition for a
+for a pay; the player's own sociability for a friend, membership or meeting, and for a party invitation that plus half
+the priority of their wish to rise a level; ambition for a
 raid sign-up; boldness for a spar; the lesson, apprenticeship, loan, tenancy, meal, bribe and duel values from
 their own modules. A local party invitation also gains the recipient's own Discover/Clear Boss priority, bounded
 by 1000, when company helps a solitude-blocked dungeon frontier.

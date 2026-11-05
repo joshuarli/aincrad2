@@ -304,7 +304,8 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         Proposal::GuildAttackOrder {..}=>view.me.group.as_ref().filter(|group|group.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)).map_or(content.agent_scoring.guild_attack_without_oath_value,|group|i32::from(group.guild.standing.total)),
         Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}=>super::guild_politics::proposal_value(view,content,proposal).unwrap_or(0),
         Proposal::GuildOrder {..}=>view.me.group.as_ref().map_or(0,|group|i32::from(group.guild.standing.total))+trait_value(view,content,TraitName::Loyalty),
-        Proposal::Membership | Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
+        Proposal::PartyInvite => trait_value(view, content, TraitName::Sociability) + level_goal_priority(view, content) / 2,
+        Proposal::Membership | Proposal::Friend | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
         Proposal::Lesson { recipe, fee, .. } => super::life::lesson_value(view, content, *recipe, *fee, None),
@@ -519,6 +520,11 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
 }
 
 /// How much the person wants a boss to fall, by the priority of the goal that asks it: a place in a raid is the way to it.
+/// How much the person wants to rise a level: an invitation to hunt together serves that wish in safer company.
+fn level_goal_priority(view: &AgentView<'_>, content: &Content) -> i32 {
+    view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind) && content.runtime.goal_complete(goal.kind) == Condition::LevelAtLeast).map(|goal| goal.priority).max().unwrap_or(0)
+}
+
 fn boss_goal_priority(view: &AgentView<'_>, content: &Content) -> i32 {
     view.mind.goals.iter().filter(|goal| content.runtime.goal_complete(goal.kind) == Condition::BossDefeated).map(|goal| goal.priority).max().unwrap_or(0)
 }
@@ -703,6 +709,20 @@ mod tests {
         assert!(actor.mind.unproductive_training.is_empty());
         assert_eq!(actor.mind.intention.as_ref().unwrap().started,started);
         assert!(matches!(decide(&actor,&content).action,Action::Hunt {..}));
+    }
+
+    #[test]
+    fn an_invitation_to_hunt_together_serves_the_wish_to_rise_a_level() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(1),level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
+        let wanting = trace(&actor, &content).proposals[0].utility;
+        let priority = actor.mind.goals[0].priority;
+        actor.mind.goals.clear();
+        actor.mind.intention = None;
+        assert_eq!(wanting - trace(&actor, &content).proposals[0].utility, priority / 2);
     }
 
     #[test]

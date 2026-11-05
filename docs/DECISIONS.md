@@ -2209,3 +2209,15 @@ against D240, deaths by day 60 go from a median of 283 to 253 and Bridge Grove's
 slipped past from 3,108 to 3,740, floors 1 to 6 fall within a day and floor 7 one to two days later (day 54.5
 against 52.5), and floor 8 falls on 1 of 8 seeds by day 60 against 3. *Reversed by* a paired screen in which
 slipping past packs costs more days than it saves lives.
+
+### D242 — An invitation to hunt together serves the wish to rise a level
+
+Balance, 2026-11-05; class: social. A party invitation was worth only the recipient's sociability, so three in
+five were refused (19,069 of 31,997 over four days of seed 603, D241) by people whose own plan was to hunt
+alone, though company dies at an eighth of the rate alone does and with D240 trains on harder ground. An
+invitation to hunt together is now worth the recipient's sociability plus half the priority of their wish to rise
+a level. On seeds 601 to 608 (10,000 people, ten floors, 60 days), paired against D241, floors 3 to 7 fall up to
+2 days sooner (floor 7 on day 51.5 against 54.5), floor 8 falls on 5 of 8 seeds by day 60 against 1, the share
+of fights fought in company goes from 238 to 244 per mille, killings from 386 to 334, and deaths by day 60 hold
+at a median of 251 against 253. *Reversed by* a paired screen in which parties joined to train cost more lives
+or days than they save.
