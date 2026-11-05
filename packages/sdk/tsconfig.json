@@ -7,7 +7,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "types": [
-      "bun"
+      "node"
     ]
   },
   "include": [

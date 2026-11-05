@@ -3,18 +3,19 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.3",
   "exports": {
     ".": "./src/index.ts",
     "./protocol": "./src/raw/generated.ts"
   },
   "scripts": {
-    "typecheck": "tsrs --noEmit",
-    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test 'tests/**/*.test.ts'",
     "protocol:check": "../../tools/protocol-export/run.sh --check"
   },
   "devDependencies": {
-    "@types/bun": "1.4.3",
-    "tsrs": "0.18.0-ts7.1.0-dev.20260929"
+    "@types/node": "26.6.6",
+    "expect": "30.5.2",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
   }
 }

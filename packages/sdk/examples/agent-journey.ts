@@ -1,7 +1,7 @@
 import { HttpTransport, RawSdk, runCharacter, validateSimInstantWire, type Turn } from "../src/index";
 
-const baseUrl = Bun.env.A2_GATEWAY_URL;
-const [, , realm, profile, expiryArgument] = Bun.argv;
+const baseUrl = process.env.A2_GATEWAY_URL;
+const [, , realm, profile, expiryArgument] = process.argv;
 if (baseUrl === undefined || realm === undefined || profile === undefined || expiryArgument === undefined) {
   throw new Error("usage: A2_GATEWAY_URL=http://127.0.0.1:8080 bun run examples/agent-journey.ts <realm> <profile> <expiry-minute>");
 }

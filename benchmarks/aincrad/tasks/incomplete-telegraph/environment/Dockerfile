@@ -1,4 +1,4 @@
-FROM alpine:3.22
+FROM alpine:3.24
 RUN apk add --no-cache bash ca-certificates libstdc++ python3
 COPY artifacts/bun /usr/local/bin/bun
 COPY artifacts/opencode2 /usr/local/bin/opencode2

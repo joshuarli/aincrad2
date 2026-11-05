@@ -1,3 +1,6 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+
 export interface ProcessResult {
   readonly status: number;
   readonly stdout: string;
@@ -8,23 +11,27 @@ export async function runProcess(
   cmd: readonly string[],
   options: { readonly input?: string; readonly timeoutMillis: number },
 ): Promise<ProcessResult> {
-  const child = Bun.spawn({
-    cmd: [...cmd],
-    stdin: "pipe",
-    stdout: "pipe",
-    stderr: "pipe",
-    timeout: options.timeoutMillis,
-    killSignal: "SIGKILL",
+  const child = spawn(cmd[0]!, cmd.slice(1), { stdio: ["pipe", "pipe", "pipe"] });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.setEncoding("utf8");
+  child.stderr.setEncoding("utf8");
+  child.stdout.on("data", (chunk) => { stdout += chunk; });
+  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  const exited = once(child, "close").then(([code]) => (code as number | null) ?? 1);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      if (child.exitCode === null) child.kill("SIGKILL");
+      reject(new Error("process timeout"));
+    }, options.timeoutMillis);
   });
-  const stdout = new Response(child.stdout).text();
-  const stderr = new Response(child.stderr).text();
-  const exited = child.exited;
 
   try {
     if (options.input !== undefined) child.stdin.write(options.input);
     child.stdin.end();
-    const [status, output, errors] = await Promise.all([exited, stdout, stderr]);
-    return { status, stdout: output, stderr: errors };
+    const status = await Promise.race([exited, timeout]);
+    return { status, stdout, stderr };
   } catch (error) {
     const cleanupErrors: unknown[] = [];
     if (child.exitCode === null) {
@@ -34,12 +41,13 @@ export async function runProcess(
         cleanupErrors.push(cleanupError);
       }
     }
-    for (const result of await Promise.allSettled([exited, stdout, stderr])) {
-      if (result.status === "rejected") cleanupErrors.push(result.reason);
-    }
+    const result = await Promise.allSettled([exited]);
+    if (result[0]?.status === "rejected") cleanupErrors.push(result[0].reason);
     if (cleanupErrors.length > 0) {
       throw new AggregateError([error, ...cleanupErrors], "process and subprocess cleanup failed");
     }
     throw error;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
 }

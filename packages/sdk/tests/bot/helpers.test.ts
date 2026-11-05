@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "expect";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { BeliefStatus, Incident, Observation, PlayerId, Turn } from "../../src/raw/generated";
@@ -47,7 +48,7 @@ type ObservationOverrides = Omit<Partial<Observation>, "self" | "here" | "map"> 
   readonly map?: Partial<Observation["map"]>;
 };
 
-const repository = resolve(import.meta.dir, "../../../..");
+const repository = resolve(import.meta.dirname, "../../../..");
 const rustObservation = validateObservationWire(readJson(resolve(repository, "tests/conformance/full-observation-v49.json")));
 const pairedHiddenWorlds = readPairedHiddenWorlds(resolve(repository, "tests/conformance/paired-hidden-worlds-v43.json"));
 

@@ -96,6 +96,10 @@ type EventPosition = {
   readonly ordinal: number;
 };
 
+import { spawn, type ChildProcessByStdio } from "node:child_process";
+import { once } from "node:events";
+import { Readable, type Writable } from "node:stream";
+
 type OfflineOperation = Exclude<BridgeOperation, { readonly join: unknown }>;
 
 export class OfflineTransport implements SdkTransport {
@@ -106,8 +110,8 @@ export class OfflineTransport implements SdkTransport {
   readonly #receipts = new Map<string, AcceptedCommand>();
   readonly #commandsByOrder = new Map<number, AcceptedCommand>();
   readonly #events: Event[] = [];
-  #child: Bun.Subprocess<"pipe", "pipe", "pipe"> | undefined;
-  #stdin: Bun.FileSink | undefined;
+  #child: ChildProcessByStdio<Writable, Readable, Readable> | undefined;
+  #stdin: Writable | undefined;
   #frames: FrameReader | undefined;
   #stderr: BoundedCapture | undefined;
   #stderrDone: Promise<void> | undefined;
@@ -226,8 +230,10 @@ export class OfflineTransport implements SdkTransport {
     try {
       await withTimeout(work, CLOSE_TIMEOUT_MILLIS, "offline session did not close before its deadline");
     } catch (error) {
-      this.#child?.kill();
-      await this.#child?.exited;
+      if (this.#child !== undefined) {
+        this.#child.kill();
+        await childExited(this.#child);
+      }
       this.#frames?.release();
       throw normalizeOfflineFailure(error);
     } finally {
@@ -237,21 +243,21 @@ export class OfflineTransport implements SdkTransport {
   }
 
   async #start(): Promise<void> {
-    const args = [this.#options.worldlab, "sdk-session", "--release", this.#options.release];
+    const args = ["sdk-session", "--release", this.#options.release];
     if ("seed" in this.#options) args.push("--seed", String(this.#options.seed));
     else args.push("--checkpoint", this.#options.checkpoint);
     if (this.#options.archive !== undefined) args.push("--archive", this.#options.archive);
-    let child: Bun.Subprocess<"pipe", "pipe", "pipe">;
+    let child: ChildProcessByStdio<Writable, Readable, Readable>;
     try {
-      child = Bun.spawn({ cmd: args, stdin: "pipe", stdout: "pipe", stderr: "pipe" });
+      child = spawn(this.#options.worldlab, args, { stdio: ["pipe", "pipe", "pipe"] });
     } catch (cause) {
       throw new SdkError("transport", "could not start the worldlab offline session", { cause });
     }
     this.#child = child;
     this.#stdin = child.stdin;
-    this.#frames = new FrameReader(child.stdout);
+    this.#frames = new FrameReader(Readable.toWeb(child.stdout) as ReadableStream<Uint8Array>);
     this.#stderr = new BoundedCapture(MAX_STDERR_BYTES);
-    this.#stderrDone = drain(child.stderr, this.#stderr);
+    this.#stderrDone = drain(Readable.toWeb(child.stderr) as ReadableStream<Uint8Array>, this.#stderr);
     try {
       const response = await this.#exchange({ observe: { actor: this.actor } });
       const initialIdentity = expectIdentity(response);
@@ -288,7 +294,7 @@ export class OfflineTransport implements SdkTransport {
       this.#recordProjection(expectObservation(controlled.result));
     } catch (cause) {
       child.kill();
-      await child.exited;
+      await childExited(child);
       await this.#stderrDone;
       this.#frames?.release();
       if (cause instanceof SdkError) throw cause;
@@ -538,8 +544,7 @@ export class OfflineTransport implements SdkTransport {
     const frames = this.#frames;
     if (stdin === undefined || frames === undefined) throw new SdkError("transport", "offline session process is unavailable");
     try {
-      stdin.write(bytes);
-      await stdin.flush();
+      await writeAll(stdin, bytes);
       const frame = await frames.readFrame();
       let value: unknown;
       try {
@@ -588,13 +593,13 @@ export class OfflineTransport implements SdkTransport {
 
   async #finishChild(): Promise<void> {
     const stdin = this.#stdin;
-    if (stdin !== undefined) await stdin.end();
+    if (stdin !== undefined) await endStream(stdin);
     const child = this.#child;
     if (child === undefined) return;
-    const code = await child.exited;
+    const [code] = await childExited(child);
     await this.#stderrDone;
     this.#frames?.release();
-    if (code !== 0) throw this.#processFailure(`worldlab offline session exited with status ${code}`);
+    if (code !== 0) throw this.#processFailure(`worldlab offline session exited with status ${code ?? 1}`);
   }
 
   async #processFailure(message: string, cause?: unknown): Promise<SdkError> {
@@ -922,4 +927,21 @@ async function withTimeout<T>(promise: Promise<T>, milliseconds: number, message
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
+}
+
+async function childExited(child: ChildProcessByStdio<Writable, Readable, Readable>): Promise<[number | null, NodeJS.Signals | null]> {
+  if (child.exitCode !== null || child.signalCode !== null) return [child.exitCode, child.signalCode];
+  return await once(child, "close") as [number | null, NodeJS.Signals | null];
+}
+
+function writeAll(stream: Writable, chunk: Uint8Array): Promise<void> {
+  return new Promise((resolve, reject) => {
+    stream.write(chunk, (error) => error ? reject(error) : resolve());
+  });
+}
+
+function endStream(stream: Writable): Promise<void> {
+  return new Promise((resolve, reject) => {
+    stream.end((error?: Error | null) => error ? reject(error) : resolve());
+  });
 }

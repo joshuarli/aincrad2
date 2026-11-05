@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "expect";
 import * as generated from "../../src/raw/generated";
 import {
   normalizeCommandForRust,
@@ -30,10 +31,12 @@ import {
   type Command,
 } from "../../src/raw/generated";
 
+import { readFile } from "node:fs/promises";
+
 const fixturePath = (name: string) => new URL(`../../../../tests/conformance/${name}`, import.meta.url);
 
 async function fixture(name: string): Promise<unknown> {
-  return await Bun.file(fixturePath(name)).json();
+  return JSON.parse(await readFile(fixturePath(name), "utf8"));
 }
 
 function object(value: unknown): Record<string, unknown> {

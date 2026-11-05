@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { expect } from "expect";
 import { RawSdk } from "../../src/raw/client";
 import { OfflineTransport } from "../../src/transport/offline";
 import type { Command, Observation } from "../../src/raw/generated";
@@ -8,15 +9,15 @@ import { validateAuthorityGenerationWire, validateObservationWire, validateSimIn
 import { chooseBattleMove } from "../../src/bot/combat";
 import { runProcess } from "../support/process";
 
-const worldlab = Bun.env.A2_WORLDLAB_BIN;
-const release = Bun.env.A2_TEST_RELEASE;
-const battleCheckpoint = Bun.env.A2_BATTLE_CHECKPOINT;
+const worldlab = process.env.A2_WORLDLAB_BIN;
+const release = process.env.A2_TEST_RELEASE;
+const battleCheckpoint = process.env.A2_BATTLE_CHECKPOINT;
 
 if (worldlab === undefined || release === undefined) {
   test.skip("offline session replays through the Rust worldlab harness", () => {});
 } else {
   test("offline startup applies only control ingress before exposing the first cutoff", { timeout: 30_000 }, async () => {
-    const root = resolve(import.meta.dir, "../../../../");
+    const root = resolve(import.meta.dirname, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
     await mkdir(scratch, { recursive: true });
     const directory = await mkdtemp(join(scratch, "offline-sdk-startup-"));
@@ -58,7 +59,7 @@ if (worldlab === undefined || release === undefined) {
   });
 
   test("offline runtime preserves a refused turn as typed completion evidence", { timeout: 30_000 }, async () => {
-    const root = resolve(import.meta.dir, "../../../../");
+    const root = resolve(import.meta.dirname, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
     await mkdir(scratch, { recursive: true });
     const directory = await mkdtemp(join(scratch, "offline-sdk-refusal-"));
@@ -116,7 +117,7 @@ if (worldlab === undefined || release === undefined) {
   });
 
   test("offline session replays through the Rust worldlab harness", { timeout: 30_000 }, async () => {
-    const root = resolve(import.meta.dir, "../../../../");
+    const root = resolve(import.meta.dirname, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
     await mkdir(scratch, { recursive: true });
     const directory = await mkdtemp(join(scratch, "offline-sdk-"));
@@ -228,7 +229,7 @@ if (worldlab === undefined || release === undefined) {
     test.skip("SDK battle response is replayable through the Rust worldlab harness", () => {});
   } else {
     test("SDK battle response is replayable through the Rust worldlab harness", { timeout: 30_000 }, async () => {
-      const root = resolve(import.meta.dir, "../../../../");
+      const root = resolve(import.meta.dirname, "../../../../");
       const scratch = join(root, ".work/tmp/sdk-server");
       await mkdir(scratch, { recursive: true });
       const directory = await mkdtemp(join(scratch, "offline-sdk-battle-"));
@@ -354,5 +355,5 @@ function reorderKeys(value: unknown): unknown {
 
 async function verifyArchive(worldlab: string, archive: string): Promise<void> {
   const result = await runProcess([worldlab, "sdk-session-verify", archive], { timeoutMillis: 15_000 });
-  expect(result.status, result.stderr || result.stdout).toBe(0);
+  expect(result.status).toBe(0);
 }

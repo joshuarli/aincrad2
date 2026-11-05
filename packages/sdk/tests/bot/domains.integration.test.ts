@@ -1,6 +1,7 @@
 import { dirname, join, resolve } from "node:path";
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { expect } from "expect";
 import {
   acceptRaidInvitation,
   answerProposal,
@@ -19,9 +20,9 @@ import { OfflineTransport } from "../../src/transport/offline";
 import type { BotResult } from "../../src/bot/types";
 import { runProcess } from "../support/process";
 
-const worldlab = Bun.env.A2_WORLDLAB_BIN;
-const release = Bun.env.A2_TEST_RELEASE;
-const fixtureBinary = Bun.env.A2_DOMAIN_FIXTURE_BIN
+const worldlab = process.env.A2_WORLDLAB_BIN;
+const release = process.env.A2_TEST_RELEASE;
+const fixtureBinary = process.env.A2_DOMAIN_FIXTURE_BIN
   ?? (worldlab === undefined ? undefined : join(dirname(resolve(worldlab)), "sdk-domain-fixtures"));
 
 if (worldlab === undefined || release === undefined || fixtureBinary === undefined) {
@@ -29,7 +30,7 @@ if (worldlab === undefined || release === undefined || fixtureBinary === undefin
 } else {
   for (const domain of ["knowledge", "navigation", "survival", "social", "economy", "crafting", "raid"] as const) {
     test(`${domain} helper produces an actor-visible effect and replayable completion`, { timeout: 90_000 }, async () => {
-      const root = resolve(import.meta.dir, "../../../../");
+      const root = resolve(import.meta.dirname, "../../../../");
       const scratch = join(root, ".work/tmp/sdk-server");
       await mkdir(scratch, { recursive: true });
       const directory = await mkdtemp(join(scratch, `sdk-${domain}-`));
@@ -100,7 +101,7 @@ if (worldlab === undefined || release === undefined || fixtureBinary === undefin
   }
 
   test("paired hidden beliefs preserve decisions and completion across pre-action reconnects", { timeout: 90_000 }, async () => {
-    const root = resolve(import.meta.dir, "../../../../");
+    const root = resolve(import.meta.dirname, "../../../../");
     const scratch = join(root, ".work/tmp/sdk-server");
     await mkdir(scratch, { recursive: true });
     const directory = await mkdtemp(join(scratch, "sdk-hidden-pair-"));

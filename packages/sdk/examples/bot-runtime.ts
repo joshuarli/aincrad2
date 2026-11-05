@@ -12,8 +12,8 @@ export function requireBotDecision<Evidence>(decision: BotResult<Turn, Evidence>
 }
 
 export async function runBotExample(decide: BotDecision): Promise<CharacterRunResult> {
-  const baseUrl = Bun.env.A2_GATEWAY_URL;
-  const [, , realm, profile, expiryArgument, stepsArgument] = Bun.argv;
+  const baseUrl = process.env.A2_GATEWAY_URL;
+  const [, , realm, profile, expiryArgument, stepsArgument] = process.argv;
   if (baseUrl === undefined || realm === undefined || profile === undefined || expiryArgument === undefined) {
     throw new Error("usage: A2_GATEWAY_URL=http://127.0.0.1:8080 bun run examples/<bot>.ts <realm> <profile> <expiry-minute> [steps]");
   }

@@ -1,14 +1,17 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "expect";
 import {
   validateBridgePayloadWire,
   validateBridgeRequestWire,
   validateBridgeResponseWire,
 } from "../../src/raw/generated";
 
+import { readFile } from "node:fs/promises";
+
 const fixturePath = (name: string) => new URL(`../../../../tests/conformance/${name}`, import.meta.url);
 
 async function fixture(name: string): Promise<unknown> {
-  return await Bun.file(fixturePath(name)).json();
+  return JSON.parse(await readFile(fixturePath(name), "utf8"));
 }
 
 function expectWire(validated: unknown, source: unknown): void {

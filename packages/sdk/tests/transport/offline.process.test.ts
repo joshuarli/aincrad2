@@ -1,10 +1,11 @@
 import { chmod, mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { expect, test } from "bun:test";
+import { test } from "node:test";
+import { expect } from "expect";
 import { OfflineTransport } from "../../src/transport/offline";
 import { SdkError } from "../../src/raw/errors";
 
-const root = resolve(import.meta.dir, "../../../../");
+const root = resolve(import.meta.dirname, "../../../../");
 const scratch = join(root, ".work/tmp/sdk-server");
 
 test("offline process rejects an oversized response frame", async () => {

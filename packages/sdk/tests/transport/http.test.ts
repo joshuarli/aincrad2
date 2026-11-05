@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "expect";
 import { HttpTransport, type Fetcher, type RetryClock } from "../../src/transport/http";
 import { validateCommandWire, validateGatewayEnvelopeWire, wireLimits, type BridgeOperation, type Command } from "../../src/raw/generated";
 import { SdkError } from "../../src/raw/errors";

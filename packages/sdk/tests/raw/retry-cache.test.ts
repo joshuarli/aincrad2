@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, test } from "node:test";
+import { expect } from "expect";
 import type { BridgeOperation, BridgePayload, Command } from "../../src/raw/generated";
 import { wireLimits } from "../../src/raw/generated";
 import { RawSdk, type SdkTransport } from "../../src/raw/client";
