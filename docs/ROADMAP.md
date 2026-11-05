@@ -39,9 +39,26 @@ deferred to the backlog with an owner call.
 
 [D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now) puts balance ahead of further speed work and
 tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-floors) where it is judged.
-The screen is eight seeds of 10,000 people over ten floors for 60 days, run at once (`A2_WORKERS=8 worldlab
-batch --screen --players 10000 --floors 10 --day-cap 60`, about 9 minutes and 27 GiB); four seeds over 120
-days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
+The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=4 worldlab batch --screen
+--players 10000 --floors 10 --day-cap 60`, about 17 minutes and 25 GiB); four seeds over 120 days on three
+workers confirm floors 6 to 10.
+
+The world is tuned up to a hundred floors in steps ([D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)),
+each tuned at its own scale before the next, with the ten-floor screen rerun for every change so nothing smaller
+regresses. Tuning ends when step 6 passes or when what remains is an owner decision (D207's pace, the death
+budget, or easier battles).
+
+| step | floors | days | seeds | gate |
+|---|---|---|---|---|
+| 1 | 10 | 60 and 120 | 8 and 4 | floors 1 to 10 on the D207 curve; about 40 deaths a floor |
+| 2 | 20 | 150 | 2 | floor 20 by about day 90; deaths after day 80 at most about 6 a day |
+| 3 | 35 | about 200 | 2 | on the curve; deaths within the budget pro rata; no crash or overflow |
+| 4 | 50 | about 260 | 2 | as step 3 |
+| 5 | 75 | about 450 | 1 | as step 3, later floors slowing toward about 9 days each |
+| 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with about 4,000 dead |
+
+Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seeds takes about 32 minutes at
+26 GiB on two workers. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
 
 | floor | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|

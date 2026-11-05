@@ -2254,3 +2254,13 @@ that also shrank Canopy Road and the Quarry Golem was mixed. On seeds 601 to 608
 60 days), paired against D244, deaths by day 60 go from a median of 370 to 327, Bridge Grove's from 703 to 369 and
 floor 8's from 925 to 604, every floor falls on the same day, and floor 10 falls on 1 of 8 seeds against none.
 *Reversed by* a floor 8 that is hard where it should be and not where everyone must pass.
+
+### D246 — Tune up to a hundred floors in steps
+
+Owner decision, 2026-11-05. Balancing ten floors and then running a hundred at once hides what only shows at
+scale: twenty floors showed a steady 18 deaths a day from the people behind the front, and runs past day 100 found
+two overflows. The world is tuned at 10, 20, 35, 50, 75 and 100 floors in turn, each step's gate met before the
+next (ROADMAP, "Now: tune at 10,000 people"), with the ten-floor screen rerun for each change. Tuning ends when a
+single seed of 10,000 people over a hundred floors clears the last on day 760 ± 30 with about 4,000 dead (D207), or
+when what remains is an owner decision: D207's pace, the death budget, or easier battles. *Reversed by* an owner
+decision.
