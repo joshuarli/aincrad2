@@ -32,8 +32,8 @@ mod work_bouts;
 
 fn render(saved:&SavedRun)->String { super::sheets::as_templates(&super::fragments::expand_for_test(&compact_render(saved))) }
 
-/// A real run of the shipped world with two tabs, and its page: the first of seeds 38 to 53
-/// whose first four days leave floor 1 standing, where floor 1's boss is then recorded as
+/// A real run of the shipped world with two tabs, and its page: the first of sixteen seeds
+/// whose first three days leave floor 1 standing, where floor 1's boss is then recorded as
 /// fallen to the strongest of the living (the world's own doing of it: the boss's state,
 /// the way up, the chronicle), then on through the eighth day with floor 2 open and
 /// unfinished. Nothing else of the run is touched.
@@ -42,8 +42,8 @@ fn climb()->&'static (SavedRun,String) {
     CLIMB.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
         let boss=content.floors[0].boss.expect("the first floor has a boss");
-        let (seed,mut world)=(38..=53).map(|seed|{let mut world=crate::test_support::told_world(content,pack,seed);world.run_until(SimTime(4*1440));(seed,world)})
-            .find(|(_,world)|world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none()).expect("a seed leaves floor 1 standing for its first four days");
+        let (seed,mut world)=(1..=16).map(|seed|{let mut world=crate::test_support::told_world(content,pack,seed);world.run_until(SimTime(3*1440));(seed,world)})
+            .find(|(_,world)|world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none()).expect("a seed leaves floor 1 standing for its first three days");
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
         // A recorded fall requires terminal physiology as well as the chronicle's claim.
         world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].life=a2_battle::LifeState::Dead;

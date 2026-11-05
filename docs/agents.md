@@ -297,7 +297,9 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
 - **Armor and weapons.** Armor is worn in five independent slots; a person equips the best working piece per slot
   and buys one missing affordable piece when other work continues. A purchase must fit uncommitted col (living
   costs, the selected episode's fee and queued payments keep their share first; if the fee cannot be observed the
-  optional purchase waits) and strictly beat the best owned base defense. Owned weapons compare by base attack
+  optional purchase waits) and strictly beat the best owned base defense. A weapon of the person's own kind whose attack beats the best they own by
+  `weapon-type-margin` is bought in passing the same way, except by someone leading a company or in a raid, and
+  taken up as an owned weapon is. Owned weapons compare by base attack
   plus per-plus attack against the worn weapon's effective contribution (halved when broken).
 - **Upgrades.** An accepted upgrade obligation becomes ready only with actual weapon custody, the next-plus recipe
   materials and slotted Smithing; the smith goes by known routes to a safe workshop, upgrades, and returns to the

@@ -200,3 +200,26 @@ fn armor_slots_passing_purchase_keeps_newly_accepted_date_and_wedding_fees() {
         }
     }
 }
+
+fn blade(content:&mut Content,kind:Option<a2_base::ids::WeaponTypeId>,attack:u16)->ItemKindId {
+    let id=ItemKindId(u16::try_from(content.items.len()).unwrap());
+    content.items.push(ItemKindDef {id,name:format!("blade-{}",id.0),kind:ItemKind::Weapon,armor_slot:None,rarity:ItemRarity::Common,attack,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:20,sell_price:5,weapon_type:kind});
+    id
+}
+
+#[test]
+fn a_clearly_better_weapon_of_ones_own_kind_is_bought_in_passing() {
+    let (mut content,mut actor,_)=armor_shop();
+    let own=Some(a2_base::ids::WeaponTypeId(0));
+    let practice=blade(&mut content,own,20);content.population.weapon=practice;
+    let better=blade(&mut content,own,40);let other=blade(&mut content,Some(a2_base::ids::WeaponTypeId(1)),80);
+    actor.here.vendors[0].stock=vec![VendorStock {kind:other,buy_price:20,sell_price:5},VendorStock {kind:better,buy_price:20,sell_price:5}];
+    actor.me.weapon=Some(EquipmentStatus {item:ItemId(5),kind:practice,plus:0,durability:100,grade:0});
+    content.tuning.weapon_type_margin=250;
+    let turn=decide(&actor,&content);
+    assert_eq!(turn.action,Action::Explore,"the plan goes on");
+    assert!(turn.acts.contains(&Act::Buy {vendor:VendorId(0),item:better,qty:1}),"a weapon of their own kind half as strong again is worth buying: {:?}",turn.acts);
+    assert!(!turn.acts.contains(&Act::Buy {vendor:VendorId(0),item:other,qty:1}));
+    actor.me.weapon=Some(EquipmentStatus {item:ItemId(5),kind:blade(&mut content,own,35),plus:0,durability:100,grade:0});
+    assert!(!decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Buy {item,..} if *item==better)),"a little better is not worth the col");
+}

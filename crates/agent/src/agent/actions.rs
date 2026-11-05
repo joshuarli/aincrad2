@@ -499,11 +499,11 @@ fn equip_owned_armor(view:&AgentView<'_>,content:&Content,acts:&mut Vec<Act>) {
     }
 }
 
-// A missing piece can be bought while other work continues. Living costs, the
-// selected episode, and queued payments already own their share of the purse.
-fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,action:&Action) {
-    if acts.len()>=MAX_ACTS_PER_TURN || !view.me.alive || !view.failures.is_empty() {return;}
-    let Some(episode_fee)=life::quoted_action_cost(view,content,action,acts) else {return;};
+// What the purse allows for gear bought while other work continues. Living costs, the
+// selected episode, and queued payments already own their share of it.
+fn passing_purchase_budget(view:&Deliberation,content:&Content,acts:&[Act],action:&Action)->Option<u64> {
+    if acts.len()>=MAX_ACTS_PER_TURN || !view.me.alive || !view.failures.is_empty() {return None;}
+    let episode_fee=life::quoted_action_cost(view,content,action,acts)?;
     let collateral=acts.iter().flat_map(outgoing_goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
     let accepted=view.commitments.iter().filter(|commitment|commitment.state==CommitmentState::Proposed
         &&view.inbox.iter().any(|message|message.from==commitment.proposer&&matches!(&message.content,MessageContent::Proposal(proposal) if *proposal==commitment.proposal)
@@ -515,10 +515,15 @@ fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,act
     // Its attendance duties carry no cash amount, so they cannot reserve it above.
     let shared_fee=view.inbox.iter().filter(|message|acts.contains(&Act::Reply {message:message.id,accept:true}))
         .filter_map(|message|match &message.content {MessageContent::Proposal(proposal) if romance::shared(proposal)=>Some(u64::from(romance::cost(content,proposal))),_=>None}).sum::<u64>();
-    let affordable=u64::from(life::discretionary_col(view,content,acts)).saturating_sub(collateral)
+    Some(u64::from(life::discretionary_col(view,content,acts)).saturating_sub(collateral)
         .saturating_sub(accepted)
         .saturating_sub(shared_fee)
-        .saturating_sub(episode_fee);
+        .saturating_sub(episode_fee))
+}
+
+// A missing piece can be bought while other work continues.
+fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,action:&Action) {
+    let Some(affordable)=passing_purchase_budget(view,content,acts,action) else {return;};
     let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |stock|(vendor.vendor,stock)))
         .filter(|(_,stock)| {
             let item=&content.items[stock.kind.index()];
@@ -532,6 +537,29 @@ fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,act
             life::purchases_fit(view,content,acts.iter().chain(std::iter::once(&purchase)))
         })
         .min_by_key(|(vendor,stock)|(stock.buy_price,content.items[stock.kind.index()].armor_slot.expect("armor has a slot").index(),stock.kind,*vendor));
+    if let Some((vendor,stock))=candidate {acts.push(Act::Buy {vendor,item:stock.kind,qty:1});}
+}
+
+// A clearly better weapon of the person's own kind is bought while other work continues,
+// as a missing piece of armor is, and taken up as an owned weapon is.
+fn buy_better_weapon(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,action:&Action) {
+    if view.me.raid.is_some()||leads_company(view)||acts.iter().any(|act|matches!(act,Act::Buy {item,..} if content.items.get(item.index()).is_some_and(|bought|bought.kind==ItemKind::Weapon))) {return;}
+    let Some(affordable)=passing_purchase_budget(view,content,acts,action) else {return;};
+    let own=own_weapon_type(view,content);
+    let held=view.me.weapon.as_ref().map_or(0,|weapon|weapon_attack(content,weapon.kind,weapon.plus,weapon.durability));
+    let held=view.me.inventory.iter().filter(|entry|entry.item.is_some()&&content.items[entry.kind.index()].kind==ItemKind::Weapon&&content.items[entry.kind.index()].weapon_type==own)
+        .map(|entry|weapon_attack(content,entry.kind,entry.plus,entry.durability)).max().unwrap_or(0).max(held);
+    let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |stock|(vendor.vendor,stock)))
+        .filter(|(_,stock)| {
+            let item=&content.items[stock.kind.index()];
+            item.kind==ItemKind::Weapon&&!content.is_retired(stock.kind)&&item.weapon_type==own
+                &&u32::from(item.attack)*1000>held*(1000+u32::from(content.tuning.weapon_type_margin))&&u64::from(stock.buy_price)<=affordable
+        })
+        .filter(|(vendor,stock)| {
+            let purchase=Act::Buy {vendor:*vendor,item:stock.kind,qty:1};
+            life::purchases_fit(view,content,acts.iter().chain(std::iter::once(&purchase)))
+        })
+        .min_by_key(|(vendor,stock)|(std::cmp::Reverse(content.items[stock.kind.index()].attack),stock.buy_price,stock.kind,*vendor));
     if let Some((vendor,stock))=candidate {acts.push(Act::Buy {vendor,item:stock.kind,qty:1});}
 }
 
@@ -992,6 +1020,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let waiting=Action::Wait {minutes:1};
     let armor_action=if relationship_busy&&!relationship_reserved||joining||taking_work {&waiting} else {&action};
     fill_missing_armor(view,content,&mut essential,armor_action);
+    buy_better_weapon(view,content,&mut essential,armor_action);
     let available = MAX_ACTS_PER_TURN - essential.len();
     // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
     // was made, so it is not made by someone joining another party or on their way out of the place.

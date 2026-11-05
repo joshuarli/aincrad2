@@ -2264,3 +2264,19 @@ next (ROADMAP, "Now: tune at 10,000 people"), with the ten-floor screen rerun fo
 single seed of 10,000 people over a hundred floors clears the last on day 760 ± 30 with about 4,000 dead (D207), or
 when what remains is an owner decision: D207's pace, the death budget, or easier battles. *Reversed by* an owner
 decision.
+
+### D247 — A clearly better weapon is bought in passing
+
+Balance, 2026-11-05; class: agents. A weapon was bought only as a plan for rising a level or seeing a boss fall, so
+explorers and those hunting for col never bought one: of the 255 people who died on seed 601 between days 50 and
+66 (D245), 156 carried no weapon but the Recruit's Practice one they started with (attack 20) while the towns sold
+swords of 54 to 78 to people holding about 3,900 col each. Like a missing piece of armor, a weapon of the person's
+own kind whose attack beats the best they own by `weapon-type-margin` (a quarter) is now bought in passing from the
+shop where they stand, within what the purse allows beside living costs and the chosen episode, and taken up as an
+owned weapon is. Nobody leading a company or in a raid buys one, since at a muster that purchase left the raid's
+next step unpaid and the caller left their own raid, so on one seed floor 2's field boss never fell. Plans to buy
+a weapon for exploring or for hunting were tried first and barely changed anything. On seeds 601 to 608 (10,000
+people, ten floors, 60 days), paired against D245 with the wake fix, deaths by day 60 go from a median of 346 to
+273 and from days 40 to 60 from 1,828 to 1,399, every floor falls up to two days sooner, floor 9 on all eight seeds
+against six, and gear spending rises a seventh. *Reversed by* a paired screen in which buying gear in passing
+costs the climb more than it saves.
