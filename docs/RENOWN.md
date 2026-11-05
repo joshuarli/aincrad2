@@ -288,7 +288,8 @@ fight like any other, **for extreme situations; the resolver checks the claimed 
 
 Native agents attack only in defence, for a bounty, for vengeance at `vengeance_nerve_level` or worse, or
 from an evil nature; only someone of their level or lower, and only when in no group, party or raid. Native
-vain people instead challenge a disliked equal to a public duel to first blood.
+vain people instead challenge a disliked equal to a public duel to first blood, but not one they have dueled
+while that duel is still among their agreements and less than a day past.
 
 ### 5.3 What it does to the one who did it
 

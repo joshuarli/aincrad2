@@ -2280,3 +2280,13 @@ people, ten floors, 60 days), paired against D245 with the wake fix, deaths by d
 273 and from days 40 to 60 from 1,828 to 1,399, every floor falls up to two days sooner, floor 9 on all eight seeds
 against six, and gear spending rises a seventh. *Reversed by* a paired screen in which buying gear in passing
 costs the climb more than it saves.
+
+### D248 — A vain person does not call out the same rival again while their last duel is fresh
+
+Balance, 2026-11-05; class: violence. D244's settling of a quarrel scales by how readily the loser warms to anyone,
+and at twenty floors a vain challenger who kept losing stayed at a dislike of -18 and called the same rival out
+1,672 times by day 106, so one guild's count of duels won reached 42,942,382 and a holder's view of it overflowed
+(seeds 601 and 603, 150 days, D247). A vain person now does not challenge someone they have dueled while that duel
+is among their agreements and its window ended less than a day ago. Over 150 days at twenty floors the two seeds
+fought 18 and 26 duels, the largest fame was about 1.2 million, and nothing overflowed. *Reversed by* rivals who
+should duel more often than this allows.

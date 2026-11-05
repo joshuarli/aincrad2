@@ -86,7 +86,9 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
     }
     let proud=nature(view,content,TraitName::Vain);
     if !view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Duel {..})&&matches!(promise.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
-        if let Some(other)=view.here.players.iter().find(|seen|seen.level==view.me.level&&view.relationships.with(seen.player).is_some_and(|tie|tie.affinity<0&&tie.familiarity.get()>0)&&proud) {
+        let dueled_lately=|other:PlayerId|view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Duel {..})&&(promise.proposer==other||promise.recipient==other)
+            &&promise.window.as_ref().is_some_and(|window|window.end.plus_minutes(MINUTES_PER_DAY)>now(view)));
+        if let Some(other)=view.here.players.iter().find(|seen|seen.level==view.me.level&&view.relationships.with(seen.player).is_some_and(|tie|tie.affinity<0&&tie.familiarity.get()>0)&&proud&&!dueled_lately(seen.player)) {
             acts.push(Act::Propose {to:other.player,proposal:Proposal::Duel {terms:DuelTerms::FirstBlood,public:true,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes))}},via:None});
         }
     }
@@ -176,6 +178,22 @@ mod tests {
         fixtures::subjective(&observation,&mut content);
         assert!(matches!(&chosen(&content,&observation)[..],[Act::Steal {target:StoreTarget::Home(DwellingId(0)),goods:taken}] if taken==&goods));
     }
+    #[test]
+    fn a_vain_person_does_not_challenge_a_rival_again_while_their_last_duel_is_fresh() {
+        let mut content=fixtures::pack();let kind=with_nature(&mut content,"vain");
+        let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
+        observation.here.players=vec![present(1,observation.me.level)];observation.relationships=vec![tie(1,-300,false)];
+        fixtures::subjective(&observation,&mut content);
+        let challenges=|observation:&Observation|chosen(&content,observation).iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::Duel {..},..}));
+        assert!(challenges(&observation),"a disliked equal is called out");
+        let now=a2_base::SimTime(u32::from(observation.time.day)*MINUTES_PER_DAY+u32::from(observation.time.minute_of_day));
+        let fought=|end:a2_base::SimTime|CommitmentStatus {id:CommitmentId(0),proposer:observation.me.id,recipient:PlayerId(1),proposal:Proposal::Duel {terms:DuelTerms::FirstBlood,public:true,at:observation.me.location,window:Window {start:end,end}},state:CommitmentState::Kept,obligations:Vec::new(),offered_items:Vec::new(),window:Some(Window {start:end,end}),location:Some(observation.me.location)};
+        let mut lately=observation.clone();lately.commitments=vec![fought(now)];
+        assert!(!challenges(&lately),"not again while that duel is fresh");
+        let mut long_ago=observation.clone();long_ago.time.day+=2;long_ago.commitments=vec![fought(now)];
+        assert!(challenges(&long_ago),"a day later the quarrel may be taken up again");
+    }
+
     #[test]
     fn the_selfless_and_vain_do_not_sell_their_voice() {
         for name in ["selfless","vain"] {
