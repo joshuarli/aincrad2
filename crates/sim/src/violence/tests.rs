@@ -51,6 +51,24 @@ fn an_agreed_first_blood_duel_leaves_real_harm_and_no_mark() {
 }
 
 #[test]
+fn a_duel_won_is_worth_the_losers_name_but_not_the_duels_they_have_won() {
+    let mut world=world();
+    let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+    let duel_won=world.content.deeds.iter().find(|deed|deed.name=="duel-won").unwrap().id;
+    let other=world.content.deeds.iter().find(|deed|deed.name!="duel-won"&&deed.weight>0).unwrap().id;
+    let now=world.time;
+    let held=|deed:a2_base::ids::DeedKindId,value|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:1,b:u32::from(deed.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:now,contested:false};
+    world.players[0].beliefs.retain(|belief|belief.key.kind!=kind);
+    world.players[0].beliefs.push(held(duel_won,1_000_000));world.players[0].beliefs.sort_by_key(|belief|belief.key);
+    let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},world.players[0].body.location);
+    world.duel_deed(event,PlayerId(0),PlayerId(1),DuelTerms::FirstBlood,false,&[]);
+    assert_eq!(world.players[0].renown.deeds[duel_won.index()],1,"a rival's own duel wins add nothing to beating them");
+    world.players[0].beliefs.push(held(other,1_000_000));world.players[0].beliefs.sort_by_key(|belief|belief.key);
+    world.duel_deed(event,PlayerId(0),PlayerId(1),DuelTerms::FirstBlood,false,&[]);
+    assert!(world.players[0].renown.deeds[duel_won.index()]>2,"their other deeds still make a win over them worth more");
+}
+
+#[test]
 fn a_refused_public_challenge_records_the_terms_it_was_made_on() {
     for terms in [DuelTerms::FirstBlood,DuelTerms::Half] {
         let mut world=world();let at=world.players[0].body.location;

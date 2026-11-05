@@ -272,7 +272,7 @@ impl World {
     fn duel_deed(&mut self,event:EventId,winner:PlayerId,loser:PlayerId,terms:DuelTerms,public:bool,witnesses:&[PlayerId]) {
         let Some(deed)=self.content.deeds.iter().find(|deed|deed.name=="duel-won").map(|deed|deed.id) else {return;};
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
-        let opponent=self.held_name(winner,loser).weight;
+        let opponent=self.held_name_besides(winner,loser,deed).weight;
         let size=i32::try_from(1+u32::from(public)+u32::from(terms==DuelTerms::Death)+u32::try_from(mul_div(i64::from(opponent),1,i64::from(self.content.violence.duel_fame_divisor))).expect("opponent fame share fits")).expect("duel worth fits");
         let counts=&mut self.players[winner.index()].renown.deeds;if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
         counts[deed.index()]=counts[deed.index()].checked_add(u32::try_from(size).expect("duel worth nonnegative")).expect("duel deed count fits");

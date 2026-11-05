@@ -233,6 +233,11 @@ impl World {
     pub fn held_name(&self,holder:PlayerId,person:PlayerId)->a2_model::renown::Name {
         name_in(&self.content,&self.players[holder.index()].beliefs,person)
     }
+    /// What `holder` holds of `person` for every deed but `deed`.
+    pub(crate) fn held_name_besides(&self,holder:PlayerId,person:PlayerId,deed:a2_base::ids::DeedKindId)->a2_model::renown::Name {
+        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
+        a2_model::renown::name(&self.content,person,self.players[holder.index()].beliefs.iter().filter(|belief|belief.key.kind==kind&&belief.key.a==person.0&&belief.key.b!=u32::from(deed.0)).map(status))
+    }
     /// The game's tally of what living people hold of `person`, carried through every change. No controller reads it.
     pub fn fame(&self,person:PlayerId)->u64 {self.fame_totals[person.index()]}
     /// The same tally counted afresh from every living holder's beliefs.
