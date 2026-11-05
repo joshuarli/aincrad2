@@ -40,7 +40,7 @@ deferred to the backlog with an owner call.
 [D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now) puts balance ahead of further speed work and
 tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-floors) where it is judged.
 The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=8 worldlab batch
---metrics-only --players 10000 --floors 10 --day-cap 60`, about 15 minutes and 29 GiB; `--screen` gives the same
+--metrics-only --players 10000 --floors 10 --day-cap 60`, about 25 minutes and 38 GiB; `--screen` gives the same
 metrics at about 6 GiB more a seed); four seeds over 120 days on three workers confirm floors 6 to 10. The host's
 6 performance cores carry four workers at full speed; past them the 12 efficiency cores run a seed two to three
 times slower, so more workers buy little, and fewer bytes per world is what would let more run at once.
@@ -59,8 +59,8 @@ budget, or easier battles).
 | 5 | 75 | about 450 | 1 | as step 3, later floors slowing toward about 9 days each |
 | 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with about 4,000 dead |
 
-Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seeds takes about 32 minutes at
-26 GiB on two workers. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
+Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seeds takes about 68 minutes at
+25 GiB on two workers. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
 
 | floor | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -134,13 +134,12 @@ day) is not met: floors 11 to 19 take 7 to 19 days each, and floors 8 to 10 stil
 way two more overflows of the same kind turned up and were fixed: a guild's deed totals (now 64-bit) and the duel
 loop behind them (D248).
 
-**Paused 2026-11-05** to move hosts; resume with "continue D246 step 2". Main at D248 is the last accepted
-revision. Scratch and run outputs were not kept, so rerun the ten-floor screen above at main as the
-baseline before comparing. One branch is parked:
-`park/scout-without-level-gate` scouts a boss room by risk alone, without the raid-level gate. On the
-ten-floor screen it brings floors 1 to 9 a median 0 to 2 days sooner, with median deaths unchanged (285);
-merge it if a twenty-floor run of seeds 601 and 603 at 150 days brings floors 11 to 20 sooner without more
-dead. After that come floors 11 to 20, which take two to four times D207's days, and the dead on floors 8 to 10.
+Rejected against D248, after the move to a new host, where main reproduces step 2 exactly and the ten-floor
+screen within a death (median 286 dead against 285): scouting a boss room by risk alone, without the raid-level gate. On
+the ten-floor screen it took median deaths to 292 and the mean from 283 to 300, worse on six of eight seeds. At
+twenty floors it brought floors 13 to 18 of seed 601 8 to 11 days sooner but with 1,412 dead against 1,353, while
+seed 603 cleared floor 18 on day 147 but took floors 11 to 17 1 to 6 days later. Next come floors 11 to 20, which
+take two to four times D207's days, and the dead on floors 8 to 10.
 
 ## Now: a fast simulation (paused by D228)
 

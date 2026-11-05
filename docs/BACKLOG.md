@@ -61,8 +61,7 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   `crates/sim/src/world.rs` clones the world to see whether a fight stops for a choice. Heuristic agents
   spawn `Habit` and never reach it, so it costs nothing in the headless batch path; it matters for live
   and external sessions. Probe without the clone when those return to scope.
-- **Branches left unmerged.** `park/visual-acceptance-review` and `park/scout-without-level-gate`
-  (both parked on purpose), `exp/settled-day` (the [SCALING](SCALING.md) prototype), and the remotes
+- **Branches left unmerged.** `park/visual-acceptance-review` (parked on purpose), `exp/settled-day` (the [SCALING](SCALING.md) prototype), and the remotes
   `campaign-webgame` and `prototype/vendored-minisearch`.
 
 ## Storytelling
