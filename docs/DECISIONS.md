@@ -2243,3 +2243,14 @@ person's count of duels won reached 42,929,718 and a holder's name weight overfl
 D243). Fighting out an agreed duel now applies `duel-fought` to both (affinity 300, respect 150): whoever has
 fought it out with someone thinks better of them, and a challenge needs dislike. *Reversed by* a world in which
 rivals who have dueled should keep dueling.
+
+### D245 — Bridge Grove's apes come one to three at a time
+
+Balance, 2026-11-05; class: content. Bridge Grove is the hub every way out of Frieven crosses, and its Branch Apes
+came two to four at a time, giants of the floor's own level; with D244 floor 8 killed 925 on eight seeds by day 60,
+703 of them on Bridge Grove, two to four times any other floor. Its packs are now one to three at the same weights,
+so whoever must cross the hub meets apes a party can take; Canopy Road keeps the packs of two to four. A wider form
+that also shrank Canopy Road and the Quarry Golem was mixed. On seeds 601 to 608 (10,000 people, ten floors,
+60 days), paired against D244, deaths by day 60 go from a median of 370 to 327, Bridge Grove's from 703 to 369 and
+floor 8's from 925 to 604, every floor falls on the same day, and floor 10 falls on 1 of 8 seeds against none.
+*Reversed by* a floor 8 that is hard where it should be and not where everyone must pass.
