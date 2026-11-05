@@ -86,7 +86,15 @@ D245 then made floor 8's hub one to three apes at a time, which at 60 days cut i
 on eight seeds) and deaths from a median of 370 to 327 with every floor falling on the same day. Reading a place
 by the worst fifth of its meetings rather than a tenth was rejected (a day or two sooner, deaths 370 to 409).
 
-The next steps are floors 7 to 10, which take twice the days of floors 2 to 6, and a first look at twenty floors.
+A first look at twenty floors (seeds 601 and 603, 10,000 people, 150 days, D245): seed 601 clears floor 19 on day
+139 and seed 603 floor 14 on day 100, then stalls on floor 15; floors 11 to 19 take about 8 days each against 3 to 5.
+Deaths are the larger gap: 1,862 and 1,704 by day 150, and from day 80 they hold at about 18 a day, which over two
+years is about 9,000 where the ascent allows 4,000. Floors 11 and up cost under 50 each; the dead are the middle of
+the population hunting floors 6 to 10 at their own level long after the front has gone on (Bridge Grove 445, Canopy
+Road 380, Black Moor 344, Mason Vault 304, Hound Fields 283, Bamboo Hills 245). A twenty-floor screen of two seeds
+runs in about 32 minutes at 26 GiB on two workers.
+
+The next steps are the steady death rate of the people who stay behind the front, and floors 11 to 20.
 
 ## Now: a fast simulation (paused by D228)
 
