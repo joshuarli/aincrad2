@@ -39,9 +39,11 @@ deferred to the backlog with an owner call.
 
 [D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now) puts balance ahead of further speed work and
 tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-floors) where it is judged.
-The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=4 worldlab batch --screen
---players 10000 --floors 10 --day-cap 60`, about 17 minutes and 25 GiB); four seeds over 120 days on three
-workers confirm floors 6 to 10.
+The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=8 worldlab batch
+--metrics-only --players 10000 --floors 10 --day-cap 60`, about 15 minutes and 29 GiB; `--screen` gives the same
+metrics at about 6 GiB more a seed); four seeds over 120 days on three workers confirm floors 6 to 10. The host's
+6 performance cores carry four workers at full speed; past them the 12 efficiency cores run a seed two to three
+times slower, so more workers buy little, and fewer bytes per world is what would let more run at once.
 
 The world is tuned up to a hundred floors in steps ([D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)),
 each tuned at its own scale before the next, with the ten-floor screen rerun for every change so nothing smaller
