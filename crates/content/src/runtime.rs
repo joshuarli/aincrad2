@@ -191,6 +191,7 @@ names!(RelRuleName {
     HousemateDrink => "housemate-drink",
     Outing => "outing",
     Spar => "spar",
+    DuelFought => "duel-fought",
     HostedMeal => "hosted-meal",
     FedMe => "fed-me",
     Regular => "regular",

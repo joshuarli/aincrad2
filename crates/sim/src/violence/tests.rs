@@ -47,6 +47,8 @@ fn an_agreed_first_blood_duel_leaves_real_harm_and_no_mark() {
     assert!(world.players.iter().take(2).enumerate().any(|(index,player)|player.body.hp<before[index]));
     assert!(world.players.iter().all(|player|player.renown.mark==Mark::Clear));
     assert_eq!(world.standing.commitments.get(id.index()).expect("commitment ID is valid").phase,CPhase::Closed);
+    let regard=|from:usize,to:u32|world.players[from].relations.iter().find(|tie|tie.to==PlayerId(to)).map_or(0,|tie|tie.affinity.get());
+    assert!(regard(0,1)>0&&regard(1,0)>0,"a duel fought out settles the quarrel behind it, both ways");
     let record=world.fights.last().unwrap();assert_eq!(record.resolve(&world.battle,a2_battle::Recorder::Off).state_digest,record.digest);
 }
 

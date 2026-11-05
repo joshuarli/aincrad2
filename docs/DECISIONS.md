@@ -2233,3 +2233,13 @@ six hours off for each hour (`mending=360`); a wound keeps its person to bed as 
 and 35 against 15, 21, 27.5, 35.5 and 41.5, floor 8 falls on all eight seeds by day 60 (day 48 against 59.5) and
 floor 9 on seven; deaths by day 60 go from a median of 251 to 391, about 43 a floor cleared against 33, close to
 the 40 the ascent allows. *Reversed by* a paired screen in which slower mending gives the D207 pace with fewer dead.
+
+### D244 — An agreed duel settles the quarrel behind it
+
+Balance, 2026-11-05; class: violence. A vain person challenges a disliked equal to a public duel whenever no duel
+of theirs is pending, and nothing about the duel changed the dislike, so the same pair fought about 5,000 duels in
+60 days, 80 a day. Each kept the duel as a promise and each win was worth a share of the loser's name, so one
+person's count of duels won reached 42,929,718 and a holder's name weight overflowed (seeds 601 to 604, 120 days,
+D243). Fighting out an agreed duel now applies `duel-fought` to both (affinity 300, respect 150): whoever has
+fought it out with someone thinks better of them, and a challenge needs dislike. *Reversed by* a world in which
+rivals who have dueled should keep dueling.

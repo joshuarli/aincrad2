@@ -258,7 +258,8 @@ heavy blow near the line can still kill.
 - **Witnesses.** Everyone present for a public duel; the pair and their company for a private one.
 - **Fame.** The winner gains `duel-won`, worth more for a public duel, for one to the death, and
   by the loser's name as the winner holds it, less the duels the loser has won (`duel-fame-divisor`), so
-  two rivals dueling again and again do not raise each other's names without end. A challenger who loses a
+  two rivals dueling again and again do not raise each other's names without end. Fighting out an agreed duel applies
+  `duel-fought` to both, which settles the dislike a vain person's challenge needs. A challenger who loses a
   public duel gains `duel-lost`. Refusing a public challenge from someone not far stronger (within
   `equal-strength` of one's own level, as the refuser sees it) is `duel-refused`; refusing someone
   far stronger costs nothing.

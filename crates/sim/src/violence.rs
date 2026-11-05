@@ -177,6 +177,9 @@ impl World {
                 let commitment=self.standing.commitments.get(promise.index()).expect("commitment ID is valid").clone();
                 let (challenger,opponent)=(commitment.created_by,commitment.recipient);
                 let event=self.record(Receipt::Duel {challenger,opponent,winner:fight.winner,terms:terms.value(),public:i32::from(public),promise},location);
+                if self.content.runtime.rel_rule(RelRuleName::DuelFought).is_some() {
+                    for (who,other) in [(challenger,opponent),(opponent,challenger)] {if self.players[who.index()].is_alive() {self.relation_effect(who,other,RelRuleName::DuelFought,event,Some(promise));}}
+                }
                 if let Some(winner)=fight.winner {
                     let loser=fight.pair.iter().copied().find(|player|*player!=winner).expect("duel loser");
                     self.duel_deed(event,winner,loser,terms,public,&pending.witnesses);

@@ -199,6 +199,15 @@ rel-rule "spar" {
     memory #false
 }
 
+// An agreed duel settles the quarrel behind it: whoever has fought it out with someone thinks better of them.
+rel-rule "duel-fought" {
+    trust 0
+    affinity 300
+    respect 150
+    familiarity 30
+    memory #false
+}
+
 // Longing is where a person stands between the world outside and this one. Loss turns
 // them toward outside; a roof of their own, and people under it, toward here.
 drift "bereaved" {
