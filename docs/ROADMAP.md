@@ -58,32 +58,31 @@ days confirm floors 6 to 10. The baseline on fresh seeds 601 to 608 (shipped pac
 | with [D239](DECISIONS.md#d239--a-leader-keeps-their-companys-time) | 5.5 | 16 | 23.5 | 30 | 40 | 46 |
 | with [D240](DECISIONS.md#d240--a-company-counts-for-those-in-it-as-a-pack-counts-against-them) | 5.5 | 15 | 21 | 27 | 36.5 | 42 |
 | with [D241](DECISIONS.md#d241--whether-to-slip-past-weighs-the-pack-and-the-company) | 6 | 16 | 20.5 | 27 | 36 | 43 |
+| with [D242](DECISIONS.md#d242--an-invitation-to-hunt-together-serves-the-wish-to-rise-a-level) | 5 | 15 | 21 | 27.5 | 35.5 | 41.5 |
+| with [D243](DECISIONS.md#d243--bed-rest-mends-twice-as-fast) | 4.5 | 12.5 | 17 | 22 | 28 | 35 |
 | target ([D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace)) | 5 to 9 | about 14 | about 18 | about 22 | about 26 | about 30 |
 
 with 854 to 1,015 dead by day 60.
 
-Status, 2026-11-05, with D229 to D241: seeds 601 to 604 over 120 days clear floor 10 on days 75 to 82 with
-493 to 599 dead, about 50 to 60 a floor (days 86 to 95 and 573 to 708 with D229 to D239; days 66 to 71 and
-1,330 to 1,478 with D229 to D234). Deaths are near the 40 a floor the ascent allows; floors 2, 5 and 7 are the
-slow ones, at 9 to 11 days against about 4.
+Status, 2026-11-05, with D229 to D244: seeds 601 to 604 over 120 days clear floor 10 on days 63, 72, 85 and 66
+with 415 to 664 dead, about 42 to 66 a floor (days 75 to 82 and 493 to 599 with D229 to D241; days 66 to 71 and
+1,330 to 1,478 with D229 to D234). Floors 1 to 6 are within a few days of the D207 curve (seed 601: days 5, 12, 17,
+23, 30, 36 against about 7, 14, 18, 22, 26, 30); floors 7 to 10 take 6 to 8 days each against 3 to 5, and floor 8
+still kills 108 to 259 a seed, two to four times any other floor, mostly to the Branch Ape packs on Bridge Grove.
 
-A floor's wait is now mostly people kept to bed: a front-liner with a mending wound of severity 2 keeps to bed
-until it mends, which is most of them most of the time, and a pit on an ordinary field (a sprain, seven days)
-benches whoever passes. On floor 7 of seed 603 a caller and their signer both fell into the same pit on the
-way and lay in bed in the rally town when the call gathered. Battles are meant to be hard: letting wounded
-people out to fight nearly tripled deaths. Floor 8 still kills about 165 a seed, three times any other floor,
-mostly to the Branch Ape on Bridge Grove; one fight in four is fought in company.
+Two overflows turned up at 120 days once the climb was fast: a person's fame passed 2^32 (fame and guild prestige
+are now 64-bit, the wire still carrying a guild's prestige as 32-bit) and a single holder's name of one person did
+too, from a pair of vain rivals who dueled about 5,000 times in 60 days (D244: an agreed duel settles the quarrel).
 
-Rejected against D237 to D241 on the eight seeds: leaving bed with a severity-2 wound (deaths 434 to 1,213),
-the same with a level of wound caution (838), sharing trap facts freely (434 to 419, a sixth slower to run),
-a follower valuing a company hunt that trains them (company fights unchanged), a follower keeping a party as
-firmly as their sociability (deaths 213 to 251), more pay for kills one and two levels down (mixed), no raid
-call or answer from someone kept to bed past the rally (floors 2 to 6 two to three days later, half the raids
-formed: wounded callers' calls still gather), and a caller taking an absent applicant at their word (no
-change). Whether parties work is read from the share of fights fought in company, not from departures.
+Rejected against D241 to D243 on the eight seeds: leaving bed with a severity-2 wound (deaths 434 to 1,213), the
+same with a level of wound caution (838), a sprain made a light wound (pace on the curve, deaths 253 to 707),
+sharing trap facts freely (434 to 419, a sixth slower to run), a follower valuing a company hunt that trains them,
+a follower keeping a party as firmly as their sociability, more pay for kills one and two levels down, no raid call
+or answer from someone kept to bed past the rally (half the raids formed), a caller taking an absent applicant at
+their word (no change), and timid people choosing to gather a party (no more company fights). Whether parties work
+is read from the share of fights fought in company (one in four), not from departures.
 
-The next steps are the wounds that bench front-liners between fights (what a sprain asks of a person), and
-floor 8's hub.
+The next steps are floors 7 to 10, which take twice the days of floors 2 to 6, and floor 8's hub.
 
 ## Now: a fast simulation (paused by D228)
 
