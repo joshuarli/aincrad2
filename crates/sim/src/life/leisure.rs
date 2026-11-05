@@ -672,9 +672,10 @@ impl World {
             }
         }
     }
-    /// Lets someone who was only waiting decide again now.
+    /// Lets someone who was only waiting decide again now. Whoever's wait ends now is already waking,
+    /// and their company's shared wait is completed by that wake.
     fn rouse(&mut self,player:PlayerId) {
-        if !matches!(self.players[player.index()].activity.as_ref().map(|activity|&activity.action),Some(Action::Wait {..})) {return;}
+        if !self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Wait {..})&&activity.ends>self.time) {return;}
         self.finish_wait(player);
         let generation=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.players[player.index()].wake_gen=generation;
@@ -802,6 +803,21 @@ mod tests {
         world
     }
     fn world(count:u16)->World {world_of(&pack(count))}
+
+    #[test]
+    fn a_wait_ending_now_is_left_to_its_own_waking_and_a_longer_one_is_roused() {
+        let mut world=world(2);
+        let wait=|world:&World,ends:u32|Some(crate::state::Activity {id:EpisodeId(77),action:Action::Wait {minutes:30},started:world.time,ends:SimTime(ends),attribution:Default::default(),expedition:None});
+        world.players[0].activity=wait(&world,world.time.0);
+        let generation=world.players[0].wake_gen;
+        world.rouse(P[0]);
+        assert!(world.players[0].activity.is_some(),"a wait ending now is completed by the wake already under way, with its company");
+        assert_eq!(world.players[0].wake_gen,generation);
+        world.players[0].activity=wait(&world,world.time.0+30);
+        world.rouse(P[0]);
+        assert!(world.players[0].activity.is_none());
+        assert_eq!(world.players[0].wake_gen,generation+1);
+    }
     fn without_wakes(world:&mut World) {world.queue.retain(|_,event|!matches!(event,EventKind::Wake {..}|EventKind::DayStart));world.decision_queue.clear();}
     fn begin(world:&mut World,id:PlayerId,action:Action) {
         let report=world.apply(id,Turn {acts:Vec::new(),action});
