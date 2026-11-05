@@ -138,7 +138,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         }
     }
     if let Some((boss,to,_))=super::routes::joinable_raid(view,content)
-        &&u16::from(view.me.level)>=content.bosses[boss.index()].raid_min_level&&view.me.nerve.level<4
+        &&u16::from(view.me.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&view.me.nerve.level<4
         &&view.me.registry.as_ref().is_some_and(|registry|registry.guilds.iter().any(|entry|entry.leader==Some(to)&&guild.stances.iter().any(|relation|relation.group==entry.group&&relation.stance==GuildStance::Pact&&relation.until>now(view))))
         &&(view.here.players.iter().any(|seen|seen.player==to)||view.relationships.is_friend(to)) {
         acts.push(Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None});return;

@@ -88,6 +88,9 @@ Notes on the core kinds (`facts.kdl`):
 - `boss-pattern` (per phase) and `boss-fallen` are tracked; only a fall is ever held, never
   "still stands". `raid-meeting` and `raid-meeting-location` are keyed by boss and organizer, and
   their truth is that organizer's open sign-up (§10).
+- `boss-turned-back` has no truth: whoever lives through a retreat from a boss learns the highest
+  level in that company, keeping a higher one already held, and holds the boss to ask one level
+  more than that while the belief stays at `assumption-confidence` ([agents.md §6](agents.md#6-methods-htn-lite)).
 - `reputation`, `deed` and `luck` are opinions with no truth (§8, [RENOWN.md](RENOWN.md)).
 - `monster-technique` (how a kind fights) has the lowest news value: at a higher one it crowded
   raid meetings out of memory. `ingredient-harm` is learned by being made ill or told.
@@ -95,7 +98,7 @@ Notes on the core kinds (`facts.kdl`):
 Other systems declare theirs beside their rules (`bounty`, `player-attacked`, `player-killed`,
 `plot`, `guild-deed`, `guild-attacked`, `trap-set`, `hidden-room`, `signature-dish`, `home-dish`,
 `zone-venom`, `vista`, `moment-place`, the home, materials and water facts). `boss-pattern`,
-`boss-strength` and the raid kinds disallow lies so a lie cannot poison a raid.
+`boss-strength`, `boss-turned-back` and the raid kinds disallow lies so a lie cannot poison a raid.
 
 - `vendor-price` is carried from a shop only by someone with a use for the thing (`World::price_is_kept`):
   a kind they carry (not what they wear or wield), one a recipe they know is made from, or one a

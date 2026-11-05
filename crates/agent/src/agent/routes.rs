@@ -676,8 +676,17 @@ pub fn standing_boss<'c>(view: &AgentView<'_>, content: &'c Content) -> Option<&
     content.runtime.boss_order().iter().map(|id| &content.bosses[id.index()]).find(|boss| !believes_fallen(view, content, boss.id))
 }
 
+/// The least level a person holds `boss` asks of a raid: its own ask, or one more than the
+/// highest level they hold it to have turned back.
+pub(crate) fn level_asked_of(view: &AgentView<'_>, content: &Content, boss: &a2_content::BossDef) -> u16 {
+    let turned_back = belief(view, content, FactName::BossTurnedBack, u32::from(boss.id.0), 0)
+        .filter(|held| held.confidence.get() >= content.tuning.assumption_confidence)
+        .map_or(0, |held| u16::try_from(held.value).expect("a level fits").saturating_add(1));
+    boss.raid_min_level.max(turned_back)
+}
+
 /// The least level the boss a person stands before asks of a raid; nothing, of someone who holds that every boss has fallen.
-pub(crate) fn raid_level_asked(view: &AgentView<'_>, content: &Content) -> u16 { standing_boss(view, content).map_or(0, |boss| boss.raid_min_level) }
+pub(crate) fn raid_level_asked(view: &AgentView<'_>, content: &Content) -> u16 { standing_boss(view, content).map_or(0, |boss| level_asked_of(view, content, boss)) }
 
 /// The boss a person would go for: the one they stand before, once they know where its room is.
 pub(crate) fn raid_target(view: &Deliberation, content: &Content) -> Option<BossId> {
@@ -732,7 +741,7 @@ pub fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -
     let room=content.bosses[boss.index()].location;
     let reason=if view.me.nerve.level>=4 {Some(R::NotAllowedHere)} else if commitment_slots_used(view)>=8 {Some(R::BusyPromise)}
         else if view.me.raid.is_some() {Some(R::AlreadyGrouped)}
-        else if u16::from(view.me.level)<content.bosses[boss.index()].raid_min_level {Some(R::UnderLevel)}
+        else if u16::from(view.me.level)<level_asked_of(view,content,&content.bosses[boss.index()]) {Some(R::UnderLevel)}
         else if believes_fallen(view,content,boss) {Some(R::BossFallen)}
         else if !knows_location(view,content,room) {Some(R::UnknownRoom)}
         else if route(view,content,room).is_none() {Some(R::UnknownRoute)}
@@ -1203,6 +1212,19 @@ mod tests {
         assert_eq!(information_gain(&deliberation, &content, LocationId(1)), 0);
         assert_eq!(information_gain(&deliberation, &content, LocationId(2)), 1000);
         assert_eq!(frontier(&deliberation, &content), Some(LocationId(2)));
+    }
+
+    #[test]
+    fn a_boss_held_to_have_turned_back_a_level_asks_one_more_until_the_belief_fades() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let kind = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef { id: kind, name: "boss-turned-back".into(), args: vec![FactType::Boss], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 16, price: 0, lie_allowed: false, truth: None, track: false });
+        let asked = |actor: &Observation, content: &mut Content| raid_level_asked(&subjective(actor, content), content);
+        assert_eq!(asked(&actor, &mut content), 8, "the boss's own ask");
+        actor.beliefs.push(BeliefStatus { fact: FactRef { kind, a: 0, b: 0 }, value: 9, confidence: Permille::ONE, ..zone_belief(0, 0) });
+        assert_eq!(asked(&actor, &mut content), 10, "one more than the highest level it turned back");
+        actor.beliefs.last_mut().unwrap().confidence = Permille::new(i32::from(content.tuning.assumption_confidence) - 1);
+        assert_eq!(asked(&actor, &mut content), 8, "a faded belief asks nothing more");
     }
 
     #[test]

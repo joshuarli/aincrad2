@@ -309,7 +309,9 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
 - **Information purchases** need a missing relevant fact and affordable payment, and the key must be advertised in
   the buyer's inbox or come from a remembered Told/Guide source that is presently local. Meeting customers alone
   never completes a sale.
-- **Raids.** Boss-room scouting needs the standing boss's `raid-min-level` (`boss.kdl`); under-level agents train
+- **Raids.** Boss-room scouting needs the standing boss's level ask: its `raid-min-level` (`boss.kdl`), or one more
+  than the highest level the person holds it to have turned back (`boss-turned-back`), whichever is higher, and every
+  raid readiness test reads the same ask; under-level agents train
   and discover instead. An organizer must know a complete route to the boss room before announcing a raid. Party
   training proposes an invite, attends that exact agreement, then travels and hunts; refusal, expiry or break is a
   plan failure. A formed raid's member can choose `continue-formed-raid` without a new meeting (its gate uses the

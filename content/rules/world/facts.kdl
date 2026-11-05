@@ -262,3 +262,19 @@ fact "ingredient-harm" {
     lie-allowed #false
     track #true
 }
+
+// The highest level of a company a boss turned back: whoever was there, or has heard, holds
+// that it asks more than that.
+fact "boss-turned-back" {
+    truth "none"
+    args "boss"
+    value "level"
+    secrecy 0
+    news 800
+    floor 100
+    cap 16
+    decay-per-day 50
+    price 0
+    lie-allowed #false
+    track #false
+}

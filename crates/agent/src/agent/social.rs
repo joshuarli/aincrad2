@@ -338,7 +338,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
             && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
             .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<2))
+                .is_some_and(|player|u16::from(player.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&player.raid.is_none()&&player.nerve_band<2))
     } else {None};
     let mut terms = Vec::new();
     // Only deeds and luck held of the proposer weigh here.

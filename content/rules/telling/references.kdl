@@ -61,6 +61,7 @@ template "fact-vendor-price" { text "what {b} costs at {a}" }
 template "fact-market-price" { text "what {a} fetches" }
 template "fact-boss-pattern" { text "how {a} fights in phase {b}" }
 template "fact-boss-strength" { text "how strong {a} is" }
+template "fact-boss-turned-back" { text "the strongest company {a} turned back" }
 template "fact-raid-meeting" { text "when {b} meets the raid on {a}" }
 template "fact-raid-meeting-location" { text "where {b} meets the raid on {a}" }
 template "fact-player-skill" { text "what {a} can do with {b}" }

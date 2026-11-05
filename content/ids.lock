@@ -4630,6 +4630,7 @@ fact "boss-fallen" 26
 fact "deed" 27
 fact "luck" 28
 fact "ingredient-harm" 29
+fact "boss-turned-back" 30
 condition "afraid" 38
 chronicle "overcome-by-fear" 239
 item "Plank Bed" 1717
@@ -4703,7 +4704,7 @@ condition "guild-one-voice" 43
 condition "guild-iron-discipline" 44
 condition "guild-fellowship" 45
 condition "guild-hunters" 46
-fact "plot" 30
+fact "plot" 31
 chronicle "guild-registered" 242
 chronicle "guild-level-raised" 243
 chronicle "guild-level-lost" 244
@@ -4761,13 +4762,13 @@ deed "guild-founder" 5
 chronicle "guild-constitution-changed" 276
 verb "guild-constitution" 43
 verb "guild-attack-order" 44
-fact "guild-deed" 31
+fact "guild-deed" 32
 deed "guild-open-hand" 6
 verb "set-guild-combat-order" 45
 chronicle "guild-grievance" 277
 chronicle "guild-bounty-posted" 278
 verb "guild-bounty" 46
-fact "guild-attacked" 32
+fact "guild-attacked" 33
 habit "alcohol" 1
 habit "caffeine" 2
 habit "dice" 3
@@ -4790,7 +4791,7 @@ incident "killed" 7
 incident "misled" 8
 incident "falsely-accused" 9
 incident "refused-help" 10
-fact "vista" 33
+fact "vista" 34
 rel-rule "outing" 5
 memory "outing" 1
 rel-rule "hosted-meal" 6
@@ -5174,10 +5175,10 @@ storylet "make-new-friend" 10
 storylet "frontliner-organizes-raid" 11
 storylet "warn-a-friend" 12
 deed "named-dish" 27
-fact "signature-dish" 34
+fact "signature-dish" 35
 chronicle "signature-dish" 317
 chronicle "signature-meal" 318
-fact "home-dish" 35
+fact "home-dish" 36
 rel-rule "regular" 38
 memory "regular" 25
 chronicle "became-regular" 319
@@ -5374,8 +5375,8 @@ verb "keep-wake" 110
 verb "light" 111
 verb "ask-turn-back" 112
 stress-cause "having-done-harm" 48
-fact "player-attacked" 36
-fact "player-killed" 37
+fact "player-attacked" 37
+fact "player-killed" 38
 verb "attack-player" 113
 deed "attacked-player" 29
 deed "killed-player" 30
@@ -5417,7 +5418,7 @@ trait "collector" 131
 condition "inspired-wonder" 52
 condition "inspired-stillness" 53
 condition "inspired-delight" 54
-fact "moment-place" 38
+fact "moment-place" 39
 verb "name-moment" 114
 verb "give-keepsake" 115
 chronicle "moment-found" 328

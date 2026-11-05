@@ -30,7 +30,7 @@ fn signed_call<'a>(view: &'a AgentView<'_>) -> Option<&'a CommitmentStatus> {
 /// who is not here.
 fn standing_with(view: &AgentView<'_>, content: &Content, boss: BossId, caller: PlayerId) -> i32 {
     let Some(caller_here) = view.here.players.iter().find(|seen| seen.player == caller) else { return 0; };
-    let asked = content.bosses[boss.index()].raid_min_level;
+    let asked = super::routes::level_asked_of(view, content, &content.bosses[boss.index()]);
     let with_caller = |seen: &PerceivedPlayer| caller_here.party.is_some() && seen.party == caller_here.party || caller_here.group.is_some() && seen.group == caller_here.group;
     let standing = view.here.players.iter()
         .filter(|seen| seen.player != caller && seen.player != view.me.id && with_caller(seen) && u16::from(seen.level) >= asked && seen.raid.is_none() && !known_dead(view, seen.player))

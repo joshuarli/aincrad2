@@ -30,7 +30,7 @@ pub(super) fn value(view:&AgentView<'_>,content:&Content)->i32 {
 pub(super) fn raid_resolve(view:&Deliberation,content:&Content)->i32 {
     let Some(raid)=view.me.raid.as_ref().filter(|raid|raid.leader==view.me.id) else{return 0;};
     let boss=&content.bosses[raid.boss.index()];
-    if content.is_retired(boss.id)||believes_fallen(view,content,boss.id)||u16::from(view.me.level)<boss.raid_min_level {return 0;}
+    if content.is_retired(boss.id)||believes_fallen(view,content,boss.id)||u16::from(view.me.level)<super::routes::level_asked_of(view,content,boss) {return 0;}
     let Some(room)=location_selector(view,content,Selector::OwnRaidBossRoom) else{return 0;};
     if room!=view.me.location&&route(view,content,room).is_none() {return 0;}
     let guild=view.me.group.as_ref().filter(|group|group.guild.level>0&&raid.members.iter().filter(|member|group.members.contains(member)).count()>=2)

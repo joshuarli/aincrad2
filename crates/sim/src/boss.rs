@@ -292,7 +292,8 @@ impl World {
             fallen_to=Some(winner);
         } else {
             self.tallies.note(crate::instrumentation::Stage::BossWin,Some(boss.id),Err(if living.is_empty() {crate::instrumentation::Reason::WipedOut}else{crate::instrumentation::Reason::Fled}));
-            self.record_with_causes(Receipt::BossRetreat {raiders:members.iter().copied().collect(),boss:boss.id},location,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
+            let retreat=self.record_with_causes(Receipt::BossRetreat {raiders:members.iter().copied().collect(),boss:boss.id},location,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
+            self.learn_turned_back(&members,&living,boss.id,retreat);
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.
             self.bosses[boss.id.index()].engaged_by=None;
@@ -512,6 +513,21 @@ pub(crate) mod tests {
         assert_eq!((first.value,&first.source),(0,&Source::Observed));
         assert!(!after.raids[0].active&&after.players.iter().all(|player|player.raid.is_none()),"the raid is over with the attempt");
         after.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn whoever_lives_through_a_retreat_holds_the_lord_to_ask_more_than_the_highest_level_among_them() {
+        let mut world=chamber(2);at_level(&mut world,2);world.players[1].body.level=3;company(&mut world);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.facts.push(FactKindDef {id:FactKindId(1),name:"boss-turned-back".into(),args:vec![FactType::Boss],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:16});
+        content.resolve_runtime().unwrap();
+        let turned_back=|world:&World,player:&Player|player.beliefs.iter().find(|belief|belief.key.kind==FactKindId(1)).map(|belief|belief.value);
+        let after=attempt_where(&world,|world|!cleared(world)&&living(world)>0);
+        for player in &after.players {assert_eq!(turned_back(&after,player),player.is_alive().then_some(3),"each survivor holds the higher of the two levels turned back");}
+        let mut sure=world.clone();
+        for id in [PlayerId(0),PlayerId(1)] {sure.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(1),a:0,b:0},value:7,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
+        let after=attempt_where(&sure,|world|!cleared(world)&&living(world)>0);
+        assert!(after.players.iter().filter(|player|player.is_alive()).all(|player|turned_back(&after,player)==Some(7)),"a lower company turned back does not unlearn a higher one");
     }
 
     #[test]

@@ -21,6 +21,7 @@ sentence "got-out" "{user} had gone without {habit} for long enough that it no l
 template "secret-boss-fallen" { text "whether a boss had fallen" }
 template "secret-boss-pattern" { text "how a boss fought" }
 template "secret-boss-strength" { text "how strong a boss was" }
+template "secret-boss-turned-back" { text "how strong a company a boss turned back" }
 template "secret-bounty" { text "who had a price on their head" }
 template "secret-chest-unopened" { text "which chest was still shut" }
 template "secret-deed" { text "what someone had done" }

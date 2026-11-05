@@ -284,7 +284,7 @@ pub(super) fn raid_goal_progress_value(view: &Deliberation, content: &Content, a
 fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
     let Some(raid) = &view.me.raid else { return 0; };
     let boss = &content.bosses[raid.boss.index()];
-    if content.is_retired(boss.id) || believes_fallen(view, content, boss.id) || u16::from(view.me.level) < boss.raid_min_level
+    if content.is_retired(boss.id) || believes_fallen(view, content, boss.id) || u16::from(view.me.level) < super::routes::level_asked_of(view, content, boss)
         || view.me.stress >= view.me.stress_shaken
         || view.me.injuries.iter().any(|injury| injury.infected || injury.open || !injury.permanent && !injury.treated && (injury.needs_treatment || injury.severity >= 2 && injury.mends.is_some_and(|until| until > now(view)))) {
         return 0;
@@ -365,7 +365,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     if hazardous && (risk(view, content, destination) > 0 || emergency(view, content)) { return true; }
     // Nobody follows a leader through a door they are not up to; what the door asks is its own boss's ask.
     let asked = view.me.raid.as_ref().map(|raid| raid.boss).or_else(|| content.bosses.iter().find(|boss| boss.location == view.me.location && !content.is_retired(boss.id)).map(|boss| boss.id))
-        .map_or(0, |boss| content.bosses[boss.index()].raid_min_level);
+        .map_or(0, |boss| super::routes::level_asked_of(view, content, &content.bosses[boss.index()]));
     if matches!(action,Action::FightBoss)&&u16::from(view.me.level)<asked {view.note(crate::instrumentation::Stage::BossQualification,view.me.raid.as_ref().map(|raid|raid.boss),Err(crate::instrumentation::Reason::UnderLevel));return true;}
     if let Some(planned) = next_action(view, content, &mut Vec::new()) {
         let compatible = match (&planned, action) {
