@@ -188,6 +188,10 @@ Rejected: a caller short of the boss's raid minimum takes on an applicant it wou
 Seed 601 matched main floor for floor; seed 603 fell behind from floor 4, cleared floor 14 on day 92 against 90 and
 not floor 15 against day 98, with 810 dead against 776. Its floor 8 mustered 21 of 41 calls against 3 of 19 but took 5
 attempts: a raid filled with ill-suited hands loses.
+Kept: a raider buys the way to the room of the boss they stand before, which they had refused at its own price and then
+scouted for days (seed 601's floor 12 waited 4 days from its field boss to the first call). Seed 601 cleared floor 15 on
+day 95 against 98 with 833 dead against 871; seed 603 cleared it on day 99 against 98, gaining on floors 3 to 9 and
+losing on 10 to 13, with 762 dead against 776. The ten-floor screen cleared floor 10 on eight seeds against seven.
 
 ## Now: a fast simulation (paused by D228)
 
