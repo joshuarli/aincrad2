@@ -679,6 +679,10 @@ mod tests {
         let trace=a2_sim::agent::trace(&poor,&pack);
         assert!(!trace.methods.iter().find(|method|method.id==armor.0).unwrap().allowed);
         assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed);
+        let mut pledged=view.clone();pledged.mind.intention=None;
+        pledged.me.raid=Some(a2_protocol::RaidStatus {id:a2_base::ids::RaidId(0),boss:pack.floors[0].boss.unwrap(),leader:PlayerId(1),members:vec![PlayerId(1),player],next_action:None});
+        let trace=a2_sim::agent::trace(&pledged,&pack);
+        assert!(!trace.methods.iter().any(|method|method.allowed&&matches!(pack.methods[usize::from(method.id)].name.as_str(),"buy-armor-for-boss"|"buy-weapon-for-boss")),"a raider pledged to a formed raid does not leave it to shop for the boss");
         world.players[player.index()].mind=view.mind.clone().into();
         let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         let owned=world.players[player.index()].unique_items.iter().copied().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).collect::<Vec<_>>();

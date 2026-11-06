@@ -57,6 +57,7 @@ method "buy-weapon-for-boss" {
     says "buy a better weapon for the boss"
     for "clear-boss"
     min-minutes 60
+    consider "unpledged-to-raid" gate=#true
     consider "weapon-available" gate=#true
     consider "weapon-benefit"
     step "travel" selector="known-weapon-vendor-location"

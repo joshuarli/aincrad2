@@ -296,6 +296,13 @@ consideration "formed-raid-member" {
     weight 0
 }
 
+consideration "unpledged-to-raid" {
+    says "not being pledged to a raid already formed"
+    input "formed-raid-member"
+    curve "readiness-met"
+    weight 0
+}
+
 consideration "guild-raid-resolve" {
     says "leading guildmates toward the boss they agreed to face"
     input "guild-raid-resolve"

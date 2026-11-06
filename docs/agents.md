@@ -318,7 +318,8 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
   actor's own raid membership and readiness level). A signup for the boss of the raid one is already in is served by
   that raid: it neither takes a follower out of the raid nor is attended, and is withdrawn while its meeting is ahead.
   A raider whose own next step is the raid's (the road to its boss room, or the fight there) stays with the raid
-  through its leader's errands, though not a leader gone hunting or exploring, and a hungry raider eats in passing rather than leaving the raid to cook. For a follower holding Clear Boss, an advertised first hop
+  through its leader's errands, though not a leader gone hunting or exploring, and a hungry raider eats in passing rather than leaving the raid to cook. Buying armor or a weapon for the boss
+  (`buy-armor-for-boss`, `buy-weapon-for-boss`) is gated on not yet being pledged to a formed raid. For a follower holding Clear Boss, an advertised first hop
   along its known route to the raid's boss, or a fight at that room, adds that goal's priority to the value of
   staying.
 - **Discovery** of a labyrinth frontier can invite company, attend the exact response, recruit again if needed,

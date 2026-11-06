@@ -82,6 +82,8 @@ template "reason-upgrade-material-source-unknown" { text "they did not know wher
 template "reason-upgrade-material-source-unknown-against" { text "they knew where tempering materials are found" }
 template "reason-formed-raid-member" { text "they were pledged to a raid already formed" }
 template "reason-formed-raid-member-against" { text "they were not pledged to a raid" }
+template "reason-unpledged-to-raid" { text "they were not yet pledged to a raid" }
+template "reason-unpledged-to-raid-against" { text "they were pledged to a raid already formed and would not leave it to shop" }
 template "reason-guild-raid-resolve" { text "they were leading guildmates toward the boss they had agreed to face" }
 template "reason-guild-raid-resolve-against" { text "their guildmates were not behind the raid" }
 template "reason-raid-roster-gathered" { text "they saw others gathering to the call" }

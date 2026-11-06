@@ -474,6 +474,7 @@ method "buy-armor-for-boss" {
     says "buy better armor for the boss"
     for "clear-boss"
     min-minutes 60
+    consider "unpledged-to-raid" gate=#true
     consider "armor-available" gate=#true
     consider "armor-benefit"
     step "travel" selector="known-armor-vendor-location"
