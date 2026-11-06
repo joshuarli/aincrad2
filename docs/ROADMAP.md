@@ -200,6 +200,10 @@ Rejected: a caller leaves an applicant they cannot see unanswered instead of ref
 caller, away in town, refused a sign-up scored 2944 and the applicant called a rival raid). Seed 601 cleared floor 16
 on day 99 against 94 and seed 603 on day 96 against 98, both behind from floor 3: a held sign-up keeps the applicant
 waiting on a caller who may not come back.
+Rejected: a mending serious injury no longer sends anyone to bed (boss-room scouts spent 12 to 24 hours abed between
+hour-long forays, and floors from 9 on waited 3 to 4 days from the field boss to the first call). Floor 8 fell on days
+26 and 32 against 38, but the climb outran levelling: both seeds stalled at floor 10, whose best stood at level 12 to
+13, with about 1,430 dead against 890.
 
 ## Now: a fast simulation (paused by D228)
 
