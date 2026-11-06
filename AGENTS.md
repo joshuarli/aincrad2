@@ -25,6 +25,8 @@ Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequen
 
 A 500-person, five-floor batch worker peaks at about 1.8 GiB with `--metrics-only` and 3.4 GiB with replay over 60 days, grows through the run, and `worldlab batch` runs several at once (`A2_WORKERS`). Memory is a shared, finite resource on this host: stay at or under about 80 percent of RAM counting everything else running, and never let swap grow. Before starting any batch, run or test sweep, size the workers from free memory and a measured per-worker figure; while it runs, watch the resident size of every aincrad process (`ps -axo rss,etime,args | rg 'worldlab|a2-server|cargo'`) and swap (`sysctl vm.swapusage`), not only the exit status. If resident size is still climbing past the figure you sized for, or swap moves, stop your own runs first and find out why. A run you left unwatched is a run you did not verify.
 
+Disk is finite too. `--metrics-only` still saves every run, with a world snapshot each day: about 40 GiB a seed at 10,000 people over twenty floors and 150 days, and 85 GiB for the eight-seed ten-floor screen. Screens and checks use `--screen`, which writes only `metrics.json` and `metrics.csv`. Save a run only to diagnose it, keep one saved run of current main for that, and once a batch is decided, trim it to its metrics.
+
 ## Topics
 
 | Topic | Owner |
