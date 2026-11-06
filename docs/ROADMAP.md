@@ -173,6 +173,11 @@ or with one companion. Floor 8 fell on days 56 and 54 against 46 and 47, and flo
 80 and 79. Rejected: a boss scout taking a company of three into a labyrinth level they have not learned whenever
 anyone is at hand. Floors 8 to 12 fell 4 to 8 days later on both seeds, and the dead through day 100 were 704 and
 696 against 795 and 767, on fewer floors.
+Kept: a raider pledged to a formed raid no longer leaves it to buy armor or a weapon for its boss (seed 601's
+floor 14 lost two mustered raids of four that way on day 94). Floors 9 to 14 fell 3 to 7 days sooner on both seeds,
+floor 15 on day 98 on both, with the dead through day 100 at 871 and 776 against 795 and 767, the rise mostly on
+floor 15. The ten-floor screen's median clear days for floors 3 to 9 came 0.5 to 2.5 days sooner, floor 10 fell
+within 60 days on seven seeds against six, and median dead was 265.5 against 289.5.
 
 ## Now: a fast simulation (paused by D228)
 
