@@ -196,6 +196,10 @@ Kept: a lone scout in a boss labyrinth takes one level of caution and none with 
 (seed 603's floor 13 scout went alone with two). Seed 601 cleared floor 16 on day 94 against floor 15 on day 95, with
 931 dead against 833; seed 603 cleared floor 16 on day 98 against floor 15 on day 99, with 853 dead against 762. The
 ten-floor screen cleared floor 10 on every seed sooner, median day 52.5 against 57, with median 268 dead against 263.
+Rejected: a caller leaves an applicant they cannot see unanswered instead of refusing them (seed 603's floor 13
+caller, away in town, refused a sign-up scored 2944 and the applicant called a rival raid). Seed 601 cleared floor 16
+on day 99 against 94 and seed 603 on day 96 against 98, both behind from floor 3: a held sign-up keeps the applicant
+waiting on a caller who may not come back.
 
 ## Now: a fast simulation (paused by D228)
 
