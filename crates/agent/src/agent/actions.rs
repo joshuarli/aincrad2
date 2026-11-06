@@ -586,6 +586,11 @@ pub(super) fn bed_rest_wanted(view: &AgentView<'_>, content: &Content, hours: u8
     view.me.stress >= view.me.stress_shaken || serious_injury_mending(view)
 }
 
+fn scouting_the_boss_way(view: &Deliberation, content: &Content) -> bool {
+    view.mind.intention.as_ref().is_some_and(|intention| content.methods[intention.method.index()].considerations.iter()
+        .any(|weighted| content.runtime.input(weighted.consideration) == Input::BossNavigationNeeded))
+}
+
 pub(super) fn serious_injury_mending(view:&AgentView<'_>)->bool {
     view.me.injuries.iter().any(|injury|injury.severity>=2 && !injury.permanent
         && injury.mends.is_some_and(|until|until>now(view)) && (injury.treated || !injury.needs_treatment))
@@ -1410,7 +1415,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         acts.push(Act::SetSkillSlot { slot, skill });
     }
     equip_owned_weapon(view, content, &mut acts);
-    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content) || serious_injury_mending(view)
+    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content) || serious_injury_mending(view) && !scouting_the_boss_way(view, content)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
     // Recovery takes the episode, while meals and carried remedies still happen in passing.
     let passing_upkeep = needs_rest || view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some();

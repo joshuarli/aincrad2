@@ -204,6 +204,10 @@ Rejected: a mending serious injury no longer sends anyone to bed (boss-room scou
 hour-long forays, and floors from 9 on waited 3 to 4 days from the field boss to the first call). Floor 8 fell on days
 26 and 32 against 38, but the climb outran levelling: both seeds stalled at floor 10, whose best stood at level 12 to
 13, with about 1,430 dead against 890.
+Kept: a scout of the way to the boss goes on with a mending serious injury while everyone else still rests until it
+mends. The ten-floor screen cleared floor 10 on every seed 6 to 12 days sooner, median day 44 against 52.5, with median
+272 dead against 268. Seed 601 cleared floor 17 on day 98 against floor 16 on day 94 with 1,028 dead against 931; seed
+603 cleared floor 14 on day 86 against 83 and not floor 15, whose field boss 22 raids of one or two fled.
 
 ## Now: a fast simulation (paused by D228)
 

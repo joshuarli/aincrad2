@@ -207,6 +207,27 @@ mod tests {
         assert!(candidates.iter().find(|candidate| candidate.id == 1).unwrap().allowed, "independent discovery still has useful ground to explore");
     }
 
+    #[test]
+    fn a_boss_room_scout_goes_on_with_a_mending_serious_injury() {
+        use a2_protocol::InjuryStatus;
+        let (mut content, mut actor) = boss_scout_fixture();
+        actor.here.routes.retain(|way| way.to != LocationId(2));
+        actor.beliefs.retain(|held| held.fact.kind != FactKindId(0));
+        let sprain = InjuryStatus {part:1,part_name:"ankle".into(),wound:Some("sprain".into()),severity:2,permanent:false,needs_treatment:false,treated:true,open:false,dressing:0,infected:false,severable:false,prosthetic:None,limb:None,mends:Some(SimTime(5000)),support_until:None};
+        let turns = |actor: &mut Observation, content: &mut Content| {
+            actor.me.injuries.clear();
+            actor.mind = crate::agent::fixtures::review(actor, content);
+            let sound = decide(actor, content).action;
+            actor.me.injuries.push(sprain.clone());
+            (sound, decide(actor, content).action)
+        };
+        let (sound, hurt) = turns(&mut actor, &mut content);
+        assert_eq!(hurt, sound, "a scout of the boss room keeps to the labyrinth with a mending injury");
+        content.methods[0].considerations.retain(|weighted| weighted.consideration != ConsiderationId(3));
+        let (sound, hurt) = turns(&mut actor, &mut content);
+        assert_ne!(hurt, sound, "anyone else rests while a serious injury mends");
+    }
+
     fn navigation_need(actor: &Observation, content: &mut Content) -> i32 {
         let observed = subjective(actor, content);
         input(&Deliberation::new(&observed, content), content, Input::BossNavigationNeeded, None)

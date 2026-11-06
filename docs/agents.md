@@ -200,7 +200,8 @@ until the next week. When a floor boss falls, each living holder of Clear Boss w
 `raid-min-level` and absent gets a `clear-missed` event.
 
 **Emergencies** are not goals. HP at or below `emergency-hp`, fatigue at or above `emergency-fatigue`, a spent
-hunt fatigue budget or a serious injury mending needs rest. Any of these preempts plans and obligations with a
+hunt fatigue budget or a serious injury mending needs rest, except that a scout of the way to the boss (whose
+method weighs `boss-navigation-needed`) goes on with a mending injury. Any of these preempts plans and obligations with a
 fixed Recover routine (rest at the inn here, or travel toward the nearest known safe town) and does not displace
 the current intention, which resumes afterwards, so survival does not erode plan persistence. Recovery uses a
 visible inn quote and the actual wallet. When short, the controller sells just enough owned stack goods at
