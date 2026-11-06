@@ -178,6 +178,12 @@ floor 14 lost two mustered raids of four that way on day 94). Floors 9 to 14 fel
 floor 15 on day 98 on both, with the dead through day 100 at 871 and 776 against 795 and 767, the rise mostly on
 floor 15. The ten-floor screen's median clear days for floors 3 to 9 came 0.5 to 2.5 days sooner, floor 10 fell
 within 60 days on seven seeds against six, and median dead was 265.5 against 289.5.
+Now a mustered raid takes its boss at the first attempt, but on floors 8 to 15 of seed 601 only 14 of 73 calls
+mustered: 50 musters of 142 had too few signed, 13 too few present, and 98 of 542 signers were busy at their
+muster. Rejected: a raider standing at a muster that has begun no longer weighs another plan against it (floor 14's
+first caller went party hunting at his own muster). Seed 603's floor 8 fell on day 53 against 44 and its floor 13
+on day 93 against 80, with seed 601 within 2 days of main; raids mustered more often (55 against 34) and took two
+attempts where one had done.
 
 ## Now: a fast simulation (paused by D228)
 
