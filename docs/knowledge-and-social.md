@@ -806,7 +806,7 @@ the `hunts` together and a `loot_cursor`.
   than two members dissolves; when the leader leaves the lowest-ID member leads. Leaving is
   chronicled (`party-left`) with the hunts made and whether it ended the party (`came-apart`).
 - **Dungeon company.** Native scouting adds `dungeon-caution-by-companions` to subjective
-  labyrinth danger (two levels alone, one companion one, two or more none); only perceived
+  labyrinth danger (one level alone, none with any companion); only perceived
   members of the active party or raid count.
 - **Joining mid-episode.** An accepted invite to a party in an episode takes effect at its next
   wake; the joiner `wait`s.

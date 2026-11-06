@@ -277,8 +277,8 @@ curve "readiness-met" {
 
 // Dungeon solitude adds enemy levels; only companions actually alongside help.
 curve "dungeon-caution-by-companions" {
-    point 0 2
-    point 1 1
+    point 0 1
+    point 1 0
     point 2 0
 }
 

@@ -192,6 +192,10 @@ Kept: a raider buys the way to the room of the boss they stand before, which the
 scouted for days (seed 601's floor 12 waited 4 days from its field boss to the first call). Seed 601 cleared floor 15 on
 day 95 against 98 with 833 dead against 871; seed 603 cleared it on day 99 against 98, gaining on floors 3 to 9 and
 losing on 10 to 13, with 762 dead against 776. The ten-floor screen cleared floor 10 on eight seeds against seven.
+Kept: a lone scout in a boss labyrinth takes one level of caution and none with any companion, against two and one
+(seed 603's floor 13 scout went alone with two). Seed 601 cleared floor 16 on day 94 against floor 15 on day 95, with
+931 dead against 833; seed 603 cleared floor 16 on day 98 against floor 15 on day 99, with 853 dead against 762. The
+ten-floor screen cleared floor 10 on every seed sooner, median day 52.5 against 57, with median 268 dead against 263.
 
 ## Now: a fast simulation (paused by D228)
 
