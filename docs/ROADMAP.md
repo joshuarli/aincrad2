@@ -149,6 +149,19 @@ it on day 109). Main's seed 601 stalled the same way on floor 13 (49 attempts, m
 that flees a boss going on attacking it instead of training, floors 11 to 20, which take two to four times D207's
 days, and the dead on floors 8 to 10.
 
+Kept: a boss that turned a company back is held to ask one level more than the strongest of it (`boss-turned-back`).
+Field-boss attempts fell from 49 to 1 on seed 601's floor 13 and from 8 to 1 on floor 18; the ten-floor screen
+cleared every floor on the same days (median dead 294 against 286), and at twenty floors seed 603 cleared floor 18
+on day 140 against floor 17 on day 131, while seed 601's floors moved 6 days either way.
+
+On floors 11 to 19 a floor boss falls on its first attack; the days go before it. On seed 601's floor 14 the
+field boss fell on day 93, a scout reached the last labyrinth level on day 95, the first raid was called on day 97
+and the boss fell on day 102. Between the first call and the first attack lie 1 to 8 days and 6 to 41 calls;
+of 153 raids that mustered on seed 601 only 43 reached a boss room, and raiders leave a formed raid in the minute
+they choose to go on with it (16 of 23 departures on days 93 to 102). Rejected: keeping a formed raid over another
+signup for the same boss. Calls and musters rose (seed 601's floor 11: 67 and 23 against 41 and 12) but each floor
+still saw one attack, and floors 9 to 13 fell 2 to 6 days later on both seeds.
+
 ## Now: a fast simulation (paused by D228)
 
 **Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
