@@ -184,6 +184,10 @@ muster. Rejected: a raider standing at a muster that has begun no longer weighs 
 first caller went party hunting at his own muster). Seed 603's floor 8 fell on day 53 against 44 and its floor 13
 on day 93 against 80, with seed 601 within 2 days of main; raids mustered more often (55 against 34) and took two
 attempts where one had done.
+Rejected: a caller short of the boss's raid minimum takes on an applicant it would refuse for a weak pitch.
+Seed 601 matched main floor for floor; seed 603 fell behind from floor 4, cleared floor 14 on day 92 against 90 and
+not floor 15 against day 98, with 810 dead against 776. Its floor 8 mustered 21 of 41 calls against 3 of 19 but took 5
+attempts: a raid filled with ill-suited hands loses.
 
 ## Now: a fast simulation (paused by D228)
 
