@@ -167,6 +167,13 @@ floors 9 to 14 on 4 to 23 calls against 7 to 41, with the dead through day 100 a
 and 753. The ten-floor screen's median clear days for floors 4 to 9 came 1 to 3 days sooner, floor 10 fell within 60 days on five seeds
 against none, with median dead 290 against 294.
 
+A floor now takes 7 to 8 days. On floor 14 the labyrinth takes 3 of them: a lone scout learns about one level a
+day, because a pit's sprain puts them in bed for about 28 hours. Rejected: more caution entering a dungeon alone
+or with one companion. Floor 8 fell on days 56 and 54 against 46 and 47, and floor 12 on days 94 and 91 against
+80 and 79. Rejected: a boss scout taking a company of three into a labyrinth level they have not learned whenever
+anyone is at hand. Floors 8 to 12 fell 4 to 8 days later on both seeds, and the dead through day 100 were 704 and
+696 against 795 and 767, on fewer floors.
+
 ## Now: a fast simulation (paused by D228)
 
 **Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
