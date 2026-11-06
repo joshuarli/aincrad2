@@ -2290,3 +2290,10 @@ and at twenty floors a vain challenger who kept losing stayed at a dislike of -1
 is among their agreements and its window ended less than a day ago. Over 150 days at twenty floors the two seeds
 fought 18 and 26 duels, the largest fame was about 1.2 million, and nothing overflowed. *Reversed by* rivals who
 should duel more often than this allows.
+
+### D249 — Deaths are a floor, not a ceiling
+
+Owner decision, 2026-11-06. Aincrad is meant to be hard: about 4,000 dead by the last floor (D207) is the least the
+world should kill, not a figure to tune survival down to, and a world with fewer living people also runs faster. The
+tuning gates hold pace; deaths count only against a world that kills fewer than D207's 4,000 pro rata, and no change
+is kept because it saves lives. *Reversed by* an owner decision.

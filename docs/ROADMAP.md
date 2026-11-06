@@ -48,16 +48,16 @@ little, and fewer bytes per world is what would let more run at once.
 The world is tuned up to a hundred floors in steps ([D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)),
 each tuned at its own scale before the next, with the ten-floor screen rerun for every change so nothing smaller
 regresses. Tuning ends when step 6 passes or when what remains is an owner decision (D207's pace, the death
-budget, or easier battles).
+budget, or easier battles). Deaths are a floor, not a ceiling ([D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling)).
 
 | step | floors | days | seeds | gate |
 |---|---|---|---|---|
-| 1 | 10 | 60 and 120 | 8 and 4 | floors 1 to 10 on the D207 curve; about 40 deaths a floor |
-| 2 | 20 | 150 | 2 | floor 20 by about day 90; deaths after day 80 at most about 6 a day |
-| 3 | 35 | about 200 | 2 | on the curve; deaths within the budget pro rata; no crash or overflow |
+| 1 | 10 | 60 and 120 | 8 and 4 | floors 1 to 10 on the D207 curve; at least about 40 deaths a floor |
+| 2 | 20 | 150 | 2 | floor 20 by about day 90; deaths at least the budget pro rata |
+| 3 | 35 | about 200 | 2 | on the curve; deaths at least the budget pro rata; no crash or overflow |
 | 4 | 50 | about 260 | 2 | as step 3 |
 | 5 | 75 | about 450 | 1 | as step 3, later floors slowing toward about 9 days each |
-| 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with about 4,000 dead |
+| 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with at least about 4,000 dead |
 
 Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seeds takes about 68 minutes at
 25 GiB on two workers. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
