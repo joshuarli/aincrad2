@@ -158,9 +158,14 @@ On floors 11 to 19 a floor boss falls on its first attack; the days go before it
 field boss fell on day 93, a scout reached the last labyrinth level on day 95, the first raid was called on day 97
 and the boss fell on day 102. Between the first call and the first attack lie 1 to 8 days and 6 to 41 calls;
 of 153 raids that mustered on seed 601 only 43 reached a boss room, and raiders leave a formed raid in the minute
-they choose to go on with it (16 of 23 departures on days 93 to 102). Rejected: keeping a formed raid over another
-signup for the same boss. Calls and musters rose (seed 601's floor 11: 67 and 23 against 41 and 12) but each floor
-still saw one attack, and floors 9 to 13 fell 2 to 6 days later on both seeds.
+they choose to go on with it (16 of 23 departures on days 93 to 102). Keeping a formed raid over another signup
+for the same boss alone raised calls and musters (seed 601's floor 11: 67 and 23 against 41 and 12) but each floor
+still saw one attack, and floors 9 to 13 fell 2 to 6 days later on both seeds. Kept with it: a raider whose next
+step is the raid's waits out its leader's errands, though not a leader gone hunting or exploring, and eats in
+passing rather than leaving to cook. Floor 14 fell on day 95 against 102 on seed 601 and 94 against 99 on seed 603,
+floors 9 to 14 on 4 to 23 calls against 7 to 41, with the dead through day 100 at 795 and 767 against about 776
+and 753. The ten-floor screen's median clear days for floors 4 to 9 came 1 to 3 days sooner, floor 10 fell within 60 days on five seeds
+against none, with median dead 290 against 294.
 
 ## Now: a fast simulation (paused by D228)
 
