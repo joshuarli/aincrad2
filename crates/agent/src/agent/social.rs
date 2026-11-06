@@ -1535,6 +1535,11 @@ mod tests {
         assert!(!staying.acts.contains(&Act::LeaveParty));
         assert!(staying.acts.contains(&Act::Withdraw { commitment: CommitmentId(3) }));
         assert!(matches!(staying.action, Action::Wait { .. }));
+        let mut leader_busy = follower.clone();
+        leader_busy.me.raid.as_mut().unwrap().next_action = Some(Action::Rest { hours: 1 });
+        let waiting = decide(&leader_busy, &content);
+        assert!(!waiting.acts.contains(&Act::LeaveParty), "a raider whose own next step is the raid's waits out the leader's errand");
+        assert!(matches!(waiting.action, Action::Wait { .. }));
     }
 
     #[test]

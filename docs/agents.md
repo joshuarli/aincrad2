@@ -316,7 +316,9 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
   training proposes an invite, attends that exact agreement, then travels and hunts; refusal, expiry or break is a
   plan failure. A formed raid's member can choose `continue-formed-raid` without a new meeting (its gate uses the
   actor's own raid membership and readiness level). A signup for the boss of the raid one is already in is served by
-  that raid: it neither takes a follower out of the raid nor is attended, and is withdrawn while its meeting is ahead. For a follower holding Clear Boss, an advertised first hop
+  that raid: it neither takes a follower out of the raid nor is attended, and is withdrawn while its meeting is ahead.
+  A raider whose own next step is the raid's (the road to its boss room, or the fight there) stays with the raid
+  through its leader's errands, though not a leader gone hunting or exploring, and a hungry raider eats in passing rather than leaving the raid to cook. For a follower holding Clear Boss, an advertised first hop
   along its known route to the raid's boss, or a fight at that room, adds that goal's priority to the value of
   staying.
 - **Discovery** of a labyrinth frontier can invite company, attend the exact response, recruit again if needed,

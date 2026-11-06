@@ -405,9 +405,8 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         };
         let staying=attachment+i32::from(content.tuning.method_margin)
             +raid_progress.max(preparation).max(dungeon_goal_progress_value(view,content,action));
-        // Whoever's own next step is their raid's business does not leave it over the road its
-        // leader takes or a pause on the way: the plan they would leave for is the raid's own.
-        let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
+        let leader_turned_from_raid = matches!(action, Action::Hunt { .. } | Action::Explore);
+        let led = view.me.raid.is_some() && !leader_turned_from_raid && raid_goal_progress_value(view, content, &planned) > 0;
         if !compatible && !led && alternative > staying { return true; }
     }
     view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
@@ -1430,7 +1429,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     if group_follower(view) && !acts.contains(&Act::LeaveParty) {
         // A follower cannot cook on the company's time, so one whose meal is long gone, in a place with a fire, leaves it to eat.
-        if content.locations[view.me.location.index()].safe && !health_emergency(view, content) {
+        if view.me.raid.is_none() && content.locations[view.me.location.index()].safe && !health_emergency(view, content) {
             let mut leaving = acts.clone();
             leaving.push(Act::LeaveParty);
             if let Some(action) = super::life::cook_first(view, content, &mut leaving) { return finish_decision(view, content, leaving, action, capture, false); }

@@ -718,6 +718,24 @@ mod tests {
     }
 
     #[test]
+    fn a_hungry_party_follower_leaves_to_cook_but_a_raider_waits_with_the_raid() {
+        let (content, table) = laid();
+        let (mut content, actor, _, [bannock, _]) = with_a_fire(&content, &table);
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0, field: false, raid_min_level: 0, raid_min_size: 0 });
+        let others = vec![actor.me.id, PlayerId(actor.me.id.0 + 1), PlayerId(actor.me.id.0 + 2)];
+        let mut follower = actor.clone();
+        follower.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: others[1], members: others.clone(), next_action: Some(Action::Wait { minutes: 30 }) });
+        let leaving = crate::agent::fixtures::decide(&follower, &content);
+        assert!(leaving.acts.contains(&Act::LeaveParty));
+        assert_eq!(Some(leaving.action), make(bannock));
+        let mut raider = actor.clone();
+        raider.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: others[1], members: others, next_action: Some(Action::Wait { minutes: 30 }) });
+        let waiting = crate::agent::fixtures::decide(&raider, &content);
+        assert!(!waiting.acts.contains(&Act::LeaveParty));
+        assert!(matches!(waiting.action, Action::Wait { .. }));
+    }
+
+    #[test]
     fn two_alike_but_for_a_passing_mark_cook_and_eat_differently_and_only_the_marked_take_the_comfort() {
         use a2_content::{DishDef, FoodGroup, IngredientNeed, Made, RecipeDef, SoothingDef, Station};
         let (content, table) = laid();
