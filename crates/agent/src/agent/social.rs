@@ -1507,6 +1507,37 @@ mod tests {
     }
 
     #[test]
+    fn a_raider_called_to_another_muster_on_the_same_boss_stays_and_withdraws_that_signup() {
+        let mut content = pack();
+        content.goals[0].name = "clear-boss".into();
+        content.goals[0].complete = "boss-defeated".into();
+        for (id, location) in [(0, 2), (1, 1)] {
+            content.bosses.push(BossDef { id: BossId(id), name: format!("boss {id}"), location: LocationId(location), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
+        }
+        content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "formed-raid-member".into(), input: "formed-raid-member".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.methods[0].name = "continue-formed-raid".into();
+        content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
+        let mut follower = view();
+        follower.me.level = 8;
+        follower.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: PlayerId(1), members: (0..6).map(PlayerId).collect(), next_action: Some(Action::Travel { to: LocationId(2) }) });
+        follower.mind = review(&follower, &content);
+        let soon = SimTime(follower.time.day * MINUTES_PER_DAY + follower.time.minute_of_day - T0_MINUTE_OF_DAY + 20);
+        let signup = |boss| CommitmentStatus { id: CommitmentId(3), proposer: PlayerId(4), recipient: PlayerId(4), proposal: Proposal::RaidSignup { boss: BossId(boss) }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: follower.me.id, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(Window { start: soon, end: SimTime(soon.0 + 300) }), location: Some(LocationId(1)) };
+        let mut elsewhere = follower.clone();
+        elsewhere.commitments.push(signup(1));
+        assert!(decide(&elsewhere, &content).acts.contains(&Act::LeaveParty), "a promise to another boss's muster still takes a follower away");
+        let mut same_boss = follower.clone();
+        same_boss.commitments.push(signup(0));
+        let staying = decide(&same_boss, &content);
+        assert!(!staying.acts.contains(&Act::LeaveParty));
+        assert!(staying.acts.contains(&Act::Withdraw { commitment: CommitmentId(3) }));
+        assert!(matches!(staying.action, Action::Wait { .. }));
+    }
+
+    #[test]
     fn a_kept_signup_that_did_not_form_a_raid_fails_before_the_boss_trip() {
         for organizing in [true, false] {
             let (content, mut actor) = raid_planning_fixture();

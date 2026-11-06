@@ -315,7 +315,8 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
   and discover instead. An organizer must know a complete route to the boss room before announcing a raid. Party
   training proposes an invite, attends that exact agreement, then travels and hunts; refusal, expiry or break is a
   plan failure. A formed raid's member can choose `continue-formed-raid` without a new meeting (its gate uses the
-  actor's own raid membership and readiness level). For a follower holding Clear Boss, an advertised first hop
+  actor's own raid membership and readiness level). A signup for the boss of the raid one is already in is served by
+  that raid: it neither takes a follower out of the raid nor is attended, and is withdrawn while its meeting is ahead. For a follower holding Clear Boss, an advertised first hop
   along its known route to the raid's boss, or a fight at that room, adds that goal's priority to the value of
   staying.
 - **Discovery** of a labyrinth frontier can invite company, attend the exact response, recruit again if needed,

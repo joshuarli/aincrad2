@@ -251,6 +251,20 @@ pub(super) fn leads_company(view: &AgentView<'_>) -> bool {
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader == view.me.id && party.members.len() > 1)
 }
 
+pub(super) fn signup_served_by_own_raid(view: &AgentView<'_>, commitment: &CommitmentStatus) -> bool {
+    matches!(commitment.proposal, Proposal::RaidSignup { boss } if view.me.raid.as_ref().is_some_and(|raid| raid.boss == boss))
+}
+
+fn withdraw_signups_served_by_own_raid(view: &AgentView<'_>, acts: &mut Vec<Act>) {
+    let before_muster = view.commitments.iter().filter(|commitment| signup_served_by_own_raid(view, commitment)
+        && commitment.window.as_ref().is_some_and(|window| now(view) < window.start)
+        && commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending));
+    for commitment in before_muster {
+        if acts.len() == MAX_ACTS_PER_TURN { return; }
+        acts.push(Act::Withdraw { commitment: commitment.id });
+    }
+}
+
 pub(super) fn group_follower(view: &AgentView<'_>) -> bool {
     view.me.raid.as_ref().is_some_and(|raid| raid.leader != view.me.id)
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader != view.me.id)
@@ -398,6 +412,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     }
     view.commitments.iter().filter(|commitment| !matches!(commitment.proposal,Proposal::Membership)&&matches!(commitment.state, CommitmentState::Accepted | CommitmentState::Active))
         .filter(|commitment| commitment.obligations.iter().any(|obligation| obligation.player == view.me.id && obligation.state == ObligationState::Pending))
+        .filter(|commitment| !signup_served_by_own_raid(view, commitment))
         .any(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
             let Some(window) = &commitment.window else { return false; };
@@ -1389,6 +1404,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     let policy = policy(view, content);
     if policy != view.me.policy { acts.push(Act::SetPolicy { policy }); }
     if leaves_group(view, content) { acts.push(Act::LeaveParty); }
+    withdraw_signups_served_by_own_raid(view, &mut acts);
     if let Some(career) = &view.mind.career
         && let Some(skill) = content.careers[career.index()].slot.filter(|id| !content.is_retired(*id))
         && let Some(slot) = skill_slot(view, skill) {
@@ -1448,6 +1464,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     let alternative = view.mind.intention.as_ref().map_or(0, |i| i.utility);
     let mut due: Vec<_> = view.commitments.iter().filter(|c| matches!(c.state, CommitmentState::Accepted | CommitmentState::Active))
+        .filter(|c| !signup_served_by_own_raid(view, c))
         .map(|c| (c, obligation_score(view, content, c, alternative))).filter(|(_, score)| score.due).collect();
     // Work taken on with the customer's piece and materials already in hand is done first,
     // whatever else the day had in it: it is no longer a meeting to be weighed, and a
