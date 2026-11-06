@@ -356,7 +356,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     }
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
     let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else if let Proposal::Lesson {recipe,fee,..}=proposal {super::life::lesson_value(view,content,*recipe,*fee,Some(message.from))}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
-        +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0};
+        +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0}
+        +if gives_unknown_standing_boss_room(view,content,proposal) {boss_goal_priority(view,content)}else{0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     // What the person holds the proposer to be, from their own incidents of them, for or against.
     terms.extend(a2_model::impression::weighed(view.me.impressions,&content.impressions,message.from,a2_content::ImpressionHook::Reply)
@@ -453,6 +454,13 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
 fn paid_navigation_purchase(content:&Content,give:&Bundle,want:&Bundle)->bool {
     !give.goods.is_empty()&&give.goods.iter().all(|good|matches!(good,Good::Fact {fact} if matches!(content.runtime.fact_name(fact.kind),Some(FactName::LocationExists|FactName::Route))))
         &&want.goods.iter().all(|good|matches!(good,Good::Col {..}))&&want.goods.iter().any(|good|matches!(good,Good::Col {amount} if *amount>0))
+}
+
+fn gives_unknown_standing_boss_room(view:&AgentView<'_>,content:&Content,proposal:&Proposal)->bool {
+    let Proposal::Exchange {give,want,..}=proposal else {return false;};
+    let (Some(boss),Some(exists))=(super::routes::standing_boss(view,content),content.runtime.fact(FactName::LocationExists)) else {return false;};
+    let room=FactRef {kind:exists,a:u32::from(boss.location.0),b:0};
+    paid_navigation_purchase(content,give,want)&&!usable_navigation(view,content,&room)&&give.goods.contains(&Good::Fact {fact:room})
 }
 
 fn usable_navigation(view:&AgentView<'_>,content:&Content,fact:&FactRef)->bool {
@@ -850,6 +858,20 @@ mod tests {
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
         actor.beliefs.push(zone_belief(9, 5));
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn a_raider_buys_the_way_to_the_boss_room_they_mean_to_clear() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.facts[0].price=40;content.facts[2].price=60;content.tuning.proposal_threshold=400;
+        actor.map=MapStatus::default();actor.here.routes.retain(|r|r.to!=LocationId(2));
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Fact {fact:FactRef {kind:FactKindId(0),a:2,b:0}},Good::Fact {fact:FactRef {kind:FactKindId(2),a:0,b:2}}]},want:Bundle {goods:vec![Good::Col {amount:100}]},at:actor.me.location,window:window(&subjective(&actor,&mut content),&content)};
+        actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(proposal),via:None,appeal:0}];
+        actor.mind=review(&actor,&content);
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"at its own price the way is no bargain to someone with no boss in mind");
+        content.goals[0].complete="boss-defeated".into();actor.mind=review(&actor,&content);
+        assert!(actor.mind.goals.iter().any(|goal|goal.kind==GoalKindId(0)),"the buyer wants the boss down");
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a raider pays for the way to the room of the boss they mean to clear");
     }
 
     #[test]

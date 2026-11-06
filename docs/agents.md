@@ -571,7 +571,8 @@ for a pay; the player's own sociability for a friend, membership or meeting, and
 the priority of their wish to rise a level; ambition for a
 raid sign-up; boldness for a spar; the lesson, apprenticeship, loan, tenancy, meal, bribe and duel values from
 their own modules. A local party invitation also gains the recipient's own Discover/Clear Boss priority, bounded
-by 1000, when company helps a solitude-blocked dungeon frontier.
+by 1000, when company helps a solitude-blocked dungeon frontier. A paid sale of facts that includes the room of the boss
+the player stands before, while they do not yet hold where it is, also gains their Clear Boss priority.
 
 `risk` is the destination's danger above the player's level times `danger_level_weight` for an escort,
 `1000 − boldness` for a raid sign-up (zero when the applicant fills the player's own live raid call), 1000 for a
