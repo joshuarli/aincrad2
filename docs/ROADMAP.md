@@ -83,7 +83,7 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status, 2026-11-05, with D229 to D244: seeds 601 to 604 over 120 days clear floor 10 on days 63, 72, 85 and 66
+Status: winding down, 2026-11-07. On 2026-11-05, with D229 to D244: seeds 601 to 604 over 120 days clear floor 10 on days 63, 72, 85 and 66
 with 415 to 664 dead, about 42 to 66 a floor (days 75 to 82 and 493 to 599 with D229 to D241; days 66 to 71 and
 1,330 to 1,478 with D229 to D234). Floors 1 to 6 are within a few days of the D207 curve (seed 601: days 5, 12, 17,
 23, 30, 36 against about 7, 14, 18, 22, 26, 30); floors 7 to 10 take 6 to 8 days each against 3 to 5, and floor 8
