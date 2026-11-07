@@ -234,6 +234,11 @@ Rejected: a raid caller tells the call to those they brought a boss down with, w
 16 had four people at its ask and fourteen calls short of signers). Seed 601 cleared floor 14 on day 76 and nothing
 after; seed 603 cleared floor 16 on day 100 against 91.
 
+Main's spread at twenty floors (100 days): seeds 601, 603 and 605 to 608 clear floor 15 on days 82, 80, 86, 99, 91
+and 82 (mean 86.7) and reach floor 17, 16, 16, 15, 16 and 17, with 931 to 1,020 dead. Seed 601 is the best of six,
+and most two-seed rejections above fell inside this spread. From here a twenty-floor check runs all six seeds, three
+at a time, and is judged on the mean clear day of floors 10 to 15 and the highest floor reached, against this baseline.
+
 ## Now: a fast simulation (paused by D228)
 
 **Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
