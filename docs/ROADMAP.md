@@ -246,6 +246,9 @@ learned a third faster (`combat-skill-gain` 8). With both, the mean clear day of
 and seeds 603 and 607 reached floor 18, but on seeds 601 and 606 the floor-15 field boss, the Gorse Weaver, turned
 back 50 and 48 attempts (one each on main), mostly by one person of level 17 or 18 coming back a level stronger, and
 neither got past floor 15; the highest floor stayed at 16.0. Experience alone stalled seed 603 the same way on floor 13.
+Kept: a raid that wins its fight finishes a boss still in the room. Those stalls were one bug: a boss crippled in every
+part it acts through outlived the fight the raid won, the world recorded a retreat, and each later attempt ended at its
+first tick. Main's six seeds are unchanged by it.
 
 ## Now: a fast simulation (paused by D228)
 
