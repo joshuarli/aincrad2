@@ -224,6 +224,12 @@ on day 88 and floor 16 on day 91.
 Rejected: someone who saw the furthest fall they know of tells it to each friend elsewhere (on seed 603 people knew
 about half the falls, and 4,648 calls were refused for a fallen boss). Seed 601 cleared floor 17 on day 92 against 88;
 seed 603 cleared floor 16 on day 91 as main, most floors between a day or two later.
+Rejected: a party invitation lapses after an hour, not the six an episode may run (the three who felled floor 16 on seed
+603 spent about a third of days 80 to 90 waiting, much of it on unanswered invitations). Kept invitations fell from
+about 185,000 to 30,000 a seed; seed 601 cleared floor 15 on day 93 and seed 603 floor 14 on day 92.
+Rejected: a follower out for levels stays with a party bound for ground that trains them as well as their own. Party
+departures hardly moved (13,526 against 13,836 on seed 601); seed 601 cleared floor 17 on day 93 against 88 and seed 603
+floor 15 on day 89 and not floor 16.
 
 ## Now: a fast simulation (paused by D228)
 
