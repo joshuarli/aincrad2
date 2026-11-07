@@ -841,7 +841,9 @@ proposing to the organizer, creating obligations in one `Raid sign-up` commitmen
 already signed up reuses that meeting. Heuristic organizers tell local players not in a raid who
 meet the level ask (or are friends), then friends elsewhere not known dead and not taken to know
 the call already, each list in ascending ID: the meeting time and location, the boss location, held routes
-to the venue and confident news that preceding bosses fell. Hearing a call compels nothing, and
+to the venue and confident news that preceding bosses fell. Someone signed to a call whose muster
+has not begun passes it on as they hold it to their own friends, here or elsewhere, other than the
+caller and anyone taken to know it already. Hearing a call compels nothing, and
 recruitment does not depend on tavern gossip. The signers a person can see of a call (the pending
 attendances of a call they hold, or the people standing with the caller where they stand) weigh on
 answering it and on keeping their name on it, through the `raid-roster-seen` input

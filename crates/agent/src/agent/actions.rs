@@ -938,7 +938,11 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
 // The announcement supplies its keyed time and location facts when it resolves.
 // Everything said beside those comes from the caller's held knowledge.
 fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: LocationId) -> Option<Vec<FactRef>> {
-    let mut facts=vec![FactRef {kind:fact_kind(content,FactName::RaidMeeting)?,a:u32::from(boss.0),b:view.me.id.0},FactRef {kind:fact_kind(content,FactName::RaidMeetingLocation)?,a:u32::from(boss.0),b:view.me.id.0}];
+    call_facts(view, content, boss, at, view.me.id)
+}
+
+fn call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: LocationId, caller: PlayerId) -> Option<Vec<FactRef>> {
+    let mut facts=vec![FactRef {kind:fact_kind(content,FactName::RaidMeeting)?,a:u32::from(boss.0),b:caller.0},FactRef {kind:fact_kind(content,FactName::RaidMeetingLocation)?,a:u32::from(boss.0),b:caller.0}];
     let location=content.bosses[boss.index()].location;
     if let Some(exists)=fact_kind(content,FactName::LocationExists).and_then(|kind|view.knowledge_of(content,&FactRef {kind,a:u32::from(location.0),b:0}))
         .filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence) {facts.push(exists.fact);}
@@ -966,6 +970,22 @@ fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: Lo
     Some(facts)
 }
 
+/// The call this person has signed to and has not yet gone to, told as they hold it: its
+/// meeting time and place as the caller announced them, and what they know of the way.
+fn signed_call_facts(view: &AgentView<'_>, content: &Content) -> Option<Vec<FactRef>> {
+    if view.me.raid.is_some() { return None; }
+    view.commitments.iter().filter(|call| call.proposer != view.me.id && matches!(call.state, CommitmentState::Accepted | CommitmentState::Active)
+        && call.window.as_ref().is_some_and(|window| now(view) < window.start)
+        && call.obligations.iter().any(|duty| duty.player == view.me.id && duty.duty == ObligationDuty::Attend && duty.state == ObligationState::Pending))
+        .filter_map(|call| {
+            let Proposal::RaidSignup { boss } = call.proposal else { return None; };
+            let (window, at) = (call.window.as_ref()?, call.location?);
+            let held = |name| belief(view, content, name, u32::from(boss.0), call.proposer.0).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence);
+            if i64::from(held(FactName::RaidMeeting)?.value) != i64::from(window.start.0) || held(FactName::RaidMeetingLocation)?.value != i32::from(at.0) { return None; }
+            Some((call.id, call_facts(view, content, boss, at, call.proposer)?))
+        }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
+}
+
 pub(super) fn raid_recruit(view:&Deliberation,content:&Content,player:&PerceivedPlayer)->bool {
     use crate::instrumentation::{Stage,Reason as R};
     let refusal=if player.player==view.me.id {Some(R::NoNeed)}else if player.raid.is_some() {Some(R::AlreadyGrouped)}
@@ -979,13 +999,13 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
     // Instant acts resolve in order. A call queued before these messages creates
     // the facts they tell, so local recruits need not wait for the next episode.
     let facts=raid_recruitment_facts(view,content).or_else(||acts.iter().find_map(|act|if let Act::AnnounceRaid {boss,at,..}=act {raid_call_facts(view,content,*boss,*at)}else{None}));
-    let Some(facts)=facts else {return;};
-    let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player|player.player).collect();
+    let (facts,calling)=match facts {Some(facts)=>(facts,true),None=>match signed_call_facts(view,content) {Some(facts)=>(facts,false),None=>return}};
+    let mut players: Vec<_> = if calling {view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player|player.player).collect()} else {Vec::new()};
     players.sort();
     // Friendship permits remote contact, but supplies no remote level or availability.
     // The friend receives the call's facts and still weighs their own signup.
     let mut friends:Vec<_>=view.relationships.iter().filter(|edge|edge.friend&&!edge.dead).map(|edge|edge.player)
-        .filter(|player|*player!=view.me.id&&!known_dead(view,*player)&&!view.here.players.iter().any(|seen|seen.player==*player)
+        .filter(|player|*player!=view.me.id&&!known_dead(view,*player)&&player.0!=facts[0].b&&(!calling||!view.here.players.iter().any(|seen|seen.player==*player))
             &&!facts.iter().all(|fact|super::presumes_viewer_fact(view,content,*player,fact))).collect();
     friends.sort();friends.dedup();players.extend(friends);
     for player in players {
@@ -1670,6 +1690,27 @@ mod tests {
             Some(*to)
         } else {None}).collect();
         assert_eq!(recipients, vec![PlayerId(1), friend], "the local recruit keeps priority and the remote company friend receives the same live call");
+    }
+
+    #[test]
+    fn a_signer_passes_the_call_on_to_friends_until_it_gathers() {
+        let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+        let (caller, friend) = (PlayerId(7), PlayerId(32));
+        actor.me.group = None;
+        let call = &mut actor.commitments[0];
+        call.proposer = caller;call.recipient = caller;
+        call.obligations.insert(0, ObligationStatus {player:caller,duty:ObligationDuty::Attend,state:ObligationState::Pending});
+        let added=actor.beliefs.len()-2;
+        for belief in &mut actor.beliefs[added..] {belief.fact.b=caller.0;}
+        let mut caller_tie = actor.relationships[0].clone();caller_tie.player = caller;actor.relationships.insert(0, caller_tie);
+        let told = |actor:&Observation, content:&mut Content| {
+            let held=subjective(actor,content);let mut acts=Vec::new();
+            recruit_raid(&Deliberation::new(&held,content),content,&mut acts);
+            acts.iter().filter_map(|act|if let Act::Tell {to,facts,..}=act {Some((*to,facts[0].fact.b))}else{None}).collect::<Vec<_>>()
+        };
+        assert_eq!(told(&actor,&mut content), vec![(friend,caller.0)], "the signer tells a friend the caller's call, and not the caller");
+        actor.commitments[0].window = Some(Window {start:SimTime::ZERO,end:SimTime(360)});
+        assert!(told(&actor,&mut content).is_empty(), "a call whose muster has begun is not passed on");
     }
 
     #[test]
