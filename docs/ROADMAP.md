@@ -238,6 +238,9 @@ Main's spread at twenty floors (100 days): seeds 601, 603 and 605 to 608 clear f
 and 82 (mean 86.7) and reach floor 17, 16, 16, 15, 16 and 17, with 931 to 1,020 dead. Seed 601 is the best of six,
 and most two-seed rejections above fell inside this spread. From here a twenty-floor check runs all six seeds, three
 at a time, and is judged on the mean clear day of floors 10 to 15 and the highest floor reached, against this baseline.
+Rejected on six seeds: a boss is tried a level under its own ask until it has turned someone back (every floor boss
+fell at its first attempt, often to three people). The mean clear day of floors 10 to 15 went from 61.7 to 84.2 and
+the highest floor from 16.2 to 12.3; seed 601 stopped at floor 9.
 
 ## Now: a fast simulation (paused by D228)
 
