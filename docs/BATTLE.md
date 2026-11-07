@@ -905,7 +905,9 @@ briefing: what they hold, or were told at the muster place.
   schedules a `BossReset` after `boss-reset-minutes`, which restores the boss fully; a
   later failed attempt restarts the wait.
 - *Occupancy.* A second group cannot start an attempt while one is under way
-  (`Failure::BossEngaged`); after a failed attempt the room is open at once. A nerve
+  (`Failure::BossEngaged`); after a failed attempt the room is open at once, and an
+  attempt interrupted or ended by death before its fight settles, with nobody left
+  at it, frees the room and schedules the `BossReset` its start had cancelled. A nerve
   level of 4 bars the attempt. A raid is announced `raid-notice-minutes` ahead, and a
   member's reason to stay includes `obligation-base`.
 

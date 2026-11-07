@@ -182,6 +182,17 @@ impl World {
         self.settle_boss_attempt(id,boss.id,members,episode,raid,prepared,attempt,fight,engaged,*outcome);
     }
 
+    pub(crate) fn release_unfought_boss(&mut self,player:PlayerId,activity:&crate::state::Activity) {
+        if !matches!(activity.action,a2_protocol::Action::FightBoss) {return;}
+        let Some(boss)=self.bosses.iter().position(|state|state.engaged_by==Some(player)) else {return;};
+        if self.active_encounters.iter().any(|encounter|encounter.id.episode==activity.id&&!encounter.settled) {return;}
+        if self.players.iter().any(|other|other.id!=player&&other.is_alive()&&other.activity.as_ref().is_some_and(|held|held.id==activity.id)) {return;}
+        let boss=self.content.bosses[boss].id;
+        self.bosses[boss.index()].engaged_by=None;
+        self.unschedule(|event|matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
+        self.schedule(SimTime(self.time.0.checked_add(u32::from(self.content.tuning.boss_reset_minutes)).expect("reset time fits")),EventKind::BossReset {boss});
+    }
+
     pub(crate) fn settle_boss_attempt(&mut self,id:PlayerId,boss_id:BossId,members:Vec<PlayerId>,episode:EpisodeId,raid:Option<RaidId>,prepared:Vec<(u16,i32,Permille)>,attempt:EventId,fight:FightId,engaged:crate::combat::Engaged,outcome:a2_battle::Outcome) {
         let boss=self.content.bosses[boss_id.index()].clone();
         let location=boss.location;
@@ -600,6 +611,36 @@ pub(crate) mod tests {
             assert_eq!(world.apply(PlayerId(1),fight).action_failure,Some(Failure::BossEngaged));
             assert!(world.players[1].activity.is_none());assert_eq!(world.bosses[0].attempts,2);
         }
+    }
+
+    #[test]
+    fn an_attempt_interrupted_before_its_fight_frees_the_room_and_lets_the_boss_recover() {
+        let mut world=chamber(2);
+        std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;
+        world.queue.clear();world.decision_queue.clear();
+        world.bosses[0].engaged_by=None;world.bosses[0].hp=1250;world.bosses[0].phase=1;
+        world.schedule(SimTime(60),EventKind::BossReset {boss:LORD});
+        let fight=Turn {acts:Vec::new(),action:Action::FightBoss};
+        assert_eq!(world.apply(PlayerId(0),fight.clone()).action_failure,None);
+        world.interrupt_activity_for_live_combat(PlayerId(0));
+        assert_eq!(world.bosses[0].engaged_by,None,"nobody is fighting the boss once the attempt is cut off");
+        let recovered=SimTime(world.time.0+u32::from(world.content.tuning.boss_reset_minutes));
+        world.run_until(recovered);
+        assert_eq!(world.bosses[0].phase,0,"the boss left alone recovers from the earlier attempt");
+        assert_eq!(world.apply(PlayerId(1),fight).action_failure,None);
+    }
+
+    #[test]
+    fn a_party_whose_leader_is_cut_off_keeps_the_room_for_the_rest_of_its_attempt() {
+        let mut world=chamber(3);
+        std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;
+        world.queue.clear();world.decision_queue.clear();world.bosses[0].engaged_by=None;
+        company(&mut world);
+        let fight=Turn {acts:Vec::new(),action:Action::FightBoss};
+        assert_eq!(world.apply(PlayerId(0),fight).action_failure,None);
+        assert!(world.players[1].activity.as_ref().is_some_and(|held|matches!(held.action,Action::FightBoss)));
+        world.interrupt_activity_for_live_combat(PlayerId(0));
+        assert_eq!(world.bosses[0].engaged_by,Some(PlayerId(0)),"the rest of the party are still at the attempt");
     }
 
     #[test]

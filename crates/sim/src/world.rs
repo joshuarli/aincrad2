@@ -358,6 +358,7 @@ impl World {
         if self.players[player.index()].scene.as_ref().is_some_and(|presence| presence.walk_of == Some(activity.id)) {
             self.stop_scene_motion(player,a2_base::SimInstant::from(self.time));
         }
+        if end!=crate::tuning_trace::EpisodeEnd::Completed {self.release_unfought_boss(player,activity);}
         self.tuning_episode_ended(player,activity,end);
     }
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
