@@ -241,6 +241,11 @@ at a time, and is judged on the mean clear day of floors 10 to 15 and the highes
 Rejected on six seeds: a boss is tried a level under its own ask until it has turned someone back (every floor boss
 fell at its first attempt, often to three people). The mean clear day of floors 10 to 15 went from 61.7 to 84.2 and
 the highest floor from 16.2 to 12.3; seed 601 stopped at floor 9.
+Rejected on six seeds: a kill pays a quarter more experience (`encounter-xp` 250), alone and with fighting skill
+learned a third faster (`combat-skill-gain` 8). With both, the mean clear day of floors 10 to 15 went from 61.7 to 58.6
+and seeds 603 and 607 reached floor 18, but on seeds 601 and 606 the floor-15 field boss, the Gorse Weaver, turned
+back 50 and 48 attempts (one each on main), mostly by one person of level 17 or 18 coming back a level stronger, and
+neither got past floor 15; the highest floor stayed at 16.0. Experience alone stalled seed 603 the same way on floor 13.
 
 ## Now: a fast simulation (paused by D228)
 
