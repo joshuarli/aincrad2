@@ -1085,6 +1085,25 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
     }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
+/// Someone who saw the furthest boss they know of fall sends word of it to each friend elsewhere
+/// they do not take to know it, so the climb's news does not wait on chance meetings.
+fn tell_friends_of_a_fall(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) {
+    let Some(kind) = fact_kind(content, FactName::BossFallen) else { return; };
+    let Some(fall) = content.runtime.boss_order().iter().rev()
+        .find_map(|boss| view.knowledge_of(content, &FactRef {kind, a: u32::from(boss.0), b: 0})
+            .filter(|held| held.value > 0 && held.confidence.get() >= content.tuning.assumption_confidence)) else { return; };
+    if fall.source != BeliefSource::Observed { return; }
+    let mut friends: Vec<_> = view.relationships.iter().filter(|edge| edge.friend && !edge.dead).map(|edge| edge.player)
+        .filter(|player| *player != view.me.id && !known_dead(view, *player) && !view.here.players.iter().any(|seen| seen.player == *player)
+            && !super::presumes_viewer_fact(view, content, *player, &fall.fact)).collect();
+    friends.sort();friends.dedup();
+    for to in friends {
+        if acts.len() >= MAX_ACTS_PER_TURN { return; }
+        if acts.iter().any(|act| matches!(act, Act::Tell { to: told, facts, .. } if *told == to && facts.iter().any(|assertion| assertion.fact == fall.fact))) { continue; }
+        acts.push(Act::Tell { to, facts: vec![Assertion {cite_source: true, fact: fall.fact.clone(), value: None}], incidents: Vec::new(), via: None });
+    }
+}
+
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
@@ -1094,6 +1113,7 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
+    tell_friends_of_a_fall(view, content, &mut turn.acts);
     // The reading asks again where the plan leads and where the frontier lies. It considers nothing
     // on the person's behalf, so none of its asking is counted as a candidate weighed.
     let used = if capture { view.uncounted(|| belief_uses(view, content, &turn.action)) } else { Vec::new() };
@@ -1750,6 +1770,27 @@ mod tests {
             assert_eq!(acts.iter().filter(|act|matches!(act,Act::Tell {to:PlayerId(1),..})).count(),1);
             assert_eq!(acts.len(),2);
         }
+    }
+
+    #[test]
+    fn a_witness_of_a_boss_fall_sends_word_to_friends_who_have_not_heard() {
+        let told = |source: BeliefSource, presumed: bool| {
+            let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+            actor.commitments.clear();
+            let fallen = FactKindId(u16::try_from(content.facts.len()).unwrap());
+            content.facts.push(FactKindDef {id:fallen,name:"boss-fallen".into(),args:vec![FactType::Boss],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:16});
+            let fall = FactRef {kind:fallen,a:0,b:0};
+            actor.beliefs.push(BeliefStatus {fact:fall.clone(),value:1,source,..zone_belief(0,0)});
+            if presumed {actor.relationships[0].presumed=vec![a2_protocol::Presumed {what:a2_protocol::PresumedWhat::Fact {fact:fall.clone(),value:1},when:SimTime::ZERO}];}
+            let held = subjective(&actor, &mut content);let mut acts = Vec::new();
+            tell_friends_of_a_fall(&Deliberation::new(&held, &content), &content, &mut acts);
+            acts.iter().filter_map(|act| if let Act::Tell {to,facts,..} = act {Some((*to, facts[0].fact.clone()))} else {None}).collect::<Vec<_>>()
+        };
+        let fall = |kind| vec![(PlayerId(32), FactRef {kind,a:0,b:0})];
+        let observed = told(BeliefSource::Observed, false);
+        assert_eq!(observed, fall(observed[0].1.kind), "a friend elsewhere hears of the fall from one who saw it");
+        assert!(told(BeliefSource::Told {source:PlayerId(9)}, false).is_empty(), "news only heard is left to ordinary gossip");
+        assert!(told(BeliefSource::Observed, true).is_empty(), "a friend taken to know it already is not told again");
     }
 
     #[test]

@@ -86,7 +86,8 @@ Notes on the core kinds (`facts.kdl`):
   opened. `zone-danger` is the characteristic level (§1). `market-price` has the rolling mean of
   recent player trades as truth, and nothing teaches it yet.
 - `boss-pattern` (per phase) and `boss-fallen` are tracked; only a fall is ever held, never
-  "still stands". `raid-meeting` and `raid-meeting-location` are keyed by boss and organizer, and
+  "still stands". Someone who saw the furthest fall they know of tells it to each friend elsewhere
+  they do not take to know it. `raid-meeting` and `raid-meeting-location` are keyed by boss and organizer, and
   their truth is that organizer's open sign-up (§10).
 - `boss-turned-back` has no truth: whoever lives through a retreat from a boss learns the highest
   level in that company, keeping a higher one already held, and holds the boss to ask one level
