@@ -212,6 +212,9 @@ Kept: a raid caller tells the call to every friend elsewhere, not only friends i
 14 waited 10 days with 13 people at its level ask and calls short of three signers). Seed 601 cleared floor 17 on day
 88 against 98 with 1,020 dead against 1,028; seed 603 cleared floor 16 on day 91 against floor 14 on day 86, with 945
 dead against 894. The ten-floor screen held: floor 10 on every seed, median day 43 against 43.5.
+Rejected: someone signed to a call passes it on to their own friends. Seed 601 cleared floor 16 on day 92 against 82
+and not floor 17 against 88; seed 603 cleared floor 15 on day 78 against 80 and not floor 16 against 91. The simulation
+ran about a tenth slower.
 
 ## Now: a fast simulation (paused by D228)
 
