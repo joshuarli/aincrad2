@@ -218,6 +218,9 @@ ran about a tenth slower.
 Rejected: a caller nobody has signed to gives up their call for a known call on the same boss that starts sooner.
 Seed 603 cleared floor 16 on day 87 against 91, but seed 601 cleared floor 14 on day 86 against 76 and nothing after,
 against floor 17 on day 88.
+Kept: a boss attempt interrupted, or whose sole holder died, before its fight settled no longer leaves the boss engaged
+for good. Seed 601 with friends told of falls lost floor 3 that way on day 8; on main's seeds nothing changes, floor 17
+on day 88 and floor 16 on day 91.
 
 ## Now: a fast simulation (paused by D228)
 
