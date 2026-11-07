@@ -982,12 +982,10 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
     let Some(facts)=facts else {return;};
     let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player|player.player).collect();
     players.sort();
-    // Friendship permits remote contact, but supplies no remote level or availability.
-    // The friend receives the call's facts and still weighs their own signup.
-    let mut friends:Vec<_>=view.relationships.iter().filter(|edge|edge.friend&&!edge.dead).map(|edge|edge.player)
+    let mut reachable_elsewhere:Vec<_>=view.relationships.iter().filter(|edge|(edge.friend||edge.memories.iter().any(|memory|memory.class.cleared_a_boss_together))&&!edge.dead).map(|edge|edge.player)
         .filter(|player|*player!=view.me.id&&!known_dead(view,*player)&&!view.here.players.iter().any(|seen|seen.player==*player)
             &&!facts.iter().all(|fact|super::presumes_viewer_fact(view,content,*player,fact))).collect();
-    friends.sort();friends.dedup();players.extend(friends);
+    reachable_elsewhere.sort();reachable_elsewhere.dedup();players.extend(reachable_elsewhere);
     for player in players {
         if acts.len() == MAX_ACTS_PER_TURN { break; }
         if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player
@@ -1689,6 +1687,10 @@ mod tests {
             }
             assert_eq!(told(&actor,&mut content),vec![PlayerId(1)],"refusal {refusal} must not create a remote recruit");
         }
+        let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+        actor.relationships[0].friend=false;
+        actor.relationships[0].memories.push(a2_protocol::MemoryStatus {kind:"boss-clear".into(),event:EventId(0),time:SimTime::ZERO,weight:100,text:String::new()});
+        assert_eq!(told(&actor,&mut content),vec![PlayerId(1),PlayerId(32)],"someone who brought down a boss with the caller hears of the call elsewhere");
         let (mut content, mut actor) = raid_caller_with_remote_company_friend();
         let mut local=actor.here.players[0].clone();local.player=PlayerId(32);local.raid=Some(RaidId(0));actor.here.players.push(local);
         assert_eq!(told(&actor,&mut content),vec![PlayerId(1)],"a friend standing here in a raid is judged as a local recruit");

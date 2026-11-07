@@ -698,9 +698,9 @@ names!(Predicate {
 /// Recognition flags preserve authored memory semantics without comparing names
 /// while an agent reviews its retained relationships.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub struct MemoryClass { pub broken: bool, pub betrayal: bool, pub witnessed_death: bool, pub refused_my_proposal: bool }
+pub struct MemoryClass { pub broken: bool, pub betrayal: bool, pub witnessed_death: bool, pub refused_my_proposal: bool, pub cleared_a_boss_together: bool }
 impl MemoryClass {
-    pub fn from_name(name: &str) -> Self { Self { broken: name.contains("broken"), betrayal: name.contains("betray"), witnessed_death: name == "party-member-died", refused_my_proposal: name == "refused-my-proposal" } }
+    pub fn from_name(name: &str) -> Self { Self { broken: name.contains("broken"), betrayal: name.contains("betray"), witnessed_death: name == "party-member-died", refused_my_proposal: name == "refused-my-proposal", cleared_a_boss_together: name == "boss-clear" } }
 }
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeStep { pub selector: Option<Selector>, pub argument: Option<StepArgument>, pub until: Option<Condition> }
