@@ -224,8 +224,12 @@ impl World {
         }
         // What the fight took from the boss stays taken until it resets.
         let total:u32=boss.phases.iter().map(|phase|phase.hp).sum();
-        self.bosses[boss.id.index()].hp=if lord.alive {u32::try_from(mul_div(i64::from(lord.vitality.max(0)),i64::from(total),i64::from(lord.vitality_max.max(1)))).expect("boss hp fits").clamp(1,total)}else{0};
-        self.bosses[boss.id.index()].life=lord.status;self.bosses[boss.id.index()].blood=Some(lord.blood);self.bosses[boss.id.index()].stabilized_ticks=lord.stabilized_ticks;self.bosses[boss.id.index()].injuries=lord.injuries.clone();self.bosses[boss.id.index()].origins=engaged.origins.clone();self.bosses[boss.id.index()].next_injury=lord.next_injury;self.bosses[boss.id.index()].injured_at=self.time;
+        let living=self.living_members(&members);
+        let won=!living.is_empty()&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==a2_battle::SideResult::Won);
+        // A lord the raid beat who is still in the room can no longer fight, and they finish him where he lies.
+        let survives=lord.alive&&!(won&&matches!(lord.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed));
+        self.bosses[boss.id.index()].hp=if survives {u32::try_from(mul_div(i64::from(lord.vitality.max(0)),i64::from(total),i64::from(lord.vitality_max.max(1)))).expect("boss hp fits").clamp(1,total)}else{0};
+        self.bosses[boss.id.index()].life=if survives {lord.status} else {a2_battle::LifeState::Dead};self.bosses[boss.id.index()].blood=Some(lord.blood);self.bosses[boss.id.index()].stabilized_ticks=lord.stabilized_ticks;self.bosses[boss.id.index()].injuries=lord.injuries.clone();self.bosses[boss.id.index()].origins=engaged.origins.clone();self.bosses[boss.id.index()].next_injury=lord.next_injury;self.bosses[boss.id.index()].injured_at=self.time;
         self.bosses[boss.id.index()].gear=lord.equipment.clone();self.bosses[boss.id.index()].equipment_kept=true;
         let mut guards=Vec::new();
         for carry in outcome.carryover.iter().skip(party.len()+1).filter(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed)) {
@@ -240,9 +244,8 @@ impl World {
             let at=match contribution.binary_search_by_key(&player,|(player,_)|*player) {Ok(at)=>at,Err(at)=>{contribution.insert(at,(player,0));at}};
             contribution[at].1=contribution[at].1.checked_add(u32::try_from(impact.vitality).expect("positive vitality damage")).expect("boss contribution fits");
         }
-        let living=self.living_members(&members);
         // A part of it broken off is a thing someone carries home, whoever's turn it is.
-        if !living.is_empty()&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==a2_battle::SideResult::Won) {
+        if won {
             let (pack,mapping)=(&self.battle,self.boss_mapping(boss.id));
             let body=&pack.bodies[pack.species[mapping.species.index()].body.index()];
             let mut yielded_parts:Vec<_>=lord.injuries.iter().filter(|injury|injury.detached&&!self.bosses[boss.id.index()].extracted.contains(&injury.part)).map(|injury|injury.part).collect();
@@ -252,7 +255,7 @@ impl World {
             for kind in yielded {if let Some((owner,loot))=self.combat_drop(&living,location,kind,None) {self.record_fight_loot(fight,owner,loot);}}
             self.guard_keys(&living,location,boss.sentinel,&outcome.carryover[party.len()+1..],episode);
         }
-        let cleared=!lord.alive&&!living.is_empty()&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==a2_battle::SideResult::Won);
+        let cleared=won&&!survives;
         let mut fallen_to=None;
         if cleared {
             // The prize goes to whoever struck the blow that ended it, or failing that to whoever did the most.
@@ -568,6 +571,21 @@ pub(crate) mod tests {
         assert_eq!(resets(&again),vec![SimTime(105)]);
         assert!(again.bosses[0].hp<=after.bosses[0].hp);
         after.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_lord_left_alive_but_unable_to_fight_falls_to_the_raid_that_beat_him() {
+        let mut world=chamber(1);company(&mut world);
+        let species=world.boss_mapping(LORD).species;let body=&world.battle.bodies[world.battle.species[species.index()].body.index()];
+        let sources:Vec<a2_battle::PartId>=body.parts.iter().enumerate().filter(|(_,part)|part.source.is_some()).map(|(at,_)|a2_battle::PartId(u8::try_from(at).unwrap())).collect();
+        assert!(!sources.is_empty(),"the lord acts through his parts");
+        world.bosses[LORD.index()].injuries=sources.iter().enumerate().map(|(at,&part)|a2_battle::Injury {id:a2_battle::InjuryInstanceId(u32::try_from(at).unwrap()),origin:None,origin_event:None,bled:0,condition:a2_battle::Condition::Crippled,damage:0,detached:false,care:0,part,wound:None,severity:3,permanent:false,treated:true,prosthetic:None}).collect();
+        world.bosses[LORD.index()].next_injury=u32::try_from(sources.len()).unwrap();
+        world.attempt_boss(PlayerId(0),EpisodeId(0));
+        assert!(world.bosses[LORD.index()].fallen.is_some(),"a lord who cannot lift a hand is finished where he lies");
+        assert_eq!(world.bosses[LORD.index()].hp,0);
+        assert_eq!(events(&world,"boss-cleared").len(),1);assert!(events(&world,"boss-retreat").is_empty());
+        world.validate_invariants().unwrap();
     }
 
     #[test]

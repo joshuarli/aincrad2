@@ -899,7 +899,9 @@ briefing: what they hold, or were told at the muster place.
   blood, gear, surviving guards, parts extracted); the script for the company's size.
 - *After.* The phases reached become observed beliefs; a group plan (its surest member's belief) that
   was wrong or missing for a phase reached becomes a `boss-surprise` event, and a fighter's own wrong
-  belief that raised their injury is laid to that belief and to whoever told it. Broken parts yield their drops. A clear is
+  belief that raised their injury is laid to that belief and to whoever told it. Broken parts yield their drops. A
+  company that wins the fight clears the boss: a boss still in the room, down or left with no part to act through,
+  is finished where it lies, though the engine itself kills nobody for losing their last action source. A clear is
   chronicled with its prize, given to the killing source if alive, else to whoever did
   most damage to the boss; the others' envy scales with ambition. A retreat or wipe
   schedules a `BossReset` after `boss-reset-minutes`, which restores the boss fully; a
