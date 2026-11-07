@@ -230,6 +230,9 @@ about 185,000 to 30,000 a seed; seed 601 cleared floor 15 on day 93 and seed 603
 Rejected: a follower out for levels stays with a party bound for ground that trains them as well as their own. Party
 departures hardly moved (13,526 against 13,836 on seed 601); seed 601 cleared floor 17 on day 93 against 88 and seed 603
 floor 15 on day 89 and not floor 16.
+Rejected: a raid caller tells the call to those they brought a boss down with, wherever they are (on seed 603 floor
+16 had four people at its ask and fourteen calls short of signers). Seed 601 cleared floor 14 on day 76 and nothing
+after; seed 603 cleared floor 16 on day 100 against 91.
 
 ## Now: a fast simulation (paused by D228)
 
