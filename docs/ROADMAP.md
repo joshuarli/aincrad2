@@ -208,6 +208,10 @@ Kept: a scout of the way to the boss goes on with a mending serious injury while
 mends. The ten-floor screen cleared floor 10 on every seed 6 to 12 days sooner, median day 44 against 52.5, with median
 272 dead against 268. Seed 601 cleared floor 17 on day 98 against floor 16 on day 94 with 1,028 dead against 931; seed
 603 cleared floor 14 on day 86 against 83 and not floor 15, whose field boss 22 raids of one or two fled.
+Kept: a raid caller tells the call to every friend elsewhere, not only friends in their band or guild (seed 603's floor
+14 waited 10 days with 13 people at its level ask and calls short of three signers). Seed 601 cleared floor 17 on day
+88 against 98 with 1,020 dead against 1,028; seed 603 cleared floor 16 on day 91 against floor 14 on day 86, with 945
+dead against 894. The ten-floor screen held: floor 10 on every seed, median day 43 against 43.5.
 
 ## Now: a fast simulation (paused by D228)
 

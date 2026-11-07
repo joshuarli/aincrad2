@@ -984,12 +984,10 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
     players.sort();
     // Friendship permits remote contact, but supplies no remote level or availability.
     // The friend receives the call's facts and still weighs their own signup.
-    if let Some(group)=&view.me.group {
-        let mut friends:Vec<_>=group.members.iter().copied().filter(|player|*player!=view.me.id
-            &&view.relationships.is_friend(*player)&&!known_dead(view,*player)
-            &&!view.here.players.iter().any(|seen|seen.player==*player)).collect();
-        friends.sort();friends.dedup();players.extend(friends);
-    }
+    let mut friends:Vec<_>=view.relationships.iter().filter(|edge|edge.friend&&!edge.dead).map(|edge|edge.player)
+        .filter(|player|*player!=view.me.id&&!known_dead(view,*player)&&!view.here.players.iter().any(|seen|seen.player==*player)
+            &&!facts.iter().all(|fact|super::presumes_viewer_fact(view,content,*player,fact))).collect();
+    friends.sort();friends.dedup();players.extend(friends);
     for player in players {
         if acts.len() == MAX_ACTS_PER_TURN { break; }
         if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player
@@ -1675,22 +1673,37 @@ mod tests {
     }
 
     #[test]
-    fn remote_company_raid_recruitment_preserves_friendship_and_local_eligibility() {
-        for refusal in 0..6 {
+    fn remote_raid_recruitment_preserves_friendship_and_local_eligibility() {
+        let told=|actor:&Observation,content:&mut Content|{
+            let held=subjective(actor,content);let mut acts=Vec::new();
+            recruit_raid(&Deliberation::new(&held,content),content,&mut acts);
+            acts.iter().filter_map(|act|if let Act::Tell {to,..}=act {Some(*to)}else{None}).collect::<Vec<_>>()
+        };
+        for refusal in 0..3 {
             let (mut content, mut actor) = raid_caller_with_remote_company_friend();
             match refusal {
                 0=>actor.relationships[0].friend=false,
                 1=>actor.relationships[0].dead=true,
-                2=>actor.me.group.as_mut().unwrap().members.retain(|member|*member!=PlayerId(32)),
-                3=>{let mut local=actor.here.players[0].clone();local.player=PlayerId(32);local.raid=Some(RaidId(0));actor.here.players.push(local);},
-                4=>actor.relationships[0].player=actor.me.id,
-                5=>actor.me.group=None,
+                2=>actor.relationships[0].player=actor.me.id,
                 _=>unreachable!(),
             }
-            let held=subjective(&actor,&mut content);let mut acts=Vec::new();
-            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
-            assert_eq!(acts.iter().filter_map(|act|if let Act::Tell {to,..}=act {Some(*to)}else{None}).collect::<Vec<_>>(),vec![PlayerId(1)],"refusal {refusal} must not create a remote recruit");
+            assert_eq!(told(&actor,&mut content),vec![PlayerId(1)],"refusal {refusal} must not create a remote recruit");
         }
+        let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+        let mut local=actor.here.players[0].clone();local.player=PlayerId(32);local.raid=Some(RaidId(0));actor.here.players.push(local);
+        assert_eq!(told(&actor,&mut content),vec![PlayerId(1)],"a friend standing here in a raid is judged as a local recruit");
+        for outside in [false,true] {
+            let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+            if outside {actor.me.group=None;} else {actor.me.group.as_mut().unwrap().members.retain(|member|*member!=PlayerId(32));}
+            assert_eq!(told(&actor,&mut content),vec![PlayerId(1),PlayerId(32)],"a friend outside the caller's company hears of the call");
+        }
+        let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+        let held=subjective(&actor,&mut content);let mut acts=Vec::new();
+        recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+        let call=acts.iter().find_map(|act|if let Act::Tell {to,facts,..}=act&&*to==PlayerId(32) {Some(facts.clone())}else{None}).unwrap();
+        actor.relationships[0].presumed=call.iter().map(|assertion|a2_protocol::Presumed {what:a2_protocol::PresumedWhat::Fact {fact:assertion.fact.clone(),value:actor.beliefs.iter().find(|belief|belief.fact==assertion.fact).unwrap().value},when:SimTime::ZERO}).collect();
+        actor.relationships[0].presumed.sort_by_key(|held|held.key());
+        assert_eq!(told(&actor,&mut content),vec![PlayerId(1)],"a friend taken to know the call already is not told it again");
     }
 
     #[test]

@@ -839,8 +839,8 @@ organizer, a conversation channel to them, and a held route arriving before the 
 early calls prefer the lower location ID, then the lower organizer ID). Players join by
 proposing to the organizer, creating obligations in one `Raid sign-up` commitment; an agent
 already signed up reuses that meeting. Heuristic organizers tell local players not in a raid who
-meet the level ask (or are friends), then friends in their band or guild elsewhere and not known
-dead, each list in ascending ID: the meeting time and location, the boss location, held routes
+meet the level ask (or are friends), then friends elsewhere not known dead and not taken to know
+the call already, each list in ascending ID: the meeting time and location, the boss location, held routes
 to the venue and confident news that preceding bosses fell. Hearing a call compels nothing, and
 recruitment does not depend on tavern gossip. The signers a person can see of a call (the pending
 attendances of a call they hold, or the people standing with the caller where they stand) weigh on
