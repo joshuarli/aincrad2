@@ -215,6 +215,9 @@ dead against 894. The ten-floor screen held: floor 10 on every seed, median day 
 Rejected: someone signed to a call passes it on to their own friends. Seed 601 cleared floor 16 on day 92 against 82
 and not floor 17 against 88; seed 603 cleared floor 15 on day 78 against 80 and not floor 16 against 91. The simulation
 ran about a tenth slower.
+Rejected: a caller nobody has signed to gives up their call for a known call on the same boss that starts sooner.
+Seed 603 cleared floor 16 on day 87 against 91, but seed 601 cleared floor 14 on day 86 against 76 and nothing after,
+against floor 17 on day 88.
 
 ## Now: a fast simulation (paused by D228)
 
