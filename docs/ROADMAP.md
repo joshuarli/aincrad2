@@ -249,6 +249,10 @@ neither got past floor 15; the highest floor stayed at 16.0. Experience alone st
 Kept: a raid that wins its fight finishes a boss still in the room. Those stalls were one bug: a boss crippled in every
 part it acts through outlived the fight the raid won, the world recorded a retreat, and each later attempt ended at its
 first tick. Main's six seeds are unchanged by it.
+Kept on six seeds: with that fixed, a kill pays a quarter more experience (`encounter-xp` 250) and fighting skill is
+learned a third faster (`combat-skill-gain` 8). The mean clear day of floors 10 to 15 went from 61.7 to 57.2 and the
+highest floor from 16.2 to 17.0, every seed as fast or faster; floor 15 fell on days 80, 70, 71, 72, 75 and 78 (mean
+74.3 against 86.7), and 989 to 1,104 died against 931 to 1,020. This is main's new baseline.
 
 ## Now: a fast simulation (paused by D228)
 

@@ -8,7 +8,7 @@ tuning {
     xp-first-level 1000
     xp-growth 1150
     // Encounter rewards use a fixed base, independent of the increasing level cost.
-    encounter-xp 200
+    encounter-xp 250
     discovery-xp 80
     // Someone who ran from a fight their party went on to win keeps half of what their
     // part in it earned.
@@ -42,7 +42,7 @@ tuning {
     player-upgrade-skill-divisor 2
     // Larger encounter XP shares buy levels, not faster mastery: combat and search
     // learning bases compensate for their shared danger weighting. Smithing has its own work policy.
-    combat-skill-gain 6
+    combat-skill-gain 8
     searching-skill-gain 4
     smithing-skill-gain 8
     // Successful upgrades multiply the ordinary proficiency gain by this factor.
