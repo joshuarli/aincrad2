@@ -687,9 +687,8 @@ mod tests {
 
     #[test]
     fn incident_limit_zero_stores_nothing_and_leaves_every_other_behaviour_identical() {
-        // Presuming what another holds is its own capability, and a held incident would leave its repeating out of talk: off in both worlds so that only this switch is read.
-        let unpresuming=|limit|{let mut pack=content(24,limit);pack.tuning.presumed_limit=0;pack};
-        let mut on=world_of(&unpresuming(None));let mut off=world_of(&unpresuming(Some(0)));
+        let without_readers_of_incidents=|limit|{let mut pack=content(24,limit);pack.tuning.presumed_limit=0;pack.tuning.impression_limit=0;pack};
+        let mut on=world_of(&without_readers_of_incidents(None));let mut off=world_of(&without_readers_of_incidents(Some(0)));
         for world in [&mut on,&mut off] {
             let town=world.players[0].body.location;
             world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},town);
