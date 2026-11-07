@@ -221,6 +221,9 @@ against floor 17 on day 88.
 Kept: a boss attempt interrupted, or whose sole holder died, before its fight settled no longer leaves the boss engaged
 for good. Seed 601 with friends told of falls lost floor 3 that way on day 8; on main's seeds nothing changes, floor 17
 on day 88 and floor 16 on day 91.
+Rejected: someone who saw the furthest fall they know of tells it to each friend elsewhere (on seed 603 people knew
+about half the falls, and 4,648 calls were refused for a fallen boss). Seed 601 cleared floor 17 on day 92 against 88;
+seed 603 cleared floor 16 on day 91 as main, most floors between a day or two later.
 
 ## Now: a fast simulation (paused by D228)
 
