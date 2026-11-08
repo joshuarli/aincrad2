@@ -38,6 +38,13 @@ starting any check. It records work above the requested tier as deferred. It nev
 the tier to fit a broad change. A `Change` plan expands only declared cross-layer sentinels
 and reports the sentinels it leaves unrun at lower tiers.
 
+A selected gate's fixed cases do not cover a changed file's own tests, so a plan also runs the
+unit tests of each changed `crates/<dir>/src/` or `xtask/src/` module it covers: `src/a/b.rs`
+runs the package's tests filtered by `a::b::`, and `lib.rs`, `main.rs` and `src/bin/` run
+`tests::`. Plans list these as `module tests`. A failed module test fails the run; a filter
+that matches nothing is reported as `no module tests (not a pass)`. `--case` runs gates only,
+so reproduce a module failure with `--changed`, `--path` or the printed `cargo test` line.
+
 `Edit` is the default. `Change` adds declared contract sentinels. `Scenario` work requires
 an explicit `--case ID`; path and component selections defer matching scenarios. No
 scenario workload is a fallback. Progression stages run through `worldlab batch` as

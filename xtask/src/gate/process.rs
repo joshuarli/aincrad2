@@ -353,6 +353,22 @@ mod tests {
     use std::sync::atomic::{AtomicU64, Ordering};
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    #[test]
+    fn filtered_run_sums_every_test_executable() {
+        let output = "running 3 tests\ntest a::x ... ok\ntest a::y ... FAILED\ntest a::z ... ignored\n\ntest result: FAILED.\n\nrunning 1 test\ntest a::bin ... ok\n";
+        assert_eq!(
+            parse_filtered_run(output),
+            TestCounts { started: 4, completed: 4, passed: 2, failed: 1, ignored: 1, unmatched: 0 }
+        );
+    }
+
+    #[test]
+    fn filtered_run_with_no_match_starts_nothing_and_a_crash_is_unmatched() {
+        assert_eq!(parse_filtered_run("running 0 tests\n\ntest result: ok.\nrunning 0 tests\n"), TestCounts::default());
+        let crashed = parse_filtered_run("running 2 tests\ntest a::x ... ok\n");
+        assert_eq!((crashed.started, crashed.completed, crashed.unmatched), (2, 1, 1));
+    }
+
     static TEST_ROOT_SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
     fn test_root() -> PathBuf {
@@ -575,6 +591,28 @@ pub fn parse_test_run(output: &str, selector: &str) -> TestCounts {
             }
         }
     }
+    counts
+}
+
+pub fn parse_filtered_run(output: &str) -> TestCounts {
+    let mut counts = TestCounts::default();
+    for line in output.lines().map(str::trim) {
+        if let Some(rest) = line.strip_prefix("running ") {
+            if let Some(count) = rest.split_whitespace().next().and_then(|value| value.parse::<usize>().ok()) {
+                counts.started += count;
+            }
+        }
+        let Some(test) = line.strip_prefix("test ") else { continue };
+        let Some((_, result)) = test.rsplit_once(" ... ") else { continue };
+        counts.completed += 1;
+        match result {
+            "ok" => counts.passed += 1,
+            "FAILED" => counts.failed += 1,
+            "ignored" => counts.ignored += 1,
+            _ => counts.unmatched += 1,
+        }
+    }
+    counts.unmatched += counts.started.abs_diff(counts.completed);
     counts
 }
 

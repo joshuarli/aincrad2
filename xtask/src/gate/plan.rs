@@ -35,6 +35,47 @@ pub struct Plan {
     pub omitted_manual: Vec<String>,
     pub deferred_gates: Vec<String>,
     pub unrun_change_sentinels: Vec<String>,
+    pub module_tests: Vec<ModuleTest>,
+}
+
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TargetScope {
+    Lib,
+    Bins,
+    Any,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct ModuleTest {
+    pub crate_dir: String,
+    pub filter: String,
+    pub scope: TargetScope,
+    pub paths: Vec<String>,
+}
+
+pub fn module_filter(path: &str) -> Option<(String, String, TargetScope)> {
+    let (crate_dir, relative) = if let Some(rest) = path.strip_prefix("xtask/src/") {
+        ("xtask".to_owned(), rest)
+    } else {
+        let rest = path.strip_prefix("crates/")?;
+        let (dir, rest) = rest.split_once('/')?;
+        (format!("crates/{dir}"), rest.strip_prefix("src/")?)
+    };
+    let stem = relative.strip_suffix(".rs")?;
+    if stem.is_empty() || stem.split('/').any(str::is_empty) {
+        return None;
+    }
+    let (filter, scope) = match stem {
+        "lib" => ("tests::".to_owned(), TargetScope::Lib),
+        "main" => ("tests::".to_owned(), TargetScope::Bins),
+        _ if stem.starts_with("bin/") => ("tests::".to_owned(), TargetScope::Bins),
+        _ => {
+            let module = stem.strip_suffix("/mod").unwrap_or(stem);
+            (format!("{}::", module.replace('/', "::")), TargetScope::Any)
+        }
+    };
+    Some((crate_dir, filter, scope))
 }
 
 pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
@@ -93,6 +134,7 @@ pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
     }
 
     let mut changed_paths = BTreeSet::new();
+    let mut modules: BTreeMap<(String, String, TargetScope), BTreeSet<String>> = BTreeMap::new();
     for path in &request.paths {
         changed_paths.insert(path.clone());
         let mut matched = false;
@@ -109,6 +151,9 @@ pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
                 }
                 if gate.tier <= request.tier {
                     add(&mut selected, &gate.id, format!("changed path {path}"));
+                    if let Some(key) = module_filter(path) {
+                        modules.entry(key).or_default().insert(path.clone());
+                    }
                 } else {
                     deferred_gates.insert(gate.id.clone());
                 }
@@ -172,6 +217,10 @@ pub fn select(manifest: &Manifest, request: &Request) -> Result<Plan, String> {
         omitted_manual: omitted_manual.into_iter().collect(),
         deferred_gates: deferred_gates.into_iter().collect(),
         unrun_change_sentinels: unrun_change_sentinels.into_iter().collect(),
+        module_tests: modules
+            .into_iter()
+            .map(|((crate_dir, filter, scope), paths)| ModuleTest { crate_dir, filter, scope, paths: paths.into_iter().collect() })
+            .collect(),
     })
 }
 
@@ -189,7 +238,7 @@ fn add(selected: &mut BTreeMap<String, BTreeSet<String>>, gate_id: &str, reason:
 
 #[cfg(test)]
 mod tests {
-    use super::{PlanStatus, Request, select};
+    use super::{PlanStatus, Request, TargetScope, module_filter, select};
     use crate::gate::catalog::{Gate, Manifest, ManualTarget, ResourceClass, Runner, Tier};
 
     fn automatic_gate(id: &str, path: &str, tier: Tier, change_requires: &[&str]) -> Gate {
@@ -362,5 +411,54 @@ mod tests {
         assert_eq!(broad.deferred_gates, ["sim/large-world"]);
         assert_eq!(explicit.status, PlanStatus::Ready);
         assert_eq!(explicit.selected[0].gate_id, "sim/large-world");
+    }
+
+    #[test]
+    fn module_filters_follow_the_source_path() {
+        let filter = module_filter;
+        assert_eq!(filter("crates/agent/src/agent/roster.rs"), Some(("crates/agent".into(), "agent::roster::".into(), TargetScope::Any)));
+        assert_eq!(filter("crates/sim/src/world/mod.rs"), Some(("crates/sim".into(), "world::".into(), TargetScope::Any)));
+        assert_eq!(filter("crates/base/src/lib.rs"), Some(("crates/base".into(), "tests::".into(), TargetScope::Lib)));
+        assert_eq!(filter("crates/worldlab/src/main.rs"), Some(("crates/worldlab".into(), "tests::".into(), TargetScope::Bins)));
+        assert_eq!(filter("crates/worldlab/src/bin/tool.rs"), Some(("crates/worldlab".into(), "tests::".into(), TargetScope::Bins)));
+        assert_eq!(filter("xtask/src/gate/plan.rs"), Some(("xtask".into(), "gate::plan::".into(), TargetScope::Any)));
+        assert_eq!(filter("crates/agent/src/data.json"), None);
+        assert_eq!(filter("crates/agent/tests/it.rs"), None);
+        assert_eq!(filter("docs/ROADMAP.md"), None);
+    }
+
+    #[test]
+    fn plan_lists_module_tests_only_for_paths_a_selected_gate_covers() {
+        let manifest = manifest(vec![
+            automatic_gate("agent/decision", "crates/agent/src/", Tier::Edit, &[]),
+            automatic_gate("sim/large-world", "crates/sim/src/", Tier::Scenario, &[]),
+        ]);
+
+        let plan = select(
+            &manifest,
+            &request(
+                &[
+                    "crates/agent/src/agent/roster.rs",
+                    "crates/agent/src/agent/roster.rs",
+                    "crates/agent/src/lib.rs",
+                    "crates/agent/src/notes.txt",
+                    "crates/sim/src/world.rs",
+                    "crates/plugin/src/new.rs",
+                ],
+                &[],
+                Tier::Edit,
+            ),
+        )
+        .unwrap();
+
+        assert_eq!(plan.status, PlanStatus::CoverageGap);
+        assert_eq!(plan.uncovered_paths, ["crates/plugin/src/new.rs"]);
+        assert_eq!(
+            plan.module_tests.iter().map(|module| (module.filter.as_str(), module.paths.clone())).collect::<Vec<_>>(),
+            [
+                ("agent::roster::", vec!["crates/agent/src/agent/roster.rs".to_owned()]),
+                ("tests::", vec!["crates/agent/src/lib.rs".to_owned()]),
+            ]
+        );
     }
 }

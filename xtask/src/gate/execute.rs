@@ -1,6 +1,6 @@
 use super::catalog::{BenchContent, Gate, ManualTarget, Manifest, PythonSuite, ResourceClass, RustCase, Runner, Tier, XtaskCommand};
 use super::host::{HostObserver, SamplePosition};
-use super::plan::{Plan, PlanStatus};
+use super::plan::{ModuleTest, Plan, PlanStatus, TargetScope};
 use super::process::{self, CancellationFlag, CommandSpec, ProcessRecord, ProcessState, TestCounts};
 use super::record::{self, CaseRecord, CaseVerdict, PerformanceEvidence, RunSummary, RunVerdict, WorkEvidence};
 use super::resource::ResourceLease;
@@ -106,6 +106,12 @@ pub fn run_automatic(
             execution_millis = execution_millis.saturating_add(case.discovery_millis).saturating_add(case.execution_millis);
         }
         cases.extend(gate_cases);
+    }
+    for module in &plan.module_tests {
+        let case = execute_module_case(root, module, &run_dir, &temp_dir, cancellation)?;
+        preparation_millis = preparation_millis.saturating_add(case.preparation_millis);
+        execution_millis = execution_millis.saturating_add(case.execution_millis);
+        cases.push(case);
     }
     let source_after = source::snapshot(root, &source_before.changed_paths, Some(&source_before.compared_to))?;
     let source_stable = source_before == source_after;
@@ -870,6 +876,138 @@ fn execute_rust_case(root: &Path, gate: &Gate, case: &RustCase, run_dir: &RunDir
     Ok(record)
 }
 
+const MODULE_PREPARE_TIMEOUT_SECONDS: u64 = 300;
+const MODULE_EXECUTE_TIMEOUT_SECONDS: u64 = 180;
+pub const MODULE_GATE_ID: &str = "module-tests";
+pub const MODULE_CASE_PREFIX: &str = "module/";
+
+fn package_name(manifest_text: &str) -> Option<String> {
+    let mut in_package = false;
+    for line in manifest_text.lines().map(str::trim) {
+        if line.starts_with('[') {
+            in_package = line == "[package]";
+        } else if in_package {
+            if let Some(value) = line.strip_prefix("name").map(str::trim_start).and_then(|rest| rest.strip_prefix('=')) {
+                return value.trim().strip_prefix('"')?.strip_suffix('"').map(str::to_owned);
+            }
+        }
+    }
+    None
+}
+
+fn module_target_args(root: &Path, module: &ModuleTest) -> Result<Vec<&'static str>, String> {
+    let source = root.join(&module.crate_dir).join("src");
+    let has_lib = source.join("lib.rs").is_file();
+    let has_bins = source.join("main.rs").is_file() || source.join("bin").is_dir();
+    let mut targets = Vec::new();
+    if has_lib && module.scope != TargetScope::Bins {
+        targets.push("--lib");
+    }
+    if has_bins && module.scope != TargetScope::Lib {
+        targets.push("--bins");
+    }
+    if targets.is_empty() {
+        return Err(format!("{} has no {:?} test target for module filter {}", module.crate_dir, module.scope, module.filter));
+    }
+    Ok(targets)
+}
+
+fn execute_module_case(root: &Path, module: &ModuleTest, run_dir: &RunDirectory, temp_dir: &Path, cancellation: &CancellationFlag) -> Result<CaseRecord, String> {
+    let mut record = blank_case(
+        format!("{MODULE_CASE_PREFIX}{}/{}", module.crate_dir, module.filter),
+        MODULE_GATE_ID.into(),
+        format!("unit tests in {} matching {}", module.crate_dir, module.filter),
+        format!("every test matching {} passes; matching none is reported, never a pass", module.filter),
+        module.filter.clone(),
+    );
+    let manifest_path = root.join(&module.crate_dir).join("Cargo.toml");
+    let package = fs::read_to_string(&manifest_path)
+        .map_err(|error| format!("{}: {error}", manifest_path.display()))
+        .and_then(|text| package_name(&text).ok_or_else(|| format!("{} has no [package] name", manifest_path.display())));
+    let (package, targets) = match package.and_then(|package| module_target_args(root, module).map(|targets| (package, targets))) {
+        Ok(resolved) => resolved,
+        Err(error) => {
+            record.verdict = CaseVerdict::Blocked;
+            record.reason = Some(error);
+            return Ok(record);
+        }
+    };
+    record.id = format!("{MODULE_CASE_PREFIX}{package}/{}", module.filter);
+    let log_slug = format!(
+        "{MODULE_CASE_PREFIX}{}/{}",
+        module.crate_dir.replace(['/', '_'], "-"),
+        module.filter.trim_end_matches(':').replace("::", "-").replace('_', "-"),
+    );
+
+    let mut cargo_args = vec![
+        OsString::from("test"), OsString::from("--locked"), OsString::from("--profile"), OsString::from("iteration-test"),
+        OsString::from("--jobs"), OsString::from("2"), OsString::from("--all-features"), OsString::from("--package"),
+        OsString::from(&package),
+    ];
+    cargo_args.extend(targets.iter().map(OsString::from));
+    let mut build_args = cargo_args.clone();
+    build_args.push(OsString::from("--no-run"));
+    let preparation_started = Instant::now();
+    let (build_log, build_relative) = run_dir.log_path(&log_slug, "prepare")?;
+    let build = process::run(CommandSpec {
+        root,
+        program: OsStr::new("cargo"),
+        args: &build_args,
+        env: &[],
+        timeout: Duration::from_secs(MODULE_PREPARE_TIMEOUT_SECONDS),
+        log_path: &build_log,
+        log_relative: &build_relative,
+        temp_dir,
+        cancellation,
+        host_observation: true,
+    })?;
+    record.processes.push(build);
+    record.preparation_millis = elapsed_millis(preparation_started);
+    if !process_succeeded(record.processes.last().unwrap()) {
+        record.verdict = process_failure_verdict(record.processes.last().unwrap());
+        record.reason = Some(format!("module tests for {package} did not build"));
+        record.memory = record::memory_evidence(&record.processes);
+        return Ok(record);
+    }
+
+    cargo_args.extend(["--", &module.filter, "--test-threads=1"].map(OsString::from));
+    let execution_started = Instant::now();
+    let (test_log, test_relative) = run_dir.log_path(&log_slug, "execute")?;
+    let test_run = process::run(CommandSpec {
+        root,
+        program: OsStr::new("cargo"),
+        args: &cargo_args,
+        env: &[],
+        timeout: Duration::from_secs(MODULE_EXECUTE_TIMEOUT_SECONDS),
+        log_path: &test_log,
+        log_relative: &test_relative,
+        temp_dir,
+        cancellation,
+        host_observation: true,
+    })?;
+    record.execution_millis = elapsed_millis(execution_started);
+    let run_verdict = process_failure_verdict(&test_run);
+    record.processes.push(test_run);
+    let counts = process::parse_filtered_run(&read_log(&test_log)?);
+    record.counts = counts;
+    record.expected_cases = counts.started;
+    record.memory = record::memory_evidence(&record.processes);
+    record.verdict = match run_verdict {
+        CaseVerdict::Pass if counts.failed > 0 || counts.unmatched > 0 => CaseVerdict::Incomplete,
+        CaseVerdict::Pass if counts.passed == 0 => CaseVerdict::NoTests,
+        other => other,
+    };
+    record.reason = match record.verdict {
+        CaseVerdict::Pass => None,
+        CaseVerdict::NoTests => Some(format!("no module tests: filter {} ran no passing test in {package} (started {}, ignored {})", module.filter, counts.started, counts.ignored)),
+        _ => Some(format!(
+            "filter {} in {package}: started {}, passed {}, failed {}, ignored {}, unmatched {}",
+            module.filter, counts.started, counts.passed, counts.failed, counts.ignored, counts.unmatched,
+        )),
+    };
+    Ok(record)
+}
+
 fn execute_python_tests(root: &Path, gate: &Gate, suite: PythonSuite, timeout_seconds: u64, run_dir: &RunDirectory, temp_dir: &Path, cancellation: &CancellationFlag) -> Result<CaseRecord, String> {
     let module = match suite {
         PythonSuite::Acceptance => "test_acceptance",
@@ -1157,6 +1295,7 @@ fn manual_plan(gate: &Gate) -> Plan {
         omitted_manual: Vec::new(),
         deferred_gates: Vec::new(),
         unrun_change_sentinels: Vec::new(),
+        module_tests: Vec::new(),
     }
 }
 
@@ -1177,19 +1316,28 @@ fn manual_command(_root: &Path, target: ManualTarget) -> Result<Option<(OsString
 
 fn empty_case(gate: &Gate, case: &RustCase) -> CaseRecord {
     CaseRecord {
-        id: case.id.clone(),
-        gate_id: gate.id.clone(),
-        verdict: CaseVerdict::Incomplete,
-        fixture: case.fixture.clone(),
-        oracle: case.oracle.clone(),
         scenario: case.scenario.clone(),
         seed_selection: case.seed_selection.clone(),
         actor_selection: case.actor_selection.clone(),
+        ..blank_case(case.id.clone(), gate.id.clone(), case.fixture.clone(), case.oracle.clone(), case.selector.clone())
+    }
+}
+
+fn blank_case(id: String, gate_id: String, fixture: String, oracle: String, selector: String) -> CaseRecord {
+    CaseRecord {
+        id,
+        gate_id,
+        verdict: CaseVerdict::Incomplete,
+        fixture,
+        oracle,
+        scenario: None,
+        seed_selection: Vec::new(),
+        actor_selection: Vec::new(),
         expected_cases: 1,
         counts: TestCounts::default(),
         profile: Some("iteration-test".into()),
         features: vec!["all".into()],
-        selector: Some(case.selector.clone()),
+        selector: Some(selector),
         preparation_millis: 0,
         discovery_millis: 0,
         execution_millis: 0,

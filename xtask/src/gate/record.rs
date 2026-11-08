@@ -16,6 +16,7 @@ pub enum CaseVerdict {
     Cancelled,
     Deferred,
     ManualCompleted,
+    NoTests,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]

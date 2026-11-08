@@ -264,6 +264,13 @@ fn print_plan(source: &source::SourceSnapshot, plan: &Plan, explain: bool) {
             println!("  {}", selected.gate_id);
         }
     }
+    for module in &plan.module_tests {
+        if explain {
+            println!("  module tests {} {} ({:?}) because changed {}", module.crate_dir, module.filter, module.scope, module.paths.join(", "));
+        } else {
+            println!("  module tests {} {}", module.crate_dir, module.filter);
+        }
+    }
     for path in &plan.uncovered_paths {
         println!("coverage gap: {path}");
     }
@@ -306,6 +313,7 @@ fn summary_lines(summary: &record::RunSummary, json_path: &str) -> Vec<String> {
         scope_summary(summary),
         format!("Evidence: {json_path}"),
     ];
+    lines.extend(summary.cases.iter().filter(|case| case.id.starts_with(execute::MODULE_CASE_PREFIX)).map(module_line));
     if let Some(work) = summary_work_line(summary) {
         lines[3] = work;
     }
@@ -321,6 +329,18 @@ fn summary_lines(summary: &record::RunSummary, json_path: &str) -> Vec<String> {
         lines.remove(3);
     }
     lines
+}
+
+fn module_line(case: &record::CaseRecord) -> String {
+    let counts = &case.counts;
+    let outcome = match case.verdict {
+        record::CaseVerdict::NoTests => "no module tests (not a pass)".to_owned(),
+        verdict => format!("{verdict:?}").to_lowercase(),
+    };
+    format!(
+        "Module {} · {} · started {} · {} pass · {} fail · {} ignored",
+        case.id.trim_start_matches(execute::MODULE_CASE_PREFIX), outcome, counts.started, counts.passed, counts.failed, counts.ignored,
+    )
 }
 
 fn memory_summary(summary: &record::RunSummary) -> String {
@@ -386,16 +406,18 @@ fn summary_issue(summary: &record::RunSummary) -> Option<String> {
         let path = &summary.coverage_gaps[0];
         return Some(format!("coverage gap: {} · inspect with cargo xtask gate plan --path {}", short_text(path, 80), shell_quote(path)));
     }
-    let case = summary.cases.iter().filter(|case| !matches!(case.verdict, record::CaseVerdict::Pass | record::CaseVerdict::ManualCompleted)).min_by_key(|case| match case.verdict {
+    let case = summary.cases.iter().filter(|case| !matches!(case.verdict, record::CaseVerdict::Pass | record::CaseVerdict::ManualCompleted | record::CaseVerdict::NoTests)).min_by_key(|case| match case.verdict {
         record::CaseVerdict::Fail => 0,
         record::CaseVerdict::Incomplete => 1,
         record::CaseVerdict::Blocked => 2,
         record::CaseVerdict::Cancelled => 3,
         record::CaseVerdict::Deferred => 4,
-        record::CaseVerdict::Pass | record::CaseVerdict::ManualCompleted => 5,
+        record::CaseVerdict::Pass | record::CaseVerdict::ManualCompleted | record::CaseVerdict::NoTests => 5,
     });
     case.map(|case| {
-        let reproduction = if summary.tier == Tier::Manual {
+        let reproduction = if let Some(module) = case.id.strip_prefix(execute::MODULE_CASE_PREFIX).and_then(|id| id.split_once('/')) {
+            format!("cargo test --package {} -- {}", module.0, module.1)
+        } else if summary.tier == Tier::Manual {
             format!("cargo xtask gate manual --case {}", case.gate_id)
         } else {
             format!("cargo xtask gate run --case {} --tier {}", case.gate_id, format!("{:?}", summary.tier).to_lowercase())
@@ -455,6 +477,7 @@ mod tests {
             omitted_manual: vec!["manual/progression".into()],
             deferred_gates: Vec::new(),
             unrun_change_sentinels: Vec::new(),
+            module_tests: Vec::new(),
         };
         let source = source::SourceSnapshot {
             head: "head".into(),
@@ -495,6 +518,7 @@ mod tests {
             omitted_manual: vec!["manual/progression".into()],
             deferred_gates: Vec::new(),
             unrun_change_sentinels: Vec::new(),
+            module_tests: Vec::new(),
         };
         let source = source::SourceSnapshot {
             head: "head".into(),
@@ -595,6 +619,7 @@ mod tests {
             omitted_manual: Vec::new(),
             deferred_gates: Vec::new(),
             unrun_change_sentinels: Vec::new(),
+            module_tests: Vec::new(),
         };
         let source = source::SourceSnapshot {
             head: "head".into(),
