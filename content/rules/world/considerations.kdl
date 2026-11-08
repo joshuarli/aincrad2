@@ -316,3 +316,10 @@ consideration "raid-roster-gathered" {
     curve "raid-roster-gathered"
     weight 1000
 }
+
+consideration "ready-for-a-call" {
+    says "their level being ready for a call they could reach"
+    input "raid-level-ready"
+    curve "boolean-gate"
+    weight 600
+}

@@ -235,6 +235,7 @@ method "organize-raid" {
 method "join-raid" {
     says "join a raid on the boss"
     consider "raid-level-ready" gate=#true
+    consider "ready-for-a-call"
     for "clear-boss"
     min-minutes 60
     consider "boss-prepared"
