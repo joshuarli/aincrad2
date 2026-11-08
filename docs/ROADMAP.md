@@ -87,9 +87,10 @@ Status: running 2026-11-07, D246 step 2 (floor 20 by about day 90 at 10,000 peop
 at bbfeae256 (with the boss fix 42df2bffa), green on the sim, agent, cardinal and worldlab tests. A six-seed check
 runs as one batch of six workers (`A2_WORKERS=6`), since a batch lets only two finished seeds measure at once: about
 31 GiB and 35 minutes. Run as two halves, a candidate stops after the first unless it is 1.5 days or half a floor ahead.
-Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`, main at 44d313d15):
-mean clear day of floors 10 to 15 is 56.5, highest floor 17.2, 1,060 dead; kept as `batches/d246-main2-20f`, with a
-saved 100-day run of seed 603 in `batches/d246-main2-20f-saved`. The figures first given here (57.2, 17.0, 1,046) came
+Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`): with the boss goal
+kept through ten failures, mean clear day of floors 10 to 15 is 49.8, highest floor 18.0, 1,092 dead; kept as
+`batches/d246-persist-20f`. Main before it (44d313d15): 56.5, 17.2, 1,060, in `batches/d246-main2-20f`, with a saved
+100-day run of seed 603 in `batches/d246-main2-20f-saved`. The figures first given here (57.2, 17.0, 1,046) came
 from a working tree that was not committed: main does not reproduce them, and their saved run does not replay.
 Floors past 10 take about 6 days each against the 5 floor 20 by day 90 needs, most of it between a field boss's fall
 and the floor boss's: on seed 603 floor 17 the field boss fell on day 79, seven people met the ask on day 82, 17 calls
@@ -100,6 +101,10 @@ they are): mean clear day 57.9, highest floor 17.3, 1,067 dead; and `exp/signer-
 to friends): 56.6, 17.2, 1,046; and `exp/yield-call` (a caller nobody has signed gives up their call for an earlier
 one they can reach in time): 57.9, 17.0, 1,059. `exp/fall-news` (telling friends elsewhere of a fall) changes nothing on main: every
 seed ends on main's hash, since its teller must have seen the fall and no witness ever acts on it.
+Near: `exp/caller-counts` (the caller counts in the roster a joiner sees, which D115 leaves out): 54.3, 17.2, 1,093
+against main's 56.5, four seeds of six 3 to 6 days sooner; it changes D115 and is retested on the new baseline.
+Kept: front qualifiers let go of the boss goal after three failed musters or blocked waits and went levelling; with
+`abandon-after-failures 10` on `clear-boss` every seed cleared floors 10 to 15 4.5 to 9.7 days sooner.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
 them free and most injured, and about 60 people lived on floors 15 to 19 at day 100 against 1,700 on 11 to 14.
 Next slice: party waits and healing time at the front.
