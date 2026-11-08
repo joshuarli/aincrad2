@@ -87,8 +87,11 @@ Status: running 2026-11-08, D246 step 2 (floor 20 by about day 90 at 10,000 peop
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
-Baseline now: `encounter-xp` 300, over twelve seeds (601, 603, 605 to 614) floors 15 to 20 at 79.0, floors 10 to 15
-at 46.8, the highest floor 18.6, 1,164 dead (`batches/d246-xp300-20f`).
+Baseline now: committed main (`encounter-xp` 300) on the eight seeds, floors 15 to 20 at 78.0, floors 10 to 15 at
+46.8, the highest floor 19.1, 1,159 dead, floor 20 cleared on four seeds by days 91 to 100 (`batches/d246-main3-20f`).
+The twelve-seed `batches/d246-xp300-20f` (79.0, 18.6, 1,164) was not made by its commit: 486c83856 and main both
+reproduce main3, and that batch parts from them by day 9. D252 holds on committed code: main at `encounter-xp` 250
+gives 82.3, 47.5, 18.2, 1,086, floor 20 on one seed.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
