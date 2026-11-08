@@ -435,16 +435,16 @@ mod tests {
     #[test]
     fn progression_tuning_compiles_and_rejects_invalid_curve_fields() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.tuning.xp_first_level,pack.tuning.xp_growth,pack.tuning.encounter_xp,pack.tuning.discovery_xp),(1000,1150,250,80));
+        assert_eq!((pack.tuning.xp_first_level,pack.tuning.xp_growth,pack.tuning.encounter_xp,pack.tuning.discovery_xp),(1000,1150,300,80));
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
-        for (name,value,invalid,message) in [("xp-first-level",1000,0,"xp-first-level must be positive"),("encounter-xp",250,0,"encounter-xp must be positive"),("xp-growth",1150,1000,"xp-growth must exceed 1000")] {
+        for (name,value,invalid,message) in [("xp-first-level",1000,0,"xp-first-level must be positive"),("encounter-xp",300,0,"encounter-xp must be positive"),("xp-growth",1150,1000,"xp-growth must exceed 1000")] {
             let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} {invalid}"));
             let error=compile(&fixture.dir).unwrap_err().to_string();
             assert!(error.contains("tuning.kdl:1:"));assert!(error.contains(message),"{error}");
         }
         let fixture=Fixture::new();fixture.replace("tuning.kdl","xp-first-level 1000","xp-first-level 1");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("level XP cost must grow each level"));
-        for (name,value) in [("xp-first-level",1000),("xp-growth",1150),("encounter-xp",250)] {
+        for (name,value) in [("xp-first-level",1000),("xp-growth",1150),("encounter-xp",300)] {
             let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("    {name} {value}\n"),"");
             assert!(compile(&fixture.dir).unwrap_err().to_string().contains(&format!("missing integer {name}")));
         }

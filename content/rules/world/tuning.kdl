@@ -8,7 +8,7 @@ tuning {
     xp-first-level 1000
     xp-growth 1150
     // Encounter rewards use a fixed base, independent of the increasing level cost.
-    encounter-xp 250
+    encounter-xp 300
     discovery-xp 80
     // Someone who ran from a fight their party went on to win keeps half of what their
     // part in it earned.
