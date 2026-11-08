@@ -160,30 +160,29 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     let mut ancestry=proof_target.map(|_| std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
     // Minutes, fares and location id precede the first-hop snapshot. Improved
     // or visited labels leave obsolete snapshots that cannot affect the search.
-    let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
-    // The ways at each place, in the order they are known: the search below reads only a
-    // place's own ways, in that order, as a pass over every known way skipping the rest would.
-    // One buffer holds both: each place's first entry, then the ways themselves. A way has
-    // at most two ends, so the buffer is sized once.
+    let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start,start_at))]);
+    // The ways at each place, in the order they are known, each with the index of the place
+    // it leads to: the search below reads only a place's own ways, in that order, as a pass
+    // over every known way skipping the rest would. A way leading out of the pack is never
+    // taken, so it is not listed. A way has at most two ends, so the list is sized once.
     let count=places.len();
-    let mut adjacency=Vec::with_capacity(count+1+2*known.len());adjacency.resize(count+1,0usize);
-    let ends=|a:LocationId,b:LocationId|[Some(a),(a!=b).then_some(b)].into_iter().flatten();
     let present=|end:LocationId|end.index()<content.locations.len();
-    for &(a,b,_,_) in known { for end in ends(a,b).filter(|end|present(*end)) { if let Ok(at)=places.binary_search(&end) {adjacency[at+1]+=1;} } }
-    for index in 1..=count {adjacency[index]+=adjacency[index-1];}
-    adjacency.resize(count+1+adjacency[count],0);
-    let (first_way,incident)=adjacency.split_at_mut(count+1);
+    let index=|end:LocationId|places.binary_search(&end).expect("every end of a known way is a place");
+    let ends:Vec<(usize,usize)>=known.iter().map(|&(a,b,_,_)|(index(a),index(b))).collect();
+    let leads=|(a,b):(usize,usize)|[Some((a,b)),(a!=b).then_some((b,a))].into_iter().flatten().filter(|&(from,to)|present(places[from])&&present(places[to]));
+    let mut first_way=vec![0usize;count+1];
+    for &way in &ends { for (from,_) in leads(way) {first_way[from+1]+=1;} }
+    for at in 1..=count {first_way[at]+=first_way[at-1];}
+    let mut incident=vec![(0usize,0usize);first_way[count]];
     // Each place's start serves as its cursor while filling and so ends at the next place's
     // start; moving every start back up one place restores them.
-    for (way,&(a,b,_,_)) in known.iter().enumerate() {
-        for end in ends(a,b).filter(|end|present(*end)) { if let Ok(at)=places.binary_search(&end) {incident[first_way[at]]=way;first_way[at]+=1;} }
+    for (way,&pair) in ends.iter().enumerate() {
+        for (from,to) in leads(pair) {incident[first_way[from]]=(way,to);first_way[from]+=1;}
     }
     first_way.copy_within(..count,1);first_way[0]=0;
-    let (first_way,incident)=(&*first_way,&*incident);
     // A mark that forbids the labyrinth forbids every way into one, whatever the way.
     let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
-    while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {
-        let at=places.binary_search(&current).expect("a queued place is a known place");
+    while let Some(std::cmp::Reverse((cost,spent,current,first,at)))=pending.pop() {
         if costs.get(at,spent)!=Some((cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
@@ -194,20 +193,18 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
             proof.reverse();return (RouteTable {places,reached},Some(proof));
         }
         costs.insert(at,spent,(cost,first,true));
-        for &way in &incident[first_way[at]..first_way[at+1]] {
-            let (a, b, minutes, fee)=known[way];
-            let next = if a == current { b } else if b == current { a } else { continue };
-            if !present(next) { continue; }
-            let Ok(next_at)=places.binary_search(&next) else {continue;};
+        for &(way,next_at) in &incident[first_way[at]..first_way[at+1]] {
+            let (_, _, minutes, fee)=known[way];
+            let next=places[next_at];
             let Some(next_spent)=spent.checked_add(fee) else {continue;};
             if next_spent>view.me.col {continue;}
-            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&never_dungeon {continue;}
+            if never_dungeon&&content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
             if costs.at(next_at).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=candidate) {continue;}
             let key=(next,next_spent);
-            if costs.get(next_at,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next_at,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
+            if costs.get(next_at,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next_at,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1,next_at)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
         }
     }
     (RouteTable {places,reached},None)
