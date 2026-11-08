@@ -318,9 +318,9 @@ vendor "frieven-apothecary" {
 }
 
 encounter-table "Canopy Road" {
-    group "Branch Ape" count=2 weight=17
-    group "Branch Ape" count=3 weight=11
-    group "Branch Ape" count=4 weight=5
+    group "Branch Ape" count=1 weight=17
+    group "Branch Ape" count=2 weight=11
+    group "Branch Ape" count=3 weight=5
     group "Resin Beetle" count=1 weight=22
     group "Resin Beetle" count=2 weight=11
     group "Canopy Hornbill" count=1 weight=16
@@ -331,7 +331,6 @@ encounter-table "Canopy Road" {
 encounter-table "Bridge Grove" {
     group "Branch Ape" count=1 weight=17
     group "Branch Ape" count=2 weight=11
-    group "Branch Ape" count=3 weight=5
     group "Bridge Mantis" count=1 weight=22
     group "Bridge Mantis" count=2 weight=11
     group "Resin Beetle" count=1 weight=22
