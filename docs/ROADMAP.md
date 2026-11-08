@@ -84,8 +84,8 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 with 854 to 1,015 dead by day 60.
 
 Status: running 2026-11-08, D246 step 2 (floor 20 by about day 90 at 10,000 people). A seed takes about 31
-minutes for 100 days on one core, so a check runs ten seeds (601, 603, 605 to 612) as one batch of ten workers
-(`A2_WORKERS=10`, about 44 GiB, since a batch lets only two finished seeds measure at once). D249 counts deaths only
+minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
+31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
 Baseline now: `encounter-xp` 300, over twelve seeds (601, 603, 605 to 614) floors 15 to 20 at 79.0, floors 10 to 15
 at 46.8, the highest floor 18.6, 1,164 dead (`batches/d246-xp300-20f`).
@@ -117,6 +117,9 @@ are 2.7 days sooner and the highest floor 0.4 higher, short of the bar, kept as 
 Reverted: smaller Branch Ape packs on floor 8, kept for 1,041 dead against 1,096 with the climb unchanged, which D249
 does not keep a change for. A doctrine's `retreat-below` changes nothing while the policy curves in `tuning.kdl`
 set each person's retreat by boldness (`exp/flee-400` ended on main's figures).
+Rejected: `exp/flee-curve`, the boldest leaving a fight below 30 percent rather than 15 (and drinking below 35): on
+ten seeds floors 15 to 20 at 77.3 against 78.6, floors 10 to 15 at 46.2 against 46.6, the highest floor 18.9 against
+18.7, short of the bar; seeds 609 and 612 cleared floor 20 on days 91 and 100.
 From day 30 about 13 die a day, which over two years is about 9,500 where the ascent allows 4,000.
 Kept: `encounter-xp` 300. Over twelve seeds floors 15 to 20 fall 3.3 days sooner (79.0 against 82.3) and floor 20
 by day 96 on three of six; 1,164 die against 1,096 and the highest floor holds at 18.6. Floor 20 asks level 23, and on seed 603 on day 98 two people met it.
