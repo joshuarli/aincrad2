@@ -39,7 +39,7 @@ pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> 
         }
     }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
+        for b in view.beliefs.outlines_of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
     }
     known
 }
@@ -113,7 +113,7 @@ fn gathered_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<K
     let remembered_fee=|from,to,minutes:u32|if minutes==0 {content.hub_travel_fee(from,to).expect("instant remembered routes connect paid floor hubs")}else{0};
     for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes),remembered_fee(way.from,way.to,u32::from(way.minutes)))); }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= content.tuning.assumption_confidence) {
+        for b in view.beliefs.outlines_of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= content.tuning.assumption_confidence) {
             if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) {
                 let (from,to)=(LocationId(a),LocationId(z));let minutes=u32::try_from(b.value).expect("nonnegative route duration");
                 known.push((from,to,minutes,remembered_fee(from,to,minutes)));

@@ -280,6 +280,20 @@ impl Beliefs<'_> {
         }))
     }
 
+    pub fn outlines_of_kind(&self, kind: FactKindId) -> impl DoubleEndedIterator<Item = BeliefOutline> + '_ {
+        let (start, end) = match self.source {
+            BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
+            BeliefProjection::Borrowed { beliefs, .. } => (
+                beliefs.partition_point(|held| held.key.kind < kind),
+                beliefs.partition_point(|held| held.key.kind <= kind),
+            ),
+        };
+        (start..end).filter_map(move |index| match self.source {
+            BeliefProjection::Owned(beliefs) => { let held = &beliefs[index]; (held.fact.kind == kind).then(|| BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence }) },
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => { let held = &beliefs[index]; (held.key.kind == kind).then(|| BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) }) },
+        })
+    }
+
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = BeliefStatus> + ExactSizeIterator + '_ {
         let length = match self.source { BeliefProjection::Owned(beliefs) => beliefs.len(), BeliefProjection::Borrowed { beliefs, .. } => beliefs.len() };
         (0..length).map(|index| self.get(index).expect("belief index is in bounds"))
