@@ -73,8 +73,24 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 /// location, the travel minutes and the first step. A location is answered with what the
 /// search held when it reached that location, least minutes first, then least fares,
 /// then least location id. Equal routes use the first step with the least id.
-pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> RouteTable {
-    search_routes(view,content,&known_routes(view,content,false),None).0
+pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> std::rc::Rc<RouteTable> {
+    let known=known_routes(view,content,false);
+    if never_dungeon(view,content) {return std::rc::Rc::new(search_routes(view,content,&known,None).0);}
+    let asked=RouteQuestion {start:view.me.location,col:view.me.col,places:content.locations.len(),known};
+    LAST_ROUTES.with_borrow_mut(|last| {
+        if let Some((question,table))=last.as_ref()&&*question==asked {return std::rc::Rc::clone(table);}
+        let table=std::rc::Rc::new(search_routes(view,content,&asked.known,None).0);
+        *last=Some((asked,std::rc::Rc::clone(&table)));
+        table
+    })
+}
+
+#[derive(PartialEq, Eq)]
+struct RouteQuestion {start:LocationId,col:u32,places:usize,known:Vec<KnownWay>}
+thread_local! {static LAST_ROUTES:std::cell::RefCell<Option<(RouteQuestion,std::rc::Rc<RouteTable>)>>=const {std::cell::RefCell::new(None)};}
+
+fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
+    view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon))
 }
 
 type KnownWay=(LocationId,LocationId,u32,u32);
@@ -181,7 +197,7 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     }
     first_way.copy_within(..count,1);first_way[0]=0;
     // A mark that forbids the labyrinth forbids every way into one, whatever the way.
-    let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
+    let never_dungeon=never_dungeon(view,content);
     while let Some(std::cmp::Reverse((cost,spent,current,first,at)))=pending.pop() {
         if costs.get(at,spent)!=Some((cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal

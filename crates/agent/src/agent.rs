@@ -132,7 +132,7 @@ pub struct Deliberation<'a, 'v> {
     uncounted:std::cell::Cell<bool>,
     diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
-    routes: OnceCell<routes::RouteTable>,
+    routes: OnceCell<std::rc::Rc<routes::RouteTable>>,
     /// The places the person knows, ascending.
     known: OnceCell<Vec<LocationId>>,
     /// The lowest positive danger believed of the wilderness on each floor the
