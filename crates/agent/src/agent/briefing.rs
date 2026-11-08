@@ -6,7 +6,7 @@ use a2_content::Content;
 use a2_content::runtime::{CommitmentName,FactName};
 use a2_base::ids::*;
 use a2_protocol::{Act,Assertion,BeliefSource,FactRef,Proposal,RaidStatus,MAX_ACTS_PER_TURN};
-use super::{Deliberation,belief,fact_kind,now};
+use super::{Deliberation,belief_status,fact_kind,now};
 use super::presumption::presumes_viewer_fact;
 
 pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
@@ -64,7 +64,7 @@ fn patterns(view:&Deliberation,content:&Content,raid:&RaidStatus,except:Option<P
     let Some(kind)=fact_kind(content,FactName::BossPattern) else {return Vec::new();};
     (1..=content.bosses[raid.boss.index()].phases.len()).filter_map(|phase|{
         let b=u32::try_from(phase).ok()?;
-        let held=belief(view,content,FactName::BossPattern,u32::from(raid.boss.0),b)?;
+        let held=belief_status(view,content,FactName::BossPattern,u32::from(raid.boss.0),b)?;
         if matches!(held.source,BeliefSource::Told {source} if Some(source)==except) {return None;}
         Some(Assertion {cite_source:true,fact:FactRef {kind,a:u32::from(raid.boss.0),b},value:None})
     }).collect()

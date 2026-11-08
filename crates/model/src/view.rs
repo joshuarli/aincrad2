@@ -193,6 +193,13 @@ impl Beliefs<'_> {
         self.get(index)
     }
 
+    pub fn outline_of(&self, fact: &FactRef) -> Option<BeliefOutline> {
+        match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs.iter().find(|held| held.fact == *fact).map(|held| BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence }),
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => beliefs.binary_search_by_key(&crate::state::FactKey::from(fact), |held| held.key).ok().map(|at| { let held = &beliefs[at]; BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) } }),
+        }
+    }
+
     /// Native facts of one kind are contiguous in key order. Owned observations
     /// keep their supplied order, including duplicate keys.
     pub fn of_kind(&self, kind: FactKindId) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {

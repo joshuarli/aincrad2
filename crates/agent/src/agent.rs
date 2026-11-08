@@ -310,7 +310,12 @@ fn known_dead(view: &AgentView<'_>, player: PlayerId) -> bool { view.relationshi
 /// Where the observer last saw `player`, or last heard they were.
 fn last_seen(view: &AgentView<'_>, player: PlayerId) -> Option<LocationId> { view.relationships.with(player).and_then(|known| known.seen).map(|seen| seen.at) }
 
-fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
+fn belief(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<a2_model::view::BeliefOutline> {
+    let kind = fact_kind(content, name)?;
+    view.beliefs.outline_of(&FactRef { kind, a, b })
+}
+
+fn belief_status(view: &AgentView<'_>, content: &Content, name: FactName, a: u32, b: u32) -> Option<BeliefStatus> {
     let kind = fact_kind(content, name)?;
     view.beliefs.of(&FactRef { kind, a, b })
 }

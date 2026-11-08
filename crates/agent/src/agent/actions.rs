@@ -1149,11 +1149,11 @@ fn belief_uses(view: &Deliberation, content: &Content, action: &Action) -> Vec<D
                 _ => None,
             };
             if selected != Some(actual) { continue; }
-            if let Some(danger) = belief(view, content, FactName::ZoneDanger, u32::from(actual.0), 0)
+            if let Some(danger) = belief_status(view, content, FactName::ZoneDanger, u32::from(actual.0), 0)
                 .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence) { used.push(danger); }
             else if content.runtime.input(consideration.id) == Input::BelievedFrontierDangerMinusRiskTolerance
                 && let Some(baseline) = content.locations.iter().filter(|location| !location.safe)
-                    .filter_map(|location| belief(view, content, FactName::ZoneDanger, u32::from(location.id.0), 0))
+                    .filter_map(|location| belief_status(view, content, FactName::ZoneDanger, u32::from(location.id.0), 0))
                     .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
                     .min_by_key(|belief| (belief.value, belief.fact.a)) { used.push(baseline); }
         }
