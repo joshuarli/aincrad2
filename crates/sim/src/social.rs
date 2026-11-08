@@ -439,10 +439,14 @@ impl std::fmt::Debug for WaitingParties {fn fmt(&self,f:&mut std::fmt::Formatter
 impl WaitingParties {
     /// Notes that someone was put waiting for `id`, dropping each listed party nobody waits for.
     fn note(&mut self,parties:&[Party],id:PartyId) {
+        self.file(parties);
+        if let Err(at)=self.ids.binary_search(&id) {self.ids.insert(at,id);}
+    }
+    fn unfiled(&self,parties:&[Party])->bool {self.read<parties.len()}
+    fn file(&mut self,parties:&[Party]) {
         assert!(self.read<=parties.len(),"parties are only added to");
         self.ids.extend(parties[self.read..].iter().map(|party|party.id));self.read=parties.len();
         self.ids.retain(|listed|!parties[listed.index()].pending_members.is_empty());
-        if let Err(at)=self.ids.binary_search(&id) {self.ids.insert(at,id);}
     }
     /// Every party of `parties` someone may be waiting to join.
     fn listed<'a>(&'a self,parties:&'a [Party])->impl Iterator<Item=&'a Party>+'a {
@@ -455,6 +459,7 @@ impl WaitingParties {
 impl World {
     /// Whether `player` is waiting to join a party.
     pub(crate) fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
+    pub(crate) fn file_waiting_parties(&mut self) {if self.waiting_parties.unfiled(&self.parties) {let parties=&self.parties;self.waiting_parties.file(parties);}}
     /// Memory capacity can fall when strain rises or a learned way of life fades.
     /// Keep protected facts; evict the rest by news, confidence, age and key.
     pub(crate) fn trim_beliefs(&mut self,id:PlayerId) {

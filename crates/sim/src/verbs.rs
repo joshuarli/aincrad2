@@ -119,6 +119,7 @@ impl World {
                 return report;
             }
         }
+        self.file_waiting_parties();
         if self.waiting_to_join(id)||self.group_leader(id).is_some_and(|leader|leader!=id) {
             let failure=match turn.action {Action::Wait {minutes} if minutes>0=>{
                 // A follower's wait acknowledges the company rather than starting
