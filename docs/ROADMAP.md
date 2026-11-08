@@ -105,6 +105,8 @@ Rejected: `exp/caller-counts` (the caller counts in the roster a joiner sees, wh
 1,093 against main's 56.5, but on the kept baseline below 49.4, 17.2, 1,120 against 49.8, 18.0, 1,092.
 Kept: front qualifiers let go of the boss goal after three failed musters or blocked waits and went levelling; with
 `abandon-after-failures 10` on `clear-boss` every seed cleared floors 10 to 15 4.5 to 9.7 days sooner.
+Rejected: twenty failures (47.9, 18.0, 1,131 against 49.8, 18.0, 1,092); seed 608 cleared floor 20 on day 93. Floors 10
+to 15 now fall about every five days; floors 16 to 19 take 6 to 21 days each.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
 them free and most injured, and about 60 people lived on floors 15 to 19 at day 100 against 1,700 on 11 to 14.
 Next slice: party waits and healing time at the front.
