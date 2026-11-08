@@ -12,12 +12,12 @@ pub(super) fn reasoned()->&'static (SavedRun,String) {
         let content=crate::test_support::content();let (pack,text)=battle();
         let mut world=corpus(4).clone();
         let none=Decisions::new(world.players.len(),&[]);
-        let died_out=|world:&World|world.players.iter().any(|player|why::death_story(world,content,&none,player.id).is_some_and(|story|story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).is_some()));
+        let died_out=|world:&World|world.players.iter().any(|player|why::death_story(world,content,&none,player.id).is_some_and(|story|story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).is_some_and(|outing|outing.lost.contains(&player.id))));
         for day in 9..=60 {
             if died_out(&world) {break;}
             world.run_until(SimTime(day*1440));
         }
-        assert!(died_out(&world),"the bounded death-story fixture needs a death on an outing the run holds");
+        assert!(died_out(&world),"the bounded death-story fixture needs a death on an outing that counts them lost");
         let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:4,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:world.time.day(),end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,4);
