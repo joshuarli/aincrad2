@@ -29,7 +29,11 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   chronicle, before the unseal, should bring the peak to about 1.5 GiB (estimated, not measured) and let
   more ten-floor workers run at once; `Teller::lines`, `Reader` and `Causes::new` index the unsealed
   chronicle directly and would have to stream too. Results must stay identical (seed 601 at that size
-  ends on hash `3bf207ec87a30dbe…`).
+  ends on hash `3bf207ec87a30dbe…`). At 10,000 people over 20 floors for 100 days a worker holds 3.3 GiB
+  simulating and about 8.6 GiB measuring, for about two minutes; a batch lets only two finished seeds
+  measure at once, so six workers fit in about 31 GiB and the host's ten cores, not memory, bound a
+  screen. Streaming is needed before runs of several hundred days, where one unsealed chronicle would
+  pass 40 GiB.
 - **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
   floor's places, items and recipes in the tables, and decisions walk them: with the same code a
   10,000-person ten-floor day on the hundred-floor content costs about six times the same day on
