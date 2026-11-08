@@ -1502,30 +1502,47 @@ fn batch_kernel(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&B
     batch_release_kernel(seeds,options,&release)
 }
 fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::LoadedRelease)->Result<Vec<BatchRow>> {
-    let packs=release.packs();
-    let narration=packs.narration();
     if let Some(root)=&options.output {new_output_root(root)?;}
+    let measuring=MeasuringSlots::new(CONCURRENT_MEASUREMENTS);
     let operation=|&seed:&u64| -> Result<(BatchRow,String)> {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
-        let mut run=run_with_release_progress(&per_run,release,false)?;
-        // A batch row reads the whole chronicle, which the run held sealed.
-        run.world.chronicle.unseal();
-        (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
-        let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
-        let mut measured=run_metrics(&run)?;
-        // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-        let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
-        measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-        let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
-        let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
-        let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
-        Ok((row,message))
+        let run=run_with_release_progress(&per_run,release,false)?;
+        let _slot=measuring.take();
+        measure_batch_run(run,seed,release)
     };
     // The campaign loop runs each seed alone so its costs are comparable with the lone-seed budget.
     let results:Vec<_>=if options.profile.as_deref()==Some("exercise") {seeds.iter().map(operation).collect()} else {a2_base::native_parallel::map(seeds,operation)};
     let mut rows=Vec::with_capacity(results.len());
     for result in results {let (row,message)=result?;rows.push(row);println!("{message}");}
     Ok(rows)
+}
+const CONCURRENT_MEASUREMENTS:usize=2;
+struct MeasuringSlots {free:std::sync::Mutex<usize>,freed:std::sync::Condvar}
+struct MeasuringSlot<'a>(&'a MeasuringSlots);
+impl MeasuringSlots {
+    fn new(slots:usize)->Self { MeasuringSlots {free:std::sync::Mutex::new(slots),freed:std::sync::Condvar::new()} }
+    fn take(&self)->MeasuringSlot<'_> {
+        let mut free=self.freed.wait_while(self.free.lock().expect("measuring slots are never poisoned"),|free|*free==0).expect("measuring slots are never poisoned");
+        *free-=1;MeasuringSlot(self)
+    }
+}
+impl Drop for MeasuringSlot<'_> {
+    fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
+}
+fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
+    let narration=release.packs().narration();
+    // A batch row reads the whole chronicle, which the run held sealed.
+    run.world.chronicle.unseal();
+    (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+    let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
+    let mut measured=run_metrics(&run)?;
+    // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
+    let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
+    measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
+    let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
+    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
+    let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
+    Ok((row,message))
 }
 fn new_output_root(root:&Path)->Result<()> {
     if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
@@ -2134,6 +2151,18 @@ mod tests {
         let content=compile(&options).unwrap();
         for row in rows {let mut world=World::new(&content,&battle_rules().pack,row.seed);world.run_until(cap_time(1).unwrap());world.finish_stalled();assert_eq!(row.final_hash,a2_sim::world::hex(&world.hash()));}
         fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn no_more_seeds_measure_at_once_than_there_are_slots() {
+        use std::sync::atomic::{AtomicUsize,Ordering};
+        let (slots,measuring,most)=(MeasuringSlots::new(2),AtomicUsize::new(0),AtomicUsize::new(0));
+        std::thread::scope(|scope|for _ in 0..8 {scope.spawn(||{
+            let _slot=slots.take();
+            most.fetch_max(measuring.fetch_add(1,Ordering::SeqCst)+1,Ordering::SeqCst);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            measuring.fetch_sub(1,Ordering::SeqCst);
+        });});
+        assert_eq!(most.load(Ordering::SeqCst),2);
     }
     #[test]
     fn a_screen_measures_what_a_saved_batch_does_and_saves_no_runs() {
