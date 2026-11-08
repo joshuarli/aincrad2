@@ -97,7 +97,8 @@ went out with about one signer each, and the boss fell on day 87; 393,292 of 393
 as unknown-meeting, since a call is read only where its company meets.
 Rejected on six seeds: `exp/comrade-call` (a caller tells the call to those they brought a boss down with, wherever
 they are): mean clear day 57.9, highest floor 17.3, 1,067 dead; and `exp/signer-passes-call` (a signer passes a call
-to friends): 56.6, 17.2, 1,046. `exp/fall-news` (telling friends elsewhere of a fall) changes nothing on main: every
+to friends): 56.6, 17.2, 1,046; and `exp/yield-call` (a caller nobody has signed gives up their call for an earlier
+one they can reach in time): 57.9, 17.0, 1,059. `exp/fall-news` (telling friends elsewhere of a fall) changes nothing on main: every
 seed ends on main's hash, since its teller must have seen the fall and no witness ever acts on it.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
 them free and most injured, and about 60 people lived on floors 15 to 19 at day 100 against 1,700 on 11 to 14.
