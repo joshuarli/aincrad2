@@ -98,7 +98,7 @@ Commands:
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
   sdk-session-verify <ARCHIVE>
   summary <RUN>
-  time-from <RUN> <DAY> <DAYS>  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation; prints the final hash, saves nothing, and does not require the build that recorded the run
+  time-from <RUN> <DAY> <DAYS>  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
@@ -815,6 +815,11 @@ fn time_from(run:&std::path::Path,day:u32,days:u32)->Result<()> {
     world.run_until(SimTime(until));
     let elapsed=started.elapsed();
     println!("days {day}..{} in {:.3} s; final hash {}",day+days,elapsed.as_secs_f64(),a2_sim::world::hex(&world.hash()));
+    let mut fell:Vec<(u8,u32)>=world.content.bosses.iter().filter(|boss|!boss.field)
+        .filter_map(|boss|world.bosses[boss.id.index()].fallen.map(|(at,_)|(world.content.runtime.floor_of(boss.location),at.day())))
+        .filter(|(_,at)|*at>=day).collect();
+    fell.sort_unstable();
+    for (floor,at) in fell {println!("floor {floor} fell on day {at}");}
     Ok(())
 }
 fn parse_time(value:&str)->Result<SimTime> {
