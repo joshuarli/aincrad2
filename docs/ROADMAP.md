@@ -83,11 +83,13 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: running 2026-11-07, D246 step 2 (floor 20 by about day 90 at 10,000 people). Last accepted revision: main
-at bbfeae256 (with the boss fix 42df2bffa), green on the sim, agent, cardinal and worldlab tests. A six-seed check
-runs as one batch of six workers (`A2_WORKERS=6`), since a batch lets only two finished seeds measure at once: about
-31 GiB and 35 minutes. Run as two halves, a candidate stops after the first unless it is 1.5 days or half a floor ahead.
-Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
+Status: running 2026-11-08, D246 step 2 (floor 20 by about day 90 at 10,000 people). A seed takes about 31
+minutes for 100 days on one core, so a check runs ten seeds (601, 603, 605 to 612) as one batch of ten workers
+(`A2_WORKERS=10`, about 44 GiB, since a batch lets only two finished seeds measure at once). D249 counts deaths only
+against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
+Baseline now: `encounter-xp` 300, over twelve seeds (601, 603, 605 to 614) floors 15 to 20 at 79.0, floors 10 to 15
+at 46.8, the highest floor 18.6, 1,164 dead (`batches/d246-xp300-20f`).
+Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
 Before the ready-for-a-call weighing: 84.8, 18.0, 1,092 (`batches/d246-persist-20f`; fresh seeds 609 to 614 gave
@@ -112,12 +114,12 @@ boss goal went elsewhere while 34 calls gathered one muster); a person at the bo
 reachable call 600 more (`ready-for-a-call`). On fresh seeds 609 to 614 it repeats the gain on floors 10 to 15 (48.0
 against 50.1) but not past them (84.9, 17.8, 1,121 against 85.2, 18.2, 1,110); over all twelve seeds floors 15 to 20
 are 2.7 days sooner and the highest floor 0.4 higher, short of the bar, kept as no measure worsens.
-Kept: Branch Apes, a quarter of all deaths, come one to three on Canopy Road and one or two on Bridge Grove; over
-twelve seeds 1,041 die against 1,096 with the climb unchanged, and some of floor 8's toll moves to floors 9 and 10.
+Reverted: smaller Branch Ape packs on floor 8, kept for 1,041 dead against 1,096 with the climb unchanged, which D249
+does not keep a change for. A doctrine's `retreat-below` changes nothing while the policy curves in `tuning.kdl`
+set each person's retreat by boldness (`exp/flee-400` ended on main's figures).
 From day 30 about 13 die a day, which over two years is about 9,500 where the ascent allows 4,000.
-Parked for the owner: `exp/xp-300` (`encounter-xp` 300). Over twelve seeds floors 15 to 20 fall 3.3 days sooner (79.0
-against 82.3) and floor 20 by day 96 on three of six, but 1,164 die against 1,096, though its fastest runs stop
-early; the highest floor holds at 18.6. Floor 20 asks level 23, and on seed 603 on day 98 two people met it.
+Kept: `encounter-xp` 300. Over twelve seeds floors 15 to 20 fall 3.3 days sooner (79.0 against 82.3) and floor 20
+by day 96 on three of six; 1,164 die against 1,096 and the highest floor holds at 18.6. Floor 20 asks level 23, and on seed 603 on day 98 two people met it.
 Rejected: twenty failures (47.9, 18.0, 1,131 against 49.8, 18.0, 1,092); seed 608 cleared floor 20 on day 93. Floors 10
 to 15 now fall about every five days; floors 16 to 19 take 6 to 21 days each.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
