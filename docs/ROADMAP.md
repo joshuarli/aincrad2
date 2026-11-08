@@ -87,9 +87,11 @@ Status: running 2026-11-07, D246 step 2 (floor 20 by about day 90 at 10,000 peop
 at bbfeae256 (with the boss fix 42df2bffa), green on the sim, agent, cardinal and worldlab tests. A six-seed check
 runs as one batch of six workers (`A2_WORKERS=6`), since a batch lets only two finished seeds measure at once: about
 31 GiB and 35 minutes. Run as two halves, a candidate stops after the first unless it is 1.5 days or half a floor ahead.
-Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`): with the boss goal
-kept through ten failures, mean clear day of floors 10 to 15 is 49.8, highest floor 18.0, 1,092 dead; kept as
-`batches/d246-persist-20f`. Main before it (44d313d15): 56.5, 17.2, 1,060, in `batches/d246-main2-20f`, with a saved
+Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
+mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
+with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
+Before the ready-for-a-call weighing: 84.8, 18.0, 1,092 (`batches/d246-persist-20f`; fresh seeds 609 to 614 gave
+85.2, 18.2, 1,110). Main before it (44d313d15): 56.5, 17.2, 1,060, in `batches/d246-main2-20f`, with a saved
 100-day run of seed 603 in `batches/d246-main2-20f-saved`. The figures first given here (57.2, 17.0, 1,046) came
 from a working tree that was not committed: main does not reproduce them, and their saved run does not replay.
 Floors past 10 take about 6 days each against the 5 floor 20 by day 90 needs, most of it between a field boss's fall
@@ -105,6 +107,9 @@ Rejected: `exp/caller-counts` (the caller counts in the roster a joiner sees, wh
 1,093 against main's 56.5, but on the kept baseline below 49.4, 17.2, 1,120 against 49.8, 18.0, 1,092.
 Kept: front qualifiers let go of the boss goal after three failed musters or blocked waits and went levelling; with
 `abandon-after-failures 10` on `clear-boss` every seed cleared floors 10 to 15 4.5 to 9.7 days sooner.
+Kept: joining a raid lost to levelling or gear at the front (seed 603's floor 16: 4,267 of 7,187 weighings of the
+boss goal went elsewhere while 34 calls gathered one muster); a person at the boss's level ask now gives joining a
+reachable call 600 more (`ready-for-a-call`).
 Rejected: twenty failures (47.9, 18.0, 1,131 against 49.8, 18.0, 1,092); seed 608 cleared floor 20 on day 93. Floors 10
 to 15 now fall about every five days; floors 16 to 19 take 6 to 21 days each.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
