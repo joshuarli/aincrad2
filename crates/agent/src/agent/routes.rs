@@ -74,19 +74,18 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 /// search held when it reached that location, least minutes first, then least fares,
 /// then least location id. Equal routes use the first step with the least id.
 pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> std::rc::Rc<RouteTable> {
-    let known=known_routes(view,content,false);
-    if never_dungeon(view,content) {return std::rc::Rc::new(search_routes(view,content,&known,None).0);}
-    let asked=RouteQuestion {start:view.me.location,col:view.me.col,places:content.locations.len(),known};
+    if never_dungeon(view,content) {return std::rc::Rc::new(search_routes(view,content,&known_routes(view,content,false),None).0);}
+    let asked=RouteQuestion {start:view.me.location,col:view.me.col,places:content.locations.len(),gathered:gathered_routes(view,content,false)};
     LAST_ROUTES.with_borrow_mut(|last| {
         if let Some((question,table))=last.as_ref()&&*question==asked {return std::rc::Rc::clone(table);}
-        let table=std::rc::Rc::new(search_routes(view,content,&asked.known,None).0);
+        let table=std::rc::Rc::new(search_routes(view,content,&settled_routes(asked.gathered.clone()),None).0);
         *last=Some((asked,std::rc::Rc::clone(&table)));
         table
     })
 }
 
 #[derive(PartialEq, Eq)]
-struct RouteQuestion {start:LocationId,col:u32,places:usize,known:Vec<KnownWay>}
+struct RouteQuestion {start:LocationId,col:u32,places:usize,gathered:Vec<KnownWay>}
 thread_local! {static LAST_ROUTES:std::cell::RefCell<Option<(RouteQuestion,std::rc::Rc<RouteTable>)>>=const {std::cell::RefCell::new(None)};}
 
 fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
@@ -96,6 +95,18 @@ fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
 type KnownWay=(LocationId,LocationId,u32,u32);
 
 fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<KnownWay> {
+    let mut known=settled_routes(gathered_routes(view,content,publishable));
+    if publishable {
+        let Some(kind)=fact_kind(content,FactName::Route) else {return Vec::new();};
+        known.retain(|&(from,to,minutes,_)|!view.map.way(from,to).is_some_and(|way|!way.open)&&view.knowledge_of(content,&FactRef {kind,a:u32::from(from.0),b:u32::from(to.0)})
+            .is_some_and(|held|held.confidence.get()>=content.tuning.assumption_confidence&&u32::try_from(held.value).ok()==Some(minutes)));
+    }
+    known
+}
+
+fn settled_routes(mut known:Vec<KnownWay>)->Vec<KnownWay> {known.sort_unstable();known.dedup();known}
+
+fn gathered_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<KnownWay> {
     let start = view.me.location;
     let mut known = Vec::<(LocationId, LocationId, u32, u32)>::new();
     if !publishable {for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes),r.fee)); }}
@@ -108,13 +119,6 @@ fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<Know
                 known.push((from,to,minutes,remembered_fee(from,to,minutes)));
             }
         }
-    }
-    known.sort_unstable();
-    known.dedup();
-    if publishable {
-        let Some(kind)=fact_kind(content,FactName::Route) else {return Vec::new();};
-        known.retain(|&(from,to,minutes,_)|!view.map.way(from,to).is_some_and(|way|!way.open)&&view.knowledge_of(content,&FactRef {kind,a:u32::from(from.0),b:u32::from(to.0)})
-            .is_some_and(|held|held.confidence.get()>=content.tuning.assumption_confidence&&u32::try_from(held.value).ok()==Some(minutes)));
     }
     known
 }
