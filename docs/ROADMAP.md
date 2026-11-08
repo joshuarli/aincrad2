@@ -95,9 +95,9 @@ and the floor boss's: on seed 603 floor 17 the field boss fell on day 79, seven 
 went out with about one signer each, and the boss fell on day 87; 393,292 of 393,849 sign-up candidates were refused
 as unknown-meeting, since a call is read only where its company meets.
 Rejected on six seeds: `exp/comrade-call` (a caller tells the call to those they brought a boss down with, wherever
-they are): mean clear day 57.9, highest floor 17.3, 1,067 dead. Parked, judged on two seeds under the boss bug:
-`exp/signer-passes-call` (a signer passes a call to friends) and `exp/fall-news` (telling friends of a fall).
-Next slice: retest them the same way, then party waits and healing time.
+they are): mean clear day 57.9, highest floor 17.3, 1,067 dead; and `exp/signer-passes-call` (a signer passes a call
+to friends): 56.6, 17.2, 1,046. Parked, judged on two seeds under the boss bug: `exp/fall-news` (telling friends of a
+fall). Next slice: retest it the same way, then party waits and healing time.
 
 Two overflows turned up at 120 days once the climb was fast: a person's fame passed 2^32 (fame and guild prestige
 are now 64-bit, the wire still carrying a guild's prestige as 32-bit) and a single holder's name of one person did
