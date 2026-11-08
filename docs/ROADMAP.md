@@ -83,11 +83,10 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: paused 2026-11-07, D246 step 2 (floor 20 by about day 90 at 10,000 people). Resume with "continue the D246
-twenty-floor climb"; first command, from a clean main:
-`git switch exp/comrade-call && CARGO_TARGET_DIR=$PWD/target cargo build --profile iteration -p a2-cardinal -p a2-worldlab`,
-then the six-seed check below. Last accepted revision: main at bbfeae256 (with the boss fix 42df2bffa), green on
-the sim, agent, cardinal and worldlab tests.
+Status: running 2026-11-07, D246 step 2 (floor 20 by about day 90 at 10,000 people). Last accepted revision: main
+at bbfeae256 (with the boss fix 42df2bffa), green on the sim, agent, cardinal and worldlab tests. A six-seed check
+runs as one batch of six workers (`A2_WORKERS=6`), since a batch lets only two finished seeds measure at once: about
+31 GiB and 35 minutes. Run as two halves, a candidate stops after the first unless it is 1.5 days or half a floor ahead.
 Baseline (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`, three workers, two
 batches of three, about 55 minutes, 28 GiB a batch): mean clear day of floors 10 to 15 is 57.2, highest floor 17.0,
 1,046 dead; kept as `batches/d246-main-20f-a` and `-b`, with a saved 100-day run of seed 603 in `batches/d246-main-20f-saved`.
@@ -95,12 +94,10 @@ Floors past 10 take about 6 days each against the 5 floor 20 by day 90 needs, mo
 and the floor boss's: on seed 603 floor 17 the field boss fell on day 79, seven people met the ask on day 82, 17 calls
 went out with about one signer each, and the boss fell on day 87; 393,292 of 393,849 sign-up candidates were refused
 as unknown-meeting, since a call is read only where its company meets.
-Parked: `exp/comrade-call` (2bdd12a87, a caller tells the call to those they brought a boss down with, wherever they
-are). Rejected on two seeds before the boss fix; its six-seed retest was stopped at the winddown with its first
-half's results lost. Retry: rerun all six seeds and keep it if it beats the baseline by about 3 days or a floor.
-Also parked, judged on two seeds under the boss bug and built on an older main: `exp/signer-passes-call` (a signer
-passes a call to friends) and `exp/fall-news` (telling friends of a fall). Next slice: retest them the same way, then
-party waits and healing time.
+Rejected on six seeds: `exp/comrade-call` (a caller tells the call to those they brought a boss down with, wherever
+they are): mean clear day 57.9, highest floor 17.3, 1,067 dead. Parked, judged on two seeds under the boss bug:
+`exp/signer-passes-call` (a signer passes a call to friends) and `exp/fall-news` (telling friends of a fall).
+Next slice: retest them the same way, then party waits and healing time.
 
 Two overflows turned up at 120 days once the climb was fast: a person's fame passed 2^32 (fame and guild prestige
 are now 64-bit, the wire still carrying a guild's prestige as 32-bit) and a single holder's name of one person did
