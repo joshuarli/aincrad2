@@ -33,17 +33,18 @@ mod work_bouts;
 fn render(saved:&SavedRun)->String { super::sheets::as_templates(&super::fragments::expand_for_test(&compact_render(saved))) }
 
 /// A real run of the shipped world with two tabs, and its page: the first of sixteen seeds
-/// whose first two days leave floor 1 standing, where floor 1's boss is then recorded as
+/// whose first two days leave floor 1 standing and whose sixth leaves floor 2 standing, where floor 1's boss is then recorded as
 /// fallen to the strongest of the living (the world's own doing of it: the boss's state,
-/// the way up, the chronicle), then on through the eighth day with floor 2 open and
+/// the way up, the chronicle), then on through the sixth day with floor 2 open and
 /// unfinished. Nothing else of the run is touched.
 fn climb()->&'static (SavedRun,String) {
     static CLIMB:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     CLIMB.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
         let boss=content.floors[0].boss.expect("the first floor has a boss");
-        let (seed,mut world)=(1..=16).map(|seed|{let mut world=crate::test_support::told_world(content,pack,seed);world.run_until(SimTime(2*1440));(seed,world)})
-            .find(|(_,world)|world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none()).expect("a seed leaves floor 1 standing for its first two days");
+        let (seed,first,world)=(1..=16).filter_map(|seed|{
+        let mut world=crate::test_support::told_world(content,pack,seed);world.run_until(SimTime(2*1440));
+        if world.bosses[boss.index()].fallen.is_some()||world.floors[1].opened.is_some() {return None;}
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
         // A recorded fall requires terminal physiology as well as the chronicle's claim.
         world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].life=a2_battle::LifeState::Dead;
@@ -57,8 +58,11 @@ fn climb()->&'static (SavedRun,String) {
         world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone().into()};
-        world.run_until(SimTime(8*1440));
-        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        world.run_until(SimTime(6*1440));
+        let second=content.floors[1].boss.expect("the second floor has a boss");
+        world.bosses[second.index()].fallen.is_none().then_some((seed,first,world))
+        }).next().expect("a seed leaves floor 1 standing for its first two days and floor 2 through its sixth");
+        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:6,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
         let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![first]};
         let html=render(&saved);
