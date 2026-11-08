@@ -6,7 +6,7 @@ tuning {
     hp-per-level 320
     // Experience points: the first level cost grows by this permille factor each level.
     xp-first-level 1000
-    xp-growth 1150
+    xp-growth 1100
     // Encounter rewards use a fixed base, independent of the increasing level cost.
     encounter-xp 300
     discovery-xp 80
