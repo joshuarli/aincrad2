@@ -112,6 +112,9 @@ boss goal went elsewhere while 34 calls gathered one muster); a person at the bo
 reachable call 600 more (`ready-for-a-call`). On fresh seeds 609 to 614 it repeats the gain on floors 10 to 15 (48.0
 against 50.1) but not past them (84.9, 17.8, 1,121 against 85.2, 18.2, 1,110); over all twelve seeds floors 15 to 20
 are 2.7 days sooner and the highest floor 0.4 higher, short of the bar, kept as no measure worsens.
+Parked for the owner: `exp/xp-300` (`encounter-xp` 300). Over twelve seeds floors 15 to 20 fall 3.3 days sooner (79.0
+against 82.3) and floor 20 by day 96 on three of six, but 1,164 die against 1,096, though its fastest runs stop
+early; the highest floor holds at 18.6. Floor 20 asks level 23, and on seed 603 on day 98 two people met it.
 Rejected: twenty failures (47.9, 18.0, 1,131 against 49.8, 18.0, 1,092); seed 608 cleared floor 20 on day 93. Floors 10
 to 15 now fall about every five days; floors 16 to 19 take 6 to 21 days each.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
