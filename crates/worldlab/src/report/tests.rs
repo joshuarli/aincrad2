@@ -3139,8 +3139,9 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         let came=section_of(&body,"came").expect("a boss tells who came for it");
         assert!(lead_of(&body,"came")==Some("Who came for it")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
         // Everyone who came is on the days of the run: a lane for each where there are few, one strip where there are many.
-        let marches=ctx.groups().raids.iter().filter(|company|company.boss==boss).count();
-        if marches+attempts.len()<=5 {
+        let marches:Vec<_>=ctx.groups().raids.iter().filter(|company|company.boss==boss).map(|company|company.raid).collect();
+        let unled=saved.world.fights.iter().filter(|fight|fight.boss==Some(boss)&&!fight.raid.is_some_and(|raid|marches.contains(&raid))).count();
+        if marches.len()+unled<=5 {
             assert!(came.contains("<div class=\"strip")&&came.contains("<div class=\"axis\">"),"{boss:?} sets each on the days: {came}");
         } else {
             assert!(came.contains("<div class=\"dstrip\"")&&came.contains("<div class=\"dtick\""),"{boss:?} sets them on one strip of days: {came}");
