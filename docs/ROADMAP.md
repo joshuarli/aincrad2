@@ -101,8 +101,8 @@ they are): mean clear day 57.9, highest floor 17.3, 1,067 dead; and `exp/signer-
 to friends): 56.6, 17.2, 1,046; and `exp/yield-call` (a caller nobody has signed gives up their call for an earlier
 one they can reach in time): 57.9, 17.0, 1,059. `exp/fall-news` (telling friends elsewhere of a fall) changes nothing on main: every
 seed ends on main's hash, since its teller must have seen the fall and no witness ever acts on it.
-Near: `exp/caller-counts` (the caller counts in the roster a joiner sees, which D115 leaves out): 54.3, 17.2, 1,093
-against main's 56.5, four seeds of six 3 to 6 days sooner; it changes D115 and is retested on the new baseline.
+Rejected: `exp/caller-counts` (the caller counts in the roster a joiner sees, which D115 leaves out): 54.3, 17.2,
+1,093 against main's 56.5, but on the kept baseline below 49.4, 17.2, 1,120 against 49.8, 18.0, 1,092.
 Kept: front qualifiers let go of the boss goal after three failed musters or blocked waits and went levelling; with
 `abandon-after-failures 10` on `clear-boss` every seed cleared floors 10 to 15 4.5 to 9.7 days sooner.
 Reach is not what holds a boss up: on seed 603 from day 81 to 86 only 2 to 6 people on floor 17 met its ask, none of
