@@ -123,6 +123,14 @@ set each person's retreat by boldness (`exp/flee-400` ended on main's figures).
 Rejected: `exp/flee-curve`, the boldest leaving a fight below 30 percent rather than 15 (and drinking below 35): on
 ten seeds floors 15 to 20 at 77.3 against 78.6, floors 10 to 15 at 46.2 against 46.6, the highest floor 18.9 against
 18.7, short of the bar; seeds 609 and 612 cleared floor 20 on days 91 and 100.
+A front change is screened from main's saved day 55 (`batches/d246-main3-saved` and `-603-saved`, metrics kept by
+`time-from RUN 55 45`, which names each floor that falls); main from there reproduces its clear days and final hash.
+Seed 603's floor 17 waited twelve days with 23 calls and one muster: its few people at level 19 were spread over
+two towns, and a call is read only where it gathers. Rejected: `exp/hub-muster` (calls gather at the floor's hub):
+on seed 603 floors 18 to 20 slow by 19 days or stand, since only those at the hub can call. Rejected:
+`exp/floor-board` (a call is read in every town of its floor): floors 15 to 20 at 77.2 against 78.0, the highest
+floor 19.1 against 19.1, floor 20 on three seeds against four; seeds 601 and 603 gain six days, 607 and 610 lose
+floors.
 Rejected: `exp/xp-350` (`encounter-xp` 350): on eight seeds floors 10 to 15 at 45.1 against 46.6 but floors 15 to 20
 at 78.2 against 78.3 and the highest floor 18.4 against 18.6. Floor 19's boss is the wall at both: where it stands
 at day 100, 20 to 38 calls went out against it and none mustered, with people of level 23 living on the floor.
