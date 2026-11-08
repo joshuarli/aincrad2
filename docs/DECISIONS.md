@@ -2297,3 +2297,36 @@ Owner decision, 2026-11-06. Aincrad is meant to be hard: about 4,000 dead by the
 world should kill, not a figure to tune survival down to, and a world with fewer living people also runs faster. The
 tuning gates hold pace; deaths count only against a world that kills fewer than D207's 4,000 pro rata, and no change
 is kept because it saves lives. *Reversed by* an owner decision.
+
+### D250 — A front qualifier holds the boss goal through ten failures
+
+Balance, 2026-11-07; class: agents. At twenty floors the few people who met a boss's level ask dropped Clear Boss
+after three failed musters or blocked waits and went levelling, so floors 11 to 20 took two to four times D207's
+pace. `clear-boss` now abandons after ten failures. On seeds 601, 603, 605 to 608 (10,000 people, 20 floors, 100
+days) every seed cleared floors 10 to 15 4.5 to 9.7 days sooner (mean 56.5 to 49.8) and the highest floor rose
+from 17.2 to 18.0; twenty failures were no better. *Reversed by* a paired screen in which qualifiers held on a
+boss they cannot gather for cost the climb more than they bring.
+
+### D251 — Someone ready for a boss weighs joining a call they can reach
+
+Balance, 2026-11-07; class: agents. On seed 603's floor 16, 4,267 of 7,187 weighings of the boss goal by people at
+its ask went to levelling or gear while 34 calls gathered one muster. A person at the boss's level ask now gives
+joining a reachable call 600 more (`ready-for-a-call`). Over twelve seeds floors 10 to 15 fall at 47.9 against
+50.0 and floors 15 to 20 at 82.3 against 85.0, the highest floor 18.5 against 18.1. *Reversed by* a front that
+answers calls without the weight.
+
+### D252 — A kill pays 300 experience
+
+Balance, 2026-11-08; class: progression. Floor 20 asks level 23 and on seed 603 on day 98 two people met it, so
+the front waited on levels. `encounter-xp` goes from 250 to 300. Over twelve seeds floors 15 to 20 fall 3.3 days
+sooner (79.0 against 82.3), floors 10 to 15 at 46.8 against 47.9, the highest floor 18.6 both, and 1,164 die
+against 1,096, which D249 does not count against it. *Reversed by* a pace past D207's on the lower floors.
+
+### D253 — Make one seed faster while tuning continues
+
+Owner decision, 2026-11-08; class: priority. A seed of 10,000 people over twenty floors takes about 31 minutes
+for 100 days on one core (about 19 s a day), so every twenty-floor check costs at least half an hour however
+many workers run, and the 35-, 50- and 100-floor steps cost more. Speed work inside one seed resumes beside the
+tuning rather than after it, partly reversing D228's order: a speedup that keeps every run hash lands on its
+measurement; one that changes hashes follows D206 and is recorded as its own decision. *Reversed by* an owner
+decision.
