@@ -92,6 +92,29 @@ Baseline now: committed main (`encounter-xp` 300) on the eight seeds, floors 15 
 The twelve-seed `batches/d246-xp300-20f` (79.0, 18.6, 1,164) was not made by its commit: 486c83856 and main both
 reproduce main3, and that batch parts from them by day 9. D252 holds on committed code: main at `encounter-xp` 250
 gives 82.3, 47.5, 18.2, 1,086, floor 20 on one seed.
+
+How the work runs: the lead diagnoses saved runs and names one lever at a time with its reason; a worker agent
+builds the variant in a worktree, screens it, scores it against the baseline and keeps or rejects it, one line here
+either way, then deletes the branch and batch. The worker's procedure:
+
+- A change to `tuning` or curves is screened with `time-from RUN 55 45 --tuning DIR` on all eight saved seeds at
+  once (about 11 minutes, 43 GiB); an engine change with `time-from RUN 55 45` under its own build. Anything else in
+  the pack (bosses, floors, methods) needs the full check, `batch --screen --players 10000 --floors 20 --day-cap 100`
+  on the eight seeds (about 58 minutes, 42 GiB).
+- A new build counts only once `time-from batches/d246-main3-603-saved/s603 65 1` gives a hash other than main's
+  44e1a4bb; one build has come out without its change.
+- A memory watch stops every worldlab process at 50 GiB, any swap, or under 40 GiB of free disk.
+- Score: the mean clear day of floors 15 to 20 (100 where a floor stands), of floors 10 to 15, the highest floor,
+  deaths, and the seeds that clear floor 20. A screen that gains beyond the seeds' spread of about ten days a floor
+  goes to the full check, and a change is kept only when the full check gains with no measure worse. A kept change
+  becomes the baseline, and its saved runs replace `batches/d246-main3-saved`.
+
+Where the wall is (main3, day 90): on each stalled seed only four to six living people anywhere meet the standing
+boss's ask, two of them on its floor (`stuck` names where the rest are). Those two out-level the front, so their
+fights there pay a fifth or nothing: on seed 605 Kirito fought 76 times from day 70 to day 90 without a level while
+floor 18 waited for a third. The levers to try, in order: a raid of two on floors 15 to 20 (`exp/pair-raid`,
+running); bringing the second tier (levels 17 to 19) to the front; whether the leaders' wasted fights can carry
+those below them.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
