@@ -117,6 +117,10 @@ whether the leaders' wasted fights can carry those below them.
 Rejected on eight seeds: `exp/pair-raid` (floors 15 to 20 take a raid of two, `raid-min-size` 3 to 2): floors 15 to
 20 at 79.1 against 78.0, floors 10 to 15 at 46.8, the highest floor 18.9, 1,138 dead, floor 20 cleared on four seeds
 by days 92 to 95 (main3 on four by days 91 to 100), none of it beyond the spread.
+Rejected on eight seeds from day 55 (`time-from RUN 55 45`): `exp/own-xp` (each winner's XP and combat skill by the monster's danger against
+their own level, not the party's highest; the training-zone check likewise): floors 15 to 20 at 79.3 against 78.0, floors 10
+to 15 at 46.9, the highest floor 18.9 against 19.1, floor 20 cleared on two seeds (606 day 94, 608 day 96) against four; none
+of it beyond the spread, so no full check.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
