@@ -133,6 +133,11 @@ floor 19.1 against 19.1, floor 20 on three seeds against four; seeds 601 and 603
 floors. Rejected: `exp/ask-minus-1` (floors 15 to 20 ask one level less): floors 15 to 20 at 80.1 against 78.0,
 the highest floor 18.3 against 19.1, floor 20 on two seeds against four; 601 and 610 gain eight and two days, 603
 and 608 stop at floor 17.
+Tuning is screened the same way with `time-from RUN 55 45 --tuning DIR`. Training goes only where the worst common
+meeting is within a person's level and tolerance, so floor 20's fields (22 to 23) open only at about its ask.
+Rejected: `exp/tolerance` (boldness 300 to 699 bears one level): floors 15 to 20 at 78.1 against 78.0, the highest
+floor 19.3 against 19.1, floor 20 on four seeds against four. Rejected: `exp/tolerance-2` (everyone bears one level,
+the boldest two): 77.4, 19.4, four seeds; inside the seeds' spread of ten days either way.
 Rejected: `exp/xp-350` (`encounter-xp` 350): on eight seeds floors 10 to 15 at 45.1 against 46.6 but floors 15 to 20
 at 78.2 against 78.3 and the highest floor 18.4 against 18.6. Floor 19's boss is the wall at both: where it stands
 at day 100, 20 to 38 calls went out against it and none mustered, with people of level 23 living on the floor.
