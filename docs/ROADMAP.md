@@ -90,7 +90,9 @@ beyond the seeds' spread of about ten days a floor, and the eight-seed screen ca
 day 60, floor 18 on day 110 and floor 20 on day 189, with 2,525 dead. The census of 603 at days 100 and 135 shows the same wall as
 at 20 floors: four people at level 24 or above (one at the floor 26 ask of 30, the rest level 24 and 25 scouts on floor 21),
 while the 8,000 others sit at median level 4 to 7 on the floors with towns. The front is a handful of people at every scale, and
-each death among them stalls the climb; no change to tuning is open. A seed takes about 31
+each death among them stalls the climb. Of the 1,088 who died on seed 603 from day 60 to 140, 685 were exploring the
+frontier and 161 scouting the way to a boss (78 percent): the second tier is spent as scouts in unknown zones, where
+`frontier-risk-fits` weighs a believed danger against a risk tolerance and not the explorer's level. No change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
