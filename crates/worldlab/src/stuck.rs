@@ -35,10 +35,17 @@ fn census(out:&mut String,world:&World,ask:u16) {
         .map(|player|(player.body.level,history::player_name(world,content,player.id),content.runtime.floor_of(player.body.location),player)).collect();
     rows.sort_by(|a,b|b.0.cmp(&a.0).then_with(||a.1.cmp(b.1)).then_with(||a.3.id.cmp(&b.3.id)));
     writeln!(out,"Living people by level (level {floor_min} or above, the ask less {CENSUS_BAND}): {}.",rows.len()).expect("string write");
+    let career_name=|player:&Player|player.mind.career.map_or("no career",|career|content.careers[career.index()].name.as_str());
+    let mut careers:std::collections::BTreeMap<&str,usize>=std::collections::BTreeMap::new();
+    for (_,_,_,player) in &rows {*careers.entry(career_name(player)).or_default()+=1;}
+    let tally:Vec<String>=careers.iter().map(|(career,count)|format!("{count} {career}")).collect();
+    writeln!(out,"  By career: {}.",tally.join(", ")).expect("string write");
     for (level,name,floor,player) in rows.iter().take(CENSUS_LINES) {
         let doing=player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action));
         let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};
-        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}",player.id.0,content.locations[player.body.location.index()].name).expect("string write");
+        let goals:Vec<&str>=player.mind.goals.iter().map(|goal|content.goals[goal.kind.index()].name.as_str()).collect();
+        let status=player.mind.status();let method=status.intention.as_ref().map_or("no plan",|plan|content.methods[plan.method.index()].name.as_str());
+        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}; {}, goals {}, plan {method}",player.id.0,content.locations[player.body.location.index()].name,career_name(player),goals.join("/")).expect("string write");
     }
     if rows.len()>CENSUS_LINES {writeln!(out,"  and {} more.",rows.len()-CENSUS_LINES).expect("string write");}
 }
