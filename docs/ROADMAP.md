@@ -112,9 +112,11 @@ either way, then deletes the branch and batch. The worker's procedure:
 Where the wall is (main3, day 90): on each stalled seed only four to six living people anywhere meet the standing
 boss's ask, two of them on its floor (`stuck` names where the rest are). Those two out-level the front, so their
 fights there pay a fifth or nothing: on seed 605 Kirito fought 76 times from day 70 to day 90 without a level while
-floor 18 waited for a third. The levers to try, in order: a raid of two on floors 15 to 20 (`exp/pair-raid`,
-running); bringing the second tier (levels 17 to 19) to the front; whether the leaders' wasted fights can carry
-those below them.
+floor 18 waited for a third. The levers to try, in order: bringing the second tier (levels 17 to 19) to the front;
+whether the leaders' wasted fights can carry those below them.
+Rejected on eight seeds: `exp/pair-raid` (floors 15 to 20 take a raid of two, `raid-min-size` 3 to 2): floors 15 to
+20 at 79.1 against 78.0, floors 10 to 15 at 46.8, the highest floor 18.9, 1,138 dead, floor 20 cleared on four seeds
+by days 92 to 95 (main3 on four by days 91 to 100), none of it beyond the spread.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
