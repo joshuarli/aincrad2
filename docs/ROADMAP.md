@@ -130,7 +130,9 @@ two towns, and a call is read only where it gathers. Rejected: `exp/hub-muster` 
 on seed 603 floors 18 to 20 slow by 19 days or stand, since only those at the hub can call. Rejected:
 `exp/floor-board` (a call is read in every town of its floor): floors 15 to 20 at 77.2 against 78.0, the highest
 floor 19.1 against 19.1, floor 20 on three seeds against four; seeds 601 and 603 gain six days, 607 and 610 lose
-floors.
+floors. Rejected: `exp/ask-minus-1` (floors 15 to 20 ask one level less): floors 15 to 20 at 80.1 against 78.0,
+the highest floor 18.3 against 19.1, floor 20 on two seeds against four; 601 and 610 gain eight and two days, 603
+and 608 stop at floor 17.
 Rejected: `exp/xp-350` (`encounter-xp` 350): on eight seeds floors 10 to 15 at 45.1 against 46.6 but floors 15 to 20
 at 78.2 against 78.3 and the highest floor 18.4 against 18.6. Floor 19's boss is the wall at both: where it stands
 at day 100, 20 to 38 calls went out against it and none mustered, with people of level 23 living on the floor.
