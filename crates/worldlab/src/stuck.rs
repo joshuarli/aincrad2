@@ -64,6 +64,18 @@ fn census(out:&mut String,world:&World,ask:u16) {
     for player in world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()).filter_map(|player|a2_sim::agent::unreachable_training_zone(&world.observe(player.id),content).map(|zone|(player,zone))).take(8).map(|(player,zone)|(player,zone)).collect::<Vec<_>>() {
         writeln!(out,"  No route to ground to train on: {} [{}], level {}, at {} on floor {}, to {} on floor {}.",history::player_name(world,content,player.0.id),player.0.id.0,player.0.body.level,content.locations[player.0.body.location.index()].name,content.runtime.floor_of(player.0.body.location),content.locations[player.1.index()].name,content.runtime.floor_of(player.1)).expect("string write");
     }
+    let mut held:std::collections::BTreeMap<(&str,usize),usize>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()) {*held.entry((career_name(player),player.mind.goals.len())).or_default()+=1;}
+    let mut goal_tally:std::collections::BTreeMap<&str,Vec<String>>=std::collections::BTreeMap::new();
+    for ((career,goals),count) in held {goal_tally.entry(career).or_default().push(format!("{count} with {goals}"));}
+    for (career,tally) in goal_tally {writeln!(out,"  Goals held, {career}: {}.",tally.join(", ")).expect("string write");}
+    let open_ground:Vec<&Player>=world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()&&a2_sim::agent::training_barrier(&world.observe(player.id),content)==a2_sim::agent::TrainingBarrier::Open).collect();
+    let mut open_goals:std::collections::BTreeMap<usize,usize>=std::collections::BTreeMap::new();
+    for player in &open_ground {*open_goals.entry(player.mind.goals.len()).or_default()+=1;}
+    writeln!(out,"  With no plan though ground to train on is open to them ({}; goals held: {}):",open_ground.len(),open_goals.iter().map(|(goals,count)|format!("{count} with {goals}")).collect::<Vec<_>>().join(", ")).expect("string write");
+    for player in world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()&&a2_sim::agent::training_barrier(&world.observe(player.id),content)==a2_sim::agent::TrainingBarrier::Open).step_by(40).take(10) {
+        census_line(out,world,player.body.level,history::player_name(world,content,player.id),content.runtime.floor_of(player.body.location),player);
+    }
     writeln!(out,"  With no plan, the furthest their search for ground to train on got: {}.",barriers.iter().map(|(barrier,count)|format!("{count} {barrier}")).collect::<Vec<_>>().join(", ")).expect("string write");
     writeln!(out,"  With no plan, by floor (people, mean level): {}.",stranded.iter().map(|(floor,(count,levels))|format!("floor {floor} {count} at {}",levels/u32::try_from(*count).expect("a count fits"))).collect::<Vec<_>>().join(", ")).expect("string write");
     for (career,mut actions) in by_career {actions.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));writeln!(out,"  Doing now, {career}: {}.",actions.iter().take(6).map(|(action,count)|format!("{count} {action}")).collect::<Vec<_>>().join(", ")).expect("string write");}

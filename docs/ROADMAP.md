@@ -97,11 +97,13 @@ frontier and 161 scouting the way to a boss (78 percent): the second tier is spe
 prints this tally. About 2,900 people with a fighting career do not level, so the question for a world that climbs faster is
 why they stay in the towns, not how the front is supplied. `stuck` now also lists what the living are doing and what holds back the 1,166 with no plan (day 135, seed 603). By career,
 1,041 of 1,170 frontliners and 919 of 1,269 hunters are waiting, and three fighters traced over three days hunted 0 to 5 hours
-of 72. Of the 1,166 with no plan, 456 have ground to train on and hold no goal that uses it, 444 know ground that fits
+of 72. Of the 1,166 with no plan, 456 have ground to train on, 369 of them with no goal at all, 444 know ground that fits
 them but hold no route to it, 145 are past what any known ground pays, and 120 find it too dangerous. The routeless include a
 level 1 on floor 2 with no route to floor 1: the three checked hold no col, and a route between floors is a paid teleport
-(`gate-fee`), so a person with no col cannot move between floors. That poverty trap, and why 456 hold no level-up goal,
-are the two open questions behind the fighters who do not level. No change to tuning is open. A seed takes about 31
+(`gate-fee`), so a person with no col cannot move between floors. Poverty runs deeper than the fare: Kenta Maruyama (frontliner, seed 603) began with 300 col, held 2 by day 6 and under
+4 for 110 of the next 120 days at level 4, then reached level 7 on one windfall; across the run 15 million col went to beds and
+15 million to rent against 3 million to food. That poverty, and why 369 planless fighters hold no goal, are the two open
+questions behind the fighters who do not level. No change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
