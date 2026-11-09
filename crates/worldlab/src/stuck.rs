@@ -45,7 +45,8 @@ fn census(out:&mut String,world:&World,ask:u16) {
         let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};
         let goals:Vec<&str>=player.mind.goals.iter().map(|goal|content.goals[goal.kind.index()].name.as_str()).collect();
         let status=player.mind.status();let method=status.intention.as_ref().map_or("no plan",|plan|content.methods[plan.method.index()].name.as_str());
-        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}; {}, goals {}, plan {method}",player.id.0,content.locations[player.body.location.index()].name,career_name(player),goals.join("/")).expect("string write");
+        let believes=a2_sim::agent::believed_standing_boss(&world.observe(player.id),content).map_or_else(||"holds every boss fallen".to_owned(),|(boss,asked)|format!("holds floor {} boss to ask {asked}",content.runtime.floor_of(content.bosses[boss.index()].location)));
+        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}; {}, goals {}, plan {method}; {believes}",player.id.0,content.locations[player.body.location.index()].name,career_name(player),goals.join("/")).expect("string write");
     }
     if rows.len()>CENSUS_LINES {writeln!(out,"  and {} more.",rows.len()-CENSUS_LINES).expect("string write");}
 }
