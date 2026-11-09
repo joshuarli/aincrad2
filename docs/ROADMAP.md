@@ -121,6 +121,7 @@ Rejected on eight seeds from day 55 (`time-from RUN 55 45`): `exp/own-xp` (each 
 their own level, not the party's highest; the training-zone check likewise): floors 15 to 20 at 79.3 against 78.0, floors 10
 to 15 at 46.9, the highest floor 18.9 against 19.1, floor 20 cleared on two seeds (606 day 94, 608 day 96) against four; none
 of it beyond the spread, so no full check.
+Rejected on eight seeds from day 55 (`time-from RUN 55 45`): `exp/town-notice` (a fallen floor boss is plain to anyone in any safe place): floors 15 to 20 at 79.2 against 78.0, floors 10 to 15 at 46.8, the highest floor 18.6 against 19.0, floor 20 cleared on one seed (601, day 90) against three; speed unchanged (days 55 to 65 of seed 603 in 129 s on both builds); no full check.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
