@@ -85,8 +85,12 @@ with 854 to 1,015 dead by day 60.
 
 Status: D246 step 2 (floor 20 by about day 90 at 10,000 people) closed 2026-11-08 on main3: floor 20 falls on four of
 eight seeds by days 91 to 100 and 1,159 die, over the 40 a floor the step asks; four further levers (below) found nothing
-beyond the seeds' spread of about ten days a floor, and the eight-seed screen cannot resolve less. Step 3 (35 floors) is
-running; no change to tuning is open. A seed takes about 31
+beyond the seeds' spread of about ten days a floor, and the eight-seed screen cannot resolve less. Step 3 (35 floors, 10,000 people, day cap 240) fails the gate on both seeds: seed 603 clears floor 20 on day 83 and floor
+25 on day 115, then stalls at floor 26 to day 190 with 2,178 dead (90 raids announced, none mustered); seed 605 clears floor 15 on
+day 60, floor 18 on day 110 and floor 20 on day 189, with 2,525 dead. The census of 603 at days 100 and 135 shows the same wall as
+at 20 floors: four people at level 24 or above (one at the floor 26 ask of 30, the rest level 24 and 25 scouts on floor 21),
+while the 8,000 others sit at median level 4 to 7 on the floors with towns. The front is a handful of people at every scale, and
+each death among them stalls the climb; no change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
