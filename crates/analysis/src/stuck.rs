@@ -17,7 +17,7 @@ pub struct Signer {pub player:PlayerId,pub status:OStatus,pub alive:bool,pub loc
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct Call {pub id:CommitmentId,pub caller:PlayerId,pub created:SimTime,pub place:LocationId,pub start:SimTime,pub end:SimTime,pub phase:CPhase,pub signers:Vec<Signer>,pub mustered:Vec<PlayerId>,pub current_leader:Option<PlayerId>}
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Frontier {pub boss:BossId,pub floor:u8,pub level:u16,pub size:u16,pub steps:Vec<Step>,pub last_call:Option<Call>,pub gates:Vec<(Stage,GateCounts)>,pub free_ready:u64,pub route_ready:u64,pub hurt_ready:u64}
+pub struct Frontier {pub boss:BossId,pub floor:u8,pub level:u16,pub size:u16,pub steps:Vec<Step>,pub last_call:Option<Call>,pub gates:Vec<(Stage,GateCounts)>,pub free_ready:u64,pub route_ready:u64,pub hurt_ready:u64,pub ready_elsewhere:Vec<(u8,u64)>}
 impl Frontier {pub fn first_shortfall(&self)->Option<Check> {self.steps.iter().find(|step|step.short()).map(|step|step.check)}}
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct Diagnosis {pub time:SimTime,pub frontier:Option<Frontier>}
@@ -57,9 +57,14 @@ pub fn inspect(world:&World)->Diagnosis {
         .into_iter().map(|(check,count,needed)|Step {check,count,needed}).collect();
     let free_ready=count(ready.iter().filter(|player|player.raid.is_none()&&player.activity.is_none()&&!player.standing.commitments.iter().any(|id|world.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|duty|duty.who==player.id&&duty.status==OStatus::Pending))).count());
     let route_ready=count(ready.iter().filter(|player|a2_sim::agent::travel_minutes(&world.observe(player.id),content,def.location).is_some()).count());
+    let mut ready_elsewhere:Vec<(u8,u64)>=Vec::new();
+    for player in living.iter().filter(|player|u16::from(player.body.level)>=def.raid_min_level) {
+        let at=content.runtime.floor_of(player.body.location);if at==floor {continue;}
+        match ready_elsewhere.binary_search_by_key(&at,|(held,_)|*held) {Ok(index)=>ready_elsewhere[index].1+=1,Err(index)=>ready_elsewhere.insert(index,(at,1))}
+    }
     let hurt_ready=count(ready.iter().filter(|player|player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count());
     let gates=Stage::ALL.into_iter().filter(|stage|stage.name().starts_with("boss-")).map(|stage|(stage,world.tallies.boss(boss,stage))).collect();
-    Diagnosis {time:world.time,frontier:Some(Frontier {boss,floor,level:def.raid_min_level,size:def.raid_min_size,steps,last_call,gates,free_ready,route_ready,hurt_ready})}
+    Diagnosis {time:world.time,frontier:Some(Frontier {boss,floor,level:def.raid_min_level,size:def.raid_min_size,steps,last_call,gates,free_ready,route_ready,hurt_ready,ready_elsewhere})}
 }
 
 #[cfg(test)]

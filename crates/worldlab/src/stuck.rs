@@ -34,6 +34,10 @@ fn render(world:&World)->String {
     out.push_str("Current preparation and retained milestones:\n");
     for step in &frontier.steps {writeln!(out,"  {}: {} / {} {}",step.check.name(),step.count,step.needed,if step.short() {"short"} else {"met"}).expect("string write");}
     writeln!(out,"  Among the people at the requested level on this floor: {} have no activity, pending obligation or raid; {} know a usable route to the boss place; {} have injuries or less than full HP.",frontier.free_ready,frontier.route_ready,frontier.hurt_ready).expect("string write");
+    if !frontier.ready_elsewhere.is_empty() {
+        let floors:Vec<String>=frontier.ready_elsewhere.iter().map(|(floor,count)|format!("{count} on floor {floor}")).collect();
+        writeln!(out,"  People at the requested level elsewhere: {}.",floors.join(", ")).expect("string write");
+    }
     out.push_str("Level and present-state readiness are planning guidance, not enforced signup or muster refusals. Goal holders may believe a different boss is the frontier.\n");
     if let Some(call)=&frontier.last_call {
         let name=|player|history::player_name(world,content,player);
