@@ -83,7 +83,10 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: running 2026-11-08, D246 step 2 (floor 20 by about day 90 at 10,000 people). A seed takes about 31
+Status: D246 step 2 (floor 20 by about day 90 at 10,000 people) closed 2026-11-08 on main3: floor 20 falls on four of
+eight seeds by days 91 to 100 and 1,159 die, over the 40 a floor the step asks; four further levers (below) found nothing
+beyond the seeds' spread of about ten days a floor, and the eight-seed screen cannot resolve less. Step 3 (35 floors) is
+running; no change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
@@ -112,8 +115,10 @@ either way, then deletes the branch and batch. The worker's procedure:
 Where the wall is (main3, day 90): on each stalled seed only four to six living people anywhere meet the standing
 boss's ask, two of them on its floor (`stuck` names where the rest are). Those two out-level the front, so their
 fights there pay a fifth or nothing: on seed 605 Kirito fought 76 times from day 70 to day 90 without a level while
-floor 18 waited for a third. The levers to try, in order: bringing the second tier (levels 17 to 19) to the front;
-whether the leaders' wasted fights can carry those below them.
+floor 18 waited for a third. Half the second tier (levels 15 to 19) are scouts exploring on floors 13 to 15, where
+the monsters pay a level 17 nothing, and the leaders' fights cannot carry them since XP follows the party's highest level;
+`worldlab stuck RUN --at DAY` lists them by level, career, plan and the boss each holds as standing. What would move the
+pace is the cost of the boss fights on floors 17 and 18, not another supply or information lever.
 Rejected on eight seeds: `exp/pair-raid` (floors 15 to 20 take a raid of two, `raid-min-size` 3 to 2): floors 15 to
 20 at 79.1 against 78.0, floors 10 to 15 at 46.8, the highest floor 18.9, 1,138 dead, floor 20 cleared on four seeds
 by days 92 to 95 (main3 on four by days 91 to 100), none of it beyond the spread.
