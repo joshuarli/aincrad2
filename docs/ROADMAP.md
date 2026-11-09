@@ -123,8 +123,10 @@ boss's ask, two of them on its floor (`stuck` names where the rest are). Those t
 fights there pay a fifth or nothing: on seed 605 Kirito fought 76 times from day 70 to day 90 without a level while
 floor 18 waited for a third. Half the second tier (levels 15 to 19) are scouts exploring on floors 13 to 15, where
 the monsters pay a level 17 nothing, and the leaders' fights cannot carry them since XP follows the party's highest level;
-`worldlab stuck RUN --at DAY` lists them by level, career, plan and the boss each holds as standing. What would move the
-pace is the cost of the boss fights on floors 17 and 18, not another supply or information lever.
+`worldlab stuck RUN --at DAY` lists them by level, career, plan and the boss each holds as standing. The fights themselves are not
+the cost: raids of three win the boss on the first attempt on nearly every floor (50 of 52 attempts on the 35-floor seed 603),
+and `exp/ask-minus-1` below made the climb slower. The wall is how few people reach the ask, and no supply, information,
+ask or scout lever below moved it past the seeds' spread.
 Rejected on eight seeds: `exp/pair-raid` (floors 15 to 20 take a raid of two, `raid-min-size` 3 to 2): floors 15 to
 20 at 79.1 against 78.0, floors 10 to 15 at 46.8, the highest floor 18.9, 1,138 dead, floor 20 cleared on four seeds
 by days 92 to 95 (main3 on four by days 91 to 100), none of it beyond the spread.
