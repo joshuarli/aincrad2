@@ -40,6 +40,10 @@ fn census(out:&mut String,world:&World,ask:u16) {
     for (_,_,_,player) in &rows {*careers.entry(career_name(player)).or_default()+=1;}
     let tally:Vec<String>=careers.iter().map(|(career,count)|format!("{count} {career}")).collect();
     writeln!(out,"  By career: {}.",tally.join(", ")).expect("string write");
+    let mut everyone:std::collections::BTreeMap<&str,Vec<u8>>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()) {everyone.entry(career_name(player)).or_default().push(player.body.level);}
+    let population:Vec<String>=everyone.iter_mut().map(|(career,levels)|{levels.sort_unstable();format!("{} {career} (median level {})",levels.len(),levels[levels.len()/2])}).collect();
+    writeln!(out,"  All the living by career: {}.",population.join(", ")).expect("string write");
     for (level,name,floor,player) in rows.iter().take(CENSUS_LINES) {
         let doing=player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action));
         let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};

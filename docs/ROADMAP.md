@@ -92,7 +92,10 @@ at 20 floors: four people at level 24 or above (one at the floor 26 ask of 30, t
 while the 8,000 others sit at median level 4 to 7 on the floors with towns. The front is a handful of people at every scale, and
 each death among them stalls the climb. Of the 1,088 who died on seed 603 from day 60 to 140, 685 were exploring the
 frontier and 161 scouting the way to a boss (78 percent): the second tier is spent as scouts in unknown zones, where
-`frontier-risk-fits` weighs a believed danger against the explorer's level and a risk tolerance, and an unknown zone is judged from the lowest danger believed of its floor. No change to tuning is open. A seed takes about 31
+`frontier-risk-fits` weighs a believed danger against the explorer's level and a risk tolerance, and an unknown zone is judged from the lowest danger believed of its floor. The whole population is not non-fighters: on seed 603 at day 135 the 8,347 living include 1,170 frontliners (median level 4),
+1,269 hunters (median 6) and 449 stalkers (median 3), against 135 scouts (median 15) and 356 brokers (median 11); `stuck` now
+prints this tally. About 2,900 people with a fighting career do not level, so the question for a world that climbs faster is
+why they stay in the towns, not how the front is supplied. No change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
