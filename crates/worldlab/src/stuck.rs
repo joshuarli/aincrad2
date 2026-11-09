@@ -4,7 +4,8 @@ use std::fmt::Write;
 use std::path::Path;
 use a2_analysis::{history,stuck};
 use a2_base::SimTime;
-use a2_sim::{World,instrumentation::GateCounts,state::{BreakReason,CPhase,OStatus}};
+use a2_protocol::Action;
+use a2_sim::{World,instrumentation::GateCounts,state::{Player,BreakReason,CPhase,OStatus}};
 use a2_worldlab::{Result,storage};
 
 fn clock(time:SimTime)->String {format!("day {} {:02}:{:02} (minute {})",time.day(),time.minute_of_day()/60,time.minute_of_day()%60,time.0)}
@@ -18,6 +19,28 @@ fn gate(out:&mut String,name:&str,counts:&GateCounts) {
     write!(out,"  {name}: {} evaluated, {} passed ({share}/1000)",counts.attempts,counts.passed).expect("string write");
     for (reason,count) in &counts.reasons {write!(out,"; {} {count}",reason.name()).expect("string write");}
     out.push('\n');
+}
+
+const CENSUS_BAND:u16=6;
+const CENSUS_LINES:usize=60;
+
+fn action_name(action:&Action)->String {
+    let text=format!("{action:?}");
+    text.split(|c:char|!c.is_alphanumeric()).next().unwrap_or_default().to_lowercase()
+}
+
+fn census(out:&mut String,world:&World,ask:u16) {
+    let content=&world.content;let floor_min=ask.saturating_sub(CENSUS_BAND);
+    let mut rows:Vec<(u8,&str,u8,&Player)>=world.players.iter().filter(|player|player.is_alive()&&u16::from(player.body.level)>=floor_min)
+        .map(|player|(player.body.level,history::player_name(world,content,player.id),content.runtime.floor_of(player.body.location),player)).collect();
+    rows.sort_by(|a,b|b.0.cmp(&a.0).then_with(||a.1.cmp(b.1)).then_with(||a.3.id.cmp(&b.3.id)));
+    writeln!(out,"Living people by level (level {floor_min} or above, the ask less {CENSUS_BAND}): {}.",rows.len()).expect("string write");
+    for (level,name,floor,player) in rows.iter().take(CENSUS_LINES) {
+        let doing=player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action));
+        let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};
+        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}",player.id.0,content.locations[player.body.location.index()].name).expect("string write");
+    }
+    if rows.len()>CENSUS_LINES {writeln!(out,"  and {} more.",rows.len()-CENSUS_LINES).expect("string write");}
 }
 
 fn render(world:&World)->String {
@@ -38,6 +61,7 @@ fn render(world:&World)->String {
         let floors:Vec<String>=frontier.ready_elsewhere.iter().map(|(floor,count)|format!("{count} on floor {floor}")).collect();
         writeln!(out,"  People at the requested level elsewhere: {}.",floors.join(", ")).expect("string write");
     }
+    census(&mut out,world,frontier.level);
     out.push_str("Level and present-state readiness are planning guidance, not enforced signup or muster refusals. Goal holders may believe a different boss is the frontier.\n");
     if let Some(call)=&frontier.last_call {
         let name=|player|history::player_name(world,content,player);
