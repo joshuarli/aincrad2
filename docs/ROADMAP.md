@@ -95,7 +95,13 @@ frontier and 161 scouting the way to a boss (78 percent): the second tier is spe
 `frontier-risk-fits` weighs a believed danger against the explorer's level and a risk tolerance, and an unknown zone is judged from the lowest danger believed of its floor. The whole population is not non-fighters: on seed 603 at day 135 the 8,347 living include 1,170 frontliners (median level 4),
 1,269 hunters (median 6) and 449 stalkers (median 3), against 135 scouts (median 15) and 356 brokers (median 11); `stuck` now
 prints this tally. About 2,900 people with a fighting career do not level, so the question for a world that climbs faster is
-why they stay in the towns, not how the front is supplied. No change to tuning is open. A seed takes about 31
+why they stay in the towns, not how the front is supplied. `stuck` now also lists what the living are doing and what holds back the 1,166 with no plan (day 135, seed 603). By career,
+1,041 of 1,170 frontliners and 919 of 1,269 hunters are waiting, and three fighters traced over three days hunted 0 to 5 hours
+of 72. Of the 1,166 with no plan, 456 have ground to train on and hold no goal that uses it, 444 know ground that fits
+them but hold no route to it, 145 are past what any known ground pays, and 120 find it too dangerous. The routeless include a
+level 1 on floor 2 with no route to floor 1: all six checked hold no col, and a route between floors is a paid teleport
+(`gate-fee`), so a person with no col cannot move between floors. That poverty trap, and why 456 hold no level-up goal,
+are the two open questions behind the fighters who do not level. No change to tuning is open. A seed takes about 31
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.

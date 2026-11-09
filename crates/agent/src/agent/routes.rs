@@ -297,6 +297,28 @@ pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<Lo
     })
 }
 
+/// The furthest a person's search for ground to train on got before every known place failed it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum TrainingBarrier { NoDangerBelieved, NothingPays, TooDangerous, NoRoute, WorkedOutToday, Open }
+
+pub(crate) fn unreachable_training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
+        .find(|location| training_share(view, content, location.id).is_some_and(|share| share > 0) && risk(view, content, location.id) <= 0 && route(view, content, location.id).is_none()).map(|location| location.id)
+}
+
+pub(crate) fn training_barrier(view: &Deliberation, content: &Content) -> TrainingBarrier {
+    let mut furthest = TrainingBarrier::NoDangerBelieved;
+    for location in view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id)) {
+        let Some(share) = training_share(view, content, location.id) else { continue; };
+        if share == 0 { furthest = furthest.max(TrainingBarrier::NothingPays); continue; }
+        if risk(view, content, location.id) > 0 { furthest = furthest.max(TrainingBarrier::TooDangerous); continue; }
+        if route(view, content, location.id).is_none() { furthest = furthest.max(TrainingBarrier::NoRoute); continue; }
+        if view.mind.unproductive_training.binary_search_by_key(&location.id, |ground| ground.location).is_ok_and(|index| view.mind.unproductive_training[index].day == view.time.day) { furthest = furthest.max(TrainingBarrier::WorkedOutToday); continue; }
+        return TrainingBarrier::Open;
+    }
+    furthest
+}
+
 // A location's existence does not establish that a nearby stranger knows its
 // danger. Advertised stock and remembered sources provide supplier evidence.
 pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Option<(PlayerId, FactRef)> {

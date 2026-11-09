@@ -326,6 +326,9 @@ pub fn believed_standing_boss(view:&Observation,content:&Content)->Option<(a2_ba
     let view=AgentView::from_observation(view);
     routes::standing_boss(&view,content).map(|boss|(boss.id,routes::level_asked_of(&view,content,boss)))
 }
+pub use routes::TrainingBarrier;
+pub fn unreachable_training_zone(view:&Observation,content:&Content)->Option<LocationId> {let view=AgentView::from_observation(view);routes::unreachable_training_zone(&Deliberation::new(&view,content),content)}
+pub fn training_barrier(view:&Observation,content:&Content)->TrainingBarrier {let view=AgentView::from_observation(view);routes::training_barrier(&Deliberation::new(&view,content),content)}
 pub fn travel_minutes(view: &Observation, content: &Content, target: LocationId) -> Option<u32> { travel_minutes_view(&AgentView::from_observation(view),content,target) }
 pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -> Vec<Reason> { career_reasons_view(&AgentView::from_observation(view),content,career) }
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> { goal_reasons_view(&AgentView::from_observation(view),content,goal) }

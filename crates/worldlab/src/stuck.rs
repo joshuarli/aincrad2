@@ -23,6 +23,7 @@ fn gate(out:&mut String,name:&str,counts:&GateCounts) {
 
 const CENSUS_BAND:u16=6;
 const CENSUS_LINES:usize=60;
+const CENSUS_SAMPLE:usize=30;
 
 fn action_name(action:&Action)->String {
     let text=format!("{action:?}");
@@ -44,15 +45,45 @@ fn census(out:&mut String,world:&World,ask:u16) {
     for player in world.players.iter().filter(|player|player.is_alive()) {everyone.entry(career_name(player)).or_default().push(player.body.level);}
     let population:Vec<String>=everyone.iter_mut().map(|(career,levels)|{levels.sort_unstable();format!("{} {career} (median level {})",levels.len(),levels[levels.len()/2])}).collect();
     writeln!(out,"  All the living by career: {}.",population.join(", ")).expect("string write");
-    for (level,name,floor,player) in rows.iter().take(CENSUS_LINES) {
-        let doing=player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action));
-        let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};
-        let goals:Vec<&str>=player.mind.goals.iter().map(|goal|content.goals[goal.kind.index()].name.as_str()).collect();
-        let status=player.mind.status();let method=status.intention.as_ref().map_or("no plan",|plan|content.methods[plan.method.index()].name.as_str());
-        let believes=a2_sim::agent::believed_standing_boss(&world.observe(player.id),content).map_or_else(||"holds every boss fallen".to_owned(),|(boss,asked)|format!("holds floor {} boss to ask {asked}",content.runtime.floor_of(content.bosses[boss.index()].location)));
-        writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}; {}, goals {}, plan {method}; {believes}",player.id.0,content.locations[player.body.location.index()].name,career_name(player),goals.join("/")).expect("string write");
+    let mut doing:std::collections::BTreeMap<(&str,String),usize>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()) {*doing.entry((career_name(player),player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action)))).or_default()+=1;}
+    let mut by_career:std::collections::BTreeMap<&str,Vec<(String,usize)>>=std::collections::BTreeMap::new();
+    for ((career,action),count) in doing {by_career.entry(career).or_default().push((action,count));}
+    let mut waiting:std::collections::BTreeMap<&str,usize>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()&&player.activity.as_ref().is_some_and(|episode|action_name(&episode.action)=="wait")) {
+        *waiting.entry(player.mind.status().intention.as_ref().map_or("no plan",|plan|content.methods[plan.method.index()].name.as_str())).or_default()+=1;
     }
+    let mut waiting:Vec<(&str,usize)>=waiting.into_iter().collect();waiting.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(b.0)));
+    writeln!(out,"  Waiting, by the plan they hold: {}.",waiting.iter().take(10).map(|(plan,count)|format!("{count} {plan}")).collect::<Vec<_>>().join(", ")).expect("string write");
+    let mut stranded:std::collections::BTreeMap<u8,(usize,u32)>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()) {
+        let entry=stranded.entry(content.runtime.floor_of(player.body.location)).or_default();entry.0+=1;entry.1+=u32::from(player.body.level);
+    }
+    let mut barriers:std::collections::BTreeMap<String,usize>=std::collections::BTreeMap::new();
+    for player in world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()) {*barriers.entry(format!("{:?}",a2_sim::agent::training_barrier(&world.observe(player.id),content))).or_default()+=1;}
+    for player in world.players.iter().filter(|player|player.is_alive()&&player.mind.status().intention.is_none()).filter_map(|player|a2_sim::agent::unreachable_training_zone(&world.observe(player.id),content).map(|zone|(player,zone))).take(8).map(|(player,zone)|(player,zone)).collect::<Vec<_>>() {
+        writeln!(out,"  No route to ground to train on: {} [{}], level {}, at {} on floor {}, to {} on floor {}.",history::player_name(world,content,player.0.id),player.0.id.0,player.0.body.level,content.locations[player.0.body.location.index()].name,content.runtime.floor_of(player.0.body.location),content.locations[player.1.index()].name,content.runtime.floor_of(player.1)).expect("string write");
+    }
+    writeln!(out,"  With no plan, the furthest their search for ground to train on got: {}.",barriers.iter().map(|(barrier,count)|format!("{count} {barrier}")).collect::<Vec<_>>().join(", ")).expect("string write");
+    writeln!(out,"  With no plan, by floor (people, mean level): {}.",stranded.iter().map(|(floor,(count,levels))|format!("floor {floor} {count} at {}",levels/u32::try_from(*count).expect("a count fits"))).collect::<Vec<_>>().join(", ")).expect("string write");
+    for (career,mut actions) in by_career {actions.sort_by(|a,b|b.1.cmp(&a.1).then_with(||a.0.cmp(&b.0)));writeln!(out,"  Doing now, {career}: {}.",actions.iter().take(6).map(|(action,count)|format!("{count} {action}")).collect::<Vec<_>>().join(", ")).expect("string write");}
+    for (level,name,floor,player) in rows.iter().take(CENSUS_LINES) {census_line(out,world,*level,name,*floor,player);}
     if rows.len()>CENSUS_LINES {writeln!(out,"  and {} more.",rows.len()-CENSUS_LINES).expect("string write");}
+    let living:Vec<&Player>=world.players.iter().filter(|player|player.is_alive()).collect();
+    let stride=(living.len()/CENSUS_SAMPLE).max(1);
+    writeln!(out,"A sample of the living, every {stride}th by id:").expect("string write");
+    for player in living.iter().step_by(stride).take(CENSUS_SAMPLE) {census_line(out,world,player.body.level,history::player_name(world,content,player.id),content.runtime.floor_of(player.body.location),player);}
+}
+
+fn census_line(out:&mut String,world:&World,level:u8,name:&str,floor:u8,player:&Player) {
+    let content=&world.content;
+    let career_name=player.mind.career.map_or("no career",|career|content.careers[career.index()].name.as_str());
+    let doing=player.activity.as_ref().map_or_else(||"idle".to_owned(),|episode|action_name(&episode.action));
+    let company=match (player.raid,player.party) {(Some(raid),_)=>format!(", raid {}",raid.0),(None,Some(party))=>format!(", party {}",party.0),(None,None)=>String::new()};
+    let goals:Vec<&str>=player.mind.goals.iter().map(|goal|content.goals[goal.kind.index()].name.as_str()).collect();
+    let status=player.mind.status();let method=status.intention.as_ref().map_or("no plan",|plan|content.methods[plan.method.index()].name.as_str());
+    let believes=a2_sim::agent::believed_standing_boss(&world.observe(player.id),content).map_or_else(||"holds every boss fallen".to_owned(),|(boss,asked)|format!("holds floor {} boss to ask {asked}",content.runtime.floor_of(content.bosses[boss.index()].location)));
+    writeln!(out,"  {name} [{}]: level {level}, floor {floor}, at {}, {doing}{company}; {career_name}, goals {}, plan {method}; {believes}",player.id.0,content.locations[player.body.location.index()].name,goals.join("/")).expect("string write");
 }
 
 fn render(world:&World)->String {
