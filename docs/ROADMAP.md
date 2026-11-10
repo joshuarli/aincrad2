@@ -150,6 +150,8 @@ Rejected on eight seeds from day 55 (`time-from RUN 55 45`): `exp/notice-check` 
 Rejected on eight seeds from day 55 (`time-from RUN 55 45`): `exp/scout-baseline-max` (an unknown zone is judged from the highest danger believed of its floor, not the lowest, so scouts take fewer unknown zones): floors 15 to 20 at 78.7 against 78.0, floors 10 to 15 at 46.7 against 46.8, the highest floor 18.9 against 19.0, inside the seeds' spread; deaths are not printed by `time-from`, so no full check.
 
 Rejected on the full check (eight seeds, 20 floors, 100 days): `exp/failure-discount` (a held goal's priority falls by 150 for each failure, so solo level-up methods can outrank a social gather that keeps failing): floors 15 to 20 at 85.3 against 78.0, floors 10 to 15 at 49.6 against 46.8, the highest floor 17.8 against 19.1, floor 20 reached on one seed against four, deaths 1,155 against 1,159; slower on every pace measure.
+
+Rejected on the full check: `gate-fee 1` (the fare between floors at 1 col, not 5, to loosen the poverty trap): floors 15 to 20 at 82.7 against 78.0, floors 10 to 15 at 47.6 against 46.8, the highest floor 17.5 against 19.1, floor 20 on no seed against four, deaths 1,203 against 1,159.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
