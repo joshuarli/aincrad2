@@ -286,10 +286,10 @@ curve "dungeon-caution-by-companions" {
 curve "risk-levels-by-boldness" {
     point 0 0
     point 300 0
-    point 301 0
-    point 699 0
-    point 700 1
-    point 1000 1
+    point 301 1
+    point 699 1
+    point 700 2
+    point 1000 2
 }
 
 // Greed and normalized exchange surplus map to proposal utility points.

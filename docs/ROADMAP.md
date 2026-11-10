@@ -107,8 +107,10 @@ questions behind the fighters who do not level. No change to tuning is open. A s
 minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
 31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
 against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
-Baseline now: committed main (`encounter-xp` 300) on the eight seeds, floors 15 to 20 at 78.0, floors 10 to 15 at
-46.8, the highest floor 19.1, 1,159 dead, floor 20 cleared on four seeds by days 91 to 100 (`batches/d246-main3-20f`).
+Baseline now: committed main (`encounter-xp` 300, `risk-levels-by-boldness` 0, 1 and 2) on the eight seeds, floors 15 to 20 at 66.2,
+floors 10 to 15 at 42.9, the highest floor 20.0, 1,618 dead, floor 20 cleared on every seed by days 77 to 84
+(`batches/d246-riskmid-20f`; at day 60 floors 1 to 9 at 15.8, floors 10 to 15 at 42.9, the highest floor 16.0). Before it, main3:
+78.0, 46.8, 19.1, 1,159 dead, floor 20 on four seeds by days 91 to 100.
 The twelve-seed `batches/d246-xp300-20f` (79.0, 18.6, 1,164) was not made by its commit: 486c83856 and main both
 reproduce main3, and that batch parts from them by day 9. D252 holds on committed code: main at `encounter-xp` 250
 gives 82.3, 47.5, 18.2, 1,086, floor 20 on one seed.
@@ -155,6 +157,7 @@ Rejected on the full check: `gate-fee 1` (the fare between floors at 1 col, not 
 
 Screens now stop at day 60 on the same eight seeds and 20 floors (about 20 minutes, against 33 for 100 days): floors 10 to 15 all fall by then on main3 (46.8, the same as at day 100), and a capped run is the first 60 days of the full one, so main3 is the screen's baseline (floors 1 to 9 at 16.4, floors 10 to 15 at 46.8, the highest floor 14.6). Only a lever that gains there earns the 100-day check. Rejected at day 60, all inside the seeds' spread: level-up abandoned after 6 failures, not 3 (17.0, 47.7, 14.4); level-up weighed 1,200 for frontliners and 1,000 for hunters, not 900 and 700 (16.8, 47.4, 14.4); `proposal-threshold` 300, not 400 (16.3, 46.2, 14.8). Free gates (no fare) are not a lever: a 0-minute free way lets a person travel without end inside one minute, which is why Cardinal requires a fare.
 Settling ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)) is not what holds fighters back, though a settled frontliner is credited 95 experience and no col a day: with it off (`settle-full-every 0`) floors 1 to 9 fall at 17.1, floors 10 to 15 at 48.7 and the highest floor is 14.1 at day 60, and at 240 minutes 16.3, 47.8 and 14.0, against 16.4, 46.8 and 14.6. Deciding in full, the same people gain no more.
+Kept: a person bears one level of risk more unless timid, and the bold two (`risk-levels-by-boldness` 0 to 300 at 0, 301 to 699 at 1, 700 up at 2, against 0, 0 and 1). A person trains only where danger less level and tolerance is at most zero, while a zone a level above pays 1.5 times and two above 2.25, so fighters out-levelled their floor's fields and earned little. Floors 15 to 20 fall at 66.2 against 78.0, beyond the seeds' spread, floors 10 to 15 at 42.9 against 46.8, floor 20 on all eight seeds by days 77 to 84 against four by 91 to 100, 1,618 dead against 1,159. Only the bold at 2 (0, 0, 2) gave 44.3 and 15.5 at day 60. Cardinal bounds the curve to 0 to 2.
 Before it (six seeds 601, 603, 605 to 608, `--screen --players 10000 --floors 20 --day-cap 100`), judged now by the
 mean clear day of floors 15 to 20 (100 where a floor stands) and the highest floor: 79.7, floor 19.2, 1,071 dead,
 with floors 10 to 15 at 47.8; seeds 605 and 606 clear floor 20 on day 92. Kept as `batches/d246-answer-20f`.
