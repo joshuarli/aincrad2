@@ -236,20 +236,24 @@ fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().ma
 struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
 fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent,i64)>],causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
+    let mut reader=world.chronicle.reader();
     for (index,life) in events.iter().enumerate() {
         let actor=PlayerId(u32::try_from(index).expect("player ID fits"));
         for (event,_) in life {
             if event.actors.first()!=Some(&actor) {continue;}
             let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
             if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
-            let Some(goal)=causes.chain(event.id).into_iter().rev().find(|cause|cause.id!=event.id&&content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)) else {continue;};
+            let Some(goal)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
+                let cause=reader.get(causes.position_of(id).expect("a chain event is recorded")).expect("a chain event is held");
+                (content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)).then(||cause.clone())
+            }) else {continue;};
             if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
-            let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,goal)} else {
+            let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,&goal)} else {
                 let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
                     ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
                     _=>None,
                 }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
-                crate::motive::biography_choice_line(world,event,goal,fact)
+                crate::motive::biography_choice_line(world,event,&goal,fact)
             };
             let Some(told)=told else {continue;};
             choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,told});
@@ -1284,6 +1288,15 @@ mod tests {
         let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==[EventId(1),EventId(0)]).expect("the pursuit is told with its evidence");
         assert!(line.text.contains("since day 1")&&line.text.contains("then chose to")&&line.text.contains(&content.methods[method.id.index()].says),"{}",line.text);
         assert!(!line.text.contains("belief"),"{}",line.text);
+        let choice=world.chronicle[1].clone();
+        let read=|world:&World| {
+            let mut events=vec![Vec::new();world.players.len()];events[0].push((&choice,100));
+            let choices=cognitive_choices(world,&content,&events,&history::Causes::new(world));
+            let chosen=&choices[&choice.id];(chosen.goal,chosen.goal_kind,chosen.told.text.clone())
+        };
+        let expected=read(&world);
+        let mut sealed=world.clone();sealed.chronicle.seal(1,|_|false);
+        assert_eq!(read(&sealed),expected);
     }
 
     #[test]
@@ -1321,6 +1334,31 @@ mod tests {
         candidates.push(candidate(Theme::Cognition,0,"They pursued keeping company, then let it go.",vec![EventId(0)]));
         let told=context.choose(PlayerId(0),candidates,&Repeats(BTreeMap::new()),&mut BTreeMap::new());
         assert!(!told.iter().any(|placed|placed.line.evidence==[EventId(0)]));
+    }
+
+    #[test]
+    fn causal_join_matches_with_sealed_evidence() {
+        let (content,mut world)=fixture();
+        let first=recorded(&content,0,1440,"near-death",&[0],0);
+        let mut second=recorded(&content,1,1441,"career-change",&[0],0);
+        second.reasons.push(Reason {reference:ReasonRef::Event(first.id),weight:100});
+        world.chronicle=vec![first,second].into();
+        let mut sealed=world.clone();sealed.chronicle.seal(2,|_|false);
+        assert!(sealed.chronicle.get(1).is_none());
+        let join=|world:&World| {
+            let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+            let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
+            let recall=vec![BTreeSet::new();world.players.len()];
+            let cognition=HashMap::new();
+            let context=Context {world,content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let line=|id,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},turn:false,joinable:true};
+            context.join_caused(vec![line(0,"A first event.",1440),line(1,"A second event.",1441)])
+        };
+        let expected=join(&world);let actual=join(&sealed);
+        assert_eq!(actual,expected);
+        assert_eq!(actual.len(),1);
+        assert_eq!(actual[0].0.evidence,vec![EventId(0),EventId(1)]);
+        assert!(actual[0].0.text.contains("first event")&&actual[0].0.text.contains("second event"));
     }
 
     #[test]
