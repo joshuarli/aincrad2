@@ -25,6 +25,7 @@ career "scout" {
     slot "searching"
     goal "discover" weight=1000
     goal "sell-knowledge" weight=500
+    goal "clear-boss" weight=1800
     consider "curious"
     consider "bold"
     consider "search-slot-cost"
@@ -51,6 +52,7 @@ career "broker" {
     goal "sell-knowledge" weight=900
     goal "keep-company" weight=600
     goal "discover" weight=500
+    goal "clear-boss" weight=1800
     consider "curious"
     consider "social"
     consider "search-slot-cost"

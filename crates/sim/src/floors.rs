@@ -62,13 +62,16 @@ impl World {
     /// here has opened, every boss whose floor lies below the one it was opened from.
     pub(crate) fn fallen_seen_from(&self,location:LocationId)->Vec<BossId> {
         let mut seen:Vec<BossId>=self.content.bosses.iter().filter(|boss|boss.location==location&&self.bosses[boss.id.index()].fallen.is_some()).map(|boss|boss.id).collect();
+        let mut highest_hub=0;
         for edge in self.content.edges.iter().filter(|edge|(edge.from==location||edge.to==location)&&!self.content.is_retired(edge.id)&&self.edge_open(edge)) {
+            if edge.minutes==0&&self.content.hub_travel_fee(edge.from,edge.to).is_some() {highest_hub=highest_hub.max(self.content.runtime.floor_of(edge.from).max(self.content.runtime.floor_of(edge.to)));}
             match edge.opens {
                 Opens::Always=>{},
                 Opens::Fallen(boss)=>seen.push(boss),
                 Opens::Reached(floor)=>seen.extend(self.content.floors.iter().filter(|below|below.number<floor).filter_map(|below|below.boss).filter(|boss|self.bosses[boss.index()].fallen.is_some())),
             }
         }
+        if highest_hub>0 {seen.extend(self.content.bosses.iter().filter(|boss|{let floor=self.content.runtime.floor_of(boss.location);floor>0&&floor<highest_hub&&self.bosses[boss.id.index()].fallen.is_some()}).map(|boss|boss.id));}
         seen.sort();seen.dedup();seen
     }
     /// Everything a boss's fall changes beyond the fight it fell in. It stays fallen: the
@@ -190,6 +193,25 @@ pub(crate) mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=2;content.population.cast=false;content.resolve_runtime().unwrap();
         let hubs=content.floors.iter().map(|floor|*floor.locations.iter().find(|location|content.locations[location.index()].safe).unwrap()).collect();
         (World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),1),hubs)
+    }
+
+    #[test]
+    fn an_open_hub_gate_displays_fallen_field_bosses_on_lower_floors() {
+        let (mut world,hubs)=hub_world();
+        let floor_one=world.content.floors[0].boss.unwrap();
+        let floor_two=world.content.floors[1].boss.unwrap();
+        let field=world.content.bosses.iter().find(|boss|boss.field&&world.content.runtime.floor_of(boss.location)==2).unwrap().id;
+        let still_standing=world.content.floors[2].boss.unwrap();
+        slay(&mut world,floor_one,PlayerId(0));
+        let mut alternate=world.clone();
+        slay(&mut alternate,floor_two,PlayerId(0));
+        assert!(!alternate.fallen_seen_from(hubs[0]).contains(&field));
+        slay(&mut world,field,PlayerId(0));
+        assert!(!world.fallen_seen_from(hubs[0]).contains(&field));
+        slay(&mut world,floor_two,PlayerId(0));
+        let seen=world.fallen_seen_from(hubs[0]);
+        assert!(seen.contains(&field));
+        assert!(!seen.contains(&still_standing));
     }
 
     #[test]

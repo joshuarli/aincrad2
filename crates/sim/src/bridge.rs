@@ -603,10 +603,11 @@ impl World {
         let initial=a2_battle::Battle::new(&self.battle,setup,a2_battle::Recorder::Off);
         let perception=self.battle.core.perception;
         let rules=&self.battle.rules;
-        let watch=std::array::from_fn(|side|initial.state().actors.iter().filter(|a|usize::from(a.side)==side).map(|a|{
+        let mut watch=std::array::from_fn(|side|initial.state().actors.iter().filter(|a|usize::from(a.side)==side).map(|a|{
             let worn=if side==0 {party.get(usize::from(a.id.0)).map_or(0,|id|{let p=&self.players[id.index()];pm(i32::from(p.body.fatigue),rules.tempo_fatigue_watch)+self.battle.core.stress.map_or(0,|stress|pm(a.gauges[stress.index()].cur,rules.tempo_stress_watch))})} else {0};
             perception.map_or(0,|stat|a.stats[stat.index()])+self.battle.species[a.species.index()].watch-worn
         }).max().unwrap_or(0));
+        if !boss&&actor.and_then(|p|p.activity.as_ref()).is_some_and(|a|matches!(a.action,a2_protocol::Action::Explore)) {watch[0]+=rules.tempo_hunting_watch-rules.tempo_occupied_watch;}
         let stealth=std::array::from_fn(|side|{
             let actors:Vec<_>=initial.state().actors.iter().filter(|a|usize::from(a.side)==side).collect();
             actors.iter().map(|a|perception.map_or(0,|stat|a.stats[stat.index()])+self.battle.species[a.species.index()].stealth).min().unwrap_or(0)-i32::try_from(actors.len().saturating_sub(1)).expect("side fits")*rules.tempo_party_noise
