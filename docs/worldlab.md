@@ -1379,3 +1379,24 @@ Saved runs validate invariants at each day boundary before printing completion o
 validate state before writing, restore full snapshots against the same packs and require an identical hash. A bad causal
 reference reports its chronicle kind, event and source; causal links are supplied through the recorder rather than added
 to a receipt afterwards.
+### Validated short continuations
+
+`worldlab diagnose-from RUN DAY DAYS [--tuning DIR]` restores the saved day checkpoint
+with its own release packs, then emits format-1 JSON containing the executable BLAKE3 digest,
+checkpoint state hash, pack fingerprints, decimal-string seed, initial invariant result,
+and each requested day's reached minute, hash, invariant verdict, deaths and transition counts.
+The counts are daily changes in passed signup requests, ascent arrivals, total personal
+explored locations and summed player levels; signup requests are not distinct signers,
+and level changes are not XP. The command returns an error after
+emitting an invalid verdict if a boundary fails validation or is not reached. It saves no
+run. As with `time-from`, `--tuning` replaces only tuning and curves; other saved content
+is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
+adoption decisions.
+
+The initial frontier also fixes a cohort of living scouts and brokers within six levels
+of its ask. Initial and final rows retain those same player IDs, including later deaths,
+and expose levels, locations, held standing-boss beliefs and Clear Boss goals. Qualification
+uses the reported ask; newly qualified members must be distinguished from initially qualified
+members. These observations locate exposure gaps; they do not measure invited person-hours,
+productive training or a causal recruitment gain. Attach source/patch, SHA-256 bundle and
+checkpoint-file identities in the experiment sidecar before reusing a result.

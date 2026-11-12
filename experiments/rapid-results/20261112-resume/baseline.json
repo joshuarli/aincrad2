@@ -1,0 +1,24 @@
+{
+  "source_commit": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+  "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "bundle_path": "/Users/josh/d/aincrad2/.work/tmp/rapid-20261112/baseline",
+  "binary_sha256": "16724a58f6277b0ab600c0c2802c1a3ceeb54dc20f7f95dac974d677608c54bc",
+  "content_manifest_sha256": "b0617c98d9ade25af9e6474b3ceb9606b6c32685e993691bec4a6067713dbfba",
+  "saved_content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "saved_battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "options": {
+    "players": 10000,
+    "floors": 35,
+    "checkpoint_day": 140,
+    "days": 2,
+    "seeds": [
+      "603",
+      "606"
+    ],
+    "A2_WORKERS": "1"
+  },
+  "limitations": [
+    "saved packs used for continuations; source content is not grafted",
+    "time-from controls are timing/progression probes without daily invariants"
+  ]
+}

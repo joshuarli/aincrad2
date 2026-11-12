@@ -1,0 +1,97 @@
+{
+  "id": "structured-continuation-01",
+  "lane": "throughput-and-integration",
+  "owner": "integrator",
+  "hypothesis": "Explicit daily invariants, deaths and frozen cohort observations make short saved-state probes interpretable",
+  "classification": "diagnostic-tooling",
+  "status": "validated",
+  "source_commit": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+  "binary_sha256": "b2b8e47310c58bf85a2be6252aaf69fec957b180c41f13e9b34bba3cf968d66e",
+  "requested_seeds": [
+    "603",
+    "606"
+  ],
+  "cohort_window": {
+    "day": 140,
+    "days": 2,
+    "rule": "living scouts and brokers within six levels of the initial frontier ask; retain deaths"
+  },
+  "primary_metric": "valid explicit daily boundary rows and final state parity with unchanged time-from",
+  "useful_effect": "2 of 2 complete valid replays with 2 daily rows each and identical final hashes to timing controls; then verify replay endpoint against saved day142",
+  "regression_tolerances": {
+    "state_hash": "exact",
+    "invariant_error": "none",
+    "ordinary_rules": "unchanged",
+    "resource_peak_gib": 24
+  },
+  "argv_environment": {
+    "A2_WORKERS": "1",
+    "command": [
+      "diagnose-from",
+      "{saved_seed}",
+      "140",
+      "2"
+    ],
+    "monitor": ".work/tmp/rapid-20261112/watch.py"
+  },
+  "guardrails": [
+    "no gameplay changes",
+    "no arbitrary content graft",
+    "explicit invalid/missing/timeout outcomes",
+    "no claim of mortality-gate passage from a short diagnostic"
+  ],
+  "selection_or_holdouts_executed": false,
+  "source_and_patch": {
+    "source_commit": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+    "patch_sha256": "e069dfd7764314c3a344e2644f966f6646c970cef3d2b4777ffc6cb33eed315e",
+    "patch_path": "diagnostic.patch"
+  },
+  "exit_status": {
+    "controls": [
+      0,
+      0
+    ],
+    "diagnostics": [
+      0,
+      0
+    ],
+    "saved_endpoints": [
+      0,
+      0
+    ],
+    "focused_tests": 0,
+    "baseline_exercise": 1
+  },
+  "valid_invalid_missing_timeout_counts": {
+    "valid": 4,
+    "invalid": 0,
+    "missing": 0,
+    "timeout": 0
+  },
+  "paired_effect": "Both day-142 hashes equal timing controls and independently restored saved day-142 states; no gameplay arm executed",
+  "wall_time_resource_peak": {
+    "diagnostic_seconds": [
+      88.417,
+      94.893
+    ],
+    "diagnostic_peak_rss_kib": [
+      10615648,
+      10838800
+    ],
+    "saved_endpoint_seconds": [
+      61.255,
+      61.021
+    ],
+    "saved_endpoint_peak_rss_kib": [
+      10616560,
+      10842752
+    ],
+    "baseline_binary_bytes": 51416432,
+    "diagnostic_binary_bytes": 51462720,
+    "swap_mib_start": 589.88,
+    "swap_mib_end": 589.88,
+    "allocation": "24 GiB initial continuation; after measured 10.4 GiB peak, reserve 14 GiB per short continuation and at most two together; full 35-floor screens retain 24 GiB reservation"
+  },
+  "verdict": "Accept structured diagnostic capability; no gameplay promotion. Baseline exercise still fails before day100.",
+  "next_experiment": "Information: seed603 has 3/12 qualified informed and 0/12 Clear Boss goals; seed606 has no qualified cohort members in this two-day window. Predeclare a newly-qualified cohort/horizon for seed606 before a mechanism comparison. Expedition requires observable shared purpose; training requires prospective day30 exposure."
+}

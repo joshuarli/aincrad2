@@ -1,0 +1,32 @@
+[
+  {
+    "seed": "603",
+    "valid": true,
+    "checkpoint_hash": "7c81d382d74d5fd5f1bb7ea67286479ae8e5383a2fabee8175687ab721ef9c9c",
+    "final_hash": "2dc5bca8d3215f3ae598a3afbcb62be83eccc68b2b59ea4229dc19277e954349",
+    "deaths": 47,
+    "invariants_passed": true,
+    "initial_cohort": 98,
+    "initial_qualified": 12,
+    "initial_qualified_informed": 3,
+    "initial_qualified_with_goal": 0,
+    "final_cohort_alive": 86,
+    "final_qualified": 15,
+    "passed_signup_requests": 0
+  },
+  {
+    "seed": "606",
+    "valid": true,
+    "checkpoint_hash": "7691e2f025ec48f376464e928fab4e50b3ce9684fe2538e0bb1ea5c0ac640c21",
+    "final_hash": "b9886d37431a3623c8f6e4168f1bb84bc24a0363fc1c62922ddf8326d8f5a669",
+    "deaths": 38,
+    "invariants_passed": true,
+    "initial_cohort": 23,
+    "initial_qualified": 0,
+    "initial_qualified_informed": 0,
+    "initial_qualified_with_goal": 0,
+    "final_cohort_alive": 18,
+    "final_qualified": 0,
+    "passed_signup_requests": 4
+  }
+]

@@ -3,7 +3,7 @@
   "kind": "agent-work-queue",
   "name": "rapid-tuning",
   "updated": "2026-11-12",
-  "status": "queued",
+  "status": "active",
   "policy": "docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel",
   "operations": "experiments/README.md#rapid-tuning-campaign",
   "purpose": "Target the 35-floor failed transitions with paired short experiments, then confirm one merged candidate.",
@@ -18,14 +18,16 @@
     "recorded_at": "594a1cc66af88eb1e382e6712e3cb03b915670d3",
     "campaign_host_first_argv": ["codex-campaign-closeout.py","cancel"],
     "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
-    "rule": "Resolve the existing closeout tool on the campaign host, cancel the old winddown, verify retained artifacts and checkout ownership, then dispatch. This queue has not executed that command."
+    "rule": "Resolve the existing closeout tool on the campaign host, cancel the old winddown, verify retained artifacts and checkout ownership, then dispatch.",
+    "cancellation_result": "2026-11-12: command ran; closeout not active",
+    "active_wave": "experiments/rapid-results/20261112-resume"
   },
-  "baseline": {"source_commit":null,"patch_sha256":null,"bundle_path":null,"binary_sha256":null,"content_manifest_sha256":null,"effective_pack_fingerprints":null},
+  "baseline": {"source_commit":"3f9d6ab9383d90b43a8a9e00661b5eca01617242","patch_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","bundle_path":"/Users/josh/d/aincrad2/.work/tmp/rapid-20261112/baseline","binary_sha256":"16724a58f6277b0ab600c0c2802c1a3ceeb54dc20f7f95dac974d677608c54bc","content_manifest_sha256":"b0617c98d9ade25af9e6474b3ceb9606b6c32685e993691bec4a6067713dbfba","effective_pack_fingerprints":{"saved_world":"b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b","saved_battle":"0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"}},
   "checkpoints": [
-    {"id":"training-603","seed":"603","day":30,"run_path":null,"digest":null},
-    {"id":"training-606","seed":"606","day":30,"run_path":null,"digest":null},
-    {"id":"frontier-603","seed":"603","day":140,"run_path":null,"digest":null},
-    {"id":"frontier-606","seed":"606","day":140,"run_path":null,"digest":null}
+    {"id":"training-603","seed":"603","day":30,"run_path":"batches/d246-step3r-saved/s603","digest":"a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2"},
+    {"id":"training-606","seed":"606","day":30,"run_path":"batches/d246-step3r-saved/s606","digest":"e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8"},
+    {"id":"frontier-603","seed":"603","day":140,"run_path":"batches/d246-step3r-saved/s603","digest":"cc9278320cbefe2af046e5f3b4ce4fe31d60c6ad108b2b2d9f63ed29cf2be236"},
+    {"id":"frontier-606","seed":"606","day":140,"run_path":"batches/d246-step3r-saved/s606","digest":"1e9d411392ce1e3018b46de2c435a41fd2dbd269c3c7d18664889cf802dc49fd"}
   ],
   "resources": {
     "coordinator": "integrator",
@@ -121,8 +123,8 @@
   "lanes": [
     {
       "id": "frontier-information-to-raid",
-      "owner": null,
-      "status": "queued",
+      "owner": "integrator; exposure usrw_941eedbc-a05e-4c10-a6bd-78c424c6ec63",
+      "status": "exposure-complete-next-probe-required",
       "classification": "knowledge-and-coordination",
       "hypothesis": "Qualified scouts/brokers miss current-boss recruitment because held boss beliefs stay stale after each fall.",
       "checkpoints": ["frontier-603","frontier-606"],
@@ -143,8 +145,8 @@
     },
     {
       "id": "shared-expedition-retention",
-      "owner": null,
-      "status": "queued",
+      "owner": "integrator; exposure usrw_d664d964-9f72-438a-a728-52846c99fcf2",
+      "status": "needs-observable-shared-purpose",
       "classification": "coordination",
       "hypothesis": "Followers leave during leader travel, meals or treatment, so invitations fail to produce shared exploration.",
       "checkpoints": ["frontier-603","frontier-606"],
@@ -165,8 +167,8 @@
     },
     {
       "id": "productive-training",
-      "owner": null,
-      "status": "queued",
+      "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
+      "status": "needs-prospective-training-exposure",
       "classification": "coordination-and-training",
       "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
       "checkpoints": ["training-603","training-606"],
@@ -187,24 +189,24 @@
     },
     {
       "id": "throughput-and-integration",
-      "owner": null,
-      "status": "queued",
+      "owner": "integrator; implementation usrw_e359bc70-90bb-43f4-bdff-97e1befe114a",
+      "status": "structured-continuation-validated-exercise-still-red",
       "classification": "tooling-and-hash-preserving-performance",
       "primary": "Interpretable paired experiments completed per wall hour, with invalid work and total simulation cost reported.",
-      "useful_effect": null,
-      "regression_tolerances": null,
-      "wall_timeout_seconds": null,
+      "useful_effect": "Two valid two-day continuations with explicit deaths/invariants and exact endpoint parity to timing controls and saved day-142 states",
+      "regression_tolerances": "Exact state hashes; zero invariant failures; watched within the shared resource allocation",
+      "wall_timeout_seconds": 1200,
       "tasks": [
         {
           "id": "structured-continuation",
-          "status": "queued-not-implemented",
+          "status": "validated-two-seed-replay-parity",
           "task": "Use existing restore helpers for the smallest supported structured diagnostic: daily invariants, deaths, declared cohort/transition metrics, input provenance and exposure proof.",
           "limits": "No scheduler. Validate unchanged replay/compatibility; arbitrary content grafts remain labeled interventions. time-from stays preliminary until this exists.",
           "nonblocking": "Other lanes use fresh screens, matched saved diagnostics or an already verified local harness meanwhile."
         },
         {
           "id": "existing-exercise-measurement",
-          "status": "queued-existing-baseline-failure",
+          "status": "reproduced-existing-baseline-failure",
           "task": "Reproduce the recorded exercise ending before day 100 with unavailable required decision cost; repair its measurement path or supply a valid equivalent measurement without weakening the performance contract.",
           "limits": "Separate this baseline gate failure from candidate regressions. Exploration continues; resolve the applicable landing check before claiming a green gate."
         },
