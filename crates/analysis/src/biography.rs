@@ -226,15 +226,18 @@ fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().ma
 struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
 fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
+    let goals:HashMap<_,_>=world.chronicle.held(..).enumerate().filter_map(|(position,event)| {
+        (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted)).then(||event.actors.first().map(|actor|(position,(*actor,event.value)))).flatten()
+    }).collect();
     let mut reader=world.chronicle.reader();
     for event in world.chronicle.held(..) {
         let Some(&actor)=event.actors.first() else {continue;};
         let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
         if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
-        let Some(goal)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
-            let cause=reader.get(causes.position_of(id).expect("a chain event is recorded")).expect("a chain event is held");
-            (content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)).then(||cause.clone())
+        let Some(goal_id)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find(|id| {
+            causes.position_of(*id).and_then(|position|goals.get(&position)).is_some_and(|(owner,value)|*owner==actor&&(name==ChronicleName::IntentionChange||*value==event.value))
         }) else {continue;};
+        let goal=reader.get(causes.position_of(goal_id).expect("a chain event is recorded")).expect("a chain event is held").clone();
         if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
         let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,&goal)} else {
             let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
@@ -1456,6 +1459,40 @@ mod tests {
         assert_eq!(read(&sealed),expected);
     }
 
+    #[test]
+    fn cognitive_choices_skip_other_people_and_unmatched_goals() {
+        let (content,mut whole)=fixture();
+        let goal=content.goals.iter().find(|goal|goal.name=="earn-col").unwrap();
+        let other=content.goals.iter().find(|other|other.id!=goal.id).unwrap();
+        let mut outcome=recorded(&content,3,6000,"goal-achieved",&[0],i32::from(goal.id.0));
+        outcome.reasons=(0..3).map(|id|Reason {reference:ReasonRef::Event(EventId(id)),weight:100}).collect();
+        whole.chronicle=vec![recorded(&content,0,1000,"goal-adopted",&[0],i32::from(goal.id.0)),recorded(&content,1,2000,"goal-adopted",&[1],i32::from(goal.id.0)),recorded(&content,2,3000,"goal-adopted",&[0],i32::from(other.id.0)),outcome].into();
+        let read=|world:&World| {let choices=cognitive_choices(world,&content,&history::Causes::new(world));let choice=&choices[&EventId(3)];(choice.goal,choice.goal_kind,choice.told.clone())};
+        let expected=read(&whole);assert_eq!(expected.0,EventId(0));
+        let mut sealed=whole.clone();sealed.chronicle.seal(1,|_|false);sealed.chronicle.seal(2,|event|event.id==EventId(1));sealed.chronicle.seal(3,|_|false);
+        assert_eq!(read(&sealed),expected);
+    }
+    #[test]
+    fn cognitive_biography_matches_with_sparse_cause_ids() {
+        let (content,mut whole)=fixture();
+        let goal=content.goals.iter().find(|goal|goal.name=="earn-col").unwrap();
+        let method=content.methods.iter().find(|method|method.goal==goal.id).unwrap();
+        let adopted=recorded(&content,0,1440,"goal-adopted",&[0],i32::from(goal.id.0));
+        let mut middle=recorded(&content,1,2000,"discovery",&[0],0);
+        middle.reasons.push(Reason {reference:ReasonRef::Event(adopted.id),weight:100});
+        let mut choice=recorded(&content,2,4320,"intention-change",&[0],0);
+        choice.second=Some(i32::from(method.id.0));choice.reasons.push(Reason {reference:ReasonRef::Event(middle.id),weight:100});
+        whole.chronicle=vec![adopted,middle,choice].into();
+        let expected=everything(&whole,&content).lines(PlayerId(0)).to_vec();
+        assert!(expected.iter().any(|line|line.evidence==[EventId(2),EventId(0)]));
+        let mut sparse=whole.clone();
+        sparse.chronicle[0].id=EventId(91);sparse.chronicle[1].id=EventId(7);sparse.chronicle[2].id=EventId(44);
+        sparse.chronicle[1].reasons[0].reference=ReasonRef::Event(EventId(91));
+        sparse.chronicle[2].reasons[0].reference=ReasonRef::Event(EventId(7));
+        let mut actual=everything(&sparse,&content).lines(PlayerId(0)).to_vec();
+        for line in &mut actual {for id in &mut line.evidence {*id=match id.0 {91=>EventId(0),7=>EventId(1),44=>EventId(2),_=>panic!("unexpected event")};}}
+        assert_eq!(actual,expected);
+    }
     #[test]
     fn a_biography_can_tell_a_multiday_goal_pursuit_to_its_outcome() {
         let (content,mut world)=fixture();

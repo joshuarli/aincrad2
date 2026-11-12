@@ -232,13 +232,14 @@ pub struct CauseShape {
     /// (cause position, effect position), ascending: the relation read forwards. Read from the whole chronicle the
     /// first time an effect is asked for, and never by whoever asks only for causes.
     effects: std::sync::OnceLock<Vec<(u32, u32)>>,
+    relation: std::sync::OnceLock<CauseRelation>,
     /// Whether every event sits at the slot its ID names and the slots run in strictly rising (time, ID) order, as
     /// a recorded chronicle does. Then "earlier" is "at a lower slot" and an ID is its own position.
     in_order: bool,
 }
 impl CauseShape {
     pub fn of(world: &World) -> Self {
-        let mut shape = Self { positions: Vec::new(), carrying: Default::default(), effects: std::sync::OnceLock::new(), in_order: true };
+        let mut shape = Self { positions: Vec::new(), carrying: Default::default(), effects: std::sync::OnceLock::new(), relation: std::sync::OnceLock::new(), in_order: true };
         let mut previous = None;
         for (position, event) in world.chronicle.held(..).enumerate() {
             if shape.in_order && (event.id.index() != position || previous.is_some_and(|key| key >= (event.time, event.id))) {
@@ -257,6 +258,32 @@ impl CauseShape {
             true
         });
         shape
+    }
+}
+
+#[derive(Clone, Copy)]
+enum CauseReference { Event(EventId), Commitment(a2_base::ids::CommitmentId) }
+
+struct CauseRelation {
+    offsets: Vec<usize>,
+    references: Vec<CauseReference>,
+    keys: Vec<(SimTime, EventId)>,
+}
+impl CauseRelation {
+    fn of(world: &World, in_order: bool) -> Self {
+        use a2_protocol::ReasonRef;
+        let mut relation = Self { offsets: Vec::with_capacity(world.chronicle.len()+1), references: Vec::new(), keys: Vec::new() };
+        relation.offsets.push(0);
+        for event in world.chronicle.held(..) {
+            if !in_order { relation.keys.push((event.time, event.id)); }
+            relation.references.extend(event.reasons.iter().filter_map(|reason| match reason.reference {
+                ReasonRef::Event(id) => Some(CauseReference::Event(id)),
+                ReasonRef::Commitment(id) => Some(CauseReference::Commitment(id)),
+                _ => None,
+            }));
+            relation.offsets.push(relation.references.len());
+        }
+        relation
     }
 }
 
@@ -396,23 +423,33 @@ impl<'a> Causes<'a> {
 
     /// The identities in a cause chain, including events held in sealed segments, in chronicle order.
     pub fn chain_ids(&self, event: EventId) -> Vec<EventId> {
+        if self.position_of(event).is_none() { return Vec::new(); }
+        let relation = self.shape.relation.get_or_init(|| CauseRelation::of(self.world, self.shape.in_order));
         let mut pending = vec![event];
         let mut visited = hashbrown::HashSet::new();
-        let mut events = Vec::new();
+        visited.insert(event);
+        let mut positions = Vec::new();
         while let Some(id) = pending.pop() {
-            if !visited.insert(id) { continue; }
             let Some(position) = self.position_of(id) else { continue; };
-            if let Some(event) = self.world.chronicle.get(position) {
-                events.push((event.time, event.id));
-                pending.extend(self.direct(event));
-                continue;
+            positions.push(position);
+            let earlier = |prior: usize| if self.shape.in_order { prior < position } else { relation.keys[prior] < relation.keys[position] };
+            let id_at = |prior: usize| if self.shape.in_order { EventId(u32::try_from(prior).expect("a chronicle fits its ids")) } else { relation.keys[prior].1 };
+            for reference in &relation.references[relation.offsets[position]..relation.offsets[position+1]] {
+                match *reference {
+                    CauseReference::Event(id) => {
+                        if self.position_of(id).is_some_and(earlier) && visited.insert(id) { pending.push(id); }
+                    }
+                    CauseReference::Commitment(id) => {
+                        for prior in self.shape.carrying.get(&id).into_iter().flatten().copied().filter(|prior| earlier(*prior)) {
+                            let id=id_at(prior);
+                            if visited.insert(id) { pending.push(id); }
+                        }
+                    }
+                }
             }
-            let event = self.reader.borrow_mut().get(position).expect("a cause is recorded").clone();
-            events.push((event.time, event.id));
-            pending.extend(self.direct(&event));
         }
-        events.sort_unstable();
-        events.into_iter().map(|(_, id)| id).collect()
+        if self.shape.in_order { positions.sort_unstable(); positions.into_iter().map(|position| EventId(u32::try_from(position).expect("a chronicle fits its ids"))).collect() }
+        else { positions.sort_unstable_by_key(|position| relation.keys[*position]); positions.into_iter().map(|position| relation.keys[position].1).collect() }
     }
 }
 
@@ -510,6 +547,71 @@ mod tests {
         let expected_chain=Causes::new(&whole).chain(EventId(8)).into_iter().map(|event|event.id).collect::<Vec<_>>();
         assert_eq!(causes.chain_ids(EventId(8)),expected_chain);
         assert_eq!(causes.chain_ids(EventId(99)),Vec::<EventId>::new());
+    }
+    #[test]
+    fn chain_ids_reuses_compact_relation_across_sealed_segments() {
+        use a2_base::ids::CommitmentId;
+        let content=Content::empty("chain-index");
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let mut events:Vec<_>=(0..12).map(|id|event(id,id*10,0,id.checked_sub(1).map(EventId))).collect();
+        events[1].commitment=Some(CommitmentId(3));events[6].commitment=Some(CommitmentId(3));
+        events[10].reasons.push(Reason {reference:ReasonRef::Commitment(CommitmentId(3)),weight:1});
+        whole.chronicle=events.into();
+        let expected:Vec<_>=(0..12).map(|id|Causes::new(&whole).chain(EventId(id)).into_iter().map(|event|event.id).collect::<Vec<_>>()).collect();
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(11,|_|false);
+        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
+        for source in [&whole,&sealed,&shared] {
+            let causes=Causes::new(source);
+            let _reader=causes.reader.borrow_mut();
+            for _ in 0..3 {for id in 0..12 {assert_eq!(causes.chain_ids(EventId(id)),expected[id as usize]);}}
+        }
+        crate::frozen::scoped(|| {
+            let first=Causes::new(&sealed);let second=Causes::new(&sealed);
+            assert_eq!(first.chain_ids(EventId(11)),expected[11]);
+            assert!(std::sync::Arc::ptr_eq(&first.shape,&second.shape));
+            let _reader=second.reader.borrow_mut();
+            assert_eq!(second.chain_ids(EventId(11)),expected[11]);
+        });
+    }
+    #[test]
+    fn chain_ids_match_nonchronological_sealed_history() {
+        let content=Content::empty("nonchronological-chain-index");
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        whole.chronicle=vec![event(0,30,0,Some(EventId(1))),event(1,10,0,None),event(2,20,0,Some(EventId(1))),event(3,40,0,Some(EventId(0)))].into();
+        let causes=Causes::new(&whole);
+        let expected:Vec<_>=(0..4).map(|id|causes.chain(EventId(id)).into_iter().map(|event|event.id).collect::<Vec<_>>()).collect();
+        let mut sealed=whole.clone();sealed.chronicle.seal(2,|event|event.id==EventId(1));sealed.chronicle.seal(3,|_|false);
+        let causes=Causes::new(&sealed);let _reader=causes.reader.borrow_mut();
+        for id in 0..4 {assert_eq!(causes.chain_ids(EventId(id)),expected[id as usize]);}
+    }
+    #[test]
+    fn chain_ids_match_frozen_and_shared_chronicles() {
+        let content=Content::empty("frozen-chain-index");
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let count=a2_model::chronicle::CHUNK_EVENTS;
+        let events:Vec<_>=(0..count).map(|id|event(id as u32,id as u32,0,if id==count-1 {Some(EventId(0))} else {None})).collect();
+        whole.chronicle=events.clone().into();
+        let mut frozen=whole.clone();frozen.chronicle=a2_model::chronicle::ChronicleLog::frozen([events]);
+        let mut shared=frozen.clone();let _copy=shared.chronicle.copy();
+        let last=EventId((count-1) as u32);
+        let expected=Causes::new(&whole).chain(last).into_iter().map(|event|event.id).collect::<Vec<_>>();
+        for source in [&frozen,&shared] {
+            let causes=Causes::new(source);let _reader=causes.reader.borrow_mut();
+            assert_eq!(causes.chain_ids(last),expected);
+        }
+    }
+    #[test]
+    fn chain_ids_matches_whole_oracle_for_sparse_out_of_order_ids() {
+        use a2_base::ids::CommitmentId;
+        let content=Content::empty("sparse-chain-index");
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let mut first=event(90,10,0,None);first.commitment=Some(CommitmentId(2));
+        let mut middle=event(7,20,0,Some(EventId(90)));middle.commitment=Some(CommitmentId(2));
+        let mut last=event(4,30,0,Some(EventId(7)));last.reasons.push(Reason {reference:ReasonRef::Commitment(CommitmentId(2)),weight:1});
+        world.chronicle=vec![last,first,middle,event(2,5,0,Some(EventId(4)))].into();
+        let causes=Causes::new(&world);
+        for id in [90,7,4,2,99] {assert_eq!(causes.chain_ids(EventId(id)),causes.chain(EventId(id)).into_iter().map(|event|event.id).collect::<Vec<_>>());}
+        assert_eq!(causes.chain_ids(EventId(4)),[EventId(90),EventId(7),EventId(4)]);
     }
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
