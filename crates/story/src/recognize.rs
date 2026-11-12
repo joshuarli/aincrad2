@@ -18,7 +18,11 @@ pub(crate) fn field_of(stage: &Stage, field: usize, event: &Event) -> Option<Val
 
 /// Every environment in which one binding holds of an event. A group gives one for each choice of members; anything else at most one.
 pub(crate) fn bind_event(stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> {
-    let Some(value) = field_of(stage, bind.field, event) else { return Vec::new(); };
+    bind_value(bind, field_of(stage, bind.field, event), envs)
+}
+
+fn bind_value(bind: &Bind, value: Option<Value>, envs: Vec<Env>) -> Vec<Env> {
+    let Some(value) = value else { return Vec::new(); };
     let mut out = Vec::new();
     match value {
         Value::Group(members) if bind.whole => for mut env in envs { if set(&mut env, bind.vars[0], Value::Group(members.clone())) { out.push(env); } },
@@ -47,9 +51,13 @@ pub(crate) fn bind_event(stage: &Stage, bind: &Bind, event: &Event, envs: Vec<En
 /// Every environment in which an event's two paired fields hold the pair of variables, whichever way round. Two people the event gives
 /// as one are not a pair, and where neither variable is bound the pair is taken lower id first, so one pair is one environment.
 pub(crate) fn bind_pairs(stage: &Stage, event: &Event, envs: Vec<Env>) -> Vec<Env> {
+    bind_pair_values(stage, envs, |field| field_of(stage, field, event))
+}
+
+fn bind_pair_values(stage: &Stage, envs: Vec<Env>, mut field: impl FnMut(usize) -> Option<Value>) -> Vec<Env> {
     let mut envs = envs;
     for pair in &stage.pairs {
-        let (Some(a), Some(b)) = (field_of(stage, pair.fields[0], event), field_of(stage, pair.fields[1], event)) else { return Vec::new(); };
+        let (Some(a), Some(b)) = (field(pair.fields[0]), field(pair.fields[1])) else { return Vec::new(); };
         if a == b { return Vec::new(); }
         let mut out = Vec::new();
         for env in envs {
@@ -249,7 +257,12 @@ struct Search<'a> {
     index: &'a Index<'a>,
     diagnose: bool,
     trace: Option<Trace>,
+    bindings: Vec<Option<BindingFields>>,
 }
+
+const BINDING_CACHE_SLOTS: usize = 4096;
+const BINDING_CACHE_FIELDS: usize = 16;
+struct BindingFields { stage: usize, event: u32, values: Vec<Option<Value>> }
 
 fn set(env: &mut Env, variable: usize, value: Value) -> bool {
     match &env[variable] { Some(held) => *held == value, None => { env[variable] = Some(value); true } }
@@ -265,6 +278,19 @@ fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env
 }
 
 impl<'a> Search<'a> {
+    fn binding_values(&mut self, at: usize, event: u32) -> Vec<Option<Value>> {
+        let stage = &self.pattern.stages[at];
+        let slot = (event as usize).wrapping_add(at.wrapping_mul(2053)) % BINDING_CACHE_SLOTS;
+        if let Some(Some(known)) = self.bindings.get(slot) && known.stage == at && known.event == event { return known.values.clone(); }
+        let typed = self.index.event(event);
+        let mut values = vec![None; stage.fields.len()];
+        for bind in &stage.binds { values[bind.field] = field_of(stage, bind.field, &typed); }
+        for pair in &stage.pairs { for field in pair.fields { values[field] = field_of(stage, field, &typed); } }
+        if self.bindings.is_empty() { self.bindings.resize_with(BINDING_CACHE_SLOTS, || None); }
+        self.bindings[slot] = Some(BindingFields { stage: at, event, values: values.clone() });
+        values
+    }
+
     fn note(&mut self, depth: usize, stopped_at: &str, nearest: Option<u32>, detail: impl FnOnce() -> String) {
         if self.diagnose && self.trace.as_ref().is_none_or(|trace| depth > trace.depth) {
             self.trace = Some(Trace { depth, stopped_at: stopped_at.to_owned(), nearest: nearest.map(|at| self.index.meta(at).id), detail: detail() });
@@ -334,13 +360,15 @@ impl<'a> Search<'a> {
         let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
         if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
-        let typed = (!stage.binds.is_empty() || !stage.pairs.is_empty()).then(|| index.event(event));
+        let cacheable = stage.fields.len() <= BINDING_CACHE_FIELDS && stage.binds.iter().all(|bind| !matches!(stage.fields[bind.field].1, Type::Fact | Type::Group(..) | Type::Any));
+        let values = (cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| self.binding_values(at, event));
+        let typed = (!cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| index.event(event));
         for bind in &stage.binds {
-            envs = self.apply(stage, bind, typed.as_deref().expect("a binding reads its event"), envs);
+            envs = match &values { Some(values) => bind_value(bind, values[bind.field].clone(), envs), None => self.apply(stage, bind, typed.as_deref().expect("a binding reads its event"), envs) };
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
         }
         if !stage.pairs.is_empty() {
-            envs = bind_pairs(stage, typed.as_deref().expect("a pair reads its event"), envs);
+            envs = match &values { Some(values) => bind_pair_values(stage, envs, |field| values[field].clone()), None => bind_pairs(stage, typed.as_deref().expect("a pair reads its event"), envs) };
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} are not {}", stage.pairs.iter().map(|pair| format!("{} and {}", stage.fields[pair.fields[0]].0, stage.fields[pair.fields[1]].0)).collect::<Vec<_>>().join(", "), stage.pairs.iter().map(|pair| format!("{} and {}", pattern.variables[pair.vars[0]], pattern.variables[pair.vars[1]])).collect::<Vec<_>>().join(", "))); }
         }
         envs
@@ -567,7 +595,7 @@ pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<V
     let index = Index::build(program, events)?;
     let mut matches = Vec::new();
     for (number, pattern) in program.patterns.iter().enumerate() {
-        let mut search = Search { program, pattern, index: &index, diagnose: false, trace: None };
+        let mut search = Search { program, pattern, index: &index, diagnose: false, trace: None, bindings: Vec::new() };
         let instances = search.instances(&vec![None; pattern.variables.len()], |_, _| {});
         matches.extend(matches_of(program, number as u16, &index, instances, &mut HashMap::new()));
     }
@@ -599,7 +627,7 @@ impl Program {
             given[at] = Some(value.clone());
         }
         let index = Index::build(self, &events)?;
-        let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None };
+        let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None, bindings: Vec::new() };
         let mut traces = Vec::new();
         let instances = search.instances(&given, |event, trace| traces.push((event, trace)));
         let mut progress = HashMap::new();

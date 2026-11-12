@@ -314,3 +314,53 @@ fn cross_segment_link_checks_use_bounded_source_reads() {
     assert!(source.calls.get() <= 2 * chronicle.events.len() + 1, "{} calls, {} segment switches", source.calls.get(), source.switches.get());
     assert!(source.switches.get() <= 7, "{} segment switches", source.switches.get());
 }
+
+#[test]
+fn repeated_candidate_bindings_do_not_reopen_segments() {
+    use std::{borrow::Cow, cell::Cell};
+    struct Segmented<'a> { events: &'a [Event], calls: Cell<usize>, opened: Cell<Option<usize>>, switches: Cell<usize> }
+    impl EventSource for Segmented<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.calls.set(self.calls.get() + 1);
+            let segment = ordinal / 64;
+            if self.opened.replace(Some(segment)) != Some(segment) { self.switches.set(self.switches.get() + 1); }
+            Cow::Owned(self.events[ordinal].clone())
+        }
+    }
+    let program = Program::build(definition(vec![pattern("return", vec![
+        stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+    ], &["p", "g"])] )).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 2))], &[]);
+    for _ in 1..64 { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+    for _ in 0..64 { chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+    let expected: Vec<_> = (64..128).map(|id| StoryMatch { pattern: 0, cast: vec![person(1), of(4, 2)], values: vec![Some(person(1)), Some(of(4, 2))],
+        completed: EventId(id), evidence: vec![EventId(0), EventId(id)], repeat: false, stage_events: vec![Some(EventId(0)), Some(EventId(id))], folds: vec![] }).collect();
+    assert_eq!(recognise(&program, &chronicle.events).unwrap(), expected);
+    let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0) };
+    assert_eq!(recognise_source(&program, &source).unwrap(), expected);
+    eprintln!("{} calls, {} segment switches", source.calls.get(), source.switches.get());
+    assert!(source.calls.get() <= 2 * chronicle.events.len(), "{} calls", source.calls.get());
+    assert!(source.switches.get() <= 6, "{} segment switches", source.switches.get());
+}
+
+#[test]
+fn colliding_binding_cache_entries_preserve_matches() {
+    let program = Program::build(definition(vec![pattern("return", vec![
+        stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+    ], &["p", "g"])] )).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 2))], &[]);
+    for _ in 1..4096 { chronicle.add("quarrel", 0, vec![Some(person(1))], &[]); }
+    chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]);
+    for _ in 0..2 { chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+    let matches = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(matches.len(), 2);
+    for (matched, id) in matches.iter().zip(4097..4099) {
+        assert_eq!(matched.evidence, [EventId(0), EventId(id)]);
+        assert_eq!(matched.cast, [person(1), of(4, 2)]);
+    }
+}
