@@ -754,6 +754,21 @@ mod tests {
     }
 
     #[test]
+    fn field_invitation_values_the_recipients_own_frontier() {
+        let (mut content, mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        content.locations[2].kind=a2_content::LocationKind::Field;
+        content.tuning.encounter_group_danger_after=2;
+        content.tuning.encounter_group_danger_cap=1;
+        content.tuning.proposal_threshold=700;
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::PartyInvite),via:None,appeal:0});
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}));
+        let mut no_purpose=actor.clone();no_purpose.mind.goals.clear();no_purpose.mind.intention=None;
+        assert!(!trace(&no_purpose,&content).proposals[0].accept);
+        let mut remote=actor.clone();remote.here.players.clear();
+        assert!(!trace(&remote,&content).proposals[0].accept);
+    }
+
+    #[test]
     fn a_strangers_deed_changes_acceptance_and_is_a_reply_reason() {
         let mut content=pack();let mut actor=view();let sender=PlayerId(1);
         content.renown.proposal_weight=1000;

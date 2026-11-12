@@ -327,18 +327,24 @@ fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Actio
     if needed { raid_goal_value(view, content) } else { 0 }
 }
 
-// Shared scouting earns its value from what this follower still wants to learn.
-// Travelling must be the known next hop toward such a dungeon, and exploration
-// must happen there; unrelated journeys and waiting carry no discovery benefit.
-pub(super) fn dungeon_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
-    let advances = view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
-        .filter(|place| information_gain(view, content, place.id) > 0 && risk(view, content, place.id) <= 0)
-        .any(|place| match action {
+pub(super) fn exploration_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
+    let discovery=view.mind.goals.iter().filter(|goal|!content.is_retired(goal.kind)&&content.runtime.goal_name(goal.kind)==Some(GoalName::Discover)).map(|goal|goal.priority).max().unwrap_or(0);
+    let dungeon=dungeon_goal_priority(view,content);
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|place| !place.safe && !content.is_retired(place.id))
+        .filter_map(|place| {
+            let priority=match place.kind {
+                a2_content::LocationKind::Labyrinth=>dungeon,
+                a2_content::LocationKind::Field if view.me.raid.is_none()=>discovery,
+                _=>0,
+            };
+            if priority<=0||information_gain(view,content,place.id)==0||risk(view,content,place.id)>0{return None;}
+            let advances=match action {
             Action::Travel { to } if place.id != view.me.location => route(view, content, place.id).is_some_and(|(first, _)| first == *to),
             Action::Explore => place.id == view.me.location,
             _ => false,
-        });
-    if advances { dungeon_goal_priority(view, content) } else { 0 }
+            };
+            advances.then_some(priority)
+        }).max().unwrap_or(0)
 }
 
 pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
@@ -404,7 +410,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
                 +i32::try_from(mul_div(i64::from(relationship),i64::from(content.tuning.obligation_relationship_weight),1000)).expect("group relationship score fits")
         };
         let staying=attachment+i32::from(content.tuning.method_margin)
-            +raid_progress.max(preparation).max(dungeon_goal_progress_value(view,content,action));
+            +raid_progress.max(preparation).max(exploration_goal_progress_value(view,content,action));
         let leader_turned_from_raid = matches!(action, Action::Hunt { .. } | Action::Explore);
         let led = view.me.raid.is_some() && !leader_turned_from_raid && raid_goal_progress_value(view, content, &planned) > 0;
         if !compatible && !led && alternative > staying { return true; }
@@ -1894,6 +1900,30 @@ mod tests {
         actor.me.party.as_mut().unwrap().next_action = Some(Action::Explore);
         actor.me.hp = 1;
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+    }
+
+    #[test]
+    fn field_scout_followers_value_shared_travel_and_exploration() {
+        let (mut content, mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        content.locations[2].kind=a2_content::LocationKind::Field;
+        actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,leader:PlayerId(1),members:vec![actor.me.id,PlayerId(1)],next_action:Some(Action::Travel {to:LocationId(2)})});
+        actor.here.players[0].party=Some(PartyId(0));
+        actor.mind.intention.as_mut().unwrap().steps=vec![BoundStep::Action(Action::Travel {to:LocationId(1)})].into_iter().collect();
+        actor.mind.intention.as_mut().unwrap().utility=700;
+        let travel=decide(&actor,&content);
+        assert!(!travel.acts.contains(&Act::LeaveParty));
+        assert!(matches!(travel.action,Action::Wait {..}));
+        actor.me.location=LocationId(2);actor.here.location=LocationId(2);
+        actor.here.routes=vec![RouteStatus {fee:0,to:LocationId(1),minutes:20}];actor.here.inn=None;
+        actor.me.party.as_mut().unwrap().next_action=Some(Action::Explore);
+        let explore=decide(&actor,&content);
+        assert!(!explore.acts.contains(&Act::LeaveParty));
+        assert!(matches!(explore.action,Action::Wait {..}));
+        actor.me.party.as_mut().unwrap().next_action=Some(Action::Hunt {hours:1});
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        actor.me.party.as_mut().unwrap().next_action=Some(Action::Explore);
+        actor.me.hp=1;
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
     }
 
     #[test]

@@ -428,6 +428,15 @@ pub(super) fn recruitment_frontier(view: &Deliberation, content: &Content) -> Op
     let candidates = recruitable_companions(view, content);
     if candidates == 0 { return None; }
     supported_dungeon_frontier(view, content, dungeon_companions(view) + candidates)
+        .or_else(|| solo_company_frontier(view, content))
+}
+
+fn solo_company_frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    if view.me.party.is_some() || view.me.raid.is_some() { return None; }
+    if !view.mind.goals.iter().any(|goal|!content.is_retired(goal.kind)&&content.runtime.goal_name(goal.kind)==Some(GoalName::Discover)) { return None; }
+    let place = frontier(view, content)?;
+    if !matches!(content.locations[place.index()].kind, a2_content::LocationKind::Field | a2_content::LocationKind::Labyrinth) { return None; }
+    (!content.locations[place.index()].safe).then_some(place)
 }
 
 fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions: usize) -> Option<LocationId> {
@@ -437,14 +446,12 @@ fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions
         .filter_map(|place| route(view, content, place.id).map(|(_, distance)| (distance, place.id))).min().map(|(_, place)| place)
 }
 
-// A local inviter can help the recipient's own blocked exploration, without making
-// any claim about where that inviter intends to go. The benefit cannot exceed the
-// existing social value scale or the recipient's own goal priority.
 pub(super) fn dungeon_invitation_value(view: &Deliberation, content: &Content, inviter: PlayerId) -> i32 {
     if view.me.party.is_some() || view.me.raid.is_some() || known_dead(view, inviter) || !willing_to_party_view(view, inviter)
         || !view.here.players.iter().any(|seen| seen.player == inviter) { return 0; }
-    let Some(frontier) = supported_dungeon_frontier(view, content, 5) else { return 0; };
-    if risk_with_companions(view, content, frontier, 1) >= risk(view, content, frontier) { return 0; }
+    if let Some(frontier) = supported_dungeon_frontier(view, content, 5) {
+        if risk_with_companions(view, content, frontier, 1) >= risk(view, content, frontier) { return 0; }
+    } else if solo_company_frontier(view, content).is_none() { return 0; }
     dungeon_goal_priority(view, content).clamp(0, 1000)
 }
 
@@ -1183,6 +1190,52 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(u32::from(content.tuning.max_episode_minutes)) }), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
+    }
+
+    #[test]
+    fn a_lone_explorer_can_seek_company_for_a_reachable_field() {
+        let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        content.locations[2].kind = a2_content::LocationKind::Field;
+        content.tuning.encounter_group_danger_after = 2;
+        content.tuning.encounter_group_danger_cap = 1;
+        content.considerations[3].weight = 1700;
+        actor.mind.intention = None;
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(frontier(&deliberation, &content), Some(LocationId(2)));
+        assert!(risk(&deliberation, &content, LocationId(2)) <= 0);
+        assert_eq!(risk_with_companions(&deliberation, &content, LocationId(2), 1),risk(&deliberation, &content, LocationId(2)));
+        assert_eq!(recruitment_frontier(&deliberation, &content), Some(LocationId(2)));
+        assert!(dungeon_invitation_value(&deliberation, &content, PlayerId(1)) > 0);
+        let mut without_discovery=actor.clone();without_discovery.mind.goals.clear();
+        let scene=subjective(&without_discovery,&mut content);
+        let deliberation=Deliberation::new(&scene,&content);
+        assert_eq!(recruitment_frontier(&deliberation,&content),None);
+        assert_eq!(dungeon_invitation_value(&deliberation,&content,PlayerId(1)),0);
+        let mut grouped=actor.clone();
+        grouped.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,next_action:None,leader:grouped.me.id,members:vec![grouped.me.id,PlayerId(1)]});
+        let scene=subjective(&grouped,&mut content);
+        assert_eq!(recruitment_frontier(&Deliberation::new(&scene,&content),&content),None);
+        actor.mind=review(&actor,&content);
+        let turn=decide(&actor,&content);
+        assert!(turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })),"{turn:?} {:?}",crate::agent::fixtures::trace(&actor,&content));
+        let Action::Wait {minutes}=turn.action else {panic!("the invitation waits for a response");};
+        let at=now(&AgentView::from_observation(&actor)).plus_minutes(u32::from(minutes));
+        actor.time=Clock {day:at.day(),minute_of_day:at.minute_of_day()};
+        actor.last_outcome=Some(ActionOutcome {action:Action::Wait {minutes},minutes:u32::from(minutes),encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,next_action:None,leader:actor.me.id,members:vec![actor.me.id,PlayerId(1)]});
+        actor.here.players[0].party=Some(PartyId(0));
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(1),proposal:Proposal::PartyInvite,state:CommitmentState::Kept,obligations:vec![],offered_items:vec![],window:None,location:Some(actor.me.location)});
+        actor.mind=review(&actor,&content);
+        assert!(matches!(decide(&actor,&content).action,Action::Travel {to:LocationId(2)}));
+        actor.me.party=None;
+        actor.here.players.clear();
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(recruitment_frontier(&deliberation, &content), None);
+        actor.mind.intention=None;
+        actor.mind=review(&actor,&content);
+        assert!(matches!(decide(&actor,&content).action,Action::Travel {to:LocationId(2)}));
     }
 
     #[test]

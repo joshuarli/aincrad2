@@ -191,10 +191,10 @@ consideration "frontier-information-gain" {
 }
 
 consideration "recruitment-frontier-information-gain" {
-    says "what company could let them learn of a dungeon they feared to enter alone"
+    says "what company could help them learn of the frontier"
     input "recruitment-frontier-information-gain"
     curve "boolean-gate"
-    weight 700
+    weight 1700
 }
 
 consideration "known-zone-information-gain" {

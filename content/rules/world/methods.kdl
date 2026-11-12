@@ -167,7 +167,7 @@ method "explore-frontier" {
 }
 
 method "gather-dungeon-scouts" {
-    says "gather company to explore the dungeon"
+    says "gather company to explore the frontier"
     for "discover"
     min-minutes 60
     consider "recruitment-frontier-information-gain" gate=#true

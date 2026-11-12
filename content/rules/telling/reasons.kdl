@@ -52,8 +52,8 @@ template "reason-boss-navigation-needed" { text "they still had to learn a way t
 template "reason-boss-navigation-needed-against" { text "they already knew a way to the boss" }
 template "reason-frontier-information-gain" { text "the frontier still had more to show them" }
 template "reason-frontier-information-gain-against" { text "the frontier had little left to show them" }
-template "reason-recruitment-frontier-information-gain" { text "company could let them learn of a place they feared to enter alone" }
-template "reason-recruitment-frontier-information-gain-against" { text "company would not help them learn of it" }
+template "reason-recruitment-frontier-information-gain" { text "company could help them explore what lay ahead" }
+template "reason-recruitment-frontier-information-gain-against" { text "company would not help them explore what lay ahead" }
 template "reason-known-zone-information-gain" { text "known ground still had more to teach them" }
 template "reason-known-zone-information-gain-against" { text "known ground had little left to teach them" }
 template "reason-raid-training-needed" { text "their level fell short of the raid's" }
