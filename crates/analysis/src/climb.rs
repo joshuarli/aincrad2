@@ -23,12 +23,6 @@ pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         values.insert(key("living_there_level_max"),living.iter().map(|player|i64::from(player.body.level)).max().unwrap_or(0));
         values.insert(key("deaths"),0);
     }
-    if let Some(death)=kind("death") {
-        for event in world.chronicle.iter().filter(|event|event.kind==death) {
-            let floor=floor_of(event.location);
-            if floor>0 {*values.entry(format!("climb.floor{floor}.deaths")).or_default()+=1;}
-        }
-    }
     let name=|boss:BossId|{let def=&content.bosses[boss.index()];format!("climb.floor{}.{}",floor_of(def.location),if def.field {"field"} else {"boss"})};
     for (boss,state) in content.bosses.iter().zip(&world.bosses) {
         if content.is_retired(boss.id) {continue;}
@@ -36,10 +30,11 @@ pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
         if let Some((at,_))=state.fallen {values.insert(format!("{}.fallen_day",name(boss.id)),day(at));}
     }
     let called=|event:&a2_sim::state::ChronicleEvent|event.commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|commitment|match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None});
-    let (announced,formed,attempt)=(kind("raid-announced"),kind("raid-formed"),kind("boss-attempt"));
-    for event in &world.chronicle {
-        if Some(event.kind)==announced && let Some(boss)=called(event) {*values.entry(format!("{}.raids_announced",name(boss))).or_default()+=1;}
-        if Some(event.kind)==formed && let Some(boss)=called(event) {*values.entry(format!("{}.raids_mustered",name(boss))).or_default()+=1;*values.entry(format!("{}.raid_members",name(boss))).or_default()+=i64::from(event.value);}
+    let (death,announced,formed,attempt)=(kind("death"),kind("raid-announced"),kind("raid-formed"),kind("boss-attempt"));
+    for event in world.chronicle.held(..) {
+        if Some(event.kind)==death {let floor=floor_of(event.location);if floor>0 {*values.entry(format!("climb.floor{floor}.deaths")).or_default()+=1;}}
+        if Some(event.kind)==announced && let Some(boss)=called(&event) {*values.entry(format!("{}.raids_announced",name(boss))).or_default()+=1;}
+        if Some(event.kind)==formed && let Some(boss)=called(&event) {*values.entry(format!("{}.raids_mustered",name(boss))).or_default()+=1;*values.entry(format!("{}.raid_members",name(boss))).or_default()+=i64::from(event.value);}
         // An attempt records which boss as its value.
         if Some(event.kind)==attempt && let Some(boss)=u16::try_from(event.value).ok().map(BossId).filter(|boss|boss.index()<content.bosses.len()) {*values.entry(format!("{}.attempts",name(boss))).or_default()+=1;}
     }
@@ -81,12 +76,19 @@ mod tests {
         let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
         let event=|id:u32,kind,place,value|ChronicleEvent {id:EventId(id),time:SimTime(100),kind,actors:vec![PlayerId(2)],location:place,reasons:Vec::new(),item:None,commitment:None,value,expedition:None,fact:None,second:None};
         world.chronicle=vec![event(0,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(1,kind("boss-attempt"),content.bosses[lord.index()].location,i32::from(lord.0)),event(2,kind("death"),top,0)].into();
+        let window=a2_protocol::Window {start:SimTime(0),end:SimTime(1000)};
+        world.standing.commitments.push(a2_sim::state::Commitment {receipt:None,id:CommitmentId(0),created:SimTime(0),created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::RaidSignup {boss:lord},window,location:None,obligations:Vec::new(),phase:a2_sim::state::CPhase::Open,via:None});
+        let mut announced=event(3,kind("raid-announced"),top,0);announced.commitment=Some(CommitmentId(0));world.chronicle.push(announced);
+        let mut formed=event(4,kind("raid-formed"),top,3);formed.commitment=Some(CommitmentId(0));world.chronicle.push(formed);
         let mut values=BTreeMap::new();measure(&world,&content,&mut values);
+        world.chronicle.seal(2,|_|false);world.chronicle.seal(4,|_|false);
+        let mut sealed=BTreeMap::new();measure(&world,&content,&mut sealed);assert_eq!(sealed,values);
         let read=|name:String|values.get(&format!("climb.{name}")).copied();
         assert_eq!((read(format!("floor{below}.opened_day")),read("floor99.opened_day".into()),read("floor99.reached_day".into())),(Some(0),Some(2),Some(3)));
         assert_eq!((read(format!("floor{below}.ever_reached")),read("floor99.ever_reached".into()),read("floor99.living_there".into()),read("floor99.living_there_level_max".into())),(Some(3),Some(2),Some(1),Some(9)));
         assert_eq!((read(format!("floor{below}.deaths")),read("floor99.deaths".into())),(Some(0),Some(1)));
         assert_eq!((read(format!("floor{below}.boss.attempts")),read(format!("floor{below}.boss.fallen_day")),read("floor99.boss.attempts".into()),read("floor99.boss.fallen_day".into())),(Some(2),Some(2),Some(0),None));
+        assert_eq!((read(format!("floor{below}.boss.raids_announced")),read(format!("floor{below}.boss.raids_mustered")),read(format!("floor{below}.boss.raid_members"))),(Some(1),Some(1),Some(3)));
         assert_eq!(read("living_level_max".into()),Some(9));
     }
 }

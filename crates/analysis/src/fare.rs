@@ -40,20 +40,35 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
         values.insert(format!("{prefix}.tolerant_at_end"),levels.iter().filter(|level|**level>=u32::from(def.tolerance_at)).count() as i64);
         values.insert(format!("{prefix}.dependent_at_end"),levels.iter().filter(|level|**level>=u32::from(def.dependence_at)).count() as i64);
     }
-    let kind=|event:&a2_sim::state::ChronicleEvent|content.chronicle_kinds[event.kind.index()].name.as_str();
-    let people=|name:&str|world.chronicle.iter().filter(|event|kind(event)==name).filter_map(|event|event.actors.first().copied()).collect::<std::collections::BTreeSet<_>>().len() as i64;
-    values.insert("fare.became_dependent_people".into(),people("became-dependent"));
-    values.insert("fare.got_out_people".into(),people("got-out"));
-    values.insert("fare.secrets_slipped".into(),world.chronicle.iter().filter(|event|kind(event)=="secret-slipped").count() as i64);
-    // A promise made drunk is broken if any obligation of the one who made it was, kept if
-    // one was kept and none broken, taken back if they withdrew from it in time, and
-    // otherwise still open or void.
-    let (mut promises,mut kept,mut broken,mut withdrawn)=(0i64,0i64,0i64,0i64);
-    for promise in world.chronicle.iter().filter(|event|kind(event)=="drunk-promise") {
-        promises+=1;
-        let settled=|name:&str|world.chronicle.range(promise.id.index()+1..).any(|event|event.commitment==promise.commitment&&event.actors.first()==promise.actors.first()&&kind(event)==name);
-        if settled("commitment-broken") {broken+=1;} else if settled("commitment-kept") {kept+=1;} else if settled("commitment-withdrawn") {withdrawn+=1;}
+    let mut dependent=std::collections::BTreeSet::new();
+    let mut recovered=std::collections::BTreeSet::new();
+    let mut secrets=0i64;
+    let mut promises=Vec::new();
+    let mut outcomes=BTreeMap::new();
+    for (position,event) in world.chronicle.held(..).enumerate() {
+        let key=(event.commitment,event.actors.first().copied());
+        match content.chronicle_kinds[event.kind.index()].name.as_str() {
+            "became-dependent" => {dependent.extend(event.actors.first().copied());}
+            "got-out" => {recovered.extend(event.actors.first().copied());}
+            "secret-slipped" => secrets+=1,
+            "drunk-promise" => promises.push((event.id.index(),key)),
+            "commitment-broken" | "commitment-kept" | "commitment-withdrawn" => {
+                let slot=match content.chronicle_kinds[event.kind.index()].name.as_str() {"commitment-broken"=>0,"commitment-kept"=>1,_=>2};
+                outcomes.entry(key).or_insert([None;3])[slot]=Some(position);
+            }
+            _ => {}
+        }
     }
+    values.insert("fare.became_dependent_people".into(),dependent.len() as i64);
+    values.insert("fare.got_out_people".into(),recovered.len() as i64);
+    values.insert("fare.secrets_slipped".into(),secrets);
+    let (mut kept,mut broken,mut withdrawn)=(0i64,0i64,0i64);
+    for (id,key) in &promises {
+        if let Some(positions)=outcomes.get(key) {
+            if positions[0].is_some_and(|position|position>*id) {broken+=1;} else if positions[1].is_some_and(|position|position>*id) {kept+=1;} else if positions[2].is_some_and(|position|position>*id) {withdrawn+=1;}
+        }
+    }
+    let promises=promises.len() as i64;
     values.insert("fare.drunk_promises".into(),promises);values.insert("fare.drunk_promises_kept".into(),kept);values.insert("fare.drunk_promises_broken".into(),broken);values.insert("fare.drunk_promises_withdrawn".into(),withdrawn);
 }
 
@@ -90,16 +105,25 @@ mod tests {
             if let Some(outcome)=outcome {record(outcome,&[0,1],Some(commitment));}
         }
         record("commitment-kept",&[0,1],Some(1));
+        record("commitment-broken",&[],None);
+        record("drunk-promise",&[],None);
+        record("commitment-withdrawn",&[],None);
+        record("drunk-promise",&[2],None);
+        record("commitment-kept",&[2],None);
+        record("drunk-promise",&[],Some(7));
+        record("commitment-broken",&[],Some(7));
         for speaker in [0,0,2] {record("secret-slipped",&[speaker,1],None);}
         for (kind,who) in [("became-dependent",0),("became-dependent",0),("became-dependent",2),("got-out",2)] {record(kind,&[who],None);}
         let mut values=BTreeMap::new();
         measure(&world,&content,&mut values);
+        world.chronicle.seal(4,|_|false);world.chronicle.seal(12,|_|false);
+        let mut sealed=BTreeMap::new();measure(&world,&content,&mut sealed);assert_eq!(sealed,values);
         let read=|name:&str|values.get(name).copied().unwrap_or_else(||panic!("{name} is measured"));
         assert_eq!((read("fare.person_days"),read("fare.fed_days"),read("fare.fed_day_share_permille")),(30,20,666));
         assert_eq!(read("fare.people_fed_most_days_permille"),666,"two of the three who lived a day; exactly half is not most");
         assert_eq!((read("fare.food_share_permille"),read("fare.food_and_drink_share_permille")),(250,300));
         assert_eq!((read("fare.habit.alcohol.holders"),read("fare.habit.alcohol.max"),read("fare.habit.alcohol.dependent_at_end"),read("fare.habit.alcohol.tolerant_at_end")),(2,i64::from(dependence),1,2));
         assert_eq!((read("fare.became_dependent_people"),read("fare.got_out_people"),read("fare.secrets_slipped")),(2,1,3));
-        assert_eq!((read("fare.drunk_promises"),read("fare.drunk_promises_kept"),read("fare.drunk_promises_broken"),read("fare.drunk_promises_withdrawn")),(4,1,1,1),"one broken though later kept, and one still open");
+        assert_eq!((read("fare.drunk_promises"),read("fare.drunk_promises_kept"),read("fare.drunk_promises_broken"),read("fare.drunk_promises_withdrawn")),(7,2,2,2),"one broken though later kept, and one still open");
     }
 }

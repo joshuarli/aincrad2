@@ -114,15 +114,19 @@ pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTree
         put(format!("trap.sprung.{}",kind.name()),content.traps.iter().filter(|trap|trap.kind==*kind).map(|trap|i64::from(world.traps[trap.id.index()].sprung)).sum());
     }
     let died=content.runtime.chronicle(ChronicleName::Death);
-    put("trap.deaths".into(),world.chronicle.iter().filter(|event|Some(event.kind)==died&&crate::medicine::death_cause(content,event.value)==Some("trap")).count() as i64);
+    let chances=[(a2_content::ChanceKind::Stranger,ChronicleName::ChanceStranger),(a2_content::ChanceKind::Collapse,ChronicleName::ChanceCollapse),(a2_content::ChanceKind::Spring,ChronicleName::ChanceSpring),(a2_content::ChanceKind::Cache,ChronicleName::ChanceCache),(a2_content::ChanceKind::Meeting,ChronicleName::ChanceMeeting)];
+    let chance_events=chances.map(|(_,name)|content.runtime.chronicle(name));
+    let mut chance_counts=[0i64;5];let mut trap_deaths=0i64;
+    for event in world.chronicle.held(..) {
+        if Some(event.kind)==died&&crate::medicine::death_cause(content,event.value)==Some("trap") {trap_deaths+=1;}
+        for (kind,count) in chance_events.iter().zip(&mut chance_counts) {if Some(event.kind)==*kind {*count+=1;}}
+    }
+    put("trap.deaths".into(),trap_deaths);
     put("trap.known_by".into(),content.runtime.fact(a2_content::runtime::FactName::TrapSet).map_or(0,|kind|world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==kind)).count() as i64));
     put("room.hidden".into(),content.hidden_rooms.len() as i64);
     put("room.found".into(),world.rooms.iter().filter(|room|room.found.is_some()).count() as i64);
     put("room.emptied".into(),world.rooms.iter().filter(|room|room.emptied).count() as i64);
-    for (kind,name) in [(a2_content::ChanceKind::Stranger,ChronicleName::ChanceStranger),(a2_content::ChanceKind::Collapse,ChronicleName::ChanceCollapse),(a2_content::ChanceKind::Spring,ChronicleName::ChanceSpring),(a2_content::ChanceKind::Cache,ChronicleName::ChanceCache),(a2_content::ChanceKind::Meeting,ChronicleName::ChanceMeeting)] {
-        let told=content.runtime.chronicle(name);
-        put(format!("chance.{}",kind.name()),world.chronicle.iter().filter(|event|Some(event.kind)==told).count() as i64);
-    }
+    for ((kind,_),count) in chances.into_iter().zip(chance_counts) {put(format!("chance.{}",kind.name()),count);}
 }
 
 /// What a trap is called in a sentence: its kind's title, in lower case ("pit", "dart trap").
@@ -418,6 +422,28 @@ mod tests {
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
         world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:content.runtime.chronicle(name).unwrap(),actors:actors.iter().copied().map(PlayerId).collect(),location:place,reasons:Vec::new(),item:None,commitment:None,value:0,expedition:on.map(ExpeditionId),fact:None,second:None});
         id
+    }
+
+    #[test]
+    fn batch_measures_include_events_across_sealed_segments() {
+        let (content,mut world)=shipped();
+        world.chronicle.clear();
+        let place=content.population.start;
+        for name in [ChronicleName::ChanceStranger,ChronicleName::ChanceCollapse,ChronicleName::ChanceStranger,ChronicleName::ChanceSpring] {
+            recorded(&content,&mut world,name,0,&[0],None,place);
+        }
+        recorded(&content,&mut world,ChronicleName::Death,0,&[0],None,place);
+        world.chronicle.last_mut().unwrap().value=i32::try_from(content.monsters.len()+content.bosses.len()).unwrap();
+        recorded(&content,&mut world,ChronicleName::ChanceCache,0,&[0],None,place);
+        let mut whole=BTreeMap::new();measure(&world,&content,&mut whole);
+        world.chronicle.seal(1,|_|false);world.chronicle.seal(5,|_|false);
+        let mut sealed=BTreeMap::new();measure(&world,&content,&mut sealed);
+        assert_eq!(sealed,whole);
+        assert_eq!(sealed["trap.deaths"],1);
+        assert_eq!(sealed["chance.wounded-stranger"],2);
+        assert_eq!(sealed["chance.collapsed-passage"],1);
+        assert_eq!(sealed["chance.spring"],1);
+        assert_eq!(sealed["chance.cache"],1);
     }
 
     /// Three mustered and two walked away where it began, as it set out: it was a march of one, and what it counts is of those who went.
