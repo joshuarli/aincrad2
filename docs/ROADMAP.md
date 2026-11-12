@@ -83,30 +83,24 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: winding down (2026-11-12). D246 step 2 (floor 20 by about day 90 at 10,000 people) closed 2026-11-08 on main3: floor 20 falls on four of
-eight seeds by days 91 to 100 and 1,159 die, over the 40 a floor the step asks; four further levers (below) found nothing
-beyond the seeds' spread of about ten days a floor, and the eight-seed screen cannot resolve less. Step 3 (35 floors, 10,000 people, day cap 240) fails the gate on both seeds: seed 603 clears floor 20 on day 83 and floor
-25 on day 115, then stalls at floor 26 to day 190 with 2,178 dead (90 raids announced, none mustered); seed 605 clears floor 15 on
-day 60, floor 18 on day 110 and floor 20 on day 189, with 2,525 dead. The census of 603 at days 100 and 135 shows the same wall as
-at 20 floors: four people at level 24 or above (one at the floor 26 ask of 30, the rest level 24 and 25 scouts on floor 21),
-while the 8,000 others sit at median level 4 to 7 on the floors with towns. The front is a handful of people at every scale, and
-each death among them stalls the climb. Of the 1,088 who died on seed 603 from day 60 to 140, 685 were exploring the
-frontier and 161 scouting the way to a boss (78 percent): the second tier is spent as scouts in unknown zones, where
-`frontier-risk-fits` weighs a believed danger against the explorer's level and a risk tolerance, and an unknown zone is judged from the lowest danger believed of its floor. The whole population is not non-fighters: on seed 603 at day 135 the 8,347 living include 1,170 frontliners (median level 4),
-1,269 hunters (median 6) and 449 stalkers (median 3), against 135 scouts (median 15) and 356 brokers (median 11); `stuck` now
-prints this tally. About 2,900 people with a fighting career do not level, so the question for a world that climbs faster is
-why they stay in the towns, not how the front is supplied. `stuck` now also lists what the living are doing and what holds back the 1,166 with no plan (day 135, seed 603). By career,
-1,041 of 1,170 frontliners and 919 of 1,269 hunters are waiting, and three fighters traced over three days hunted 0 to 5 hours
-of 72. Of the 1,166 with no plan, 456 have ground to train on, 369 of them with no goal at all, 444 know ground that fits
-them but hold no route to it, 145 are past what any known ground pays, and 120 find it too dangerous. The routeless include a
-level 1 on floor 2 with no route to floor 1: the three checked hold no col, and a route between floors is a paid teleport
-(`gate-fee`), so a person with no col cannot move between floors. Poverty runs deeper than the fare: Kenta Maruyama (frontliner, seed 603) began with 300 col, held 2 by day 6 and under
-4 for 110 of the next 120 days at level 4, then reached level 7 on one windfall; in the last week 15 million col went to beds and
-15 million to rent against 3 million to food, while monsters paid 103 million, so the money is there and few hold it. That poverty, and why 369 planless fighters hold no goal, are the two open
-questions behind the fighters who do not level. No change to tuning is open. A seed takes about 31
-minutes for 100 days alone on the host; ten workers took 58 minutes a seed (ten seeds in 58 minutes against six in
-31), so a check runs eight seeds (601, 603, 605 to 610) as one batch of eight workers (`A2_WORKERS=8`). D249 counts deaths only
-against a world that kills fewer than D207's pro rata share, so a change is judged on pace alone.
+Status: **paused 2026-11-12**. The 35-floor wall remains unresolved.
+
+- Resume: “Continue D246 step 3, clear the 35-floor wall, and follow D249 and the memory watch.”
+- First command: `codex-campaign-closeout.py cancel`.
+- Last accepted product revision: `d756920d1`. No product change from this investigation was integrated.
+- Main is not green: `worldlab exercise` ends before day 100 and cannot measure its required decision cost. The full gate was not run.
+- Next: find a way to advance the front while preserving the pro rata death floor. The two-seed alert-and-gate candidate failed that floor.
+- `park/d246-notice-gate`: incomplete diagnostic. Seed 603 remained on floor 22 at day 150, with 68 of 98 selected people alive and 26 at the original ask. Seed 606 and fresh worlds were not run. Revisit only with a reason to expect a campaign gain.
+- Its probe and output are in `.work/d246-winddown`; the manifest expects a checkout at `.work/wt/explore-alert`. Recreate that checkout from the parked branch before rebuilding.
+- `park/d246-frontier-company`: rejected because gathering produced little shared exploration. Retry only with a new cooperation mechanism.
+- `park/d246-material-backoff` and `park/d246-material-last`: rejected because the first missed the identity check and the second stalled seed 601. Retry only with a new exhaustion mechanism.
+- `park/d246-pending-join`: rejected after seed 606 failed to clear floor 20. `park/d246-pending-party-probe` is diagnostic instrumentation. Retry only with new evidence.
+- `park/d246-scout-training`: rejected inside the seed spread. Retry only with a new lever.
+- `exp/boss-persist-20`, `exp/comrade-call`, `exp/fall-news`, and `exp/signer-passes-call`: rejected earlier. Retry only with new evidence.
+- `exp/xp-300` has mismatched historical batch identity. `exp/xp-growth-1100` is parked. Revalidate before reuse.
+- `.work/wt/pending-join-review` is retained for blocked review lease `usrw_657615b1-918b-47af-b971-4f814e282027`. Inspect the lease and preserved artifact before retiring it.
+- `.work/wt/agent-a6c96f8fddfda6a4b` and `.work/wt/replay` predate this investigation. Their owners and consumers are unverified, so they are retained for owner review.
+
 Baseline now: committed main (`encounter-xp` 300, `risk-levels-by-boldness` 0, 1 and 2) on the eight seeds, floors 15 to 20 at 66.2,
 floors 10 to 15 at 42.9, the highest floor 20.0, 1,618 dead, floor 20 cleared on every seed by days 77 to 84
 (`batches/d246-riskmid-20f`; at day 60 floors 1 to 9 at 15.8, floors 10 to 15 at 42.9, the highest floor 16.0). Before it, main3:
