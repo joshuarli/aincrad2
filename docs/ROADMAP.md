@@ -37,18 +37,134 @@ deferred to the backlog with an owner call.
 
 ## Now: tune at 10,000 people
 
-[D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now) puts balance ahead of further speed work and
-tunes the pace of the [final acceptance](#final-acceptance-10000-players-100-floors) where it is judged.
-The screen is eight seeds of 10,000 people over ten floors for 60 days (`A2_WORKERS=8 worldlab batch
---metrics-only --players 10000 --floors 10 --day-cap 60`, about 25 minutes and 38 GiB; `--screen` gives the same
-metrics at about 6 GiB more a seed); four seeds over 120 days on three workers confirm floors 6 to 10. The host's
-8 performance cores carry the eight workers, with 2 efficiency cores and 64 GiB beside them, so more workers buy
-little, and fewer bytes per world is what would let more run at once.
+**Active, 2026-11-12: restart with targeted parallel experiments.**
+[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) supersedes winddown and the serial
+one-lever procedure. The current failure is a 35-floor world that runs out of a functioning front
+around floors 22 to 26. Diagnose and repair that transition directly. The recorded 20-floor baseline
+cleared floor 20 on all eight selection seeds by days 77 to 84, with mean floor-15-to-20 clear day
+66.2 and 1,618 deaths; it is context, not a reusable control until its artifacts match the frozen
+inputs. Freeze current main at each wave, keep a champion and isolated challengers, and update the
+baseline only after integration and confirmation.
 
-The world is tuned up to a hundred floors in steps ([D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)),
-each tuned at its own scale before the next, with the ten-floor screen rerun for every change so nothing smaller
-regresses. Tuning ends when step 6 passes or when what remains is an owner decision (D207's pace, the death
-budget, or easier battles). Deaths are a floor, not a ceiling ([D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling)).
+The pace of [D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace), mortality minimum of
+[D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling), ordinary game rules and invariants remain.
+No easier-battle shortcut, hidden world knowledge, forced goal slots or actor/seed-specific behavior
+qualifies as a fix. A diagnostic intervention can locate a cause without being shippable. Performance
+work continues in parallel under [D253](DECISIONS.md#d253--make-one-seed-faster-while-tuning-continues).
+
+### Run the next wave
+
+**Resume the recorded host state first.** On the campaign host, run the closeout's recorded
+`codex-campaign-closeout.py cancel` before dispatch so the old winddown cannot stop the new wave.
+Resolve that existing command through the host's campaign tooling if it is not on PATH; do not claim
+it ran from this plan. Inspect the retained artifact/branch inventory below and verify ownership
+before reusing or retiring any checkout. In particular, the incomplete notice-only probe is retained
+under `.work/d246-winddown` and expects `.work/wt/explore-alert`, rebuilt from `park/d246-notice-gate`.
+Its seed-603 result stayed on floor 22 with 68/98 selected survivors and 26 at the ask; seed 606 was
+not run. This is partial diagnostic evidence, not a new accepted mechanism.
+
+The closeout also records an existing gate problem: `worldlab exercise` ends before day 100 and
+cannot measure its required decision cost; the full gate was not run. Give the throughput lane a
+bounded reproduction and repair/valid-measurement task. Keep the performance contract; do not mark
+missing measurement as a pass or require every exploratory probe to solve this unrelated baseline
+failure. Record it separately from candidate regressions and resolve it for the applicable landing gate.
+
+One integrator owns the shared baseline, resource allocation, result triage and integration. Dispatch
+three independent mechanism lanes plus a throughput lane when agent capacity allows; with fewer
+slots, queue the same lanes without serializing all diagnosis through the lead. Workers own disjoint
+worktrees and one hypothesis card each. They may prepare and analyze several variants while expensive
+simulations wait for slots. The first interpretable probe or a concrete blocker is due within about
+30 wall minutes; review the wave at 60 minutes. A long confirmation job does not idle the other lanes.
+
+| lane | first experiment | evidence that earns more work |
+|---|---|---|
+| Current-boss knowledge and recruitment | Truthful recurring boss-fall information × an ordinary Clear Boss offer on day-140 seeds 603/606 | Qualified people convert to current-boss beliefs, reachable signups, a muster and an attempt; test again after the next fall |
+| Shared exploration | Invitations × bounded commitment through the leader's travel, food preparation and treatment | Productive shared exploration and qualifying experience increase; emergency recovery still lets followers leave |
+| Training throughput | Visible pending joins × goal-scoped backoff after an actually empty material hunt | Productive training time and XP increase in a cohort selected at day 30, then more people approach the boss ask |
+| Experiment throughput | Reuse verified controls; add the smallest supported, structured continuation output using existing restore code; profile the dominant measured cost | Lower wall time per interpretable paired experiment, with daily invariants, mortality and exposure accounted for; hash-preserving speedups first |
+
+The detailed work cards, fixed selection order and reserved confirmation seeds are in
+[`experiments/rapid-tuning.json`](../experiments/rapid-tuning.json). This is an orchestration work queue,
+not an implemented scheduler or native `worldlab matrix` plan. Commands and artifact conventions live
+in [experiments](../experiments/README.md#rapid-tuning-campaign), and the method in
+[TUNING](TUNING.md#active-10000-person-campaign).
+The invitation-only experiment already made 604 gathering intentions but only 30 group Explore events
+against 27 on seed 603: more invitations alone are not the next hypothesis. The global alert/gate
+combination's 644 and 693 deaths on two 20-floor seeds genuinely missed D249's roughly 800 minimum;
+do not resurrect it unchanged. A narrower preparation mechanism is conditional on a working downstream
+recruitment path and must still pass the mortality gate. The 1/2/2 risk curve improved early paired
+pace but already failed the 35-floor test; its earlier rejection by raw seed spread is not a reason
+to repeat that failed late-stage experiment.
+
+### Short experiments, selective confirmation
+
+1. **Declare the question.** Name the first failed transition, mechanism, cohort, baseline identity,
+   seeds, horizon, primary measurement, minimum useful effect, hard guardrails and stop rule before
+   running. Use control/A/B/A+B only for a named interaction; do not launch blind parameter grids.
+   The old day-30 groups were selected for surviving poor to day 140: retain them as regression
+   examples and add a forward-defined cohort using only day-30 information.
+2. **Prove exposure cheaply.** Check the actual executable and effective content, then an exercised
+   path or compiled value. Start at the relevant saved state for one or two simulated days on seeds
+   603/606, extending to ten only if needed. Preserve deterministic control replay. `time-from` keeps
+   the saved pack; `--tuning` replaces only tuning/curves. It saves no metrics and supplies no explicit
+   invariant or mortality check. Use it only as preliminary evidence; use a verified diagnostic
+   harness or fresh `batch --screen` for validated results. New goals, methods, floors and bosses need
+   compatible compiled candidate content, not an expectation that an old checkpoint adopts it.
+3. **Kill weak directions early.** No exposure means an invalid probe, not an ineffective mechanism.
+   Once exposure is demonstrated, stop an arm that does not move its predeclared transition or that
+   violates a hard constraint. An intermediate change without the downstream effect earns at most
+   one focused refinement. Two inconclusive probes replace the hypothesis. More intentions, fewer
+   refusals, lower mortality or a prettier trace alone are not progress.
+4. **Screen survivors at the failed stage.** Use paired selection seeds 601/603, then 605/606, then
+   607/608/609/610. Two-seed probes are descriptive; four seeds screen promising mechanisms; eight
+   screen finalists, not every rejected arm. For the current frontier, use 35 floors to day 150 for
+   selection and day 240 for confirmation, judging the D207 curve rather than treating the cap as
+   the target. Earlier 10-floor/60-day and 20-floor/100-day screens are regression gates on the
+   integrated candidate, not prerequisites that every late-stage probe improve early floors.
+5. **Compare paired effects.** Report each seed's change, clear coverage, the chosen practical effect
+   and paired uncertainty; never demand a gain greater than raw between-seed spread. A candidate
+   need not improve every secondary metric. It must improve the declared primary transition and
+   downstream stage progress while preserving passed pace gates, D249 and predeclared regression bounds. Count stalls
+   and failed clears in the requested denominator; report crashes, missing runs and timeouts as
+   incomplete execution. For day-150 ranking, an uncleared floor may be capped at 151 only when
+   explicitly labeled; this is not an observed clear day. Do not select only successful pairs from
+   `compare` or claim reliability from repeatedly reused selection seeds.
+6. **Integrate and confirm.** Combine at most two independently supported mechanisms per round and
+   rerun the affected paired screen: isolated gains can interfere. Freeze the winner, then run the
+   queue's four reserved, disjoint holdout seeds and the earlier-stage regression gates before
+   adopting it. Verify holdouts have not been used for selection; replace the entire block before
+   any execution if needed. A failed holdout is recorded, not swapped out. D246 gates still control
+   progression to the next scale. A confirmed improvement may become the champion while the active
+   stage is still unfinished; it must preserve already-passed gates, not solve the whole stage in one
+   patch. The final 18-of-20 reliability campaign is separate from this exploratory tuning loop. No full CI, rendered history or broad acceptance batch per losing probe;
+   focused correctness checks accompany each mechanism, required integration checks accompany landing.
+
+### Compute and evidence
+
+The coordinator allocates one host-wide pool; each `A2_WORKERS` consumes part of it. On the recorded
+64 GiB/eight-performance-core host, reserve 24 GiB for each 35-floor worker (a measured screen exceeded
+16 GiB), so at most two heavy worlds run together. Lighter probes can use up to eight slots only after
+measuring their peaks. Count builds, metric extraction and unrelated workloads. Stay within 80 percent
+of host RAM and at most 50 GiB campaign RSS on that host; stop only campaign-owned process groups if
+those limits are exceeded, swap grows or free disk drops below 40 GiB. Do not oversubscribe just to
+claim more parallelism. Continue code review, hypothesis preparation and result analysis while jobs wait.
+
+Freeze source revision, patch, binary checksum, content/overlay fingerprints, seed, checkpoint hash,
+cohort, options and horizon. Reuse a control only on an exact key match, including evidence schema;
+if older saved artifacts are gone, regenerate the two diagnostic seeds once, not separately per lane.
+Keep compact plans, per-seed metrics, logs, failures and verdicts with the patch/commit, including
+rejections. `batch --screen` is the default for fresh screens. `--metrics-only`, `matrix` and `sweep`
+still save full runs: keep only the diagnostic snapshots actually needed, and trim bulk after its
+compact evidence is retained. Record measurements in commit bodies; change this roadmap only when
+sequencing, the champion or the actual blocker changes. No doc-only commit for every null probe.
+
+### Progression gates for integrated candidates
+
+[D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)'s stages remain. The early sample counts
+below describe stage checks, not compulsory work for every experimental arm. Tuning completes when
+step 6 passes; final reliability acceptance below still requires fresh seeds. Exhausting one wave is
+not winddown: change the causal hypothesis after two inconclusive probes. Escalate an owner decision
+only with a concrete conflict between the preserved game targets and tested mechanisms.
 
 | step | floors | days | seeds | gate |
 |---|---|---|---|---|
@@ -59,8 +175,12 @@ budget, or easier battles). Deaths are a floor, not a ceiling ([D249](DECISIONS.
 | 5 | 75 | about 450 | 1 | as step 3, later floors slowing toward about 9 days each |
 | 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with at least about 4,000 dead |
 
-Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seeds takes about 68 minutes at
-25 GiB on two workers. The baseline on fresh seeds 601 to 608 (shipped pack, no overlay, 2026-11-03):
+### Historical evidence before D254
+
+The results below retain the evidence and the decisions made at the time. Their raw-spread cutoffs,
+all-metrics-improve rules, per-change early-floor screens and obsolete build-hash prerequisite are
+superseded by the active procedure above. Genuine failed clears and mortality failures remain failures.
+The initial eight-seed baseline was the shipped pack, seeds 601 to 608, no overlay, 2026-11-03:
 
 | floor | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
@@ -83,7 +203,8 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: **paused 2026-11-12**. The 35-floor wall remains unresolved.
+**Closeout inventory recorded at `594a1cc66af88eb1e382e6712e3cb03b915670d3` (2026-11-12).**
+The pause below is superseded by D254; its retained artifacts, rejection evidence and outstanding checks remain relevant.
 
 - Resume: “Continue D246 step 3, clear the 35-floor wall, and follow D249 and the memory watch.”
 - First command: `codex-campaign-closeout.py cancel`.
@@ -109,22 +230,6 @@ The twelve-seed `batches/d246-xp300-20f` (79.0, 18.6, 1,164) was not made by its
 reproduce main3, and that batch parts from them by day 9. D252 holds on committed code: main at `encounter-xp` 250
 gives 82.3, 47.5, 18.2, 1,086, floor 20 on one seed.
 
-How the work runs: the lead diagnoses saved runs and names one lever at a time with its reason; a worker agent
-builds the variant in a worktree, screens it, scores it against the baseline and keeps or rejects it, one line here
-either way, then deletes the branch and batch. The worker's procedure:
-
-- A change to `tuning` or curves is screened with `time-from RUN 55 45 --tuning DIR` on all eight saved seeds at
-  once (about 11 minutes, 43 GiB); an engine change with `time-from RUN 55 45` under its own build. Anything else in
-  the pack (bosses, floors, methods) needs the full check, `batch --screen --players 10000 --floors 20 --day-cap 100`
-  on the eight seeds (about 58 minutes, 42 GiB).
-- A new build counts only once `time-from batches/d246-main3-603-saved/s603 65 1` gives a hash other than main's
-  44e1a4bb; one build has come out without its change.
-- A memory watch stops every worldlab process at 50 GiB, any swap, or under 40 GiB of free disk.
-- Score: the mean clear day of floors 15 to 20 (100 where a floor stands), of floors 10 to 15, the highest floor,
-  deaths, and the seeds that clear floor 20. A screen that gains beyond the seeds' spread of about ten days a floor
-  goes to the full check, and a change is kept only when the full check gains with no measure worse. A kept change
-  becomes the baseline, and its saved runs replace `batches/d246-main3-saved`.
-
 Where the wall is (main3, day 90): on each stalled seed only four to six living people anywhere meet the standing
 boss's ask, two of them on its floor (`stuck` names where the rest are). Those two out-level the front, so their
 fights there pay a fifth or nothing: on seed 605 Kirito fought 76 times from day 70 to day 90 without a level while
@@ -149,7 +254,7 @@ Rejected on the full check (eight seeds, 20 floors, 100 days): `exp/failure-disc
 
 Rejected on the full check: `gate-fee 1` (the fare between floors at 1 col, not 5, to loosen the poverty trap): floors 15 to 20 at 82.7 against 78.0, floors 10 to 15 at 47.6 against 46.8, the highest floor 17.5 against 19.1, floor 20 on no seed against four, deaths 1,203 against 1,159.
 
-Screens now stop at day 60 on the same eight seeds and 20 floors (about 20 minutes, against 33 for 100 days): floors 10 to 15 all fall by then on main3 (46.8, the same as at day 100), and a capped run is the first 60 days of the full one, so main3 is the screen's baseline (floors 1 to 9 at 16.4, floors 10 to 15 at 46.8, the highest floor 14.6). Only a lever that gains there earns the 100-day check. Rejected at day 60, all inside the seeds' spread: level-up abandoned after 6 failures, not 3 (17.0, 47.7, 14.4); level-up weighed 1,200 for frontliners and 1,000 for hunters, not 900 and 700 (16.8, 47.4, 14.4); `proposal-threshold` 300, not 400 (16.3, 46.2, 14.8). Free gates (no fare) are not a lever: a 0-minute free way lets a person travel without end inside one minute, which is why Cardinal requires a fare.
+The earlier screens stopped at day 60 on the same eight seeds and 20 floors (about 20 minutes, against 33 for 100 days): floors 10 to 15 all fall by then on main3 (46.8, the same as at day 100), and a capped run is the first 60 days of the full one, so main3 is the screen's baseline (floors 1 to 9 at 16.4, floors 10 to 15 at 46.8, the highest floor 14.6). That procedure allowed only a lever that gained there to earn the 100-day check; D254 replaces that prerequisite. Rejected at day 60, all inside the seeds' spread: level-up abandoned after 6 failures, not 3 (17.0, 47.7, 14.4); level-up weighed 1,200 for frontliners and 1,000 for hunters, not 900 and 700 (16.8, 47.4, 14.4); `proposal-threshold` 300, not 400 (16.3, 46.2, 14.8). Free gates (no fare) are not a lever: a 0-minute free way lets a person travel without end inside one minute, which is why Cardinal requires a fare.
 Settling ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)) is not what holds fighters back, though a settled frontliner is credited 95 experience and no col a day: with it off (`settle-full-every 0`) floors 1 to 9 fall at 17.1, floors 10 to 15 at 48.7 and the highest floor is 14.1 at day 60, and at 240 minutes 16.3, 47.8 and 14.0, against 16.4, 46.8 and 14.6. Deciding in full, the same people gain no more.
 Kept: a person bears one level of risk more unless timid, and the bold two (`risk-levels-by-boldness` 0 to 300 at 0, 301 to 699 at 1, 700 up at 2, against 0, 0 and 1). A person trains only where danger less level and tolerance is at most zero, while a zone a level above pays 1.5 times and two above 2.25, so fighters out-levelled their floor's fields and earned little. Floors 15 to 20 fall at 66.2 against 78.0, beyond the seeds' spread, floors 10 to 15 at 42.9 against 46.8, floor 20 on all eight seeds by days 77 to 84 against four by 91 to 100, 1,618 dead against 1,159. Only the bold at 2 (0, 0, 2) gave 44.3 and 15.5 at day 60. Cardinal bounds the curve to 0 to 2.
 Inside the spread: the timid at 1 and everyone else at 2 (`risk-levels-by-boldness` 1, 2, 2): floors 15 to 20 at 62.9 against 66.2, floors 10 to 15 at 41.5 against 42.9, floor 20 at a mean of day 76.6 against 82.0 and sooner on seven of eight seeds, 1,772 dead against 1,618.
@@ -382,9 +487,16 @@ learned a third faster (`combat-skill-gain` 8). The mean clear day of floors 10 
 highest floor from 16.2 to 17.0, every seed as fast or faster; floor 15 fell on days 80, 70, 71, 72, 75 and 78 (mean
 74.3 against 86.7), and 989 to 1,104 died against 931 to 1,020. This is main's new baseline.
 
-## Now: a fast simulation (paused by D228)
+## Now: a fast simulation
 
-**Next, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
+**Active beside tuning** under [D253](DECISIONS.md#d253--make-one-seed-faster-while-tuning-continues)
+and [D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel). Give this lane a bounded share of
+the same host budget. Prioritize structured, validated short continuations and measured simulation or
+metric-extraction costs that shorten the next wave; do not build another orchestration framework.
+Hash-preserving changes land on focused correctness and paired timing evidence. A change that alters
+behavior follows D206 and the active balance funnel. Neither tuning nor throughput waits for the other.
+
+**Historical speed plan, 2026-11-03 ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)).** The serial
 simulation itself must get faster, and memory may now be spent to buy it. The parallel barrier mode is
 parked ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)), so the
 serial cost of a player-day is the lever. Today it is about 1.44 ms at 10,000 people over 100 floors,
@@ -439,8 +551,8 @@ about 0.45 ms, a 3.2× cut. In order:
      [SCALING](SCALING.md#order-of-work) found layers over hops or hunts alone bounded near a fifth of
      decision cost, so the under-an-hour target needs D217's next form: a town's day settled together,
      its promises among its people included.
-4. **Pace is deferred** until the simulation is many times faster
-   ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)). Clearing floor 100 by day 760 needs
+4. **The former pace deferral is superseded by D228/D253/D254.** Tuning and throughput now proceed
+   together. The historical run showed why: clearing floor 100 by day 760 needed
    the structural balance lever Stage C stopped at. The 180-day run clears 9 floors where the pace
    needs about 45.
 
@@ -557,11 +669,13 @@ the 500-person stages do. The pace is judged only at 10,000 players.
   about a week; floors 3 to 28 three to five days each, about four on average and quickening; from floor 29
   the floors slow gradually, about nine days each on average, with no floor's median over 30 days.
 - **Who clears.** A front of a few hundred players (about 200 to 500) fights most floor bosses.
-- **Who dies.** About 4,000 of the 10,000 by the last clear (canon has 3,853), between 3,000 and 5,000.
+- **Who dies.** At least about 4,000 of the 10,000 by the last clear under
+  [D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling); the earlier 3,000-to-5,000 band is superseded.
+  Mortality is a floor, not a ceiling, and preserving a functioning front must still meet the ascent gate.
 - **Lives stay full.** Every floor's few days are busy: the anti-flatness targets in
   [agents](agents.md#13-anti-flatness-metrics) hold over the whole ascent.
 - **It runs.** One seed's full ascent screens in under an hour on this host (about 0.45 ms of CPU per
-  player-day, against about 1.44 ms today), and its simulation stays within three quarters of the host's
+  player-day, against the recorded 1.44 ms baseline), and its simulation stays within three quarters of the host's
   memory ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)), sized from the host when the run
   starts and flat in the run's length. An eight-seed screen of the whole ascent then finishes overnight,
   as many seeds at a time as the host's memory allows. Determinism and the invariants hold

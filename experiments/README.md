@@ -1,5 +1,98 @@
 # Experiments
 
+## Rapid tuning campaign
+
+[D254](../docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel)
+and [TUNING](../docs/TUNING.md) govern the active campaign.
+[rapid-tuning.json](rapid-tuning.json) is a versioned work queue for the lead and workers,
+**not** a `worldlab matrix` or `worldlab experiment` input; no new runner is required.
+Fill unresolved identities, owners, useful effects and regression tolerances before dispatch.
+The existing release experiments below remain available for final evidence.
+
+One coordinator grants simulation slots across all lanes. On the recorded 64-GiB host,
+reserve 24 GiB per 35-floor worker and run at most **two heavy worlds total**;
+eight slots are only for lighter jobs whose measured footprint fits the shared budget.
+Build and inspect in parallel while slots are occupied. Watch total host RAM, swap and
+free disk, retain launched PIDs/process groups, and stop only this campaign's children.
+A per-job timeout is incomplete execution, not a bad simulation outcome.
+
+### Freeze once, reuse matched controls
+
+Build each source candidate in its own worktree, then copy its executable and complete
+content tree to a new absolute bundle directory; never run from mutable build output:
+
+```sh
+cargo build --profile iteration -p a2-worldlab
+mkdir "$A2_BUNDLE"
+cp target/iteration/worldlab "$A2_BUNDLE/worldlab"
+cp -R content "$A2_BUNDLE/content"
+```
+
+Keep an `identity.json` beside each frozen bundle and result: source commit plus any
+patch digest, executable SHA-256, a digest of sorted content paths and file SHA-256s,
+overlay order/digests, players, floors, horizon, seed list, options and checkpoint identity
+when applicable. Record command, exit status, logs and result paths. `--screen` itself
+does **not** record all those identities. Reuse a control only when the complete key
+matches; a new accepted baseline invalidates old comparisons. Preserve compact metrics,
+logs and candidate patches after rejection; trim large snapshots after the decision.
+
+### Start with the affected transition
+
+Locate the actual saved runs locally; queue paths are deliberately unset. Check their
+metadata, checkpoint day, seed, pack and matching control executable before use, and
+reproduce the unchanged control endpoint. If an archive is missing, schedule one shared
+diagnostic baseline or use a fresh short `batch --screen`; do not invent a saved path.
+With `A2_BASE`, `A2_CANDIDATE`, `A2_SAVED_603`, `A2_SAVED_606` and a fresh
+`A2_OUT` resolved to absolute paths, these are existing two-day timing probes:
+
+```sh
+test -f "$A2_SAVED_603/meta.json"
+test -f "$A2_SAVED_606/meta.json"
+mkdir "$A2_OUT"
+A2_WORKERS=1 "$A2_BASE/worldlab" time-from "$A2_SAVED_603" 140 2 > "$A2_OUT/base-603.log" 2>&1
+A2_WORKERS=1 "$A2_CANDIDATE/worldlab" time-from "$A2_SAVED_603" 140 2 > "$A2_OUT/candidate-603.log" 2>&1
+A2_WORKERS=1 "$A2_BASE/worldlab" time-from "$A2_SAVED_606" 140 2 > "$A2_OUT/base-606.log" 2>&1
+A2_WORKERS=1 "$A2_CANDIDATE/worldlab" time-from "$A2_SAVED_606" 140 2 > "$A2_OUT/candidate-606.log" 2>&1
+```
+
+Extend to ten days only when the transition needs that window. `time-from` prints hashes
+and floor falls; it does not explicitly check invariants or report deaths/cohort metrics.
+It is preliminary evidence. `--tuning DIR` replaces only tuning and curves; other content
+changes need a fresh run or an explicitly verified diagnostic harness. An unchanged hash
+on an unrelated old checkpoint does not disqualify a build. Prove the changed path fires.
+
+### Screen survivors at the scale of the failure
+
+Use the same seeds and arguments for baseline and candidate. A coordinator may grant more
+workers only within the shared limit. For each resolved bundle `A2_ARM`, with its own
+fresh `A2_RESULT`, the first later-floor screen is:
+
+```sh
+A2_WORKERS=1 "$A2_ARM/worldlab" batch --screen --content "$A2_ARM/content" \
+  --battle-content "$A2_ARM/content" --battle-text "$A2_ARM/content" \
+  --players 10000 --floors 35 --day-cap 150 --seeds 601,603 -o "$A2_RESULT"
+"$A2_BASE/worldlab" compare "$A2_BASE_RESULT" "$A2_CANDIDATE_RESULT"
+```
+
+Advance through 2, 4 and 8 paired selection seeds, adding only new seed jobs and retaining
+all requested outcomes. Validate identities before assembling cached rows for comparison.
+Predeclare the smallest useful local effect; stop a mechanism that misses it after one
+bounded correction, or switch hypothesis after two inconclusive probes. Invalid evidence
+is repaired, never scored as a loss. Death-floor or ordinary-rule failures prevent adoption;
+a useful causal result can motivate one narrower experiment. Selection never establishes
+acceptance. Freeze the merged candidate before the disjoint holdouts and earlier-floor
+regression checks in the queue; do not tune against holdouts after seeing their outcomes.
+
+For a justified interaction, run baseline, A, B and A+B on identical seeds and windows.
+Use the screen command above for each frozen arm, then compare every arm to the shared
+control. For small content-only diagnostics, the existing matrix shape is:
+`{"output":"batches/new-2x2","players":200,"floors":3,"day_cap":10,"seeds":[601,603],"jobs":1,"variants":[{"name":"A","overlays":["A.kdl"]},{"name":"B","overlays":["B.kdl"]},{"name":"AB","overlays":["A.kdl","B.kdl"]}]}`.
+Replace overlays and output before passing that separate plan to `worldlab matrix PLAN.json`.
+Matrix saves full runs, has no screen mode or resume, and uses one executable; do not use
+it as the default 10,000-person engine screen or treat parallel timings as speed evidence.
+
+## Release experiments
+
 Release experiments freeze their complete request before any seeds run. Build
 baseline and candidate with `a2-cardinal release build --calibration` and keep
 the `release diff --json` output beside the evidence. Population and floor

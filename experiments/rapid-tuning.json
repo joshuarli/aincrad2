@@ -1,0 +1,231 @@
+{
+  "format": 1,
+  "kind": "agent-work-queue",
+  "name": "rapid-tuning",
+  "updated": "2026-11-12",
+  "status": "queued",
+  "policy": "docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel",
+  "operations": "experiments/README.md#rapid-tuning-campaign",
+  "purpose": "Target the 35-floor failed transitions with paired short experiments, then confirm one merged candidate.",
+  "interface": "Lead/worker handoff, not a worldlab matrix/experiment input; no queue runner is implemented. Braced argv fields are templates.",
+  "dispatch": {
+    "coordinator": "integrator",
+    "fill_autonomously_before_launch": ["lane owner","frozen input identities","minimum useful effect","regression tolerances","cohort and horizon","wall timeout","shared resource slots"],
+    "unresolved": "Null values are facts to resolve locally, not requests for user approval. Missing saved artifacts use a fresh screen or one shared diagnostic baseline.",
+    "proof": "Verify intended path/content exposure and unchanged control replay before interpreting a saved-state comparison. An unrelated checkpoint hash is not build proof."
+  },
+  "resume": {
+    "recorded_at": "594a1cc66af88eb1e382e6712e3cb03b915670d3",
+    "campaign_host_first_argv": ["codex-campaign-closeout.py","cancel"],
+    "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
+    "rule": "Resolve the existing closeout tool on the campaign host, cancel the old winddown, verify retained artifacts and checkout ownership, then dispatch. This queue has not executed that command."
+  },
+  "baseline": {"source_commit":null,"patch_sha256":null,"bundle_path":null,"binary_sha256":null,"content_manifest_sha256":null,"effective_pack_fingerprints":null},
+  "checkpoints": [
+    {"id":"training-603","seed":"603","day":30,"run_path":null,"digest":null},
+    {"id":"training-606","seed":"606","day":30,"run_path":null,"digest":null},
+    {"id":"frontier-603","seed":"603","day":140,"run_path":null,"digest":null},
+    {"id":"frontier-606","seed":"606","day":140,"run_path":null,"digest":null}
+  ],
+  "resources": {
+    "coordinator": "integrator",
+    "reference_host_ram_gib": 64,
+    "heavy_35_floor_reservation_gib": 24,
+    "max_heavy_worlds_total": 2,
+    "max_lighter_worlds_total": 8,
+    "admission": "Use measured peak RSS and free RAM/CPU/disk for the whole host, including other lanes and builds. Eight slots require a lighter measured workload; re-measure larger scales.",
+    "total_ram_fraction_limit": 0.8,
+    "minimum_free_disk_gib": 40,
+    "stop_on_swap_growth": true,
+    "cancellation": "Track and stop only owned child PIDs/process groups; never kill all worldlab/cargo processes.",
+    "timing": "Concurrent wall time measures queue throughput, not per-seed speed acceptance.",
+    "max_campaign_rss_gib_on_reference_host": 50
+  },
+  "diagnostic": {
+    "seeds": ["603","606"],
+    "initial_simulated_days": 2,
+    "maximum_simulated_days": 10,
+    "extension": "Extend only when the transition needs ten days.",
+    "evidence": "Use focused tests, matched saved diagnostics/traces or narrow tested instrumentation for local metrics. time-from alone lacks explicit invariants, deaths and cohort metrics.",
+    "content": "time-from uses saved content; --tuning replaces only tuning/curves. Goals/methods/boss changes require fresh runs or labeled diagnostic interventions."
+  },
+  "selection": {
+    "players": 10000,
+    "floors": 35,
+    "day_cap": 150,
+    "stages": [
+      {
+        "id": "select-2",
+        "new_seeds": ["601","603"],
+        "cumulative_pairs": 2
+      },
+      {
+        "id": "select-4",
+        "new_seeds": ["605","606"],
+        "cumulative_pairs": 4
+      },
+      {
+        "id": "select-8",
+        "new_seeds": ["607","608","609","610"],
+        "cumulative_pairs": 8
+      }
+    ],
+    "rule": "Add only new seed jobs; reuse controls/rows only under the complete identity key. Stop weak mechanisms before expanding. These are selection results, not adoption evidence."
+  },
+  "confirmation": {
+    "seeds": ["1701","1703","1705","1707"],
+    "freshness_verified": false,
+    "players": 10000,
+    "floors": 35,
+    "day_cap": 240,
+    "target": "D246 floor 35 at about day 200 on D207's curve; 240 is an observation cap, not a relaxed target.",
+    "rule": "Integrator verifies the block is unused before testing, replacing it beforehand if necessary. Freeze the merged candidate and run fresh-start pairs. Retuning requires a new holdout block.",
+    "champion_promotion": "Adopt a better champion on paired target-stage progress confirmed on holdouts, with already-passed stage guardrails, D249, correctness and ordinary rules holding. The entire failed stage need not be solved by one patch.",
+    "stage_advancement": "Advance beyond 35 floors only after the full D246 step-3 gate passes; a better champion alone does not pass the stage."
+  },
+  "earlier_regressions": {
+    "seeds": ["601","603","605","606","607","608","609","610"],
+    "players": 10000,
+    "workloads": [
+      {"floors":10,"day_cap":60},
+      {"floors":20,"day_cap":100}
+    ],
+    "when": "Frozen merged candidate before adoption, against matched controls and predeclared tolerances."
+  },
+  "score": {
+    "native_metrics": ["clear_day.floor<N>","floors_cleared","deaths","invariant_error","elapsed_micros","peak_state_bytes"],
+    "restricted_clear_time": "Within each seed, average floors 20..30 clear days; use 151 for an uncleared floor in a valid 150-day capped run. This is descriptive censored ranking, not observed clear time.",
+    "comparison": "Summarize candidate-minus-control within-seed differences and uncertainty; report per-floor completion coverage and local transition effects beside them.",
+    "missing": "Never zero an absent metric or score invalid/missing/timeout execution as a nonclear; keep requested denominators.",
+    "adoption": "Confirm paired target-stage improvement with already-passed stage pace/regression guardrails, D249 mortality, determinism, subjective views, ordinary rules and existing performance contracts. Do not add arbitrary deaths to compensate for a failed mortality guardrail.",
+    "stop": "Invalid evidence is repaired. An exercised mechanism missing its declared effect gets at most one bounded correction; switch hypothesis after two inconclusive probes."
+  },
+  "commands": {
+    "notation": "Resolve all braced values to frozen inputs/fresh output paths; capture stdout, stderr, exit status and identity sidecar.",
+    "time_from": ["{binary}","time-from","{saved_run}","{day}","{days}"],
+    "time_from_optional_tuning": ["--tuning","{frozen_tuning_content}"],
+    "screen_env": {"A2_WORKERS":"{coordinator_granted_slots}"},
+    "screen": ["{binary}","batch","--screen","--content","{frozen_content}","--battle-content","{frozen_content}","--battle-text","{frozen_content}","--players","10000","--floors","{floors}","--day-cap","{day_cap}","--seeds","{comma_seeds}","-o","{fresh_output}"],
+    "compare": ["{baseline_binary}","compare","{baseline_batch}","{candidate_batch}"],
+    "census": ["{matching_binary}","stuck","{saved_run}","--at","{day}"],
+    "trace": ["{matching_binary}","trace","{saved_run}","--player","{player}","--from","{from_time}","--to","{to_time}"]
+  },
+  "interaction": {
+    "arms": ["baseline","A","B","A+B"],
+    "rule": "Only evidenced interactions, on identical seeds/states/windows. Engine variants need separate frozen bundles. Existing matrix is only a small content diagnostic: full saves, no screen/resume, one executable."
+  },
+  "records": {
+    "required": ["id","lane","owner","hypothesis","classification","status","source_and_patch","binary_content_checkpoint_identity","requested_seeds","cohort_window","primary_metric","useful_effect","regression_tolerances","guardrails","argv_environment","exit_status","valid_invalid_missing_timeout_counts","per_seed_metrics","paired_effect","wall_time_resource_peak","artifact_paths","verdict","next_experiment"],
+    "retain": "Keep compact metrics/logs, identity sidecars and candidate patch/commit; trim bulk snapshots after deciding. Change ROADMAP only when baseline, priority or contract changes."
+  },
+  "lanes": [
+    {
+      "id": "frontier-information-to-raid",
+      "owner": null,
+      "status": "queued",
+      "classification": "knowledge-and-coordination",
+      "hypothesis": "Qualified scouts/brokers miss current-boss recruitment because held boss beliefs stay stale after each fall.",
+      "checkpoints": ["frontier-603","frontier-606"],
+      "cohort": "Fix eligible actors at day 140 before outcomes; include original deaths and report newly qualified entrants separately.",
+      "experiment": {
+        "design": "baseline/A/B/A+B",
+        "A": "Real local observation/gossip updates boss-fall knowledge as the next frontier opens.",
+        "B": "Ordinary Clear Boss career offer, with no forced slots.",
+        "novelty": "Require a new scope/repeated-frontier mechanism, not another unchanged gate-display/goal candidate."
+      },
+      "primary": "Qualified actor -> correct observed boss belief -> reachable signup -> actual muster/attempt.",
+      "useful_effect": null,
+      "regression_tolerances": null,
+      "wall_timeout_seconds": null,
+      "supporting": ["qualified cohort and deaths","correct boss beliefs","signups/musters/attempts","first clear and next-frontier recruitment"],
+      "kill": "Only goal/belief counts rise without recruitment, or knowledge requires hidden truth.",
+      "promote": "Locally truthful knowledge reaches actual muster/attempt with the declared useful conversion gain; then 35-floor selection."
+    },
+    {
+      "id": "shared-expedition-retention",
+      "owner": null,
+      "status": "queued",
+      "classification": "coordination",
+      "hypothesis": "Followers leave during leader travel, meals or treatment, so invitations fail to produce shared exploration.",
+      "checkpoints": ["frontier-603","frontier-606"],
+      "cohort": "Eligible ungrouped explorers fixed at day 140; track prospective pairs before outcomes.",
+      "experiment": {
+        "design": "baseline/A/B/A+B",
+        "A": "Ordinary invitations for reachable shared exploration.",
+        "B": "Bounded commitment through foreseeable preparation, preserving emergency recovery exits.",
+        "novelty": "Target productive journey conversion: historical 604 gathering intentions yielded 30 group Explore events versus 27."
+      },
+      "primary": "Productive shared Explore episodes and XP/qualification gained per invited eligible person-hour.",
+      "useful_effect": null,
+      "regression_tolerances": null,
+      "wall_timeout_seconds": null,
+      "supporting": ["accepted invites and group departures","productive group episodes","waiting/recovery hours and departure reasons","XP and new qualifiers","deaths/clears"],
+      "kill": "More gathering/waiting without productive exploration, or commitment suppresses legitimate recovery exits.",
+      "promote": "Real accepted-party-to-productive-journey conversion meets the useful effect without declared waiting/recovery regressions."
+    },
+    {
+      "id": "productive-training",
+      "owner": null,
+      "status": "queued",
+      "classification": "coordination-and-training",
+      "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
+      "checkpoints": ["training-603","training-606"],
+      "cohort": "Define eligible fighters prospectively at day 30. Historical 46/53 late-survivor cohorts are separate regression anchors, not representative denominators.",
+      "experiment": {
+        "design": "baseline/A/B/A+B",
+        "A": "Truthful visible pending-join status avoids inviting unavailable people.",
+        "B": "Goal-scoped backoff after the actor's own uneventful material hunt, preserving other searches and bounded retry.",
+        "novelty": "Prior single pending/backoff candidates failed 20-floor checks; justify revised scope or a measured interaction before retrying."
+      },
+      "primary": "Productive hunt time and XP per invested eligible person-hour, plus entrants approaching the current boss ask.",
+      "useful_effect": null,
+      "regression_tolerances": null,
+      "wall_timeout_seconds": null,
+      "supporting": ["productive/empty hunt minutes","repeated same-goal/source hunts","pending-invite waits","XP/levels/new qualifiers","deaths/clears"],
+      "kill": "Only refused-action, fare or backoff counts improve without productive training.",
+      "promote": "Useful prospective-cohort training gain under ordinary rules and viable campaign guardrails."
+    },
+    {
+      "id": "throughput-and-integration",
+      "owner": null,
+      "status": "queued",
+      "classification": "tooling-and-hash-preserving-performance",
+      "primary": "Interpretable paired experiments completed per wall hour, with invalid work and total simulation cost reported.",
+      "useful_effect": null,
+      "regression_tolerances": null,
+      "wall_timeout_seconds": null,
+      "tasks": [
+        {
+          "id": "structured-continuation",
+          "status": "queued-not-implemented",
+          "task": "Use existing restore helpers for the smallest supported structured diagnostic: daily invariants, deaths, declared cohort/transition metrics, input provenance and exposure proof.",
+          "limits": "No scheduler. Validate unchanged replay/compatibility; arbitrary content grafts remain labeled interventions. time-from stays preliminary until this exists.",
+          "nonblocking": "Other lanes use fresh screens, matched saved diagnostics or an already verified local harness meanwhile."
+        },
+        {
+          "id": "existing-exercise-measurement",
+          "status": "queued-existing-baseline-failure",
+          "task": "Reproduce the recorded exercise ending before day 100 with unavailable required decision cost; repair its measurement path or supply a valid equivalent measurement without weakening the performance contract.",
+          "limits": "Separate this baseline gate failure from candidate regressions. Exploration continues; resolve the applicable landing check before claiming a green gate."
+        },
+        {"id":"shared-controls","task":"Own global slots, validate immutable cache identities and assemble all requested per-seed outcomes."},
+        {"id":"integrate","task":"Combine compatible winners, verify combined exposure, freeze and run disjoint holdouts plus lower-floor regressions."},
+        {
+          "id": "measured-speed",
+          "task": "Optimize only observed experiment overhead/hot paths; hash-preserving speedups use comparable timing and correctness under D253."
+        }
+      ],
+      "kill": "Generic tooling or speculative optimization that removes no observed experiment bottleneck.",
+      "promote": "Land measured hash-preserving throughput improvements independently; gameplay combinations use the complete funnel."
+    }
+  ],
+  "conditional_backlog": [
+    {
+      "id": "authored-exploration-preparation",
+      "status": "conditional-not-dispatched",
+      "condition": "After information/recruitment is understood; require real authored preparation and cost.",
+      "question": "Can scoped preparation improve exploration-to-frontier conversion while preserving encounter semantics and D249?",
+      "prohibition": "Do not retry universal Explore=Hunt plus gate unchanged: its 644/693 deaths missed the approximately 800 minimum at 20 floors."
+    }
+  ]
+}

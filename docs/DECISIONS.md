@@ -1734,7 +1734,7 @@ replaced by D206; the Lean retirement, the gate catalogue's move and the rule on
 ### D206 — Make the simulation fast and freeze the clients
 Owner decision, 2026-10-25. The owner is content with the playable slice as it stands and wants the simulation
 itself made much faster and leaner: first so the balance loop turns over in minutes, then step by step toward
-10,000 players over 100 floors ([ROADMAP](ROADMAP.md#next-a-fast-simulation)). This replaces D205's milestone and
+10,000 players over 100 floors ([ROADMAP](ROADMAP.md#now-a-fast-simulation)). This replaces D205's milestone and
 reverses D196's stop on speed work. The browser client in `game/`, the SDK in `packages/sdk/` and the history page
 (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until 10,000 players over 100 floors are worked
 out: they change only to keep the workspace building and their existing tests passing. A speedup that changes run
@@ -2330,3 +2330,43 @@ many workers run, and the 35-, 50- and 100-floor steps cost more. Speed work ins
 tuning rather than after it, partly reversing D228's order: a speedup that keeps every run hash lands on its
 measurement; one that changes hashes follows D206 and is recorded as its own decision. *Reversed by* an owner
 decision.
+
+### D254 — Run targeted experiments in parallel
+
+Owner steering, 2026-11-12; class: campaign execution. The owner asks for substantially faster progress
+and more targeted rapid experiments. Reopen the campaign after its winddown. The present 35-floor
+failure is the front stalling around floors 22 to 26, so give independent workers bounded causal
+questions at that stage instead of serially completing broad screens for one lever at a time.
+
+One integrator freezes a champion, dispatches isolated hypothesis worktrees, and allocates one shared
+CPU/RAM budget. Run exposure checks and two-seed, one- or two-day diagnostics first; extend to ten days
+only to observe the next transition. Four paired seeds screen implemented mechanisms that work;
+eight screen finalists. Integrate at most two supported mechanisms per round, then confirm the frozen
+winner on four reserved disjoint seeds and the relevant earlier-stage regression gates. The queue in
+`experiments/rapid-tuning.json` names the first wave; TUNING owns the experimental method and ROADMAP
+the current allocation and stage gates. A short probe earns a decision within a 30-to-60-minute wave,
+not a new historical paragraph. Two inconclusive probes retire or replace a hypothesis.
+
+Use paired effects and a predeclared useful change, not the raw spread between different seeds. A
+late-stage fix must improve its late-stage transition and downstream progress while meeting earlier
+regression bounds; it need not make every earlier floor or secondary metric better. Preserve stalls,
+missing executions and failed clears in their declared accounting. This supersedes D246's ten-floor
+screen on every experimental edit: its progression gates still bind integrated candidates, and the
+final 18-of-20 reliability check remains separate from exploratory selection. A confirmed improvement
+may become the champion before the active stage is fully solved; only advancing to the next scale
+requires its complete stage gate. No game target is waived.
+
+Replace the fixed old-checkpoint changed-hash test with executable/content identity and evidence that
+the intended mechanism ran. Restoring an old checkpoint does not install new goals or methods;
+`time-from --tuning` replaces only tuning and curves, and `time-from` supplies neither explicit invariant
+checks nor mortality metrics. Treat it as a preliminary timing/progression probe until a validated
+continuation supplies those checks, or use fresh `batch --screen`. Preserve compatible saved state,
+compact plans, candidate patches, metrics, failures and verdicts; reuse a control only when its complete
+input identity matches. Do not discard the only reproduction of a rejected result.
+
+D207's pace, D249's mortality minimum, ordinary rules, subjective views, determinism, content validation
+and the host resource bounds stand. Artificial state edits locate causes but do not qualify a shipped
+mechanism. The rejected global alert/gate combination remains rejected for missing D249. D253's speed
+lane remains active beside tuning, prioritizing reduced wall time per informative experiment; no new
+generic scheduler is required. Stop only campaign-owned jobs when the shared allocation is exhausted.
+*Reversed by* an owner decision; an exhausted experimental wave alone does not end the campaign.

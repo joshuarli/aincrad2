@@ -101,6 +101,76 @@ edit.
 
 ## 3. Runs and sample sizes
 
+### Active 10,000-person campaign
+
+[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) governs the current tuning
+loop; [ROADMAP](ROADMAP.md#now-tune-at-10000-people) owns its active bottleneck, lanes and
+promotion gates. The exercise profile and older progression stages below remain their own
+contracts, not prerequisites for every tuning probe. D207's pace, D249's mortality floor,
+determinism, subjective views, content validation and existing speed budgets still bind.
+The D253 speed lane runs beside tuning; a hash-preserving speedup needs its measurement and
+correctness evidence, not a new balance campaign.
+
+1. **Declare one causal question.** Before execution, record the baseline and candidate,
+   first failed transition, cohort, window, primary metric, smallest useful effect,
+   guardrails and stop rule. Measure the transition the change can affect: training gains
+   per invested hour, newly qualified people, or qualified callers becoming actual musters,
+   for example. Also record downstream clear progress and deaths where available. Do not
+   select a favorable cohort or threshold after seeing the result.
+2. **Prove exposure, then probe two paired seeds.** Start with one or two simulated days;
+   extend to ten only when the transition needs that window. Check the intended compiled
+   value or executed path before interpreting a null result. Use control/A/B/A+B on the
+   same states when testing an evidenced interaction. Artificial knowledge, forced goals
+   and edited state can diagnose a cause; promotion needs the corresponding truthful
+   mechanism under ordinary controller rules.
+3. **Screen survivors on four, then eight paired seeds.** Expand only when the declared
+   primary effect warrants the next cost and guardrails remain viable. Judge a later-floor
+   fix at the later-floor bottleneck, with earlier floors as regression controls; it need
+   not accelerate already acceptable early floors. Measure paired differences and their
+   uncertainty against the declared useful effect, never against the raw spread between
+   different seeds. Two-seed probes are selection evidence, not reliability claims.
+4. **Confirm the frozen winner.** Use disjoint holdout seeds at the required D246 scale and
+   horizon, plus the lower-floor checks in ROADMAP, before adopting gameplay changes. A
+   continuation alone does not establish the fresh-start campaign outcome. Keep D249's
+   death minimum at promotion; preserving a diagnostic cohort establishes a mechanism,
+   not sufficient reason to keep a change. Do not adjust a candidate against holdout
+   results and continue calling that same set confirmation.
+5. **Resolve the question and move on.** Stop for invalid execution, an impossible remaining
+   guardrail, or an exercised path missing its declared useful effect. An unexercised path
+   is inconclusive, not proof the lever is inert. Allow one bounded correction with a
+   specific reason; after two inconclusive probes switch hypotheses. Do not stop the whole
+   campaign because one lane is exhausted.
+
+Freeze executable and engine identities, effective pack fingerprints, source commit/patch,
+seed, population, floors, starting checkpoint, horizon and all options. Reuse a control only
+when this entire identity matches, and verify an unchanged saved-state replay before using
+it for a causal continuation. A prescribed unrelated hash changing is not proof a candidate
+was applied; an unchanged hash can be correct when the affected path never runs.
+
+`time-from` uses the saved pack. Its `--tuning` input replaces only tuning values and curves;
+it does not install changed goals, methods, bosses or arbitrary candidate content. Verify
+save/engine compatibility and the actual effective input. Other content changes need a new
+run from their compiled pack, or a separately labeled diagnostic intervention followed by
+that new run. `time-from` reports timing and hashes, not full death metrics or an explicit
+invariant verdict: do not call its output invariant-checked or use it alone to judge D249.
+Use `batch --screen` for fresh 10,000-person screens. `matrix` and `sweep` save full runs and
+have no screen mode; do not use their convenient fan-out as an unbudgeted large-world sweep.
+
+Run independent hypotheses in isolated worktrees under one integrator and a global pool of
+simulation slots. Count baseline jobs, candidate jobs and competing builds together; size
+the pool from measured resident memory, free disk and CPU capacity under AGENTS' limits.
+Agent concurrency does not multiply the permitted simulator workers. Watch the whole host,
+but stop only this campaign's own jobs when its resource budget is exceeded.
+
+Keep compact machine-readable experiment records with the declared plan, immutable
+identities, requested and valid pairs, per-seed metrics, failures, elapsed time and verdict.
+Stalls and all-dead runs remain in requested denominators; missing or invalid executions remain
+explicit. Preserve the patch and reproducible inputs with the compact evidence before
+trimming bulk output. Update ROADMAP only when its active state or contract changes; do not
+append a documentation section or commit for every attempted probe.
+
+### Feature exercises and other progression stages
+
 **The exercise profile** ([`experiments/exercise-profile.kdl`](../experiments/exercise-profile.kdl);
 used by `make run`, `make probe` and `make exercise`) is the run feature work is shown on:
 three floors, seeds 1, 2 and 42, a 180-day cap (60 for `make probe`), the overlay
@@ -127,7 +197,8 @@ stage. Classify each change as a mechanical fix, coordination, economy, pacing o
 obtained mainly by lowering difficulty is not qualification, and ablations show what each subsystem
 contributes. Status is in [BALANCE](BALANCE.md#open); sequencing in [ROADMAP](ROADMAP.md).
 
-- Three seeds smoke-test a change and judge nothing. Eight paired seeds screen a candidate.
+- For these general progression stages, three seeds smoke-test a change and judge nothing.
+  Eight paired seeds screen a candidate.
   Twenty fresh seeds judge a gate, with the completion-proportion interval and its method
   beside the markers.
 - Freeze the binary, content, starting conditions, seeds and options for a comparison, use
