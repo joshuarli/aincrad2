@@ -178,6 +178,11 @@ impl Recognised {
         Ok(Self::from_matches(program, world, content, recognise(program, world, content)?))
     }
 
+    /// Recognises and tells stories from a chronicle that may contain sealed segments.
+    pub fn of_chronicle(program: &Program, world: &World, content: &Content) -> Result<Self, StoryError> {
+        Ok(Self::from_matches(program, world, content, recognise_chronicle(program, world, content)?))
+    }
+
     /// As `of`, for matches already rebuilt from this world and this program.
     pub fn from_matches(program: &Program, world: &World, content: &Content, matches: Vec<StoryMatch>) -> Self {
         let teller = Teller { program, world, content };
@@ -378,6 +383,11 @@ mod source_tests {
         repeated.repeat = true;
         matches.push(repeated);
         let describe = |lines: Vec<StoryLine>| lines.into_iter().map(|line| (line.player, line.pattern, line.from, line.to, line.told, line.evidence, line.weight)).collect::<Vec<_>>();
+        let whole_recognised=Recognised::from_matches(&program,&whole,&content,expected.clone());
+        let sealed_recognised=Recognised::of_chronicle(&program,&sealed,&content).unwrap();
+        assert_eq!(sealed_recognised.matches,whole_recognised.matches);
+        assert_eq!(sealed_recognised.counts,whole_recognised.counts);
+        assert_eq!(describe(sealed_recognised.lines),describe(whole_recognised.lines));
         let whole_lines = describe(whole_teller.lines(&matches));
         assert_eq!(whole_lines.len(), 2);
         assert_eq!(describe(whole_teller.lines(&expected)), whole_lines);
