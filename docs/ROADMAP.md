@@ -63,11 +63,11 @@ under `.work/d246-winddown` and expects `.work/wt/explore-alert`, rebuilt from `
 Its seed-603 result stayed on floor 22 with 68/98 selected survivors and 26 at the ask; seed 606 was
 not run. This is partial diagnostic evidence, not a new accepted mechanism.
 
-The closeout also records an existing gate problem: `worldlab exercise` ends before day 100 and
-cannot measure its required decision cost; the full gate was not run. Give the throughput lane a
-bounded reproduction and repair/valid-measurement task. Keep the performance contract; do not mark
-missing measurement as a pass or require every exploratory probe to solve this unrelated baseline
-failure. Record it separately from candidate regressions and resolve it for the applicable landing gate.
+The exercise now measures day-100 decision cost on all three seeds after its observation overlay
+keeps society running after a final clear. Its gate remains red: all six unchanged performance stop
+lines and the separation counter fail ([evidence](../experiments/rapid-results/20261112-exercise-measurement/record.json)).
+Keep these baseline failures separate from candidate regressions; exploratory probes continue, but
+the applicable landing gate cannot be called green until they are resolved.
 
 One integrator owns the shared baseline, resource allocation, result triage and integration. Dispatch
 three independent mechanism lanes plus a throughput lane when agent capacity allows; with fewer

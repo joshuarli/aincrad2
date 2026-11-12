@@ -14,6 +14,8 @@ measures beside their reference, budget and stop line. The values live in
 command refuses a pack whose population is not 200. Over budget is reported; past the
 stop line it fails, and a change does not merge until it is back under or the line is
 moved with its reason written in this file.
+The exercise overlay keeps the society running after the final boss falls; day 100 still
+requires actual decisions and is measured in every seed.
 
 | Measure | What it counts |
 |---|---|

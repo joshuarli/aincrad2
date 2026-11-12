@@ -190,7 +190,7 @@
     {
       "id": "throughput-and-integration",
       "owner": "integrator; implementation usrw_e359bc70-90bb-43f4-bdff-97e1befe114a",
-      "status": "structured-continuation-validated-exercise-still-red",
+      "status": "structured-continuation-validated-exercise-measured-still-red",
       "classification": "tooling-and-hash-preserving-performance",
       "primary": "Interpretable paired experiments completed per wall hour, with invalid work and total simulation cost reported.",
       "useful_effect": "Two valid two-day continuations with explicit deaths/invariants and exact endpoint parity to timing controls and saved day-142 states",
@@ -206,7 +206,7 @@
         },
         {
           "id": "existing-exercise-measurement",
-          "status": "reproduced-existing-baseline-failure",
+          "status": "measurement-restored-all-six-budgets-and-separation-counter-fail",
           "task": "Reproduce the recorded exercise ending before day 100 with unavailable required decision cost; repair its measurement path or supply a valid equivalent measurement without weakening the performance contract.",
           "limits": "Separate this baseline gate failure from candidate regressions. Exploration continues; resolve the applicable landing check before claiming a green gate."
         },

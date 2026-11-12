@@ -178,7 +178,8 @@ three floors, seeds 1, 2 and 42, a 180-day cap (60 for `make probe`), the overla
 [`experiments/exercise-counters.kdl`](../experiments/exercise-counters.kdl) and the
 performance budget of [PERF.md](PERF.md). Intended numbers stay in the content tree; eased
 numbers live only in the overlay, each line saying what it eases, added only when a
-mechanism did not happen in two of three seeds at its intended number.
+mechanism did not happen in two of three seeds at its intended number. The exercise also
+continues after the final boss falls so its 180-day society and day 100 measurements exist.
 
 **A feature's gate**: focused checks pass; `make exercise` shows the feature happening (each
 `counter` row positive in at least two of three seeds, one for a row marked `rare=#true`;

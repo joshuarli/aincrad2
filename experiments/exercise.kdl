@@ -1,6 +1,6 @@
 // Normal stall limits are 120 days on the first floor and 75 thereafter.
-// Keep society alive through the 180-day exercise cap while its front is stalled.
-patch tuning { stall-days-first 180; stall-days 180; }
+// Keep society alive through the 180-day exercise cap after a stall or final clear.
+patch tuning { stall-days-first 180; stall-days 180; final-boss-ends-run 0; }
 
 // More opportunities to get acquainted and spend time together in a short run.
 // Adult identity, separate acceptance for each episode and exclusivity stay fixed.

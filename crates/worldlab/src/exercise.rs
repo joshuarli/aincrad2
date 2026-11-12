@@ -153,6 +153,14 @@ mod tests {
         let profile=profile().unwrap();assert_eq!((profile.day_cap,profile.floors,experiment_seeds(&profile.seeds).unwrap()),(180,3,vec![1,2,42]));let rows=counters(&profile.counters).unwrap();assert!(rows.iter().any(|row|row.name=="renown.deed_holders"&&row.gate));assert!(rows.iter().any(|row|row.name=="whimsy.wanderers_moments_per_week_permille"&&!row.gate));assert!(rows.iter().any(|row|row.name=="groups.three_by_day20"&&row.gate&&!row.rare));assert!(rows.iter().any(|row|row.name=="groups.active"&&!row.gate));
         let mut options=RunOptions {profile:Some("exercise".into()),..Default::default()};apply_profile(&mut options,false).unwrap();assert_eq!((options.day_cap,options.floors),(180,Some(3)));assert_eq!(options.overlay,[Path::new(PROFILE_PATH).parent().unwrap().join("exercise.kdl")]);
     }
+    #[test] fn exercise_continues_after_final_clear_without_changing_shipped_tuning() {
+        let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut options=RunOptions {content,profile:Some("exercise".into()),..Default::default()};
+        assert_eq!(compile(&options).unwrap().tuning.final_boss_ends_run,1);
+        apply_profile(&mut options,false).unwrap();
+        let exercise=compile(&options).unwrap();
+        assert_eq!((options.day_cap,exercise.floors.len(),exercise.tuning.final_boss_ends_run),(180,3,0));
+    }
     #[test] fn malformed_counter_configuration_fails_loudly() {
         let path=std::env::temp_dir().join(format!("a2-counter-config-{}",std::process::id()));
         for source in ["counter \"events.death\" rare=1","counter \"a\" typo=#true","counter \"a\"; seen \"a\"","unknown \"a\""] {fs::write(&path,source).unwrap();assert!(counters(&path).is_err(),"{source}");}fs::remove_file(path).unwrap();

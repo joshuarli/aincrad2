@@ -199,8 +199,8 @@ for statuses, coverage and limitations.
 
 [`longevity.kdl`](longevity.kdl) keeps a run going after the highest floor's boss falls
 (`final-boss-ends-run 0`), so readings dated after day 30 (a settled economy at day 60 and
-after) exist. Add it with `--overlay` to the exercise profile; it is a way of observing, not
-a tuning candidate.
+after) exist. The exercise profile already includes this setting. Other runs can add it
+with `--overlay` for observation.
 
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
