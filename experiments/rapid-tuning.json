@@ -146,7 +146,8 @@
     {
       "id": "shared-expedition-retention",
       "owner": "integrator; exposure usrw_d664d964-9f72-438a-a728-52846c99fcf2",
-      "status": "needs-observable-shared-purpose",
+      "status": "declared-escort-variant-rejected",
+      "latest_evidence": "experiments/rapid-results/20261112-expedition-purpose/plan.json",
       "classification": "coordination",
       "hypothesis": "Followers leave during leader travel, meals or treatment, so invitations fail to produce shared exploration.",
       "checkpoints": ["frontier-603","frontier-606"],

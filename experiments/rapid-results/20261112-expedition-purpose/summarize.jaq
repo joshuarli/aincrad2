@@ -1,0 +1,21 @@
+. as $run |
+.productive_group_explore_episode_ids as $ids |
+[.encounters[].encounter | select(.party_size >= 2 and .xp > 0) | select(.episode as $id | $ids | index($id))] as $productive |
+{
+  seed, valid, cohort_size, initial_allowed_gather_methods,
+  cohort_ids: ([.initial[].player] | sort),
+  productive_group_explore_episodes: ($ids | length),
+  productive_group_explore_people: ($productive | map(.player) | unique | length),
+  productive_group_explore_xp: ($productive | map(.xp) | add // 0),
+  cohort_xp_gain: (([.final[].xp] | add) - ([.initial[].xp] | add)),
+  eligible_person_hours: (.cohort_size * .days * 24),
+  cohort_deaths: ([.final[] | select(.alive == false)] | length),
+  global_deaths: .daily[-1].deaths,
+  wait_minutes, recovery_minutes, original_frontier_attempts,
+  escort_offers: ([.invitations[] | select(.proposal | type == "object" and has("escort"))] | length),
+  declared_exploration_offers: ([.invitations[] | select(.proposal | type == "object" and has("escort")) | select(.proposal.escort.payment.goods | length == 0)] | length),
+  declared_exploration_accepted_minimum: ([.invitations[] | select(.proposal | type == "object" and has("escort")) | select(.proposal.escort.payment.goods | length == 0) | select(.phase == "Open" or any(.obligations[]; .status == "Met" or (.status | type == "object" and has("Broken"))))] | length),
+  escort_accepted_minimum: ([.invitations[] | select(.proposal | type == "object" and has("escort")) | select(.phase == "Open" or any(.obligations[]; .status == "Met" or (.status | type == "object" and has("Broken"))))] | length),
+  final_hash: .daily[-1].hash,
+  daily_invariant_errors: [.daily[].invariant_error | select(. != null)]
+}

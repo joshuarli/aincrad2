@@ -1,0 +1,153 @@
+{
+  "id": "expedition-purpose-02",
+  "lane": "shared-expedition-retention",
+  "owner": "integrator",
+  "status": "rejected-after-one-bounded-exposure-correction",
+  "classification": "coordination",
+  "hypothesis": "An explicit, accepted destination and deadline can turn seeking company into productive shared exploration without inferring a leader's private plan.",
+  "source_and_patch": {
+    "baseline": "b59383cca69bc5e1fdef76f03df78a7871f75e36 plus probe.rs; no baseline simulation change",
+    "candidate_base": "8d3344509137d4d0062cede4ed267a70ce7edb07",
+    "candidate_branch": "campaign/rapid-expedition-purpose",
+    "candidate_patch_sha256": "292117cf71f5104394ff6e27bedf6d65a9c8dbcff5e4e1866b242ed433e3ba79",
+    "probe_sha256": "dd79e951837f212cf8077fb819d85873672557d3f5da288ffbef0923de7012c7",
+    "prior": "initial/plan.json",
+    "correction": "The first pair produced no declared Escort in either frozen cohort. Widen the offer to personally useful frontier ground already under the ordinary solo risk limit; value company using the existing social consideration. Leave boss scouting unchanged.",
+    "preserved_candidate_commit": "1dd21847f21e52c8c22b2c14b9c1219077f021b9",
+    "preserved_branch": "campaign/rapid-expedition-purpose"
+  },
+  "binary_content_checkpoint_identity": {
+    "baseline_binary_sha256": "5c7f277cfd33a85ec2c1d2f3a96c089040b41f0e60a71e060abc88d3e797621d",
+    "candidate_binary_sha256": "db82f6677dc68182a64159705830826a9c1651e723455e58ce20eab18d252cad",
+    "candidate_content_manifest_sha256": "b8dcfd0583ff5a4ee737c5bf70ffff5ea7ccce5dd2c350a0f89be9a8a09b85fe",
+    "checkpoints": "../20261112-resume/checkpoints.sha256",
+    "saved_world": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+    "saved_battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+    "baseline_probe_bytes": 23405520,
+    "candidate_probe_bytes": 23406128,
+    "probe_byte_delta": 608,
+    "binary_size_scope": "Standalone diagnostic executables; not a shipped CLI size measurement"
+  },
+  "mechanism": "The Discover gathering method offers an ordinary Escort to a known, useful, distinct frontier under the actor ordinary solo risk limit, within max-episode-minutes. Existing social value competes for choosing company. The recipient leads under public destination/deadline terms. Each actor values its own discovery there; accepted-contract preparation retention and all emergency, risk, food and care exits remain as in the first arm. Boss scouting retains its original ordinary party invitation.",
+  "design_choice": {
+    "criteria": [
+      "truthful public purpose",
+      "ordinary actions and consent",
+      "bounded wait",
+      "preserved recovery exits",
+      "small tested surface"
+    ],
+    "chosen": "Existing Escort proposal and commitment",
+    "rejected": [
+      "Read leader's private intention: violates subjective views",
+      "New expedition protocol and persisted state: larger surface before exposure proof"
+    ],
+    "surface": "Adds an authored step argument; no wire or persisted-state schema change"
+  },
+  "requested_seeds": [
+    "603",
+    "606"
+  ],
+  "cohort_window": {
+    "start_day": 140,
+    "days": 2,
+    "maximum_days": 10,
+    "rule": "Living ungrouped scouts/brokers within six levels of the actual frontier ask, holding Discover at checkpoint; fixed before outcomes including later deaths",
+    "denominator": "Fixed eligible actor count times requested hours; no retrospective survivor selection",
+    "extension": "Only if valid but too few actual invitation opportunities expose the declared transition"
+  },
+  "primary_metric": "Distinct Explore episode IDs with a frozen-cohort actor earning XP in an actual group fight (party size >=2); cohort XP per fixed eligible person-hour",
+  "useful_effect": "At least two additional productive shared Explore episodes per seed, at least three cohort people earning group Explore XP, and >=20% more cohort total XP per fixed eligible person-hour; if control XP is zero require positive candidate XP and report relative effect undefined",
+  "regression_tolerances": "Additional waiting plus recovery minutes <=10% of fixed eligible person-minutes; at most two additional cohort deaths per seed; no fewer original-frontier attempts",
+  "guardrails": [
+    "Daily invariants and reached requested boundary",
+    "Exact baseline endpoint parity to verified diagnostic controls",
+    "No forced slots, acceptance, hidden information or battle changes",
+    "Content intervention explicitly labeled; no promotion from this probe",
+    "D249 and earlier-floor pace require later integrated screens"
+  ],
+  "content_intervention": "Replace only the saved Discover gathering method: proposal argument, frontier-information gate, existing social consideration, and wording. The harness asserts all other serialized fields match the saved method before grafting. Its saved name/ID remains for this labeled continuation intervention; no other content or packs are grafted and this is not adoption evidence.",
+  "argv_environment": {
+    "baseline": [
+      ".work/tmp/rapid-20261112b/probe-02-base/probe",
+      "batches/d246-step3r-saved/s{seed}",
+      "140",
+      "2"
+    ],
+    "candidate": [
+      ".work/tmp/rapid-20261112b/probe-02-candidate/probe",
+      "batches/d246-step3r-saved/s{seed}",
+      "140",
+      "2",
+      ".work/tmp/rapid-20261112b/probe-02-candidate/content"
+    ],
+    "A2_WORKERS": "1",
+    "allocation": "14 GiB per short continuation; during build run one world plus at most two compiler jobs; after build at most two worlds; watched host/swap/disk limits",
+    "wall_timeout_seconds": 1200
+  },
+  "exit_status": {
+    "control-603": 0,
+    "control-606": 0,
+    "candidate-603": 0,
+    "candidate-606": 0,
+    "focused_tests": 0,
+    "agent_suite": 0,
+    "builds": 0
+  },
+  "valid_invalid_missing_timeout_counts": {
+    "valid": 4,
+    "invalid": 0,
+    "missing": 0,
+    "timeout": 0
+  },
+  "per_seed_metrics": "metrics.json",
+  "paired_effect": "comparison.json",
+  "wall_time_resource_peak": {
+    "jobs": "resources.json",
+    "host_envelope": "resource-envelope.json",
+    "timing_claim": "Watched diagnostic cost, including restore and observer work; overlapping jobs/builds are not per-seed speed acceptance evidence"
+  },
+  "artifact_paths": [
+    "candidate.patch",
+    "probe.rs",
+    "escort-tests.log",
+    "agent-suite.log",
+    "metrics.json",
+    "comparison.json",
+    "resources.json",
+    "resource-envelope.json",
+    "control-603.json",
+    "control-606.json",
+    "candidate-603.json",
+    "candidate-606.json",
+    "initial/"
+  ],
+  "verdict": "Reject. Both pairs miss the predeclared XP effect; 606 has four additional cohort deaths against the tolerance of two. Group Explore episodes are 5/0 versus 2/0 and XP is 841416/223104 versus 1075788/505256. All four continuations and control parity are valid. No fresh screen, holdout or gameplay promotion.",
+  "next_experiment": "Stop this Escort mechanism after the initial unexposed arm and this correction. Resume prospective day-30 training exposure; a distinct travel/purpose hypothesis would need its own public contract and exposure proof rather than another invitation or utility adjustment.",
+  "control_proof": {
+    "endpoint_hashes_match_verified_controls": true,
+    "cohort_ids_match_both_pairs": true,
+    "daily_invariants_passed": true,
+    "source_patch_digest_matches_frozen_bundle": true
+  },
+  "acceptance_measurement_note": "Accepted counts are lower bounds from final promise status, not event receipts. Seed 603 has one closed all-void promise, so its acceptance is unknown rather than false; its participants share a Wait episode overlapping the trip window. Seed 606 has an accepted promise with LeftEarly. Raw promises and episode traces are retained.",
+  "inspection_failure": {
+    "command": [
+      ".work/tmp/rapid-20261112/diagnostic/worldlab",
+      "stuck",
+      "batches/d246-step3r-saved/s603",
+      "--at",
+      "140"
+    ],
+    "status": "stopped-owned-process-at-allocation",
+    "exit_code": -15,
+    "wall_seconds": 52.018,
+    "peak_rss_kib": 25667456,
+    "cause": "stuck loads the whole final run before restoring the requested day; the watched process crossed its 24 GiB allocation",
+    "response": "Use the verified lightweight checkpoint restore for these probes; do not repeat full-run loading under that allocation",
+    "artifacts": "inspection/",
+    "included_in_paired_execution_counts": false
+  },
+  "paired_effect_note": "Descriptive two-seed paired diagnostics; no selection screen or holdout inference",
+  "replay_proof": "replay-proof.json"
+}
