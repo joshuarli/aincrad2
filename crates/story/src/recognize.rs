@@ -1,7 +1,7 @@
 //! Finds every match of a program in a chronicle, starting each pattern at the events
 //! that could complete it and binding its earlier stages backwards.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
 use hashbrown::{HashMap, HashSet};
 use a2_base::ids::EventId;
 use serde::Serialize;
@@ -92,10 +92,23 @@ pub(crate) fn eval(tables: &[Vec<Value>], expr: &Expr, env: &Env, field: &dyn Fn
     })
 }
 
+/// Stable, random-access events in chronicle order. Each ordinal below `len` must
+/// return the same event throughout recognition.
+pub trait EventSource {
+    fn len(&self) -> usize;
+    fn is_empty(&self) -> bool { self.len() == 0 }
+    fn event(&self, ordinal: usize) -> Cow<'_, Event>;
+}
+
+impl EventSource for &[Event] {
+    fn len(&self) -> usize { <[Event]>::len(self) }
+    fn event(&self, ordinal: usize) -> Cow<'_, Event> { Cow::Borrowed(&self[ordinal]) }
+}
+
 /// A checked chronicle. Events are in chronicle order (time, then id), so a position in
 /// `events` orders two events and every list below is ascending.
 struct Index<'a> {
-    events: &'a [Event],
+    events: &'a dyn EventSource,
     ids: Vec<(EventId, u32)>,
     by_kind: Vec<Vec<u32>>,
     keyed: HashMap<(KindId, Access), HashMap<Value, Vec<u32>>>,
@@ -122,16 +135,18 @@ fn fits(value: &Value, value_type: Type) -> bool {
 }
 
 impl<'a> Index<'a> {
-    fn build(program: &Program, events: &'a [Event]) -> Result<Self, StoryError> {
+    fn build(program: &Program, events: &'a dyn EventSource) -> Result<Self, StoryError> {
         let mut lookups = vec![Vec::new(); program.schemas.len()];
         for (kind, access) in &program.lookups { lookups[usize::from(kind.0)].push(*access); }
         let mut index = Self { events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new() };
         let mut seen = HashMap::with_capacity(events.len());
-        for (position, event) in events.iter().enumerate() {
+        let mut previous = None;
+        for position in 0..events.len() {
+            let event = events.event(position);
             let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
             let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
             let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
-            if position > 0 && (events[position - 1].time, events[position - 1].id) >= (event.time, event.id) { return Err(wrong("is not in chronicle order".into())); }
+            if previous.is_some_and(|previous| previous >= (event.time, event.id)) { return Err(wrong("is not in chronicle order".into())); }
             if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
             for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
                 match value {
@@ -144,9 +159,10 @@ impl<'a> Index<'a> {
             // Only events already seen are earlier, so this is also the check that a cause is.
             if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
             if seen.insert(event.id, at).is_some() { return Err(wrong("occurs more than once".into())); }
+            previous = Some((event.time, event.id));
             index.by_kind[usize::from(event.kind.0)].push(at);
             for access in &lookups[usize::from(event.kind.0)] {
-                let keys = match read(event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
+                let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
                 for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
             }
         }
@@ -156,7 +172,7 @@ impl<'a> Index<'a> {
     }
 
     fn position(&self, id: EventId) -> u32 { self.ids[self.ids.binary_search_by_key(&id, |(known, _)| *known).expect("a recorded cause is an event of the chronicle")].1 }
-    fn event(&self, at: u32) -> &'a Event { &self.events[at as usize] }
+    fn event(&self, at: u32) -> Cow<'_, Event> { self.events.event(at as usize) }
 
     fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> { field_of(stage, field, event) }
 
@@ -252,7 +268,7 @@ impl<'a> Search<'a> {
     /// The value of a filter's expression, or nothing where it reads what an event lacks.
     fn value(&self, expr: &Expr, env: &Env, bound: &[u32], trying: Option<(&Stage, &Event)>) -> Option<Value> {
         eval(&self.program.tables, expr, env, &|stage, field| match stage {
-            Some(stage) => self.index.field(&self.pattern.stages[stage], field, self.index.event(bound[stage])),
+            Some(stage) => self.index.field(&self.pattern.stages[stage], field, &self.index.event(bound[stage])),
             None => { let (stage, event) = trying?; self.index.field(stage, field, event) }
         })
     }
@@ -310,11 +326,11 @@ impl<'a> Search<'a> {
         if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
         for bind in &stage.binds {
-            envs = self.apply(stage, bind, index.event(event), envs);
+            envs = self.apply(stage, bind, &index.event(event), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
         }
         if !stage.pairs.is_empty() {
-            envs = bind_pairs(stage, index.event(event), envs);
+            envs = bind_pairs(stage, &index.event(event), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} are not {}", stage.pairs.iter().map(|pair| format!("{} and {}", stage.fields[pair.fields[0]].0, stage.fields[pair.fields[1]].0)).collect::<Vec<_>>().join(", "), stage.pairs.iter().map(|pair| format!("{} and {}", pattern.variables[pair.vars[0]], pattern.variables[pair.vars[1]])).collect::<Vec<_>>().join(", "))); }
         }
         envs
@@ -395,8 +411,8 @@ impl<'a> Search<'a> {
             let happened = index.keyed(&negative.stage, *field, key, Some(bound[negative.between[0]]), bound[negative.between[1]]).into_iter().find(|candidate| {
                 let event = index.event(*candidate);
                 let mut envs = vec![env.clone()];
-                for bind in &negative.stage.binds { envs = self.apply(&negative.stage, bind, event, envs); }
-                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, event))) == Some(Value::Bool(true))))
+                for bind in &negative.stage.binds { envs = self.apply(&negative.stage, bind, &event, envs); }
+                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, &event))) == Some(Value::Bool(true))))
             });
             if let Some(happened) = happened {
                 self.note(pattern.stages.len() + 1, &format!("unless {}", negative.stage.name), Some(happened), || format!("happened between {} and {}", pattern.stages[negative.between[0]].name, pattern.stages[negative.between[1]].name));
@@ -533,6 +549,11 @@ fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<
 /// must satisfy its kind's schema, and a cause must be an earlier event. Matches are
 /// ordered by completing event, then storylet, then cast.
 pub fn recognise(program: &Program, events: &[Event]) -> Result<Vec<StoryMatch>, StoryError> {
+    recognise_source(program, &events)
+}
+
+/// Recognises matches from a stable random-access event source.
+pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<Vec<StoryMatch>, StoryError> {
     let index = Index::build(program, events)?;
     let mut matches = Vec::new();
     for (number, pattern) in program.patterns.iter().enumerate() {
@@ -567,7 +588,7 @@ impl Program {
             let at = pattern.variables.iter().position(|known| known == variable).ok_or_else(|| StoryError(format!("storylet `{name}` has no variable `{variable}`")))?;
             given[at] = Some(value.clone());
         }
-        let index = Index::build(self, events)?;
+        let index = Index::build(self, &events)?;
         let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None };
         let mut traces = Vec::new();
         let instances = search.instances(&given, |event, trace| traces.push((event, trace)));

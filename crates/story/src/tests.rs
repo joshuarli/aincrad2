@@ -228,3 +228,56 @@ fn a_chronicle_that_breaks_its_schemas_or_its_order_is_refused() {
     assert!(refused(&|chronicle| { chronicle.add("quarrel", 0, vec![Some(person(1))], &[0]); }).contains("declares none"));
     assert!(refused(&|chronicle| { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[0]); }).contains("not an earlier event"));
 }
+
+#[test]
+fn owned_event_source_matches_slices_and_checks_in_order() {
+    use std::{borrow::Cow, cell::RefCell};
+    struct Owned<'a> { events: &'a [Event], calls: RefCell<Vec<usize>> }
+    impl EventSource for Owned<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.calls.borrow_mut().push(ordinal);
+            Cow::Owned(self.events[ordinal].clone())
+        }
+    }
+    let mut causal = pattern("causal", vec![
+        stage("quarrel", &["quarrel"], &[("who", &["q"])], &[], &[]),
+        stage("change", &["trade"], &[("who", &["p"])], &[], &[(LinkKind::Because, "quarrel", 0)]),
+    ], &["p", "q"]);
+    causal.cooldown_minutes = DAY;
+    let program = Program::build(definition(vec![causal])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("quarrel", 0, vec![Some(person(1))], &[]);
+    chronicle.add("left", 1, vec![Some(person(2)), Some(of(4, 1))], &[0]);
+    chronicle.add("trade", 2, vec![Some(person(2)), Some(of(3, 0))], &[1]);
+    chronicle.add("trade", 3, vec![Some(person(2)), Some(of(3, 0))], &[1]);
+    let source = Owned { events: &chronicle.events, calls: RefCell::new(Vec::new()) };
+    let expected = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(expected.len(), 2);
+    assert_eq!(expected[0].evidence, [EventId(0), EventId(2)]);
+    assert!(expected[1].repeat);
+    assert_eq!(recognise_source(&program, &source).unwrap(), expected);
+    let calls = source.calls.borrow();
+    assert_eq!(&calls[..chronicle.events.len()], &[0, 1, 2, 3]);
+    assert!(calls.len() > chronicle.events.len());
+    drop(calls);
+
+    for mutate in 0..4 {
+        let mut invalid = chronicle.events.clone();
+        match mutate {
+            0 => invalid[1].causes = vec![EventId(2)],
+            1 => invalid[1].values[0] = None,
+            2 => invalid[1].time = SimTime(0),
+            _ => invalid[0].causes = vec![EventId(0)],
+        }
+        if mutate == 2 { invalid[1].id = invalid[0].id; }
+        let source = Owned { events: &invalid, calls: RefCell::new(Vec::new()) };
+        assert_eq!(recognise_source(&program, &source), recognise(&program, &invalid));
+        assert!(source.calls.borrow().len() < invalid.len());
+    }
+
+    let empty_program = Program::build(definition(vec![])).unwrap();
+    let source = Owned { events: &chronicle.events, calls: RefCell::new(Vec::new()) };
+    assert_eq!(recognise_source(&empty_program, &source).unwrap(), Vec::new());
+    assert_eq!(*source.calls.borrow(), [0, 1, 2, 3]);
+}
