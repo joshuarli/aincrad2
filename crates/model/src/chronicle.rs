@@ -54,6 +54,7 @@ impl ChronicleLog {
     pub fn is_empty(&self) -> bool { self.len() == 0 }
     pub fn reserve_exact(&mut self, additional: usize) { self.recent.reserve_exact(additional); }
     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
+    pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None } }
     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {
         match index.checked_sub(self.first_recent) {
             Some(at) => self.recent.get(at),
@@ -275,6 +276,36 @@ impl ChronicleLog {
     }
 }
 
+/// Random access to all held events. At most one decoded sealed segment is cached;
+/// eviction precedes decoding, which temporarily also holds that segment's serialized bytes.
+pub struct ChronicleReader<'a> {
+    log: &'a ChronicleLog,
+    opened: Option<(usize, Vec<ChronicleEvent>)>,
+}
+
+impl ChronicleReader<'_> {
+    pub fn get(&mut self, index: usize) -> Option<&ChronicleEvent> {
+        if let Some(event) = self.log.get(index) { return Some(event); }
+        let mut log = self.log;
+        let segment = loop {
+            match &log.past {
+                Past::Shared(base) if index < log.first_recent => log = base,
+                Past::Sealed(segments) if index < log.first_recent => {
+                    let at = segments.partition_point(|segment| segment.end() <= index);
+                    break segments.get(at).filter(|segment| segment.first <= index);
+                }
+                _ => break None,
+            }
+        }?;
+        if self.opened.as_ref().is_none_or(|(first, _)| *first != segment.first) {
+            self.opened = None;
+            self.opened = Some((segment.first, segment.open()));
+        }
+        let (first, events) = self.opened.as_ref().unwrap();
+        events.get(index - first)
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, past: *const u8, len: usize }
 
@@ -402,6 +433,47 @@ mod tests {
         ChronicleEvent { id: EventId(id), time: SimTime(id * 10), kind: ChronicleKindId(kind), actors: vec![PlayerId(0)], location: LocationId(0), reasons: Vec::new(), item: None, commitment: None, fact: None, value: 0, second: None, expedition: None }
     }
     fn log(count: u32) -> ChronicleLog { (0..count).map(|id| event(id, u16::try_from(id % 2).unwrap())).collect() }
+
+    fn compare_reader(log: &ChronicleLog, indices: &[usize]) {
+        let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
+        let mut reader = log.reader();
+        for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+    }
+
+    #[test]
+    fn reader_follows_partial_sealed_boundaries_and_evicts() {
+        let mut sealed = log(12);
+        sealed.seal(4, |event| event.id == EventId(1));
+        sealed.seal(9, |_| false);
+        let held: Vec<_> = sealed.held(..).map(Cow::into_owned).collect();
+        let mut reader = sealed.reader();
+        for index in [0, 3, 1, 4, 8, 9, 12, usize::MAX, 2, 7, 0] {
+            assert_eq!(reader.get(index), held.get(index), "index {index}");
+            let expected = match index { 0 | 3 | 2 => Some(0), 4 | 8 | 9 | 12 | usize::MAX | 7 => Some(4), 1 => Some(0), _ => unreachable!() };
+            assert_eq!(reader.opened.as_ref().map(|(first, _)| *first), expected);
+        }
+        compare_reader(&sealed, &(0..=sealed.len()).collect::<Vec<_>>());
+        assert!(sealed.get(0).is_none());
+        assert_eq!(sealed.iter().map(|event| event.id.0).collect::<Vec<_>>(), [1, 9, 10, 11]);
+    }
+
+    #[test]
+    fn reader_matches_held_for_whole_frozen_and_recursively_shared_logs() {
+        let whole = log(u32::try_from(CHUNK_EVENTS + 3).unwrap());
+        let events: Vec<_> = whole.iter().cloned().collect();
+        let frozen = ChronicleLog::frozen(events.chunks(CHUNK_EVENTS).map(<[ChronicleEvent]>::to_vec));
+        let indices = [0, CHUNK_EVENTS - 1, CHUNK_EVENTS, CHUNK_EVENTS + 2, CHUNK_EVENTS + 3, usize::MAX];
+        compare_reader(&whole, &indices);
+        compare_reader(&frozen, &indices);
+
+        let mut base = log(10);
+        base.seal(4, |event| event.id == EventId(1));
+        base.seal(7, |_| false);
+        let mut shared = base.copy();
+        shared.push(event(10, 0));
+        let nested = ChronicleLog { first_recent: shared.len(), past: Past::Shared(Arc::new(shared)), recent: vec![event(11, 1)], ..ChronicleLog::default() };
+        compare_reader(&nested, &[0, 3, 4, 6, 7, 1, 9, 10, 11, 12, usize::MAX, 2]);
+    }
 
     #[test]
     fn a_company_copy_reads_its_base_and_records_after_it() {
