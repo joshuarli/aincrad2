@@ -453,6 +453,21 @@ pub(super) fn dungeon_goal_priority(view: &AgentView<'_>, content: &Content) -> 
         .map(|goal| goal.priority).max().unwrap_or(0)
 }
 
+pub(super) fn frontier_escort(view:&Deliberation,content:&Content)->Option<Proposal> {
+    if view.me.party.is_some()||view.me.raid.is_some() {return None;}
+    let to=frontier_among(view,content,|id|!content.locations[id.index()].safe&&id!=view.me.location)?;
+    let (_,minutes)=route(view,content,to)?;
+    if minutes>u32::from(content.tuning.max_episode_minutes) {return None;}
+    Some(Proposal::Escort {to,payment:Bundle {goods:Vec::new()},window:window(view,content)})
+}
+
+pub(super) fn escort_discovery_value(view:&Deliberation,content:&Content,to:LocationId)->i32 {
+    if to.index()>=content.locations.len()||content.is_retired(to)||content.locations[to.index()].safe
+        ||!knows_location(view,content,to)||information_gain(view,content,to)<=0||risk_with_companions(view,content,to,1)>0
+        ||route(view,content,to).is_none() {return 0;}
+    dungeon_goal_priority(view,content)
+}
+
 /// New waypoints come before revisiting explored zones, even when a waypoint is a town.
 /// Town travel reveals onward public routes without requiring a wilderness action.
 /// Examined ground with known danger cannot hide a frontier that still needs training.
@@ -1183,6 +1198,27 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(u32::from(content.tuning.max_episode_minutes)) }), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
+    }
+
+    #[test]
+    fn frontier_escort_names_an_ordinary_safe_destination_and_bounded_window() {
+        let (mut content,mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        content.locations[2].kind=LocationKind::Field;
+        content.considerations[3].input="frontier-information-gain".into();
+        content.considerations.push(ConsiderationDef {says:String::new(),id:ConsiderationId(4),name:"social".into(),input:"trait".into(),argument:Some(ConsiderationArgument::Trait(TraitId(1))),curve:CurveId(0),weight:1000});
+        content.methods[1].considerations.push(WeightedConsideration {consideration:ConsiderationId(4),gate:false});
+        content.methods[1].steps[0].argument=Some("frontier-escort".into());
+        actor.mind.intention=None;
+        actor.mind=review(&actor,&content);
+        let turn=decide(&actor,&content);
+        let trip=turn.acts.iter().find_map(|act|if let Act::Propose {to:PlayerId(1),proposal:trip@Proposal::Escort {..},..}=act {Some(trip)} else {None}).unwrap_or_else(||panic!("declared journey: {turn:?}"));
+        let Proposal::Escort {to,payment,window}=trip else {unreachable!()};
+        assert_eq!(*to,LocationId(2));assert!(payment.goods.is_empty());
+        assert_eq!(window.end.0-window.start.0,u32::from(content.tuning.max_episode_minutes));
+        assert!(!matches!(turn.action,Action::Travel {to:LocationId(2)}));
+        actor.beliefs[1].value=20;
+        actor.mind=review(&actor,&content);
+        assert!(!decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {proposal:Proposal::Escort {..},..})),"the trip must fit the actor's ordinary risk limit");
     }
 
     #[test]

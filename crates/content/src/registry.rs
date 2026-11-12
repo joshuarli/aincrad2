@@ -67,7 +67,7 @@ pub const METHOD_OPERATORS: &[&str] = &[
 pub fn valid_method_argument(operator: &str, argument: &str) -> bool {
     let Some(argument)=StepArgument::parse(argument) else { return false; };
     match Resolver::parse(operator) {
-        Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem | StepArgument::SellCatch | StepArgument::SellWares),
+        Some(Resolver::Propose) => matches!(argument, StepArgument::Friend | StepArgument::FrontierEscort | StepArgument::PartyInvite | StepArgument::Meet | StepArgument::RaidSignUp | StepArgument::Commission | StepArgument::Exchange | StepArgument::BuyUpgradedWeapon | StepArgument::BuyMaterials | StepArgument::SellMaterials | StepArgument::SellGuide | StepArgument::SellFact | StepArgument::BuyTargetItem | StepArgument::SellCatch | StepArgument::SellWares),
         Some(Resolver::Make) => matches!(argument, StepArgument::Practice | StepArgument::Temper),
         Some(Resolver::Tell) => matches!(argument, StepArgument::OwnOccupation | StepArgument::RaidMeeting),
         Some(Resolver::Buy) => matches!(argument, StepArgument::Page | StepArgument::Remedy | StepArgument::Material | StepArgument::Weapon | StepArgument::Armor | StepArgument::CraftSupplies),

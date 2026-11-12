@@ -167,12 +167,13 @@ method "explore-frontier" {
 }
 
 method "gather-dungeon-scouts" {
-    says "gather company to explore the dungeon"
+    says "gather company to explore the frontier"
     for "discover"
     min-minutes 60
-    consider "recruitment-frontier-information-gain" gate=#true
+    consider "frontier-information-gain" gate=#true
     consider "curious"
-    step "propose" selector="party-candidates" argument="party-invite"
+    consider "social"
+    step "propose" selector="party-candidates" argument="frontier-escort"
     step "attend"
     step "travel" selector="frontier-target"
     step "explore"

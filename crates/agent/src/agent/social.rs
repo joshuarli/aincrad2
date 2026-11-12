@@ -357,7 +357,15 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
     let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else if let Proposal::Lesson {recipe,fee,..}=proposal {super::life::lesson_value(view,content,*recipe,*fee,Some(message.from))}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
         +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0}
-        +if gives_unknown_standing_boss_room(view,content,proposal) {boss_goal_priority(view,content)}else{0};
+        +if gives_unknown_standing_boss_room(view,content,proposal) {boss_goal_priority(view,content)}else{0}
+        +if let Proposal::Escort {to,payment,window}=proposal {
+            if payment.goods.is_empty()&&window.start<=now(view)&&now(view)<window.end&&view.me.party.is_none()&&view.me.raid.is_none()
+                &&view.here.players.iter().any(|seen|seen.player==message.from&&seen.party.is_none()&&seen.raid.is_none())
+                &&willing_to_party_view(view,message.from)
+                &&route(view,content,*to).is_some_and(|(_,minutes)|minutes<=window.end.0-now(view).0) {
+                escort_discovery_value(view,content,*to).clamp(0,1000)
+            } else {0}
+        } else {0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     // What the person holds the proposer to be, from their own incidents of them, for or against.
     terms.extend(a2_model::impression::weighed(view.me.impressions,&content.impressions,message.from,a2_content::ImpressionHook::Reply)
@@ -503,7 +511,13 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         + if romance::shared(&c.proposal) {proposal_value(view,content,&c.proposal) + relationship + life::ease_urge(view,content,false)} else {0}
         // Someone who can see others signed to the same call keeps their name on it the more firmly.
         + super::roster::kept_by(view, content, c)
-        + if matches!(c.proposal, Proposal::RaidSignup { .. }) {boss_goal_priority(view, content)} else {0};
+        + if matches!(c.proposal, Proposal::RaidSignup { .. }) {boss_goal_priority(view, content)} else {0}
+        + if let Proposal::Escort {to,payment,window}=&c.proposal {
+            if payment.goods.is_empty()&&window.start<=now(view)&&now(view)<window.end
+                &&route(view,content,*to).is_some_and(|(_,minutes)|minutes<=window.end.0-now(view).0) {
+                escort_discovery_value(view,content,*to)
+            } else {0}
+        } else {0};
     let travel = c.location.as_ref().and_then(|l| route(view, content, *l)).map(|(_, minutes)| minutes);
     let horizon = view.mind.intention.as_ref().and_then(|i| i.steps.get(usize::from(i.step))).map_or(0, |step| match step {
         BoundStep::Action(Action::Hunt { hours } | Action::Rest { hours }) | BoundStep::Repeat { action: Action::Hunt { hours } | Action::Rest { hours }, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
@@ -751,6 +765,32 @@ mod tests {
         assert_eq!(trace(&actor, &content).proposals[0].utility, utility, "partial company still helps the recipient, but proves no destination safe");
         actor.beliefs[1].value = 20;
         assert!(!trace(&actor, &content).proposals[0].accept, "company cannot substitute for the recipient's own strength");
+    }
+
+    #[test]
+    fn frontier_escort_consent_values_only_its_known_useful_destination() {
+        let (mut content,mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        content.tuning.proposal_threshold=600;
+        let proposal=Proposal::Escort {to:LocationId(2),payment:Bundle {goods:vec![]},window:Window {start:SimTime(0),end:SimTime(360)}};
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime(0),content:MessageContent::Proposal(proposal),via:None,appeal:0});
+        let scored=trace(&actor,&content).proposals.remove(0);
+        assert_eq!(scored.utility,600);assert!(scored.accept);
+        let mut no_goal=actor.clone();no_goal.mind.goals.clear();no_goal.mind.intention=None;
+        assert!(!trace(&no_goal,&content).proposals[0].accept);
+        let mut explored=actor.clone();explored.me.explored_locations.push(LocationId(2));
+        assert!(!trace(&explored,&content).proposals[0].accept);
+        let mut late=actor.clone();late.time.day=1;late.time.minute_of_day=0;assert!(!trace(&late,&content).proposals[0].accept);
+        actor.beliefs[1].value=20;assert!(!trace(&actor,&content).proposals[0].accept);
+    }
+
+    #[test]
+    fn accepted_frontier_escort_leads_its_recipient_to_the_public_destination() {
+        let (content,mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,leader:actor.me.id,members:vec![actor.me.id,PlayerId(1)],next_action:None});
+        actor.here.players[0].party=Some(PartyId(0));
+        actor.mind.intention.as_mut().unwrap().utility=400;
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:PlayerId(1),recipient:actor.me.id,proposal:Proposal::Escort {to:LocationId(2),payment:Bundle {goods:vec![]},window:Window {start:SimTime(0),end:SimTime(360)}},state:CommitmentState::Accepted,obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(0),end:SimTime(360)}),location:Some(LocationId(2))});
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(2)});
     }
 
     #[test]

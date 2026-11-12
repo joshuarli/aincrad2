@@ -505,6 +505,7 @@ names!(StepArgument {
     BuyUpgradedWeapon => "buy-upgraded-weapon",
     Commission => "commission",
     CraftSupplies => "craft-supplies",
+    FrontierEscort => "frontier-escort",
     Exchange => "exchange",
     Friend => "friend",
     Material => "material",

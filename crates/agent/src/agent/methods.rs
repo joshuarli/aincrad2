@@ -183,6 +183,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
                 }
                 VerbName::Propose => {
+                    let escort=if runtime.argument==Some(StepArgument::FrontierEscort) {Some(frontier_escort(view,content)?)} else {None};
                     let mut to = match selector.unwrap_or(Selector::FriendToAccompany) {
                         Selector::BestKnownSmith => view.binding_option(best_smith(view,content),Diagnostic::NoKnownSupplier)?,
                         Selector::BestKnownMaterialSeller => view.binding_option(material_seller(view,content),Diagnostic::NoEligibleSupplier)?,
@@ -203,11 +204,14 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         Selector::FriendToAccompany | Selector::PartyCandidates => {
                             let eligible = |id| match runtime.argument.unwrap_or(StepArgument::PartyInvite) {
                                 StepArgument::PartyInvite => party_invite_available(view, id) && can_propose(view, content, id, &Proposal::PartyInvite),
+                                StepArgument::FrontierEscort => party_invite_available(view,id)&&willing_to_party_view(view,id)
+                                    &&view.here.players.iter().any(|seen|seen.player==id&&seen.party.is_none()&&seen.raid.is_none())
+                                    &&can_propose(view,content,id,escort.as_ref().expect("escort argument")),
                                 StepArgument::Friend => !view.relationships.is_friend(id) && can_propose(view, content, id, &Proposal::Friend),
                                 StepArgument::Meet => can_propose(view, content, id, &Proposal::Meet { at: view.me.location, window: window(view, content) }),
                                 _ => true,
                             };
-                            let class = match runtime.argument.unwrap_or(StepArgument::PartyInvite) { StepArgument::Meet => ProposalClass::Practical, _ => ProposalClass::Social };
+                            let class = match runtime.argument.unwrap_or(StepArgument::PartyInvite) { StepArgument::Meet => ProposalClass::Practical, StepArgument::FrontierEscort => escort.as_ref().expect("escort argument").class(), _ => ProposalClass::Social };
                             friend(view).filter(|id| eligible(*id)).or_else(|| (selector == Some(Selector::PartyCandidates))
                                 .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)+expectation(view,content,*id,class)),*id))).flatten())?
                         },
@@ -223,6 +227,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                     let proposal = match runtime.argument.unwrap_or(StepArgument::PartyInvite) {
                         StepArgument::Friend => Proposal::Friend,
                         StepArgument::PartyInvite => Proposal::PartyInvite,
+                        StepArgument::FrontierEscort => escort.expect("escort argument"),
                         StepArgument::Meet => Proposal::Meet { at: view.me.location, window: window(view, content) },
                         StepArgument::RaidSignUp => Proposal::RaidSignup { boss: joinable_raid(view, content).filter(|(_, organizer, _)| *organizer == to)?.0 },
                         StepArgument::BuyUpgradedWeapon | StepArgument::BuyTargetItem => {

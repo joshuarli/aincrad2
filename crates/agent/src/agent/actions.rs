@@ -341,6 +341,26 @@ pub(super) fn dungeon_goal_progress_value(view: &Deliberation, content: &Content
     if advances { dungeon_goal_priority(view, content) } else { 0 }
 }
 
+fn escort_preparation_value(view:&Deliberation,content:&Content,leader:PlayerId,action:&Action)->i32 {
+    view.commitments.iter().filter(|c|c.proposer==view.me.id&&c.recipient==leader
+        &&matches!(c.state,CommitmentState::Accepted|CommitmentState::Active))
+        .filter_map(|c| {
+            let Proposal::Escort {to,payment,window}=&c.proposal else {return None;};
+            if !payment.goods.is_empty()||now(view)<window.start||now(view)>=window.end {return None;}
+            let (first,travel)=route(view,content,*to)?;
+            if action_minutes(view,content,action).checked_add(travel)?.checked_add(now(view).0)?>window.end.0 {return None;}
+            let relevant=match action {
+                Action::Travel {to:hop}=>*hop==first,
+                Action::Treat {..}=>content.locations[view.me.location.index()].safe,
+                Action::Make {recipe,..}=>content.locations[view.me.location.index()].safe
+                    &&matches!(content.recipes[recipe.index()].station,a2_content::Station::Kitchen|a2_content::Station::Campfire),
+                _=>false,
+            };
+            if !relevant||!view.here.players.iter().any(|seen|seen.player==leader) {return None;}
+            Some(escort_discovery_value(view,content,*to))
+        }).max().unwrap_or(0)
+}
+
 pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
@@ -403,8 +423,9 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
             mul_pm(i32::from(content.tuning.obligation_loyalty_weight),Permille::new(trait_value(view,content,TraitName::Loyalty)))
                 +i32::try_from(mul_div(i64::from(relationship),i64::from(content.tuning.obligation_relationship_weight),1000)).expect("group relationship score fits")
         };
+        let escort=if matches!(planned,Action::Treat {..}|Action::CareForSpouse) {0} else {escort_preparation_value(view,content,*leader,action)};
         let staying=attachment+i32::from(content.tuning.method_margin)
-            +raid_progress.max(preparation).max(dungeon_goal_progress_value(view,content,action));
+            +raid_progress.max(preparation).max(dungeon_goal_progress_value(view,content,action)).max(escort);
         let leader_turned_from_raid = matches!(action, Action::Hunt { .. } | Action::Explore);
         let led = view.me.raid.is_some() && !leader_turned_from_raid && raid_goal_progress_value(view, content, &planned) > 0;
         if !compatible && !led && alternative > staying { return true; }
@@ -1894,6 +1915,27 @@ mod tests {
         actor.me.party.as_mut().unwrap().next_action = Some(Action::Explore);
         actor.me.hp = 1;
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+    }
+
+    #[test]
+    fn frontier_escort_retains_only_bounded_preparation_for_the_agreed_trip() {
+        let (mut content,mut actor)=crate::agent::fixtures::dungeon_scout_fixture();
+        let treatment=VerbId(u16::try_from(content.verbs.len()).unwrap());
+        content.verbs.push(VerbDef {id:treatment,name:"treat".into(),kind:VerbKind::Action,resolver:"treat".into(),describe:String::new(),min_minutes:45,max_minutes:45,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
+        actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,leader:PlayerId(1),members:vec![actor.me.id,PlayerId(1)],next_action:Some(Action::Treat {patient:PlayerId(1),care:Care::Own})});
+        actor.here.players[0].party=Some(PartyId(0));
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Travel {to:LocationId(1)})].into();
+        actor.mind.intention.as_mut().unwrap().utility=700;
+        let leave=|actor:&Observation,content:&mut Content|leaves_group(&Deliberation::new(&subjective(actor,content),content),content);
+        assert!(leave(&actor,&mut content));
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(1),proposal:Proposal::Escort {to:LocationId(2),payment:Bundle {goods:vec![]},window:Window {start:SimTime(0),end:SimTime(360)}},state:CommitmentState::Accepted,obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(0),end:SimTime(360)}),location:Some(LocationId(2))});
+        assert!(!leave(&actor,&mut content));
+        let mut expired=actor.clone();expired.time.day=1;expired.time.minute_of_day=0;assert!(leave(&expired,&mut content));
+        let mut other=actor.clone();other.commitments[0].recipient=PlayerId(2);assert!(leave(&other,&mut content));
+        let mut unrelated=actor.clone();unrelated.me.party.as_mut().unwrap().next_action=Some(Action::Hunt {hours:1});assert!(leave(&unrelated,&mut content));
+        let mut urgent=actor.clone();urgent.me.hp=1;assert!(leave(&urgent,&mut content));
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Treat {patient:actor.me.id,care:Care::Own})].into();
+        assert!(leave(&actor,&mut content));
     }
 
     #[test]
