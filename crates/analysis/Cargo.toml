@@ -14,6 +14,7 @@ serde.workspace = true
 postcard.workspace = true
 zstd.workspace = true
 a2-base.workspace = true
+a2-model.workspace = true
 a2-sim.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true

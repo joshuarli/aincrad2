@@ -154,7 +154,7 @@ pub fn significance_scores(world:&World,content:&Content)->Vec<i64> {
     let mut known_by=vec![0u32;world.players.len()];
     for player in &world.players {for edge in &player.relations {if edge.familiarity.get()>0{known_by[edge.to.index()]+=1;}}}
     let mut first_kind=vec![true;content.chronicle_kinds.len()];let mut seen_actors=vec![false;world.players.len()];
-    world.chronicle.iter().map(|event| {
+    world.chronicle.held(..).map(|event| {
         let kind=&content.chronicle_kinds[event.kind.index()];
         let mut score=i64::from(kind.significance);
         if let Some(curve)=kind.magnitude_curve{score+=i64::from(content.curves[curve.index()].curve.eval(event.value));}
@@ -181,6 +181,7 @@ pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId,
 pub struct Causes<'a> {
     world: &'a World,
     shape: std::sync::Arc<CauseShape>,
+    reader: std::cell::RefCell<a2_model::chronicle::ChronicleReader<'a>>,
 }
 
 /// One direct cause of an event and why it is one.
@@ -221,9 +222,15 @@ pub struct CauseShape {
 }
 impl CauseShape {
     pub fn of(world: &World) -> Self {
-        let mut shape = Self { positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default(), effects: std::sync::OnceLock::new(), in_order: false };
-        for (position, event) in world.chronicle.iter().enumerate() {
-            shape.positions.push((event.id, position));
+        let mut shape = Self { positions: Vec::new(), carrying: Default::default(), effects: std::sync::OnceLock::new(), in_order: true };
+        let mut previous = None;
+        for (position, event) in world.chronicle.held(..).enumerate() {
+            if shape.in_order && (event.id.index() != position || previous.is_some_and(|key| key >= (event.time, event.id))) {
+                shape.positions = (0..position).map(|at| (EventId(u32::try_from(at).expect("a chronicle fits its ids")), at)).collect();
+                shape.in_order = false;
+            }
+            if !shape.in_order { shape.positions.push((event.id, position)); }
+            previous = Some((event.time, event.id));
             if let Some(commitment) = event.commitment { shape.carrying.entry(commitment).or_default().push(position); }
         }
         shape.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
@@ -233,10 +240,6 @@ impl CauseShape {
             earlier.1 = later.1;
             true
         });
-        shape.in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.iter().zip(world.chronicle.iter().skip(1)).all(|(earlier, later)| (earlier.time, earlier.id) < (later.time, later.id));
-        // In an ordered chronicle an ID is its own position, so the table that finds it would never be read.
-        if shape.in_order { shape.positions = Vec::new(); }
         shape
     }
 }
@@ -245,7 +248,7 @@ impl<'a> Causes<'a> {
     pub fn new(world: &'a World) -> Self { Self::over(world, crate::frozen::cause_shape(world)) }
 
     /// The causes of the chronicle of `world` from a shape already read from that same chronicle.
-    pub fn over(world: &'a World, shape: std::sync::Arc<CauseShape>) -> Self { Self { world, shape } }
+    pub fn over(world: &'a World, shape: std::sync::Arc<CauseShape>) -> Self { Self { world, shape, reader: std::cell::RefCell::new(world.chronicle.reader()) } }
 
     pub fn shape(&self) -> std::sync::Arc<CauseShape> { self.shape.clone() }
 
@@ -261,7 +264,9 @@ impl<'a> Causes<'a> {
     pub fn direct(&self, event: &ChronicleEvent) -> Vec<EventId> {
         let mut slots = Vec::new();
         self.direct_slots(event, &mut slots);
-        slots.into_iter().map(|position| self.world.chronicle[position].id).collect()
+        if self.shape.in_order { return slots.into_iter().map(|position| EventId(u32::try_from(position).expect("a chronicle fits its ids"))).collect(); }
+        let mut reader = self.reader.borrow_mut();
+        slots.into_iter().map(|position| reader.get(position).expect("a direct cause is recorded").id).collect()
     }
 
     /// The chronicle positions of an event's direct causes, in chronicle order, put into `causes` after clearing it so that
@@ -270,7 +275,8 @@ impl<'a> Causes<'a> {
         use a2_protocol::ReasonRef;
         causes.clear();
         // An event at its own slot of an ordered chronicle is preceded by exactly the lower slots, which needs no look at the events.
-        let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| self.world.chronicle.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
+        let mut reader = self.reader.borrow_mut();
+        let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| reader.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
         if let Some(slot) = own_slot {
             for reason in &event.reasons {
                 match &reason.reference {
@@ -283,15 +289,15 @@ impl<'a> Causes<'a> {
             causes.dedup();
             return;
         }
-        let earlier = |position: &usize| { let prior = &self.world.chronicle[*position]; (prior.time, prior.id) < (event.time, event.id) };
+        let mut earlier = |position: &usize| { let prior = reader.get(*position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
         for reason in &event.reasons {
             match &reason.reference {
-                ReasonRef::Event(id) => causes.extend(self.position_of(*id).filter(earlier)),
-                ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().filter(earlier)),
+                ReasonRef::Event(id) => causes.extend(self.position_of(*id).filter(&mut earlier)),
+                ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().filter(&mut earlier)),
                 _ => {}
             }
         }
-        causes.sort_by_key(|position| { let prior = &self.world.chronicle[*position]; (prior.time, prior.id) });
+        causes.sort_by_key(|position| { let prior = reader.get(*position).expect("a cause is recorded"); (prior.time, prior.id) });
         causes.dedup();
     }
 
@@ -443,6 +449,27 @@ mod tests {
             actors:vec![PlayerId(actor)], location:LocationId(0),
             reasons:reason.into_iter().map(|id|Reason {reference:ReasonRef::Event(id),weight:100}).collect(),
             item:None,commitment:None,value:0,expedition:None,fact:None,second:None }
+    }
+    #[test]
+    fn direct_causes_match_across_sealed_segments() {
+        use a2_base::ids::CommitmentId;
+        let content=Content::empty("sealed-causes");
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let mut events:Vec<_>=(0..9).map(|id|event(id,id*10,0,None)).collect();
+        events[1].commitment=Some(CommitmentId(0));
+        events[4].commitment=Some(CommitmentId(0));
+        events[7].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1},Reason {reference:ReasonRef::Commitment(CommitmentId(0)),weight:1}];
+        events[8].reasons=vec![Reason {reference:ReasonRef::Event(EventId(7)),weight:1}];
+        whole.chronicle=events.into();
+        let expected={let causes=Causes::new(&whole);whole.chronicle.iter().map(|event|causes.direct(event)).collect::<Vec<_>>()};
+        let mut sealed=whole.clone();
+        sealed.chronicle.seal(3,|event|event.id==EventId(1));
+        sealed.chronicle.seal(7,|_|false);
+        let causes=Causes::new(&sealed);
+        let actual=sealed.chronicle.held(..).map(|event|causes.direct(&event)).collect::<Vec<_>>();
+        assert_eq!(actual,expected);
+        assert_eq!(actual[7],vec![EventId(0),EventId(1),EventId(4)]);
+        assert_eq!(actual[8],vec![EventId(7)]);
     }
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
@@ -884,6 +911,8 @@ mod tests {
         refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-1});
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
         world.chronicle=vec![small,large,refusal,positive].into();
+        assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+        world.chronicle.seal(3,|event|event.id==EventId(1));
         assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
     }
 

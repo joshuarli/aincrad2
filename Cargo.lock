@@ -26,6 +26,7 @@ dependencies = [
  "a2-battle-text",
  "a2-cardinal",
  "a2-content",
+ "a2-model",
  "a2-protocol",
  "a2-sim",
  "a2-story",
