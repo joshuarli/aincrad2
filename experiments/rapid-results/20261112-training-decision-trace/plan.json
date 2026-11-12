@@ -1,0 +1,38 @@
+{
+  "id": "training-decision-trace-01",
+  "status": "valid-exposure-cause-unproven",
+  "base_revision": "263784b74127983a751cf18563bbfdd91bb02761",
+  "seeds": [
+    "603",
+    "606"
+  ],
+  "sample": "First 50 ascending player IDs living at day 30 with current career hunter or frontliner; frozen before continuation, retain deaths.",
+  "window": "day 30 to day 32; drain decision and global tuning buffers every five simulation minutes",
+  "evidence": "JSONL contains every sampled actual DecisionRecord including subjective scores, method, turn, report and beliefs; sampled hunt episode start/end and sampled encounters; final row has initial/final actors, initial and daily invariant results, daily hashes, fingerprints and endpoint parity. Evidence hard limit 64 MiB; missing endpoint or nonzero exit invalidates run.",
+  "association_limits": "The selected method and scored goal slots are actual decision evidence, but DecisionRecord does not contain the contemporaneous goal-slot-to-goal-kind mapping. Held goals at a later observation cannot prove the executed goal. DecisionRecord has no episode ID; matching a turn to a hunt episode by time/action is not an exact identifier, especially for retries, continuations and pre-existing activities. Encounter episode IDs associate encounters to episodes when present. PartyFull act failure index identifies the failed act in the turn, but does not expose which resolver condition caused it or prove contention. Untraced target decisions, subjective state at other times, and complete uneventfulness are unobservable.",
+  "control": "Restore saved day-30 world and packs only; no candidate or graft. Require initial and day-31/day-32 invariant success and final hash equal independently restored day-32 control. Compare fingerprints to prior plan. Failure, missing endpoint, or mismatch invalidates evidence.",
+  "expected_day32_hash": {
+    "603": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+    "606": "d14cf5f44c2bbdb8d40240075d1eb6938ba2f9cf49b5d7c857eb350f7a0bb72c"
+  },
+  "checkpoint_sha256": {
+    "603-day30": "a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2",
+    "606-day30": "e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8"
+  },
+  "build": "Copy probe.rs to crates/worldlab/examples/training_decisions.rs; TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=2 cargo build --profile iteration -p a2-worldlab --example training_decisions",
+  "run_603": "A2_WORKERS=1 decisions batches/d246-step3r-saved/s603 603",
+  "run_606": "A2_WORKERS=1 decisions batches/d246-step3r-saved/s606 606",
+  "resource_policy": "Coordinator runs one continuation at a time, reserves 24 GiB, monitors RSS, swap and disk and stops its own process group at allocation limits; 1200 second timeout. Build and runtime are unverified.",
+  "probe_sha256": "ff8989a90ee593eec9e7ba9a3d8869f403097b50ef0d095380a88cf1aab38cb0",
+  "binary_sha256": "50db2e85517ba5336c1c481cc36935d6901a5eed390500e5864fdf2a730b2b04",
+  "validity": {
+    "valid": 2,
+    "invalid": 0,
+    "missing": 0,
+    "timeouts": 0,
+    "endpoint_parity": true,
+    "daily_invariants": "passed"
+  },
+  "verdict": "Among the first 50 eligible IDs per seed, 126/378 and 139/361 actual invitation acts reported PartyFull; repeated retries are counted. Successful hunt decisions under gather-upgrade-materials numbered 7/81 and 27/76. These are nonrandom samples, not population rates; method at decision is not an episode ID. PartyFull has multiple resolver causes and does not prove pending-join contention or avoidability. No candidate tested or promoted.",
+  "next": "Inspect a prospectively selected subset of PartyFull targets at the preceding minute to distinguish already grouped, pending join and full inviting party; preserve other causes and exact replay parity. Separately correlate exact material-hunt outcomes before choosing a novel mechanism."
+}

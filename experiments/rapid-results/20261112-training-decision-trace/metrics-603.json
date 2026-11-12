@@ -1,0 +1,675 @@
+{
+  "seed": "603",
+  "endpoint_parity": true,
+  "daily": [
+    {
+      "hash": "df89153a1154813636a8445a166b11da1aea9166f4b74bbbb625ee579f1b377e",
+      "invariants": "ok",
+      "minute": 44640
+    },
+    {
+      "hash": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+      "invariants": "ok",
+      "minute": 46080
+    }
+  ],
+  "cohort_size": 50,
+  "decision_count": 1330,
+  "successful_hunt_decisions": 81,
+  "hunt_decisions_by_method": [
+    {
+      "method_id": 11,
+      "count": 9,
+      "name": "party-hunt"
+    },
+    {
+      "method_id": 18,
+      "count": 27,
+      "name": "hunt-and-sell"
+    },
+    {
+      "method_id": 45,
+      "count": 38,
+      "name": "train-for-boss"
+    },
+    {
+      "method_id": 46,
+      "count": 7,
+      "name": "gather-upgrade-materials"
+    }
+  ],
+  "party_invitation_acts": 378,
+  "party_full_invitation_failures": 126,
+  "party_full_failures": [
+    {
+      "player": 44,
+      "time": 43210,
+      "target": 35
+    },
+    {
+      "player": 105,
+      "time": 43266,
+      "target": 4929
+    },
+    {
+      "player": 85,
+      "time": 43270,
+      "target": 4732
+    },
+    {
+      "player": 5,
+      "time": 43270,
+      "target": 210
+    },
+    {
+      "player": 165,
+      "time": 43270,
+      "target": 35
+    },
+    {
+      "player": 165,
+      "time": 43330,
+      "target": 8319
+    },
+    {
+      "player": 115,
+      "time": 43335,
+      "target": 151
+    },
+    {
+      "player": 30,
+      "time": 43380,
+      "target": 162
+    },
+    {
+      "player": 2,
+      "time": 43410,
+      "target": 278
+    },
+    {
+      "player": 171,
+      "time": 43421,
+      "target": 4388
+    },
+    {
+      "player": 128,
+      "time": 43425,
+      "target": 1460
+    },
+    {
+      "player": 2,
+      "time": 43440,
+      "target": 112
+    },
+    {
+      "player": 2,
+      "time": 43440,
+      "target": 112
+    },
+    {
+      "player": 2,
+      "time": 43440,
+      "target": 112
+    },
+    {
+      "player": 171,
+      "time": 43450,
+      "target": 5
+    },
+    {
+      "player": 58,
+      "time": 43458,
+      "target": 104
+    },
+    {
+      "player": 58,
+      "time": 43458,
+      "target": 1395
+    },
+    {
+      "player": 2,
+      "time": 43470,
+      "target": 112
+    },
+    {
+      "player": 58,
+      "time": 43518,
+      "target": 8543
+    },
+    {
+      "player": 105,
+      "time": 43626,
+      "target": 1395
+    },
+    {
+      "player": 85,
+      "time": 43630,
+      "target": 2394
+    },
+    {
+      "player": 44,
+      "time": 43630,
+      "target": 8455
+    },
+    {
+      "player": 165,
+      "time": 43630,
+      "target": 253
+    },
+    {
+      "player": 50,
+      "time": 43630,
+      "target": 5835
+    },
+    {
+      "player": 154,
+      "time": 43640,
+      "target": 540
+    },
+    {
+      "player": 165,
+      "time": 43655,
+      "target": 3957
+    },
+    {
+      "player": 5,
+      "time": 43663,
+      "target": 1174
+    },
+    {
+      "player": 123,
+      "time": 43677,
+      "target": 1704
+    },
+    {
+      "player": 3,
+      "time": 43686,
+      "target": 1395
+    },
+    {
+      "player": 150,
+      "time": 43740,
+      "target": 5429
+    },
+    {
+      "player": 3,
+      "time": 43746,
+      "target": 2817
+    },
+    {
+      "player": 96,
+      "time": 43775,
+      "target": 214
+    },
+    {
+      "player": 30,
+      "time": 43800,
+      "target": 288
+    },
+    {
+      "player": 162,
+      "time": 43873,
+      "target": 784
+    },
+    {
+      "player": 162,
+      "time": 43873,
+      "target": 8692
+    },
+    {
+      "player": 58,
+      "time": 43893,
+      "target": 56
+    },
+    {
+      "player": 137,
+      "time": 43910,
+      "target": 953
+    },
+    {
+      "player": 47,
+      "time": 43935,
+      "target": 4684
+    },
+    {
+      "player": 89,
+      "time": 43947,
+      "target": 109
+    },
+    {
+      "player": 113,
+      "time": 43950,
+      "target": 2950
+    },
+    {
+      "player": 171,
+      "time": 43980,
+      "target": 2574
+    },
+    {
+      "player": 35,
+      "time": 43980,
+      "target": 39
+    },
+    {
+      "player": 44,
+      "time": 43990,
+      "target": 5284
+    },
+    {
+      "player": 5,
+      "time": 44023,
+      "target": 2410
+    },
+    {
+      "player": 35,
+      "time": 44025,
+      "target": 39
+    },
+    {
+      "player": 44,
+      "time": 44050,
+      "target": 528
+    },
+    {
+      "player": 115,
+      "time": 44055,
+      "target": 1880
+    },
+    {
+      "player": 58,
+      "time": 44100,
+      "target": 56
+    },
+    {
+      "player": 57,
+      "time": 44100,
+      "target": 524
+    },
+    {
+      "player": 138,
+      "time": 44106,
+      "target": 287
+    },
+    {
+      "player": 139,
+      "time": 44108,
+      "target": 1960
+    },
+    {
+      "player": 47,
+      "time": 44131,
+      "target": 995
+    },
+    {
+      "player": 47,
+      "time": 44131,
+      "target": 1779
+    },
+    {
+      "player": 111,
+      "time": 44220,
+      "target": 152
+    },
+    {
+      "player": 152,
+      "time": 44220,
+      "target": 135
+    },
+    {
+      "player": 58,
+      "time": 44280,
+      "target": 866
+    },
+    {
+      "player": 137,
+      "time": 44280,
+      "target": 1100
+    },
+    {
+      "player": 64,
+      "time": 44285,
+      "target": 1388
+    },
+    {
+      "player": 154,
+      "time": 44285,
+      "target": 744
+    },
+    {
+      "player": 150,
+      "time": 44288,
+      "target": 2335
+    },
+    {
+      "player": 152,
+      "time": 44301,
+      "target": 204
+    },
+    {
+      "player": 30,
+      "time": 44340,
+      "target": 2204
+    },
+    {
+      "player": 113,
+      "time": 44345,
+      "target": 739
+    },
+    {
+      "player": 85,
+      "time": 44350,
+      "target": 1060
+    },
+    {
+      "player": 162,
+      "time": 44376,
+      "target": 2034
+    },
+    {
+      "player": 138,
+      "time": 44416,
+      "target": 314
+    },
+    {
+      "player": 80,
+      "time": 44635,
+      "target": 6023
+    },
+    {
+      "player": 84,
+      "time": 44635,
+      "target": 6023
+    },
+    {
+      "player": 171,
+      "time": 44640,
+      "target": 39
+    },
+    {
+      "player": 11,
+      "time": 44640,
+      "target": 386
+    },
+    {
+      "player": 64,
+      "time": 44705,
+      "target": 601
+    },
+    {
+      "player": 167,
+      "time": 44712,
+      "target": 736
+    },
+    {
+      "player": 47,
+      "time": 44820,
+      "target": 724
+    },
+    {
+      "player": 47,
+      "time": 44820,
+      "target": 724
+    },
+    {
+      "player": 64,
+      "time": 44820,
+      "target": 5551
+    },
+    {
+      "player": 47,
+      "time": 44850,
+      "target": 709
+    },
+    {
+      "player": 167,
+      "time": 44869,
+      "target": 567
+    },
+    {
+      "player": 47,
+      "time": 44880,
+      "target": 855
+    },
+    {
+      "player": 47,
+      "time": 44880,
+      "target": 855
+    },
+    {
+      "player": 47,
+      "time": 44880,
+      "target": 855
+    },
+    {
+      "player": 115,
+      "time": 44950,
+      "target": 86
+    },
+    {
+      "player": 64,
+      "time": 44955,
+      "target": 2114
+    },
+    {
+      "player": 115,
+      "time": 45030,
+      "target": 444
+    },
+    {
+      "player": 123,
+      "time": 45060,
+      "target": 186
+    },
+    {
+      "player": 47,
+      "time": 45060,
+      "target": 288
+    },
+    {
+      "player": 115,
+      "time": 45060,
+      "target": 5368
+    },
+    {
+      "player": 115,
+      "time": 45090,
+      "target": 718
+    },
+    {
+      "player": 115,
+      "time": 45100,
+      "target": 718
+    },
+    {
+      "player": 2,
+      "time": 45103,
+      "target": 5
+    },
+    {
+      "player": 115,
+      "time": 45103,
+      "target": 718
+    },
+    {
+      "player": 5,
+      "time": 45130,
+      "target": 444
+    },
+    {
+      "player": 85,
+      "time": 45300,
+      "target": 143
+    },
+    {
+      "player": 24,
+      "time": 45445,
+      "target": 26
+    },
+    {
+      "player": 3,
+      "time": 45468,
+      "target": 12
+    },
+    {
+      "player": 5,
+      "time": 45490,
+      "target": 3315
+    },
+    {
+      "player": 84,
+      "time": 45503,
+      "target": 2591
+    },
+    {
+      "player": 154,
+      "time": 45575,
+      "target": 636
+    },
+    {
+      "player": 139,
+      "time": 45581,
+      "target": 5897
+    },
+    {
+      "player": 37,
+      "time": 45585,
+      "target": 8556
+    },
+    {
+      "player": 127,
+      "time": 45600,
+      "target": 1446
+    },
+    {
+      "player": 113,
+      "time": 45600,
+      "target": 192
+    },
+    {
+      "player": 47,
+      "time": 45600,
+      "target": 30
+    },
+    {
+      "player": 96,
+      "time": 45615,
+      "target": 319
+    },
+    {
+      "player": 138,
+      "time": 45638,
+      "target": 3049
+    },
+    {
+      "player": 85,
+      "time": 45660,
+      "target": 9496
+    },
+    {
+      "player": 113,
+      "time": 45660,
+      "target": 1
+    },
+    {
+      "player": 147,
+      "time": 45681,
+      "target": 19
+    },
+    {
+      "player": 147,
+      "time": 45681,
+      "target": 741
+    },
+    {
+      "player": 167,
+      "time": 45720,
+      "target": 698
+    },
+    {
+      "player": 85,
+      "time": 45720,
+      "target": 869
+    },
+    {
+      "player": 138,
+      "time": 45736,
+      "target": 3049
+    },
+    {
+      "player": 137,
+      "time": 45750,
+      "target": 530
+    },
+    {
+      "player": 89,
+      "time": 45780,
+      "target": 150
+    },
+    {
+      "player": 5,
+      "time": 45850,
+      "target": 2807
+    },
+    {
+      "player": 2,
+      "time": 45890,
+      "target": 198
+    },
+    {
+      "player": 14,
+      "time": 45892,
+      "target": 13
+    },
+    {
+      "player": 128,
+      "time": 45900,
+      "target": 1174
+    },
+    {
+      "player": 2,
+      "time": 45900,
+      "target": 198
+    },
+    {
+      "player": 37,
+      "time": 45912,
+      "target": 177
+    },
+    {
+      "player": 105,
+      "time": 45921,
+      "target": 5928
+    },
+    {
+      "player": 89,
+      "time": 45930,
+      "target": 150
+    },
+    {
+      "player": 105,
+      "time": 45933,
+      "target": 4594
+    },
+    {
+      "player": 152,
+      "time": 45948,
+      "target": 177
+    },
+    {
+      "player": 152,
+      "time": 45948,
+      "target": 1450
+    },
+    {
+      "player": 50,
+      "time": 45960,
+      "target": 403
+    },
+    {
+      "player": 44,
+      "time": 46080,
+      "target": 5429
+    }
+  ]
+}

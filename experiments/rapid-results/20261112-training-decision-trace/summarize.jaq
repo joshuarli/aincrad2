@@ -1,0 +1,12 @@
+[.[] | select(.type == "decision") | .record] as $decisions |
+([.[] | select(.type == "endpoint")][0]) as $end |
+[$decisions[] | select((.turn.action | type) == "object") | select(.turn.action.hunt != null and .report.action_failure == null)] as $hunt_decisions |
+[$decisions[] as $record | $record.turn.acts[]? | select(type == "object") | select(.propose.proposal == "party-invite") | {player:$record.player,time:$record.time,target:.propose.to}] as $invites |
+[$decisions[] as $record | $record.report.act_failures[]? | select(.[1] == "party-full") | .[0] as $index | $record.turn.acts[$index] as $act | select(($act|type) == "object") | select($act.propose.proposal == "party-invite") | {player:$record.player,time:$record.time,target:$act.propose.to}] as $full |
+{
+  seed:$end.seed, endpoint_parity:$end.endpoint_parity, daily:$end.daily,
+  cohort_size:$end.cohort_size, decision_count:($decisions|length),
+  successful_hunt_decisions:($hunt_decisions|length),
+  hunt_decisions_by_method: ($hunt_decisions | group_by(.method) | map(.[0].method as $id | {method_id:$id, count:length, name: ([$end.methods[] | select(.id == $id) | .name][0] // null)})),
+  party_invitation_acts:($invites|length), party_full_invitation_failures:($full|length), party_full_failures:$full
+}
