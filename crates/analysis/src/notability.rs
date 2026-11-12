@@ -17,7 +17,7 @@
 use a2_base::fixed::mul_div;
 use a2_content::Content;
 use a2_protocol::ReasonRef;
-use a2_sim::{World,state::{ChronicleEvent,Life}};
+use a2_sim::{World,state::Life};
 use crate::history::Causes;
 use std::collections::BTreeSet;
 
@@ -72,7 +72,7 @@ impl Reckoning {
         let limit = rare_limit(world.players.len());
         let mut times = vec![0i64; content.chronicle_kinds.len()];
         let mut last = vec![usize::MAX; content.chronicle_kinds.len()];
-        for (position, event) in events.iter().enumerate() { times[event.kind.index()] += 1; last[event.kind.index()] = position; }
+        for (position, event) in events.held(..).enumerate() { times[event.kind.index()] += 1; last[event.kind.index()] = position; }
         // How many people know each person, for the weight of what happens to someone known.
         let mut known_by = vec![0i64; world.players.len()];
         for player in &world.players { for edge in &player.relations { if edge.familiarity.get() > 0 { known_by[edge.to.index()] += 1; } } }
@@ -81,7 +81,7 @@ impl Reckoning {
         let mut seen_actor = vec![false; world.players.len()];
         let mut parts: Vec<Parts> = Vec::with_capacity(events.len());
         let mut weights: Vec<i64> = Vec::with_capacity(events.len());
-        for (position, event) in events.iter().enumerate() {
+        for (position, event) in events.held(..).enumerate() {
             let kind = &content.chronicle_kinds[event.kind.index()];
             // The record closing is the tool's note on the run, not something that happened to anyone.
             if NOT_A_HAPPENING.contains(&kind.name.as_str()) { weights.push(0); parts.push(Parts::default()); continue; }
@@ -108,10 +108,11 @@ impl Reckoning {
         // what followed that by half. Later events are visited first, so each is whole when it is counted.
         let causes = Causes::new(world);
         let mut followed = vec![0i64; events.len()];
+        let mut reader = events.reader();
         for position in (0..events.len()).rev() {
             let own = mul_div(parts[position].rarity, FOLLOWER_SHARE, 1000) + followed[position] / 2;
             if own == 0 { continue; }
-            for cause in causes.direct(&events[position]) {
+            for cause in causes.direct(reader.get(position).expect("a chronicle event is recorded")) {
                 if let Some(at) = causes.position_of(cause) { followed[at] += own; }
             }
         }
@@ -131,20 +132,21 @@ pub fn scores(world: &World, content: &Content) -> Vec<i64> { Reckoning::new(wor
 
 pub fn top_stakes_events_by_person(world:&World,content:&Content,scores:&[i64])->Vec<BTreeSet<a2_base::ids::EventId>> {
     assert_eq!(scores.len(),world.chronicle.len(),"one notability score per chronicle event");
-    let mut events=vec![Vec::<(&ChronicleEvent,i64)>::new();world.players.len()];
-    for (event,score) in world.chronicle.iter().zip(scores) {
+    let mut events=vec![Vec::new();world.players.len()];
+    for (event,score) in world.chronicle.held(..).zip(scores) {
         let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
-        for actor in actors {events[actor.index()].push((event,*score));}
-    }
-    events.into_iter().enumerate().map(|(who,mut events)|{
-        events.sort_by_key(|(event,score)|(std::cmp::Reverse(*score),event.id));
-        let top=(events.len()*RECALL_TOP_PERMILLE/1000).max(usize::from(!events.is_empty()));
-        events.into_iter().take(top).filter_map(|(event,_)|{
-            let died_before=matches!(world.players[who].life,Life::Dead {at,..} if at<event.time);
+        for actor in actors {
+            let died_before=matches!(world.players[actor.index()].life,Life::Dead {at,..} if at<event.time);
             let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::AffairDiscovered)
-                &&event.actors.first()==Some(&a2_base::ids::PlayerId(u32::try_from(who).expect("a player ID fits")));
-            (world.telling.stakes(event.kind)>=RECALL_STAKES&&!died_before&&!heard_of_others).then_some(event.id)
-        }).collect()
+                &&event.actors.first()==Some(&actor);
+            let eligible=world.telling.stakes(event.kind)>=RECALL_STAKES&&!died_before&&!heard_of_others;
+            events[actor.index()].push((event.id,*score,eligible));
+        }
+    }
+    events.into_iter().map(|mut events|{
+        events.sort_by_key(|(id,score,_)|(std::cmp::Reverse(*score),*id));
+        let top=(events.len()*RECALL_TOP_PERMILLE/1000).max(usize::from(!events.is_empty()));
+        events.into_iter().take(top).filter_map(|(id,_,eligible)|eligible.then_some(id)).collect()
     }).collect()
 }
 
