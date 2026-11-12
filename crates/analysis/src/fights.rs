@@ -31,7 +31,7 @@ impl<'a> DossierIndex<'a> {
         let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).map(|kind|kind.id);
         let (friended,saved)=(kind("friend-added"),kind("saved"));
         let mut relations=Vec::new();let mut through=SimTime(0);
-        for event in &world.chronicle {
+        for event in world.chronicle.held(..) {
             // The scalar reading stops at the first future event, including events
             // unrelated to these players. The prefix maximum retains that cutoff.
             through=through.max(event.time);
@@ -417,9 +417,21 @@ mod tests {
         assert!(after.relations.contains(&(fight.actor(PlayerId(0)).unwrap(),fight.actor(PlayerId(1)).unwrap(),Relation::SavedBy)));
         fight.players=vec![PlayerId(2),PlayerId(3)];
         assert_eq!(index.dossier(&fight),scalar_dossier(&world,&content,&fight));
-        assert!(index.dossier(&fight).people.iter().all(|person|!person.history.contains(&History::Survivor)));
         fight.players.clear();
         assert_eq!(index.dossier(&fight),scalar_dossier(&world,&content,&fight));
+        fight.players=vec![PlayerId(0),PlayerId(1)];
+        drop(index);
+        world.chronicle.seal(5,|event|event.id==EventId(1));
+        assert!(world.chronicle.sealed_bytes()>0);
+        assert!(!world.chronicle.iter().any(|event|event.id==EventId(0)));
+        let index=DossierIndex::new(&world,&content);
+        assert_eq!(index.dossier(&fight),after);
+        fight.time=SimTime(10);
+        assert_eq!(index.dossier(&fight),before);
+        fight.time=SimTime(40);
+        fight.players=vec![PlayerId(2),PlayerId(3)];
+        assert!(index.dossier(&fight).people.iter().all(|person|!person.history.contains(&History::Survivor)));
+        fight.players.clear();
         assert!(index.dossier(&fight).people.iter().all(|person|person.name.is_empty()&&person.history.is_empty()));
     }
 
