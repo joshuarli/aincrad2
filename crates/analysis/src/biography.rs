@@ -90,7 +90,7 @@ impl BiographyIndex {
         let ledgers=work::Ledgers::read(world,content);
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
-        let cognition=cognitive_choices(world,content,&events,&causes);
+        let cognition=cognitive_choices(world,content,&causes);
         let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
@@ -234,30 +234,27 @@ const READ_KINDS:&[&str]=&[
 ];
 fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().map(|kind|READ_KINDS.contains(&kind.name.as_str())).collect()}
 struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
-fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent,i64)>],causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
+fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
     let mut reader=world.chronicle.reader();
-    for (index,life) in events.iter().enumerate() {
-        let actor=PlayerId(u32::try_from(index).expect("player ID fits"));
-        for (event,_) in life {
-            if event.actors.first()!=Some(&actor) {continue;}
-            let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
-            if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
-            let Some(goal)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
-                let cause=reader.get(causes.position_of(id).expect("a chain event is recorded")).expect("a chain event is held");
-                (content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)).then(||cause.clone())
-            }) else {continue;};
-            if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
-            let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,&goal)} else {
-                let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
-                    ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
-                    _=>None,
-                }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
-                crate::motive::biography_choice_line(world,event,&goal,fact)
-            };
-            let Some(told)=told else {continue;};
-            choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,told});
-        }
+    for event in world.chronicle.held(..) {
+        let Some(&actor)=event.actors.first() else {continue;};
+        let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+        if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
+        let Some(goal)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
+            let cause=reader.get(causes.position_of(id).expect("a chain event is recorded")).expect("a chain event is held");
+            (content.runtime.chronicle_name(cause.kind)==Some(ChronicleName::GoalAdopted)&&cause.actors.first()==Some(&actor)&&(name==ChronicleName::IntentionChange||cause.value==event.value)).then(||cause.clone())
+        }) else {continue;};
+        if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
+        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,&goal)} else {
+            let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
+                ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
+                _=>None,
+            }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
+            crate::motive::biography_choice_line(world,&event,&goal,fact)
+        };
+        let Some(told)=told else {continue;};
+        choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,told});
     }
     choices
 }
@@ -1170,7 +1167,7 @@ impl BiographyIndex {
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::new(world);
-        let cognition=cognitive_choices(world,content,&events,&causes);
+        let cognition=cognitive_choices(world,content,&causes);
         let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
@@ -1297,12 +1294,11 @@ mod tests {
         assert!(!line.text.contains("belief"),"{}",line.text);
         let choice=world.chronicle[1].clone();
         let read=|world:&World| {
-            let mut events=vec![Vec::new();world.players.len()];events[0].push((&choice,100));
-            let choices=cognitive_choices(world,&content,&events,&history::Causes::new(world));
+            let choices=cognitive_choices(world,&content,&history::Causes::new(world));
             let chosen=&choices[&choice.id];(chosen.goal,chosen.goal_kind,chosen.told.text.clone())
         };
         let expected=read(&world);
-        let mut sealed=world.clone();sealed.chronicle.seal(1,|_|false);
+        let mut sealed=world.clone();sealed.chronicle.seal(1,|_|false);sealed.chronicle.seal(2,|_|false);
         assert_eq!(read(&sealed),expected);
     }
 
