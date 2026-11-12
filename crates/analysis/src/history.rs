@@ -43,7 +43,7 @@ pub fn without_reasons(template: &str) -> String {
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
     let told = recorded_sentence(world, event, reasons);
-    match recorded_cause(world, event).and_then(|cause| clash_clause(world, event, cause)) {
+    match held_recorded_cause(world, event).and_then(|cause| clash_clause(world, event, &cause)) {
         // The clause goes before the sentence's full stop, so it reads as part of it.
         Some(clause) => match told.strip_suffix('.') { Some(bare) => format!("{bare}{clause}."), None => format!("{told}{clause}") },
         None => told,
@@ -108,13 +108,29 @@ pub fn without_place(text: &str, place: &str) -> String {
     tidy(&text.replace(&format!(", in {place},"), "").replace(&format!(", at {place},"), "").replace(&format!(" in {place}"), "").replace(&format!(" at {place}"), ""))
 }
 
-/// The event the record cites as the cause of a wound or a bleeding stopped: the earlier event its reasons name, a fight or a trap.
+/// The resident event the record cites as the cause of a wound or a bleeding stopped: the earlier event its reasons name, a fight or a trap.
+/// Sealed events that are not resident cannot be returned by reference; `sentence` also reads those events.
 pub fn recorded_cause<'a>(world: &'a World, event: &ChronicleEvent) -> Option<&'a ChronicleEvent> {
     use a2_content::runtime::ChronicleName as Kind;
     use a2_protocol::ReasonRef;
     if !matches!(world.content.runtime.chronicle_name(event.kind), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) { return None; }
     event.reasons.iter().find_map(|reason| match reason.reference {
         ReasonRef::Event(id) => world.chronicle.get(id.index()).filter(|known| known.id == id).or_else(|| world.chronicle.iter().rfind(|known| known.id == id)),
+        _ => None,
+    })
+}
+
+fn held_recorded_cause<'a>(world: &'a World, event: &ChronicleEvent) -> Option<std::borrow::Cow<'a, ChronicleEvent>> {
+    use a2_content::runtime::ChronicleName as Kind;
+    use a2_protocol::ReasonRef;
+    if !matches!(world.content.runtime.chronicle_name(event.kind), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) { return None; }
+    let mut reader = world.chronicle.reader();
+    event.reasons.iter().find_map(|reason| match reason.reference {
+        ReasonRef::Event(id) => {
+            if let Some(event) = world.chronicle.get(id.index()).filter(|known| known.id == id) { return Some(std::borrow::Cow::Borrowed(event)); }
+            if let Some(event) = reader.get(id.index()).filter(|known| known.id == id) { return Some(std::borrow::Cow::Owned(event.clone())); }
+            world.chronicle.held(..).filter(|known| known.id == id).last()
+        }
         _ => None,
     })
 }
@@ -133,9 +149,9 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
             .unwrap_or_else(|| format!("belief {}({},{})", world.content.facts[fact.kind.index()].name, fact.a, fact.b)),
         ReasonRef::Memory { about, .. } => said("reason-memory", &[("other", world.player_name(*about).to_owned())]).unwrap_or_else(|| format!("memory of {}", world.player_name(*about))),
         ReasonRef::Commitment(id) => said("reason-promise", &[("promise", world.promise_words(*id))]).unwrap_or_else(|| format!("commitment {}", id.0)),
-        ReasonRef::Event(id) => match world.chronicle.get(id.index()).filter(|cause| cause.id == *id) {
+        ReasonRef::Event(id) => match world.chronicle.reader().get(id.index()).filter(|cause| cause.id == *id).cloned() {
             // What led to this is told by the event itself, once: its own reasons are its own to give.
-            Some(cause) => said("reason-cause", &[("cause", without_reasons(&words(world, cause)).trim_end_matches('.').to_owned())]).unwrap_or_else(|| format!("event {}", id.0)),
+            Some(cause) => said("reason-cause", &[("cause", without_reasons(&words(world, &cause)).trim_end_matches('.').to_owned())]).unwrap_or_else(|| format!("event {}", id.0)),
             None => format!("event {}", id.0),
         },
         ReasonRef::Trait(kind) => said("reason-trait", &[("trait", world.content.traits[kind.index()].name.to_lowercase())]).unwrap_or_else(|| world.content.traits[kind.index()].name.clone()),

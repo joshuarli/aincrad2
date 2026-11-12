@@ -52,13 +52,14 @@ struct WeddingPast {
 
 impl Landmarks {
     pub fn of(world: &World) -> Self {
-        let in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
-            && world.chronicle.iter().zip(world.chronicle.iter().skip(1)).all(|(earlier, later)| (earlier.time, earlier.id) < (later.time, later.id));
-        let mut landmarks = Self { first_death: None, in_order, weddings: BTreeMap::new() };
+        let mut landmarks = Self { first_death: None, in_order: true, weddings: BTreeMap::new() };
+        let mut previous = None;
         let mut dates: BTreeMap<(PlayerId, PlayerId), usize> = BTreeMap::new();
         // The first widowing each person was the survivor of, as the slot it was recorded at.
         let mut widowed: BTreeMap<PlayerId, usize> = BTreeMap::new();
-        for (slot, event) in world.chronicle.iter().enumerate() {
+        for (slot, event) in world.chronicle.held(..).enumerate() {
+            if event.id.index() != slot || previous.is_some_and(|key| key >= (event.time, event.id)) { landmarks.in_order = false; }
+            previous = Some((event.time, event.id));
             match world.content.runtime.chronicle_name(event.kind) {
                 Some(ChronicleName::Death) if landmarks.first_death.is_none() => landmarks.first_death = Some(event.id),
                 Some(ChronicleName::DateKept) => {
@@ -183,7 +184,21 @@ fn names(world: &World, people: &[PlayerId]) -> String {
 
 fn person(who: PlayerId) -> Named { Named::People(vec![who]) }
 
-fn recorded(world: &World, id: EventId) -> Option<&ChronicleEvent> { world.chronicle.get(id.index()).filter(|known| known.id == id) }
+fn recorded(world: &World, id: EventId) -> Option<Cow<'_, ChronicleEvent>> {
+    if let Some(event) = world.chronicle.get(id.index()) { return (event.id == id).then_some(Cow::Borrowed(event)); }
+    let mut reader = world.chronicle.reader();
+    reader.get(id.index()).filter(|event| event.id == id).cloned().map(Cow::Owned)
+}
+
+fn before(world: &World, reader: &mut a2_model::chronicle::ChronicleReader<'_>, event: &ChronicleEvent) -> usize {
+    let (mut low, mut high) = (0, world.chronicle.len());
+    while low < high {
+        let middle = low + (high - low) / 2;
+        let known = reader.get(middle).expect("a chronicle holds every recorded position");
+        if (known.time, known.id) < (event.time, event.id) { low = middle + 1; } else { high = middle; }
+    }
+    low
+}
 
 fn kind_is(world: &World, event: &ChronicleEvent, name: ChronicleName) -> bool { world.content.runtime.chronicle_name(event.kind) == Some(name) }
 
@@ -210,9 +225,12 @@ struct Fight {
 fn the_fight(world: &World, cleared: &ChronicleEvent) -> Fight {
     // A combatant of a fight is numbered after the monsters, bosses next.
     let opponent = cleared.value + i32::try_from(world.content.monsters.len()).expect("monsters fit");
-    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (cleared.time, cleared.id));
+    let mut reader = world.chronicle.reader();
+    let before = before(world, &mut reader, cleared);
     let mut fight = Fight { striker: None, ran: Vec::new() };
-    for earlier in world.chronicle.range(..before).rev().take_while(|earlier| cleared.time.0.saturating_sub(earlier.time.0) <= FIGHT_WITHIN_MINUTES) {
+    for at in (0..before).rev() {
+        let earlier = reader.get(at).expect("a chronicle holds every recorded position");
+        if cleared.time.0.saturating_sub(earlier.time.0) > FIGHT_WITHIN_MINUTES { break; }
         if earlier.location != cleared.location { continue; }
         let runner = match world.content.runtime.chronicle_name(earlier.kind) {
             Some(ChronicleName::BossAttempt) if earlier.value == cleared.value => break,
@@ -286,7 +304,7 @@ fn death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> 
     let [who] = event.actors.as_slice() else { return None; };
     let first = match landmarks_of(world) {
         Some(landmarks) => landmarks.first_death,
-        None => world.chronicle.iter().find(|known| kind_is(world, known, ChronicleName::Death)).map(|first| first.id),
+        None => world.chronicle.held(..).find(|known| kind_is(world, known, ChronicleName::Death)).map(|first| first.id),
     };
     if first.is_none_or(|first| first == event.id) { return None; }
     let (monsters, bosses) = (world.content.monsters.len(), world.content.bosses.len());
@@ -337,8 +355,10 @@ fn vista_found<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling
 /// Where someone lived when the event happened, if the record says: the home they took or moved into last, unless they have left
 /// or been put out of one since.
 fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<String> {
-    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    for earlier in world.chronicle.range(..before).rev() {
+    let mut reader = world.chronicle.reader();
+    let before = before(world, &mut reader, event);
+    for at in (0..before).rev() {
+        let earlier = reader.get(at).expect("a chronicle holds every recorded position");
         if earlier.actors.first() != Some(&who) { continue; }
         match world.content.runtime.chronicle_name(earlier.kind) {
             Some(ChronicleName::HomeTaken | ChronicleName::HouseholdFormed) => return world.content.dwellings.get(usize::try_from(earlier.value).ok()?).map(|home| home.name.clone()),
@@ -454,15 +474,16 @@ fn departed_in_death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Ret
 }
 
 /// The theft an accusation of theft or robbery rests on, found by following what the accuser's knowledge was learned from.
-fn theft_behind<'a>(world: &'a World, accusation: &ChronicleEvent, thief: PlayerId) -> Option<&'a ChronicleEvent> {
+fn theft_behind(world: &World, accusation: &ChronicleEvent, thief: PlayerId) -> Option<ChronicleEvent> {
     use a2_protocol::ReasonRef;
     let mut pending: Vec<(EventId, usize)> = accusation.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some((id, 1)), _ => None }).collect();
     let mut looked = Vec::new();
+    let mut reader = world.chronicle.reader();
     while let Some((id, depth)) = pending.pop() {
         if looked.contains(&id) || looked.len() >= CAUSE_BUDGET { continue; }
         looked.push(id);
-        let Some(cause) = recorded(world, id) else { continue; };
-        if (kind_is(world, cause, ChronicleName::Stole) || kind_is(world, cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause); }
+        let Some(cause) = reader.get(id.index()).filter(|cause| cause.id == id) else { continue; };
+        if (kind_is(world, cause, ChronicleName::Stole) || kind_is(world, cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause.clone()); }
         if depth < CAUSE_DEPTH {
             pending.extend(cause.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some((id, depth + 1)), _ => None }));
         }
@@ -491,8 +512,8 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
         tokens
     };
     if let Some(theft) = theft_behind(world, event, *accused) {
-        let goods = Named::Words(goods_taken(world, theft));
-        let robbery = kind_is(world, theft, ChronicleName::Robbed);
+        let goods = Named::Words(goods_taken(world, &theft));
+        let robbery = kind_is(world, &theft, ChronicleName::Robbed);
         // Who was robbed is the accuser themselves, or someone else, or nobody the record names.
         let name = match (robbery, theft.actors.get(1)) {
             (false, Some(victim)) if victim == accuser => "accused-theft-own",
@@ -512,8 +533,10 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
 /// A theft is told for a victim the thief had taken from before; any other is the kind's own sentence.
 fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [thief, victim] = event.actors.as_slice() else { return None; };
-    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    let from_victim_before = world.chronicle.range(..before).any(|known| kind_is(world, known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
+    let mut reader = world.chronicle.reader();
+    let before = before(world, &mut reader, event);
+    drop(reader);
+    let from_victim_before = world.chronicle.held(..before).any(|known| kind_is(world, &known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
     if !from_victim_before { return None; }
     Some(Retelling { template: template(world, "stole-again")?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
 }
@@ -529,7 +552,7 @@ fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retel
         Some(_) => "caught-stealing-taken",
         None => "caught-stealing-unowned",
     };
-    let mut tokens = vec![("witness", person(*witness)), ("thief", person(*thief)), ("goods", Named::Words(goods_taken(world, theft))), ("loc", Named::Place(event.location))];
+    let mut tokens = vec![("witness", person(*witness)), ("thief", person(*thief)), ("goods", Named::Words(goods_taken(world, &theft))), ("loc", Named::Place(event.location))];
     tokens.extend(victim.map(|victim| ("victim", person(victim))));
     Some(Retelling { template: template(world, name)?, tokens })
 }
@@ -537,8 +560,12 @@ fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retel
 /// A private forgiveness is told for the accusation of an affair it settled: the forgiver's own, against the person forgiven.
 fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [forgiver, accused] = event.actors.as_slice() else { return None; };
-    let before = world.chronicle.partition_point(|known| (known.time, known.id) < (event.time, event.id));
-    let accusation = world.chronicle.range(..before).rev().find(|known| kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused))?;
+    let mut reader = world.chronicle.reader();
+    let before = before(world, &mut reader, event);
+    let accusation = (0..before).rev().find_map(|at| {
+        let known = reader.get(at).expect("a chronicle holds every recorded position");
+        (kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused)).then(|| known.clone())
+    })?;
     let lover = *accusation.actors.get(2)?;
     Some(Retelling { template: template(world, "forgave-incident-affair")?, tokens: vec![("forgiver", person(*forgiver)), ("accused", person(*accused)), ("lover", person(lover))] })
 }
@@ -550,11 +577,11 @@ fn wedding<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
     let WeddingPast { dates, widowed } = match known_past {
         Some(past) => past,
         None => {
-            let before = world.chronicle.iter().take_while(|known| (known.time, known.id) < (event.time, event.id));
+            let before = world.chronicle.held(..).take_while(|known| (known.time, known.id) < (event.time, event.id));
             let (mut dates, mut widowed) = (0usize, None);
             for known in before {
-                if kind_is(world, known, ChronicleName::DateKept) && known.actors.len() == 2 && known.actors.contains(first) && known.actors.contains(second) { dates += 1; }
-                if kind_is(world, known, ChronicleName::Widowed) && widowed.is_none() {
+                if kind_is(world, &known, ChronicleName::DateKept) && known.actors.len() == 2 && known.actors.contains(first) && known.actors.contains(second) { dates += 1; }
+                if kind_is(world, &known, ChronicleName::Widowed) && widowed.is_none() {
                     widowed = known.actors.first().copied().filter(|survivor| survivor == first || survivor == second);
                 }
             }
@@ -661,6 +688,71 @@ mod tests {
 
     fn died(world: &mut World, player: u32, event: &ChronicleEvent) {
         world.players[player as usize].life = Life::Dead { at: event.time, event: event.id };
+    }
+
+    #[test]
+    fn sealed_history_preserves_retellings_and_sentences() {
+        use a2_protocol::{Reason, ReasonRef};
+        let (content, mut whole) = fixture();
+        let cause = |id| Reason { reference: ReasonRef::Event(EventId(id)), weight: 1000 };
+        let deed = content.runtime.fact(FactName::Deed).unwrap();
+        let thief = content.deeds.iter().find(|deed| deed.name == "thief").unwrap().id;
+        let mut events = vec![
+            recorded(&content, 0, 10, "stole", &[3, 1], 20, None),
+            recorded(&content, 1, 20, "fact-learned", &[2], 0, None),
+            recorded(&content, 2, 30, "stole", &[3, 1], 30, None),
+            recorded(&content, 3, 40, "caught-stealing", &[2, 3], 0, None),
+            recorded(&content, 4, 50, "accused", &[2, 3], 600, None),
+            recorded(&content, 5, 60, "duel-lost", &[0, 1], 0, None),
+            recorded(&content, 6, 70, "bleeding-stopped", &[0], 80, None),
+            recorded(&content, 7, 80, "date-kept", &[0, 1], 0, None),
+            recorded(&content, 8, 90, "wedding", &[0, 1], 0, None),
+            recorded(&content, 9, 100, "death", &[4], 0, None),
+            recorded(&content, 10, 110, "grief", &[0, 4], 30, None),
+            recorded(&content, 11, 120, "death", &[5], 0, None),
+            recorded(&content, 12, 130, "home-taken", &[1], 0, None),
+            recorded(&content, 13, 140, "heir-named", &[1, 2], 0, None),
+            recorded(&content, 14, 150, "affair-accused", &[2, 3, 4], 0, None),
+            recorded(&content, 15, 160, "forgave-incident", &[2, 3], 0, None),
+            recorded(&content, 16, 170, "boss-attempt", &[0, 1, 2], 0, None),
+            recorded(&content, 17, 180, "last-attack", &[1], 0, None),
+            recorded(&content, 18, 190, "flight", &[2], i32::try_from(content.monsters.len()).unwrap(), None),
+            recorded(&content, 19, 200, "boss-cleared", &[0, 1, 2], 0, None),
+            recorded(&content, 20, 210, "trap-sprung", &[6], 0, None),
+            recorded(&content, 21, 220, "death", &[6], i32::try_from(content.monsters.len() + content.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.iter().position(|way| *way == "a trap").unwrap()).unwrap(), None),
+            recorded(&content, 22, 230, "intention-change", &[0], 1, Some(0)),
+        ];
+        events[1].reasons.push(cause(0));
+        events[3].reasons.push(cause(1));
+        events[4].reasons.push(cause(1));
+        events[4].fact = Some(a2_sim::state::FactKey { kind: deed, a: 3, b: u32::from(thief.0) });
+        events[6].reasons.push(cause(5));
+        events[21].reasons.push(cause(20));
+        events[22].reasons.push(cause(2));
+        died(&mut whole, 4, &events[9]);
+        died(&mut whole, 6, &events[21]);
+        whole.chronicle = events.clone().into();
+        let expected: Vec<_> = events.iter().map(|event| (retold(&whole, event), crate::history::sentence(&whole, event, &event.reasons))).collect();
+        assert!(expected[2].0.as_ref().unwrap().contains("again"));
+        assert!(expected[3].0.as_ref().unwrap().contains("20 col"));
+        assert!(expected[4].0.as_ref().unwrap().contains("20 col"));
+        assert!(expected[6].1.contains("clash"));
+        assert!(expected[8].0.is_some() && expected[10].0.is_some() && expected[11].0.is_some() && expected[13].0.is_some() && expected[15].0.is_some());
+        assert!(expected[19].0.as_ref().unwrap().contains(whole.player_name(PlayerId(1))));
+        assert!(expected[20].0.as_ref().unwrap().contains("was killed by it"));
+        assert!(expected[22].1.contains("again"));
+        let mut sealed = whole.clone();
+        sealed.chronicle.seal(3, |_| false);
+        sealed.chronicle.seal(7, |_| false);
+        sealed.chronicle.seal(12, |_| false);
+        sealed.chronicle.seal(16, |_| false);
+        sealed.chronicle.seal(20, |_| false);
+        sealed.chronicle.seal(23, |_| false);
+        assert_eq!(sealed.chronicle.resident(), 0);
+        let actual: Vec<_> = sealed.chronicle.held(..).map(|event| (retold(&sealed, &event), crate::history::sentence(&sealed, &event, &event.reasons))).collect();
+        assert_eq!(actual, expected);
+        let with_landmarks = with_landmarks(&sealed, || sealed.chronicle.held(..).map(|event| retold(&sealed, &event)).collect::<Vec<_>>());
+        assert_eq!(with_landmarks, expected.into_iter().map(|(retold, _)| retold).collect::<Vec<_>>());
     }
 
     #[test]
@@ -928,6 +1020,13 @@ mod tests {
         let told = retold(&world, &reconciled).expect("the incident is an accusation of an affair");
         let (accuser, lover) = (world.player_name(PlayerId(2)).to_owned(), world.player_name(PlayerId(3)).to_owned());
         assert!(told.contains(&format!("over {accuser}'s accusation about {lover}")), "{told}");
+        let whole_sentence = crate::history::sentence(&world, &reconciled, &reconciled.reasons);
+        world.chronicle.push(reconciled.clone());
+        world.chronicle.seal(1, |_| false);
+        world.chronicle.seal(2, |_| false);
+        let sealed = world.chronicle.held(1..2).next().unwrap();
+        assert_eq!(retold(&world, &sealed).as_deref(), Some(told.as_str()));
+        assert_eq!(crate::history::sentence(&world, &sealed, &sealed.reasons), whole_sentence);
     }
 
     #[test]
