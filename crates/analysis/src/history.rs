@@ -377,6 +377,22 @@ impl<'a> Causes<'a> {
         events.sort_by_key(|event| (event.time, event.id));
         events
     }
+
+    /// The identities in a cause chain, including events held in sealed segments, in chronicle order.
+    pub fn chain_ids(&self, event: EventId) -> Vec<EventId> {
+        let mut pending = vec![event];
+        let mut visited = hashbrown::HashSet::new();
+        let mut events = Vec::new();
+        while let Some(id) = pending.pop() {
+            if !visited.insert(id) { continue; }
+            let Some(position) = self.position_of(id) else { continue; };
+            let event = self.reader.borrow_mut().get(position).expect("a cause is recorded").clone();
+            events.push((event.time, event.id));
+            pending.extend(self.direct(&event));
+        }
+        events.sort_unstable();
+        events.into_iter().map(|(_, id)| id).collect()
+    }
 }
 
 /// How well the chronicle records why things happened, for one kind of event: how many
@@ -470,6 +486,9 @@ mod tests {
         assert_eq!(actual,expected);
         assert_eq!(actual[7],vec![EventId(0),EventId(1),EventId(4)]);
         assert_eq!(actual[8],vec![EventId(7)]);
+        let expected_chain=Causes::new(&whole).chain(EventId(8)).into_iter().map(|event|event.id).collect::<Vec<_>>();
+        assert_eq!(causes.chain_ids(EventId(8)),expected_chain);
+        assert_eq!(causes.chain_ids(EventId(99)),Vec::<EventId>::new());
     }
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
@@ -805,6 +824,7 @@ mod tests {
         let causes=Causes::new(&world);
         assert_eq!(causes.direct(&world.chronicle[2]),[EventId(u32::MAX),EventId(7)]);
         assert_eq!(causes.chain(EventId(u32::MAX-1)).iter().map(|event|event.id).collect::<Vec<_>>(),[EventId(u32::MAX),EventId(7),EventId(u32::MAX-1)]);
+        assert_eq!(causes.chain_ids(EventId(u32::MAX-1)),[EventId(u32::MAX),EventId(7),EventId(u32::MAX-1)]);
         assert!(causes.chain(EventId(8)).is_empty());
     }
     #[test]
