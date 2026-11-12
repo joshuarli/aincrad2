@@ -152,7 +152,11 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         Condition::RaidLevelReady => u16::from(view.me.level) >= raid_level_asked(view, content),
         Condition::UpgradeMaterialsOwned => upgrade_deficit(view, content) == 0,
         Condition::QuestItemsOwned => view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)),
-        Condition::SourceExhausted => completed_empty_hunt(view),
+        Condition::SourceExhausted => completed_empty_hunt(view) && view.mind.intention.as_ref().is_some_and(|intention| {
+            now(view)>intention.last_step_at
+                && view.mind.goals.get(usize::from(intention.goal)).is_some_and(|active|active.kind==goal.kind&&active.created==goal.created&&active.target==goal.target)
+                && intention.steps.get(usize::from(intention.step)).is_some_and(|step|matches!(step,BoundStep::Action(Action::Hunt {..})|BoundStep::Repeat {action:Action::Hunt {..},..}))
+        }),
         Condition::NoProfitableTrade => {
             let mut compared = false;
             for vendor in &view.here.vendors {
@@ -451,6 +455,41 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,review_with_transitions,decide,career_reasons,subjective,pack,view,zone_belief};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn an_empty_hunt_exhausts_only_the_goal_whose_hunt_just_finished() {
+        let mut content=pack();
+        content.goals.push(GoalDef {id:GoalKindId(1),name:"acquire-item".into(),complete:"ongoing".into(),abandon_after_failures:3,abandon_if:Vec::new(),methods:Vec::new()});
+        let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.mind=review(&actor,&content);
+        actor.mind.intention.as_mut().unwrap().step=1;
+        let active=actor.mind.goals[0].clone();
+        let mut unrelated=active.clone();unrelated.kind=GoalKindId(1);
+        actor.mind.goals.push(unrelated.clone());
+        actor.time.minute_of_day+=60;
+        actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        let observed=subjective(&actor,&mut content);let view=Deliberation::new(&observed,&content);
+        assert!(condition(&view,&content,&active,Condition::SourceExhausted));
+        assert!(!condition(&view,&content,&unrelated,Condition::SourceExhausted));
+        drop(view);drop(observed);
+        actor.mind.intention.as_mut().unwrap().step=0;
+        let observed=subjective(&actor,&mut content);let view=Deliberation::new(&observed,&content);
+        assert!(!condition(&view,&content,&active,Condition::SourceExhausted));
+    }
+
+    #[test]
+    fn an_uneventful_finished_hunt_abandons_its_exhausted_goal() {
+        let mut content=pack();
+        content.goals[0].abandon_if=vec![GoalAbandonDef {condition:"source-exhausted".into(),days:0}];
+        for (minutes,wins,damage,xp,abandoned) in [(60,0,0,0,true),(30,0,0,0,false),(60,1,0,0,false),(60,0,1,0,false),(60,0,0,1,false)] {
+            let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+            actor.mind=review(&actor,&content);actor.mind.intention.as_mut().unwrap().step=1;
+            actor.time.minute_of_day+=60;
+            actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes,encounters_won:wins,damage_taken:damage,remedies_used:0,col:0,xp,loot:vec![],learned:vec![],events:vec![]});
+            let (_,_,transitions)=review_with_transitions(&actor,&content);
+            assert_eq!(transitions.iter().any(|transition|matches!(transition,GoalTransition::Abandoned(_))),abandoned);
+        }
+    }
 
     #[test]
     fn missing_training_danger_does_not_abandon_an_unmet_level_goal() {

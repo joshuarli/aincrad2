@@ -11,6 +11,7 @@ goal "upgrade-weapon" {
     complete "weapon-plus-at-least"
     abandon-after-failures 3
     abandon-if "no-upgrade-path" days=3
+    abandon-if "source-exhausted" days=0
     methods "commission-known-smith" "self-upgrade" "npc-upgrade" "buy-player-weapon" "gather-upgrade-materials" "find-upgrade-material-source"
 }
 
