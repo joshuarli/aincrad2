@@ -1,0 +1,6 @@
+{
+  seed,valid,checkpoint_hash,saved_content,saved_battle,content_fingerprint,executable_blake3,
+  cohort_size,original_boss,original_ask,initial,final,cohort_deaths,total_deaths,requesters,requests,
+  original_boss_musters,original_boss_attempts,daily,expected_control_end,graft,
+  actors_with_sampled_clear_goal:([.samples[].actors[]|select(.clear_goal)|.player]|unique)
+}

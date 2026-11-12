@@ -1,0 +1,74 @@
+diff --git a/content/rules/world/careers.kdl b/content/rules/world/careers.kdl
+index 56fcc5928..ddfa2e8c0 100644
+--- a/content/rules/world/careers.kdl
++++ b/content/rules/world/careers.kdl
+@@ -26,0 +27 @@ career "scout" {
++    goal "clear-boss" weight=900
+@@ -51,0 +53 @@ career "broker" {
++    goal "clear-boss" weight=800
+diff --git a/crates/agent/src/agent/careers.rs b/crates/agent/src/agent/careers.rs
+index a425d101d..cb0a3eb52 100644
+--- a/crates/agent/src/agent/careers.rs
++++ b/crates/agent/src/agent/careers.rs
+@@ -425,3 +425,6 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
+-    if daily || renew_discovery {
+-        let career = &content.careers[mind.career.as_ref().expect("career chosen").index()];
+-        let mut proposals = career.goals.clone();
++    let career = mind.career.map(|id| &content.careers[id.index()]);
++    let call_career = career.is_some_and(|career| matches!(career.name.as_str(), "scout" | "broker"));
++    let called_boss = call_career.then(|| joinable_raid(view, content)).flatten()
++        .filter(|(boss, _, _)| u16::from(view.me.level) >= level_asked_of(view, content, &content.bosses[boss.index()]));
++    if daily || renew_discovery || called_boss.is_some() {
++        let mut proposals = career.expect("career chosen").goals.clone();
+@@ -434 +437,4 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
+-            if !daily && content.runtime.goal_name(id)!=Some(GoalName::Discover) {continue;}
++            let name = content.runtime.goal_name(id);
++            if call_career && name == Some(GoalName::ClearBoss) && called_boss.is_none() { continue; }
++            if !daily && !(renew_discovery && name == Some(GoalName::Discover))
++                && !(called_boss.is_some() && name == Some(GoalName::ClearBoss)) { continue; }
+@@ -454,0 +461,45 @@ mod tests {
++    #[test]
++    fn call_goal_opportunity_respects_subjective_eligibility_and_slots() {
++        for career in ["scout", "broker"] {
++            let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
++            content.careers[0].name = career.into();
++            content.goals[0].name = "clear-boss".into();
++            content.goals[0].complete = "boss-defeated".into();
++            content.careers[0].goals = vec![(GoalKindId(0), 900)];
++            let mut later = content.bosses[0].clone(); later.id = BossId(1); later.raid_min_level = 8;
++            content.bosses.push(later);
++            for held in &mut actor.beliefs { if held.fact.kind == FactKindId(3) || held.fact.kind == FactKindId(4) { held.fact.a = 1; } }
++            content.facts.push(FactKindDef { id: FactKindId(5), name: "boss-turned-back".into(), args: vec![FactType::Boss], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
++            actor.mind.career = Some(CareerId(0)); actor.mind.last_review_day = Some(actor.time.day);
++            actor.here.players.clear();
++            actor.relationships.push(RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0, presumed: Vec::new(), answers: Default::default(), fights: 0, player: PlayerId(1), affinity: 0, trust: 100, respect: 0, familiarity: Permille::ONE, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
++            let offered = |actor: &Observation, content: &Content| review_with_transitions(actor, content).0.goals.iter().any(|goal| goal.kind == GoalKindId(0));
++            assert!(offered(&actor, &content), "{career} can consider a later called boss on the same day without seeing the caller");
++            let mut absent = actor.clone(); absent.beliefs.retain(|held| held.fact.kind != FactKindId(3));
++            absent.mind.last_review_day = None;
++            assert!(!offered(&absent, &content), "daily review cannot offer an unknown call");
++            let mut distrusted = actor.clone(); distrusted.relationships[0].trust = -100;
++            assert!(!offered(&distrusted, &content));
++            let mut uncertain = actor.clone(); uncertain.beliefs.iter_mut().find(|held| held.fact.kind == FactKindId(3)).unwrap().confidence = Permille::ZERO;
++            assert!(!offered(&uncertain, &content));
++            let mut late = actor.clone(); late.beliefs.iter_mut().find(|held| held.fact.kind == FactKindId(3)).unwrap().value = 0;
++            assert!(!offered(&late, &content));
++            let mut remote = actor.clone(); remote.beliefs.iter_mut().find(|held| held.fact.kind == FactKindId(4)).unwrap().value = 2; remote.here.routes.clear();
++            assert!(!offered(&remote, &content));
++            let mut under = actor.clone(); under.me.level = 7;
++            assert!(!offered(&under, &content));
++            let mut turned = actor.clone(); turned.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(5), a: 1, b: 0 }, value: 8, ..zone_belief(0, 0) });
++            assert!(!offered(&turned, &content));
++            turned.me.level = 9;
++            assert!(offered(&turned, &content));
++            let mut emergency = actor.clone(); emergency.me.hp = 1;
++            assert!(!offered(&emergency, &content));
++            let mut full = actor.clone();
++            for id in 1..=3 {
++                let mut goal = content.goals[0].clone(); goal.id = GoalKindId(id); goal.name = format!("test-{id}"); goal.complete = "ongoing".into(); goal.methods.clear(); content.goals.push(goal);
++                full.mind.goals.push(GoalStatus { kind: GoalKindId(id), origin: GoalOrigin::Career(CareerId(0)), abandonment: Vec::new(), target: 0, priority: 1, progress: Permille::ZERO, failures: 0, created: SimTime::ZERO });
++            }
++            assert!(!offered(&full, &content));
++        }
++    }
++

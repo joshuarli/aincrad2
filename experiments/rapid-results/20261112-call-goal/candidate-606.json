@@ -1,0 +1,658 @@
+{
+  "seed": "606",
+  "valid": true,
+  "checkpoint_hash": "7691e2f025ec48f376464e928fab4e50b3ce9684fe2538e0bb1ea5c0ac640c21",
+  "saved_content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "saved_battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "content_fingerprint": "0b73a9ce36f8fd3eb77ed346cdd4c4f4ddf94aa45637c8889bbe89e28ddc514e",
+  "executable_blake3": "1b3eeb75934c9da2cd6e9eb9ea92d83adbf84deb4fc40d110ee1a1c700d64655",
+  "cohort_size": 23,
+  "original_boss": 49,
+  "original_ask": 30,
+  "initial": [
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 121,
+      "player": 944,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 27,
+      "location": 278,
+      "player": 1259,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 1385,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 26,
+      "location": 278,
+      "player": 1573,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 241,
+      "player": 2161,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 281,
+      "player": 2680,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 3615,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 94,
+      "player": 3835,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 24,
+      "location": 241,
+      "player": 3924,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 181,
+      "player": 4895,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 24,
+      "location": 241,
+      "player": 5471,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 26,
+      "location": 253,
+      "player": 6031,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 25,
+      "location": 253,
+      "player": 6884,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 181,
+      "player": 7009,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 24,
+      "location": 241,
+      "player": 7350,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 25,
+      "location": 146,
+      "player": 7421,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 29,
+      "location": 255,
+      "player": 8657,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 94,
+      "player": 8828,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 1,
+      "level": 24,
+      "location": 0,
+      "player": 9053,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 278,
+      "player": 9136,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 28,
+      "location": 256,
+      "player": 9139,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 29,
+      "location": 181,
+      "player": 9715,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 9853,
+      "qualified": false
+    }
+  ],
+  "final": [
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 133,
+      "player": 944,
+      "qualified": false
+    },
+    {
+      "alive": false,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 280,
+      "player": 1259,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 29,
+      "location": 253,
+      "player": 1385,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 26,
+      "location": 278,
+      "player": 1573,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 281,
+      "player": 2161,
+      "qualified": false
+    },
+    {
+      "alive": false,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 199,
+      "player": 2680,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 3615,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 217,
+      "player": 3835,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 25,
+      "location": 253,
+      "player": 3924,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 253,
+      "player": 4895,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 5471,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 29,
+      "location": 121,
+      "player": 6031,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 25,
+      "location": 253,
+      "player": 6884,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 253,
+      "player": 7009,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 24,
+      "location": 241,
+      "player": 7350,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 25,
+      "location": 205,
+      "player": 7421,
+      "qualified": false
+    },
+    {
+      "alive": false,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 29,
+      "location": 260,
+      "player": 8657,
+      "qualified": false
+    },
+    {
+      "alive": false,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 210,
+      "player": 8828,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 24,
+      "location": 241,
+      "player": 9053,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 28,
+      "location": 122,
+      "player": 9136,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 29,
+      "location": 263,
+      "player": 9139,
+      "qualified": false
+    },
+    {
+      "alive": false,
+      "career": "broker",
+      "clear_goal": false,
+      "goal_count": 3,
+      "level": 29,
+      "location": 199,
+      "player": 9715,
+      "qualified": false
+    },
+    {
+      "alive": true,
+      "career": "scout",
+      "clear_goal": false,
+      "goal_count": 2,
+      "level": 25,
+      "location": 253,
+      "player": 9853,
+      "qualified": false
+    }
+  ],
+  "cohort_deaths": 5,
+  "total_deaths": 38,
+  "requesters": [],
+  "requests": [],
+  "original_boss_musters": 0,
+  "original_boss_attempts": 0,
+  "daily": [
+    {
+      "hash": "37a205801d53ae4e36e483124ceeaf821cd9fa574a086c6b0bc6fbbc7e6123a5",
+      "invariants": "ok",
+      "minute": 203040
+    },
+    {
+      "hash": "f5be959d3c6f52adda3dbbfe95520abbd2daf103d96470ee78b446ecba29be19",
+      "invariants": "ok",
+      "minute": 204480
+    }
+  ],
+  "expected_control_end": "b9886d37431a3623c8f6e4168f1bb84bc24a0363fc1c62922ddf8326d8f5a669",
+  "graft": [
+    {
+      "candidate": {
+        "considerations": [
+          {
+            "consideration": 43,
+            "gate": false
+          },
+          {
+            "consideration": 41,
+            "gate": false
+          },
+          {
+            "consideration": 50,
+            "gate": false
+          }
+        ],
+        "goals": [
+          [
+            6,
+            1000
+          ],
+          [
+            7,
+            900
+          ],
+          [
+            8,
+            500
+          ]
+        ],
+        "id": 7,
+        "name": "scout",
+        "settled": {
+          "at_the_front": false,
+          "col": 21,
+          "skill": 5,
+          "xp": 134
+        },
+        "slot": 2
+      },
+      "old": {
+        "considerations": [
+          {
+            "consideration": 43,
+            "gate": false
+          },
+          {
+            "consideration": 41,
+            "gate": false
+          },
+          {
+            "consideration": 50,
+            "gate": false
+          }
+        ],
+        "goals": [
+          [
+            6,
+            1000
+          ],
+          [
+            8,
+            500
+          ]
+        ],
+        "id": 7,
+        "name": "scout",
+        "settled": {
+          "at_the_front": false,
+          "col": 21,
+          "skill": 5,
+          "xp": 134
+        },
+        "slot": 2
+      }
+    },
+    {
+      "candidate": {
+        "considerations": [
+          {
+            "consideration": 43,
+            "gate": false
+          },
+          {
+            "consideration": 44,
+            "gate": false
+          },
+          {
+            "consideration": 50,
+            "gate": false
+          }
+        ],
+        "goals": [
+          [
+            8,
+            900
+          ],
+          [
+            7,
+            800
+          ],
+          [
+            10,
+            600
+          ],
+          [
+            6,
+            500
+          ]
+        ],
+        "id": 9,
+        "name": "broker",
+        "settled": {
+          "at_the_front": false,
+          "col": 32,
+          "skill": 5,
+          "xp": 134
+        },
+        "slot": 2
+      },
+      "old": {
+        "considerations": [
+          {
+            "consideration": 43,
+            "gate": false
+          },
+          {
+            "consideration": 44,
+            "gate": false
+          },
+          {
+            "consideration": 50,
+            "gate": false
+          }
+        ],
+        "goals": [
+          [
+            8,
+            900
+          ],
+          [
+            10,
+            600
+          ],
+          [
+            6,
+            500
+          ]
+        ],
+        "id": 9,
+        "name": "broker",
+        "settled": {
+          "at_the_front": false,
+          "col": 32,
+          "skill": 5,
+          "xp": 134
+        },
+        "slot": 2
+      }
+    }
+  ],
+  "actors_with_sampled_clear_goal": []
+}
