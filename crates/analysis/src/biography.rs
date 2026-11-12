@@ -91,7 +91,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
         let cognition=cognitive_choices(world,content,&causes);
-        let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,content),world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,content),world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -269,8 +269,7 @@ struct Context<'a> {
     events:&'a [Vec<(&'a ChronicleEvent,i64)>],
     promise_outcomes:fare::PromiseOutcomes,
     recall:&'a [BTreeSet<EventId>],
-    /// The same events by person, found by time.
-    own:Vec<highlights::OwnEvents<'a>>,
+    own:highlights::FeelingIndex,
     stories:&'a [StoryLine],
     promoted:&'a [crate::fights::Promoted],
     causes:history::Causes<'a>,
@@ -1169,7 +1168,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::new(world);
         let cognition=cognitive_choices(world,content,&causes);
-        let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,content),world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,content),world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1322,7 +1321,7 @@ mod tests {
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let histories:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
         let recall=vec![BTreeSet::new();world.players.len()];
-        let own=histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect();
+        let own=highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle);
         let cognition=HashMap::new();
         let context=Context {promise_outcomes:fare::PromiseOutcomes::read(&world,&content),world:&world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own,stories:&[],promoted:&[],
             causes:history::Causes::new(&world),clears:crate::floors::clears(&world,&content),
@@ -1354,7 +1353,7 @@ mod tests {
             let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=HashMap::new();
-            let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,&content),world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let context=Context {promise_outcomes:fare::PromiseOutcomes::read(world,&content),world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&events,recall:&recall,own:highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             let line=|id,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},turn:false,joinable:true};
             context.join_caused(vec![line(0,"A first event.",1440),line(1,"A second event.",1441)])
         };
@@ -1390,7 +1389,7 @@ mod tests {
         let stories=vec![StoryLine {player:PlayerId(0),pattern:1,from:SimTime(5100),to:SimTime(5200),told:Told::from("marriage"),evidence:vec![EventId(2),EventId(3)],weight:1000},StoryLine {player:PlayerId(0),pattern:2,from:SimTime(5000),to:SimTime(5100),told:Told::from("other"),evidence:vec![EventId(2),EventId(0)],weight:1000}];
         let run=|source:&World| {
             let templates:HashMap<_,_>=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
-            let context=Context {promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&stories,promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let context=Context {promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&stories,promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             assert_eq!(context.event(EventId(100)).as_deref(),None);
             assert!(context.is_wedding(EventId(2))&&context.is_vow_broken(EventId(3)));
             assert!(!context.is_wedding(EventId(3))&&!context.is_vow_broken(EventId(2)));

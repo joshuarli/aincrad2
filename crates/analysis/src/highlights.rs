@@ -7,7 +7,7 @@
 //! about the same object has already been told to an earlier life. Everything here is whole
 //! numbers over recorded events and an authored pack: the same chronicle always chooses the
 //! same lines.
-use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,NerveEntryId,PlayerId,StressCauseId}};
+use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,ExpeditionId,LocationId,NerveEntryId,PlayerId,StressCauseId}};
 use a2_content::{Content,runtime::ChronicleName};
 use a2_sim::state::ChronicleEvent;
 use std::collections::BTreeSet;
@@ -147,6 +147,10 @@ impl<'a> OwnEvents<'a> {
 /// The feeling `event` records for `person`, where it records one: a break or a hold of their nerve, a mourning, being put
 /// heart back into, a relief, a level of strain newly reached. `own` is every event of the person's.
 pub fn felt_of<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,event:&ChronicleEvent)->Option<Felt> {
+    felt_with_before(content,person,event,||own.before(event).iter().rev().find(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).map_or(0,|earlier|earlier.value))
+}
+
+fn felt_with_before(content:&Content,person:PlayerId,event:&ChronicleEvent,before:impl FnOnce()->i32)->Option<Felt> {
     let name=content.runtime.chronicle_name(event.kind)?;
     let primary=event.actors.first().copied();
     let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
@@ -157,9 +161,7 @@ pub fn felt_of<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,event:&Ch
         ChronicleName::Heartened if event.actors.get(1)==Some(&person)=>primary.map(|by|Felt::Steadied {by,who:person,event:event.id}),
         ChronicleName::NerveEased if primary==Some(person)=>cause.map(|cause|Felt::Eased {who:person,cause,event:event.id}),
         ChronicleName::NerveStrained if primary==Some(person)=>{
-            // A crossing: the level this reached is higher than the one the person stood at before it.
-            let before=own.before(event).iter().rev().find(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).map_or(0,|earlier|earlier.value);
-            let (was,now)=(nerve_level(content,before),nerve_level(content,event.value));
+            let (was,now)=(nerve_level(content,before()),nerve_level(content,event.value));
             cause.filter(|_|now>was).map(|cause|Felt::Strain {who:person,to:now,cause,event:event.id})
         }
         _=>None,
@@ -182,6 +184,56 @@ pub fn felt_near<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,anchor:
         if let Some(felt)=felt_of(content,person,own,event).filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
     }
     found.into_iter().min_by_key(|(felt,time,there)|(!*there,felt.rank(),*time,felt.event())).map(|(felt,..)|felt)
+}
+
+struct FeelingPosition {id:EventId,time:SimTime,before:i32}
+struct FeelingEvent {felt:Felt,time:SimTime,location:LocationId,expedition:Option<ExpeditionId>,value:i32}
+struct PersonFeelings {positions:Vec<FeelingPosition>,feelings:Vec<FeelingEvent>,last:i32,last_time:Option<SimTime>,in_time_order:bool}
+
+pub(crate) struct FeelingIndex {people:Vec<PersonFeelings>}
+impl FeelingIndex {
+    pub(crate) fn new(content:&Content,people:usize,log:&a2_model::chronicle::ChronicleLog)->Self {
+        let mut people:Vec<PersonFeelings>=(0..people).map(|_|PersonFeelings {positions:Vec::new(),feelings:Vec::new(),last:0,last_time:None,in_time_order:true}).collect();
+        for event in log.held(..) {
+            let event=&*event;
+            let name=content.runtime.chronicle_name(event.kind);
+            for person in event.actors.iter().copied().enumerate().filter(|(at,person)|!event.actors[..*at].contains(person)).map(|(_,person)|person) {
+                let own=&mut people[person.index()];
+                own.in_time_order &= own.last_time.is_none_or(|time|time<=event.time);
+                own.last_time=Some(event.time);
+                own.positions.push(FeelingPosition {id:event.id,time:event.time,before:own.last});
+                let feeling=if name==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&person) {
+                    event.second.and_then(|id|u16::try_from(id).ok()).map(|cause|Felt::Strain {who:person,to:nerve_level(content,event.value),cause:StressCauseId(cause),event:event.id})
+                } else {felt_with_before(content,person,event,||own.last)};
+                if let Some(felt)=feeling {own.feelings.push(FeelingEvent {felt,time:event.time,location:event.location,expedition:event.expedition,value:event.value});}
+                if event.actors.first()==Some(&person)&&matches!(name,Some(ChronicleName::NerveStrained|ChronicleName::NerveEased)) {own.last=event.value;}
+            }
+        }
+        for own in &mut people {
+            own.positions.sort_by_key(|position|position.id);
+            let positions=&own.positions;let in_time_order=own.in_time_order;let last=own.last;
+            own.feelings.retain(|feeling|!matches!(feeling.felt,Felt::Strain {..})||nerve_level(content,feeling.value)>nerve_level(content,Self::before(positions,in_time_order,last,feeling.felt.event(),feeling.time)));
+        }
+        Self {people}
+    }
+    fn before(positions:&[FeelingPosition],in_time_order:bool,last:i32,id:EventId,time:SimTime)->i32 {
+        let start=positions.partition_point(|position|position.id<id);
+        positions[start..].iter().take_while(|position|position.id==id).find(|position|!in_time_order||position.time>=time).map_or(last,|position|position.before)
+    }
+    pub(crate) fn felt_of(&self,content:&Content,person:PlayerId,event:&ChronicleEvent)->Option<Felt> {
+        let own=&self.people[person.index()];
+        felt_with_before(content,person,event,||Self::before(&own.positions,own.in_time_order,own.last,event.id,event.time))
+    }
+    pub(crate) fn felt_near(&self,person:PlayerId,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
+        let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
+        let own=&self.people[person.index()];
+        let feelings=&own.feelings;
+        let (start,end)=if own.in_time_order {(feelings.partition_point(|feeling|feeling.time.0<from),feelings.partition_point(|feeling|feeling.time.0<=to))} else {(0,feelings.len())};
+        feelings[start..end].iter().filter(|feeling|feeling.felt.event()!=anchor.id&&(from..=to).contains(&feeling.time.0)&&sayable(&feeling.felt)).min_by_key(|feeling| {
+            let there=feeling.location==anchor.location||feeling.expedition.is_some()&&feeling.expedition==anchor.expedition;
+            (!there,feeling.felt.rank(),feeling.time,feeling.felt.event())
+        }).map(|feeling|feeling.felt)
+    }
 }
 
 #[cfg(test)]
@@ -247,6 +299,62 @@ mod tests {
     }
     fn at(content:&Content,id:u32,minute:u32,kind:ChronicleName,actors:&[u32],value:i32,second:Option<i32>)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(minute),kind:content.runtime.chronicle(kind).unwrap(),actors:actors.iter().copied().map(PlayerId).collect(),location:a2_base::ids::LocationId(0),reasons:Vec::new(),item:None,commitment:None,value,expedition:None,fact:None,second}
+    }
+
+    #[test]
+    fn compact_feelings_match_own_events_for_whole_and_sealed_histories() {
+        let (content,_)=world();
+        let rung=content.nerve.levels.iter().map(|level|i32::from(level.at)).find(|at|*at>0).expect("a positive nerve rung");
+        let entry=i32::from(content.nerve_entries[0].id.0);
+        let mut events=vec![
+            at(&content,0,1000,ChronicleName::BossAttempt,&[0,1,0],0,None),
+            at(&content,1,1010,ChronicleName::NerveStrained,&[0],rung,Some(1)),
+            at(&content,2,1010,ChronicleName::NerveStrained,&[0],rung,Some(1)),
+            at(&content,3,1020,ChronicleName::NerveEased,&[0],0,None),
+            at(&content,4,1000,ChronicleName::NerveStrained,&[0],rung,Some(2)),
+            at(&content,5,1010,ChronicleName::Heartened,&[1,0],0,None),
+            at(&content,6,1010,ChronicleName::Broke,&[0],entry,Some(2)),
+            at(&content,7,1010,ChronicleName::Held,&[1],0,Some(1)),
+            at(&content,8,1020,ChronicleName::Grief,&[0,1],0,None),
+            at(&content,9,1100,ChronicleName::NerveEased,&[0],0,Some(2)),
+        ];
+        events[6].location=a2_base::ids::LocationId(1);
+        events[6].expedition=Some(a2_base::ids::ExpeditionId(3));
+        events[0].expedition=Some(a2_base::ids::ExpeditionId(3));
+        let compare=|events:&[ChronicleEvent],log:&a2_model::chronicle::ChronicleLog| {
+            let index=FeelingIndex::new(&content,3,log);
+            let absent=at(&content,999,1010,ChronicleName::NerveStrained,&[0],rung,Some(1));
+            let mut same_id=absent.clone();same_id.id=events[2].id;same_id.time=SimTime(5000);
+            for person in (0..3).map(PlayerId) {
+                let own=OwnEvents::new(events.iter().filter(|event|event.actors.contains(&person)));
+                for event in events.iter().chain([&absent,&same_id]) {
+                    assert_eq!(index.felt_of(&content,person,event),felt_of(&content,person,&own,event),"felt_of {person:?} {event:?}");
+                    for excluded in [None,Some(StressCauseId(1)),Some(StressCauseId(2))] {
+                        let sayable=|felt:&Felt|excluded.is_none()||felt.cause()!=excluded;
+                        assert_eq!(index.felt_near(person,event,sayable),felt_near(&content,person,&own,event,sayable),"felt_near {person:?} {event:?} {excluded:?}");
+                    }
+                    let calls=std::cell::RefCell::new(Vec::new());
+                    let expected=felt_near(&content,person,&own,event,|felt|{calls.borrow_mut().push(felt.event());true});
+                    let expected_calls=calls.replace(Vec::new());
+                    assert_eq!(index.felt_near(person,event,|felt|{calls.borrow_mut().push(felt.event());true}),expected);
+                    assert_eq!(*calls.borrow(),expected_calls);
+                }
+            }
+        };
+        let whole:a2_model::chronicle::ChronicleLog=events.clone().into();
+        compare(&events,&whole);
+        let mut sealed=whole.clone();sealed.seal(4,|event|event.id==EventId(1));sealed.seal(events.len(),|_|false);
+        assert!(sealed.get(0).is_none());
+        compare(&events,&sealed);
+        for (at,event) in events.iter_mut().enumerate() {event.id=EventId([40,2,50,6,12,8,90,20,23,15][at]);}
+        let non_dense:a2_model::chronicle::ChronicleLog=events.clone().into();
+        compare(&events,&non_dense);
+        events.sort_by_key(|event|event.time);
+        let ordered:a2_model::chronicle::ChronicleLog=events.clone().into();
+        compare(&events,&ordered);
+        events[2].id=events[1].id;
+        let repeated:a2_model::chronicle::ChronicleLog=events.clone().into();
+        compare(&events,&repeated);
     }
 
     #[test]
