@@ -38,28 +38,38 @@ logs and candidate patches after rejection; trim large snapshots after the decis
 
 ### Start with the affected transition
 
-Locate the actual saved runs locally; queue paths are deliberately unset. Check their
-metadata, checkpoint day, seed, pack and matching control executable before use, and
-reproduce the unchanged control endpoint. If an archive is missing, schedule one shared
-diagnostic baseline or use a fresh short `batch --screen`; do not invent a saved path.
+Verify the bundle and saved-run paths recorded in the queue on the execution host. Check
+metadata, checkpoint day, seed, pack and control executable, and reproduce the unchanged
+control endpoint. If an archive is missing, schedule one shared diagnostic baseline or
+use a fresh short `batch --screen`; do not invent a saved path. Both executables must
+support `diagnose-from`. If the frozen control predates that command, first build a
+separate control with the observer and prove unchanged endpoint hashes against the
+frozen control; retain both identities.
+
 With `A2_BASE`, `A2_CANDIDATE`, `A2_SAVED_603`, `A2_SAVED_606` and a fresh
-`A2_OUT` resolved to absolute paths, these are existing two-day timing probes:
+`A2_OUT` resolved to absolute paths, and `A2_DAY` set to the verified checkpoint day:
 
 ```sh
 test -f "$A2_SAVED_603/meta.json"
 test -f "$A2_SAVED_606/meta.json"
 mkdir "$A2_OUT"
-A2_WORKERS=1 "$A2_BASE/worldlab" time-from "$A2_SAVED_603" 140 2 > "$A2_OUT/base-603.log" 2>&1
-A2_WORKERS=1 "$A2_CANDIDATE/worldlab" time-from "$A2_SAVED_603" 140 2 > "$A2_OUT/candidate-603.log" 2>&1
-A2_WORKERS=1 "$A2_BASE/worldlab" time-from "$A2_SAVED_606" 140 2 > "$A2_OUT/base-606.log" 2>&1
-A2_WORKERS=1 "$A2_CANDIDATE/worldlab" time-from "$A2_SAVED_606" 140 2 > "$A2_OUT/candidate-606.log" 2>&1
+A2_WORKERS=1 "$A2_BASE/worldlab" diagnose-from "$A2_SAVED_603" "$A2_DAY" 2 > "$A2_OUT/base-603.json" 2> "$A2_OUT/base-603.stderr.log"
+A2_WORKERS=1 "$A2_CANDIDATE/worldlab" diagnose-from "$A2_SAVED_603" "$A2_DAY" 2 > "$A2_OUT/candidate-603.json" 2> "$A2_OUT/candidate-603.stderr.log"
+A2_WORKERS=1 "$A2_BASE/worldlab" diagnose-from "$A2_SAVED_606" "$A2_DAY" 2 > "$A2_OUT/base-606.json" 2> "$A2_OUT/base-606.stderr.log"
+A2_WORKERS=1 "$A2_CANDIDATE/worldlab" diagnose-from "$A2_SAVED_606" "$A2_DAY" 2 > "$A2_OUT/candidate-606.json" 2> "$A2_OUT/candidate-606.stderr.log"
 ```
 
-Extend to ten days only when the transition needs that window. `time-from` prints hashes
-and floor falls; it does not explicitly check invariants or report deaths/cohort metrics.
-It is preliminary evidence. `--tuning DIR` replaces only tuning and curves; other content
-changes need a fresh run or an explicitly verified diagnostic harness. An unchanged hash
-on an unrelated old checkpoint does not disqualify a build. Prove the changed path fires.
+Extend to ten days only when the transition needs that window. Check exit status and
+every JSON verdict: `diagnose-from` checks invariants and exact daily boundaries and
+reports deaths, transition counts and a fixed initial cohort of living scouts and
+brokers no more than six levels below the frontier ask, including those above it. This
+cohort does not establish exposure to every mechanism; measure the changed path explicitly.
+A natural run end before the
+requested boundary also makes the diagnostic incomplete; use a fresh batch to evaluate
+that terminal outcome. `time-from` remains a timing/progression probe without those
+validations. `--tuning DIR` replaces only tuning and curves; other content changes need
+a fresh run or an explicitly verified diagnostic harness. An unchanged hash on an
+unrelated checkpoint does not disqualify a build.
 
 ### Screen survivors at the scale of the failure
 
@@ -76,6 +86,10 @@ A2_WORKERS=1 "$A2_ARM/worldlab" batch --screen --content "$A2_ARM/content" \
 
 Advance through 2, 4 and 8 paired selection seeds, adding only new seed jobs and retaining
 all requested outcomes. Validate identities before assembling cached rows for comparison.
+Screen mode writes aggregate metrics only after the whole batch succeeds; a seed error
+or interruption before that point loses completed rows. Until [AINC-7](../TODO.md) is
+implemented, one seed per output directory bounds that loss; assemble rows only after
+checking identities and accounting for every requested seed, including failures.
 Predeclare the smallest useful local effect; stop a mechanism that misses it after one
 bounded correction, or switch hypothesis after two inconclusive probes. Invalid evidence
 is repaired, never scored as a loss. Death-floor or ordinary-rule failures prevent adoption;
@@ -211,9 +225,13 @@ External replay preserves the controller driver’s stopping boundary, including
 the last external player’s death before queued NPC decisions at the same minute.
 Historical `player --at` queries use bounded clock progression.
 
-`compare` reports the median in each batch, the paired median effect and a
-deterministic 95% bootstrap interval. Missing metrics stay missing. Absence of
-an event category is not evidence that an uninstrumented metric is zero.
+`compare` reports medians over available pairs, the paired median effect and a
+deterministic 95% bootstrap interval. Clear times include only seeds that cleared on
+both sides; report each arm's non-clears and the requested denominator alongside them.
+A singleton or constant small sample can currently print a zero-width interval and
+`exceeds noise: true`; that does not establish seed-population uncertainty or acceptance
+([AINC-8](../TODO.md)). Missing metrics stay missing. Absence of an event category is
+not evidence that an uninstrumented metric is zero.
 
 `evaluation.json` and the pass thresholds (hard gates, emergence, the biography
 review, the ten-seed arithmetic) are specified in

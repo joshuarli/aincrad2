@@ -1,39 +1,21 @@
 # Backlog
 
-Deferred work and unresolved findings from earlier plans. The [roadmap](ROADMAP.md)
-owns sequencing and the current task. Subsystem design gaps stay in their owning docs;
-this file keeps cross-cutting acceptance work and unresolved findings from retired plans.
-
-## Confirmed code gaps
-
-- **Fact-sale accounting.** Each fact in a bundled sale inherits the whole sale price
-  in `crates/analysis/src/knowledge.rs` (`travels`, `board`). Deduplicating the legs on
-  a person's sheet does not establish a per-fact price. Define the recorded allocation
-  before presenting per-fact proceeds or ranking facts by money earned.
-- **The SDK fixture was edited, not run.** The one name in
-  `tests/conformance/paired-hidden-worlds-v43.json` changed with the larger name pool
-  ([content-cardinal §5](content-cardinal.md)); `packages/sdk/tests/bot/helpers.test.ts` reads the file
-  and its tests were not run.
+Deferred design and qualification context from earlier plans. The [roadmap](ROADMAP.md)
+owns sequencing and the current task; [TODO](../TODO.md) owns prioritized findings.
+Subsystem design gaps stay in their owning docs. Historical profiles and acceptance
+results below need their recorded workload and revision; they are not current benchmarks.
+The fact-sale accounting gap is tracked by [AINC-12](rfc/AINC-12-bundled-fact-prices.md).
 
 ## Scaling follow-ups
 
 Measured limits and the order of work are in [SCALING](SCALING.md); what is not done:
 
-- **An `EventLog` type** behind the roughly 700 reads of the chronicle, backed first by a `Vec`, then by
-  sealed segments, so a run's resident size stops growing with its length; the evaluation then streams.
-- **A smaller event.** 168 to 220 bytes today (`Reason` carries a `String`); 40 to 60 is the aim.
-- **The end of a metrics-only run doubles its peak.** At 2,000 people over ten floors for 60 days a worker
-  holds about 1.1 GiB while simulating and peaks at 2.3 GiB in `batch_release_kernel`: the chronicle is
-  unsealed into one `Vec` (cloning the resident events), then `typed_events` copies it again as story
-  events, and `Index::build` indexes those. Recognising stories from a streamed read of the sealed
-  chronicle, before the unseal, should bring the peak to about 1.5 GiB (estimated, not measured) and let
-  more ten-floor workers run at once; `Teller::lines`, `Reader` and `Causes::new` index the unsealed
-  chronicle directly and would have to stream too. Results must stay identical (seed 601 at that size
-  ends on hash `3bf207ec87a30dbe…`). At 10,000 people over 20 floors for 100 days a worker holds 3.3 GiB
-  simulating and about 8.6 GiB measuring, for about two minutes; a batch lets only two finished seeds
-  measure at once, so six workers fit in about 31 GiB and the host's ten cores, not memory, bound a
-  screen. Streaming is needed before runs of several hundred days, where one unsealed chronicle would
-  pass 40 GiB.
+- **A smaller event.** Earlier sizing put events at 168 to 220 bytes (`Reason` carries a
+  `String`), with 40 to 60 as the target; remeasure before choosing a representation.
+- **Batch measurement still expands the sealed chronicle.** `ChronicleLog` and simulation
+  sealing are implemented; metrics and story recognition still materialize the full history.
+  [AINC-9](rfc/AINC-9-stream-batch-evaluation.md) retains the earlier peak measurements,
+  reader constraints and equivalence requirements. Current worker limits remain in [AGENTS](../AGENTS.md#memory).
 - **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
   floor's places, items and recipes in the tables, and decisions walk them: with the same code a
   10,000-person ten-floor day on the hundred-floor content costs about six times the same day on
@@ -53,18 +35,22 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
   fixed); ten floors add creatures at one end of their ladder band only, upper labyrinths hide
   their stairs, and the hundredth floor has no guarded labyrinth level. That review belongs with
   the 100-floor rung runs.
-- **Quadratic terms that remain at 10,000 players.** The local-attention draw of strangers, the
-  `observe_projection` closure, the crime board, and `capture_decision_evidence` (narrowing it to the
-  actor's place changed output; find who shares the episode and stands elsewhere first).
+- **Reprofile the remaining population scans.** Settled local attention uses indexed occupants;
+  travelling attention still walks the local crowd. Wanted-board reads are cached, though rebuilding
+  and distribution still visit players. Decision evidence uses an episode-company fast path with
+  an all-player fallback; narrowing it to the actor's place previously changed output because
+  episode companions can stand elsewhere. The old `observe_projection` profile is an unverified
+  lead, not evidence of a current bottleneck. The known-craft relation scan is tracked in [TODO](../TODO.md).
 - **Qualification after the 2026-10-26 changes.** The names ([content-cardinal](content-cardinal.md#generated-player-names)), the location
   index and [D204](DECISIONS.md#d204--record-no-learning-event-for-a-deed-tally-a-person-watches) change run
   hashes. Inputs and propagation were byte-identical on the runs compared, so stage results should
   stand, but stages A and B ([BALANCE](BALANCE.md#open)) were not re-run on the final tree.
-- **A by-hand fight probe clones the whole `World`.** For each finished travel, hunt, explore or boss
-  episode where someone in the group fights `ByHand`, `advance_bounded_within` in
-  `crates/sim/src/world.rs` clones the world to see whether a fight stops for a choice. Heuristic agents
-  spawn `Habit` and never reach it, so it costs nothing in the headless batch path; it matters for live
-  and external sessions. Probe without the clone when those return to scope.
+- **A by-hand fight probe clones the whole `World`.** When live encounters are disabled,
+  `wake_player` in `crates/sim/src/world.rs` uses `fights_may_wait` to probe a completed
+  encounter-capable activity if someone in its group fights `ByHand`. The condition is the
+  fight policy, not the controller type. Default heuristic batches spawn `Habit` and avoid
+  it; explicitly configured `ByHand` players can reach it too. Probe without the clone when
+  those sessions return to scope.
 - **Branches left unmerged.** The remotes `campaign-webgame` and `prototype/vendored-minisearch`.
 
 ## Storytelling
@@ -111,8 +97,7 @@ outlive it. Verify the current protocol before implementing them:
 
 Cooking's poorest-tenth guard and demonstrated use of each extension remain in
 [COOKING](COOKING.md); battle findings and the old morale-cascade bound need current
-evidence under [battle status](battle/STATUS.md). SDK/gateway/Harbor implementation is
-complete; its closeout did not run full workspace CI or optional model trials.
+evidence under [battle status](battle/STATUS.md).
 
 ## Battle expansion follow-ups
 

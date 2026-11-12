@@ -10,7 +10,7 @@ Start with a focused exposure check and a two-seed, one- or two-day diagnostic; 
 
 Record a measurement in its commit body. Keep each experiment's plan, patch identity, paired metrics, failures and verdict in compact machine-readable evidence; retain rejected mechanisms so another lane does not repeat them. Change a doc only when the contract or current state it owns changes; do not add a doc, section or row per experiment.
 
-Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [BACKLOG](docs/BACKLOG.md) owns deferred findings, and [DECISIONS](docs/DECISIONS.md) records decisions.
+Read the owning topic before changing it. [ROADMAP](docs/ROADMAP.md) owns sequencing, [TODO](TODO.md) owns prioritized findings, [BACKLOG](docs/BACKLOG.md) retains deferred design and qualification context, and [DECISIONS](docs/DECISIONS.md) records decisions.
 
 ## Invariants
 

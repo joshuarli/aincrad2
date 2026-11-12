@@ -378,7 +378,11 @@ caller is not in sight. A signer who is neither is not counted, so the count doe
 of sight. The curve `raid-roster-gathered` is authored in `tuning.kdl` and is zero at none; it shapes the
 `raid-roster-gathered` consideration on `join-raid` and is added to the keep score of a held sign-up
 (below). `withhold-roster 1` turns the input off for both. The funnel row `roster-weighed` counts, per boss,
-the weighings where the term was not zero, passed when the term decided the choice.
+the weighings where the term was not zero. In method selection, its current pass flag compares the selected
+score without that term against the next score-eligible rival or the held intention;
+it does not check that rival's steps bind or remove rivals' roster terms. Treat it as a
+scoring diagnostic, not proof that withholding the roster input changes the choice
+([AINC-10](../TODO.md)).
 
 The expected answer is not a consideration: it is a per-person term over what one person has been answered,
 read where a proposal is put to someone and where the people to put it to are ranked (§10). It reaches a record

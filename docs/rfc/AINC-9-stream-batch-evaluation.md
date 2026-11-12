@@ -1,0 +1,92 @@
+# AINC-9: Measure batches without expanding the whole chronicle
+
+Status: draft
+
+## Summary
+
+Keep the chronicle sealed during batch measurement and read it a segment at a time.
+Preserve metric values, story evidence, event identities and the final world hash.
+Measure the resulting working set before changing the shared worker allocation.
+
+## Motivation
+
+The log abstraction and simulation sealing already exist. `ChronicleLog::held` reads
+events in ID order, borrowing resident events and decoding sealed segments as needed
+([chronicle.rs](../../crates/model/src/chronicle.rs)). The remaining batch problem is
+`measure_batch_run`: it calls `unseal`, recognizes stories, then measures metrics
+([main.rs](../../crates/worldlab/src/main.rs)). Unsealing collects owned events while
+the old log is still alive; `typed_events` constructs a second representation for story
+recognition, whose `Index::build` adds its own indices.
+
+The retired backlog recorded these observations; this review did not rerun them:
+
+| Population, floors, days | Simulation resident size | Measurement peak |
+|---|---:|---:|
+| 2,000 people, 10 floors, 60 days | about 1.1 GiB | about 2.3 GiB |
+| 10,000 people, 20 floors, 100 days | about 3.3 GiB | about 8.6 GiB |
+
+The smaller run's seed 601 ended with hash prefix `3bf207ec87a30dbe`. The larger
+measurement phase was recorded at about two minutes. The old proposal's 1.5-GiB peak
+was an estimate, not a result. Its six-worker host-fit calculation and projection above
+40 GiB for longer histories were workload-specific estimates, not current limits.
+The [current host budget](../../AGENTS.md#memory) governs the active campaign.
+
+Each batch invocation permits at most two simultaneous measurements; the coordinator
+still owns the host-wide limit. That cap limits concurrency rather than one worker's
+history-dependent expansion. Sealed segments themselves remain resident;
+streaming evaluation alone does not make an indefinitely long world use bounded memory.
+The current peak and achievable savings remain unproven.
+
+## Design
+
+Make the sealed-log reader the source for batch metrics, story recognition and fight
+recollection. Inventory every reader reached by `measure_batch_run` before removing
+`unseal`: ordinary iteration over a sealed log sees only resident events. Replacing the
+call without replacing those assumptions would silently change results.
+
+Stream recognition input from `held` and retain only the event fields and indices needed
+by recognition. Where a consumer follows an older event ID, use stable IDs and bounded
+segment lookup rather than retaining borrowed references beyond a decoded segment's
+lifetime. Define the cache bound explicitly and include it in measurement. Avoid a second
+full typed-event vector that merely moves the same peak into another abstraction.
+
+Metrics that need multiple passes may reopen segments. Share compatible passes where
+that is simpler, but do not build one universal cache of all events. Story recognition,
+metrics and causal references must continue to refer to the same event sequence.
+`Teller::lines`, `Reader` and `Causes::new` also have direct-indexing assumptions relevant
+to a broader history-reader conversion; they must use the same event identity rules when
+that work returns to scope. The parked report need not be redesigned to land a batch fix.
+
+Keep the current path as an equivalence oracle while developing. Compare complete and
+sealed logs, including event IDs on segment boundaries and events retained by live state.
+Require equal semantic metric values and unavailable fields, recognized stories and their
+evidence, fight-recollection results, and final world hashes. Timing and allocation
+measurements naturally differ and must be reported separately.
+
+Measure the simulation and measurement phases separately on a frozen executable, packs
+and seed. Start with a retained representative run, then a long run large enough to expose
+the expansion, within the shared host budget. Record peak RSS, elapsed time and any cache
+bound. Do not promise a numerical saving or increase worker slots before this evidence.
+
+## Alternatives considered
+
+- Keep whole-log materialization and lower concurrency. The existing two-measurement cap
+  already does this; it cannot bound a single long run's expansion.
+- Omit stories from `--screen`. This would change the metric and pattern contract and
+  could hide evidence that existing comparisons expect.
+- Keep a disk-backed event index for every reader. This may suit larger histories but
+  introduces storage, cleanup and random-access costs beyond the first batch change.
+
+## Open questions
+
+Should batch and history readers migrate together, or should the first implementation
+cover only the batch call graph? Prefer the batch path first, with a reusable ID-based
+reader, because experiment turnaround is active work and history presentation is parked.
+
+What lookup/cache budget should readers guarantee? Choose it from representative event
+and recognition access patterns; prefer an explicit segment bound over a population-
+dependent cache. Preserve correctness when the cache evicts a segment.
+
+## Decision
+
+Pending. The simulation and measurement implementation is unchanged by this review.

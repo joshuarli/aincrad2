@@ -565,6 +565,9 @@ equal a saved batch's apart from timings and the observer's share of the allocat
 with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
+Screen rows remain in memory until every seed succeeds. A seed error or interruption before
+aggregate writing loses completed measurements; there is no partial-result manifest or resume
+([AINC-7](../TODO.md)). After writing starts, `metrics.json` may exist even if CSV writing fails.
 `run`, `world` and `batch` seal the chronicle while they simulate: every two days, events older than two days of the
 kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
 leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
@@ -583,6 +586,13 @@ and `Reason` with explicit global attempts and passes, and a boss ID must be wit
 such an omitted count is measured zero. Explicitly unavailable metrics, missing rates and legacy
 data without metadata stay unavailable. Rates come first, then final outcomes and other metrics.
 Unlike `ablate` and `sweep`, `compare` keeps timing metrics.
+
+The pair count is metric-specific. Clear times include only seeds that cleared on both sides;
+report per-arm clear/non-clear counts against the requested seeds, as required by [TUNING](TUNING.md#6-compare-and-verify).
+A metric with no available pairs is omitted. The current interval calculation can report a
+singleton or constant small sample as zero-width and "exceeds noise" even when the separate
+pilot estimate is inconclusive ([AINC-8](../TODO.md)). Treat those rows as descriptive effects;
+they do not establish seed-population uncertainty or promote a candidate to acceptance.
 
 ### Ablations and scalar sweeps
 
@@ -1389,12 +1399,15 @@ The counts are daily changes in passed signup requests, ascent arrivals, total p
 explored locations and summed player levels; signup requests are not distinct signers,
 and level changes are not XP. The command returns an error after
 emitting an invalid verdict if a boundary fails validation or is not reached. It saves no
-run. As with `time-from`, `--tuning` replaces only tuning and curves; other saved content
+run. A natural run end before the requested boundary is also incomplete under this exact-window
+contract; use a fresh batch to evaluate early terminal outcomes. As with `time-from`,
+`--tuning` replaces only tuning and curves; other saved content
 is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
 adoption decisions.
 
-The initial frontier also fixes a cohort of living scouts and brokers within six levels
-of its ask. Initial and final rows retain those same player IDs, including later deaths,
+The initial frontier also fixes a cohort of living scouts and brokers no more than six
+levels below its ask, including those above it. Initial and final rows retain those same
+player IDs, including later deaths,
 and expose levels, locations, held standing-boss beliefs and Clear Boss goals. Qualification
 uses the reported ask; newly qualified members must be distinguished from initially qualified
 members. These observations locate exposure gaps; they do not measure invited person-hours,
