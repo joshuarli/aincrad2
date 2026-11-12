@@ -1,0 +1,16 @@
+diff --git a/crates/sim/src/social.rs b/crates/sim/src/social.rs
+index ffedf3aac..c598e4ed5 100644
+--- a/crates/sim/src/social.rs
++++ b/crates/sim/src/social.rs
+@@ -1632,8 +1632,8 @@ impl World {
+         if a.party.is_some_and(|id|self.parties[id.index()].suspended){return Err(Failure::TargetUnavailable);}
+         if a.party.is_some()&&a.party==b.party{return Ok(());}
+-        if b.party.is_some(){return Err(Failure::PartyFull);}
++        if b.party.is_some(){if self.traced.binary_search(&leader).is_ok(){eprintln!("A2_EXACT_PARTY_FULL {} {} {} member_already_grouped",self.time.0,leader.0,member.0);}return Err(Failure::PartyFull);}
+         if let Some(id)=a.party && self.parties[id.index()].pending_members.contains(&member){return Ok(());}
+-        if self.waiting_to_join(member){return Err(Failure::PartyFull);}
+-        if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){return Err(Failure::PartyFull);}
++        if self.waiting_to_join(member){if self.traced.binary_search(&leader).is_ok(){eprintln!("A2_EXACT_PARTY_FULL {} {} {} member_pending_elsewhere",self.time.0,leader.0,member.0);}return Err(Failure::PartyFull);}
++        if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){if self.traced.binary_search(&leader).is_ok(){eprintln!("A2_EXACT_PARTY_FULL {} {} {} leader_party_full",self.time.0,leader.0,member.0);}return Err(Failure::PartyFull);}
+         Ok(())
+     }

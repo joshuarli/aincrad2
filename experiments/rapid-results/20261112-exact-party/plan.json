@@ -1,0 +1,36 @@
+{
+  "purpose": "Diagnostic-only attribution of PartyFull branches; never production merge",
+  "base_revision": "42168144833f1c4424a0b61b7a22147f8ec7d7ff",
+  "instrumentation": "At each of the three validate_party_invitation PartyFull returns, emit stderr line A2_EXACT_PARTY_FULL <SimTime minutes> <leader id> <member id> <branch> only when leader is in sorted self.traced. Branch values: member_already_grouped, member_pending_elsewhere, leader_party_full.",
+  "coverage": "Reached PartyFull branches only, including calls through invitation and join validation; no record for earlier returns, successful validation, or untraced leaders. Probe sets the sorted cohort and checks indexed failures and day32 endpoint.",
+  "overhead": "One binary search per reached PartyFull branch; traced failures additionally format and write one stderr line. Output volume and stderr I/O may affect wall time.",
+  "controls": "Parent builds and runs existing experiments/rapid-results/20261112-party-cause/probe.rs on the pinned baseline and instrumented simulation with identical pack, seeds, checkpoint and inputs; capture combined output, compare replay hashes and invariant results, and monitor host resources. Verify every prefixed record has a traced leader, valid scalar fields and one of the three branch labels. Preserve baseline and instrumented identities and outputs. No build or simulation performed by worker.",
+  "status": "validated-nonrandom-sample",
+  "binary_sha256": "42fe6ca0cae6a941180bdb3fdc24e291ebe0e3ff743f69a4a0449a9f91d58702",
+  "patch_sha256": "03b25858242b724b735251727f21407e3fbcec1abed292d64d41fe1e61c3948d",
+  "requested_seeds": [
+    "603",
+    "606"
+  ],
+  "validity": {
+    "valid": 2,
+    "invalid": 0,
+    "missing": 0,
+    "timeouts": 0,
+    "daily_invariants": "passed",
+    "endpoint_parity": true,
+    "selected_unique_indexed_matches_per_seed": [
+      12,
+      12
+    ]
+  },
+  "commands": {
+    "build": "Apply instrumentation.patch to clean base; copy prior party-cause probe.rs to crates/worldlab/examples/party_cause.rs; TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=2 cargo build --profile iteration -p a2-worldlab --example party_cause; freeze executable and reverse patch.",
+    "run": "A2_WORKERS=1 exact-party batches/d246-step3r-saved/s{seed} {seed} experiments/rapid-results/20261112-party-cause/selected-{seed}.json",
+    "parse": "Filter prefixed branch lines; join on selected time, inviter, target; require one exact match per row."
+  },
+  "verdict": "Each of the 24 selected indexed PartyFull failures reached the member-pending-elsewhere branch at the actual validation. Both continuations reproduced saved day-32 hashes and passed daily invariants. The selected failures are nonrandom and do not demonstrate productive-hunt conversion; the prior broad visible-pending candidate remains rejected. No gameplay change or candidate was promoted.",
+  "next": "Investigate a distinct subjective mechanism and measure actual productive training conversion; continue frontier information and speed lanes.",
+  "build_patch_sha256": "749682223b840b55b5d35e2c3b998395fd50ac7055660f77124fcc666a66bfc9",
+  "patch_note": "Retained patch has shorter context than the build patch; applying it produces identical instrumented social.rs bytes."
+}

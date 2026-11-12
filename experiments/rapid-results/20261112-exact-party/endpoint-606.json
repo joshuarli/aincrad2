@@ -1,0 +1,132 @@
+{
+  "seed": "606",
+  "valid": true,
+  "endpoint_parity": true,
+  "daily": [
+    {
+      "hash": "a49f5a9284721a9fceee1d2362af78a1f77a84ea3d2e4108d5c25bc68c55d0d3",
+      "invariants": "ok",
+      "minute": 44640
+    },
+    {
+      "hash": "d14cf5f44c2bbdb8d40240075d1eb6938ba2f9cf49b5d7c857eb350f7a0bb72c",
+      "invariants": "ok",
+      "minute": 46080
+    }
+  ],
+  "checkpoint_hash": "ac868ca6e9dc863766a30caf90c4527dbea7219f21ba8f12ed350ce2b46fac7c",
+  "content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "expected_day32_hash": "d14cf5f44c2bbdb8d40240075d1eb6938ba2f9cf49b5d7c857eb350f7a0bb72c",
+  "day32_hash": "d14cf5f44c2bbdb8d40240075d1eb6938ba2f9cf49b5d7c857eb350f7a0bb72c",
+  "results": [
+    {
+      "selected": {
+        "player": 100,
+        "target": 1373,
+        "time": 43210
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 75,
+        "target": 2082,
+        "time": 43210
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 124,
+        "target": 115,
+        "time": 43330
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 189,
+        "target": 1980,
+        "time": 43370
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 195,
+        "target": 9424,
+        "time": 43380
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 212,
+        "target": 1015,
+        "time": 43587
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 173,
+        "target": 9948,
+        "time": 43596
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 42,
+        "target": 7523,
+        "time": 43620
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 187,
+        "target": 486,
+        "time": 43628
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 111,
+        "target": 4681,
+        "time": 43630
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 138,
+        "target": 4674,
+        "time": 43732
+      },
+      "status": "matched",
+      "match_count": 1
+    },
+    {
+      "selected": {
+        "player": 96,
+        "target": 4072,
+        "time": 43800
+      },
+      "status": "matched",
+      "match_count": 1
+    }
+  ]
+}

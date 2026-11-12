@@ -170,7 +170,7 @@
       "id": "productive-training",
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
       "status": "prospective-exposure-complete-distinct-mechanism-required",
-      "latest_evidence": "experiments/rapid-results/20261112-party-cause/plan.json",
+      "latest_evidence": "experiments/rapid-results/20261112-exact-party/plan.json",
       "classification": "coordination-and-training",
       "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
       "checkpoints": ["training-603","training-606"],
