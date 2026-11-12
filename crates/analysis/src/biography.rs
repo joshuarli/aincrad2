@@ -1,5 +1,5 @@
 //! Curated turning points assembled from recorded events and authored presentation templates.
-use std::collections::{BTreeMap,BTreeSet};
+use std::{borrow::Cow,cell::RefCell,collections::{BTreeMap,BTreeSet}};
 use hashbrown::HashMap;
 use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,PlayerId,TraitId}};
 use a2_content::{Content,LocationKind,TraitFamily,runtime::{ChronicleName,ScaleName}};
@@ -91,7 +91,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
         let cognition=cognitive_choices(world,content,&events,&causes);
-        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -101,7 +101,7 @@ impl BiographyIndex {
             let joined=context.join_caused(context.choose(player,context.merged(life),&repeats,&mut used));
             // A feeling is told once. A line that tells one reaction and nothing else gives way to the line the reaction is read beside,
             // and where no line is by, it stands; a feeling the life tells elsewhere in its own words is not told again.
-            let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&context.lead(line).is_some_and(|event|context.is_reaction(event));
+            let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&context.lead(line).is_some_and(|event|context.is_reaction(&event));
             let mut told:BTreeSet<EventId>=joined.iter().filter(|(line,_)|!alone(line)).flat_map(|(line,_)|line.evidence.iter().copied()).collect();
             let mut said=BTreeSet::<String>::new();
             let felt:Vec<(BiographyLine,bool)>=joined.into_iter().map(|(line,turn)|(context.felt(player,line,&mut told,&mut said),turn)).collect();
@@ -266,7 +266,7 @@ fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
     event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
 }
 struct Context<'a> {
-    world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
+    world:&'a World,reader:RefCell<a2_model::chronicle::ChronicleReader<'a>>,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     /// Each person's events retain chronicle order, including those where they are
     /// a secondary actor; personal outcome queries still check the primary actor.
     events:&'a [Vec<(&'a ChronicleEvent,i64)>],
@@ -292,8 +292,8 @@ struct Context<'a> {
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
     /// Whether an event is a vow broken, which the wedding's line tells.
-    fn is_vow_broken(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(event)=="fidelity-breached")}
-    fn is_wedding(&self,id:EventId)->bool {self.world.chronicle.get(id.index()).filter(|event|event.id==id).is_some_and(|event|self.kind(event)=="wedding")}
+    fn is_vow_broken(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(&event)=="fidelity-breached")}
+    fn is_wedding(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(&event)=="wedding")}
     /// What the telling pack says an event of this kind puts at risk for those it happens to.
     fn stakes(&self,event:&ChronicleEvent)->u16 {self.world.telling.words.stakes.get(event.kind.index()).copied().unwrap_or(0)}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
@@ -427,12 +427,16 @@ impl Context<'_> {
     /// Whether the person's death was in the place and within the hour of an event: the fight it records is the one they died in.
     fn died_in(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         let Life::Dead {event:death,..}=self.world.players[player.index()].life else {return false;};
-        let death=&self.world.chronicle[death.index()];
+        let death=self.event_at(death.index()).expect("death event is recorded");
         death.location==event.location&&death.time.0.abs_diff(event.time.0)<=DEATH_IN_FIGHT_MINUTES
     }
-    fn event(&self,id:EventId)->Option<&ChronicleEvent> {self.world.chronicle.get(id.index()).filter(|event|event.id==id)}
+    fn event_at(&self,at:usize)->Option<Cow<'_,ChronicleEvent>> {
+        if let Some(event)=self.world.chronicle.get(at) {return Some(Cow::Borrowed(event));}
+        self.reader.borrow_mut().get(at).cloned().map(Cow::Owned)
+    }
+    fn event(&self,id:EventId)->Option<Cow<'_,ChronicleEvent>> {self.event_at(id.index()).filter(|event|event.id==id)}
     /// The event a line is chiefly about: the first it rests on.
-    fn lead(&self,line:&BiographyLine)->Option<&ChronicleEvent> {self.event(*line.evidence.first()?)}
+    fn lead(&self,line:&BiographyLine)->Option<Cow<'_,ChronicleEvent>> {self.event(*line.evidence.first()?)}
     /// Whether an event is a recorded reaction of the person it happened to.
     fn is_reaction(&self,event:&ChronicleEvent)->bool {
         matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::Broke|ChronicleName::Held|ChronicleName::Grief|ChronicleName::Heartened|ChronicleName::NerveBroken|ChronicleName::NerveMended|ChronicleName::TurnedBack|ChronicleName::PushedOn|ChronicleName::Confided))
@@ -453,12 +457,12 @@ impl Context<'_> {
     fn entry(&self,player:PlayerId,candidate:&Candidate,repeats:&Repeats)->highlights::Entry {
         let line=&candidate.line.line;
         let lead=self.lead(line);
-        let reaction=lead.is_some_and(|event|self.is_reaction(event))||self.felt_near(player,line).is_some();
+        let reaction=lead.as_ref().is_some_and(|event|self.is_reaction(event))||self.felt_near(player,line).is_some();
         let trivia=if candidate.theme.is_trivia() {weigh::TRIVIA_PENALTY} else {0};
         let parts=highlights::Parts {
             surprise:highlights::Parts::surprise_of(candidate.score),
             // A story rests on several events and puts at stake the most any of them did; any other line is about the one it leads with.
-            stakes:if matches!(candidate.line.kind,RECOGNISED|KEPT_FIGHT) {line.evidence.iter().filter_map(|id|self.event(*id)).map(|event|i32::from(self.stakes(event))).max().unwrap_or(0)} else {lead.map_or(0,|event|i32::from(self.stakes(event)))},
+            stakes:if matches!(candidate.line.kind,RECOGNISED|KEPT_FIGHT) {line.evidence.iter().filter_map(|id|self.event(*id)).map(|event|i32::from(self.stakes(&event))).max().unwrap_or(0)} else {lead.map_or(0,|event|i32::from(self.stakes(&event)))},
             specificity:highlights::Parts::specificity_of(self.named(player,line)),
             emotion:if reaction {weigh::EMOTION} else {0},
             discount:highlights::Parts::discount_of(repeats.earlier(candidate))+trivia,
@@ -468,7 +472,7 @@ impl Context<'_> {
     /// What the telling pack says of an event the person must have told or counted: it put a life, a
     /// limb, a home or a bond at stake for them. A death someone else met is the other's to tell.
     fn owed(&self,candidate:&Candidate)->bool {
-        candidate.role==Role::Event&&candidate.line.kind!="biography-other-death"&&self.lead(&candidate.line.line).is_some_and(|event|self.stakes(event)>=weigh::MANDATORY_STAKES)
+        candidate.role==Role::Event&&candidate.line.kind!="biography-other-death"&&self.lead(&candidate.line.line).is_some_and(|event|self.stakes(&event)>=weigh::MANDATORY_STAKES)
     }
     /// Whether an event must be told one by one: a death, a marriage and its end, a mourning, a
     /// break of nerve, or anything that put a life, a limb or a home at stake and was
@@ -514,7 +518,7 @@ impl Context<'_> {
             let candidate=&events[kept[*selected]];
             if candidate.theme==Theme::Cognition {continue;}
             for id in &candidate.line.evidence {
-                if let Some(event)=self.event(*id) {caused.extend(self.causes.direct(event));}
+                if let Some(event)=self.event(*id) {caused.extend(self.causes.direct(&event));}
             }
         }
         let linked=kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position)&&caused.contains(&events[**at].line.evidence[0]))
@@ -583,7 +587,7 @@ impl Context<'_> {
     /// A life leads with the heaviest turn it has, by what it put at stake and then which came last: all of its marriage, in
     /// the order it happened, or the lord it helped bring down. The rest follows in the order it happened.
     fn lead_first(&self,player:PlayerId,lines:&mut Vec<Placed>) {
-        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(player,event)).collect::<Vec<_>>();
+        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(player,&event)).collect::<Vec<_>>();
         let Some((best,_))=lines.iter().enumerate().filter_map(|(at,placed)|leads(placed).into_iter().map(|(_,stakes)|stakes).max().map(|stakes|(at,(stakes,placed.line.from)))).max_by_key(|(_,rank)|*rank) else {return;};
         let of_marriage=|placed:&Placed|leads(placed).iter().any(|(marriage,_)|*marriage);
         let marriage_leads=of_marriage(&lines[best]);
@@ -635,7 +639,7 @@ impl Context<'_> {
         match crate::why::death_cause(self.world,self.content,player)? {
             crate::why::DeathCause::Monster(monster)=>Some(Killer::Creature(monster)),
             crate::why::DeathCause::Boss(boss)=>Some(Killer::Boss(boss)),
-            crate::why::DeathCause::Event(cause)=>match self.kind(self.event(cause)?) {"trap-sprung"=>Some(Killer::Trap),"bled-out"=>Some(Killer::Bleeding),"died-of-infection"=>Some(Killer::Infection),_=>None},
+            crate::why::DeathCause::Event(cause)=>match self.kind(self.event(cause)?.as_ref()) {"trap-sprung"=>Some(Killer::Trap),"bled-out"=>Some(Killer::Bleeding),"died-of-infection"=>Some(Killer::Infection),_=>None},
             crate::why::DeathCause::Unnamed=>None,
         }
     }
@@ -690,8 +694,12 @@ impl Context<'_> {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
     }
     // Biographies and patterns use the same durable cause relation.
-    fn causes(&self,event:&ChronicleEvent)->Vec<&ChronicleEvent> {
-        self.causes.chain(event.id).into_iter().filter(|cause|cause.id!=event.id).collect()
+    fn last_cause(&self,event:&ChronicleEvent,accept:impl Fn(&ChronicleEvent)->bool)->Option<ChronicleEvent> {
+        self.causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
+            let position=self.causes.position_of(id)?;
+            let cause=self.event_at(position)?;
+            accept(&cause).then(||cause.into_owned())
+        })
     }
     fn turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Theme)> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
@@ -740,7 +748,7 @@ impl Context<'_> {
                 Some((self.point(event,if kind=="way-earned" {"biography-way-earned"}else{"biography-way-lost"},&[("{way}",Told::naming(&held.title.to_lowercase(),Entity::Trait(held.id))),("{level}",event.second?.to_string().into())]),Theme::Living))
             },
             "death"|"near-death" if personal=>{
-                let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
+                let harm=self.last_cause(event,|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
                 // What ended a life is what the death itself records, which is the one reading every teller of a death shares: a trap that
                 // went off earlier on the same outing and hurt no one is not what a fight later killed them.
                 let killed=if kind=="death" {self.death_of(player,event)} else {None};
@@ -765,10 +773,9 @@ impl Context<'_> {
             }
             "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Theme::Relationships)),
             "career-change"|"trait-drift" if personal=>{
-                let causes=self.causes(event);
-                let cause=causes.iter().rev().find(|cause|matches!(self.kind(cause),"death"|"near-death"|"commitment-broken"))?;
+                let cause=self.last_cause(event,|cause|matches!(self.kind(cause),"death"|"near-death"|"commitment-broken"))?;
                 let other=cause.actors.first().copied()?;
-                let source=match (self.kind(cause),other==player) {
+                let source=match (self.kind(&cause),other==player) {
                     ("death",true)=>return None,("death",false)=>"biography-cause-death",
                     ("near-death",true)=>"biography-cause-close-call",("near-death",false)=>"biography-cause-other-close-call",
                     (_,true)=>"biography-cause-own-broken-promise",(_,false)=>"biography-cause-broken-promise",
@@ -1164,7 +1171,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::new(world);
         let cognition=cognitive_choices(world,content,&events,&causes);
-        let context=Context {world,content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1320,7 +1327,7 @@ mod tests {
         let recall=vec![BTreeSet::new();world.players.len()];
         let own=histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect();
         let cognition=HashMap::new();
-        let context=Context {world:&world,content:&content,templates,events:&histories,recall:&recall,own,stories:&[],promoted:&[],
+        let context=Context {world:&world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own,stories:&[],promoted:&[],
             causes:history::Causes::new(&world),clears:crate::floors::clears(&world,&content),
             ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),
             outings:crate::outings::Outings::new(&world,&content),couples:couple::Couples::new(&world,&content),floor:i32::MIN,
@@ -1350,7 +1357,7 @@ mod tests {
             let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=HashMap::new();
-            let context=Context {world,content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             let line=|id,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},turn:false,joinable:true};
             context.join_caused(vec![line(0,"A first event.",1440),line(1,"A second event.",1441)])
         };
@@ -1359,6 +1366,59 @@ mod tests {
         assert_eq!(actual.len(),1);
         assert_eq!(actual[0].0.evidence,vec![EventId(0),EventId(1)]);
         assert!(actual[0].0.text.contains("first event")&&actual[0].0.text.contains("second event"));
+    }
+
+    #[test]
+    fn context_choices_and_feelings_match_with_sealed_evidence() {
+        let (content,mut world)=fixture();
+        let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
+        let cause=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
+        let mut anchor=recorded(&content,0,5000,"near-death",&[0],10);
+        anchor.reasons.push(Reason {reference:ReasonRef::Event(EventId(5)),weight:100});
+        let mut broke=recorded(&content,1,5010,"broke",&[0],i32::from(entry.id.0));broke.second=Some(i32::from(cause.id.0));
+        let wedding=recorded(&content,2,5100,"wedding",&[0,1],0);
+        let breach=recorded(&content,3,5200,"fidelity-breached",&[0],0);
+        let mut death=recorded(&content,4,5050,"death",&[2],0);death.reasons.push(Reason {reference:ReasonRef::Event(EventId(6)),weight:100});
+        let harm=recorded(&content,5,4900,"misinformation-harm",&[0],0);
+        let trap=recorded(&content,6,4800,"trap-sprung",&[2],0);
+        world.chronicle=vec![anchor,broke,wedding,breach,death,harm,trap].into();world.time=SimTime(6000);
+        world.players[2].life=Life::Dead {at:SimTime(5050),event:EventId(4)};
+        let mut sealed=world.clone();sealed.chronicle.seal(1,|_|false);sealed.chronicle.seal(2,|_|false);sealed.chronicle.seal(5,|event|event.id==EventId(3));sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(7,|_|false);
+        let mut kept_death=world.clone();kept_death.chronicle.seal(7,|event|event.id==EventId(4));
+        assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(4).is_none()&&sealed.chronicle.get(3).is_some());
+        let mut histories=vec![Vec::new();world.players.len()];
+        for event in &world.chronicle {for actor in named_once(event) {histories[actor.index()].push((event,1000));}}
+        let recall=vec![BTreeSet::new();world.players.len()];
+        let cognition=HashMap::new();
+        let stories=vec![StoryLine {player:PlayerId(0),pattern:1,from:SimTime(5100),to:SimTime(5200),told:Told::from("marriage"),evidence:vec![EventId(2),EventId(3)],weight:1000},StoryLine {player:PlayerId(0),pattern:2,from:SimTime(5000),to:SimTime(5100),told:Told::from("other"),evidence:vec![EventId(2),EventId(0)],weight:1000}];
+        let run=|source:&World| {
+            let templates:HashMap<_,_>=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+            let context=Context {world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&stories,promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            assert_eq!(context.event(EventId(100)).as_deref(),None);
+            assert!(context.is_wedding(EventId(2))&&context.is_vow_broken(EventId(3)));
+            assert!(!context.is_wedding(EventId(3))&&!context.is_vow_broken(EventId(2)));
+            assert!(context.died_in(PlayerId(2),&world.chronicle[0]));
+            assert!(matches!(context.death_of(PlayerId(2),&world.chronicle[4]),Some(Killer::Trap)));
+            let line=BiographyLine {from:SimTime(5000),to:SimTime(5000),text:"A close call.".into(),mentions:vec![Mentioned {range:2..7,entity:Entity::Location(LocationId(0))}],evidence:vec![EventId(0)],tally:false,felt:None};
+            let felt=context.felt(PlayerId(0),line.clone(),&mut BTreeSet::new(),&mut BTreeSet::new());
+            let candidate=|line,kind,theme|Candidate {line:Telling {line,kind,values:Vec::new(),repeat:String::new(),count:1},theme,score:1000,mandatory:false,role:Role::Event};
+            let candidates=vec![candidate(line,"fixture",Theme::Survival),candidate(BiographyLine {from:SimTime(5100),to:SimTime(5100),text:"A marriage.".into(),mentions:vec![],evidence:vec![EventId(2),EventId(3)],tally:false,felt:None},RECOGNISED,Theme::Recognition)];
+            let parts=candidates.iter().map(|candidate|context.entry(PlayerId(0),candidate,&Repeats(BTreeMap::new())).parts).collect::<Vec<_>>();
+            let chosen=context.choose(PlayerId(0),candidates,&Repeats(BTreeMap::new()),&mut BTreeMap::new()).into_iter().map(|placed|placed.line).collect::<Vec<_>>();
+            let candidates=context.candidates(PlayerId(0),&[(world.chronicle.get(0).unwrap(),1000)]);
+            let recognised=candidates.iter().filter(|candidate|candidate.line.kind==RECOGNISED).map(|candidate|candidate.line.evidence.clone()).collect::<Vec<_>>();
+            let harm=candidates.iter().find(|candidate|candidate.line.kind=="biography-near-death-misinformed").unwrap().line.evidence.clone();
+            (felt,parts,chosen,recognised,harm)
+        };
+        let expected=run(&world);let actual=run(&sealed);
+        assert_eq!(actual,expected);
+        assert_eq!(run(&kept_death),expected);
+        assert_eq!(actual.0.felt.map(Felt::event),Some(EventId(1)));
+        assert!(actual.0.text.contains("nerve broke there"));
+        assert_eq!(actual.0.evidence,vec![EventId(0),EventId(1)]);
+        assert!(actual.2.iter().any(|line|line.evidence.contains(&EventId(2))));
+        assert_eq!(actual.3,vec![vec![EventId(2),EventId(0)]]);
+        assert_eq!(actual.4,vec![EventId(0),EventId(5)]);
     }
 
     #[test]

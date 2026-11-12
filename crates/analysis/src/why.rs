@@ -228,20 +228,22 @@ pub enum DeathCause {
 /// What the death of someone was of; `None` for the living.
 pub fn death_cause(world:&World,content:&Content,player:PlayerId)->Option<DeathCause> {
     let Life::Dead {event,..}=world.players[player.index()].life else {return None;};
-    let record=&world.chronicle[event.index()];
+    let mut reader=world.chronicle.reader();
+    let record=reader.get(event.index()).expect("a death event is recorded");
     let name=|event:&ChronicleEvent|content.runtime.chronicle_name(event.kind);
     // A death in a fight cites the fight first (and then the decision that sent them in), which say where it was fought and not what it
     // was of: that is the creature or the boss. A death outside a fight cites the event that tells what it was of.
     let cited:Vec<EventId>=record.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
-    let fought=|cause:&EventId|world.chronicle.get(cause.index()).filter(|known|known.id==*cause).is_some_and(|known|name(known)==Some(ChronicleName::FightFought));
+    let value=record.value;
+    let mut fought=|cause:&EventId|reader.get(cause.index()).filter(|known|known.id==*cause).is_some_and(|known|name(known)==Some(ChronicleName::FightFought));
     // A death the record gives a cause outside a fight (bleeding out after one, say) is of what that event tells, however many fights it cites.
-    let outside=usize::try_from(record.value).is_ok_and(|value|value>=content.monsters.len()+content.bosses.len());
-    let in_a_fight=!outside&&cited.first().is_some_and(fought);
+    let outside=usize::try_from(value).is_ok_and(|value|value>=content.monsters.len()+content.bosses.len());
+    let in_a_fight=!outside&&cited.first().is_some_and(&mut fought);
     if !in_a_fight&&let Some(of)=cited.iter().find(|cause|!fought(cause)).copied() {return Some(DeathCause::Event(of));}
     // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.
     let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
     if let Some(boss)=kept.and_then(|fight|fight.boss) {return Some(DeathCause::Boss(boss));}
-    let monster=usize::try_from(record.value).ok().filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()).map(MonsterId);
+    let monster=usize::try_from(value).ok().filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()).map(MonsterId);
     Some(monster.map_or(DeathCause::Unnamed,DeathCause::Monster))
 }
 
@@ -301,6 +303,22 @@ mod tests {
     fn scored(id:u16,utility:i32,terms:&[(u16,i32)])->Scored {Scored {id,utility,allowed:true,terms:terms.iter().map(|(id,weight)|(ConsiderationId(*id),*weight)).collect()}}
     fn decision(player:u32,time:u32,recorded:u32)->Decision {
         Decision {time:SimTime(time),player:PlayerId(player),recorded,method:Some(MethodId(1)),action:Action::Explore,options:vec![scored(2,900,&[(0,500)]),scored(1,850,&[(0,300),(4,400)])],open:2,held:Some(Held {current:850,alternative:900,inertia:100,protected:false,retained:true}),careers:Vec::new(),beliefs:Vec::new(),owed:Vec::new()}
+    }
+
+    #[test]
+    fn death_cause_reads_a_sealed_fight_and_death() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=1;
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let event=|id:u32,kind:ChronicleName|ChronicleEvent {id:EventId(id),time:SimTime(id),kind:content.runtime.chronicle(kind).unwrap(),actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
+        let fight=event(0,ChronicleName::FightFought);
+        let mut death=event(1,ChronicleName::Death);
+        death.reasons.push(a2_protocol::Reason {reference:ReasonRef::Event(fight.id),weight:1});
+        world.chronicle=vec![fight,death].into();world.players[0].life=Life::Dead {at:SimTime(1),event:EventId(1)};
+        let whole=death_cause(&world,&content,PlayerId(0));
+        assert_eq!(whole,Some(DeathCause::Monster(MonsterId(0))));
+        world.chronicle.seal(1,|_|false);world.chronicle.seal(2,|_|false);
+        assert_eq!(death_cause(&world,&content,PlayerId(0)),whole);
     }
 
     #[test]
