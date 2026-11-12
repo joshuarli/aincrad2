@@ -29,24 +29,26 @@ pub(super) struct Ledger {
     talks:BTreeMap<LocationId,u32>,talked_with:BTreeMap<PlayerId,u32>,talked:Span,told_to:BTreeMap<PlayerId,u32>,dealt_with:BTreeMap<PlayerId,u32>,guides:u32,
 }
 impl Ledger {
+    #[cfg(test)]
     pub(super) fn of(content:&Content,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Ledger {
         let mut ledger=Ledger::default();
-        for (event,_) in events {
-            let personal=event.actors.first()==Some(&player);
-            let others=||event.actors.iter().copied().filter(|actor|*actor!=player);
-            match content.chronicle_kinds[event.kind.index()].name.as_str() {
-                // Everyone who won a fight is recorded on it.
-                "hunt"=>{*ledger.won.entry(event.location).or_default()+=1;ledger.hunted.note(event.time);for other in others() {*ledger.beside.entry(other).or_default()+=1;}}
-                "flight" if personal=>ledger.fled+=1,
-                "conversation"=>{*ledger.talks.entry(event.location).or_default()+=1;ledger.talked.note(event.time);for other in others() {*ledger.talked_with.entry(other).or_default()+=1;}}
-                // The seller is recorded before the buyer.
-                "fact-sold" if personal=>for buyer in others() {*ledger.told_to.entry(buyer).or_default()+=1;},
-                "fair-trade"=>for other in others() {*ledger.dealt_with.entry(other).or_default()+=1;},
-                "guide-written" if personal=>ledger.guides+=1,
-                _=>{},
-            }
-        }
+        for (event,_) in events {ledger.note(content,player,event);}
         ledger
+    }
+    fn note(&mut self,content:&Content,player:PlayerId,event:&ChronicleEvent) {
+        let personal=event.actors.first()==Some(&player);
+        let others=||event.actors.iter().copied().filter(|actor|*actor!=player);
+        match content.chronicle_kinds[event.kind.index()].name.as_str() {
+            // Everyone who won a fight is recorded on it.
+            "hunt"=>{*self.won.entry(event.location).or_default()+=1;self.hunted.note(event.time);for other in others() {*self.beside.entry(other).or_default()+=1;}}
+            "flight" if personal=>self.fled+=1,
+            "conversation"=>{*self.talks.entry(event.location).or_default()+=1;self.talked.note(event.time);for other in others() {*self.talked_with.entry(other).or_default()+=1;}}
+            // The seller is recorded before the buyer.
+            "fact-sold" if personal=>for buyer in others() {*self.told_to.entry(buyer).or_default()+=1;},
+            "fair-trade"=>for other in others() {*self.dealt_with.entry(other).or_default()+=1;},
+            "guide-written" if personal=>self.guides+=1,
+            _=>{},
+        }
     }
     fn fights(&self)->u32 {self.won.values().sum()}
     fn conversations(&self)->u32 {self.talks.values().sum()}
@@ -55,6 +57,11 @@ impl Ledger {
 /// where one person alone had that many: two who share a most have neither more than anyone.
 pub(super) struct Ledgers {people:Vec<Ledger>,most_fights:Option<u32>,most_conversations:Option<u32>}
 impl Ledgers {
+    pub(super) fn read(world:&a2_sim::World,content:&Content)->Ledgers {
+        let mut people:Vec<Ledger>=(0..world.players.len()).map(|_|Ledger::default()).collect();
+        for event in world.chronicle.held(..) {for person in super::named_once(&event) {people[person.index()].note(content,person,&event);}}
+        Self::new(people)
+    }
     pub(super) fn new(people:Vec<Ledger>)->Ledgers {
         let alone=|counted:fn(&Ledger)->u32|{let most=people.iter().map(counted).max().filter(|most|*most>0)?;(people.iter().filter(|ledger|counted(ledger)==most).count()==1).then_some(most)};
         let (most_fights,most_conversations)=(alone(Ledger::fights),alone(Ledger::conversations));
@@ -257,6 +264,21 @@ mod tests {
                 .any(|name|text.starts_with(self.opens(&name)))
         }
         fn name(&self,player:u32)->&str {crate::history::player_name(&self.world,&self.content,PlayerId(player))}
+    }
+
+    #[test]
+    fn ledgers_count_all_named_people_across_sealed_segments() {
+        let mut told=Told::new();
+        told.record(1,"hunt",&[0,1,1],1,0);
+        told.record(2,"conversation",&[1,0],1,0);
+        told.record(3,"flight",&[0],1,0);
+        let whole=super::Ledgers::read(&told.world,&told.content);
+        told.world.chronicle.seal(2,|event|event.id==EventId(1));
+        let sealed=super::Ledgers::read(&told.world,&told.content);
+        for person in 0..2 {
+            assert_eq!((sealed.people[person].fights(),sealed.people[person].conversations(),sealed.people[person].fled),(whole.people[person].fights(),whole.people[person].conversations(),whole.people[person].fled));
+        }
+        assert_eq!((sealed.people[0].fights(),sealed.people[1].fights(),sealed.people[0].conversations(),sealed.people[0].fled),(1,1,1,1));
     }
 
     #[test]

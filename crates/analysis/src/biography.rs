@@ -87,7 +87,7 @@ impl BiographyIndex {
             assert!(ids.windows(2).all(|pair|pair[0]!=pair[1]),"chronicle event IDs are unique");
         }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
-        let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
+        let ledgers=work::Ledgers::read(world,content);
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
         let cognition=cognitive_choices(world,content,&events,&causes);
