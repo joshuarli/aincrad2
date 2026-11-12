@@ -1,0 +1,55 @@
+{
+  "id": "training-prospective-exposure-01",
+  "status": "exposure-complete-mechanism-unproven",
+  "hypothesis": "Pending-party contention and repeated empty material hunts waste prospective fighters' training time.",
+  "source_commit": "816a2a128763ad5084651c5a6cee2a82f47bdd0c",
+  "cohort": "Every living actor whose current career is hunter or frontliner at day 30; retain deaths and do not select on later outcomes.",
+  "seeds": [
+    "603",
+    "606"
+  ],
+  "window": "day 30 through day 32, hourly observations and daily invariant checks",
+  "primary": "Hunt encounter XP per fixed cohort person-hour alive during the window; positive-XP hunt episode minutes per person-hour.",
+  "candidate_effect": "The retained training plan declares at least 10% pooled paired gain and at most 10% pooled decline in productive hunt minutes; this exposure has no candidate.",
+  "interpretation": "Episode trace does not establish goal or material-source intent, pending-join visibility, or contention. Zero encounter XP is not proof of a fully uneventful material hunt.",
+  "verification": "Validate initial and daily invariants and exact day-32 replay parity against independently restored saved day-32 state; retain all outcomes and deaths. Saved content and battle packs remain unchanged.",
+  "resource_policy": "One 35-floor continuation at a time, 24 GiB reservation, A2_WORKERS=1, monitor host RSS, swap, disk and process group, 1200 second timeout.",
+  "checkpoint_sha256": {
+    "603-day30": "a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2",
+    "606-day30": "e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8",
+    "603-day32": "bc774619e9c93f10b768ee60d8b9fc8494c7d357663715695b8c153a3251899f",
+    "606-day32": "b86167931f3242c63e3c23e46f51573807387dc65739edd1cd8ebc3e452fc3b0"
+  },
+  "guardrails": "Preserve ordinary rules and subjective views; do not promote from this diagnostic; later D249 and earlier-floor gates remain mandatory.",
+  "verdict": "Two day-30 prospective cohorts show many zero-XP hunts and repeated player/location/day hunts, including partially observed, censored and interrupted episodes. This alone does not establish material goals, fully uneventful hunts, pending joins, avoidability or a causal mechanism. No candidate tested or promoted.",
+  "initial_attempt": {
+    "seed": "603",
+    "status": "stopped-invalid",
+    "reason": "Coordinator terminated own process as RSS approached the 24 GiB allocation; the contribution of hourly commitment copies versus retained trace is unproven.",
+    "source": "initial-probe.rs",
+    "resource_samples": "initial-603.resources.tsv",
+    "process_status": "initial-603.status",
+    "correction": "Remove commitment snapshots and keep only hunt episodes and cohort encounters."
+  },
+  "binary_sha256": "75c0ba27923500c3d00219ad42da32ec08be9f1a52f4719a3d796c962e6fe452",
+  "probe_sha256": "5e819e834e5520f0bcd3975c82bd317e957fb5d78165f2c02b543368d3e4853f",
+  "control_binary_sha256": "b2b8e47310c58bf85a2be6252aaf69fec957b180c41f13e9b34bba3cf968d66e",
+  "saved_world_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "saved_battle_fingerprint": "0173d4e62f4abc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "commands": {
+    "build": "TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=2 cargo build --profile iteration -p a2-worldlab --example training_prospective",
+    "control": "A2_WORKERS=1 probe-v2 batches/d246-step3r-saved/s{seed}",
+    "endpoint": "A2_WORKERS=1 diagnostic/worldlab diagnose-from batches/d246-step3r-saved/s{seed} 32 1",
+    "summarize": "jaq -f summarize.jaq control-v2-{seed}.log"
+  },
+  "validity": {
+    "valid_controls": 2,
+    "invalid_initial_attempts": 1,
+    "missing": 0,
+    "timeouts": 0,
+    "independent_day32_hashes_match": true,
+    "daily_invariants": "passed",
+    "hunt_episode_and_encounter_xp_match": true
+  },
+  "next": "Instrument actual goals, complete uneventful hunts and pending-join failures in the prospective cohort before selecting a distinct mechanism; do not repeat the rejected unchanged pending-join or material-backoff candidates."
+}
