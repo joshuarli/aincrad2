@@ -1257,24 +1257,34 @@ mod tests {
     fn relationship_metrics_count_receipts_false_claims_and_remarried_couples() {
         use a2_base::ids::{CommitmentId,EventId,MarriageId};
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=4;
+        content.population.count=5;
+        content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lifestyle-earned").unwrap().significance=3000;
         let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        let bath=i32::from(content.traits.iter().find(|definition|definition.name=="bath-regular").unwrap().id.0);
         for (name,actors,bond,value) in [
             ("wedding",vec![0,1],Some(MarriageId(0)),0),("separated",vec![0,1],Some(MarriageId(0)),0),
             ("wedding",vec![0,2],Some(MarriageId(1)),0),("widowed",vec![0,2],Some(MarriageId(1)),0),
             ("wedding",vec![0,3],Some(MarriageId(2)),0),("intimacy-shared",vec![0,3],None,0),
             ("affair-accused",vec![1,0,2],None,0),("affair-accused",vec![1,0,3],None,1),
             ("fidelity-breached",vec![0,2],Some(MarriageId(0)),0),("affair-accused",vec![1,0,2],None,0),
+            ("lifestyle-earned",vec![4],None,bath),("intimacy-shared",vec![0,3],None,0),
         ] {
             let value=bond.map_or(value,|bond|i32::try_from(bond.0).unwrap());
             let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
             world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id,
                 actors:actors.into_iter().map(PlayerId).collect(),location:content.population.start,reasons:Vec::new(),item:None,commitment:Some(CommitmentId(id.0)),fact:None,value,second:None,expedition:None});
         }
-        let values=measure(&world,&content).values;
+        world.time=a2_base::SimTime(15*1440);
+        let whole=measure(&world,&content);
+        assert!(whole.values["leisure.biographies_with_lifestyle_permille"]>0);
+        world.chronicle.seal(4,|event|event.id==EventId(1));world.chronicle.seal(11,|_|false);
+        let sealed=measure(&world,&content);
+        assert_eq!(sealed.values["leisure.biographies_with_lifestyle_permille"],whole.values["leisure.biographies_with_lifestyle_permille"]);
+        assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
+        let values=whole.values;
         assert_eq!((values["relationships.marriages"],values["relationships.remarriages"]),(3,2));
         assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(3,2));
-        assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(1,1,1));
+        assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(2,1,1));
         assert_eq!(values["relationships.fidelity_breaches"],1);
     }
 
