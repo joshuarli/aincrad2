@@ -74,7 +74,7 @@ mod tests {
         for (fate,(_,player)) in told.iter().zip(members(&world,&content)) {
             assert_eq!((fate.died.is_none(),fate.level,fate.outcome()=="alive"),(player.is_alive(),player.body.level,player.is_alive()),"{}",fate.handle);
             assert_eq!((measured.values[&format!("cast.{}.alive",fate.handle)],measured.values[&format!("cast.{}.level",fate.handle)]),(i64::from(player.is_alive()),i64::from(player.body.level)));
-            if let Some((day,cause))=&fate.died {assert!(*day<=4&&content.monsters.iter().any(|monster|monster.name==*cause),"{}: {cause}",fate.handle);}
+            if let Some((day,cause))=&fate.died {assert!(*day<=4&&(content.monsters.iter().any(|monster|monster.name==*cause)||content.bosses.iter().any(|boss|boss.name==*cause)),"{}: {cause}",fate.handle);}
             assert!(fate.known_for.as_ref().is_some_and(|line|line.contains(&fate.handle)),"{}: {:?}",fate.handle,fate.known_for);
         }
         assert_eq!(measured.values["cast.alive"],i64::try_from(told.iter().filter(|fate|fate.died.is_none()).count()).unwrap());
