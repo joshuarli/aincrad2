@@ -3,7 +3,7 @@
 
 use std::{borrow::Cow, collections::{BTreeMap, BTreeSet}};
 use hashbrown::{HashMap, HashSet};
-use a2_base::ids::EventId;
+use a2_base::{SimTime, ids::EventId};
 use serde::Serialize;
 use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Episode, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
 
@@ -105,9 +105,13 @@ impl EventSource for &[Event] {
     fn event(&self, ordinal: usize) -> Cow<'_, Event> { Cow::Borrowed(&self[ordinal]) }
 }
 
+struct EventMeta { id: EventId, time: SimTime, kind: KindId, causes: std::ops::Range<usize> }
+
 /// A checked chronicle. Events are in chronicle order (time, then id), so a position in
 /// `events` orders two events and every list below is ascending.
 struct Index<'a> {
+    metadata: Vec<EventMeta>,
+    causes: Vec<EventId>,
     events: &'a dyn EventSource,
     ids: Vec<(EventId, u32)>,
     by_kind: Vec<Vec<u32>>,
@@ -138,7 +142,7 @@ impl<'a> Index<'a> {
     fn build(program: &Program, events: &'a dyn EventSource) -> Result<Self, StoryError> {
         let mut lookups = vec![Vec::new(); program.schemas.len()];
         for (kind, access) in &program.lookups { lookups[usize::from(kind.0)].push(*access); }
-        let mut index = Self { events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new() };
+        let mut index = Self { metadata: Vec::with_capacity(events.len()), causes: Vec::new(), events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new() };
         let mut seen = HashMap::with_capacity(events.len());
         let mut previous = None;
         for position in 0..events.len() {
@@ -160,6 +164,9 @@ impl<'a> Index<'a> {
             if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
             if seen.insert(event.id, at).is_some() { return Err(wrong("occurs more than once".into())); }
             previous = Some((event.time, event.id));
+            let start = index.causes.len();
+            index.causes.extend_from_slice(&event.causes);
+            index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
             index.by_kind[usize::from(event.kind.0)].push(at);
             for access in &lookups[usize::from(event.kind.0)] {
                 let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
@@ -173,6 +180,8 @@ impl<'a> Index<'a> {
 
     fn position(&self, id: EventId) -> u32 { self.ids[self.ids.binary_search_by_key(&id, |(known, _)| *known).expect("a recorded cause is an event of the chronicle")].1 }
     fn event(&self, at: u32) -> Cow<'_, Event> { self.events.event(at as usize) }
+    fn meta(&self, at: u32) -> &EventMeta { &self.metadata[at as usize] }
+    fn causes(&self, at: u32) -> &[EventId] { &self.causes[self.meta(at).causes.clone()] }
 
     fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> { field_of(stage, field, event) }
 
@@ -182,7 +191,7 @@ impl<'a> Index<'a> {
         let mut frontier = vec![at];
         for _ in 0..CAUSE_DEPTH {
             let mut next = Vec::new();
-            for event in frontier { for cause in &self.event(event).causes { let cause = self.position(*cause); if found.insert(cause) { next.push(cause); } } }
+            for event in frontier { for cause in self.causes(event) { let cause = self.position(*cause); if found.insert(cause) { next.push(cause); } } }
             if next.is_empty() { break; }
             frontier = next;
         }
@@ -258,7 +267,7 @@ fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env
 impl<'a> Search<'a> {
     fn note(&mut self, depth: usize, stopped_at: &str, nearest: Option<u32>, detail: impl FnOnce() -> String) {
         if self.diagnose && self.trace.as_ref().is_none_or(|trace| depth > trace.depth) {
-            self.trace = Some(Trace { depth, stopped_at: stopped_at.to_owned(), nearest: nearest.map(|at| self.index.event(at).id), detail: detail() });
+            self.trace = Some(Trace { depth, stopped_at: stopped_at.to_owned(), nearest: nearest.map(|at| self.index.meta(at).id), detail: detail() });
         }
     }
 
@@ -281,12 +290,12 @@ impl<'a> Search<'a> {
             Path::Trigger => unreachable!("only the last stage is a trigger"),
             // A stage found from the causes of an optional stage that was absent has nothing to be found from.
             Path::DirectCauses(later) | Path::Ancestors(later) if bound[*later] == UNBOUND => Vec::new(),
-            Path::DirectCauses(later) => { let mut causes: Vec<_> = self.index.event(bound[*later]).causes.iter().map(|cause| self.index.position(*cause)).collect(); causes.sort_unstable(); causes }
+            Path::DirectCauses(later) => { let mut causes: Vec<_> = self.index.causes(bound[*later]).iter().map(|cause| self.index.position(*cause)).collect(); causes.sort_unstable(); causes }
             Path::Ancestors(later) => { let mut causes = self.index.ancestors(bound[*later]); causes.reverse(); causes }
             Path::Lookup { field, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.keyed(stage, *field, key, None, before)),
             Path::PairLookup { fields, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.paired(stage, *fields, key, None, before)),
         };
-        found.retain(|event| *event < before && (stage.kinds.is_empty() || stage.kinds.contains(&self.index.event(*event).kind)));
+        found.retain(|event| *event < before && (stage.kinds.is_empty() || stage.kinds.contains(&self.index.meta(*event).kind)));
         found.reverse();
         found
     }
@@ -297,13 +306,13 @@ impl<'a> Search<'a> {
         let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
         for link in &stage.links {
             if bound[link.later] == UNBOUND { continue; }
-            let (earlier, later) = (index.event(event), index.event(bound[link.later]));
+            let (earlier, later) = (index.meta(event), index.meta(bound[link.later]));
             // An unordered stage may lie on either side of the one it is held to.
             let gap = i64::from(later.time.0) - i64::from(earlier.time.0);
             let holds = match link.kind {
                 LinkKind::After => gap >= i64::from(link.minutes),
                 LinkKind::Within => (0..=i64::from(link.minutes)).contains(&gap),
-                LinkKind::DirectlyBecause => later.causes.contains(&earlier.id),
+                LinkKind::DirectlyBecause => index.causes(bound[link.later]).contains(&earlier.id),
                 // The stage's own candidates already come from that chain.
                 LinkKind::Because => matches!(stage.path, Path::Ancestors(found) if found == link.later) || index.ancestors(bound[link.later]).contains(&event),
             };
@@ -325,12 +334,13 @@ impl<'a> Search<'a> {
         let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
         if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
+        let typed = (!stage.binds.is_empty() || !stage.pairs.is_empty()).then(|| index.event(event));
         for bind in &stage.binds {
-            envs = self.apply(stage, bind, &index.event(event), envs);
+            envs = self.apply(stage, bind, typed.as_deref().expect("a binding reads its event"), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
         }
         if !stage.pairs.is_empty() {
-            envs = bind_pairs(stage, &index.event(event), envs);
+            envs = bind_pairs(stage, typed.as_deref().expect("a pair reads its event"), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} are not {}", stage.pairs.iter().map(|pair| format!("{} and {}", stage.fields[pair.fields[0]].0, stage.fields[pair.fields[1]].0)).collect::<Vec<_>>().join(", "), stage.pairs.iter().map(|pair| format!("{} and {}", pattern.variables[pair.vars[0]], pattern.variables[pair.vars[1]])).collect::<Vec<_>>().join(", "))); }
         }
         envs
@@ -467,8 +477,8 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
         let key: Vec<Value> = tally.per.iter().map(|variable| instance.env[*variable].clone().expect("an instance binds its key")).collect();
         if let Some(at) = latched.get(&key) { progress.insert(trigger, Progress::Latched(*at)); continue; }
         let bucket = buckets.entry(key.clone()).or_default();
-        let time = index.event(trigger).time.0;
-        if let Some(span) = tally.span_minutes { bucket.retain(|counted| time - index.event(counted.trigger).time.0 <= span); }
+        let time = index.meta(trigger).time.0;
+        if let Some(span) = tally.span_minutes { bucket.retain(|counted| time - index.meta(counted.trigger).time.0 <= span); }
         let value = tally.distinct.map(|variable| instance.env[variable].clone().expect("an instance binds what it counts"));
         match bucket.iter_mut().find(|counted| value.is_some() && counted.value == value) {
             // Under a span it is each value's latest contribution that counts.
@@ -483,7 +493,7 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
         evidence.dedup();
         let values = instance.env.iter().enumerate().map(|(variable, value)| value.clone().filter(|_| tally.per.contains(&variable))).collect();
         matches.push(StoryMatch { pattern: number, cast: pattern.cast.iter().map(|(variable, _)| instance.env[*variable].clone().expect("the cast is part of the key")).collect(), values,
-            completed: index.event(trigger).id, evidence: evidence.into_iter().map(|event| index.event(event).id).collect(), repeat: false, stage_events: Vec::new(), folds: Vec::new() });
+            completed: index.meta(trigger).id, evidence: evidence.into_iter().map(|event| index.meta(event).id).collect(), repeat: false, stage_events: Vec::new(), folds: Vec::new() });
         latched.insert(key, trigger);
     }
     matches
@@ -491,14 +501,14 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
 
 /// A match from the instance that first completes it. A folded stage keeps every event it found, earliest first.
 fn staged(pattern: &Pattern, number: u16, index: &Index<'_>, instance: Instance) -> StoryMatch {
-    let stage_events: Vec<Option<EventId>> = instance.events.iter().map(|event| (*event != UNBOUND).then(|| index.event(*event).id)).collect();
+    let stage_events: Vec<Option<EventId>> = instance.events.iter().map(|event| (*event != UNBOUND).then(|| index.meta(*event).id)).collect();
     let folds = instance.folds.iter().enumerate().filter(|(_, hits)| !hits.is_empty()).map(|(stage, hits)| {
         let mut hits: Vec<&FoldHit> = hits.iter().collect();
         hits.sort_by_key(|hit| hit.event);
-        Fold { stage: u16::try_from(stage).expect("a pattern has few stages"), entries: hits.into_iter().map(|hit| (index.event(hit.event).id, hit.value.clone())).collect() }
+        Fold { stage: u16::try_from(stage).expect("a pattern has few stages"), entries: hits.into_iter().map(|hit| (index.meta(hit.event).id, hit.value.clone())).collect() }
     }).collect();
     StoryMatch {
-        pattern: number, cast: identity(pattern, &instance.env), completed: index.event(*instance.events.last().expect("an instance has its trigger")).id,
+        pattern: number, cast: identity(pattern, &instance.env), completed: index.meta(*instance.events.last().expect("an instance has its trigger")).id,
         evidence: stage_events.iter().flatten().copied().collect(), stage_events, folds, values: instance.env, repeat: false,
     }
 }
@@ -520,7 +530,7 @@ fn episodes(pattern: &Pattern, episode: &Episode, number: u16, index: &Index<'_>
     let mut open = HashMap::<Vec<Value>, (usize, u32)>::new();
     for instance in instances {
         let key = identity(pattern, &instance.env);
-        let event = index.event(*instance.events.last().expect("an instance has its trigger"));
+        let event = index.meta(*instance.events.last().expect("an instance has its trigger"));
         let value = pattern.stages[trigger].roster.and_then(|variable| instance.env[variable].clone());
         if let Some((at, last)) = open.get_mut(&key) && event.time.0 - *last <= episode.gap_minutes {
             let fold = matches[*at].folds.iter_mut().find(|fold| usize::from(fold.stage) == trigger).expect("an episode folds its last stage");
@@ -568,7 +578,7 @@ pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<V
     for matched in &mut matches {
         // An episode ends by its gap, and folds what repeats it.
         if program.patterns[usize::from(matched.pattern)].episode.is_some() { continue; }
-        let time = index.event(index.position(matched.completed)).time.0;
+        let time = index.meta(index.position(matched.completed)).time.0;
         let key = (matched.pattern, matched.cast.clone());
         matched.repeat = told.get(&key).is_some_and(|last| time - last < program.definition.patterns[usize::from(matched.pattern)].cooldown_minutes);
         if !matched.repeat { told.insert(key, time); }
@@ -600,11 +610,11 @@ impl Program {
             .flat_map(move |fold| fold.entries.iter().skip(1).map(move |(event, _)| (*event, matched.completed)))).collect();
         let source = &self.definition.patterns[usize::from(number)];
         Ok(traces.into_iter().map(|(at, trace)| {
-            let event = index.event(at).id;
+            let event = index.meta(at).id;
             if matched.contains(&event) { return WhyNot { event, matched: true, stopped_at: None, nearest: None, detail: "matched".into() }; }
             if let Some(began) = folded.get(&event) { return WhyNot { event, matched: false, stopped_at: Some("episode".into()), nearest: Some(*began), detail: format!("one more of the episode that began at event {}", began.0) }; }
             match (progress.get(&at), trace) {
-                (Some(Progress::Latched(first)), _) => WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: Some(index.event(*first).id), detail: "its key had already matched".into() },
+                (Some(Progress::Latched(first)), _) => WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: Some(index.meta(*first).id), detail: "its key had already matched".into() },
                 (Some(Progress::Counted(count)), _) => { let tally = source.tally.as_ref().expect("only a tally counts"); WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: None, detail: format!("{count} of {} {}", tally.at_least, if tally.distinct.is_some() { "distinct" } else { "instances" }) } }
                 (None, Some(trace)) => WhyNot { event, matched: false, stopped_at: Some(trace.stopped_at), nearest: trace.nearest, detail: trace.detail },
                 (None, None) => WhyNot { event, matched: false, stopped_at: None, nearest: None, detail: "its cast is not what the storylet reads it as".into() },

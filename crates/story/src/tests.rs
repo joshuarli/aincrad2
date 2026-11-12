@@ -281,3 +281,36 @@ fn owned_event_source_matches_slices_and_checks_in_order() {
     assert_eq!(recognise_source(&empty_program, &source).unwrap(), Vec::new());
     assert_eq!(*source.calls.borrow(), [0, 1, 2, 3]);
 }
+
+#[test]
+fn cross_segment_link_checks_use_bounded_source_reads() {
+    use std::{borrow::Cow, cell::{Cell, RefCell}};
+    struct Segmented<'a> { events: &'a [Event], calls: Cell<usize>, opened: Cell<Option<usize>>, switches: Cell<usize>, ordinals: RefCell<Vec<usize>> }
+    impl EventSource for Segmented<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.calls.set(self.calls.get() + 1);
+            let segment = ordinal / 64;
+            if self.opened.replace(Some(segment)) != Some(segment) { self.switches.set(self.switches.get() + 1); }
+            self.ordinals.borrow_mut().push(ordinal);
+            Cow::Owned(self.events[ordinal].clone())
+        }
+    }
+    let program = Program::build(definition(vec![pattern("return", vec![
+        stage("leaving", &["left"], &[("member", &["p"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"])], &[], &[(LinkKind::Within, "leaving", 0)]),
+    ], &["p"] )])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    for _ in 0..64 { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+    chronicle.add("joined", 0, vec![Some(person(1)), Some(of(4, 1))], &[]);
+    for _ in 0..64 { chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+    let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0), ordinals: RefCell::new(Vec::new()) };
+    let expected = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(expected, [StoryMatch { pattern: 0, cast: vec![person(1)], values: vec![Some(person(1))], completed: EventId(64),
+        evidence: vec![EventId(63), EventId(64)], repeat: false, stage_events: vec![Some(EventId(63)), Some(EventId(64))], folds: vec![] }]);
+    assert_eq!(recognise_source(&program, &source).unwrap(), expected);
+    assert_eq!(&source.ordinals.borrow()[..chronicle.events.len()], (0..chronicle.events.len()).collect::<Vec<_>>());
+    eprintln!("{} calls, {} segment switches", source.calls.get(), source.switches.get());
+    assert!(source.calls.get() <= 2 * chronicle.events.len() + 1, "{} calls, {} segment switches", source.calls.get(), source.switches.get());
+    assert!(source.switches.get() <= 7, "{} segment switches", source.switches.get());
+}
