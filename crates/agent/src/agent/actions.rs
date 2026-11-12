@@ -2170,6 +2170,30 @@ mod tests {
     }
 
     #[test]
+    fn an_empty_hunt_temporarily_redirects_upgrade_material_search() {
+        let mut content=pack();
+        for id in 0..2 {content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("material-{id}"),kind:ItemKind::Material,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:20,sell_price:5,weapon_type:None,armor_slot:None});}
+        tempering(&mut content,1,1);
+        content.facts.push(FactKindDef {id:FactKindId(3),name:"zone-material".into(),args:vec![],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:200,price:0,lie_allowed:true,truth:None,track:false});
+        let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;actor.beliefs[1].value=4;
+        for (place,yield_) in [(1,100),(2,50)] {let mut source=zone_belief(place,yield_);source.fact=FactRef {kind:FactKindId(3),a:place,b:0};actor.beliefs.push(source);}
+        let choose=|actor:&Observation,content:&mut Content|location_selector(&Deliberation::new(&subjective(actor,content),content),content,Selector::UpgradeMaterialZone);
+        assert_eq!(choose(&actor,&mut content),Some(LocationId(1)));
+        actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        assert_eq!(choose(&actor,&mut content),Some(LocationId(2)));
+        assert_eq!(material_zone(&Deliberation::new(&subjective(&actor,&mut content),&content),&content,ItemKindId(0)),Some(LocationId(1)));
+        actor.beliefs.pop();
+        assert_eq!(choose(&actor,&mut content),None);
+        assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content),&content),&content,Input::UpgradeMaterialSourceUnavailable,None),1000);
+        actor.last_outcome.as_mut().unwrap().minutes=30;
+        assert_eq!(choose(&actor,&mut content),Some(LocationId(1)));
+        actor.last_outcome.as_mut().unwrap().minutes=60;actor.last_outcome.as_mut().unwrap().xp=1;
+        assert_eq!(choose(&actor,&mut content),Some(LocationId(1)));
+        actor.last_outcome.as_mut().unwrap().xp=0;actor.last_outcome.as_mut().unwrap().action=Action::Wait {minutes:60};
+        assert_eq!(choose(&actor,&mut content),Some(LocationId(1)));
+    }
+
+    #[test]
     fn a_willing_follower_waits_for_the_leaders_compatible_episode() {
         let content = pack();
         let mut actor = view();

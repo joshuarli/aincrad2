@@ -35,7 +35,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         Input::FormedRaidMember => if view.me.raid.is_some() { 1000 } else { 0 },
         Input::GuildRaidResolve => cohesion::raid_resolve(view,content),
         Input::UpgradeMaterialDeficit => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),
-        Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
+        Input::UpgradeMaterialSourceUnavailable => if missing_upgrade_material(view, content).is_some_and(|kind| upgrade_material_zone(view, content, kind).is_none()) { 1000 } else { 0 },
         Input::WeaponUpgradePossible => if next_tempering(view, content).is_some() { 1000 } else { 0 },
         Input::FishingWaterKnown => if life::water::fishing_water(view, content, false).is_some() { 1000 } else { 0 },
         Input::StalkingGroundKnown => if life::game::stalking_ground(view, content).is_some() { 1000 } else { 0 },

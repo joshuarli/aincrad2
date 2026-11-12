@@ -539,16 +539,25 @@ pub(super) fn missing_upgrade_material(view: &AgentView<'_>, content: &Content) 
 // Gathering requires a positive, confident yield belief and a feasible route. Bulk is
 // wanted by its stock, so a zone that yields anything of that stock is a source of it.
 pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
+    material_zone_avoiding(view,content,kind,None)
+}
+
+pub(super) fn upgrade_material_zone(view: &Deliberation, content: &Content, kind: ItemKindId) -> Option<LocationId> {
+    let avoid=completed_empty_hunt(view).then_some(view.me.location);
+    material_zone_avoiding(view,content,kind,avoid)
+}
+
+fn material_zone_avoiding(view: &Deliberation, content: &Content, kind: ItemKindId, avoid: Option<LocationId>) -> Option<LocationId> {
     let stock = content.material(kind).map(|def| def.stock);
     let yields = |raw: u32| raw == u32::from(kind.0) || stock.is_some() && u16::try_from(raw).ok().and_then(|other| content.material(ItemKindId(other))).map(|def| def.stock) == stock;
     // A key is had where the person has learned it comes from.
     if content.key(kind).is_some() && let Some(known) = belief(view, content, FactName::KeySource, u32::from(kind.0), 0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId)
-        .filter(|location| location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
+        .filter(|location| Some(*location)!=avoid && location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
     fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.of_kind(fact)
         .filter(|belief| yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
-            if location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
+            if Some(location)==avoid || location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
             route(view, content, location).map(|(_, minutes)| (std::cmp::Reverse(belief.value), minutes, location))
         }).min().map(|(_, _, location)| location))
 }
@@ -814,7 +823,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
         Selector::Tavern => safe_town(view, content, true),
         Selector::FrontierTarget => frontier(view, content),
         Selector::BossFrontier => boss_frontier(view, content),
-        Selector::UpgradeMaterialZone => material_zone(view, content, missing_upgrade_material(view, content)?),
+        Selector::UpgradeMaterialZone => upgrade_material_zone(view, content, missing_upgrade_material(view, content)?),
         Selector::QuestMaterialZone => {
             let quest = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && !quest_ready(view, content, quest)).min_by_key(|quest| quest.quest)?;
             material_zone(view, content, quest.needs.kind)
