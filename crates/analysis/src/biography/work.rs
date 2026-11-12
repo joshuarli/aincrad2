@@ -27,6 +27,7 @@ impl Span {
 pub(super) struct Ledger {
     won:BTreeMap<LocationId,u32>,beside:BTreeMap<PlayerId,u32>,hunted:Span,fled:u32,
     talks:BTreeMap<LocationId,u32>,talked_with:BTreeMap<PlayerId,u32>,talked:Span,told_to:BTreeMap<PlayerId,u32>,dealt_with:BTreeMap<PlayerId,u32>,guides:u32,
+    fishing_started:Option<SimTime>,
 }
 impl Ledger {
     #[cfg(test)]
@@ -47,6 +48,10 @@ impl Ledger {
             "fact-sold" if personal=>for buyer in others() {*self.told_to.entry(buyer).or_default()+=1;},
             "fair-trade"=>for other in others() {*self.dealt_with.entry(other).or_default()+=1;},
             "guide-written" if personal=>self.guides+=1,
+            "career-change" if personal&&self.fishing_started.is_none()=>{
+                let fishing=content.runtime.skill(SkillName::Fishing);
+                if usize::try_from(event.value).ok().and_then(|career|content.careers.get(career)).is_some_and(|career|fishing.is_some()&&career.slot==fishing) {self.fishing_started=Some(event.time);}
+            }
             _=>{},
         }
     }
@@ -99,12 +104,12 @@ impl Context<'_> {
     /// the bench for whoever took one up as a trade, and where they slept and what they did with a
     /// free hour. Only a frame of the working life is told beside the events of a life; the others
     /// only where nothing else is.
-    pub(super) fn work_lines(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Vec<Candidate> {
+    pub(super) fn work_lines(&self,player:PlayerId)->Vec<Candidate> {
         let ledger=&self.ledgers.people[player.index()];
         let more_fights=ledger.fights()>=ledger.conversations();
         let mut lines=self.field(ledger,if more_fights {MAIN} else {SIDE});
         lines.append(&mut self.town(ledger,if more_fights {SIDE} else {MAIN}));
-        if let Some(water)=self.water(player,events) {lines.push(water);}
+        if let Some(water)=self.water(player) {lines.push(water);}
         lines.extend(self.bench(player));
         lines.extend(self.lodging(player));
         lines.extend(self.free_hours(player));
@@ -153,18 +158,16 @@ impl Context<'_> {
     /// The water, for anyone who landed something, and whether it was their trade: a
     /// living from the day they took up a trade that asks for the skill, or what they did
     /// when there was time.
-    fn water(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Option<Candidate> {
+    fn water(&self,player:PlayerId)->Option<Candidate> {
         let person=&self.world.players[player.index()];let angling=&person.larder.angling;
         if angling.caught==0 {return None;}
-        let fishing=self.content.runtime.skill(SkillName::Fishing);
-        let taken_up=events.iter().find(|(event,_)|self.kind(event)=="career-change"&&event.actors.first()==Some(&player)
-            &&usize::try_from(event.value).ok().and_then(|career|self.content.careers.get(career)).is_some_and(|career|fishing.is_some()&&career.slot==fishing));
+        let taken_up=self.ledgers.people[player.index()].fishing_started;
         // The catch worth most to tell: the rarest kind, then the best landed of it.
         let best=angling.records.iter().max_by_key(|record|(self.content.items[record.fish.index()].rarity,record.grade,std::cmp::Reverse(record.fish)))
             .map(|record|self.template("biography-water-best",&[("{fish}",Told::naming(&self.content.items[record.fish.index()].name,Entity::Kind(record.fish)))]));
         let clauses=self.row([self.clause("biography-water-caught",u32::from(angling.caught),&[]),best].into_iter().flatten());
         Some(match taken_up {
-            Some((event,_))=>self.chapter(event.time,self.last_day(player),"biography-water-trade",vec![("{clauses}",clauses)],Theme::Trade,TRADE,Role::Working),
+            Some(at)=>self.chapter(at,self.last_day(player),"biography-water-trade",vec![("{clauses}",clauses)],Theme::Trade,TRADE,Role::Working),
             None=>self.chapter(SimTime(0),self.last_day(player),"biography-water-leisure",vec![("{clauses}",clauses)],Theme::Trade,i64::from(angling.caught),Role::Filler),
         })
     }
@@ -234,7 +237,7 @@ impl Context<'_> {
 mod tests {
     use a2_base::ids::{DwellingId,EventId,LocationId,PlayerId};
     use a2_base::SimTime;
-    use a2_content::Content;
+    use a2_content::{Content,runtime::SkillName};
     use a2_sim::World;
     use a2_sim::state::ChronicleEvent;
     use crate::biography::{BiographyIndex,BiographyLine};
@@ -272,13 +275,31 @@ mod tests {
         told.record(1,"hunt",&[0,1,1],1,0);
         told.record(2,"conversation",&[1,0],1,0);
         told.record(3,"flight",&[0],1,0);
+        let fishing=told.content.runtime.skill(SkillName::Fishing).unwrap();
+        let career=i32::from(told.content.careers.iter().find(|career|career.slot==Some(fishing)).unwrap().id.0);
+        told.record(4,"career-change",&[0],1,career);
+        told.record(5,"career-change",&[0],1,career);
         let whole=super::Ledgers::read(&told.world,&told.content);
-        told.world.chronicle.seal(2,|event|event.id==EventId(1));
+        told.world.chronicle.seal(2,|event|event.id==EventId(1));told.world.chronicle.seal(4,|_|false);
         let sealed=super::Ledgers::read(&told.world,&told.content);
         for person in 0..2 {
             assert_eq!((sealed.people[person].fights(),sealed.people[person].conversations(),sealed.people[person].fled),(whole.people[person].fights(),whole.people[person].conversations(),whole.people[person].fled));
         }
         assert_eq!((sealed.people[0].fights(),sealed.people[1].fights(),sealed.people[0].conversations(),sealed.people[0].fled),(1,1,1,1));
+        assert_eq!(sealed.people[0].fishing_started,Some(SimTime(4*1440)));
+    }
+
+    #[test]
+    fn fishing_work_begins_with_the_first_recorded_career_change() {
+        let mut told=Told::new();
+        let fishing=told.content.runtime.skill(SkillName::Fishing).unwrap();
+        let career=i32::from(told.content.careers.iter().find(|career|career.slot==Some(fishing)).unwrap().id.0);
+        told.record(4,"career-change",&[0],1,career);
+        told.record(5,"career-change",&[0],1,career);
+        told.world.players[0].larder.angling.caught=1;
+        let lines=told.lines(0);
+        let water=lines.iter().find(|line|told.told_in(&line.text,"biography-water-trade")).expect("fishing is told as work");
+        assert_eq!(water.from.day(),4);
     }
 
     #[test]

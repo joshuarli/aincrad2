@@ -1099,7 +1099,7 @@ impl Context<'_> {
     fn candidates(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Vec<Candidate> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
-        candidates.extend(self.work_lines(player,events));
+        candidates.extend(self.work_lines(player));
         let notable=&self.recall[player.index()];
         // Only events of the kinds a life story reads are asked anything of; the rest of a life's events are most of them.
         let relevant:Vec<&(&ChronicleEvent,i64)>=events.iter().filter(|(event,_)|self.reads[event.kind.index()]).collect();
