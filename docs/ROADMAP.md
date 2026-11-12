@@ -83,7 +83,7 @@ Steps 2 to 6 run unattended under a memory watch; a twenty-floor run of two seed
 
 with 854 to 1,015 dead by day 60.
 
-Status: D246 step 2 (floor 20 by about day 90 at 10,000 people) closed 2026-11-08 on main3: floor 20 falls on four of
+Status: winding down (2026-11-12). D246 step 2 (floor 20 by about day 90 at 10,000 people) closed 2026-11-08 on main3: floor 20 falls on four of
 eight seeds by days 91 to 100 and 1,159 die, over the 40 a floor the step asks; four further levers (below) found nothing
 beyond the seeds' spread of about ten days a floor, and the eight-seed screen cannot resolve less. Step 3 (35 floors, 10,000 people, day cap 240) fails the gate on both seeds: seed 603 clears floor 20 on day 83 and floor
 25 on day 115, then stalls at floor 26 to day 190 with 2,178 dead (90 raids announced, none mustered); seed 605 clears floor 15 on
