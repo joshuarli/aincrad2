@@ -402,6 +402,11 @@ impl<'a> Causes<'a> {
         while let Some(id) = pending.pop() {
             if !visited.insert(id) { continue; }
             let Some(position) = self.position_of(id) else { continue; };
+            if let Some(event) = self.world.chronicle.get(position) {
+                events.push((event.time, event.id));
+                pending.extend(self.direct(event));
+                continue;
+            }
             let event = self.reader.borrow_mut().get(position).expect("a cause is recorded").clone();
             events.push((event.time, event.id));
             pending.extend(self.direct(&event));
