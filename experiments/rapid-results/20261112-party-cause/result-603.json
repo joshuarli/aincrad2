@@ -1,0 +1,1080 @@
+{
+  "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "checkpoint_hash": "c850302e43ebaf601de8fba6252d56c2254ead643c283d3d916286678b52b541",
+  "content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "daily": [
+    {
+      "hash": "df89153a1154813636a8445a166b11da1aea9166f4b74bbbb625ee579f1b377e",
+      "invariants": "ok",
+      "minute": 44640
+    },
+    {
+      "hash": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+      "invariants": "ok",
+      "minute": 46080
+    }
+  ],
+  "day32_hash": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+  "endpoint_parity": true,
+  "executable_blake3": "ea73595c0b57869255b311f982473ed67fff2d88a930bf06644bdcf21b763f9b",
+  "expected_day32_hash": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+  "initial_invariants": "ok",
+  "limitations": "The preceding-minute state may change before the decision. It cannot establish the actual resolver cause; the indexed failed act establishes only the reported PartyFull failure.",
+  "results": [
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43210,
+            "player": 44,
+            "method": 11,
+            "turn": {
+              "action": {
+                "hunt": {
+                  "hours": 1
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 35,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 1894,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 44,
+          "location": 10,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 80736,
+            "members": [
+              44,
+              8489
+            ],
+            "occupied_and_pending": 2,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43209,
+        "target": {
+          "alive": true,
+          "id": 35,
+          "location": 12,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 80222,
+              "members": [
+                5372
+              ],
+              "occupied_and_pending": 3,
+              "pending_members": [
+                35,
+                1043
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 44,
+        "target": 35,
+        "time": 43210
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43266,
+            "player": 105,
+            "method": 11,
+            "turn": {
+              "action": {
+                "wait": {
+                  "minutes": 360
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 4929,
+                    "via": null
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 105,
+          "location": 7,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 80236,
+            "members": [
+              105,
+              7180
+            ],
+            "occupied_and_pending": 2,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43265,
+        "target": {
+          "alive": true,
+          "id": 4929,
+          "location": 7,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 80933,
+              "members": [
+                4538
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                4929
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 105,
+        "target": 4929,
+        "time": 43266
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43270,
+            "player": 85,
+            "method": 11,
+            "turn": {
+              "action": {
+                "wait": {
+                  "minutes": 360
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 4732,
+                    "via": null
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 85,
+          "location": 12,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 73256,
+            "members": [
+              85,
+              4587
+            ],
+            "occupied_and_pending": 2,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43269,
+        "target": {
+          "alive": true,
+          "id": 4732,
+          "location": 12,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 79030,
+              "members": [
+                733,
+                2842
+              ],
+              "occupied_and_pending": 3,
+              "pending_members": [
+                4732
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 85,
+        "target": 4732,
+        "time": 43270
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43270,
+            "player": 5,
+            "method": 46,
+            "turn": {
+              "action": {
+                "hunt": {
+                  "hours": 1
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 210,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 1645,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 5,
+          "location": 10,
+          "party": null,
+          "pending_in": []
+        },
+        "minute": 43269,
+        "target": {
+          "alive": true,
+          "id": 210,
+          "location": 12,
+          "party": null,
+          "pending_in": []
+        }
+      },
+      "selected": {
+        "player": 5,
+        "target": 210,
+        "time": 43270
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43270,
+            "player": 165,
+            "method": 11,
+            "turn": {
+              "action": {
+                "hunt": {
+                  "hours": 1
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 35,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 151,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 165,
+          "location": 10,
+          "party": null,
+          "pending_in": []
+        },
+        "minute": 43269,
+        "target": {
+          "alive": true,
+          "id": 35,
+          "location": 12,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 80222,
+              "members": [
+                5372
+              ],
+              "occupied_and_pending": 3,
+              "pending_members": [
+                35,
+                1043
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 165,
+        "target": 35,
+        "time": 43270
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43335,
+            "player": 115,
+            "method": 11,
+            "turn": {
+              "action": {
+                "wait": {
+                  "minutes": 360
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 151,
+                    "via": null
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 115,
+          "location": 12,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 76947,
+            "members": [
+              115,
+              1159,
+              1907
+            ],
+            "occupied_and_pending": 3,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43334,
+        "target": {
+          "alive": true,
+          "id": 151,
+          "location": 12,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81407,
+              "members": [
+                6848
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                151
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 115,
+        "target": 151,
+        "time": 43335
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43380,
+            "player": 30,
+            "method": 11,
+            "turn": {
+              "action": {
+                "wait": {
+                  "minutes": 360
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 162,
+                    "via": null
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 30,
+          "location": 10,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 77949,
+            "members": [
+              30,
+              3082
+            ],
+            "occupied_and_pending": 2,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43379,
+        "target": {
+          "alive": true,
+          "id": 162,
+          "location": 10,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81310,
+              "members": [
+                4027
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                162
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 30,
+        "target": 162,
+        "time": 43380
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43410,
+            "player": 2,
+            "method": 26,
+            "turn": {
+              "action": {
+                "hang-out": {
+                  "slot": 2
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 278,
+                    "via": null
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "friend",
+                    "to": 56,
+                    "via": 10
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "friend",
+                    "to": 278,
+                    "via": 10
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ],
+                [
+                  1,
+                  "target-unavailable"
+                ],
+                [
+                  2,
+                  "target-unavailable"
+                ]
+              ],
+              "action_failure": "not-allowed-here"
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 2,
+          "location": 6,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81235,
+              "members": [
+                866,
+                6241
+              ],
+              "occupied_and_pending": 3,
+              "pending_members": [
+                2
+              ],
+              "suspended": false
+            }
+          ]
+        },
+        "minute": 43409,
+        "target": {
+          "alive": true,
+          "id": 278,
+          "location": 6,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 80604,
+              "members": [
+                184,
+                2215,
+                5196
+              ],
+              "occupied_and_pending": 4,
+              "pending_members": [
+                278
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 2,
+        "target": 278,
+        "time": 43410
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43421,
+            "player": 171,
+            "method": 11,
+            "turn": {
+              "action": {
+                "wait": {
+                  "minutes": 360
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 4388,
+                    "via": null
+                  }
+                },
+                {
+                  "reply": {
+                    "accept": true,
+                    "message": 399192
+                  }
+                },
+                {
+                  "reply": {
+                    "accept": false,
+                    "message": 400362
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ],
+                [
+                  1,
+                  "not-at-location"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 171,
+          "location": 12,
+          "party": null,
+          "pending_in": []
+        },
+        "minute": 43420,
+        "target": {
+          "alive": true,
+          "id": 4388,
+          "location": 12,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81410,
+              "members": [
+                7198
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                4388
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 171,
+        "target": 4388,
+        "time": 43421
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 1,
+          "decision": {
+            "time": 43425,
+            "player": 128,
+            "method": 48,
+            "turn": {
+              "action": "explore",
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 11,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 1460,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  1,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 128,
+          "location": 46,
+          "party": null,
+          "pending_in": []
+        },
+        "minute": 43424,
+        "target": {
+          "alive": true,
+          "id": 1460,
+          "location": 52,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81555,
+              "members": [
+                8323
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                1460
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 128,
+        "target": 1460,
+        "time": 43425
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 0,
+          "decision": {
+            "time": 43458,
+            "player": 58,
+            "method": 11,
+            "turn": {
+              "action": {
+                "hunt": {
+                  "hours": 1
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 104,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 1395,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  0,
+                  "party-full"
+                ],
+                [
+                  1,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 58,
+          "location": 8,
+          "party": {
+            "active": true,
+            "capacity": 6,
+            "id": 81015,
+            "members": [
+              58,
+              783
+            ],
+            "occupied_and_pending": 2,
+            "pending_members": [],
+            "suspended": false
+          },
+          "pending_in": []
+        },
+        "minute": 43457,
+        "target": {
+          "alive": true,
+          "id": 104,
+          "location": 7,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 80776,
+              "members": [
+                1672
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                104
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 58,
+        "target": 104,
+        "time": 43458
+      },
+      "status": "matched"
+    },
+    {
+      "match_count": 1,
+      "matches": [
+        {
+          "act_index": 1,
+          "decision": {
+            "time": 43630,
+            "player": 50,
+            "method": 45,
+            "turn": {
+              "action": {
+                "hunt": {
+                  "hours": 1
+                }
+              },
+              "acts": [
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 815,
+                    "via": 0
+                  }
+                },
+                {
+                  "propose": {
+                    "proposal": "party-invite",
+                    "to": 5835,
+                    "via": 0
+                  }
+                }
+              ]
+            },
+            "report": {
+              "act_failures": [
+                [
+                  1,
+                  "party-full"
+                ]
+              ],
+              "action_failure": null
+            }
+          }
+        }
+      ],
+      "preceding_minute": {
+        "inviter": {
+          "alive": true,
+          "id": 50,
+          "location": 85,
+          "party": null,
+          "pending_in": []
+        },
+        "minute": 43629,
+        "target": {
+          "alive": true,
+          "id": 5835,
+          "location": 84,
+          "party": null,
+          "pending_in": [
+            {
+              "active": true,
+              "capacity": 6,
+              "id": 81787,
+              "members": [
+                8944
+              ],
+              "occupied_and_pending": 2,
+              "pending_members": [
+                5835
+              ],
+              "suspended": false
+            }
+          ]
+        }
+      },
+      "selected": {
+        "player": 50,
+        "target": 5835,
+        "time": 43630
+      },
+      "status": "matched"
+    }
+  ],
+  "seed": "603",
+  "valid": true
+}

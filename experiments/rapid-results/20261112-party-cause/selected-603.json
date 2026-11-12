@@ -1,0 +1,62 @@
+[
+  {
+    "player": 44,
+    "time": 43210,
+    "target": 35
+  },
+  {
+    "player": 105,
+    "time": 43266,
+    "target": 4929
+  },
+  {
+    "player": 85,
+    "time": 43270,
+    "target": 4732
+  },
+  {
+    "player": 5,
+    "time": 43270,
+    "target": 210
+  },
+  {
+    "player": 165,
+    "time": 43270,
+    "target": 35
+  },
+  {
+    "player": 115,
+    "time": 43335,
+    "target": 151
+  },
+  {
+    "player": 30,
+    "time": 43380,
+    "target": 162
+  },
+  {
+    "player": 2,
+    "time": 43410,
+    "target": 278
+  },
+  {
+    "player": 171,
+    "time": 43421,
+    "target": 4388
+  },
+  {
+    "player": 128,
+    "time": 43425,
+    "target": 1460
+  },
+  {
+    "player": 58,
+    "time": 43458,
+    "target": 104
+  },
+  {
+    "player": 50,
+    "time": 43630,
+    "target": 5835
+  }
+]
