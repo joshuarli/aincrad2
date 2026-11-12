@@ -136,6 +136,29 @@ pub fn recognise(program: &Program, world: &World, content: &Content) -> Result<
     a2_story::recognise(program, &typed_events(world, content, program)?)
 }
 
+struct ChronicleSource<'a> {
+    typist: Typist<'a>,
+    causes: crate::history::Causes<'a>,
+    reader: std::cell::RefCell<a2_model::chronicle::ChronicleReader<'a>>,
+}
+
+impl a2_story::EventSource for ChronicleSource<'_> {
+    fn len(&self) -> usize { self.typist.world.chronicle.len() }
+    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut reader = self.reader.borrow_mut();
+        let event = reader.get(ordinal).expect("an event source ordinal is within the chronicle");
+        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() };
+        std::borrow::Cow::Owned(self.typist.typed(event, causes))
+    }
+}
+
+/// Recognises the complete chronicle, including sealed events, constructing typed events on demand.
+/// Returns the same validation errors as recognition over the equivalent whole typed chronicle.
+pub fn recognise_chronicle(program: &Program, world: &World, content: &Content) -> Result<Vec<StoryMatch>, StoryError> {
+    let source = ChronicleSource { typist: Typist::new(world, content, program)?, causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
+    a2_story::recognise_source(program, &source)
+}
+
 /// What a recognised shape says in the life of one of its cast.
 #[derive(Clone, Debug)]
 pub struct StoryLine { pub player: PlayerId, pub pattern: u16, pub from: SimTime, pub to: SimTime, pub told: Told, pub evidence: Vec<EventId>, pub weight: u16 }
@@ -303,5 +326,48 @@ impl Teller<'_> {
             lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told, evidence, weight: self.program.definition.patterns[usize::from(pattern)].weight });
         }
         lines
+    }
+}
+
+#[cfg(test)]
+mod source_tests {
+    use super::*;
+    use a2_base::ids::{CommitmentId, LocationId};
+    use a2_protocol::{Reason, ReasonRef};
+    use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef};
+
+    #[test]
+    fn chronicle_source_matches_whole_oracle_and_errors() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content = a2_cardinal::compile(&root).unwrap();
+        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
+        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
+        let mut later = stage("later");
+        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
+        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, ..PatternDef::default() }];
+        let program = Program::build(definition).unwrap();
+        let mut whole = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
+        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
+        let mut events: Vec<_> = (0..9).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 10), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: vec![], item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect();
+        events[1].commitment = Some(CommitmentId(0));
+        events[4].commitment = Some(CommitmentId(0));
+        events[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
+        events[8].reasons = vec![Reason { reference: ReasonRef::Event(EventId(7)), weight: 1 }];
+        whole.chronicle = events.into();
+        let expected = recognise(&program, &whole, &content).unwrap();
+        assert!(!expected.is_empty());
+        assert!(expected.iter().any(|matched| matched.evidence.contains(&EventId(7)) && matched.evidence.iter().any(|id| id.0 < 7)));
+        assert_eq!(recognise_chronicle(&program, &whole, &content), Ok(expected.clone()));
+        let mut sealed = whole.clone();
+        sealed.chronicle.seal(3, |event| event.id == EventId(1));
+        sealed.chronicle.seal(7, |_| false);
+        assert_eq!(recognise_chronicle(&program, &sealed, &content), Ok(expected));
+        whole.chronicle[8].actors.clear();
+        let error = recognise(&program, &whole, &content).unwrap_err();
+        assert_eq!(recognise_chronicle(&program, &whole, &content), Err(error.clone()));
+        let mut sealed = whole.clone();
+        sealed.chronicle.seal(3, |event| event.id == EventId(1));
+        sealed.chronicle.seal(7, |_| false);
+        assert_eq!(recognise_chronicle(&program, &sealed, &content), Err(error));
     }
 }
