@@ -124,7 +124,8 @@
     {
       "id": "frontier-information-to-raid",
       "owner": "integrator; exposure usrw_941eedbc-a05e-4c10-a6bd-78c424c6ec63",
-      "status": "exposure-complete-next-probe-required",
+      "status": "known-call-exposure-603-606-unexposed",
+      "latest_evidence": "experiments/rapid-results/20261112-raid-call-exposure/plan.json",
       "classification": "knowledge-and-coordination",
       "hypothesis": "Qualified scouts/brokers miss current-boss recruitment because held boss beliefs stay stale after each fall.",
       "checkpoints": ["frontier-603","frontier-606"],

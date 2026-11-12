@@ -1,0 +1,13 @@
+.original_boss as $boss |
+[.samples[] | .minute as $minute | .actors[] | select(.alive) | . + {minute:$minute}] as $actors |
+{
+  seed,valid,checkpoint_hash,content_fingerprint,battle_fingerprint,cohort_size,original_boss,original_ask,deaths,daily,
+  sample_count:(.samples|length),
+  initial_qualifiers:([.samples[0].actors[]|select(.qualified)|.player]|unique),
+  ever_qualified:([$actors[]|select(.qualified)|.player]|unique),
+  ever_call_belief:([$actors[]|select((.calls|length)>0)|.player]|unique),
+  ever_reachable_call_belief:([$actors[]|select(any(.calls[];.confident_upcoming_reachable))|.player]|unique),
+  qualified_stale_reachable:([$actors[]|select(.qualified and .standing.boss != $boss and any(.calls[];.confident_upcoming_reachable))|.player]|unique),
+  observed_signup_commitment:([$actors[]|select((.signups|length)>0)|.player]|unique),
+  qualified_stale_call_samples:([$actors[] | select(.qualified and .standing.boss != $boss and any(.calls[];.confident_upcoming_reachable)) | {minute,player,level,location,standing,clear_goal,calls:[.calls[]|select(.confident_upcoming_reachable)|{organizer,meeting_minute:.meeting.value,meeting_confidence:.meeting.confidence,place:.location_belief.value,place_confidence:.location_belief.confidence,route_minutes,organizer_visible_here,open_for_organizer,exact_open_call}]}])
+}
