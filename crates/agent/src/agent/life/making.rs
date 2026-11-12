@@ -138,7 +138,7 @@ mod brewing_tests {
         // A forager with berries in their pantry, and someone here they hold to brew for a living.
         let mut forager = view();
         forager.me.larder.pantry = vec![Graded { kind: berries, grade: 2, qty: 10 }];
-        forager.here.players.push(a2_protocol::PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, group: None, asked_turnback: false, nerve_band: 0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        forager.here.players.push(a2_protocol::PerceivedPlayer {joining_party:None, mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, group: None, asked_turnback: false, nerve_band: 0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         let offer = |actor: &a2_protocol::Observation, content: &mut Content| { let seen = subjective(actor, content); makings_for_a_brewer(&Deliberation::new(&seen, content), content) };
         assert_eq!(offer(&forager, &mut content), None, "nobody here is known to brew");
         forager.relationships.push(a2_protocol::RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, player: PlayerId(7), affinity: 0, trust: 0, respect: 0, familiarity: a2_base::Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: Some(brewer_career) });

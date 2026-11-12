@@ -1211,7 +1211,7 @@ mod raid_preparation_tests {
         actor.mind.intention.as_mut().unwrap().utility = 800;
         actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Travel {to:LocationId(1)})].into();
         actor.me.raid = Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:PlayerId(1),members:vec![actor.me.id,PlayerId(1)],next_action:Some(Action::RestToHeal {hours:6})});
-        actor.here.players.push(PerceivedPlayer {player:PlayerId(1),group:Some(GroupId(0)),rank:Some(GuildRank::Leader),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:12,weapon:None,missing_parts:Vec::new(),party:None,raid:Some(RaidId(0)),hurt:Hurt {open:1,dressing:1,..Hurt::default()}});
+        actor.here.players.push(PerceivedPlayer {joining_party:None,player:PlayerId(1),group:Some(GroupId(0)),rank:Some(GuildRank::Leader),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:12,weapon:None,missing_parts:Vec::new(),party:None,raid:Some(RaidId(0)),hurt:Hurt {open:1,dressing:1,..Hurt::default()}});
         actor.here.inn.as_mut().unwrap().fee = 10;
         (content, actor)
     }
@@ -1634,7 +1634,7 @@ mod tests {
         let mut predecessor=content.bosses[0].clone();predecessor.id=BossId(1);predecessor.field=true;content.bosses.push(predecessor);
         let clear=FactRef {kind:fallen,a:1,b:0};
         actor.beliefs.push(BeliefStatus {fact:clear.clone(),value:1,..zone_belief(0,0)});
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None,asked_turnback:false,nerve_band:0,hurt:Default::default(),player:PlayerId(1),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None,asked_turnback:false,nerve_band:0,hurt:Default::default(),player:PlayerId(1),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
         let call=Act::AnnounceRaid {boss:BossId(0),at:actor.me.location,window:Window {start:SimTime(60),end:SimTime(360)}};
         let held=subjective(&actor,&mut content);
         let turn=finish_decision(&Deliberation::new(&held,&content),&content,vec![call.clone()],Action::Wait {minutes:60},false,true).0;
@@ -2036,7 +2036,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
         actor.here.life.stations = vec![forge()];
-        let other = |id: u32, missing: &[u16]| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
         actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
         assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
         actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
@@ -2402,7 +2402,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -2476,7 +2476,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&subjective(&actor,&mut content), &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location) });

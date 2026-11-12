@@ -45,7 +45,7 @@ pub use turn::{Gift, GroupLeaveReason, GroupStatus, BeltPlace, Care,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 49;
+pub const PROTOCOL_VERSION: u32 = 50;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

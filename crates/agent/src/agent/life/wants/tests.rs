@@ -47,7 +47,7 @@ fn brook() -> Brook {
 }
 
 fn seen(player: PlayerId) -> PerceivedPlayer {
-    PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Woman, age: 30, group: None, asked_turnback: false, nerve_band: 0, player, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new(), hurt: Default::default() }
+    PerceivedPlayer {joining_party:None, mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Woman, age: 30, group: None, asked_turnback: false, nerve_band: 0, player, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new(), hurt: Default::default() }
 }
 fn known(player: PlayerId, occupation: Option<CareerId>) -> RelationshipStatus {
     RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, player, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: Vec::new(), seen: None, dead: false, occupation }

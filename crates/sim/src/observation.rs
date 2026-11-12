@@ -189,7 +189,8 @@ impl World {
             Some(ids)=>for edge in ids.iter().map(|id|&self.content.edges[id.index()]) {take_way(edge);},
             None=>for edge in &self.content.edges {take_way(edge);},
         }
-        let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
+        let pending=self.pending_parties_for(&attended);
+        let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {joining_party:pending.iter().find_map(|(who,party)|(*who==p.id).then_some(*party)),mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
             vendors:match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
                 Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
                 None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
@@ -458,6 +459,24 @@ impl World {
 mod tests {
     use super::*;
     use a2_base::SimTime;
+
+    #[test]
+    fn visible_joiners_are_distinct_from_attached_party_members() {
+        let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());
+        let battle=a2_battle::BattlePack::default();let mut world=World::new(&content,&battle,1);
+        assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        let inspect=|world:&World|world.observe_state(PlayerId(2)).here.players.into_iter().find(|p|p.player==PlayerId(1)).unwrap();
+        let pending=inspect(&world);assert_eq!(pending.party,None);assert_eq!(pending.joining_party,Some(PartyId(0)));
+        let observation=world.observe_state(PlayerId(2));
+        assert_eq!(postcard::from_bytes::<Observation>(&postcard::to_allocvec(&observation).unwrap()).unwrap(),observation);
+        let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(inspect(&restored).joining_party,Some(PartyId(0)));
+        world.leave_party(PlayerId(1));assert_eq!(inspect(&world).joining_party,None);
+        let observation=world.observe_state(PlayerId(2));
+        assert_eq!(postcard::from_bytes::<Observation>(&postcard::to_allocvec(&observation).unwrap()).unwrap(),observation);
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();world.activate_party_joins(PartyId(0));
+        let joined=inspect(&world);assert_eq!(joined.party,Some(PartyId(0)));assert_eq!(joined.joining_party,None);
+    }
 
     #[test]
     fn battle_projection_preserves_local_status_and_observed_source_boundaries() {

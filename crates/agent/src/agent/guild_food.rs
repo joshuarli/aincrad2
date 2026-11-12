@@ -132,7 +132,7 @@ fn store_room(group:&GroupStatus,content:&Content,kind:ItemKindId)->bool {
         actor.me.larder.pantry=vec![Graded {kind:food,grade:2,qty:2}];
         let group=actor.me.group.as_mut().unwrap();
         group.guild.works=vec![GuildBuiltWork {kind:GuildWork::Mess,hall:DwellingId(0),lit:true,built:SimTime::ZERO}];
-        actor.here.players.push(PerceivedPlayer {player:PlayerId(1),group:Some(group.group),gender:a2_base::Gender::Man,age:20,level:1,weapon:None,party:None,raid:None,missing_parts:vec![],hurt:Default::default(),spouse:None,mark:Default::default(),rank:None,nerve_band:0,asked_turnback:false});
+        actor.here.players.push(PerceivedPlayer {joining_party:None,player:PlayerId(1),group:Some(group.group),gender:a2_base::Gender::Man,age:20,level:1,weapon:None,party:None,raid:None,missing_parts:vec![],hurt:Default::default(),spouse:None,mark:Default::default(),rank:None,nerve_band:0,asked_turnback:false});
         actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:food,buy_price:4,sell_price:1}],buyback:vec![],services:vec![]}];
         content.vendors.push(a2_content::VendorDef {id:VendorId(0),name:"Food shop".into(),location:actor.me.location,smith:false,stock:vec![a2_content::VendorStockDef {item:food,price:4}]});
         (content,actor,food)

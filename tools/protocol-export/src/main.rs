@@ -134,6 +134,21 @@ impl Parse for IdInput {
     }
 }
 
+struct MintedIdInput {
+    name: Ident,
+}
+
+impl Parse for MintedIdInput {
+    fn parse(input: syn::parse::ParseStream<'_>) -> syn::Result<Self> {
+        let _attrs = input.call(Attribute::parse_outer)?;
+        let name = input.parse()?;
+        input.parse::<Token![,]>()?;
+        let _: Ident = input.parse()?;
+        if !input.is_empty() { input.parse::<Token![,]>()?; }
+        Ok(Self { name })
+    }
+}
+
 struct ChoiceInput {
     name: Ident,
     variants: Vec<Ident>,
@@ -237,6 +252,17 @@ mod tests {
     #[test]
     fn workspace_root_fails_when_invocation_root_is_missing() {
         assert_eq!(workspace_root_from(None).unwrap_err(), "A2_PROTOCOL_EXPORT_ROOT is required");
+    }
+
+    #[test]
+    fn wire_model_includes_minted_item_ids() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+        let model=super::load_wire_model(root).unwrap();
+        let id=model.selected.get("ItemId").unwrap();
+        let super::DefinitionKind::Struct {fields,..}=&id.kind else {panic!("item id must be a struct")};
+        assert_eq!(fields.len(),1);
+        assert!(matches!(&fields[0].ty,syn::Type::Path(path) if path.path.is_ident("u32")));
+        assert!(id.attrs.transparent);
     }
 }
 
@@ -750,7 +776,7 @@ fn parse_source(
         if let Item::Macro(item) = item {
             if item.mac.path.is_ident("macro_rules") {
                 if let Some(name) = &item.ident {
-                    if matches!(name.to_string().as_str(), "contract" | "define_id" | "choices" | "listed") {
+                    if matches!(name.to_string().as_str(), "contract" | "define_id" | "define_minted_id" | "choices" | "listed") {
                         macro_policies.insert(name.to_string(), parse_macro_policy(name, &item.mac.tokens.to_string())?);
                     }
                 }
@@ -780,6 +806,11 @@ fn constant_function_value(block: &syn::Block) -> Option<String> {
 }
 
 fn source_item_is_selected(source: &str, item: &Item) -> bool {
+    if let Item::Macro(item)=item {
+        let name=item.mac.path.segments.last().map(|segment|segment.ident.to_string()).unwrap_or_default();
+        if source=="crates/base/src/ids.rs" && matches!(name.as_str(),"holds_no_ids"|"tuple_holds_ids")
+            || source=="crates/protocol/src/minted_ids.rs" && name=="holds_ids" {return false;}
+    }
     if source == "crates/server/src/pg.rs" || source.starts_with("crates/server/src/pg/") {
         return false;
     }
@@ -800,7 +831,7 @@ fn parse_macro_policy(name: &Ident, body: &str) -> Result<MacroPolicy> {
             deny_unknown_fields: body.contains("deny_unknown_fields"),
             ..MacroPolicy::default()
         },
-        "define_id" => MacroPolicy {
+        "define_id" | "define_minted_id" => MacroPolicy {
             serialize: body.contains("Serialize"),
             deserialize: body.contains("Deserialize"),
             transparent: body.contains("serde (transparent)"),
@@ -817,8 +848,11 @@ fn parse_macro_policy(name: &Ident, body: &str) -> Result<MacroPolicy> {
     if !policy.serialize || !policy.deserialize {
         return Err(format!("wire macro {name} must derive both Serialize and Deserialize"));
     }
-    if name == "define_id" && !policy.transparent {
+    if (name == "define_id" || name == "define_minted_id") && !policy.transparent {
         return Err("define_id must keep its transparent serde representation".into());
+    }
+    if name == "define_minted_id" && (!body.contains("pub u32") || !body.contains("serialize_u32")) {
+        return Err("define_minted_id must keep its u32 wire representation".into());
     }
     Ok(policy)
 }
@@ -882,6 +916,16 @@ fn parse_item(
                     insert_definition(definitions, Definition {
                         name: input.name.to_string(), attrs,
                         kind: DefinitionKind::Struct { fields: vec![WireField { name: None, ty: repr, attrs: SerdeAttrs::default() }], style: Style::Newtype },
+                        source: source.into(),
+                    })
+                }
+                "define_minted_id" => {
+                    let policy = macros.get("define_minted_id").ok_or_else(|| format!("define_minted_id invocation without a source definition in {source}"))?;
+                    let input = syn::parse2::<MintedIdInput>(item.mac.tokens).map_err(|error| format!("define_minted_id! in {source}: {error}"))?;
+                    let attrs = SerdeAttrs { transparent: policy.transparent, ..SerdeAttrs::default() };
+                    insert_definition(definitions, Definition {
+                        name: input.name.to_string(), attrs,
+                        kind: DefinitionKind::Struct { fields: vec![WireField { name: None, ty: syn::parse_quote!(u32), attrs: SerdeAttrs::default() }], style: Style::Newtype },
                         source: source.into(),
                     })
                 }

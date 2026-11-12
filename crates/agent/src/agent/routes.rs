@@ -687,7 +687,7 @@ pub fn willing_to_party_view(view: &AgentView<'_>, target: PlayerId) -> bool {
 pub(super) fn party_invite_available(view: &AgentView<'_>, target: PlayerId) -> bool {
     target != view.me.id && view.me.raid.is_none()
         && view.me.party.as_ref().is_none_or(|party| !party.suspended && party.members.len() < 6 && !party.members.contains(&target))
-        && view.here.players.iter().any(|player| player.player == target && player.party.is_none() && player.raid.is_none())
+        && view.here.players.iter().any(|player| player.player == target && player.party.is_none() && player.joining_party.is_none() && player.raid.is_none())
         && applied_proposal(view, target, &Proposal::PartyInvite).is_none()
         && !view.commitments.iter().any(|commitment| matches!(commitment.proposal, Proposal::PartyInvite)
             && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
@@ -1030,7 +1030,7 @@ mod tests {
         let mut content=weighing_pack();let mut actor=view();
         let smith=Some(CareerId(0));
         actor.relationships=vec![known(1,100,smith),known(2,100,smith)];
-        for raw in [1,2] {actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(raw),level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
+        for raw in [1,2] {actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(raw),level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
         let chosen=|actor:&Observation,content:&mut Content|{let held=subjective(actor,content);(best_smith(&held,content),material_seller(&held,content))};
         // Trusted alike, the lower of the two is who they go to, for tempering and for materials.
         assert_eq!(chosen(&actor,&mut content),(Some(PlayerId(1)),Some(PlayerId(1))));
@@ -1130,9 +1130,9 @@ mod tests {
         assert!(solo > 0);
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1), PlayerId(2)], next_action: None });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo, "a roster does not establish presence");
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(2), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(2), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
         assert_eq!(danger(&actor, &mut content, LocationId(1)), field);
         actor.me.party.as_mut().unwrap().suspended = true;
@@ -1178,8 +1178,8 @@ mod tests {
         let stranded = decide(&actor, &content);
         assert!(!stranded.acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })));
         assert!(!matches!(stranded.action, Action::Travel { to: LocationId(2) }));
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(u32::from(content.tuning.max_episode_minutes)) }), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
@@ -1377,7 +1377,7 @@ mod tests {
         content.tuning.encounter_group_danger_cap = 1;
         let mut actor = view();
         let alone = risk(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(1));
-        let companion = |id: u32| PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() };
+        let companion = |id: u32| PerceivedPlayer {joining_party:None, mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() };
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1), PlayerId(2)], next_action: None });
         actor.here.players = vec![companion(1)];
         assert_eq!(risk(&Deliberation::new(&subjective(&actor, &mut content), &content), &content, LocationId(1)), alone, "a pair is no pack");
@@ -1511,11 +1511,11 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.beliefs.clear();
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         let supplier = PlayerId(2);
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: supplier, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         let mut stale = zone_belief(1, 4);
         stale.confidence = Permille::new(100);
         stale.source = BeliefSource::Told { source: supplier };

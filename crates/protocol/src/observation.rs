@@ -618,6 +618,8 @@ contract! {
         /// The kinds of made part that would stand in for what is plainly gone with nothing worn in its place.
         pub missing_parts: Vec<ItemKindId>,
         pub party: Option<PartyId>,
+        #[serde(default)]
+        pub joining_party: Option<PartyId>,
         pub raid: Option<RaidId>,
         /// What is plain to see of the state they are in.
         pub hurt: Hurt,

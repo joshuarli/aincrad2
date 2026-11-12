@@ -76,7 +76,7 @@ mod tests {
     fn native_pacts_use_the_posted_leader_and_a_held_friendship() {
         let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);company.guild.rank=GuildRank::Leader;actor.me.group=Some(company);actor.relationships.push(relationship(PlayerId(3),500));
         actor.me.registry=Some(RegistryStatus {reviews:Vec::new(),day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(PlayerId(3)),group:GroupId(1),name:"Partner".into(),level:4,prestige:20,red:false}]});
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:PlayerId(3),level:3,weapon:None,party:None,raid:None,group:Some(GroupId(1)),missing_parts:Vec::new(),hurt:Default::default(),nerve_band:0,asked_turnback:false});
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:PlayerId(3),level:3,weapon:None,party:None,raid:None,group:Some(GroupId(1)),missing_parts:Vec::new(),hurt:Default::default(),nerve_band:0,asked_turnback:false});
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::Propose {to:PlayerId(3),proposal:Proposal::GuildPact {group:GroupId(1),until:SimTime(7*a2_base::time::MINUTES_PER_DAY)},via:None}]);
         content.agent_scoring.guild_offer_days=3;

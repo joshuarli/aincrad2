@@ -75,6 +75,7 @@
     "weapon": null,
     "missing_parts": [],
     "party": null,
+    "joining_party": 4,
     "raid": null,
     "hurt": {
       "bleeding": false,

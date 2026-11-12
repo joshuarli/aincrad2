@@ -590,7 +590,7 @@ mod tests {
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None, unproductive_training: Vec::new() },
-            here: LocalPerception {crime:Default::default(), location, inn: None, players: vec![PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
+            here: LocalPerception {crime:Default::default(), location, inn: None, players: vec![PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife {tavern:None, soup_kitchens: Vec::new(), counters: Vec::new(), care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default(), game: Vec::new(), songs: Vec::new() } },
             last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(), fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,
                 confidence: Permille::ONE, source: BeliefSource::Observed, learned: SimTime::ZERO, last_confirmed: SimTime::ZERO, hops: 0 }],
@@ -845,7 +845,7 @@ mod tests {
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
         view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
-        view.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
+        view.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
         let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1],PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
         view.relationships[0].affinity = -20;view.relationships[0].trust=20;assert_eq!(offers(&view,&content,42).len(),2);
@@ -886,7 +886,7 @@ mod tests {
         let (mut content, mut view) = fixture();
         // Someone here is known to be dead: no offer is made to them.
         view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
-        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         view.here.players.push(view.here.players[0].clone());
         for id in (500..=1500).rev() {
             view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
@@ -954,7 +954,7 @@ mod tests {
         }
         for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
-        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
             view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
@@ -991,7 +991,7 @@ mod tests {
         }
         for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
-        view.here.players = (1..=3).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=3).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         // Three people here are known by their trade, and two friends elsewhere by theirs.
         for (player, career) in [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1)] {
             view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
@@ -1013,7 +1013,7 @@ mod tests {
     fn role_requirements_filter_the_sample_without_replacing_rejected_candidates() {
         let (mut content, mut view) = fixture();
         content.storylets[0].roles[0].requires.push("trustworthy".into());
-        view.here.players = (1..=1000).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=1000).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let selected: Vec<_> = {
             let borrowed = AgentView::from_observation(&view);
             let index = CandidateIndex::new(&borrowed, &content);
@@ -1033,7 +1033,7 @@ mod tests {
         let (mut content, mut view) = fixture();
         let witness = content.storylets[0].roles[0].clone();
         content.storylets[0].roles.push(witness);
-        view.here.players = (1..=100_000).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=100_000).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), MATCHES_PER_STORYLET);
         assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1] != offer.cast[2]));
@@ -1043,7 +1043,7 @@ mod tests {
     #[test]
     fn crowded_offer_casts_sample_beyond_the_lowest_player_ids() {
         let (content, mut view) = fixture();
-        view.here.players = (1..=100).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=100).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), CANDIDATES_PER_ROLE);
         assert!(matches.iter().any(|offer| offer.cast[1].0 > 16));
@@ -1057,7 +1057,7 @@ mod tests {
     #[test]
     fn local_cast_limit_applies_independently_to_each_storylet() {
         let (mut content, mut view) = fixture();
-        view.here.players = (1..=20).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in 1..5 {
             let mut declaration = content.storylets[0].clone();
             declaration.id = StoryletId(id);
@@ -1075,7 +1075,7 @@ mod tests {
         let mut witness = content.storylets[0].roles[0].clone();
         witness.name = "witness".into();
         content.storylets[0].roles.push(witness);
-        view.here.players = (1..=20).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), MATCHES_PER_STORYLET);
         assert!(matches.iter().all(|offer| offer.cast.len() == 3 && offer.cast[1] != offer.cast[2]));
@@ -1089,7 +1089,7 @@ mod tests {
         let (mut content, mut view) = fixture();
         let witness = content.storylets[0].roles[0].clone();
         content.storylets[0].roles.push(witness);
-        view.here.players = (1..=20).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
+        view.here.players = (1..=20).map(|id| PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         let matches = offers(&view, &content, 42);
         assert_eq!(matches.len(), MATCHES_PER_STORYLET);
         for offer in &matches {
@@ -1125,7 +1125,7 @@ mod tests {
     fn two_listeners(told_first: bool) -> (Content, Observation) {
         let (mut content, mut view) = fixture();
         content.tuning.presumed_limit = 4;
-        let second = PerceivedPlayer { player: PlayerId(2), ..view.here.players[0].clone() };
+        let second = PerceivedPlayer {joining_party:None, player: PlayerId(2), ..view.here.players[0].clone() };
         view.here.players.push(second);
         for player in [1, 2] {
             let presumed = if told_first && player == 1 { vec![a2_protocol::Presumed { what: a2_protocol::PresumedWhat::Fact { fact: view.beliefs[0].fact.clone(), value: view.beliefs[0].value }, when: SimTime::ZERO }] } else { Vec::new() };

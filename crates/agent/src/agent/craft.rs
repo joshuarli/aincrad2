@@ -467,7 +467,7 @@ mod tests {
     }
     fn made(item: u32, kind: ItemKindId) -> InventoryEntry { InventoryEntry { item: Some(ItemId(item)), kind, qty: 1, plus: 0, durability: 100, grade: 3 } }
     fn armed(player: u32, kind: ItemKindId) -> PerceivedPlayer {
-        PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(player), level: 3, weapon: Some(EquipmentStatus { item: ItemId(90 + player), kind, plus: 0, durability: 100, grade: 0 }), party: None, raid: None, missing_parts: Vec::new() }
+        PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(player), level: 3, weapon: Some(EquipmentStatus { item: ItemId(90 + player), kind, plus: 0, durability: 100, grade: 0 }), party: None, raid: None, missing_parts: Vec::new() }
     }
 
     #[test]

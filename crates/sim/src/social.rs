@@ -457,6 +457,9 @@ impl WaitingParties {
 }
 
 impl World {
+    pub(crate) fn pending_parties_for(&self,seen:&[PlayerId])->Vec<(PlayerId,PartyId)> {
+        self.waiting_parties.listed(&self.parties).flat_map(|party|party.pending_members.iter().filter(|id|seen.binary_search(id).is_ok()).map(|id|(*id,party.id))).collect()
+    }
     /// Whether `player` is waiting to join a party.
     pub(crate) fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
     pub(crate) fn file_waiting_parties(&mut self) {if self.waiting_parties.unfiled(&self.parties) {let parties=&self.parties;self.waiting_parties.file(parties);}}

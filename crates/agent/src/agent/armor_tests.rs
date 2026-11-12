@@ -177,7 +177,7 @@ fn armor_slots_passing_purchase_keeps_newly_accepted_date_and_wedding_fees() {
         let recipe=super::fixtures::recipe(&mut content,a2_content::Made::Item(helmet),0);
         actor.here.life.stations.push(StationQuote {station:a2_base::Station::Forge,fee:10,shift:0});
         actor.mind.intention=None;
-        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,player:PlayerId(1),gender:a2_base::Gender::Woman,age:20,spouse:None,
+        actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,player:PlayerId(1),gender:a2_base::Gender::Woman,age:20,spouse:None,
             level:3,group:None,nerve_band:0,asked_turnback:false,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),affinity:300,trust:300,respect:0,familiarity:Permille::ONE,
             friend:true,memories:vec![],seen:None,dead:false,occupation:None});

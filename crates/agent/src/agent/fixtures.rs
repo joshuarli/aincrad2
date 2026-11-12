@@ -177,7 +177,7 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     content.goals[0].methods.push(MethodId(1));
     let mut actor = view();
     actor.me.level = 8;
-    actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     for (kind, value) in [(3, 120), (4, 0)] {
         actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 1 }, value, ..zone_belief(0, 0) });
     }
@@ -217,7 +217,7 @@ pub(super) fn dungeon_scout_fixture() -> (Content, Observation) {
     actor.me.level = 8;
     actor.beliefs[1].value = 6;
     actor.me.explored_locations.push(LocationId(1));
-    actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.here.players.push(PerceivedPlayer {joining_party:None,mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     actor.mind = review(&actor, &content);
     (content, actor)
 }

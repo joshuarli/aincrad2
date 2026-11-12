@@ -808,7 +808,7 @@ mod tests {
     }
 
     fn standing_here(actor: &mut Observation, player: PlayerId) {
-        actor.here.players.push(PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 30, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {joining_party:None, mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 30, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     }
 
     #[test]
@@ -1170,7 +1170,7 @@ mod tests {
     }
 
     fn seen(id: u32) -> PerceivedPlayer {
-        PerceivedPlayer { player: PlayerId(id), group: None, gender: a2_base::Gender::Man, age: 20, level: 1, weapon: None, party: None, raid: None, missing_parts: vec![], hurt: Default::default(), spouse: None, mark: Default::default(), rank: None, nerve_band: 0, asked_turnback: false }
+        PerceivedPlayer {joining_party:None, player: PlayerId(id), group: None, gender: a2_base::Gender::Man, age: 20, level: 1, weapon: None, party: None, raid: None, missing_parts: vec![], hurt: Default::default(), spouse: None, mark: Default::default(), rank: None, nerve_band: 0, asked_turnback: false }
     }
     fn known(id: u32, affinity: i16) -> RelationshipStatus {
         RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, player: PlayerId(id), affinity, trust: 0, respect: 0, familiarity: Permille::new(100), friend: false, seen: None, dead: false, occupation: None, memories: Vec::new() }

@@ -109,7 +109,7 @@ mod tests {
         assert!(chosen.is_empty());
     }
     fn present(id:u32,level:u8)->PerceivedPlayer {
-        PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(id),level,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()}
+        PerceivedPlayer {joining_party:None,rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(id),level,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()}
     }
     fn tie(id:u32,affinity:i16,friend:bool)->RelationshipStatus {
         RelationshipStatus {reliability:[0;4],routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(id),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend,memories:Vec::new(),seen:None,dead:false,occupation:None}
@@ -211,7 +211,7 @@ mod tests {
     }
     #[test]
     fn refusing_a_much_stronger_duel_requires_no_hidden_opponent_build() {
-        let mut content=fixtures::pack();content.violence.equal_strength=1500;let mut observation=fixtures::view();observation.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(1),level:10,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()});
+        let mut content=fixtures::pack();content.violence.equal_strength=1500;let mut observation=fixtures::view();observation.here.players.push(PerceivedPlayer {joining_party:None,rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(1),level:10,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()});
         let view=fixtures::subjective(&observation,&mut content);
         assert!(duel_value(&view,&content,PlayerId(1),DuelTerms::FirstBlood)<0);
     }

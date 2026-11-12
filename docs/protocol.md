@@ -130,7 +130,7 @@ Native and external controllers share one local attention limit on strangers
 not make anyone visible.
 
 A visible person shows level, age, gender, equipped weapon, parts plainly gone, the
-state of their wounds, party, raid and band or guild ids with any guild rank, a spouse,
+state of their wounds, party, any party they are joining, raid and band or guild ids with any guild rank, a spouse,
 a crime mark and how their nerve looks (a band, and whether they have asked to turn
 back). Nothing reveals distant players, other rosters or private intentions.
 

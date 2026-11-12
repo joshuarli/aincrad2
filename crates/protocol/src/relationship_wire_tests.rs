@@ -16,7 +16,10 @@ fn relationship_identity_and_evidence_roundtrip_without_implicit_identity() {
     assert!(serde_json::from_str::<Gender>("\"unknown\"").is_err());
     let present:PerceivedPlayer=serde_json::from_value(json["present"].clone()).unwrap();
     assert_eq!((present.gender,present.age,present.spouse),(Gender::Woman,22,Some(PlayerId(1))));
+    assert_eq!(present.joining_party,Some(PartyId(4)));
     assert_eq!(serde_json::to_value(&present).unwrap(),json["present"]);
+    let mut older=json["present"].clone();older.as_object_mut().unwrap().remove("joining_party");
+    assert_eq!(serde_json::from_value::<PerceivedPlayer>(older).unwrap().joining_party,None);
     for field in ["gender","age"] {
         let mut missing=json["present"].clone();missing.as_object_mut().unwrap().remove(field);
         assert!(serde_json::from_value::<PerceivedPlayer>(missing).is_err(),"{field}");

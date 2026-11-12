@@ -1251,6 +1251,7 @@ export interface PerceivedPlayer {
   readonly "weapon"?: EquipmentStatus | null;
   readonly "missing_parts": ReadonlyArray<ItemKindId>;
   readonly "party"?: PartyId | null;
+  readonly "joining_party"?: PartyId | null;
   readonly "raid"?: RaidId | null;
   readonly "hurt": Hurt;
 }
@@ -1705,7 +1706,7 @@ export interface Window {
 }
 
 export const wireLimits = {
-  PROTOCOL_VERSION: 49,
+  PROTOCOL_VERSION: 50,
   MAX_ACTS_PER_TURN: 32,
   MAX_COMMAND_BYTES: 65536,
   MAX_PENDING: 1024,
@@ -1941,7 +1942,7 @@ export const wireSchemas = {
   PastimeDone: { kind: "object", fields: [{ name: "pastime", required: true, schema: { kind: "reference", name: "PastimeId" } }, { name: "day", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }], denyUnknownFields: false },
   PastimeId: { kind: "integer", minimum: 0, maximum: 65535 },
   PastimeOffer: { kind: "object", fields: [{ name: "pastime", required: true, schema: { kind: "reference", name: "PastimeId" } }, { name: "fee", required: true, schema: { kind: "integer", minimum: 0, maximum: 4294967295 } }, { name: "comfort", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }], denyUnknownFields: false },
-  PerceivedPlayer: { kind: "object", fields: [{ name: "spouse", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PlayerId" } } }, { name: "mark", required: true, schema: { kind: "reference", name: "Mark" } }, { name: "group", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "GroupId" } } }, { name: "rank", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "GuildRank" } } }, { name: "nerve_band", required: false, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "asked_turnback", required: false, schema: { kind: "boolean" } }, { name: "player", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "gender", required: true, schema: { kind: "reference", name: "Gender" } }, { name: "age", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "level", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "weapon", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EquipmentStatus" } } }, { name: "missing_parts", required: true, schema: { kind: "array", items: { kind: "reference", name: "ItemKindId" } } }, { name: "party", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PartyId" } } }, { name: "raid", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "RaidId" } } }, { name: "hurt", required: true, schema: { kind: "reference", name: "Hurt" } }], denyUnknownFields: false },
+  PerceivedPlayer: { kind: "object", fields: [{ name: "spouse", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PlayerId" } } }, { name: "mark", required: true, schema: { kind: "reference", name: "Mark" } }, { name: "group", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "GroupId" } } }, { name: "rank", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "GuildRank" } } }, { name: "nerve_band", required: false, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "asked_turnback", required: false, schema: { kind: "boolean" } }, { name: "player", required: true, schema: { kind: "reference", name: "PlayerId" } }, { name: "gender", required: true, schema: { kind: "reference", name: "Gender" } }, { name: "age", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "level", required: true, schema: { kind: "integer", minimum: 0, maximum: 255 } }, { name: "weapon", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "EquipmentStatus" } } }, { name: "missing_parts", required: true, schema: { kind: "array", items: { kind: "reference", name: "ItemKindId" } } }, { name: "party", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PartyId" } } }, { name: "joining_party", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "PartyId" } } }, { name: "raid", required: false, schema: { kind: "nullable", value: { kind: "reference", name: "RaidId" } } }, { name: "hurt", required: true, schema: { kind: "reference", name: "Hurt" } }], denyUnknownFields: false },
   Permille: { kind: "integer", minimum: 0, maximum: 1000 },
   PlanMode: { kind: "enum", variants: [{ name: "live-intervention", shape: { kind: "unit" } }, { name: "authorized-autonomy", shape: { kind: "unit" } }, { name: "seek-safety", shape: { kind: "unit" } }], denyUnknownFields: false },
   PlayerId: { kind: "integer", minimum: 0, maximum: 4294967295 },
