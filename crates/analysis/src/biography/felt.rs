@@ -29,8 +29,7 @@ impl Context<'_> {
         if line.tally {return None;}
         let kind=line.evidence.first().and_then(|id|self.event_kind(*id))?;
         if !self.reaction_kind(kind) {return None;}
-        let lead=self.lead(line)?;
-        self.own.felt_of(self.content,player,&lead)
+        self.own.lead_felt(player,*line.evidence.first()?)
             .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
     }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.
@@ -79,6 +78,75 @@ impl Context<'_> {
             Felt::Strain {to,cause,..}=>self.template("felt-strain",&[("{level}",self.content.nerve.levels[usize::from(to)-1].title.as_str().into()),("{cause}",cause_phrase(cause))]),
             Felt::Steadied {by,..}=>self.template(&named("felt-steadied"),&[("{other}",self.player(by))]),
             Felt::Eased {cause,..}=>self.template(&named("felt-eased"),&[("{cause}",cause_phrase(cause))]),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::RefCell;
+    use a2_base::{SimTime,ids::LocationId};
+    use a2_content::runtime::ChronicleName;
+    use a2_sim::state::ChronicleEvent;
+    use crate::{biography::{self,Context},highlights,history};
+
+    #[test]
+    fn own_reaction_feelings_match_reader_and_need_no_segment_reopen() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=3;
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let rung=content.nerve.levels.iter().map(|level|i32::from(level.at)).find(|at|*at>0).unwrap();
+        let event=|id,time,name,actors:Vec<PlayerId>,value,second|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.runtime.chronicle(name).unwrap(),actors,location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value,second,expedition:None};
+        use ChronicleName::*;
+        whole.chronicle=vec![
+            event(0,10,NerveStrained,vec![PlayerId(0)],rung,Some(0)),
+            event(1,10,Broke,vec![PlayerId(0),PlayerId(0)],0,Some(0)),
+            event(2,10,Held,vec![PlayerId(1),PlayerId(0)],0,Some(0)),
+            event(3,10,Grief,vec![PlayerId(0),PlayerId(1)],0,None),
+            event(4,9,Heartened,vec![PlayerId(1),PlayerId(0)],0,None),
+            event(5,11,Confided,vec![PlayerId(0),PlayerId(1)],0,None),
+            event(6,12,NerveEased,vec![PlayerId(0)],0,Some(0)),
+            event(7,12,Broke,vec![PlayerId(2)],0,None),
+            event(8,12,Held,vec![PlayerId(0)],0,Some(0)),
+            event(9,12,BossAttempt,vec![PlayerId(0)],0,None),
+        ].into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(5,|event|event.id==EventId(3));sealed.chronicle.seal(10,|_|false);
+        let mut sparse=whole.clone();sparse.chronicle[9].id=EventId(50);
+        let mut sparse_sealed=sparse.clone();sparse_sealed.chronicle.seal(5,|_|false);sparse_sealed.chronicle.seal(10,|_|false);
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(3);shifted.chronicle[3].id=EventId(1);shifted.chronicle[9].id=EventId(50);
+        let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(5,|_|false);shifted_sealed.chronicle.seal(10,|_|false);
+        let mut shifted_kept=shifted.clone();shifted_kept.chronicle.seal(5,|event|event.id==EventId(1));shifted_kept.chronicle.seal(10,|_|false);
+        let mut duplicate=whole.clone();duplicate.chronicle[1].id=EventId(3);duplicate.chronicle[2].id=EventId(3);
+        let mut duplicate_sealed=duplicate.clone();duplicate_sealed.chronicle.seal(5,|event|event.id==EventId(3));duplicate_sealed.chronicle.seal(10,|_|false);
+        for source in [&whole,&sealed,&sparse,&sparse_sealed,&shifted,&shifted_sealed,&shifted_kept,&duplicate,&duplicate_sealed] {
+            let recall=vec![BTreeSet::new();source.players.len()];let cognition=hashbrown::HashMap::new();
+            let histories=vec![Vec::new();source.players.len()];
+            let all:Vec<_>=source.chronicle.held(..).map(|event|event.into_owned()).collect();
+            for omit_causes in [false,true] {
+                let mut templates:hashbrown::HashMap<_,_>=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+                if omit_causes {templates.retain(|name,_|!name.starts_with("felt-cause-"));}
+                let context=Context {life_context:biography::LifeContext::new(source,&content),nerve:biography::nerve::NerveIndex::read(source,&content),promise_outcomes:biography::fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:biography::work::Ledgers::read(source,&content),outings:crate::outings::Outings::new(source,&content),couples:biography::couple::Couples::new(source,&content),floor:i32::MIN,reads:biography::reading_kinds(&content),cognition:&cognition};
+                let mut found=0;
+                for person in (0..3).map(PlayerId) {
+                    let own=highlights::OwnEvents::new(all.iter().filter(|event|event.actors.contains(&person)));
+                    for id in (0..11).chain([50,u32::MAX]) {
+                        for tally in [false,true] {
+                            let line=BiographyLine {from:SimTime(10),to:SimTime(10),text:String::new(),mentions:Vec::new(),evidence:vec![EventId(id)],tally,felt:None};
+                            let expected=if tally {None} else {source.chronicle.reader().get(id as usize).filter(|event|event.id==EventId(id)).filter(|event|context.reaction_kind(event.kind)).and_then(|event|highlights::felt_of(&content,person,&own,event)).filter(|felt|felt.cause().is_none_or(|cause|context.has(&format!("felt-cause-{}",content.stress_causes[cause.index()].name))))};
+                            if std::ptr::eq(source,&whole)&&person==PlayerId(0)&&id==1&&!tally {assert_eq!(expected.is_some(),!omit_causes);}
+                            if std::ptr::eq(source,&shifted_kept)&&person==PlayerId(0)&&id==1&&!tally {assert!(matches!(expected,Some(Felt::Mourned {of:PlayerId(1),event:EventId(1),..})));}
+                            if std::ptr::eq(source,&shifted_sealed)&&id==1 {assert_eq!(expected,None);}
+                            found+=usize::from(expected.is_some());
+                            let _borrow=context.reader.borrow();
+                            assert_eq!(context.own_felt(person,&line),expected,"id={id} person={person:?} tally={tally} omitted={omit_causes} sealed={}",source.chronicle.is_sealed());
+                        }
+                    }
+                }
+                assert!(found>0,"the oracle must exercise recorded feelings");
+                let empty=BiographyLine {from:SimTime(10),to:SimTime(10),text:String::new(),mentions:Vec::new(),evidence:Vec::new(),tally:false,felt:None};
+                assert_eq!(context.own_felt(PlayerId(0),&empty),None);
+            }
         }
     }
 }
