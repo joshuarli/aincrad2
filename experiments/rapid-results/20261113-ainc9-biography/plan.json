@@ -152,5 +152,18 @@
     "semantic_parity_required": true,
     "large_run_and_full_batch_gate_required_for_promotion": true,
     "verdict": "pending"
+  },
+  "retained_parity": {
+    "reproducer": "retained-parity.patch",
+    "patch_sha256": "510861d0dfeda4affc00a1b67c7e0ecce864f2689f500aecac08b934eebe372c",
+    "test": "stories::source_tests::retained_edit_changes_sealed_recognition_from_unsealed_baseline",
+    "test_result": "1 passed: the test confirms differing results",
+    "edit": "change a retained sealed death event actor via IndexMut",
+    "whole_unsealed_matches": 1,
+    "sealed_reader_matches": 0,
+    "contract": "architecture describes append-only chronicles and STORY describes immutable payloads; public retained-event mutation remains possible",
+    "production_reachability": "post-seal mutation not established",
+    "error_order_risk": "source-traced: typed_events converts all events before story validation, while streaming conversion and validation interleave; no reproducer yet",
+    "verdict": "unresolved parity discrepancy; batch switch remains unaccepted"
   }
 }

@@ -1,0 +1,36 @@
+diff --git a/crates/analysis/src/stories.rs b/crates/analysis/src/stories.rs
+index 1f8f7aca0..69396f9ea 100644
+--- a/crates/analysis/src/stories.rs
++++ b/crates/analysis/src/stories.rs
+@@ -417,6 +417,31 @@ mod source_tests {
+     use a2_protocol::{Reason, ReasonRef};
+     use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef, ToldDef};
+
++    #[test]
++    fn retained_edit_changes_sealed_recognition_from_unsealed_baseline() {
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let content = a2_cardinal::compile(&root).unwrap();
++        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
++        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
++        let mut later = stage("later");
++        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
++        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, ..PatternDef::default() }];
++        let program = Program::build(definition).unwrap();
++        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
++        assert!(sealed.players.len() > 1);
++        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
++        sealed.chronicle = (0..2).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: if id == 1 { vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }] } else { vec![] }, item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect::<Vec<_>>().into();
++        sealed.chronicle.seal(2, |event| event.id == EventId(0));
++        sealed.chronicle[0].actors[0] = PlayerId(1);
++
++        let mut whole = sealed.clone();
++        whole.chronicle.unseal();
++        let baseline = recognise(&program, &whole, &content).unwrap();
++        let candidate = recognise_chronicle(&program, &sealed, &content).unwrap();
++        assert_eq!(baseline.len(), 1);
++        assert!(candidate.is_empty());
++    }
++
+     #[test]
+     fn chronicle_source_matches_whole_oracle_and_errors() {
+         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
