@@ -245,8 +245,38 @@
     "screen_minimum_cpu_improvement_percent": 0.5,
     "semantic_parity_required": true,
     "large_run_and_full_batch_gate_required_for_promotion": true,
-    "verdict": "pending",
-    "review": "no demonstrated source-level decode or admission-limit defect; full corruption, peak RSS, feature graph and end-to-end performance remain unverified"
+    "verdict": "not promoted: did not meet predeclared 0.5% CPU improvement",
+    "review": "no demonstrated source-level decode or admission-limit defect; full corruption, peak RSS, feature graph and end-to-end performance remain unverified",
+    "screen": {
+      "order": [
+        "sealed",
+        "in-place",
+        "sealed"
+      ],
+      "cpu_seconds": [
+        106.54,
+        107.63,
+        106.18
+      ],
+      "wall_seconds": [
+        106.80,
+        108.16,
+        106.27
+      ],
+      "measurement_peak_kib": [
+        1022880,
+        1028160,
+        1021600
+      ],
+      "cpu_change_vs_control_mean_percent": 1.1941,
+      "all_readiness_checks_passed": true,
+      "non_timing_outputs_equal": true,
+      "binary_bytes": {
+        "sealed": 39961368,
+        "in_place": 39967512
+      },
+      "note": "One bracketed screen, not a conclusive regression estimate."
+    }
   },
   "positional_story": {
     "patch": "positional-story.patch",
