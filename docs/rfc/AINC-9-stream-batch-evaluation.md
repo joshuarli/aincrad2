@@ -47,6 +47,10 @@ The candidate is not accepted
 while that regression remains. A separate 10,000-person whole-log diagnostic
 peaked at 4.2 GiB during simulation and 14.4 GiB during measurement; its timing overlapped
 other work and does not satisfy a speed gate.
+The same five pairs recorded median story-recognition wall times of 0.557 s for the
+whole-log path and 1.607 s for the candidate; the paired increase ranged from 1.027 s
+to 1.066 s. This timer excludes the baseline's preceding unseal and does not measure
+the rest of batch processing or CPU time.
 The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
 columns and was stopped during measurement after repeated segment reads were sampled;
 its 5.2 GiB measurement peak is partial. With a fixed 1 GiB cap, a later intermediate
