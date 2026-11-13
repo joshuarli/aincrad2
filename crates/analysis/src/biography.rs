@@ -86,9 +86,12 @@ impl BiographyIndex {
         Self::build_with_clears(world,content,scores,stories,promoted,floor,shape,indices,None)
     }
     fn build_with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs,clears:Option<&[crate::floors::Clear]>)->Self {
-        let BiographyInputs {facts,ledgers,nerve,own,evidence}=indices;
+        let BiographyInputs {facts,ledgers,nerve,own,evidence,recall}=indices;
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
-        let recall=notability::top_stakes_events_by_person(world,content,scores);
+        let recall=match recall {
+            BiographyRecall::Shared(events)=>events.finish(scores),
+            #[cfg(test)] BiographyRecall::Separate=>notability::previous_top_stakes_events_by_person(world,content,scores),
+        };
         let causes=history::Causes::over(world,shape);
         let (cognition,life_context,promise_outcomes)=match evidence {
             BiographyEvidence::Shared {life,wanted}=>{
@@ -313,7 +316,8 @@ impl CandidateFacts {
     }
 }
 enum BiographyEvidence {Shared {life:LifeContextBuilder,wanted:fare::PromiseWanted},#[cfg(test)] Separate}
-struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence}
+enum BiographyRecall {Shared(notability::RecallEvents),#[cfg(test)] Separate}
+struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence,recall:BiographyRecall}
 impl BiographyInputs {
     fn read(world:&World,content:&Content)->Self {
         let mut facts=CandidateFactsBuilder::new(world.players.len());
@@ -322,6 +326,7 @@ impl BiographyInputs {
         let mut own=highlights::FeelingBuilder::new(world.players.len());
         let mut life=LifeContextBuilder::new(world);
         let mut wanted=fare::PromiseWanted::default();
+        let mut recall=notability::RecallEvents::new(world.players.len(),world.chronicle.len());
         let mut invalid_kind=None;let mut invalid_named_kind=None;
         for (position,event) in world.chronicle.held(..).enumerate() {
             facts.push(content,position,&event);
@@ -335,15 +340,16 @@ impl BiographyInputs {
                 own.push(content,&world.chronicle,position,&event);
                 life.push(content,position,&event);
                 wanted.push(content,&event);
+                recall.push(world,content,position,&event,notability::RecallActorOrder::FirstSeen);
             }
         }
         let facts=facts.finish();
         if let Some(kind)=invalid_named_kind.or(invalid_kind) {let _=&content.chronicle_kinds[kind.index()];}
-        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted}}
+        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted},recall:BiographyRecall::Shared(recall)}
     }
     #[cfg(test)]
     fn separate(world:&World,content:&Content)->Self {
-        Self {facts:CandidateFacts::read(world,content),ledgers:work::Ledgers::read(world,content),nerve:nerve::NerveIndex::read(world,content),own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),evidence:BiographyEvidence::Separate}
+        Self {facts:CandidateFacts::read(world,content),ledgers:work::Ledgers::read(world,content),nerve:nerve::NerveIndex::read(world,content),own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),evidence:BiographyEvidence::Separate,recall:BiographyRecall::Separate}
     }
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -2882,6 +2888,121 @@ mod tests {
         let separate=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::separate(&world,&content)));
         let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content)));
         assert_eq!(message(separate.err().unwrap()),message(shared.err().unwrap()));
+    }
+
+    #[test]
+    fn shared_recall_and_full_biographies_match_independent_whole_sealed_and_shifted() {
+        let (content,mut whole)=fixture();
+        let mut events:Vec<_>=(0..34).map(|id|recorded(&content,id,id+1,"wealth-loss",&[0,0,1],10)).collect();
+        events.push(recorded(&content,34,35,"affair-discovered",&[0,1,2,0],0));
+        events.push(recorded(&content,35,36,"near-death",&[0,1,2,0],0));
+        events.push(recorded(&content,36,37,"death",&[2],0));
+        whole.chronicle=events.into();whole.time=SimTime(50);
+        whole.players[2].life=Life::Dead {at:SimTime(34),event:EventId(36)};
+        for name in ["affair-discovered","near-death","death"] {
+            let kind=content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
+            std::sync::Arc::make_mut(&mut whole.telling).words.stakes[kind.index()]=1000;
+        }
+        let mut scores=vec![0;whole.chronicle.len()];scores[34]=1000;scores[35]=900;scores[36]=800;
+        for shifted in [false,true] {
+            let mut source=whole.clone();
+            if shifted {source.chronicle[34].id=EventId(35);source.chronicle[35].id=EventId(34);}
+            for storage in 0..4 {
+                let mut source=source.clone();
+                if storage>0 {source.chronicle.seal(20,|event|storage>=2&&event.id==EventId(1));source.chronicle.seal(34,|_|false);}
+                if storage==3 {source.chronicle=source.chronicle.copy();}
+                let reference=notability::previous_top_stakes_events_by_person(&source,&content,&scores);
+                assert_eq!(notability::top_stakes_events_by_person(&source,&content,&scores),reference);
+                let inputs=BiographyInputs::read(&source,&content);
+                let BiographyRecall::Shared(recall)=inputs.recall else {unreachable!()};
+                assert_eq!(recall.finish(&scores),reference,"shifted={shifted} storage={storage}");
+                assert!(reference[0].is_empty());
+                assert_eq!(reference[1],BTreeSet::from([if shifted {EventId(35)} else {EventId(34)}]));
+                assert!(reference[2].is_empty());
+                let mut tied=scores.clone();tied[35]=tied[34];
+                let BiographyRecall::Shared(tied_recall)=BiographyInputs::read(&source,&content).recall else {unreachable!()};
+                let tied_reference=notability::previous_top_stakes_events_by_person(&source,&content,&tied);
+                assert_eq!(notability::top_stakes_events_by_person(&source,&content,&tied),tied_reference);
+                assert_eq!(tied_recall.finish(&tied),tied_reference);
+                assert_eq!(tied_reference[0],if shifted {BTreeSet::from([EventId(34)])} else {BTreeSet::new()});
+                let shape=history::Causes::new(&source).shape();
+                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content));
+                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
+                    assert_eq!(actual.lines(player),expected.lines(player));
+                    assert_eq!(actual.chapters(player),expected.chapters(player));
+                    assert_eq!(actual.opening(player),expected.opening(player));
+                    assert_eq!(actual.closing(player),expected.closing(player));
+                    assert_eq!(actual.nerve(player),expected.nerve(player));
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn public_recall_matches_previous_reader_on_malformed_inputs() {
+        let (content,mut world)=fixture();
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
+        for case in 0..6 {
+            let mut first=recorded(&content,0,1,"wealth-loss",&[0],0);
+            let mut second=recorded(&content,1,2,"wealth-loss",&[0],0);
+            if case==0 {first.actors=vec![PlayerId(u32::MAX),PlayerId(999)];}
+            if case==1 {first.kind=ChronicleKindId(u16::MAX);second.actors=vec![PlayerId(999)];}
+            if case==2 {first.actors=vec![PlayerId(999)];second.kind=ChronicleKindId(u16::MAX);}
+            if case==3 {first.kind=ChronicleKindId(u16::MAX);first.actors.clear();}
+            if case==4 {first.id=EventId(1);second.id=EventId(1);}
+            if case==5 {first.actors=vec![PlayerId(u32::MAX),PlayerId(999)];second.kind=ChronicleKindId(u16::MAX);}
+            world.chronicle=vec![first,second].into();
+            for storage in 0..3 {
+                let mut source=world.clone();
+                if storage>0 {source.chronicle.seal(1,|_|storage==2);}
+                for scores in [&[][..],&[5][..],&[5,6][..],&[5,6,7][..]] {
+                    let old=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||notability::previous_top_stakes_events_by_person(&source,&content,scores)));
+                    let new=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||notability::top_stakes_events_by_person(&source,&content,scores)));
+                    match (old,new) {
+                        (Ok(old),Ok(new))=>assert_eq!(old,new,"case {case} storage {storage}"),
+                        (Err(old),Err(new))=>assert_eq!(message(old),message(new),"case {case} storage {storage}"),
+                        _=>panic!("different outcome for case {case} storage {storage}"),
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn recall_collection_preserves_first_seen_actor_failure_order() {
+        let (content,world)=fixture();
+        let event=recorded(&content,0,1,"wealth-loss",&[u32::MAX,999,0,u32::MAX],0);
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
+        let old=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            for actor in named_once(&event) {
+                let died_before=matches!(world.players[actor.index()].life,Life::Dead {at,..} if at<event.time);
+                let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(ChronicleName::AffairDiscovered)&&event.actors.first()==Some(&actor);
+                let _eligible=world.telling.stakes(event.kind)>=notability::RECALL_STAKES&&!died_before&&!heard_of_others;
+            }
+        }));
+        let new=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||notability::RecallEvents::new(world.players.len(),1).push(&world,&content,0,&event,notability::RecallActorOrder::FirstSeen)));
+        assert_eq!(message(old.err().unwrap()),message(new.err().unwrap()));
+    }
+
+    #[test]
+    fn shared_recall_preserves_score_actor_and_kind_failure_order() {
+        let (content,mut world)=fixture();
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
+        for case in 0..3 {
+            let mut first=recorded(&content,0,1,"wealth-loss",&[0],0);
+            let mut second=recorded(&content,1,2,"wealth-loss",&[0],0);
+            if case==0 {first.kind=ChronicleKindId(u16::MAX);second.actors=vec![PlayerId(u32::MAX)];}
+            if case==1 {first.actors=vec![PlayerId(u32::MAX)];second.kind=ChronicleKindId(u16::MAX);}
+            if case==2 {first.kind=ChronicleKindId(u16::MAX);second.id=EventId(0);}
+            world.chronicle=vec![first,second].into();
+            let separate=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::separate(&world,&content)));
+            let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content)));
+            assert_eq!(message(shared.err().unwrap()),message(separate.err().unwrap()),"case {case}");
+            let shape=history::Causes::new(&world).shape();
+            let error=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyIndex::build(&world,&content,&[0],&[],&[],i32::MIN,shape)));
+            assert!(message(error.err().unwrap()).contains("one significance score per chronicle event"));
+        }
     }
 
     #[test]

@@ -130,7 +130,46 @@ impl Reckoning {
 /// Every event's total notability, in chronicle order.
 pub fn scores(world: &World, content: &Content) -> Vec<i64> { Reckoning::new(world, content).scores() }
 
+pub(crate) enum RecallActorOrder { Sorted, FirstSeen }
+pub(crate) struct RecallEvents {people:Vec<Vec<(a2_base::ids::EventId,usize,bool)>>,len:usize}
+impl RecallEvents {
+    pub(crate) fn new(people:usize,len:usize)->Self {Self {people:vec![Vec::new();people],len}}
+    pub(crate) fn push(&mut self,world:&World,content:&Content,position:usize,event:&a2_sim::state::ChronicleEvent,order:RecallActorOrder) {
+        match order {
+            RecallActorOrder::Sorted=>{
+                let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
+                self.push_actors(world,content,position,event,actors.into_iter());
+            },
+            RecallActorOrder::FirstSeen=>self.push_actors(world,content,position,event,event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)),
+        }
+    }
+    fn push_actors(&mut self,world:&World,content:&Content,position:usize,event:&a2_sim::state::ChronicleEvent,actors:impl Iterator<Item=a2_base::ids::PlayerId>) {
+        for actor in actors {
+            let died_before=matches!(world.players[actor.index()].life,Life::Dead {at,..} if at<event.time);
+            let heard_of_others=content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::AffairDiscovered)&&event.actors.first()==Some(&actor);
+            let eligible=world.telling.stakes(event.kind)>=RECALL_STAKES&&!died_before&&!heard_of_others;
+            self.people[actor.index()].push((event.id,position,eligible));
+        }
+    }
+    pub(crate) fn finish(self,scores:&[i64])->Vec<BTreeSet<a2_base::ids::EventId>> {
+        assert_eq!(scores.len(),self.len,"one notability score per chronicle event");
+        self.people.into_iter().map(|mut events| {
+            events.sort_by_key(|(id,position,_)|(std::cmp::Reverse(scores[*position]),*id));
+            let top=(events.len()*RECALL_TOP_PERMILLE/1000).max(usize::from(!events.is_empty()));
+            events.into_iter().take(top).filter_map(|(id,_,eligible)|eligible.then_some(id)).collect()
+        }).collect()
+    }
+}
+
 pub fn top_stakes_events_by_person(world:&World,content:&Content,scores:&[i64])->Vec<BTreeSet<a2_base::ids::EventId>> {
+    assert_eq!(scores.len(),world.chronicle.len(),"one notability score per chronicle event");
+    let mut events=RecallEvents::new(world.players.len(),world.chronicle.len());
+    for (position,event) in world.chronicle.held(..).enumerate() {events.push(world,content,position,&event,RecallActorOrder::Sorted);}
+    events.finish(scores)
+}
+
+#[cfg(test)]
+pub(crate) fn previous_top_stakes_events_by_person(world:&World,content:&Content,scores:&[i64])->Vec<BTreeSet<a2_base::ids::EventId>> {
     assert_eq!(scores.len(),world.chronicle.len(),"one notability score per chronicle event");
     let mut events=vec![Vec::new();world.players.len()];
     for (event,score) in world.chronicle.held(..).zip(scores) {
@@ -149,6 +188,7 @@ pub fn top_stakes_events_by_person(world:&World,content:&Content,scores:&[i64])-
         events.into_iter().take(top).filter_map(|(id,_,eligible)|eligible.then_some(id)).collect()
     }).collect()
 }
+
 
 #[cfg(test)]
 mod tests {
