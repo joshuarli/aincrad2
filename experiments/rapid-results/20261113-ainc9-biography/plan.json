@@ -311,5 +311,23 @@
     "tests": "2 analysis story-source tests, 17 model chronicle tests, and the deferred-validation test passed; shared mismatch failed before the change",
     "limitations": "full nested-shared story oracle, memory and runtime are unverified; other batch consumers and allocation-failure ordering remain open; adds public view and story APIs",
     "verdict": "prototype only; no full batch or performance acceptance"
+  },
+  "borrowed_walk": {
+    "patch": "borrowed-walk.patch",
+    "patch_sha256": "b73dfa901f29a61be1ac8a4400137e689f4d59979d586bec68aa7447719e5e2f",
+    "mechanism": "visit exact held traversal with borrowed events and one reusable segment in candidate-life and couples scans",
+    "carried_allocation_limit_bytes": 268435456,
+    "limit_scope": "prior segment event, actor, reason and consideration-name capacities; current frame, raw buffer, callback state and allocator overhead are additional",
+    "dependency": "existing locked serde_derive 1.0.229 becomes a direct dependency with a workspace-unified feature",
+    "tests": "17 model chronicle tests, 2 shared-wedding tests and 1 whole-history biography oracle passed; missing API failed first",
+    "screen_order": [
+      "sealed baseline",
+      "borrowed-walk candidate",
+      "sealed baseline"
+    ],
+    "screen_minimum_cpu_improvement_percent": 0.3,
+    "semantic_parity_required": true,
+    "large_run_and_full_batch_gate_required_for_promotion": true,
+    "verdict": "pending"
   }
 }
