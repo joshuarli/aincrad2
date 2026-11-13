@@ -396,11 +396,15 @@ impl Context<'_> {
     }
     /// A line said with `template`.
     fn told(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>)->Telling {
+        let lead=evidence.first().and_then(|id|self.event(*id));
+        self.told_with_lead(from,to,template,values,evidence,lead.as_deref())
+    }
+    fn told_with_lead(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>,lead:Option<&ChronicleEvent>)->Telling {
         // Where the pack has several wordings of a line, the event or the figures choose one, and always the same.
         let key=evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(values.iter().map(|(_,value)|value.text.len()).sum::<usize>()).unwrap_or(0));
         let wording=self.wording(template,key);
         let told=self.template(&wording,&values);
-        let repeat=evidence.first().and_then(|id|self.event(*id)).map_or_else(String::new,|lead|format!("{template}|{}|{}|{}",lead.kind.0,lead.value,lead.second.unwrap_or(-1)));
+        let repeat=lead.map_or_else(String::new,|lead|format!("{template}|{}|{}|{}",lead.kind.0,lead.value,lead.second.unwrap_or(-1)));
         Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false,felt:None},kind:template,values,repeat,count:1}
     }
     /// A line said with `template` from the person's own totals, which rest on no event.
@@ -776,7 +780,8 @@ impl Context<'_> {
         // A line may say which floor it happened on, when the place is a floor's.
         if let Some(floor)=crate::floors::of_location(self.content,event.location) {values.push(("{floor}",floor.number.to_string().into()));}
         values.extend_from_slice(extra);
-        self.told(event.time,event.time,template,values,vec![event.id])
+        let lead=self.event_anchor(event.id).map(|_|event);
+        self.told_with_lead(event.time,event.time,template,values,vec![event.id],lead)
     }
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
@@ -2426,12 +2431,88 @@ mod tests {
 
     #[test]
     #[should_panic(expected="chronicle event IDs are unique")]
+    fn biography_rejects_duplicate_sealed_event_ids() {
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,1,"wealth-loss",&[0],10),recorded(&content,0,2,"wealth-loss",&[0],20)].into();
+        world.chronicle.seal(2,|_|false);
+        let _=BiographyIndex::new(&world,&content,&[1000,1000]);
+    }
+
+    #[test]
+    #[should_panic(expected="chronicle event IDs are unique")]
     fn held_candidate_facts_validate_ids_before_reading_invalid_kinds() {
         let (content,mut world)=fixture();
         let mut invalid=recorded(&content,0,1,"lifestyle-earned",&[0],0);
         invalid.kind=a2_base::ids::ChronicleKindId(u16::MAX);
         world.chronicle=vec![invalid,recorded(&content,0,2,"lifestyle-lost",&[0],0)].into();
         let _=BiographyIndex::new(&world,&content,&[0,0]);
+    }
+
+    #[test]
+    fn point_repeat_matches_lookup_and_needs_no_sealed_reader() {
+        let (content,mut whole)=fixture();
+        whole.chronicle=(0..6).map(|id| {
+            let mut event=recorded(&content,id,1000+id*100,"wealth-loss",&[0,1],if id<3 {42} else {id as i32});
+            if id==1 {event.second=Some(7);}
+            event
+        }).collect::<Vec<_>>().into();
+        whole.time=SimTime(2000);
+        let mut sparse=whole.clone();sparse.chronicle[5].id=EventId(12);
+        let mut shifted=sparse.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);
+        let mut sparse_sealed=sparse.clone();sparse_sealed.chronicle.seal(3,|_|false);sparse_sealed.chronicle.seal(6,|_|false);
+        let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(3,|_|false);shifted_sealed.chronicle.seal(6,|_|false);
+        let mut shifted_kept=shifted.clone();shifted_kept.chronicle.seal(3,|event|event.id==EventId(1));shifted_kept.chronicle.seal(6,|_|false);
+        for source in [&whole,&sealed,&sparse,&sparse_sealed,&shifted,&shifted_sealed,&shifted_kept] {
+            let facts=CandidateFacts::read(source,&content);
+            let recall=vec![BTreeSet::new();source.players.len()];let cognition=HashMap::new();
+            let context=Context {life_context:LifeContext::new(source,&content),nerve:nerve::NerveIndex::read(source,&content),promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates:source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&[],recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::read(source,&content),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let events:Vec<_>=source.chronicle.held(..).map(|event|event.into_owned()).collect();
+            let point=|event:&ChronicleEvent|context.point(event,"biography-wealth-loss",&[]);
+            let oracle=|event:&ChronicleEvent| {
+                let mut values=vec![("{location}",context.place(event.location)),("{value}",event.value.to_string().into())];
+                if let Some(floor)=crate::floors::of_location(&content,event.location) {values.push(("{floor}",floor.number.to_string().into()));}
+                context.told(event.time,event.time,"biography-wealth-loss",values,vec![event.id])
+            };
+            let actual:Vec<_>=events.iter().map(point).collect();
+            let expected:Vec<_>=events.iter().map(oracle).collect();
+            assert_eq!(actual,expected);
+            for (event,telling) in events.iter().zip(&actual) {
+                let lead=context.event(event.id);
+                assert_eq!(telling.repeat,lead.map_or_else(String::new,|lead|format!("biography-wealth-loss|{}|{}|{}",lead.kind.0,lead.value,lead.second.unwrap_or(-1))));
+            }
+            if std::ptr::eq(source,&shifted_kept) {assert!(!actual[2].repeat.is_empty());}
+            if std::ptr::eq(source,&shifted)||std::ptr::eq(source,&shifted_sealed) {assert!(actual[1].repeat.is_empty()&&actual[2].repeat.is_empty());}
+            if std::ptr::eq(source,&sparse)||std::ptr::eq(source,&sparse_sealed) {assert!(actual[5].repeat.is_empty());}
+            let values=vec![("{value}","0".into()),("{location}",context.place(LocationId(0)))];
+            assert!(context.told(SimTime(0),SimTime(0),"biography-wealth-loss",values,vec![EventId(u32::MAX),EventId(0)]).repeat.is_empty());
+            let candidates=|lines:Vec<Telling>|lines.into_iter().map(|line|Candidate {line,theme:Theme::Survival,score:1000,mandatory:false,role:Role::Event}).collect::<Vec<_>>();
+            let actual=candidates(actual);let expected=candidates(expected);
+            assert_eq!(Repeats::of(&[actual]).0,Repeats::of(&[expected]).0);
+            let actual=context.merged(candidates(events.iter().map(point).collect()));
+            let expected=context.merged(candidates(events.iter().map(oracle).collect()));
+            assert_eq!(actual,expected);
+            assert!(actual.iter().any(|candidate|candidate.line.count>1));
+            assert_eq!(context.candidate_lives(&[1000;6],&facts).len(),source.players.len());
+            if source.chronicle.is_sealed() {
+                assert!(source.chronicle.get(0).is_none());
+                let _borrow=context.reader.borrow();
+                assert!(!point(&events[0]).repeat.is_empty());
+                if events.last().unwrap().id.index()>=source.chronicle.len() {assert!(point(events.last().unwrap()).repeat.is_empty());}
+            }
+        }
+        for (whole,sealed) in [(&whole,&sealed),(&sparse,&sparse_sealed),(&shifted,&shifted_sealed)] {
+            let expected=BiographyIndex::at_floor(whole,&content,&[1000;6],i32::MIN);
+            let actual=BiographyIndex::at_floor(sealed,&content,&[1000;6],i32::MIN);
+            for id in 0..whole.players.len() {
+                let player=PlayerId(id as u32);
+                assert_eq!(actual.lines(player),expected.lines(player));
+                assert_eq!(actual.chapters(player),expected.chapters(player));
+                assert_eq!(actual.opening(player),expected.opening(player));
+                assert_eq!(actual.closing(player),expected.closing(player));
+                assert_eq!(actual.nerve(player),expected.nerve(player));
+            }
+        }
     }
 
     #[test]
