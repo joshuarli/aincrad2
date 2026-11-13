@@ -57,8 +57,9 @@ fields and non-timing metrics matched the whole-log baseline. Follow-up intermed
 with shared analysis also matched; their measurement peaks were 7.16 GiB and, with
 floor and recall collection fused, 6.84 GiB. The frame-buffer candidate also matched,
 with a 6.90 GiB measurement peak; adding goal collection matched at 6.85 GiB.
-These are one seed and intermediate executables: the final candidate still needs its own large-run peak and fresh
-paired timing. The large-run timing overlapped other work and is not a speed gate.
+The latest candidate also matched on that seed, with a 4.19 GiB simulation peak and
+6.85 GiB measurement peak, 52.5% below the whole-log measurement peak. This is one
+large seed, and its timing overlapped other work; it is not a speed gate.
 
 ## Design
 
@@ -116,6 +117,10 @@ bound. Do not promise a numerical saving or increase worker slots before this ev
 - Reserve the full sealed-segment event count while decoding. The profile showed few
   vector-growth samples, and preserving failure behavior for malformed segments would
   require additional decoding logic. No material benefit has been established.
+- Replace the craft-knowledge relation scan to recover batch time. An instrumented
+  2,000-person run spent 60 ms in that scan for 188 living makers; its complete
+  non-timing metrics matched the baseline. This diagnostic overlapped other work, and
+  even eliminating the whole scan would not close the observed paired CPU gap.
 
 ## Open questions
 
