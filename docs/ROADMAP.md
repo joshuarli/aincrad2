@@ -37,8 +37,18 @@ deferred to the backlog with an owner call.
 
 ## Now: tune at 10,000 people
 
-**Status: winding down, 2026-11-13.** Do not start another wave; finish or park the active work and record the resume point here.
-[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) supersedes winddown and the serial
+**Status: paused, 2026-11-13; checkout audit incomplete.**
+
+- Resume prompt: “Resume D254; finish all P1 and P2 todos first, then investigate prospective day-30 training exposure.”
+- First command after explicit resumption: `codex-campaign-closeout.py cancel`.
+- Last main source revision: `9c077f209e910e306c4f258ace8d300b0e0b972c`. The full gate was not run; all six exercise budgets and the separation counter remain red.
+- `TODO.md` has no P1 and one P2, AINC-9. The latest 2,000-person sparse screen matched semantic outputs but used 109.99 CPU seconds versus 103.18 and 102.99 for the original; it is not accepted.
+- Parked `park/ainc9-shared-view` at `85fa67e47c15c5831f40a92cccfc20097f7b16a0`: focused tests passed; independent review, runtime screening, and 10,000-person peak memory remain. The branch is local; its [patch and evidence](../experiments/rapid-results/20261113-ainc9-biography/plan.json) are on main.
+- `work/ainc9-shared-story` retains unreviewed prototype changes. `campaign/rapid-expedition-purpose` is rejected after paired probes; retry only with new evidence. Historical `exp/*` and `park/d246-*` branches and retry conditions are in the closeout inventory below.
+- Of 110 retained checkouts, 23 clean ones are allowed by the closeout guard; 87 have uncommitted changes and remain untouched and unallowed. Their paths, branches, and reasons are in the [retained checkout inventory](../experiments/rapid-results/20261113-ainc9-biography/plan.json). The guard remains active; review those changes before cleaning or resuming.
+- Next: review the parked shared-view patch and retained work, fix AINC-9's parity and runtime gates, then resume the training exposure probe. No campaign process was running at handoff.
+
+[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) sets the targeted parallel method in place of the serial
 one-lever procedure. The current failure is a 35-floor world that runs out of a functioning front
 around floors 22 to 26. Diagnose and repair that transition directly. The recorded 20-floor baseline
 cleared floor 20 on all eight selection seeds by days 77 to 84, with mean floor-15-to-20 clear day
