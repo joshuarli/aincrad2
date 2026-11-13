@@ -15,8 +15,12 @@ pub(super) struct Placed { pub line: BiographyLine, pub turn: bool, pub joinable
 
 impl Context<'_> {
     /// Whether `later` rests on something `earlier` rests on: one of its events was caused directly by one of theirs.
-    fn caused_by(&self, earlier: &BiographyLine, later: &BiographyLine) -> bool {
-        later.evidence.iter().any(|id| self.causes.direct(&self.world.chronicle[id.index()]).iter().any(|cause| earlier.evidence.contains(cause)))
+    fn caused_by(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, earlier: &BiographyLine, later: &BiographyLine) -> bool {
+        later.evidence.iter().any(|id| {
+            let position=self.causes.position_of(*id).expect("biography evidence is recorded");
+            let event=reader.get(position).expect("biography evidence is held");
+            self.causes.direct(event).iter().any(|cause| earlier.evidence.contains(cause))
+        })
     }
 
     /// Lines in order, a line that rests on the one before it told with it as one sentence and its "because".
@@ -24,9 +28,10 @@ impl Context<'_> {
     /// a whole stretch of a life or is the narrator's own has no one cause to name. A turn in either is a turn in both.
     pub(super) fn join_caused(&self, lines: Vec<Placed>) -> Vec<(BiographyLine, bool)> {
         let mut out: Vec<(BiographyLine, bool, bool)> = Vec::with_capacity(lines.len());
+        let mut reader=self.world.chronicle.reader();
         for Placed { line, turn, joinable } in lines {
             let Some((previous, previous_turn, previous_joinable)) = out.last_mut() else { out.push((line, turn, joinable)); continue; };
-            if !joinable || !*previous_joinable || previous.to > line.from || !self.caused_by(previous, &line) { out.push((line, turn, joinable)); continue; }
+            if !joinable || !*previous_joinable || previous.to > line.from || !self.caused_by(&mut reader, previous, &line) { out.push((line, turn, joinable)); continue; }
             let earlier = Told { text: previous.text.trim_end_matches('.').to_owned(), mentions: previous.mentions.clone() };
             let later = super::decapitalised(Told { text: line.text.clone(), mentions: line.mentions.clone() });
             // What followed on the same day is said with "and because of that"; what followed later, as the consequence it was.

@@ -1324,6 +1324,31 @@ mod tests {
     }
 
     #[test]
+    fn causal_join_matches_with_sealed_evidence() {
+        let (content,mut world)=fixture();
+        let first=recorded(&content,0,1440,"near-death",&[0],0);
+        let mut second=recorded(&content,1,1441,"career-change",&[0],0);
+        second.reasons.push(Reason {reference:ReasonRef::Event(first.id),weight:100});
+        world.chronicle=vec![first,second].into();
+        let mut sealed=world.clone();sealed.chronicle.seal(2,|_|false);
+        assert!(sealed.chronicle.get(1).is_none());
+        let join=|world:&World| {
+            let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+            let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
+            let recall=vec![BTreeSet::new();world.players.len()];
+            let cognition=HashMap::new();
+            let context=Context {world,content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let line=|id,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},turn:false,joinable:true};
+            context.join_caused(vec![line(0,"A first event.",1440),line(1,"A second event.",1441)])
+        };
+        let expected=join(&world);let actual=join(&sealed);
+        assert_eq!(actual,expected);
+        assert_eq!(actual.len(),1);
+        assert_eq!(actual[0].0.evidence,vec![EventId(0),EventId(1)]);
+        assert!(actual[0].0.text.contains("first event")&&actual[0].0.text.contains("second event"));
+    }
+
+    #[test]
     fn an_address_and_a_household_are_told_only_where_nothing_else_of_the_life_is() {
         let (content,mut world)=fixture();
         let place=&content.dwellings[0].name;
