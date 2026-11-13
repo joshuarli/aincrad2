@@ -74,6 +74,11 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut inspirations=vec![0usize;a2_content::Inspiration::ALL.len()];
     let mut voluntary_departures=0u64;
     let mut breaches=BTreeMap::new();let mut accusations=Vec::new();
+    let mut married=vec![false;world.players.len()];let mut remarriages=0i64;
+    let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
+    let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
+    let mut taken_dwellings=BTreeSet::new();let mut named_counts=BTreeMap::new();
+    let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
         event_counts[event.kind.index()]+=1;
         let name=content.chronicle_kinds[event.kind.index()].name.as_str();
@@ -87,6 +92,19 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             "affair-accused"=>accusations.push((event.id.index(),(event.actors.get(1).copied(),event.actors.get(2).copied()))),
             "fidelity-breached"=>{breaches.entry((event.actors.first().copied(),event.actors.get(1).copied())).or_insert(position);},
             _=>{},
+        }
+        match name {
+            "wedding"=>{if event.actors.iter().any(|actor|married[actor.index()]) {remarriages+=1;}for actor in &event.actors {married[actor.index()]=true;}},
+            "travel-arrived"=>for actor in &event.actors {travel[actor.index()]+=1;},
+            "moment-found"|"moment-echo"=>if let Some(actor)=event.actors.first() {moments[actor.index()]+=1;},
+            "upgrade" if event.value>0=>player_upgrades+=1,
+            "npc-upgrade" if event.value>0=>npc_upgrades+=1,
+            "home-taken"|"household-formed"=>{taken_dwellings.insert(event.value);},
+            _=>{},
+        }
+        if count_impressions {
+            let named:BTreeSet<_>=event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Impression {impression,..}=>Some(impression),_=>None}).collect();
+            for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
         }
     }
     let count_name=|name:&str|content.chronicle_kinds.iter().filter(|kind|kind.name==name).map(|kind|event_counts[kind.id.index()]).sum::<usize>();
@@ -103,13 +121,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let false_accusations=accusations.into_iter().filter(|(id,key)|breaches.get(key).is_none_or(|position|position>=id)).count();
     values.insert("relationships.false_accusations".into(),i64::try_from(false_accusations).expect("accusations fit"));
-    let mut married=vec![false;world.players.len()];
-    let mut remarriages=0i64;
-    for event in world.chronicle.held(..) {
-        if content.chronicle_kinds[event.kind.index()].name!="wedding" {continue;}
-        if event.actors.iter().any(|actor|married[actor.index()]) {remarriages+=1;}
-        for actor in &event.actors {married[actor.index()]=true;}
-    }
     values.insert("relationships.remarriages".into(),remarriages);
 
     values.extend(crate::countryside::metrics(world));
@@ -125,14 +136,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key().kind==kind&&matches!(record.source(),a2_sim::Source::Told(_))).count());
     values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
-    let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
-    for event in world.chronicle.held(..) {
-        match content.chronicle_kinds[event.kind.index()].name.as_str() {
-            "travel-arrived"=>for actor in &event.actors {travel[actor.index()]+=1;},
-            "moment-found"|"moment-echo"=>if let Some(actor)=event.actors.first() {moments[actor.index()]+=1;},
-            _=>{},
-        }
-    }
     let tenth=usize::try_from(a2_base::fixed::ceil_div(i64::try_from(world.players.len()).expect("population fits"),10)).expect("tenth fits");
     for (name,wandering) in [("wanderers",true),("stayers",false)] {
         let mut people:Vec<_>=world.players.iter().map(|player|player.id).collect();
@@ -281,8 +284,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
     if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
     for floor in &content.floors {values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default();}
-    let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
-    for event in world.chronicle.held(..) {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
     making(world,content,values);
     for (storylet,count) in &recognised.counts {values.insert(format!("story.{storylet}"),*count as i64);}
@@ -365,11 +366,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     // What the living make of one another: for each impression, the share of them holding it of anyone
     // (permille of the living), and the events whose reasons name it, each counted once.
     if !living.is_empty()&&!content.impressions.is_empty() {
-        let mut named_counts=BTreeMap::new();
-        for event in world.chronicle.held(..) {
-            let named:BTreeSet<_>=event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Impression {impression,..}=>Some(impression),_=>None}).collect();
-            for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
-        }
         for definition in &content.impressions {
             let holders=living.iter().filter(|player|player.impressions.iter().any(|held|held.impression==definition.id)).count() as i64;
             values.insert(format!("impressions.holders_permille.{}",definition.name),mul_div(holders,1000,living.len() as i64));
@@ -545,7 +541,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.store.stows_refused".into(),i64::from(homes.stows_refused));
     values.insert("home.heirs_named".into(),world.players.iter().filter(|player|player.home.heir.is_some()).count() as i64);
     let mut held=0i64;let mut ever=0i64;
-    let taken_dwellings:BTreeSet<_>=world.chronicle.held(..).filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"home-taken"|"household-formed")).map(|event|event.value).collect();
     for definition in &content.dwellings {
         let taken=taken_dwellings.contains(&i32::from(definition.id.0));
         let tenants=world.dwellings[definition.id.index()].tenants.len();
@@ -1257,6 +1252,7 @@ mod tests {
     #[test]
     fn relationship_metrics_count_receipts_false_claims_and_remarried_couples() {
         use a2_base::ids::{CommitmentId,EventId,MarriageId};
+        use a2_protocol::{Reason,ReasonRef};
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=5;
         content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lifestyle-earned").unwrap().significance=3000;
@@ -1275,10 +1271,20 @@ mod tests {
             world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id,
                 actors:actors.into_iter().map(PlayerId).collect(),location:content.population.start,reasons:Vec::new(),item:None,commitment:Some(CommitmentId(id.0)),fact:None,value,second:None,expedition:None});
         }
-        world.time=a2_base::SimTime(15*1440);
+        let dwelling=content.dwellings[0].id;
+        let impression=content.impressions[0].id;
+        for (name,actor,value) in [("travel-arrived",0,0),("travel-arrived",0,0),("moment-found",0,0),
+            ("moment-echo",1,0),("upgrade",0,1),("upgrade",0,0),("npc-upgrade",1,1),
+            ("home-taken",0,i32::from(dwelling.0)),("household-formed",1,i32::from(dwelling.0))] {
+            let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+            let reasons=if name=="travel-arrived" {vec![Reason {reference:ReasonRef::Impression {impression,about:PlayerId(1)},weight:1};2]} else {Vec::new()};
+            world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id,
+                actors:vec![PlayerId(actor)],location:content.population.start,reasons,item:None,commitment:None,fact:None,value,second:None,expedition:None});
+        }
+        world.time=a2_base::SimTime(25*1440);
         let whole=measure(&world,&content);
         assert!(whole.values["leisure.biographies_with_lifestyle_permille"]>0);
-        world.chronicle.seal(4,|event|event.id==EventId(1));world.chronicle.seal(11,|_|false);
+        world.chronicle.seal(4,|event|event.id==EventId(1));world.chronicle.seal(21,|_|false);
         let sealed=measure(&world,&content);
         assert_eq!(sealed.values["leisure.biographies_with_lifestyle_permille"],whole.values["leisure.biographies_with_lifestyle_permille"]);
         assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
@@ -1287,6 +1293,11 @@ mod tests {
         assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(3,2));
         assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(2,1,1));
         assert_eq!(values["relationships.fidelity_breaches"],1);
+        assert_eq!((values["upgrades_by_players"],values["upgrades_by_npcs"]),(1,1));
+        assert_eq!((values["whimsy.moments_found"],values["whimsy.moment_echoes"]),(1,1));
+        assert_eq!((values["whimsy.wanderers_moments_per_week_permille"],values["whimsy.stayers_moments_per_week_permille"]),(280,280));
+        assert_eq!(values[&format!("home.ever_held.{}",content.dwellings[0].name)],1);
+        assert_eq!(values[&format!("impressions.named_by_events.{}",content.impressions[0].name)],2);
     }
 
     #[test]
