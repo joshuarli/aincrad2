@@ -1,7 +1,7 @@
 //! Expeditions as a history tells them: one outing's lines in order, a raid from its
 //! call to what came after, and which outings of a run are worth listing.
 use a2_base::SimTime;
-use a2_base::ids::{BossId,CommitmentId,ExpeditionId,FightId,LocationId,MonsterId,PatternId,PlayerId,RaidId};
+use a2_base::ids::{BossId,ChronicleKindId,CommitmentId,EventId,ExpeditionId,FightId,ItemId,LocationId,MonsterId,PatternId,PlayerId,RaidId};
 use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
@@ -21,6 +21,36 @@ impl Line<'_> {
     pub fn time(&self)->SimTime {match self {Line::Fight {time,..}|Line::Event {time,..}=>*time}}
 }
 
+#[derive(Clone,Copy,Debug)]
+pub(crate) struct EventEvidence {
+    pub id:EventId,
+    pub time:SimTime,
+    pub kind:ChronicleKindId,
+    pub location:LocationId,
+    pub value:i32,
+    pub item:Option<ItemId>,
+    pub actor:Option<PlayerId>,
+}
+impl From<&ChronicleEvent> for EventEvidence {
+    fn from(event:&ChronicleEvent)->Self {
+        Self {id:event.id,time:event.time,kind:event.kind,location:event.location,value:event.value,item:event.item,actor:event.actors.first().copied()}
+    }
+}
+
+#[derive(Clone,Copy)]
+pub(crate) enum EvidenceLine {
+    Fight {monster:MonsterId,count:u16,result:FightResult,harm:u32},
+    Event {mark:Mark,id:EventId,kind:ChronicleKindId},
+}
+impl From<Line<'_>> for EvidenceLine {
+    fn from(line:Line<'_>)->Self {
+        match line {
+            Line::Fight {monster,count,result,harm,..}=>Self::Fight {monster,count,result,harm},
+            Line::Event {mark,event,..}=>Self::Event {mark,id:event.id,kind:event.kind},
+        }
+    }
+}
+
 /// Which chronicle events name each expedition, found once for a frozen chronicle: reading the chronicle through an outing's whole
 /// span for every question asked of the outing is most of what telling outings costs.
 pub struct Chronicled {
@@ -33,15 +63,21 @@ pub struct Chronicled {
     /// The positions of everyone's leaving a raid, ascending.
     departures:Vec<u32>,
     stayed:std::collections::BTreeMap<ExpeditionId,Vec<(SimTime,LocationId,PlayerId)>>,
+    evidence:Vec<(u32,EventEvidence)>,
+    positional:bool,
 }
 impl Chronicled {
     pub fn of(world:&World)->Self {
         let runtime=&world.content.runtime;
         let (formed,announced,left)=(runtime.chronicle(ChronicleName::RaidFormed),runtime.chronicle(ChronicleName::RaidAnnounced),runtime.chronicle(ChronicleName::RaidLeft));
         let party_left=runtime.chronicle(ChronicleName::PartyLeft);
-        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default()};
+        let referenced:std::collections::BTreeSet<u32>=world.expeditions.iter().filter_map(|outing|outing.detail.as_ref()).flat_map(|detail|detail.log.iter()).filter_map(|entry|match entry.what {Logged::Event {event,..}=>Some(event.0),_=>None}).collect();
+        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default(),evidence:Default::default(),positional:true};
         for (position,event) in world.chronicle.held(..).enumerate() {
             let position=u32::try_from(position).expect("chronicle fits");
+            found.positional &= event.id.0==position;
+            let relevant=event.expedition.and_then(|id|world.expedition(id)).is_some_and(|outing|event.time>=outing.started && event.time<=outing.ended.unwrap_or(world.time));
+            if relevant || referenced.contains(&position) {found.evidence.push((position,EventEvidence::from(event.as_ref())));}
             if let Some(expedition)=event.expedition {
                 if found.slots.len()<=expedition.index() {found.slots.resize_with(expedition.index()+1,Vec::new);}
                 found.slots[expedition.index()].push(position);
@@ -89,6 +125,38 @@ impl Chronicled {
                 true
             }),
         }
+    }
+
+    pub(crate) fn projected(&self)->bool {self.positional}
+
+    fn at(&self,position:u32)->Option<&EventEvidence> {
+        self.evidence.binary_search_by_key(&position,|(at,_)|*at).ok().map(|at|&self.evidence[at].1)
+    }
+
+    pub(crate) fn evidence(&self,id:EventId)->EventEvidence {
+        *self.at(id.0).expect("indexed outing evidence exists")
+    }
+
+    pub(crate) fn visit_world_lines(&self,world:&World,content:&Content,outing:&Expedition,mut visit:impl FnMut(EvidenceLine)) {
+        match &outing.detail {
+            Some(detail)=>for entry in &detail.log {
+                match entry.what {
+                    Logged::Fight {monster,count,result,harm,..}=>visit(EvidenceLine::Fight {monster,count,result,harm}),
+                    Logged::Event {mark,event}=>{let event=self.evidence(event);visit(EvidenceLine::Event {mark,id:event.id,kind:event.kind});},
+                }
+            },
+            None=>for slot in self.slots.get(outing.id.index()).into_iter().flatten() {
+                if let Some(event)=self.at(*slot) && event.time>=outing.started && event.time<=outing.ended.unwrap_or(world.time)
+                    && let Some(mark)=content.runtime.chronicle_name(event.kind).and_then(mark_of) {
+                    visit(EvidenceLine::Event {mark,id:event.id,kind:event.kind});
+                }
+            },
+        }
+    }
+
+    pub(crate) fn world_injury(&self,world:&World,content:&Content,outing:&Expedition)->Option<EventId> {
+        self.slots.get(outing.id.index()).into_iter().flatten().filter_map(|slot|self.at(*slot)).find(|event|
+            event.time>=outing.started && event.time<=outing.ended.unwrap_or(world.time) && content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury)).map(|event|event.id)
     }
 
     /// Who went on an outing: those it was made up of, less those recorded leaving the party or the raid where it began, in the minute it set
@@ -548,6 +616,10 @@ mod tests {
             (Ending::WipedOut,Tally::default(),vec![PlayerId(2)],Judged {verdict:Verdict::Disaster,beat:Beat::Lost(PlayerId(2)),event:Some(second)}),
             (Ending::TurnedBack(a2_sim::expedition::Why::Trapped),Tally {sprung:1,..Tally::default()},vec![],Judged {verdict:Verdict::Wasted,beat:Beat::Trap,event:Some(second)}),
             (Ending::Home,Tally::default(),vec![],Judged {verdict:Verdict::Uneventful,beat:Beat::Nothing,event:None}),
+            (Ending::Home,Tally {chests:1,..Tally::default()},vec![],Judged {verdict:Verdict::GoodDay,beat:Beat::FoundCounted {chests:1,finds:0},event:None}),
+            (Ending::Home,Tally {finds:2,..Tally::default()},vec![],Judged {verdict:Verdict::GoodDay,beat:Beat::FoundCounted {chests:0,finds:2},event:None}),
+            (Ending::Home,Tally {chests:1,finds:2,..Tally::default()},vec![],Judged {verdict:Verdict::GoodDay,beat:Beat::FoundCounted {chests:1,finds:2},event:None}),
+            (Ending::TurnedBack(a2_sim::expedition::Why::Hurt),Tally::default(),vec![],Judged {verdict:Verdict::Wasted,beat:Beat::Turned(a2_sim::expedition::Why::Hurt),event:None}),
         ];
         for (ending,tally,lost,expected) in cases {
             let mut outing=base.clone();outing.ending=ending;outing.tally=tally;outing.lost=lost;
@@ -555,11 +627,87 @@ mod tests {
                 assert_eq!(judge(world,&content,&ordinary,index,&outing),Some(expected));
             }
             assert_eq!(crate::outings::Outings::new(&sealed,&content).tell(&outing,None),crate::outings::Outings::new(&whole,&content).tell(&outing,None));
+            outing.id=ExpeditionId(97);
+            let mut resident=whole.clone();resident.expeditions=vec![outing.clone()].into();
+            let mut segmented=resident.clone();segmented.chronicle.seal(1,|_|false);segmented.chronicle.seal(2,|_|false);
+            let mut shared=segmented.clone();shared.chronicle=segmented.chronicle.copy();
+            for world in [&resident,&segmented,&shared] {
+                let teller=crate::outings::Outings::new(world,&content);
+                assert_eq!(teller.judged_world(outing.id),Some(expected));
+                assert_eq!(teller.tell_world(outing.id,None),teller.tell(&outing,None));
+                let index=Chronicled::of(world);
+                let mut without=world.clone();without.chronicle.clear();
+                assert_eq!(crate::verdicts::judge_world(&without,&content,&ordinary,&index,&outing),Some(expected));
+            }
         }
         let mut found=base.clone();
         found.detail.as_mut().unwrap().log=vec![event(second,Mark::Found),event(first,Mark::Found)];
         for (world,index) in [(&whole,&indexes[0]),(&sealed,&indexes[1])] {
             assert_eq!(judge(world,&content,&ordinary,index,&found),Some(Judged {verdict:Verdict::GoodDay,beat:Beat::Found(second),event:Some(second)}));
+        }
+        found.id=ExpeditionId(97);
+        let mut resident=whole.clone();resident.expeditions=vec![found.clone()].into();
+        let mut segmented=resident.clone();segmented.chronicle.seal(1,|_|false);segmented.chronicle.seal(2,|_|false);
+        let mut shared=segmented.clone();shared.chronicle=segmented.chronicle.copy();
+        for world in [&resident,&segmented,&shared] {
+            let teller=crate::outings::Outings::new(world,&content);
+            assert_eq!(teller.judged_world(found.id),teller.judged(&found));
+            assert_eq!(teller.judged_world(found.id).unwrap().beat,Beat::Found(second));
+            assert_eq!(teller.tell_world(found.id,None),teller.tell(&found,None));
+            let mut variant=found.clone();variant.detail.as_mut().unwrap().log.reverse();
+            assert_eq!(teller.judged(&variant).unwrap().beat,Beat::Found(first));
+        }
+    }
+
+    #[test]
+    fn projected_world_inferred_lines_respect_bounds_and_injury_order() {
+        use crate::verdicts::{Beat,Ordinary,judge,judge_world};
+        let (content,mut whole)=shipped();whole.chronicle.clear();
+        let place=content.population.start;
+        recorded(&content,&mut whole,ChronicleName::Discovery,9,&[0],Some(91),place);
+        let first=recorded(&content,&mut whole,ChronicleName::Discovery,10,&[0],Some(91),place);
+        recorded(&content,&mut whole,ChronicleName::Discovery,50,&[0],Some(91),place);
+        recorded(&content,&mut whole,ChronicleName::Discovery,51,&[0],Some(91),place);
+        let mut found=outing(&content,91,Band::Alone,&[0],"West Field",0,Tally::default());
+        found.started=SimTime(10);found.ended=Some(SimTime(50));
+        whole.expeditions=vec![found.clone()].into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(2,|_|false);sealed.chronicle.seal(4,|_|false);
+        let mut shared=sealed.clone();shared.chronicle=sealed.chronicle.copy();
+        let ordinary=Ordinary::same_everywhere(100,50);
+        for world in [&whole,&sealed,&shared] {
+            let index=Chronicled::of(world);
+            let expected=judge(world,&content,&ordinary,&index,&found);
+            assert_eq!(expected.unwrap().beat,Beat::Found(first));
+            let mut without=world.clone();without.chronicle.clear();
+            assert_eq!(judge_world(&without,&content,&ordinary,&index,&found),expected);
+            let teller=crate::outings::Outings::new(world,&content);
+            assert_eq!(teller.judged_world(found.id),teller.judged(&found));
+            assert_eq!(teller.tell_world(found.id,None),teller.tell(&found,None));
+            let mut variant=found.clone();variant.started=SimTime(11);
+            assert_ne!(teller.judged(&variant),teller.judged_world(found.id));
+        }
+        let mut irregular=whole.clone();
+        irregular.chronicle[0].id=EventId(1);irregular.chronicle[1].id=EventId(0);
+        let index=Chronicled::of(&irregular);
+        assert!(!index.projected());
+        let teller=crate::outings::Outings::new(&irregular,&content);
+        assert_eq!(teller.judged_world(found.id),teller.judged(&found));
+        assert_eq!(teller.tell_world(found.id,None),teller.tell(&found,None));
+        let mut injured=whole.clone();injured.chronicle.clear();
+        recorded(&content,&mut injured,ChronicleName::LastingInjury,9,&[0],Some(91),place);
+        let injury=recorded(&content,&mut injured,ChronicleName::LastingInjury,10,&[0],Some(91),place);
+        recorded(&content,&mut injured,ChronicleName::LastingInjury,50,&[0],Some(91),place);
+        found.tally=Tally {wounds:1,harm:100,..Tally::default()};injured.expeditions=vec![found.clone()].into();
+        let mut sealed_injury=injured.clone();sealed_injury.chronicle.seal(2,|_|false);
+        let mut shared_injury=sealed_injury.clone();shared_injury.chronicle=sealed_injury.chronicle.copy();
+        for world in [&injured,&sealed_injury,&shared_injury] {
+            let index=Chronicled::of(world);
+            let expected=judge(world,&content,&ordinary,&index,&found);
+            assert_eq!(expected.unwrap().beat,Beat::Injury(injury));
+            let mut without=world.clone();without.chronicle.clear();
+            assert_eq!(judge_world(&without,&content,&ordinary,&index,&found),expected);
+            let teller=crate::outings::Outings::new(world,&content);
+            assert_eq!(teller.tell_world(found.id,None),teller.tell(&found,None));
         }
     }
 

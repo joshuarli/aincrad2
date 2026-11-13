@@ -7,9 +7,9 @@ use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::expedition::{Band, Expedition, Why};
-use crate::expeditions::{Chronicled, Note};
+use crate::expeditions::{Chronicled, EventEvidence, Note};
 use crate::told::{Entity, Told};
-use crate::verdicts::{is_found, judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
+use crate::verdicts::{is_found, judge, judge_world, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
 /// How many of the things an outing found its listing names.
 const NAMED_FINDS: usize = 3;
@@ -61,13 +61,13 @@ impl<'a> Outings<'a> {
     pub(crate) fn judged_world(&self, id: ExpeditionId) -> Option<Judged> {
         let outing = self.world.expedition(id)?;
         let mut evidence = self.evidence.lock().expect("outing evidence lock poisoned");
-        *evidence.entry(id).or_default().judged.get_or_insert_with(|| self.judged(outing))
+        *evidence.entry(id).or_default().judged.get_or_insert_with(|| judge_world(self.world,self.content,&self.ordinary,&self.chronicled,outing))
     }
 
     pub(crate) fn tell_world(&self, id: ExpeditionId, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
         let outing = self.world.expedition(id)?;
         let mut evidence = self.evidence.lock().expect("outing evidence lock poisoned");
-        self.tell_with(outing, viewpoint, evidence.entry(id).or_default())
+        self.tell_with(outing, viewpoint, evidence.entry(id).or_default(), true)
     }
 
     /// The chronicle events that name each outing, found once for the world these outings are told from.
@@ -134,7 +134,11 @@ impl<'a> Outings<'a> {
     /// The same thing as a noun phrase for a list: "the watch post strongbox". `form` is `found` for the clause and `find` for the noun.
     fn found_as(&self, event: EventId, form: &str) -> Told {
         let mut reader = self.world.chronicle.reader();
-        let event = reader.get(event.index()).expect("found event exists");
+        let event = EventEvidence::from(reader.get(event.index()).expect("found event exists"));
+        self.found_evidence(event,form)
+    }
+
+    fn found_evidence(&self,event:EventEvidence,form:&str)->Told {
         let place = Told::naming(&self.content.locations[event.location.index()].name, Entity::Location(event.location));
         let words = |domain| Told::from(self.world.domain_words(domain, event.value).unwrap_or_else(|| panic!("a found thing names a {}", domain.name())).as_str());
         let name = self.content.runtime.chronicle_name(event.kind).unwrap_or_else(|| panic!("a find is a kind the runtime knows"));
@@ -177,7 +181,7 @@ impl<'a> Outings<'a> {
         if count == 1 { fill(self.world, one, &[]) } else { fill(self.world, many, &[("{n}", Told::from(count.to_string().as_str()))]) }
     }
 
-    fn beat(&self, outing: &Expedition, judged: &Judged) -> Told {
+    fn beat(&self, outing: &Expedition, judged: &Judged, projected:bool) -> Told {
         let (name, values): (&str, Vec<(&str, Told)>) = match judged.beat {
             // A raid went for the boss by name already, so what it did is that the lord was brought down.
             // A raid went for the boss by name already. The lord of a floor is the one whose fall opens the next; a field boss is not.
@@ -190,14 +194,16 @@ impl<'a> Outings<'a> {
             Beat::Cost { harm, hardest: Some(met) } => ("outing-beat-cost-against", vec![("{harm}", self.figure(harm)), ("{met}", self.met(met))]),
             Beat::Cost { harm, hardest: None } => ("outing-beat-cost", vec![("{harm}", self.figure(harm))]),
             Beat::Injury(id) => {
-                let mut reader=self.world.chronicle.reader();
-                let event=reader.get(id.index()).expect("injury event exists");
-                let injured=*event.actors.first().expect("a lasting injury names the injured person");
+                let event=if projected {self.chronicled.evidence(id)} else {
+                    let mut reader=self.world.chronicle.reader();
+                    EventEvidence::from(reader.get(id.index()).expect("injury event exists"))
+                };
+                let injured=event.actor.expect("a lasting injury names the injured person");
                 ("outing-beat-injury", vec![("{who}",self.player(injured)),("{injury}",crate::fights::injury_told(self.world,event.value))])
             }
             Beat::Ran(Some(met)) => ("outing-beat-ran-from", vec![("{met}", self.met(met))]),
             Beat::Ran(None) => ("outing-beat-ran", Vec::new()),
-            Beat::Found(event) => return self.found(event),
+            Beat::Found(event) => return if projected {self.found_evidence(self.chronicled.evidence(event),"found")} else {self.found(event)},
             Beat::FoundCounted { chests, finds: 0 } => ("outing-beat-found-chests", vec![("{chests}", self.counted("outing-chests-one", "outing-chests-many", chests))]),
             Beat::FoundCounted { chests: 0, finds } => ("outing-beat-found-hidden", vec![("{hidden}", self.counted("outing-hidden-one", "outing-hidden-many", finds))]),
             Beat::FoundCounted { chests, finds } => ("outing-beat-found-both", vec![("{chests}", self.counted("outing-chests-one", "outing-chests-many", chests)), ("{hidden}", self.counted("outing-hidden-one", "outing-hidden-many", finds))]),
@@ -232,13 +238,14 @@ impl<'a> Outings<'a> {
     /// stretch asks `judged` first and does not ask for its sentence. A lone outing told with no
     /// viewpoint names the one who went, since "alone" alone would leave them unnamed.
     pub fn tell(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
-        self.tell_with(outing, viewpoint, &mut OutingEvidence::default())
+        self.tell_with(outing, viewpoint, &mut OutingEvidence::default(), false)
     }
 
-    fn tell_with(&self, outing: &Expedition, viewpoint: Option<PlayerId>, evidence: &mut OutingEvidence) -> Option<(Verdict, Told)> {
-        let judged = (*evidence.judged.get_or_insert_with(|| self.judged(outing)))?;
+    fn tell_with(&self, outing: &Expedition, viewpoint: Option<PlayerId>, evidence: &mut OutingEvidence, world_outing:bool) -> Option<(Verdict, Told)> {
+        let projected=world_outing && self.chronicled.projected();
+        let judged = (*evidence.judged.get_or_insert_with(|| if world_outing {judge_world(self.world,self.content,&self.ordinary,&self.chronicled,outing)} else {self.judged(outing)}))?;
         let name = wording(self.world, judged.verdict, outing, viewpoint.is_none());
-        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", evidence.purpose.get_or_insert_with(|| self.purpose(outing)).clone()), ("{beat}", evidence.beat.get_or_insert_with(|| self.beat(outing, &judged)).clone()), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
+        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", evidence.purpose.get_or_insert_with(|| self.purpose(outing)).clone()), ("{beat}", evidence.beat.get_or_insert_with(|| self.beat(outing, &judged, projected)).clone()), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
         let mut told=fill(self.world, &name, &values);
         let specific=told.mentions.iter().any(|mention|match mention.entity {
             Entity::Player(who)=>who!=outing.leader,
@@ -305,6 +312,68 @@ impl<'a> Outings<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn projected_beats_render_after_chronicle_is_removed() {
+        use a2_base::SimTime;
+        use a2_base::ids::{ExpeditionId,LocationId,PartyId};
+        use a2_sim::expedition::{Ending,Tally};
+        use a2_sim::state::ChronicleEvent;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=5;content.population.cast=false;content.resolve_runtime().unwrap();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let event=|id,kind,expedition|ChronicleEvent {id:EventId(id),time:SimTime(10),kind:content.runtime.chronicle(kind).unwrap(),actors:vec![PlayerId(0)],location:LocationId(0),reasons:vec![],item:None,commitment:None,fact:None,value:0,second:None,expedition:Some(ExpeditionId(expedition))};
+        world.chronicle.push(event(0,ChronicleName::Discovery,51));
+        world.chronicle.push(event(1,ChronicleName::LastingInjury,99));
+        let outing=|id,tally|Expedition {id:ExpeditionId(id),started:SimTime(1),ended:Some(SimTime(20)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),purpose:None,company:Band::Party(PartyId(0)),members:vec![PlayerId(0)],lost:vec![],ending:Ending::Home,tally,nerve:vec![],significance:0,detail:None};
+        let found=outing(51,Tally::default());
+        let injured=outing(99,Tally {wounds:1,harm:100,..Tally::default()});
+        world.expeditions=vec![found.clone(),injured.clone()].into();
+        world.chronicle.seal(1,|_|false);world.chronicle.seal(2,|_|false);
+        let teller=Outings::new(&world,&content);
+        let cases=[&found,&injured].map(|outing|{let judged=teller.judged(outing).unwrap();(judged,teller.beat(outing,&judged,false))});
+        assert!(matches!(cases[0].0.beat,Beat::Found(EventId(0))));
+        assert!(matches!(cases[1].0.beat,Beat::Injury(EventId(1))));
+        let index=Chronicled::of(&world);
+        let mut without=world.clone();without.chronicle.clear();
+        let projected=Outings {world:&without,content:&content,ordinary:Ordinary::of(&without),chronicled:index,evidence:Default::default()};
+        for (outing,(judged,expected)) in [&found,&injured].into_iter().zip(cases) {
+            assert_eq!(projected.judged_world(outing.id),Some(judged));
+            assert_eq!(projected.beat(outing,&judged,true),expected);
+        }
+        println!("compact event slot: {} bytes",std::mem::size_of::<(u32,EventEvidence)>());
+    }
+
+    #[test]
+    fn projected_find_forms_match_for_each_recorded_kind() {
+        use a2_base::SimTime;
+        use a2_base::ids::{ExpeditionId,LocationId};
+        use a2_sim::expedition::{Ending,Tally};
+        use a2_sim::state::ChronicleEvent;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=5;content.population.cast=false;content.resolve_runtime().unwrap();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let book_kind=content.items.iter().find(|item|item.name=="The Stillroom Book").unwrap().id;
+        let book=a2_base::ids::ItemId(world.items.len() as u32);
+        world.items.push(a2_sim::state::ItemInstance {id:book,kind:book_kind,owner:a2_sim::state::ItemOwner::Destroyed,plus:0,durability:1,created:SimTime(0),maker:None,owners:vec![],upgrades:vec![],kills:0,facts:vec![],author:None,mended:None,won:None,grade:0});
+        let kinds=[ChronicleName::Discovery,ChronicleName::ChestOpened,ChronicleName::RoomFound,ChronicleName::HiddenWaterFound,ChronicleName::KeyTaken,ChronicleName::BookFound,ChronicleName::VistaFound];
+        for (index,kind) in kinds.into_iter().enumerate() {
+            world.chronicle.push(ChronicleEvent {id:EventId(index as u32),time:SimTime(10),kind:content.runtime.chronicle(kind).unwrap(),actors:vec![PlayerId(0)],location:LocationId(0),reasons:vec![],item:(kind==ChronicleName::BookFound).then_some(book),commitment:None,fact:None,value:0,second:None,expedition:Some(ExpeditionId(index as u32*10+1))});
+        }
+        world.expeditions=(0..kinds.len()).map(|index|Expedition {id:ExpeditionId(index as u32*10+1),started:SimTime(1),ended:Some(SimTime(20)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),purpose:None,company:Band::Alone,members:vec![PlayerId(0)],lost:vec![],ending:Ending::Home,tally:Tally::default(),nerve:vec![],significance:0,detail:None}).collect::<Vec<_>>().into();
+        world.chronicle.seal(3,|_|false);world.chronicle.seal(7,|_|false);
+        let direct=Outings::new(&world,&content);
+        let expected:Vec<_>=(0..kinds.len()).map(|index|["found","find"].map(|form|direct.found_as(EventId(index as u32),form))).collect();
+        assert!(expected[5].iter().all(|told|told.text.contains("The Stillroom Book")));
+        let index=Chronicled::of(&world);
+        let mut without=world.clone();without.chronicle.clear();
+        let projected=Outings {world:&without,content:&content,ordinary:Ordinary::of(&without),chronicled:index,evidence:Default::default()};
+        for (index,forms) in expected.into_iter().enumerate() {
+            for (form,expected) in ["found","find"].into_iter().zip(forms) {
+                assert_eq!(projected.found_evidence(projected.chronicled.evidence(EventId(index as u32)),form),expected);
+            }
+        }
+    }
 
     #[test]
     fn figures_are_grouped_by_thousands() {

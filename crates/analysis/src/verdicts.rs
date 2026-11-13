@@ -13,7 +13,7 @@ use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::bridge::FightResult;
 use a2_sim::expedition::{Ending, Expedition, Mark, Why};
-use crate::expeditions::{Chronicled, Line};
+use crate::expeditions::{Chronicled, EvidenceLine};
 
 /// How an outing went, best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -121,30 +121,50 @@ pub fn hurt_over(ordinary: Middle, hit_points_head: u32) -> u32 {
 
 /// Whether a logged event is a thing found: a chest, a hidden way, water, view or book, a room, or a key.
 pub(crate) fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::ChronicleEvent) -> bool {
+    is_found_kind(content,mark,event.kind)
+}
+
+fn is_found_kind(content:&Content,mark:Mark,kind:a2_base::ids::ChronicleKindId)->bool {
     match mark {
         Mark::Chest | Mark::Found | Mark::RoomFound => true,
-        Mark::Loot => content.runtime.chronicle(ChronicleName::KeyTaken) == Some(event.kind),
+        Mark::Loot => content.runtime.chronicle(ChronicleName::KeyTaken) == Some(kind),
         _ => false,
     }
 }
 
 /// Judges one ended outing. `None` for one still out.
 pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: &Chronicled, outing: &Expedition) -> Option<Judged> {
+    judge_with(world,content,ordinary,outing,
+        |visit|chronicled.visit_lines(world,content,outing,|line|visit(line.into())),
+        ||{let mut injury=None;chronicled.visit_events(world,outing,|event| {
+            if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury) {injury=Some(event.id);}
+            injury.is_none()
+        });injury})
+}
+
+pub(crate) fn judge_world(world:&World,content:&Content,ordinary:&Ordinary,chronicled:&Chronicled,outing:&Expedition)->Option<Judged> {
+    if !chronicled.projected() {return judge(world,content,ordinary,chronicled,outing);}
+    judge_with(world,content,ordinary,outing,
+        |visit|chronicled.visit_world_lines(world,content,outing,visit),
+        ||chronicled.world_injury(world,content,outing))
+}
+
+fn judge_with(world:&World,content:&Content,ordinary:&Ordinary,outing:&Expedition,lines:impl FnOnce(&mut dyn FnMut(EvidenceLine)),injury:impl FnOnce()->Option<EventId>)->Option<Judged> {
     if outing.open() { return None; }
     let (tally, heads) = (&outing.tally, u32::try_from(outing.members.len()).expect("members fit").max(1));
     let (mut found_event,mut boss_event,mut death_event,mut trap_event)=(None,None,None,None);
     let (mut hardest,mut fled)=(None,None);
-    chronicled.visit_lines(world,content,outing,|line| match line {
-        Line::Event {mark,event,..}=>{
-            if found_event.is_none() && is_found(content,mark,event) {found_event=Some(event.id);}
+    lines(&mut |line| match line {
+        EvidenceLine::Event {mark,id,kind}=>{
+            if found_event.is_none() && is_found_kind(content,mark,kind) {found_event=Some(id);}
             match mark {
-                Mark::BossFell if boss_event.is_none()=>boss_event=Some(event.id),
-                Mark::Death if death_event.is_none()=>death_event=Some(event.id),
-                Mark::TrapSprung if trap_event.is_none()=>trap_event=Some(event.id),
+                Mark::BossFell if boss_event.is_none()=>boss_event=Some(id),
+                Mark::Death if death_event.is_none()=>death_event=Some(id),
+                Mark::TrapSprung if trap_event.is_none()=>trap_event=Some(id),
                 _=>(),
             }
         }
-        Line::Fight {monster,count,result,harm,..}=>{
+        EvidenceLine::Fight {monster,count,result,harm}=>{
             let met=Met {monster,count};
             if hardest.is_none_or(|(_,previous)|harm>=previous) {hardest=Some((met,harm));}
             if fled.is_none() && result==FightResult::Fled {fled=Some(met);}
@@ -167,14 +187,7 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         Ending::TurnedBack(_) => if rich || found { Verdict::GoodDay } else { Verdict::Wasted },
         Ending::Home => if rich || found { Verdict::GoodDay } else { Verdict::Uneventful },
     };
-    let injury=if tally.wounds>0 {
-        let mut injury=None;
-        chronicled.visit_events(world,outing,|event| {
-            if injury.is_none()&&content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury) {injury=Some(event.id);}
-            injury.is_none()
-        });
-        Some(injury.expect("an outing's lasting-injury tally has a chronicle event"))
-    } else {None};
+    let injury=if tally.wounds>0 {Some(injury().expect("an outing's lasting-injury tally has a chronicle event"))} else {None};
     let cost = Beat::Cost { harm: tally.harm, hardest: hardest.map(|(met,_)|met) };
     let takings = Beat::Takings { col: tally.col, xp: tally.xp };
     let (beat, event) = match (verdict, outing.ending) {
