@@ -13,6 +13,7 @@ struct Outcome {id:EventId,time:SimTime}
 
 pub(super) struct PromiseOutcomes(HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>);
 impl PromiseOutcomes {
+    #[cfg(test)]
     pub(super) fn read(world:&a2_sim::World,content:&a2_content::Content)->Self {
         let wanted:HashSet<_>=world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="drunk-promise")
             .filter_map(|event|event.actors.first().copied().zip(event.commitment)).collect();
@@ -32,6 +33,29 @@ impl PromiseOutcomes {
         let outcomes=self.0.get(&(player,promise.commitment?))?;
         ["biography-drunk-promise-broken","biography-drunk-promise-kept","biography-drunk-promise-withdrawn"].into_iter().enumerate()
             .find_map(|(category,template)|outcomes[category].iter().rev().find(|event|(event.time,event.id)>(promise.time,promise.id)).map(|event|(*event,template)))
+    }
+}
+
+#[derive(Default)]
+pub(super) struct PromiseWanted(HashSet<(PlayerId,CommitmentId)>);
+impl PromiseWanted {
+    pub(super) fn push(&mut self,content:&a2_content::Content,event:&ChronicleEvent) {
+        if content.chronicle_kinds[event.kind.index()].name=="drunk-promise" {
+            if let Some(key)=event.actors.first().copied().zip(event.commitment) {self.0.insert(key);}
+        }
+    }
+    pub(super) fn finish(self,world:&a2_sim::World,content:&a2_content::Content)->PromiseOutcomes {
+        let mut outcomes:HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>=HashMap::new();
+        if self.0.is_empty() {return PromiseOutcomes(outcomes);}
+        for event in world.chronicle.held(..) {
+            let category=match content.chronicle_kinds[event.kind.index()].name.as_str() {
+                "commitment-broken"=>0,"commitment-kept"=>1,"commitment-withdrawn"=>2,_=>continue,
+            };
+            if let (Some(&actor),Some(commitment))=(event.actors.first(),event.commitment) && self.0.contains(&(actor,commitment)) {
+                outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id:event.id,time:event.time});
+            }
+        }
+        PromiseOutcomes(outcomes)
     }
 }
 
@@ -189,6 +213,42 @@ mod tests {
         assert_eq!(index.outcome(&threshold,PlayerId(0)).unwrap().0.id,EventId(50));
         threshold.id=EventId(50);
         assert!(index.outcome(&threshold,PlayerId(0)).is_none());
+    }
+
+    #[test]
+    fn shared_wanted_matches_independent_outcomes_for_sealed_and_shifted_logs() {
+        let mut told=Told::new();
+        told.record(3,"drunk-promise",&[0,1,0],Some(0),0);
+        told.record(8,"commitment-broken",&[0,1],Some(0),0);
+        told.record(6,"commitment-broken",&[0,1],Some(0),0);
+        told.record(9,"commitment-kept",&[0,1],Some(0),0);
+        told.record(10,"commitment-withdrawn",&[2,0],Some(1),0);
+        told.record(2,"drunk-promise",&[2,0],Some(1),0);
+        for variant in 0..4 {
+            let mut world=told.world.clone();
+            if variant>=2 {world.chronicle[1].id=EventId(30);world.chronicle[2].id=EventId(1);}
+            if variant!=0 {world.chronicle.seal(3,|event|variant==3&&event.id==EventId(30));world.chronicle.seal(6,|_|false);}
+            let expected=super::PromiseOutcomes::read(&world,&told.content);
+            let mut wanted=super::PromiseWanted::default();
+            for event in world.chronicle.held(..) {wanted.push(&told.content,&event);}
+            let actual=wanted.finish(&world,&told.content);
+            for event in world.chronicle.held(..) {
+                for player in [PlayerId(0),PlayerId(1),PlayerId(2)] {
+                    let result=|index:&super::PromiseOutcomes|index.outcome(&event,player).map(|(outcome,template)|(outcome.id,outcome.time,template));
+                    assert_eq!(result(&actual),result(&expected));
+                }
+            }
+        }
+        let mut no_promises=told.world.clone();
+        no_promises.chronicle[0].kind=no_promises.chronicle[1].kind;
+        no_promises.chronicle[5].kind=no_promises.chronicle[1].kind;
+        let mut incomplete=told.world.chronicle[0].clone();incomplete.id=EventId(6);incomplete.actors.clear();no_promises.chronicle.push(incomplete);
+        let mut incomplete=told.world.chronicle[5].clone();incomplete.id=EventId(7);incomplete.commitment=None;no_promises.chronicle.push(incomplete);
+        let mut wanted=super::PromiseWanted::default();
+        for event in no_promises.chronicle.held(..) {wanted.push(&told.content,&event);}
+        assert!(wanted.0.is_empty());
+        assert!(wanted.finish(&no_promises,&told.content).0.is_empty());
+        assert!(super::PromiseOutcomes::read(&no_promises,&told.content).0.is_empty());
     }
 
     #[test]
