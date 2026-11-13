@@ -432,7 +432,16 @@
         "original-release"
       ],
       "decision": "screen only: if candidate exceeds the mean original CPU by more than 1%, investigate before any five-pair acceptance gate; a screen cannot establish acceptance",
-      "status": "preregistered"
+      "status": "interrupted for diagnosis after candidate exceeded three times first baseline elapsed; no second baseline and no acceptance timing",
+      "baseline_wall_seconds": 104.746,
+      "candidate_elapsed_at_stop_seconds": 336.385,
+      "candidate_exit": 143,
+      "readiness": "first baseline before/after passed; candidate before/after passed but sampled and interrupted, so timing is not a gate",
+      "profile": "3551 of 3552 sampled main-thread stacks were in validate_invariants_from -> ValidationChronicle::get; most opened and decompressed a sealed segment",
+      "binary_size_bytes": 40028488,
+      "original_binary_size_bytes": 39705560,
+      "binary_sha256": "8e39f443bdc7316f66b282901e8f82591163efe51b49af5d23cce5eecfe91eb4",
+      "note": "status file says completed because the owned process group was terminated externally; exit -15 and run 143 record the interruption"
     },
     "limitations": "arbitrary retained-edit biography parity, malformed telling, 10k memory and full paired runtime gate unverified",
     "verdict": "integration prototype; not accepted"
