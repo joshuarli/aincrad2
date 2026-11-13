@@ -30,9 +30,9 @@ impl Couples {
         let mut couples:BTreeMap<EventId,Couple>=weddings.iter().map(|(id,_,a,b,_)|(*id,Couple {dates:0,hunts:0,heirs:Vec::new(),breaches:Vec::new(),together:world.players[a.index()].is_alive()&&world.players[b.index()].is_alive()})).collect();
         let dated:Vec<(SimTime,PlayerId,PlayerId)>=weddings.iter().map(|(_,at,a,b,_)|(*at,*a,*b)).collect();
         if weddings.is_empty() {return Self {couples,weddings:dated};}
-        for event in world.chronicle.held(..) {
-            let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
-            if !matches!(name,ChronicleName::DateKept|ChronicleName::PartyHunt|ChronicleName::HeirNamed|ChronicleName::Separated|ChronicleName::Widowed|ChronicleName::FidelityBreached) {continue;}
+        world.chronicle.walk_held(.., |_,event| {
+            let Some(name)=content.runtime.chronicle_name(event.kind) else {return;};
+            if !matches!(name,ChronicleName::DateKept|ChronicleName::PartyHunt|ChronicleName::HeirNamed|ChronicleName::Separated|ChronicleName::Widowed|ChronicleName::FidelityBreached) {return;}
             for (id,at,a,b,bond) in &weddings {
                 let couple=couples.get_mut(id).expect("every wedding has a couple");
                 if name==ChronicleName::FidelityBreached {
@@ -48,7 +48,7 @@ impl Couples {
                     _=>{},
                 }
             }
-        }
+        });
         Self {couples,weddings:dated}
     }
     #[cfg(test)]

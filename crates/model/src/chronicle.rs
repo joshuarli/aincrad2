@@ -7,6 +7,7 @@ use std::sync::Arc;
 /// How many events a sealed segment, a frozen chunk and a stored chronicle frame hold, but for the last of a log.
 pub const CHUNK_EVENTS: usize = 65_536;
 const SEALED_COMPRESSION_LEVEL: i32 = 3;
+const REUSED_SEGMENT_LIMIT: usize = 256 * 1024 * 1024;
 
 /// Everything that happened, indexed by event id. A log keeps every event resident unless it was told to seal the old ones:
 /// then all of them are held compressed, in order, and `held` reads them back, but the ones before `first_recent` that it
@@ -40,7 +41,29 @@ impl SealedSegment {
         assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
         events
     }
+    fn reopen(&self, events: &mut Vec<ChronicleEvent>) {
+        let size = zstd::decompressed_size(&self.compressed).expect("a sealed segment records its decompressed size");
+        let size = usize::try_from(size).expect("a sealed segment's decompressed size fits in memory");
+        let raw = zstd::bulk::decompress(&self.compressed, size).expect("a sealed segment decompresses");
+        let mut deserializer = postcard::Deserializer::from_bytes(&raw);
+        Vec::<ChronicleEvent>::deserialize_in_place(&mut deserializer, events).expect("a sealed segment decodes");
+        assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
+    }
     fn end(&self) -> usize { self.first + self.events }
+}
+
+fn reusable_segment(events: &Vec<ChronicleEvent>) -> bool {
+    use a2_protocol::ReasonRef;
+    let mut bytes = events.capacity().saturating_mul(std::mem::size_of::<ChronicleEvent>());
+    for event in events {
+        bytes = bytes.saturating_add(event.actors.capacity().saturating_mul(std::mem::size_of::<a2_base::ids::PlayerId>()));
+        bytes = bytes.saturating_add(event.reasons.capacity().saturating_mul(std::mem::size_of::<a2_protocol::Reason>()));
+        for reason in &event.reasons {
+            if let ReasonRef::Consideration { name, .. } = &reason.reference { bytes = bytes.saturating_add(name.capacity()); }
+        }
+        if bytes > REUSED_SEGMENT_LIMIT { return false; }
+    }
+    bytes <= REUSED_SEGMENT_LIMIT
 }
 
 fn bounds(ids: impl RangeBounds<usize>, len: usize) -> (usize, usize) {
@@ -208,6 +231,14 @@ impl ChronicleLog {
         let remaining = in_segments + resident.len();
         Held { base: None, segments: segments.iter(), opened: Vec::new().into_iter(), start, end: sealed_end, resident, remaining }
     }
+    /// Visits the same events as `held`, with each ordinal relative to this walk's first event.
+    /// Sealed events are borrowed only for the callback; one decoded segment is reused with at most 256 MiB carried between frames.
+    pub fn walk_held(&self, ids: impl RangeBounds<usize>, mut visit: impl FnMut(usize, &ChronicleEvent)) {
+        let held = self.held(ids);
+        let mut events = Vec::new();
+        let mut ordinal = 0;
+        held.walk(&mut events, &mut ordinal, &mut visit);
+    }
     pub fn resident(&self) -> usize { match &self.past { Past::Frozen(_) => self.len(), Past::Shared(base) => base.resident() + self.recent.len(), _ => self.kept.len() + self.recent.len() } }
     /// How many sealed events of each kind are not resident, by kind index.
     pub fn unresident_by_kind(&self) -> &[u64] { match &self.past { Past::Shared(base) => base.unresident_by_kind(), _ => &self.unresident } }
@@ -369,6 +400,20 @@ pub struct Held<'a> {
     resident: Events<'a>,
     remaining: usize,
 }
+impl Held<'_> {
+    fn walk(mut self, events: &mut Vec<ChronicleEvent>, ordinal: &mut usize, visit: &mut impl FnMut(usize, &ChronicleEvent)) {
+        if let Some(base) = self.base.take() { base.walk(events, ordinal, visit); }
+        for segment in self.segments {
+            let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
+            if !reusable_segment(events) { *events = Vec::new(); }
+            segment.reopen(events);
+            events.truncate(to);
+            events.drain(..from);
+            for event in events.iter() { visit(*ordinal, event); *ordinal += 1; }
+        }
+        for event in self.resident { visit(*ordinal, event); *ordinal += 1; }
+    }
+}
 impl<'a> Iterator for Held<'a> {
     type Item = Cow<'a, ChronicleEvent>;
     fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
@@ -442,6 +487,136 @@ mod tests {
         let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
         let mut reader = log.reader();
         for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+    }
+
+    fn walk_outcome(log: &ChronicleLog, range: std::ops::Range<usize>, fail_at: Option<usize>, borrowed: bool) -> (Vec<(usize, ChronicleEvent)>, Option<String>) {
+        let mut seen = Vec::new();
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let mut visit = |ordinal, event: &ChronicleEvent| {
+                if Some(ordinal) == fail_at { panic!("callback failure {ordinal}"); }
+                seen.push((ordinal, event.clone()));
+            };
+            if borrowed { log.walk_held(range, &mut visit); }
+            else { for (ordinal, event) in log.held(range).enumerate() { visit(ordinal, &event); } }
+        }));
+        let failure = result.err().map(|failure| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap());
+        (seen, failure)
+    }
+
+    #[test]
+    fn borrowed_walk_matches_held_across_storage_and_ranges() {
+        let whole = log(u32::try_from(CHUNK_EVENTS + 3).unwrap());
+        let events: Vec<_> = whole.iter().cloned().collect();
+        let frozen = ChronicleLog::frozen(events.chunks(CHUNK_EVENTS).map(<[ChronicleEvent]>::to_vec));
+        let mut sealed = log(12);
+        sealed.seal(4, |event| event.id == EventId(1));
+        sealed.seal(9, |_| false);
+        sealed[1].value = 12345;
+        sealed[9].id = EventId(99);
+        let mut shared = sealed.clone().copy();
+        shared.push(event(12, 0));
+        let nested = ChronicleLog { first_recent: shared.len(), past: Past::Shared(Arc::new(shared)), recent: vec![event(13, 1)], ..ChronicleLog::default() };
+        for source in [&whole, &frozen, &sealed, &nested] {
+            let n = source.len();
+            for range in [0..n, 0..0, 1..4, 3..10, n-2..n, n..n, n+1..n+1, 5..3, 0..n+1] {
+                for fail_at in [None, Some(0), Some(2), Some(8)] {
+                    assert_eq!(walk_outcome(source, range.clone(), fail_at, true), walk_outcome(source, range.clone(), fail_at, false), "range {range:?}, callback {fail_at:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn borrowed_walk_matches_inclusive_and_exclusive_bounds() {
+        use std::ops::Bound::{Excluded, Included};
+        let mut log = log(8);
+        log.seal(3, |_| false);
+        log.seal(6, |_| false);
+        let expected: Vec<_> = log.held(1..=5).map(Cow::into_owned).collect();
+        let mut actual = Vec::new();
+        log.walk_held(1..=5, |_, event| actual.push(event.clone()));
+        assert_eq!(actual, expected);
+        let expected: Vec<_> = log.held((Excluded(1), Included(5))).map(Cow::into_owned).collect();
+        actual.clear();
+        log.walk_held((Excluded(1), Included(5)), |_, event| actual.push(event.clone()));
+        assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn borrowed_walk_preserves_callback_and_damaged_frame_failure_order() {
+        let mut sealed = log(8);
+        sealed.seal(4, |_| false);
+        sealed.seal(8, |_| false);
+        let Past::Sealed(segments) = &mut sealed.past else { unreachable!() };
+        let mut raw = postcard::to_allocvec(&[event(4, 0), event(5, 1), event(6, 0), event(7, 1)]).unwrap();
+        raw.pop();
+        segments[1].compressed = zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).unwrap().into();
+        for range in [0..8, 0..4, 3..7, 4..8, 8..8, 9..9] {
+            for fail_at in [None, Some(0), Some(2), Some(4)] {
+                assert_eq!(walk_outcome(&sealed, range.clone(), fail_at, true), walk_outcome(&sealed, range.clone(), fail_at, false), "range {range:?}, callback {fail_at:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn borrowed_walk_reuses_nested_buffers_and_discards_oversized_carry() {
+        use a2_protocol::{Reason, ReasonRef};
+        let mut first = event(0, 0);
+        first.actors = (0..32).map(PlayerId).collect();
+        first.reasons = (0..32).map(|id| Reason { reference: ReasonRef::Event(EventId(id)), weight: id as i32 }).collect();
+        let mut second = event(1, 1);
+        second.reasons.push(Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 });
+        let mut log: ChronicleLog = vec![first, second].into();
+        log.seal(1, |_| false);
+        log.seal(2, |_| false);
+        let mut allocations = Vec::new();
+        log.walk_held(.., |_, event| allocations.push((event.actors.as_ptr(), event.reasons.as_ptr(), event.actors.capacity(), event.reasons.capacity())));
+        assert_eq!(allocations[0], allocations[1]);
+
+        let mut oversized = event(0, 0);
+        oversized.actors = Vec::with_capacity(REUSED_SEGMENT_LIMIT / std::mem::size_of::<PlayerId>() + 1);
+        let mut carried = vec![oversized];
+        assert!(!reusable_segment(&carried));
+        let mut ordinal = 0;
+        let mut seen = Vec::new();
+        log.held(1..2).walk(&mut carried, &mut ordinal, &mut |position, event| seen.push((position, event.clone())));
+        assert_eq!(seen, log.held(1..2).enumerate().map(|(position, event)| (position, event.into_owned())).collect::<Vec<_>>());
+        assert!(reusable_segment(&carried));
+    }
+
+    #[test]
+    fn borrowed_walk_matches_held_for_damaged_and_invalid_sealed_events() {
+        let mut sealed = log(4);
+        sealed.seal(2, |_| false);
+        sealed.seal(4, |_| false);
+        let mut invalid = event(2, 0);
+        invalid.id = EventId(u32::MAX);
+        invalid.actors = vec![PlayerId(u32::MAX)];
+        let raw = postcard::to_allocvec(&[invalid, event(3, 1)]).unwrap();
+        for end in 0..=raw.len() {
+            let mut source = sealed.clone();
+            let Past::Sealed(segments) = &mut source.past else { unreachable!() };
+            segments[1].compressed = zstd::bulk::compress(&raw[..end], SEALED_COMPRESSION_LEVEL).unwrap().into();
+            for fail_at in [None, Some(0), Some(2)] {
+                assert_eq!(walk_outcome(&source, 0..4, fail_at, true), walk_outcome(&source, 0..4, fail_at, false), "prefix {end}, callback {fail_at:?}");
+            }
+        }
+        for bad_count in [1, 3] {
+            let mut source = sealed.clone();
+            let Past::Sealed(segments) = &mut source.past else { unreachable!() };
+            segments[1].events = bad_count;
+            for fail_at in [None, Some(0)] {
+                assert_eq!(walk_outcome(&source, 0..4, fail_at, true), walk_outcome(&source, 0..4, fail_at, false));
+            }
+        }
+        let mut source = sealed;
+        let Past::Sealed(segments) = &mut source.past else { unreachable!() };
+        let mut damaged = segments[1].compressed.to_vec();
+        damaged[0] ^= 0xff;
+        segments[1].compressed = damaged.into();
+        for fail_at in [None, Some(0)] {
+            assert_eq!(walk_outcome(&source, 0..4, fail_at, true), walk_outcome(&source, 0..4, fail_at, false));
+        }
     }
 
     #[test]

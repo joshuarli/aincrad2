@@ -1358,8 +1358,8 @@ impl Context<'_> {
     }
     fn candidate_lives(&self,scores:&[i64],facts:&CandidateFacts)->Vec<Vec<Candidate>> {
         let mut lives:Vec<Vec<Candidate>>=facts.people.iter().enumerate().map(|(index,person)|if person.had_event {self.work_lines(PlayerId(u32::try_from(index).expect("player ID fits")))} else {Vec::new()}).collect();
-        for (position,event) in self.world.chronicle.held(..).enumerate() {
-            if !self.reads[event.kind.index()] {continue;}
+        self.world.chronicle.walk_held(.., |position,event| {
+            if !self.reads[event.kind.index()] {return;}
             for player in named_once(&event) {
                 let person=&facts.people[player.index()];
                 if person.ended.contains(&event.id) {continue;}
@@ -1377,7 +1377,7 @@ impl Context<'_> {
                     lives[player.index()].push(Candidate {line,theme,score:scores[position]+bonus,mandatory:own_must||callback||!others_death&&(self.must(&event,scores[position])||self.recall[player.index()].contains(&event.id)),role:Role::Event});
                 }
             }
-        }
+        });
         for (index,person) in facts.people.iter().enumerate() {
             if !person.had_event {continue;}
             let player=PlayerId(u32::try_from(index).expect("player ID fits"));
