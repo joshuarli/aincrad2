@@ -228,5 +228,23 @@
     "tests": "16 model chronicle tests passed, including differential whole/frozen/sealed/shared, malformed IDs and segment failures, plus a complete 65,538-event frozen ordinal walk",
     "limitations": "prototype introduces a new public reader API and has not been integrated into batch consumers; eager prepass and repeated segment reads have unmeasured cost",
     "verdict": "prototype only; no batch parity or performance acceptance"
+  },
+  "inplace_decode": {
+    "patch": "inplace-decode.patch",
+    "patch_sha256": "f15b6617c9ea789cbcfd231f61bf6048e83cea91e12e632ef9c3dcc25b640140",
+    "mechanism": "reuse actor and reason allocations in one ChronicleReader segment via serde_derive deserialize_in_place",
+    "carried_allocation_limit_bytes": 268435456,
+    "limit_scope": "previous segment event, actor, reason and consideration-name capacities; raw input and new segment allocations are additional",
+    "dependency": "existing locked serde_derive 1.0.229 becomes a direct dependency with a workspace-unified feature",
+    "tests": "17 chronicle tests passed, including buffer reuse and fresh/reused decode parity for every truncation of a small frame",
+    "screen_order": [
+      "sealed baseline",
+      "in-place candidate",
+      "sealed baseline"
+    ],
+    "screen_minimum_cpu_improvement_percent": 0.5,
+    "semantic_parity_required": true,
+    "large_run_and_full_batch_gate_required_for_promotion": true,
+    "verdict": "pending"
   }
 }
