@@ -106,6 +106,9 @@ pub trait EventSource {
     fn len(&self) -> usize;
     fn is_empty(&self) -> bool { self.len() == 0 }
     fn event(&self, ordinal: usize) -> Cow<'_, Event>;
+    /// Returns the same event as `event`, except its causes may be omitted or otherwise differ.
+    /// Recognition calls this only after validating all full events and never reads its causes.
+    fn event_fields(&self, ordinal: usize) -> Cow<'_, Event> { self.event(ordinal) }
 }
 
 impl EventSource for &[Event] {
@@ -187,7 +190,7 @@ impl<'a> Index<'a> {
     }
 
     fn position(&self, id: EventId) -> u32 { self.ids[self.ids.binary_search_by_key(&id, |(known, _)| *known).expect("a recorded cause is an event of the chronicle")].1 }
-    fn event(&self, at: u32) -> Cow<'_, Event> { self.events.event(at as usize) }
+    fn event(&self, at: u32) -> Cow<'_, Event> { self.events.event_fields(at as usize) }
     fn meta(&self, at: u32) -> &EventMeta { &self.metadata[at as usize] }
     fn causes(&self, at: u32) -> &[EventId] { &self.causes[self.meta(at).causes.clone()] }
 

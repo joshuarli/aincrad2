@@ -150,6 +150,11 @@ impl a2_story::EventSource for ChronicleSource<'_> {
         let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() };
         std::borrow::Cow::Owned(self.typist.typed(event, causes))
     }
+    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut reader = self.reader.borrow_mut();
+        let event = reader.get(ordinal).expect("an event source ordinal is within the chronicle");
+        std::borrow::Cow::Owned(self.typist.typed(event, Vec::new()))
+    }
 }
 
 /// Recognises the complete chronicle, including sealed events, constructing typed events on demand.

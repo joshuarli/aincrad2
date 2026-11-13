@@ -53,6 +53,45 @@ impl Record for Events<'_> {
     }
 }
 
+#[test]
+fn field_only_source_preserves_folded_and_group_matches() {
+    use std::{borrow::Cow, cell::Cell};
+    struct Fields<'a> { events: &'a [Event], full: Cell<usize>, fields: Cell<usize> }
+    impl EventSource for Fields<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.full.set(self.full.get() + 1);
+            Cow::Borrowed(&self.events[ordinal])
+        }
+        fn event_fields(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.fields.set(self.fields.get() + 1);
+            let mut event = self.events[ordinal].clone();
+            event.causes.clear();
+            Cow::Owned(event)
+        }
+    }
+    let mut hunt = stage("hunt", &["hunt"], &[], &[], &[]);
+    hunt.binds.push(BindDef { field: "members".into(), variables: vec!["party".into()], whole: true });
+    let seen = stage("seen", &["seen"], &[("thief", &["t"]), ("witness", &["w"])], &["member(w, party)"], &[(LinkKind::DirectlyBecause, "hunt", 0)]);
+    let group = pattern("seen-by-the-party", vec![hunt, seen], &["t", "party"]);
+    let program = Program::build(definition(vec![theft(None), group])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    stole(&mut chronicle, 0, 1, 2, 10);
+    let taking = stole(&mut chronicle, DAY, 1, 3, 30);
+    saw(&mut chronicle, DAY + 5, 1, 4, taking);
+    saw(&mut chronicle, DAY + 6, 1, 5, taking);
+    let members = Value::Group([4, 5].into_iter().map(|id| EntityId { domain: DomainId(PERSON), id }).collect());
+    let went = chronicle.add("hunt", DAY + 7, vec![Some(members)], &[]);
+    saw(&mut chronicle, DAY + 8, 1, 4, went);
+    let expected = recognise(&program, &chronicle.events).unwrap();
+    assert!(expected.iter().any(|matched| !matched.folds.is_empty()));
+    assert!(expected.iter().any(|matched| matched.pattern == 1));
+    let source = Fields { events: &chronicle.events, full: Cell::new(0), fields: Cell::new(0) };
+    assert_eq!(recognise_source(&program, &source).unwrap(), expected);
+    assert_eq!(source.full.get(), chronicle.events.len());
+    assert!(source.fields.get() > 0);
+}
+
 fn say(segs: &[Seg]) -> String {
     plain(segs, &|value| match value { Value::Entity(EntityId { domain: DomainId(0), id }) => format!("L{id}"), Value::Entity(entity) => format!("P{}", entity.id), other => format!("{other:?}") }, &|event| format!("<{}>", event.0), &|event| format!("<reasons {}>", event.0))
 }

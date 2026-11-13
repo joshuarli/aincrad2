@@ -316,6 +316,74 @@ fn cross_segment_link_checks_use_bounded_source_reads() {
 }
 
 #[test]
+fn field_only_source_preserves_matches_and_validates_full_events_first() {
+    use std::{borrow::Cow, cell::RefCell};
+    struct Counted<'a> { events: &'a [Event], full: RefCell<Vec<usize>>, fields: RefCell<Vec<usize>>, optimized: bool }
+    impl EventSource for Counted<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.full.borrow_mut().push(ordinal);
+            Cow::Owned(self.events[ordinal].clone())
+        }
+        fn event_fields(&self, ordinal: usize) -> Cow<'_, Event> {
+            if !self.optimized { return self.event(ordinal); }
+            self.fields.borrow_mut().push(ordinal);
+            let mut event = self.events[ordinal].clone();
+            event.causes.clear();
+            Cow::Owned(event)
+        }
+    }
+    let causal = pattern("causal", vec![
+        stage("quarrel", &["quarrel"], &[("who", &["q"])], &[], &[]),
+        stage("change", &["trade"], &[("who", &["p"])], &["eq(career, career:smith)"], &[(LinkKind::Because, "quarrel", 0)]),
+    ], &["p", "q"]);
+    let mut returner = pattern("return", vec![
+        stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+    ], &["p", "g"]);
+    returner.unless.push(NegativeDef { stage: stage("retrained", &["trade"], &[("who", &["p"])], &["eq(career, career:smith)"], &[]), between: ["leaving".into(), "joining".into()] });
+    let program = Program::build(definition(vec![causal, returner])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("quarrel", 0, vec![Some(person(9))], &[]);
+    chronicle.add("left", 1, vec![Some(person(1)), Some(of(4, 1))], &[0]);
+    chronicle.add("left", 2, vec![Some(person(2)), Some(of(4, 1))], &[]);
+    chronicle.add("trade", 3, vec![Some(person(2)), Some(of(3, 0))], &[1]);
+    chronicle.add("joined", 4, vec![Some(person(1)), Some(of(4, 1))], &[]);
+    chronicle.add("joined", 5, vec![Some(person(2)), Some(of(4, 1))], &[]);
+    fn source(events: &[Event], optimized: bool) -> Counted<'_> { Counted { events, full: RefCell::new(Vec::new()), fields: RefCell::new(Vec::new()), optimized } }
+    let reference = source(&chronicle.events, false);
+    let optimized = source(&chronicle.events, true);
+    let expected = recognise_source(&program, &reference).unwrap();
+    assert_eq!(expected, recognise(&program, &chronicle.events).unwrap());
+    assert_eq!(expected.len(), 2);
+    assert!(expected.iter().any(|matched| matched.pattern == 0 && matched.completed == EventId(3)));
+    assert!(expected.iter().any(|matched| matched.pattern == 1 && matched.completed == EventId(4)));
+    assert_eq!(recognise_source(&program, &optimized).unwrap(), expected);
+    assert_eq!(*optimized.full.borrow(), (0..chronicle.events.len()).collect::<Vec<_>>());
+    assert!(!optimized.fields.borrow().is_empty());
+    assert_eq!(reference.full.borrow().len(), optimized.full.borrow().len() + optimized.fields.borrow().len());
+    eprintln!("reference full reads: {}; optimized full reads: {}; optimized field reads: {}", reference.full.borrow().len(), optimized.full.borrow().len(), optimized.fields.borrow().len());
+
+    for mutate in 0..5 {
+        let mut invalid = chronicle.events.clone();
+        match mutate {
+            0 => invalid[1].causes = vec![EventId(3)],
+            1 => invalid[1].values[0] = None,
+            2 => invalid[1].kind = KindId(u16::MAX),
+            3 => invalid[0].causes = vec![EventId(0)],
+            _ => invalid[1].time = SimTime(10),
+        }
+        let reference = source(&invalid, false);
+        let optimized = source(&invalid, true);
+        let error = recognise_source(&program, &reference);
+        assert!(error.is_err());
+        assert_eq!(recognise_source(&program, &optimized), error);
+        assert_eq!(*optimized.full.borrow(), *reference.full.borrow());
+        assert!(optimized.fields.borrow().is_empty());
+    }
+}
+
+#[test]
 fn repeated_candidate_bindings_do_not_reopen_segments() {
     use std::{borrow::Cow, cell::Cell};
     struct Segmented<'a> { events: &'a [Event], calls: Cell<usize>, opened: Cell<Option<usize>>, switches: Cell<usize> }
