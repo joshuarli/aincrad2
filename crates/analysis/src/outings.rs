@@ -7,7 +7,7 @@ use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::expedition::{Band, Expedition, Why};
-use crate::expeditions::{Chronicled, EventEvidence, Note};
+use crate::expeditions::{Chronicled, EventEvidence, Note, PurposeLookup};
 use crate::told::{Entity, Told};
 use crate::verdicts::{is_found, judge, judge_world, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
@@ -56,7 +56,7 @@ pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordin
 struct OutingEvidence { judged: Option<Option<Judged>>, purpose: Option<Told>, beat: Option<Told>, foe: Option<Option<Told>> }
 
 impl<'a> Outings<'a> {
-    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::of(world), evidence: Default::default() } }
+    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::with_purposes(world,content), evidence: Default::default() } }
 
     pub(crate) fn judged_world(&self, id: ExpeditionId) -> Option<Judged> {
         let outing = self.world.expedition(id)?;
@@ -112,9 +112,14 @@ impl<'a> Outings<'a> {
     /// What it was for, said as a clause that follows "went out": the plan the leader recorded
     /// when they set out, or for an outing that recorded none the plan they last made, said to
     /// be inferred. A raid is for its boss and says nothing else.
-    fn purpose(&self, outing: &Expedition) -> Told {
+    fn purpose(&self, outing: &Expedition, world_outing:bool) -> Told {
         if outing.raid().is_some() { return Told::default(); }
-        let Some(found) = purpose(self.world, self.content, outing) else { return Told::default(); };
+        let found = if world_outing {match self.chronicled.purpose(self.content,outing) {
+            PurposeLookup::Unavailable=>purpose(self.world,self.content,outing),
+            PurposeLookup::Absent=>None,
+            PurposeLookup::Found(found)=>Some(found),
+        }} else {purpose(self.world,self.content,outing)};
+        let Some(found) = found else { return Told::default(); };
         let says = &self.content.methods[found.method().index()].says;
         if says.is_empty() { return Told::default(); }
         fill(self.world, if matches!(found, Purpose::Recorded(_)) { "outing-purpose" } else { "outing-purpose-inferred" }, &[("{says}", Told::from(says.as_str()))])
@@ -245,7 +250,7 @@ impl<'a> Outings<'a> {
         let projected=world_outing && self.chronicled.projected();
         let judged = (*evidence.judged.get_or_insert_with(|| if world_outing {judge_world(self.world,self.content,&self.ordinary,&self.chronicled,outing)} else {self.judged(outing)}))?;
         let name = wording(self.world, judged.verdict, outing, viewpoint.is_none());
-        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", evidence.purpose.get_or_insert_with(|| self.purpose(outing)).clone()), ("{beat}", evidence.beat.get_or_insert_with(|| self.beat(outing, &judged, projected)).clone()), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
+        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", evidence.purpose.get_or_insert_with(|| self.purpose(outing,world_outing)).clone()), ("{beat}", evidence.beat.get_or_insert_with(|| self.beat(outing, &judged, projected)).clone()), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
         let mut told=fill(self.world, &name, &values);
         let specific=told.mentions.iter().any(|mention|match mention.entity {
             Entity::Player(who)=>who!=outing.leader,

@@ -229,12 +229,17 @@ pub fn purpose(world: &World, content: &Content, outing: &Expedition) -> Option<
         let middle=low+(high-low)/2;
         if reader.get(middle).expect("event exists").time<=outing.started {low=middle+1;} else {high=middle;}
     }
-    (0..low).rev().find_map(|at| {
+    let method=(0..low).rev().find_map(|at| {
         let event=reader.get(at).expect("event exists");
         if outing.started.0-event.time.0>2*1440 {return Some(None);}
         (event.kind==kind&&event.actors.first()==Some(&outing.leader)).then_some(event.second)
-    }).flatten().and_then(|method| u16::try_from(method).ok()).map(MethodId)
-        .filter(|method| method.index() < content.methods.len()).map(Purpose::Inferred)
+    }).flatten();
+    inferred_purpose(content,method)
+}
+
+pub(crate) fn inferred_purpose(content:&Content,method:Option<i32>)->Option<Purpose> {
+    method.and_then(|method|u16::try_from(method).ok()).map(MethodId)
+        .filter(|method|method.index()<content.methods.len()).map(Purpose::Inferred)
 }
 
 #[cfg(test)]

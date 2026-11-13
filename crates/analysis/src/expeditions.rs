@@ -51,6 +51,9 @@ impl From<Line<'_>> for EvidenceLine {
     }
 }
 
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(crate) enum PurposeLookup { Unavailable, Absent, Found(crate::verdicts::Purpose) }
+
 /// Which chronicle events name each expedition, found once for a frozen chronicle: reading the chronicle through an outing's whole
 /// span for every question asked of the outing is most of what telling outings costs.
 pub struct Chronicled {
@@ -65,15 +68,33 @@ pub struct Chronicled {
     stayed:std::collections::BTreeMap<ExpeditionId,Vec<(SimTime,LocationId,PlayerId)>>,
     evidence:Vec<(u32,EventEvidence)>,
     positional:bool,
+    purposes:Option<std::collections::BTreeMap<PlayerId,Vec<(SimTime,Option<i32>)>>>,
 }
 impl Chronicled {
-    pub fn of(world:&World)->Self {
+    pub fn of(world:&World)->Self { Self::build(world,None) }
+
+    pub(crate) fn with_purposes(world:&World,content:&Content)->Self { Self::build(world,Some(content)) }
+
+    fn build(world:&World,content:Option<&Content>)->Self {
+        let kind=content.filter(|_|world.expeditions.iter().any(|outing|outing.purpose.is_none() && outing.raid().is_none()))
+            .and_then(|content|content.runtime.chronicle(ChronicleName::IntentionChange));
+        let mut previous=None;
+        let mut count=0usize;
         let runtime=&world.content.runtime;
         let (formed,announced,left)=(runtime.chronicle(ChronicleName::RaidFormed),runtime.chronicle(ChronicleName::RaidAnnounced),runtime.chronicle(ChronicleName::RaidLeft));
         let party_left=runtime.chronicle(ChronicleName::PartyLeft);
         let referenced:std::collections::BTreeSet<u32>=world.expeditions.iter().filter_map(|outing|outing.detail.as_ref()).flat_map(|detail|detail.log.iter()).filter_map(|entry|match entry.what {Logged::Event {event,..}=>Some(event.0),_=>None}).collect();
-        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default(),evidence:Default::default(),positional:true};
+        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default(),evidence:Default::default(),positional:true,purposes:kind.map(|_|Default::default())};
         for (position,event) in world.chronicle.held(..).enumerate() {
+            count=position+1;
+            if let Some(purposes)=found.purposes.as_mut() {
+                if event.id.index()!=position || previous.is_some_and(|time|time>event.time) || world.chronicle.get(position).is_some_and(|resident|!std::ptr::eq(resident,event.as_ref()) && resident!=event.as_ref()) {
+                    found.purposes=None;
+                } else if Some(event.kind)==kind && let Some(actor)=event.actors.first() {
+                    purposes.entry(*actor).or_default().push((event.time,event.second));
+                }
+            }
+            previous=Some(event.time);
             let position=u32::try_from(position).expect("chronicle fits");
             found.positional &= event.id.0==position;
             let relevant=event.expedition.and_then(|id|world.expedition(id)).is_some_and(|outing|event.time>=outing.started && event.time<=outing.ended.unwrap_or(world.time));
@@ -89,7 +110,17 @@ impl Chronicled {
             else if Some(event.kind)==announced {if let Some(call)=event.commitment {found.calls.entry(call).or_insert(position);}}
             else if Some(event.kind)==left {found.departures.push(position);}
         }
+        if count!=world.chronicle.len() {found.purposes=None;}
         found
+    }
+
+    pub(crate) fn purpose(&self,content:&Content,outing:&Expedition)->PurposeLookup {
+        let Some(purposes)=self.purposes.as_ref() else {return PurposeLookup::Unavailable;};
+        if let Some(method)=outing.purpose {return PurposeLookup::Found(crate::verdicts::Purpose::Recorded(method));}
+        let events=purposes.get(&outing.leader).map(Vec::as_slice).unwrap_or_default();
+        let end=events.partition_point(|(time,_)|*time<=outing.started);
+        let method=events[..end].last().filter(|(time,_)|outing.started.0-time.0<=2*1440).and_then(|(_,method)|*method);
+        crate::verdicts::inferred_purpose(content,method).map_or(PurposeLookup::Absent,PurposeLookup::Found)
     }
 
     /// Every chronicle event that names an expedition, in order.
@@ -588,6 +619,104 @@ mod tests {
         assert_eq!(actual.judged(&wounded).unwrap().beat,Beat::Injury(injury));
         assert_eq!(sealed.chronicle.resident(),resident);
         assert!(sealed.chronicle.is_sealed());
+    }
+
+    #[test]
+    fn purpose_index_matches_reader_and_complete_outing_telling() {
+        use crate::verdicts::Purpose;
+        let (content,mut whole)=shipped();
+        whole.chronicle.clear();
+        let place=content.population.start;
+        let method=content.methods.iter().find(|method|!method.says.is_empty()).unwrap().id;
+        let add=|world:&mut World,time,actors:&[u32],value| {
+            recorded(&content,world,ChronicleName::IntentionChange,time,actors,None,place);
+            world.chronicle.last_mut().unwrap().second=value;
+        };
+        add(&mut whole,10,&[0],Some(i32::from(method.0)));
+        add(&mut whole,10,&[1,0],Some(i32::from(method.0)));
+        add(&mut whole,20,&[0],Some(i32::from(method.0)));
+        add(&mut whole,20,&[0],None);
+        add(&mut whole,30,&[0],Some(-1));
+        add(&mut whole,40,&[0],Some(65536));
+        add(&mut whole,50,&[0],Some(i32::from(method.0)));
+        add(&mut whole,60,&[],Some(i32::from(method.0)));
+        recorded(&content,&mut whole,ChronicleName::Discovery,70,&[1],None,place);
+        let starts=[0,10,19,20,29,30,40,49,50,60,70,2930,2931];
+        let mut outings:Vec<_>=starts.into_iter().enumerate().map(|(id,start)| {
+            let mut outing=outing(&content,id as u32,Band::Alone,&[0],"West Field",0,Tally::default());
+            outing.started=SimTime(start);outing.ended=Some(SimTime(start+1));outing
+        }).collect();
+        let mut other=outings[1].clone();other.id=ExpeditionId(outings.len() as u32);other.leader=PlayerId(1);other.members=vec![PlayerId(1)];outings.push(other);
+        let mut recorded_outing=outings[3].clone();recorded_outing.id=ExpeditionId(outings.len() as u32);recorded_outing.purpose=Some(method);outings.push(recorded_outing);
+        let mut raid=outings[8].clone();raid.id=ExpeditionId(outings.len() as u32);raid.company=Band::Raid {raid:RaidId(0),boss:BossId(0)};outings.push(raid);
+        whole.expeditions=outings.into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(4,|event|event.id==EventId(0));sealed.chronicle.seal(8,|_|false);
+        let mut retained=sealed.clone();retained.chronicle[0].second=None;
+        assert_eq!(crate::verdicts::purpose(&retained,&content,&retained.expeditions[1]),None);
+        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
+        add(&mut shared,80,&[0],Some(i32::from(method.0)));
+        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
+        let mut shifted=whole.clone();shifted.chronicle[2].id=EventId(99);
+        let mut nonmonotonic=whole.clone();nonmonotonic.chronicle[8].time=SimTime(55);
+        for (world,indexed) in [(&whole,true),(&sealed,true),(&shared,true),(&retained,false),(&shared_retained,false),(&shifted,false),(&nonmonotonic,false)] {
+            let teller=crate::outings::Outings::new(world,&content);
+            assert_eq!(teller.chronicled().purposes.is_some(),indexed);
+            for outing in world.expeditions.iter() {
+                let expected=crate::verdicts::purpose(world,&content,outing);
+                if indexed {assert_eq!(teller.chronicled().purpose(&content,outing),expected.map_or(PurposeLookup::Absent,PurposeLookup::Found));}
+                else {assert_eq!(teller.chronicled().purpose(&content,outing),PurposeLookup::Unavailable);}
+                for viewpoint in [None,Some(outing.leader),Some(PlayerId(1))] {
+                    assert_eq!(teller.tell_world(outing.id,viewpoint),teller.tell(outing,viewpoint));
+                    assert_eq!(teller.tell_world(outing.id,viewpoint),teller.tell(outing,viewpoint));
+                }
+            }
+        }
+        let mut malformed=whole.clone();malformed.chronicle[0].id=EventId(1);malformed.chronicle.seal(4,|_|false);
+        let teller=crate::outings::Outings::new(&malformed,&content);
+        assert!(teller.chronicled().purposes.is_none());
+        let outing=&malformed.expeditions[8];
+        assert_eq!(teller.tell_world(outing.id,None),teller.tell(outing,None));
+        let missing=&malformed.expeditions[0];
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||crate::verdicts::purpose(&malformed,&content,missing))).is_err());
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||teller.tell_world(missing.id,None))).is_err());
+        let mut truncated=whole.clone();truncated.chronicle.clear();
+        for id in [0,1,10,2,2] {
+            recorded(&content,&mut truncated,ChronicleName::IntentionChange,10,&[0],None,place);
+            truncated.chronicle.last_mut().unwrap().id=EventId(id);
+        }
+        truncated.chronicle.last_mut().unwrap().kind=content.runtime.chronicle(ChronicleName::Discovery).unwrap();
+        truncated.chronicle.seal(2,|_|false);truncated.chronicle.seal(4,|event|event.id==EventId(2));
+        let teller=crate::outings::Outings::new(&truncated,&content);
+        assert!(teller.chronicled().purposes.is_none());
+        let missing=&truncated.expeditions[8];
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||crate::verdicts::purpose(&truncated,&content,missing))).is_err());
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||teller.tell_world(missing.id,None))).is_err());
+        let mut other_content=content.clone();other_content.methods[method.index()].says="a different goal".into();
+        let teller=crate::outings::Outings::new(&whole,&other_content);
+        let outing=&whole.expeditions[8];
+        let told=teller.tell_world(outing.id,None);
+        assert_eq!(told,teller.tell(outing,None));
+        assert!(told.unwrap().1.text.contains("a different goal"));
+        let mut no_outings=whole.clone();no_outings.expeditions=Vec::new().into();
+        assert!(crate::outings::Outings::new(&no_outings,&content).chronicled().purposes.is_none());
+        let mut no_inference=whole.clone();
+        no_inference.expeditions=vec![whole.expeditions[14].clone(),whole.expeditions[15].clone()].into();
+        let teller=crate::outings::Outings::new(&no_inference,&content);
+        assert!(teller.chronicled().purposes.is_none());
+        for outing in no_inference.expeditions.iter() {
+            assert_eq!(teller.chronicled().purpose(&content,outing),PurposeLookup::Unavailable);
+            for viewpoint in [None,Some(outing.leader)] {assert_eq!(teller.tell_world(outing.id,viewpoint),teller.tell(outing,viewpoint));}
+        }
+        let index=Chronicled::with_purposes(&whole,&content);
+        let result=|at|match index.purpose(&content,&whole.expeditions[at]) {PurposeLookup::Found(purpose)=>Some(purpose),PurposeLookup::Absent=>None,PurposeLookup::Unavailable=>panic!("index unavailable")};
+        assert_eq!(result(0),None);
+        assert_eq!(result(1),Some(Purpose::Inferred(method)));
+        assert_eq!(result(3),None);
+        assert_eq!(result(5),None);
+        assert_eq!(result(6),None);
+        assert_eq!(result(11),Some(Purpose::Inferred(method)));
+        assert_eq!(result(12),None);
+        assert_eq!(result(14),Some(Purpose::Recorded(method)));
     }
 
     #[test]
