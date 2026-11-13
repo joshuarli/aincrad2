@@ -285,6 +285,63 @@ impl CauseShape {
     }
 }
 
+pub(crate) struct CanonicalCauses { shape: CauseShape, len: usize }
+
+impl CanonicalCauses {
+    pub(crate) fn new(view: &mut a2_model::chronicle::ChroniclePositionalView<'_>) -> Self {
+        let mut shape = CauseShape { positions: Vec::new(), carrying: Default::default(), effects: std::sync::OnceLock::new(), relation: std::sync::OnceLock::new(), direct_relation: std::sync::OnceLock::new(), in_order: true };
+        let mut previous = None;
+        for position in 0..view.len() {
+            let event = view.get(position).expect("an event source ordinal is within the chronicle");
+            if shape.in_order && (event.id.index() != position || previous.is_some_and(|key| key >= (event.time, event.id))) {
+                shape.positions = (0..position).map(|at| (EventId(u32::try_from(at).expect("a chronicle fits its ids")), at)).collect();
+                shape.in_order = false;
+            }
+            if !shape.in_order { shape.positions.push((event.id, position)); }
+            previous = Some((event.time, event.id));
+            if let Some(commitment) = event.commitment { shape.carrying.entry(commitment).or_default().push(position); }
+        }
+        shape.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
+        shape.positions.dedup_by(|later, earlier| {
+            if later.0 != earlier.0 { return false; }
+            earlier.1 = later.1;
+            true
+        });
+        Self { shape, len: view.len() }
+    }
+
+    pub(crate) fn direct(&self, view: &mut a2_model::chronicle::ChroniclePositionalView<'_>, event: &ChronicleEvent) -> Vec<EventId> {
+        use a2_protocol::ReasonRef;
+        let position_of = |id: EventId| {
+            if self.shape.in_order { return (id.index() < self.len).then_some(id.index()); }
+            self.shape.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.shape.positions[at].1)
+        };
+        let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| view.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
+        let mut slots = Vec::new();
+        for reason in &event.reasons {
+            let candidates: &[usize] = match &reason.reference {
+                ReasonRef::Event(id) => {
+                    if let Some(position) = position_of(*id) {
+                        let earlier = if let Some(slot) = own_slot { position < slot } else { let prior = view.get(position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
+                        if earlier { slots.push(position); }
+                    }
+                    continue;
+                }
+                ReasonRef::Commitment(id) => self.shape.carrying.get(id).map(Vec::as_slice).unwrap_or(&[]),
+                _ => continue,
+            };
+            for &position in candidates {
+                let earlier = if let Some(slot) = own_slot { position < slot } else { let prior = view.get(position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
+                if earlier { slots.push(position); }
+            }
+        }
+        if own_slot.is_some() { slots.sort_unstable(); }
+        else { slots.sort_by_key(|position| { let prior = view.get(*position).expect("a cause is recorded"); (prior.time, prior.id) }); }
+        slots.dedup();
+        slots.into_iter().map(|position| if self.shape.in_order { EventId(u32::try_from(position).expect("a chronicle fits its ids")) } else { view.get(position).expect("a direct cause is recorded").id }).collect()
+    }
+}
+
 #[derive(Clone, Copy)]
 enum CauseReference { Event(EventId), Commitment(a2_base::ids::CommitmentId) }
 
