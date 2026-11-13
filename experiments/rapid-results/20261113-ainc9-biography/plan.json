@@ -379,12 +379,15 @@
     "limitations": "retained-edit parity for metrics and narration, nested shared story cases, competing failures, two-segment peak, integration review and runtime gates remain unverified; public model/story/simulation APIs are added",
     "verdict": "partial integration prototype; not accepted",
     "review": {
-      "retained_time": "story line evidence times and day text still use retained-first reader",
+      "retained_time": "confirmed by a focused literal-unseal oracle: sealed line starts at minute 11520 rather than 1440, with days 7, 8, 7 rather than 0, 1, 0",
       "retained_kind": "EarnedEvidence fallback can use retained-first kind for leisure.biographies_with_lifestyle_permille",
       "production_reachability": "post-seal mutation not established",
       "hash_and_recollection": "review found no difference from retained edits alone",
       "validation_scan": "held iterator plus random lookup can retain two decoded segments and a raw buffer; peak unmeasured",
-      "status": "source-traced findings; focused runtime reproductions and fixes pending"
+      "status": "narration mismatch reproduced; metric reproduction and fixes pending",
+      "nested_telling": "ordinary Value::Event telling reads retained edits in a nested cause; post-unseal telling needs a reconstructed view through retelling",
+      "telling_patch": "telling-parity.patch",
+      "telling_patch_sha256": "bade1cfed4f81725c7077557ccebdfe3851f2ded111092566661d797e1637faf"
     }
   }
 }
