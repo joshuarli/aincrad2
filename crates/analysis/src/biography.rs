@@ -1005,8 +1005,8 @@ impl Context<'_> {
             "trap-disarmed" if personal&&self.has("biography-trap-disarmed")=>Some((self.point(event,"biography-trap-disarmed",&[("{trap}",crate::expeditions::trap_words(self.content,event.value).as_str().into())]),Theme::Discovery)),
             "room-found" if event.actors.contains(&player)&&self.has("biography-room-found")=>Some((self.point(event,"biography-room-found",&[("{room}",crate::expeditions::room_words(self.content,event.value).as_str().into())]),Theme::Discovery)),
             "expedition-ended" if event.actors.contains(&player)=>{
-                let expedition=u32::try_from(event.value).ok().and_then(|id|self.world.expedition(a2_base::ids::ExpeditionId(id)))?;
-                let (verdict,told)=self.outings.tell(expedition,Some(player))?;
+                let expedition=a2_base::ids::ExpeditionId(u32::try_from(event.value).ok()?);
+                let (verdict,told)=self.outings.tell_world(expedition,Some(player))?;
                 // An outing that came to nothing is a day of the working stretch, and told there.
                 if verdict==crate::verdicts::Verdict::Uneventful {return None;}
                 let line=self.point(event,"biography-outing",&[("{outing}",told)]);
@@ -1098,7 +1098,7 @@ impl Context<'_> {
     }
     /// What an outing's verdict adds to its score: the best days and the worst are the ones a life keeps, and a boss that fell or someone lost most of all.
     fn outing_bonus(&self,event:&ChronicleEvent)->i64 {
-        let judged=u32::try_from(event.value).ok().and_then(|id|self.world.expedition(a2_base::ids::ExpeditionId(id))).and_then(|expedition|self.outings.judged(expedition));
+        let judged=u32::try_from(event.value).ok().and_then(|id|self.outings.judged_world(a2_base::ids::ExpeditionId(id)));
         judged.map_or(0,|judged|i64::from(judged.verdict.goodness().abs_diff(4))*100+if matches!(judged.beat,crate::verdicts::Beat::BossFell|crate::verdicts::Beat::Lost(_)) {400} else {0})
     }
     /// The kind of item an event's value names, the chest it names, and the kind of the one item it is about.
@@ -1298,6 +1298,65 @@ mod tests {
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
             actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None}
+    }
+    #[test]
+    fn world_outing_evidence_matches_uncached_telling_for_every_viewpoint() {
+        use a2_base::ids::{ExpeditionId,FightId,MonsterId,PartyId};
+        use a2_sim::bridge::FightResult;
+        use a2_sim::expedition::{Band,Detail,Ending,Expedition,LogEntry,Logged,Mark,Tally};
+        let (content,mut whole)=fixture();
+        let mut first=recorded(&content,0,10,"discovery",&[0,1,2],0);first.expedition=Some(ExpeditionId(0));
+        let mut second=recorded(&content,1,11,"discovery",&[0,1,2],0);second.expedition=Some(ExpeditionId(0));
+        let ended=recorded(&content,2,20,"expedition-ended",&[0,1,2],0);
+        let mut other=recorded(&content,3,30,"discovery",&[0,1,2],0);other.expedition=Some(ExpeditionId(1));
+        let ended_other=recorded(&content,4,40,"expedition-ended",&[0,1,2],1);
+        let ended_alone=recorded(&content,5,48,"expedition-ended",&[0],2);
+        whole.chronicle=vec![first,second,ended,other,ended_other,ended_alone].into();whole.time=SimTime(50);
+        let outing=Expedition {id:ExpeditionId(0),started:SimTime(1),ended:Some(SimTime(20)),origin:LocationId(0),deepest:LocationId(0),depth:0,leader:PlayerId(0),purpose:None,
+            company:Band::Party(PartyId(0)),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],lost:vec![],ending:Ending::Home,tally:Tally {won:1,..Tally::default()},nerve:vec![],significance:1,
+            detail:Some(Box::new(Detail {log:vec![LogEntry {time:SimTime(10),what:Logged::Event {mark:Mark::Found,event:EventId(0)}},LogEntry {time:SimTime(11),what:Logged::Event {mark:Mark::Found,event:EventId(1)}},
+                LogEntry {time:SimTime(12),what:Logged::Fight {fight:FightId(0),place:LocationId(0),monster:MonsterId(0),count:1,boss:None,result:FightResult::Won,harm:1,remedies:0,xp:0,col:0}}],..Detail::default()}))};
+        let mut without_log=outing.clone();without_log.id=ExpeditionId(1);without_log.started=SimTime(25);without_log.ended=Some(SimTime(40));without_log.detail=None;
+        let mut alone=outing.clone();alone.id=ExpeditionId(2);alone.started=SimTime(41);alone.ended=Some(SimTime(48));alone.company=Band::Alone;alone.members=vec![PlayerId(0)];alone.tally=Tally::default();
+        alone.detail.as_mut().unwrap().log.retain(|entry|matches!(entry.what,Logged::Fight {..}));
+        whole.expeditions=vec![outing,without_log,alone].into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(6,|_|false);
+        let mut expected=None;
+        for world in [&whole,&sealed] {
+            let direct=crate::outings::Outings::new(world,&content);
+            let shared=crate::outings::Outings::new(world,&content);
+            let mut results=Vec::new();
+            for outing in &world.expeditions {
+                let judged=direct.judged(outing).unwrap();
+                if outing.id!=ExpeditionId(2) {
+                    assert_eq!(judged.beat,crate::verdicts::Beat::Found(if outing.id==ExpeditionId(0) {EventId(0)} else {EventId(3)}));
+                    assert_eq!(judged.event,Some(if outing.id==ExpeditionId(0) {EventId(0)} else {EventId(3)}));
+                } else {
+                    assert!(direct.tell(outing,Some(PlayerId(0))).unwrap().1.text.contains("One fight was against "));
+                }
+                for viewpoint in std::iter::once(None).chain((0..world.players.len()).map(|id|Some(PlayerId(id as u32)))) {
+                    assert_eq!(shared.judged_world(outing.id),Some(judged));
+                    let told=shared.tell_world(outing.id,viewpoint);
+                    assert_eq!(told,direct.tell(outing,viewpoint));
+                    results.push((judged,told));
+                }
+                let mut changed=outing.clone();changed.ending=Ending::Fled;
+                assert_eq!(direct.judged(&changed).unwrap().verdict,crate::verdicts::Verdict::Rout);
+                assert_ne!(direct.tell(&changed,Some(PlayerId(0))),shared.tell_world(outing.id,Some(PlayerId(0))));
+                if outing.id==ExpeditionId(0) {
+                    let mut changed_log=outing.clone();changed_log.started=SimTime(11);changed_log.detail=None;
+                    assert_eq!(direct.judged(&changed_log).unwrap().beat,crate::verdicts::Beat::Found(EventId(1)));
+                    assert_eq!(direct.judged(outing).unwrap().beat,crate::verdicts::Beat::Found(EventId(0)));
+                }
+                changed.ended=None;
+                assert_eq!(direct.judged(&changed),None);
+                assert_eq!(direct.tell(&changed,None),None);
+            }
+            if let Some(expected)=&expected {assert_eq!(&results,expected);} else {expected=Some(results);}
+        }
+        let resident=BiographyIndex::at_floor(&whole,&content,&[1000;6],i32::MIN);
+        let sealed=BiographyIndex::at_floor(&sealed,&content,&[1000;6],i32::MIN);
+        for player in (0..whole.players.len()).map(|id|PlayerId(id as u32)) {assert_eq!(resident.lines(player),sealed.lines(player));}
     }
     #[test]
     fn life_context_matches_whole_history_with_sealed_out_of_order_events() {

@@ -2,7 +2,7 @@
 //! beat that made it so. A life story, a list of outings and a raid's sheet say an outing
 //! through this function and the telling pack's templates, so they cannot disagree.
 
-use a2_base::ids::{EventId, PlayerId};
+use a2_base::ids::{EventId, ExpeditionId, PlayerId};
 use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
@@ -50,10 +50,25 @@ fn distinct(told: Vec<Told>) -> Vec<Told> {
 }
 
 /// An outing as it is told.
-pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary, chronicled: Chronicled }
+pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary, chronicled: Chronicled, evidence: std::sync::Mutex<std::collections::BTreeMap<ExpeditionId, OutingEvidence>> }
+
+#[derive(Default)]
+struct OutingEvidence { judged: Option<Option<Judged>>, purpose: Option<Told>, beat: Option<Told>, foe: Option<Option<Told>> }
 
 impl<'a> Outings<'a> {
-    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::of(world) } }
+    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::of(world), evidence: Default::default() } }
+
+    pub(crate) fn judged_world(&self, id: ExpeditionId) -> Option<Judged> {
+        let outing = self.world.expedition(id)?;
+        let mut evidence = self.evidence.lock().expect("outing evidence lock poisoned");
+        *evidence.entry(id).or_default().judged.get_or_insert_with(|| self.judged(outing))
+    }
+
+    pub(crate) fn tell_world(&self, id: ExpeditionId, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
+        let outing = self.world.expedition(id)?;
+        let mut evidence = self.evidence.lock().expect("outing evidence lock poisoned");
+        self.tell_with(outing, viewpoint, evidence.entry(id).or_default())
+    }
 
     /// The chronicle events that name each outing, found once for the world these outings are told from.
     pub fn chronicled(&self) -> &Chronicled { &self.chronicled }
@@ -217,9 +232,13 @@ impl<'a> Outings<'a> {
     /// stretch asks `judged` first and does not ask for its sentence. A lone outing told with no
     /// viewpoint names the one who went, since "alone" alone would leave them unnamed.
     pub fn tell(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Option<(Verdict, Told)> {
-        let judged = self.judged(outing)?;
+        self.tell_with(outing, viewpoint, &mut OutingEvidence::default())
+    }
+
+    fn tell_with(&self, outing: &Expedition, viewpoint: Option<PlayerId>, evidence: &mut OutingEvidence) -> Option<(Verdict, Told)> {
+        let judged = (*evidence.judged.get_or_insert_with(|| self.judged(outing)))?;
         let name = wording(self.world, judged.verdict, outing, viewpoint.is_none());
-        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", self.purpose(outing)), ("{beat}", self.beat(outing, &judged)), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
+        let values = [("{how}", self.how(outing, viewpoint)), ("{where}", self.place(outing)), ("{purpose}", evidence.purpose.get_or_insert_with(|| self.purpose(outing)).clone()), ("{beat}", evidence.beat.get_or_insert_with(|| self.beat(outing, &judged)).clone()), ("{cost}", self.cost(outing)), ("{leader}", self.player(outing.leader))];
         let mut told=fill(self.world, &name, &values);
         let specific=told.mentions.iter().any(|mention|match mention.entity {
             Entity::Player(who)=>who!=outing.leader,
@@ -227,7 +246,7 @@ impl<'a> Outings<'a> {
             _=>false,
         });
         if !specific {
-            if let Some(foe)=self.fought_foe(outing) {
+            if let Some(foe)=evidence.foe.get_or_insert_with(|| self.fought_foe(outing)).clone() {
                 let detail=fill(self.world,"outing-fight-detail",&[("{foe}",foe)]);
                 told=Told::join([told,detail]," ");
             }

@@ -505,6 +505,12 @@ mod tests {
             assert_eq!(lines(&whole,expected.chronicled()),expected.chronicled().lines(&whole,&content,outing).iter().map(|line|format!("{line:?}")).collect::<Vec<_>>());
             assert_eq!(event_ids(&sealed,actual.chronicled(),outing),expected.chronicled().events(&whole,outing).iter().map(|event|event.id).collect::<Vec<_>>());
         }
+        for outing in [&indexed,&wounded] {
+            for viewpoint in std::iter::once(None).chain((0..sealed.players.len()).map(|id|Some(PlayerId(id as u32)))) {
+                assert_eq!(actual.judged_world(outing.id),expected.judged(outing));
+                assert_eq!(actual.tell_world(outing.id,viewpoint),expected.tell(outing,viewpoint));
+            }
+        }
         let mut visited=Vec::new();
         actual.chronicled().visit_lines(&sealed,&content,&detailed,|line|visited.push(match line {Line::Event {event,..}=>Some(event.id),Line::Fight {..}=>None}));
         assert_eq!(visited,vec![Some(found),None,Some(recent)]);
