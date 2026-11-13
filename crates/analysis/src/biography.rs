@@ -86,7 +86,7 @@ impl BiographyIndex {
         Self::build_with_clears(world,content,scores,stories,promoted,floor,shape,indices,None)
     }
     fn build_with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs,clears:Option<&[crate::floors::Clear]>)->Self {
-        let BiographyInputs {facts,ledgers,nerve,own,evidence,recall}=indices;
+        let BiographyInputs {facts,ledgers,nerve,own,evidence,recall,weddings}=indices;
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let recall=match recall {
             BiographyRecall::Shared(events)=>events.finish(scores),
@@ -101,7 +101,7 @@ impl BiographyIndex {
             },
             #[cfg(test)] BiographyEvidence::Separate=>(cognitive_choices(world,content,&causes),LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
         };
-        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:match weddings {BiographyWeddings::Shared(weddings)=>couple::Couples::from_weddings(world,content,weddings),#[cfg(test)] BiographyWeddings::Separate=>couple::Couples::new(world,content)},floor,reads:reading_kinds(content),cognition:&cognition};
         let lives=context.candidate_lives(scores,&facts);
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -326,7 +326,8 @@ impl CandidateFacts {
 }
 enum BiographyEvidence {Shared {life:LifeContextBuilder,wanted:fare::PromiseWanted,goals:AdoptedGoals},#[cfg(test)] Separate}
 enum BiographyRecall {Shared(notability::RecallEvents),#[cfg(test)] Separate}
-struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence,recall:BiographyRecall}
+enum BiographyWeddings {Shared(Vec<couple::Wedding>),#[cfg(test)] Separate}
+struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence,recall:BiographyRecall,weddings:BiographyWeddings}
 impl BiographyInputs {
     fn read(world:&World,content:&Content)->Self {
         let mut facts=CandidateFactsBuilder::new(world.players.len());
@@ -337,9 +338,11 @@ impl BiographyInputs {
         let mut wanted=fare::PromiseWanted::default();
         let mut goals=AdoptedGoals::new();
         let mut recall=notability::RecallEvents::new(world.players.len(),world.chronicle.len());
+        let mut weddings=Vec::new();
         let mut invalid_kind=None;let mut invalid_named_kind=None;
         for (position,event) in world.chronicle.held(..).enumerate() {
             facts.push(content,position,&event);
+            if let Some(wedding)=couple::wedding(content,&event) {weddings.push(wedding);}
             if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted) {
                 if let Some(&actor)=event.actors.first() {goals.insert(position,(actor,crate::motive::AdoptedGoal {time:event.time,kind:event.value}));}
             }
@@ -358,11 +361,11 @@ impl BiographyInputs {
         }
         let facts=facts.finish();
         if let Some(kind)=invalid_named_kind.or(invalid_kind) {let _=&content.chronicle_kinds[kind.index()];}
-        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted,goals},recall:BiographyRecall::Shared(recall)}
+        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted,goals},recall:BiographyRecall::Shared(recall),weddings:BiographyWeddings::Shared(weddings)}
     }
     #[cfg(test)]
     fn separate(world:&World,content:&Content)->Self {
-        Self {facts:CandidateFacts::read(world,content),ledgers:work::Ledgers::read(world,content),nerve:nerve::NerveIndex::read(world,content),own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),evidence:BiographyEvidence::Separate,recall:BiographyRecall::Separate}
+        Self {facts:CandidateFacts::read(world,content),ledgers:work::Ledgers::read(world,content),nerve:nerve::NerveIndex::read(world,content),own:highlights::FeelingIndex::new(content,world.players.len(),&world.chronicle),evidence:BiographyEvidence::Separate,recall:BiographyRecall::Separate,weddings:BiographyWeddings::Separate}
     }
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -1485,6 +1488,118 @@ mod tests {
         // Enough lives that what happens to one or two of them is rare in the world.
         content.population.count=40;
         let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
+    }
+    #[test]
+    fn shared_weddings_match_legacy_couples_and_complete_biographies() {
+        let (content,mut whole)=fixture();
+        let boss=content.floors.iter().find_map(|floor|floor.boss).unwrap();
+        whole.chronicle=vec![
+            recorded(&content,0,10,"date-kept",&[0,1],0),
+            recorded(&content,1,20,"party-hunt",&[0,1,2],0),
+            recorded(&content,2,30,"wedding",&[0,1,2],7),
+            recorded(&content,3,31,"wedding",&[3],8),
+            recorded(&content,4,40,"heir-named",&[0,1],0),
+            recorded(&content,5,41,"fidelity-breached",&[0,2],7),
+            recorded(&content,6,50,"separated",&[0,1],0),
+            recorded(&content,7,60,"wedding",&[0,1],9),
+            recorded(&content,8,70,"fidelity-breached",&[1,3],9),
+            recorded(&content,9,80,"boss-cleared",&[0,1],i32::from(boss.0)),
+            recorded(&content,10,90,"boss-cleared",&[0,1],i32::from(boss.0)),
+        ].into();whole.time=SimTime(100);
+        for ids in 0..3 {
+            let mut source=whole.clone();
+            if ids==1 {source.chronicle[2].id=EventId(7);source.chronicle[7].id=EventId(2);source.chronicle[1].time=SimTime(70);}
+            if ids==2 {source.chronicle[2].id=EventId(22);source.chronicle[7].id=EventId(27);}
+            for storage in 0..4 {
+                let mut source=source.clone();
+                if storage>0 {source.chronicle.seal(5,|event|storage>=2&&event.time==SimTime(30));source.chronicle.seal(9,|_|false);}
+                if storage==3 {source.chronicle=source.chronicle.copy();}
+                let clears=crate::floors::clears(&source,&content);
+                assert_eq!(clears.iter().find(|clear|clear.boss==boss).unwrap().event,EventId(9));
+                let inputs=BiographyInputs::read(&source,&content);
+                let BiographyWeddings::Shared(weddings)=&inputs.weddings else {unreachable!()};
+                assert_eq!(weddings.len(),2,"ids={ids} storage={storage}");
+                assert_eq!(weddings.iter().map(|w|w.4).collect::<Vec<_>>(),vec![7,9]);
+                assert_eq!(couple::Couples::from_weddings(&source,&content,weddings.clone()),couple::Couples::new(&source,&content),"ids={ids} storage={storage}");
+                let scores=vec![1000;source.chronicle.len()];
+                let shape=history::Causes::new(&source).shape();
+                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),inputs);
+                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
+                    assert_eq!(actual.lines(player),expected.lines(player),"ids={ids} storage={storage} player={player:?}");
+                    assert_eq!(actual.chapters(player),expected.chapters(player));
+                    assert_eq!(actual.opening(player),expected.opening(player));
+                    assert_eq!(actual.closing(player),expected.closing(player));
+                    assert_eq!(actual.nerve(player),expected.nerve(player));
+                }
+                let wedding_id=source.chronicle.held(..).nth(2).unwrap().id;
+                assert!(actual.lines(PlayerId(0)).iter().any(|line|line.evidence.contains(&wedding_id)));
+            }
+        }
+    }
+    #[test]
+    fn wedding_projection_retains_only_qualifying_weddings() {
+        let (content,mut world)=fixture();
+        let mut events:Vec<_>=(0..2000).map(|id|recorded(&content,id,id,"wealth-loss",&[],0)).collect();
+        events[50]=recorded(&content,50,50,"wedding",&[0,1,2],7);
+        events[1000]=recorded(&content,1000,1000,"wedding",&[0],8);
+        events[1500]=recorded(&content,1500,1500,"wedding",&[2,3],9);
+        world.chronicle=events.into();
+        for sealed in [false,true] {
+            let mut source=world.clone();
+            if sealed {source.chronicle.seal(1800,|event|event.id==EventId(50));}
+            let BiographyWeddings::Shared(weddings)=BiographyInputs::read(&source,&content).weddings else {unreachable!()};
+            assert_eq!(weddings,vec![(EventId(50),SimTime(50),PlayerId(0),PlayerId(1),7),(EventId(1500),SimTime(1500),PlayerId(2),PlayerId(3),9)]);
+            assert_eq!(couple::Couples::from_weddings(&source,&content,weddings),couple::Couples::new(&source,&content));
+        }
+    }
+    #[test]
+    fn shared_weddings_preserve_malformed_and_error_order() {
+        let (content,mut world)=fixture();
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
+        for case in 0..10 {
+            world.players[0].life=if case==8 {Life::Dead {at:SimTime(1),event:EventId(0)}} else {Life::Alive};
+            let mut first=recorded(&content,0,10,"wedding",&[0,1],7);
+            let mut second=recorded(&content,1,20,"wedding",&[1,2],8);
+            match case {
+                0=>first.actors=vec![PlayerId(999),PlayerId(u32::MAX)],
+                1=>first.actors=vec![PlayerId(0),PlayerId(999)],
+                2=>{first.actors=vec![PlayerId(999)];second.actors=vec![PlayerId(u32::MAX),PlayerId(999)];},
+                3=>{first.kind=ChronicleKindId(u16::MAX);second.actors=vec![PlayerId(999),PlayerId(u32::MAX)];},
+                4=>{first.actors=vec![PlayerId(999),PlayerId(u32::MAX)];second.kind=ChronicleKindId(u16::MAX);},
+                5=>second.id=EventId(0),
+                6=>{second.id=EventId(0);second.actors=vec![PlayerId(999),PlayerId(0)];},
+                7=>{first.actors.clear();second.actors=vec![PlayerId(0)];},
+                8=>first.actors=vec![PlayerId(0),PlayerId(999)],
+                _=>first.actors=vec![PlayerId(0),PlayerId(1),PlayerId(999)],
+            }
+            world.chronicle=vec![first,second].into();
+            for storage in 0..3 {
+                let mut source=world.clone();
+                if storage>0 {source.chronicle.seal(1,|_|storage==2);}
+                let weddings=source.chronicle.held(..).filter_map(|event|couple::wedding(&content,&event)).collect();
+                let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||couple::Couples::from_weddings(&source,&content,weddings)));
+                let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||couple::Couples::new(&source,&content)));
+                match (actual,expected) {
+                    (Ok(actual),Ok(expected))=>assert_eq!(actual,expected,"case={case} storage={storage}"),
+                    (Err(actual),Err(expected))=>assert_eq!(message(actual),message(expected),"case={case} storage={storage}"),
+                    _=>panic!("different couple outcome: case={case} storage={storage}"),
+                }
+                for scores in [&[][..],&[0,0][..]] {
+                    let shape=history::Causes::new(&source).shape();
+                    let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyIndex::build(&source,&content,scores,&[],&[],i32::MIN,shape.clone())));
+                    let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        assert_eq!(scores.len(),source.chronicle.len(),"one significance score per chronicle event");
+                        BiographyIndex::build_with_inputs(&source,&content,scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content))
+                    }));
+                    match (actual,expected) {
+                        (Ok(actual),Ok(expected))=>for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {assert_eq!(actual.lines(player),expected.lines(player));},
+                        (Err(actual),Err(expected))=>assert_eq!(message(actual),message(expected),"case={case} storage={storage} scores={}",scores.len()),
+                        _=>panic!("different biography outcome: case={case} storage={storage} scores={}",scores.len()),
+                    }
+                }
+            }
+        }
     }
     #[test]
     fn biography_evidence_uses_singular_for_one_unlisted_event() {
