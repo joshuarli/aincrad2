@@ -10,23 +10,31 @@ struct Test {id:a2_base::ids::EventId,time:a2_base::SimTime,value:i32,held:bool}
 struct Person {tests:Vec<Test>,confided:Option<usize>,turned_back:Option<usize>,pushed_on:Option<usize>}
 
 pub(super) struct NerveIndex {people:Vec<Person>}
-impl NerveIndex {
-    pub(super) fn read(world:&a2_sim::World,content:&a2_content::Content)->Self {
-        let reads=super::reading_kinds(content);
-        let mut people:Vec<Person>=(0..world.players.len()).map(|_|Person::default()).collect();
-        for (position,event) in world.chronicle.held(..).enumerate() {
-            if !reads[event.kind.index()] {continue;}
-            match content.runtime.chronicle_name(event.kind) {
-                Some(ChronicleName::Broke|ChronicleName::Held)=>if let Some(person)=event.actors.first() {
-                    people[person.index()].tests.push(Test {id:event.id,time:event.time,value:event.value,held:content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)});
-                },
-                Some(ChronicleName::Confided)=>if let Some(person)=event.actors.first() {people[person.index()].confided=Some(position);},
-                Some(ChronicleName::TurnedBack)=>if let Some(person)=event.actors.get(1) {people[person.index()].turned_back=Some(position);},
-                Some(ChronicleName::PushedOn)=>if let Some(person)=event.actors.get(1) {people[person.index()].pushed_on=Some(position);},
-                _=>{}
-            }
+pub(super) struct NerveBuilder {people:Vec<Person>,reads:Vec<bool>}
+impl NerveBuilder {
+    pub(super) fn new(people:usize,content:&a2_content::Content)->Self {
+        Self {reads:super::reading_kinds(content),people:(0..people).map(|_|Person::default()).collect()}
+    }
+    pub(super) fn push(&mut self,content:&a2_content::Content,position:usize,event:&a2_sim::state::ChronicleEvent) {
+        if !self.reads[event.kind.index()] {return;}
+        match content.runtime.chronicle_name(event.kind) {
+            Some(ChronicleName::Broke|ChronicleName::Held)=>if let Some(person)=event.actors.first() {
+                self.people[person.index()].tests.push(Test {id:event.id,time:event.time,value:event.value,held:content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)});
+            },
+            Some(ChronicleName::Confided)=>if let Some(person)=event.actors.first() {self.people[person.index()].confided=Some(position);},
+            Some(ChronicleName::TurnedBack)=>if let Some(person)=event.actors.get(1) {self.people[person.index()].turned_back=Some(position);},
+            Some(ChronicleName::PushedOn)=>if let Some(person)=event.actors.get(1) {self.people[person.index()].pushed_on=Some(position);},
+            _=>{}
         }
-        Self {people}
+    }
+    pub(super) fn finish(self)->NerveIndex {NerveIndex {people:self.people}}
+}
+impl NerveIndex {
+    #[cfg(test)]
+    pub(super) fn read(world:&a2_sim::World,content:&a2_content::Content)->Self {
+        let mut builder=NerveBuilder::new(world.players.len(),content);
+        for (position,event) in world.chronicle.held(..).enumerate() {builder.push(content,position,&event);}
+        builder.finish()
     }
 }
 
@@ -119,7 +127,8 @@ mod tests {
             let templates=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=hashbrown::HashMap::new();
-            let context=Context {life_context:biography::LifeContext::new(world,&content),promise_outcomes:biography::fare::PromiseOutcomes::read(world,&content),world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,nerve:super::NerveIndex::read(world,&content),recall:&recall,own:highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:biography::work::Ledgers::read(world,&content),outings:crate::outings::Outings::new(world,&content),couples:biography::couple::Couples::new(world,&content),floor:i32::MIN,reads:biography::reading_kinds(&content),cognition:&cognition};
+            let shared=biography::BiographyInputs::read(world,&content);
+            let context=Context {life_context:biography::LifeContext::new(world,&content),promise_outcomes:biography::fare::PromiseOutcomes::read(world,&content),world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,nerve:shared.nerve,recall:&recall,own:highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:biography::work::Ledgers::read(world,&content),outings:crate::outings::Outings::new(world,&content),couples:biography::couple::Couples::new(world,&content),floor:i32::MIN,reads:biography::reading_kinds(&content),cognition:&cognition};
             let mut chapters=Vec::new();
             for player in 0..3 {for told in [BTreeSet::new(),BTreeSet::from([EventId(0)]),BTreeSet::from([EventId(2),EventId(9)])] {
                 let id=PlayerId(player);

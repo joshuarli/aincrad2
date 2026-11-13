@@ -14,7 +14,7 @@ use crate::told::{Entity,Told};
 use super::{Candidate,Context,Role,Theme};
 
 /// The first and last time something was done.
-#[derive(Clone,Copy,Default)]
+#[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
 struct Span(Option<(SimTime,SimTime)>);
 impl Span {
     fn note(&mut self,time:SimTime) {self.0=Some(self.0.map_or((time,time),|(from,to)|(from.min(time),to.max(time))));}
@@ -23,7 +23,7 @@ impl Span {
 /// What one person's days came to, counted from the events that name them: fights won
 /// by where and beside whom, fights run from; conversations by where and with whom,
 /// knowledge sold and to whom, bargains struck and with whom, guides written.
-#[derive(Default)]
+#[derive(Debug,Default,PartialEq,Eq)]
 pub(super) struct Ledger {
     won:BTreeMap<LocationId,u32>,beside:BTreeMap<PlayerId,u32>,hunted:Span,fled:u32,
     talks:BTreeMap<LocationId,u32>,talked_with:BTreeMap<PlayerId,u32>,talked:Span,told_to:BTreeMap<PlayerId,u32>,dealt_with:BTreeMap<PlayerId,u32>,guides:u32,
@@ -60,12 +60,22 @@ impl Ledger {
 }
 /// Every person's ledger, and the most fights won and the most conversations had, each
 /// where one person alone had that many: two who share a most have neither more than anyone.
+#[derive(Debug,PartialEq,Eq)]
 pub(super) struct Ledgers {people:Vec<Ledger>,most_fights:Option<u32>,most_conversations:Option<u32>}
+pub(super) struct LedgersBuilder {people:Vec<Ledger>}
+impl LedgersBuilder {
+    pub(super) fn new(people:usize)->Self {Self {people:(0..people).map(|_|Ledger::default()).collect()}}
+    pub(super) fn push(&mut self,content:&Content,event:&ChronicleEvent) {
+        for person in super::named_once(event) {self.people[person.index()].note(content,person,event);}
+    }
+    pub(super) fn finish(self)->Ledgers {Ledgers::new(self.people)}
+}
 impl Ledgers {
+    #[cfg(test)]
     pub(super) fn read(world:&a2_sim::World,content:&Content)->Ledgers {
-        let mut people:Vec<Ledger>=(0..world.players.len()).map(|_|Ledger::default()).collect();
-        for event in world.chronicle.held(..) {for person in super::named_once(&event) {people[person.index()].note(content,person,&event);}}
-        Self::new(people)
+        let mut builder=LedgersBuilder::new(world.players.len());
+        for event in world.chronicle.held(..) {builder.push(content,&event);}
+        builder.finish()
     }
     pub(super) fn new(people:Vec<Ledger>)->Ledgers {
         let alone=|counted:fn(&Ledger)->u32|{let most=people.iter().map(counted).max().filter(|most|*most>0)?;(people.iter().filter(|ledger|counted(ledger)==most).count()==1).then_some(most)};
@@ -279,6 +289,16 @@ mod tests {
         let career=i32::from(told.content.careers.iter().find(|career|career.slot==Some(fishing)).unwrap().id.0);
         told.record(4,"career-change",&[0],1,career);
         told.record(5,"career-change",&[0],1,career);
+        for mode in 0..3 {
+            let mut world=told.world.clone();
+            if mode==1 {world.chronicle[1].id=EventId(2);world.chronicle[2].id=EventId(1);}
+            if mode==2 {world.chronicle[1].id=EventId(20);}
+            for seal in [false,true] {
+                let mut source=world.clone();
+                if seal {source.chronicle.seal(2,|event|event.id==EventId(1));source.chronicle.seal(4,|_|false);}
+                assert_eq!(crate::biography::BiographyInputs::read(&source,&told.content).ledgers,super::Ledgers::read(&source,&told.content));
+            }
+        }
         let whole=super::Ledgers::read(&told.world,&told.content);
         told.world.chronicle.seal(2,|event|event.id==EventId(1));told.world.chronicle.seal(4,|_|false);
         let sealed=super::Ledgers::read(&told.world,&told.content);
