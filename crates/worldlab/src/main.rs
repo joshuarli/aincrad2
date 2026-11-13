@@ -1532,7 +1532,10 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
         let run=run_with_release_progress(&per_run,release,false)?;
         let _slot=measuring.take();
-        measure_batch_run(run,seed,release)
+        let started=std::time::Instant::now();
+        let result=measure_batch_run(run,seed,release);
+        eprintln!("AINC9_PHASE batch_total {}",started.elapsed().as_nanos());
+        result
     };
     // The campaign loop runs each seed alone so its costs are comparable with the lone-seed budget.
     let results:Vec<_>=if options.profile.as_deref()==Some("exercise") {seeds.iter().map(operation).collect()} else {a2_base::native_parallel::map(seeds,operation)};
@@ -1554,17 +1557,26 @@ impl Drop for MeasuringSlot<'_> {
     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
 }
 fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
+    eprintln!("AINC9_MEASUREMENT_BEGIN");
     let narration=release.packs().narration();
     // A batch row reads the whole chronicle, which the run held sealed.
+    let started=std::time::Instant::now();
     run.world.chronicle.unseal();
+    eprintln!("AINC9_PHASE unseal {}",started.elapsed().as_nanos());
+    let started=std::time::Instant::now();
     (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+    eprintln!("AINC9_PHASE recognition {}",started.elapsed().as_nanos());
     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
+    let started=std::time::Instant::now();
     let mut measured=run_metrics(&run)?;
+    eprintln!("AINC9_PHASE run_metrics {}",started.elapsed().as_nanos());
     // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
+    let started=std::time::Instant::now();
     let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
+    eprintln!("AINC9_PHASE fight_recollection {}",started.elapsed().as_nanos());
     measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
     let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
-    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
+    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:{let started=std::time::Instant::now();let value=a2_sim::world::hex(&world.hash());eprintln!("AINC9_PHASE final_hash {}",started.elapsed().as_nanos());value},invariant_error:{let started=std::time::Instant::now();let value=world.validate_invariants().err();eprintln!("AINC9_PHASE invariant_validation {}",started.elapsed().as_nanos());value}};
     let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
     Ok((row,message))
 }

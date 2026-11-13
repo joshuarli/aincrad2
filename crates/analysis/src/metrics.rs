@@ -362,15 +362,19 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             values.insert(format!("beliefs.kind_most.{}",kind.name),living.iter().map(held).max().unwrap_or(0));
         }
     }
+    let started=std::time::Instant::now();
     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
+    eprintln!("AINC9_PHASE chronicle_len {}",started.elapsed().as_nanos());
     values.insert("chronicle_bytes".into(), chronicle_bytes);
+    let started=std::time::Instant::now();
     let chronicle_storage_bytes = i64::try_from(crate::chronicle_storage::stored_len(world.chronicle.held(..),&content.fingerprint()).expect("chronicle storage encodes")).expect("stored chronicle size fits");
+    eprintln!("AINC9_PHASE storage_len {}",started.elapsed().as_nanos());
     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
         values.insert("chronicle_storage_bytes_per_player_day".into(), mul_div_wide(chronicle_storage_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
     }
-    values.insert("snapshot_bytes".into(), world.snapshot_len() as i64);
+    values.insert("snapshot_bytes".into(), {let started=std::time::Instant::now();let value=world.snapshot_len() as i64;eprintln!("AINC9_PHASE snapshot_len {}",started.elapsed().as_nanos());value});
     for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
     }
@@ -833,7 +837,9 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
     let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
+    let started=std::time::Instant::now();
     let lives=crate::biography::BiographyIndex::with(world,content,&crate::history::significance_scores(world,content),&recognised.lines,&[]);
+    eprintln!("AINC9_PHASE biography {}",started.elapsed().as_nanos());
     let (mut told,mut told_of)=(0i64,0i64);
     for player in &world.players {
         let lines=lives.lines(player.id);
