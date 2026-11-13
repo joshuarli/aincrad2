@@ -96,6 +96,9 @@ bound. Do not promise a numerical saving or increase worker slots before this ev
   could hide evidence that existing comparisons expect.
 - Keep a disk-backed event index for every reader. This may suit larger histories but
   introduces storage, cleanup and random-access costs beyond the first batch change.
+- Count postcard chronicle bytes while encoding storage. The length formula matches
+  successful ordinary serialization, but interleaving the passes changes serializer
+  walk side effects and can change which malformed input fails first.
 
 ## Open questions
 
