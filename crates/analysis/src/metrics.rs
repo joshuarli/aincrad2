@@ -112,9 +112,15 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {measure_recognised_using(world,content,recognised,true)}
 
 fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised,use_held:bool)->Metrics {
+    measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false)
+}
+
+fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_social:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
-    values.extend(crate::social_psychology::measure(world,content));
+    #[cfg(test)]
+    if separate_social {values.extend(crate::social_psychology::measure(world,content));}
+    let mut social=crate::social_psychology::Accumulator::new();
     let mut event_counts=vec![0usize;content.chronicle_kinds.len()];
     let mut inspirations=vec![0usize;a2_content::Inspiration::ALL.len()];
     let mut voluntary_departures=0u64;
@@ -134,6 +140,10 @@ fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised
     if !use_held {earned_evidence.positions=None;}
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
+        #[cfg(test)]
+        if !separate_social {social.observe(&event,content);}
+        #[cfg(not(test))]
+        social.observe(&event,content);
         earned_evidence.observe(position,&event);
         if let Some(scores)=&mut significance {scores.observe(&event,content);}
         if let Some(stayers)=&mut town_stayers {stayers.observe(&event,content);}
@@ -192,6 +202,10 @@ fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised
             for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
         }
     }
+    #[cfg(test)]
+    if !separate_social {values.extend(social.finish(world));}
+    #[cfg(not(test))]
+    values.extend(social.finish(world));
     let count_name=|name:&str|content.chronicle_kinds.iter().filter(|kind|kind.name==name).map(|kind|event_counts[kind.id.index()]).sum::<usize>();
     let count_kind=|name:a2_content::runtime::ChronicleName|content.runtime.chronicle(name).map_or(0,|kind|event_counts[kind.index()] as u64);
     for (key,name) in [
@@ -1450,10 +1464,24 @@ mod tests {
         for (id,name,value,reasons) in [(0,"nerve-strained",20,vec![]),(1,"nerve-recovered",0,vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1}]),(2,"hidden-water-found",0,vec![]),(3,"water-secret-sold",0,vec![]),(4,"confided",7,vec![])] {
             world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:a2_base::SimTime(id*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors:vec![PlayerId(0)],location:content.population.start,item:None,commitment:None,fact:None,value,second:None,reasons,expedition:None});
         }
+        let compare=|source:&World| {
+            let fused=measure(source,&content);
+            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,true);
+            assert_eq!(fused.values,separate.values);assert_eq!(fused.unavailable,separate.unavailable);
+            let social=crate::social_psychology::measure(source,&content);
+            for (key,value) in social {assert_eq!(fused.values.get(&key),Some(&value),"{key}");}
+        };
+        compare(&world);
+        let mut missing=world.clone();missing.chronicle[1].reasons.insert(0,Reason {reference:ReasonRef::Event(EventId(u32::MAX)),weight:1});
+        compare(&missing);
+        let mut shared=missing.clone();shared.chronicle=shared.chronicle.copy();compare(&shared);
+        let mut retained=world.clone();retained.chronicle.seal(4,|event|event.id.0==0);retained.chronicle[0].time=a2_base::SimTime(7);compare(&retained);
+        let mut retained_shared=retained.clone();retained_shared.chronicle=retained_shared.chronicle.copy();compare(&retained_shared);
         let social=crate::social_psychology::measure(&world,&content);
         let whole=measure(&world,&content);
         world.chronicle.seal(4,|event|event.id.0==2);
         assert_eq!(crate::social_psychology::measure(&world,&content),social);
+        compare(&world);
         let sealed=measure(&world,&content);
         assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
         assert_eq!(social["social.trajectory.recovered_response_minutes"],10);
