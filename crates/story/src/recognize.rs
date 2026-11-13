@@ -127,6 +127,108 @@ struct Index<'a> {
     ids: Vec<(EventId, u32)>,
     by_kind: Vec<Vec<u32>>,
     keyed: HashMap<(KindId, Access), HashMap<Value, Vec<u32>>>,
+    columns: Vec<Column>,
+}
+
+const PROJECTION_BUDGET: usize = 256 * 1024 * 1024;
+
+const COLUMN_CHUNK_ROWS: usize = 256;
+
+type ColumnChunks = Box<[Option<Box<[u8]>>]>;
+struct Column { kind: KindId, access: Access, value_type: Type, width: usize, uses: usize, chunks: Option<ColumnChunks>, charged: usize }
+
+fn expression_reads(expr: &Expr, stage: Option<usize>, field: usize) -> bool {
+    match expr {
+        Expr::Field { stage: found, field: at } => *found == stage && *at == field,
+        Expr::Compare(_, a, b) | Expr::Member(a, b) => expression_reads(a, stage, field) || expression_reads(b, stage, field),
+        Expr::And(parts) | Expr::Or(parts) => parts.iter().any(|part| expression_reads(part, stage, field)),
+        Expr::Not(part) | Expr::In(_, part) => expression_reads(part, stage, field),
+        Expr::Const(_) | Expr::Var(_) => false,
+    }
+}
+
+fn stage_access(stage: &Stage, field: usize, kind: KindId) -> Option<Access> {
+    let position = if stage.kinds.is_empty() { 0 } else { stage.kinds.iter().position(|known| *known == kind)? };
+    Some(stage.fields[field].2[position])
+}
+
+fn uses(program: &Program, kind: KindId, access: Access) -> usize {
+    program.patterns.iter().map(|pattern| {
+        let positive = pattern.stages.iter().enumerate().filter(|(at, stage)| stage.fields.iter().enumerate().any(|(field, _)| {
+            stage_access(stage, field, kind) == Some(access) && (stage.binds.iter().any(|bind| bind.field == field)
+                || stage.pairs.iter().any(|pair| pair.fields.contains(&field))
+                || pattern.filters.iter().any(|filter| expression_reads(&filter.expr, Some(*at), field))
+                || pattern.negatives.iter().any(|negative| negative.filters.iter().any(|expr| expression_reads(expr, Some(*at), field))))
+        })).count();
+        let negative = pattern.negatives.iter().filter(|negative| negative.stage.fields.iter().enumerate().any(|(field, _)| {
+            stage_access(&negative.stage, field, kind) == Some(access) && (negative.stage.binds.iter().any(|bind| bind.field == field)
+                || negative.stage.pairs.iter().any(|pair| pair.fields.contains(&field))
+                || negative.filters.iter().any(|expr| expression_reads(expr, None, field)))
+        })).count();
+        positive + negative
+    }).sum()
+}
+
+fn column_specs(program: &Program) -> impl Iterator<Item = (KindId, Access, Type, usize, usize)> + '_ {
+    program.schemas.iter().enumerate().flat_map(|(kind, schema)| {
+        let kind = KindId(kind as u16);
+        std::iter::once((kind, Access::Place, Type::Any, 7)).chain(schema.fields.iter().enumerate().filter_map(move |(slot, (_, value_type, _))| {
+            match value_type {
+                Type::Number | Type::Id(_) => Some((kind, Access::Slot(u16::try_from(slot).ok()?), *value_type, 5)),
+                _ => None,
+            }
+        }))
+    }).filter_map(|(kind, access, value_type, width)| {
+        let uses = uses(program, kind, access);
+        (uses != 0).then_some((kind, access, value_type, width, uses))
+    })
+}
+
+impl Column {
+    fn write(&mut self, row: usize, event: &Event, total: usize, remaining: &mut usize) {
+        let Some(chunks) = &mut self.chunks else { return; };
+        let chunk = row / COLUMN_CHUNK_ROWS;
+        if chunks[chunk].is_none() {
+            let rows = (total - chunk * COLUMN_CHUNK_ROWS).min(COLUMN_CHUNK_ROWS);
+            let Some(size) = rows.checked_mul(self.width) else { *remaining += self.charged; self.chunks = None; self.charged = 0; return; };
+            if size > *remaining { *remaining += self.charged; self.chunks = None; self.charged = 0; return; }
+            chunks[chunk] = Some(vec![0; size].into_boxed_slice());
+            self.charged += size;
+            *remaining -= size;
+        }
+        let offset = (row % COLUMN_CHUNK_ROWS) * self.width;
+        let bytes = &mut chunks[chunk].as_mut().expect("a retained chunk was allocated")[offset..offset + self.width];
+        let value = match self.access {
+            Access::Place => {
+                bytes[0] = 1;
+                bytes[1..5].copy_from_slice(&event.place.id.to_le_bytes());
+                bytes[5..7].copy_from_slice(&event.place.domain.0.to_le_bytes());
+                return;
+            }
+            Access::Slot(slot) => event.values[usize::from(slot)].as_ref(),
+            _ => unreachable!(),
+        };
+        match value {
+            Some(Value::Number(number)) => { bytes[0] = 1; bytes[1..5].copy_from_slice(&number.to_le_bytes()); }
+            Some(Value::Entity(entity)) => { bytes[0] = 1; bytes[1..5].copy_from_slice(&entity.id.to_le_bytes()); }
+            None => {}
+            _ => unreachable!("validated scalar column"),
+        }
+    }
+
+    fn read(&self, row: usize) -> Option<Value> {
+        let chunks = self.chunks.as_ref().expect("a retained column has chunks");
+        let offset = (row % COLUMN_CHUNK_ROWS) * self.width;
+        let bytes = &chunks[row / COLUMN_CHUNK_ROWS].as_ref().expect("a retained row was allocated")[offset..offset + self.width];
+        if bytes[0] == 0 { return None; }
+        let payload = u32::from_le_bytes(bytes[1..5].try_into().unwrap());
+        match self.value_type {
+            Type::Number => Some(Value::Number(payload as i32)),
+            Type::Id(domain) => Some(Value::Entity(EntityId { domain, id: payload })),
+            Type::Any => Some(Value::Entity(EntityId { domain: DomainId(u16::from_le_bytes(bytes[5..7].try_into().unwrap())), id: payload })),
+            _ => unreachable!(),
+        }
+    }
 }
 
 pub(crate) fn read(event: &Event, access: Access) -> Option<Value> {
@@ -151,9 +253,32 @@ fn fits(value: &Value, value_type: Type) -> bool {
 
 impl<'a> Index<'a> {
     fn build(program: &Program, events: &'a dyn EventSource) -> Result<Self, StoryError> {
+        Self::build_with_budget(program, events, PROJECTION_BUDGET)
+    }
+
+    fn build_with_budget(program: &Program, events: &'a dyn EventSource, budget: usize) -> Result<Self, StoryError> {
+        let directory = column_specs(program).count().min(budget / std::mem::size_of::<Column>());
+        let mut columns = Vec::<Column>::with_capacity(directory);
+        let mut remaining = budget.saturating_sub(columns.capacity() * std::mem::size_of::<Column>());
+        for (kind, access, value_type, width, uses) in column_specs(program) {
+            let at = columns.partition_point(|column| (std::cmp::Reverse(column.uses), column.kind, column.access) < (std::cmp::Reverse(uses), kind, access));
+            if at >= directory { continue; }
+            if columns.len() == directory { columns.pop(); }
+            columns.insert(at, Column { kind, access, value_type, width, uses, chunks: None, charged: 0 });
+        }
+        columns.retain_mut(|column| {
+            let count = events.len() / COLUMN_CHUNK_ROWS + usize::from(events.len() % COLUMN_CHUNK_ROWS != 0);
+            let Some(size) = count.checked_mul(std::mem::size_of::<Option<Box<[u8]>>>()) else { return false; };
+            if size > remaining { return false; }
+            column.chunks = Some(vec![None; count].into_boxed_slice());
+            column.charged = size;
+            remaining -= size;
+            true
+        });
+        columns.sort_unstable_by_key(|column| (column.kind, column.access));
         let mut lookups = vec![Vec::new(); program.schemas.len()];
         for (kind, access) in &program.lookups { lookups[usize::from(kind.0)].push(*access); }
-        let mut index = Self { metadata: Vec::with_capacity(events.len()), causes: Vec::new(), events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new() };
+        let mut index = Self { metadata: Vec::with_capacity(events.len()), causes: Vec::new(), events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new(), columns };
         let mut seen = HashMap::with_capacity(events.len());
         let mut previous = None;
         for position in 0..events.len() {
@@ -178,12 +303,17 @@ impl<'a> Index<'a> {
             let start = index.causes.len();
             index.causes.extend_from_slice(&event.causes);
             index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
+            let row = index.by_kind[usize::from(event.kind.0)].len();
+            let from = index.columns.partition_point(|column| column.kind < event.kind);
+            let to = index.columns.partition_point(|column| column.kind <= event.kind);
+            for column in &mut index.columns[from..to] { column.write(row, &event, events.len(), &mut remaining); }
             index.by_kind[usize::from(event.kind.0)].push(at);
             for access in &lookups[usize::from(event.kind.0)] {
                 let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
                 for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
             }
         }
+        index.columns.retain(|column| column.chunks.is_some());
         index.ids = seen.into_iter().collect();
         index.ids.sort_unstable_by_key(|(id, _)| *id);
         Ok(index)
@@ -194,7 +324,36 @@ impl<'a> Index<'a> {
     fn meta(&self, at: u32) -> &EventMeta { &self.metadata[at as usize] }
     fn causes(&self, at: u32) -> &[EventId] { &self.causes[self.meta(at).causes.clone()] }
 
-    fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> { field_of(stage, field, event) }
+    fn source_backed(&self, stage: &Stage, field: usize, at: u32) -> bool {
+        let kind = self.meta(at).kind;
+        let access = stage_access(stage, field, kind).expect("a candidate has a stage kind");
+        !matches!(access, Access::Event | Access::Time)
+            && self.columns.binary_search_by_key(&(kind, access), |column| (column.kind, column.access)).is_err()
+    }
+
+    fn field_cached<'b>(&'b self, stage: &Stage, field: usize, at: u32, source: &std::cell::OnceCell<Cow<'b, Event>>) -> Option<Value> {
+        if self.source_backed(stage, field, at) {
+            let access = stage_access(stage, field, self.meta(at).kind).expect("a candidate has a stage kind");
+            return read(source.get_or_init(|| self.event(at)), access);
+        }
+        self.field(stage, field, at)
+    }
+
+    fn field(&self, stage: &Stage, field: usize, at: u32) -> Option<Value> {
+        let meta = self.meta(at);
+        let access = stage_access(stage, field, meta.kind).expect("a candidate has a stage kind");
+        match access {
+            Access::Event => return Some(Value::Event(meta.id)),
+            Access::Time => return i32::try_from(meta.time.0).ok().map(Value::Number),
+            _ => {}
+        }
+        if let Ok(column) = self.columns.binary_search_by_key(&(meta.kind, access), |column| (column.kind, column.access)) {
+            let column = &self.columns[column];
+            let row = self.by_kind[usize::from(meta.kind.0)].binary_search(&at).expect("event belongs to its kind");
+            return column.read(row);
+        }
+        read(&self.event(at), access)
+    }
 
     /// Every event a chain of at most `CAUSE_DEPTH` direct causes leads back to, latest first.
     fn ancestors(&self, at: u32) -> Vec<u32> {
@@ -267,6 +426,13 @@ const BINDING_CACHE_SLOTS: usize = 4096;
 const BINDING_CACHE_FIELDS: usize = 16;
 struct BindingFields { stage: usize, event: u32, values: Vec<Option<Value>> }
 
+fn scalar_bindings(stage: &Stage) -> bool {
+    stage.fields.len() <= BINDING_CACHE_FIELDS && stage.binds.iter().map(|bind| bind.field)
+        .chain(stage.pairs.iter().flat_map(|pair| pair.fields))
+        .all(|field| matches!(stage.fields[field].1, Type::Number | Type::Bool | Type::Id(_) | Type::Event))
+}
+
+
 fn set(env: &mut Env, variable: usize, value: Value) -> bool {
     match &env[variable] { Some(held) => *held == value, None => { env[variable] = Some(value); true } }
 }
@@ -281,16 +447,20 @@ fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env
 }
 
 impl<'a> Search<'a> {
-    fn binding_values(&mut self, at: usize, stage: &Stage, event: u32) -> Vec<Option<Value>> {
+    fn binding_values(&mut self, at: usize, stage: &Stage, event: u32, filter_fields: bool) -> Option<Vec<Option<Value>>> {
+        let bindings = stage.binds.iter().map(|bind| bind.field).chain(stage.pairs.iter().flat_map(|pair| pair.fields));
+        let filter_fields = stage.fields.iter().enumerate().filter(|(_, (_, value_type, _))| filter_fields && matches!(value_type, Type::Number | Type::Bool | Type::Id(_) | Type::Event)).map(|(field, _)| field);
+        if !scalar_bindings(stage) || !bindings.chain(filter_fields).any(|field| self.index.source_backed(stage, field, event)) { return None; }
         let slot = (event as usize).wrapping_mul(17).wrapping_add(at.wrapping_mul(683)) % BINDING_CACHE_SLOTS;
-        if let Some(Some(known)) = self.bindings.get(slot) && known.stage == at && known.event == event { return known.values.clone(); }
+        if let Some(Some(known)) = self.bindings.get(slot) && known.stage == at && known.event == event { return Some(known.values.clone()); }
         let typed = self.index.event(event);
         let mut values = vec![None; stage.fields.len()];
-        for bind in &stage.binds { values[bind.field] = field_of(stage, bind.field, &typed); }
-        for pair in &stage.pairs { for field in pair.fields { values[field] = field_of(stage, field, &typed); } }
+        for (field, (_, value_type, _)) in stage.fields.iter().enumerate() {
+            if matches!(value_type, Type::Number | Type::Bool | Type::Id(_) | Type::Event) { values[field] = field_of(stage, field, &typed); }
+        }
         if self.bindings.is_empty() { self.bindings.resize_with(BINDING_CACHE_SLOTS, || None); }
         self.bindings[slot] = Some(BindingFields { stage: at, event, values: values.clone() });
-        values
+        Some(values)
     }
 
     fn note(&mut self, depth: usize, stopped_at: &str, nearest: Option<u32>, detail: impl FnOnce() -> String) {
@@ -299,14 +469,11 @@ impl<'a> Search<'a> {
         }
     }
 
-    /// Every environment in which one binding holds of an event.
-    fn apply(&self, stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> { bind_event(stage, bind, event, envs) }
-
     /// The value of a filter's expression, or nothing where it reads what an event lacks.
-    fn value(&self, expr: &Expr, env: &Env, bound: &[u32], trying: Option<(&Stage, &Event)>) -> Option<Value> {
+    fn value(&self, expr: &Expr, env: &Env, bound: &[u32], trying: Option<&dyn Fn(usize) -> Option<Value>>) -> Option<Value> {
         eval(&self.program.tables, expr, env, &|stage, field| match stage {
-            Some(stage) => self.index.field(&self.pattern.stages[stage], field, &self.index.event(bound[stage])),
-            None => { let (stage, event) = trying?; self.index.field(stage, field, event) }
+            Some(stage) => self.index.field(&self.pattern.stages[stage], field, bound[stage]),
+            None => trying?(field)
         })
     }
 
@@ -362,15 +529,14 @@ impl<'a> Search<'a> {
         let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
         if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
-        let cacheable = stage.fields.len() <= BINDING_CACHE_FIELDS && stage.binds.iter().all(|bind| !matches!(stage.fields[bind.field].1, Type::Fact | Type::Group(..) | Type::Any));
-        let values = (cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| self.binding_values(at, stage, event));
-        let typed = (!cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| index.event(event));
+        let values = self.binding_values(at, stage, event, false);
+        let source = std::cell::OnceCell::new();
         for bind in &stage.binds {
-            envs = match &values { Some(values) => bind_value(bind, values[bind.field].clone(), envs), None => self.apply(stage, bind, typed.as_deref().expect("a binding reads its event"), envs) };
+            envs = bind_value(bind, values.as_ref().map_or_else(|| index.field_cached(stage, bind.field, event, &source), |values| values[bind.field].clone()), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
         }
         if !stage.pairs.is_empty() {
-            envs = match &values { Some(values) => bind_pair_values(stage, envs, |field| values[field].clone()), None => bind_pairs(stage, typed.as_deref().expect("a pair reads its event"), envs) };
+            envs = bind_pair_values(stage, envs, |field| values.as_ref().map_or_else(|| index.field_cached(stage, field, event, &source), |values| values[field].clone()));
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} are not {}", stage.pairs.iter().map(|pair| format!("{} and {}", stage.fields[pair.fields[0]].0, stage.fields[pair.fields[1]].0)).collect::<Vec<_>>().join(", "), stage.pairs.iter().map(|pair| format!("{} and {}", pattern.variables[pair.vars[0]], pattern.variables[pair.vars[1]])).collect::<Vec<_>>().join(", "))); }
         }
         envs
@@ -448,15 +614,16 @@ impl<'a> Search<'a> {
         for (at, negative) in pattern.negatives.iter().enumerate() {
             let Path::Lookup { field, var } = &negative.stage.path else { unreachable!("a negative stage is looked up") };
             let Some(key) = &env[*var] else { continue; };
-            let cacheable = negative.filters.is_empty() && negative.stage.fields.len() <= BINDING_CACHE_FIELDS && negative.stage.binds.iter().all(|bind| !matches!(negative.stage.fields[bind.field].1, Type::Fact | Type::Group(..) | Type::Any));
             let happened = index.keyed(&negative.stage, *field, key, Some(bound[negative.between[0]]), bound[negative.between[1]]).into_iter().find(|candidate| {
-                let values = cacheable.then(|| self.binding_values(pattern.stages.len() + at, &negative.stage, *candidate));
-                let event = (!cacheable).then(|| index.event(*candidate));
+                let values = self.binding_values(pattern.stages.len() + at, &negative.stage, *candidate, true);
+                let source = std::cell::OnceCell::new();
+                let field = |field: usize| {
+                    if let Some(values) = &values && matches!(negative.stage.fields[field].1, Type::Number | Type::Bool | Type::Id(_) | Type::Event) { return values[field].clone(); }
+                    index.field_cached(&negative.stage, field, *candidate, &source)
+                };
                 let mut envs = vec![env.clone()];
-                for bind in &negative.stage.binds {
-                    envs = match &values { Some(values) => bind_value(bind, values[bind.field].clone(), envs), None => self.apply(&negative.stage, bind, event.as_deref().expect("a binding reads its event"), envs) };
-                }
-                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, event.as_deref().expect("a filter reads its event")))) == Some(Value::Bool(true))))
+                for bind in &negative.stage.binds { envs = bind_value(bind, field(bind.field), envs); }
+                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some(&field)) == Some(Value::Bool(true))))
             });
             if let Some(happened) = happened {
                 self.note(pattern.stages.len() + 1, &format!("unless {}", negative.stage.name), Some(happened), || format!("happened between {} and {}", pattern.stages[negative.between[0]].name, pattern.stages[negative.between[1]].name));
@@ -599,6 +766,10 @@ pub fn recognise(program: &Program, events: &[Event]) -> Result<Vec<StoryMatch>,
 /// Recognises matches from a stable random-access event source.
 pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<Vec<StoryMatch>, StoryError> {
     let index = Index::build(program, events)?;
+    Ok(recognise_index(program, &index))
+}
+
+fn recognise_index(program: &Program, index: &Index<'_>) -> Vec<StoryMatch> {
     let mut matches = Vec::new();
     for (number, pattern) in program.patterns.iter().enumerate() {
         let mut search = Search { program, pattern, index: &index, diagnose: false, trace: None, bindings: Vec::new() };
@@ -617,7 +788,7 @@ pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<V
         matched.repeat = told.get(&key).is_some_and(|last| time - last < program.definition.patterns[usize::from(matched.pattern)].cooldown_minutes);
         if !matched.repeat { told.insert(key, time); }
     }
-    Ok(matches)
+    matches
 }
 
 impl Program {
@@ -625,6 +796,10 @@ impl Program {
     /// bindings, whether it did, or else the clause that stopped it where the search got
     /// furthest and the candidate that came nearest.
     pub fn why_not(&self, name: &str, events: &[Event], bindings: &BTreeMap<String, Value>) -> Result<Vec<WhyNot>, StoryError> {
+        self.why_not_with_budget(name, events, bindings, PROJECTION_BUDGET)
+    }
+
+    fn why_not_with_budget(&self, name: &str, events: &[Event], bindings: &BTreeMap<String, Value>, budget: usize) -> Result<Vec<WhyNot>, StoryError> {
         let number = self.pattern_id(name).ok_or_else(|| StoryError(format!("unknown storylet `{name}`")))?;
         let pattern = &self.patterns[usize::from(number)];
         let mut given = vec![None; pattern.variables.len()];
@@ -632,7 +807,7 @@ impl Program {
             let at = pattern.variables.iter().position(|known| known == variable).ok_or_else(|| StoryError(format!("storylet `{name}` has no variable `{variable}`")))?;
             given[at] = Some(value.clone());
         }
-        let index = Index::build(self, &events)?;
+        let index = Index::build_with_budget(self, &events, budget)?;
         let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None, bindings: Vec::new() };
         let mut traces = Vec::new();
         let instances = search.instances(&given, |event, trace| traces.push((event, trace)));
@@ -655,4 +830,202 @@ impl Program {
             }
         }).collect())
     }
+}
+
+#[cfg(test)]
+mod projection_tests {
+    use super::*;
+    use crate::tests::{Chronicle, DAY, PERSON, definition, of, pattern, person, stage};
+
+    #[test]
+    fn wide_unused_scalar_slot_does_not_alias_a_fact_field() {
+        let mut spec=definition(vec![pattern("fact",vec![stage("found",&["wide"],&[("what",&["f"]),("who",&["p"])],&[],&[])],&["p"])]);
+        let mut fields=vec![FieldDef {name:"what".into(),value_type:ValueType::Fact,optional:false},FieldDef {name:"who".into(),value_type:ValueType::Id("person".into()),optional:false}];
+        fields.extend((2..65536).map(|at|FieldDef {name:format!("unused-{at}"),value_type:ValueType::Fact,optional:true}));
+        fields.push(FieldDef {name:"late-number".into(),value_type:ValueType::Number,optional:true});
+        spec.schemas.push(SchemaDef {kind:"wide".into(),fields,caused:false});
+        let program=Program::build(spec).unwrap();
+        let mut values=vec![None;65537];
+        values[0]=Some(Value::Fact(vec![of(2,7)]));values[1]=Some(person(1));
+        let mut log=Chronicle {program:&program,events:Vec::new()};
+        log.add("wide",0,values,&[]);
+        let source=log.events.as_slice();
+        let baseline=Index::build_with_budget(&program,&source,0).unwrap();
+        let expected=recognise_index(&program,&baseline);
+        assert_eq!(expected.len(),1);
+        assert_eq!(recognise(&program,&log.events).unwrap(),expected);
+    }
+
+    #[test]
+    fn shared_columns_preserve_matches_diagnostics_and_budget_fallback() {
+        let mut returning = pattern("return", vec![
+            stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+            stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        ], &["p", "g"]);
+        returning.unless.push(NegativeDef { stage: stage("intervening", &["trade"], &[("who", &["p"])], &["eq(career, career:smith)"], &[]), between: ["leaving".into(), "joining".into()] });
+        let mut second = returning.clone();
+        second.name = "return-again".into();
+        let fact = pattern("fact", vec![stage("learning", &["learned"], &[("learner", &["p"]), ("what", &["f"])], &[], &[])], &["p"]);
+        let mut group_stage = stage("hunt", &["hunt"], &[], &[], &[]);
+        group_stage.binds.push(BindDef { field: "members".into(), variables: vec!["party".into()], whole: true });
+        let group = pattern("group", vec![group_stage], &["party"]);
+        let mut pair_stage = stage("accusation", &["accused"], &[], &[], &[]);
+        pair_stage.pairs.push(PairDef { fields: ["accuser".into(), "accused".into()], variables: ["p".into(), "q".into()] });
+        let pair = pattern("pair", vec![pair_stage], &["p", "q"]);
+        let mut habit = stage("habit", &["stole"], &[("thief", &["t"])], &[], &[]);
+        habit.optional = true;
+        habit.many = true;
+        let taking = stage("taking", &["stole"], &[("thief", &["t"]), ("victim", &["v"]), ("amount", &["n"])], &[], &[(LinkKind::Within, "habit", DAY)]);
+        let mut folded = pattern("folded", vec![habit, taking], &[]);
+        folded.roles = vec![RoleDef { name: "thief".into(), variable: "t".into(), optional: false, many: None }, RoleDef { name: "victim".into(), variable: "v".into(), optional: false, many: None }];
+        let common = pattern("common", vec![stage("joining", &["joined"], &[("member", &["p"]), ("place", &["location"]), ("time", &["n"])], &[], &[])], &["p"]);
+        let program = Program::build(definition(vec![returning, second, fact, group, pair, folded, common])).unwrap();
+        let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+        chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]);
+        chronicle.add("trade", 1, vec![Some(person(1)), Some(of(3, 1))], &[]);
+        chronicle.add("joined", 2, vec![Some(person(1)), Some(of(4, 1))], &[]);
+        chronicle.add("left", 3, vec![Some(person(2)), Some(of(4, 1))], &[]);
+        chronicle.add("trade", 4, vec![Some(person(2)), Some(of(3, 0))], &[]);
+        chronicle.add("joined", 5, vec![Some(person(2)), Some(of(4, 1))], &[]);
+        let nested = Value::Group((0..4096).map(|id| EntityId { domain: DomainId(PERSON), id }).collect());
+        chronicle.add("learned", 6, vec![Some(person(3)), None, Some(Value::Fact(vec![of(2, 7), nested])), Some(Value::Number(-7))], &[]);
+        chronicle.add("hunt", 7, vec![Some(Value::Group(vec![EntityId { domain: DomainId(PERSON), id: 1 }, EntityId { domain: DomainId(PERSON), id: 3 }]))], &[]);
+        chronicle.add("accused", 8, vec![Some(person(3)), Some(person(1))], &[]);
+        chronicle.add("stole", 9, vec![Some(person(3)), None, Some(Value::Number(-1))], &[]);
+        chronicle.add("stole", 10, vec![Some(person(3)), Some(person(1)), Some(Value::Number(2))], &[]);
+        chronicle.add("stole", 11, vec![Some(person(4)), Some(person(1)), Some(Value::Number(3))], &[]);
+        let last = chronicle.add("joined", u32::MAX, vec![Some(person(5)), Some(of(4, 1))], &[]);
+        chronicle.events[last as usize].place = EntityId { domain: DomainId(77), id: 42 };
+        chronicle.events[2].place = EntityId { domain: DomainId(77), id: 19 };
+        let events = &chronicle.events[..];
+        let projected = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        let fallback = Index::build_with_budget(&program, &events, 0).unwrap();
+        let tiny = Index::build_with_budget(&program, &events, std::mem::size_of::<Column>() + 5).unwrap();
+        let partial_budget = column_specs(&program).count() * (std::mem::size_of::<Column>() + std::mem::size_of::<Option<Box<[u8]>>>()) + events.len() * 5;
+        let partial = Index::build_with_budget(&program, &events, partial_budget).unwrap();
+        let populated: Vec<_> = partial.columns.iter().filter(|column| column.chunks.as_ref().unwrap().iter().any(Option::is_some)).collect();
+        assert!(!populated.is_empty() && populated.len() < column_specs(&program).count());
+        let matches = recognise_index(&program, &projected);
+        assert!(!matches.is_empty());
+        assert!(matches.iter().any(|matched| !matched.folds.is_empty()));
+        assert!(matches.iter().any(|matched| matched.pattern == 5 && matched.stage_events[0].is_none()));
+        assert!(matches.iter().any(|matched| matched.pattern == 6 && matched.values.contains(&Some(of(77, 19)))));
+        assert!(!matches.iter().any(|matched| matched.pattern == 6 && matched.completed == EventId(last)));
+        assert!(matches.iter().any(|matched| matched.pattern == 2));
+        assert!(matches.iter().any(|matched| matched.pattern == 3));
+        assert!(matches.iter().any(|matched| matched.pattern == 4));
+        assert_eq!(matches, recognise_index(&program, &fallback));
+        assert_eq!(matches, recognise_index(&program, &tiny));
+        assert_eq!(matches, recognise_index(&program, &partial));
+        for name in ["return", "return-again", "fact", "group", "pair", "folded", "common"] {
+            assert_eq!(program.why_not_with_budget(name, events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget(name, events, &BTreeMap::new(), 0));
+        }
+        let left = program.kind_id("left").unwrap();
+        assert_eq!(projected.columns.iter().filter(|column| column.kind == left && column.access == Access::Slot(0)).count(), 1);
+        assert!(projected.columns.iter().all(|column| !matches!(column.access, Access::Part(..)) && !matches!(column.value_type, Type::Fact | Type::Group(..))));
+        let charged = |index: &Index<'_>| index.columns.capacity() * std::mem::size_of::<Column>() + index.columns.iter().map(|column| {
+            let chunks = column.chunks.as_ref().unwrap();
+            let actual = chunks.len() * std::mem::size_of::<Option<Box<[u8]>>>() + chunks.iter().flatten().map(|chunk| chunk.len()).sum::<usize>();
+            assert_eq!(column.charged, actual);
+            actual
+        }).sum::<usize>();
+        assert!(charged(&projected) <= PROJECTION_BUDGET);
+        assert!(charged(&tiny) <= std::mem::size_of::<Column>() + 5);
+        assert!(charged(&partial) <= partial_budget);
+        assert!(tiny.columns.is_empty());
+        let mut invalid = chronicle.events.clone();
+        invalid[4].values[0] = None;
+        let invalid = &invalid[..];
+        let expected_error = Index::build_with_budget(&program, &invalid, 0).err();
+        assert!(expected_error.is_some());
+        assert_eq!(Index::build_with_budget(&program, &invalid, PROJECTION_BUDGET).err(), expected_error);
+    }
+
+    #[test]
+    fn zero_budget_segmented_bindings_keep_the_existing_cache_read_bound() {
+        use std::cell::Cell;
+        struct Segmented<'a> { events: &'a [Event], calls: Cell<usize>, opened: Cell<Option<usize>>, switches: Cell<usize> }
+        impl EventSource for Segmented<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> {
+                self.calls.set(self.calls.get() + 1);
+                let segment = at / 64;
+                if self.opened.replace(Some(segment)) != Some(segment) { self.switches.set(self.switches.get() + 1); }
+                Cow::Borrowed(&self.events[at])
+            }
+        }
+        for mode in 0..3 {
+            let mut returning = pattern("return", vec![
+                stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+                stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+            ], &["p", "g"]);
+            if mode == 1 { returning.unless.push(NegativeDef { stage: stage("intervening", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]), between: ["leaving".into(), "joining".into()] }); }
+            if mode == 2 { returning.unless.push(NegativeDef { stage: stage("intervening", &["left"], &[("member", &["p"])], &["eq(company, g)"], &[]), between: ["leaving".into(), "joining".into()] }); }
+            let program = Program::build(definition(vec![returning])).unwrap();
+            let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+            chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 2))], &[]);
+            for _ in 1..64 { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+            for _ in 0..64 { chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+            let expected = recognise(&program, &chronicle.events).unwrap();
+            assert_eq!(expected.len(), 64);
+            let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0) };
+            let index = Index::build_with_budget(&program, &source, 0).unwrap();
+            assert_eq!(recognise_index(&program, &index), expected);
+            let bound = [256, 319, 4288][mode];
+            assert!(source.calls.get() <= bound, "mode={mode}: {} reads, bound {bound}", source.calls.get());
+            eprintln!("mode={mode}: {} reads, {} switches, bound {bound}", source.calls.get(), source.switches.get());
+        }
+    }
+
+
+    #[test]
+    fn sparse_columns_grow_within_budget_and_overflow_discards_the_whole_column() {
+        use std::cell::Cell;
+        struct Counted<'a> { events: &'a [Event], reads: Cell<usize> }
+        impl EventSource for Counted<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> { self.reads.set(self.reads.get() + 1); Cow::Borrowed(&self.events[at]) }
+        }
+        let returning = pattern("return", vec![
+            stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+            stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        ], &["p", "g"]);
+        let program = Program::build(definition(vec![returning])).unwrap();
+        let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+        chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 2))], &[]);
+        for _ in 0..4094 { chronicle.add("quarrel", 0, vec![Some(person(2))], &[]); }
+        chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]);
+        let total = chronicle.events.len();
+        let count = column_specs(&program).count();
+        assert_eq!(count, 4);
+        let chunks = total.div_ceil(COLUMN_CHUNK_ROWS);
+        let budget = count * (std::mem::size_of::<Column>() + chunks * std::mem::size_of::<Option<Box<[u8]>>>() + COLUMN_CHUNK_ROWS * 5);
+        assert!(budget < total * 5);
+        let source = Counted { events: &chronicle.events, reads: Cell::new(0) };
+        let index = Index::build_with_budget(&program, &source, budget).unwrap();
+        assert_eq!(index.columns.len(), 4);
+        assert_eq!(recognise_index(&program, &index), recognise(&program, &chronicle.events).unwrap());
+        assert_eq!(source.reads.get(), total);
+        let actual = index.columns.capacity() * std::mem::size_of::<Column>() + index.columns.iter().map(|column| {
+            let chunks = column.chunks.as_ref().unwrap();
+            chunks.len() * std::mem::size_of::<Option<Box<[u8]>>>() + chunks.iter().flatten().map(|chunk| chunk.len()).sum::<usize>()
+        }).sum::<usize>();
+        assert!(actual <= budget);
+
+        let program = Program::build(definition(vec![pattern("quarrel", vec![stage("quarrel", &["quarrel"], &[("who", &["p"])], &[], &[])], &["p"])])).unwrap();
+        let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+        for _ in 0..=COLUMN_CHUNK_ROWS { chronicle.add("quarrel", 0, vec![Some(person(1))], &[]); }
+        let events = &chronicle.events[..];
+        let budget = std::mem::size_of::<Column>() + 2 * std::mem::size_of::<Option<Box<[u8]>>>() + COLUMN_CHUNK_ROWS * 5;
+        let fallback = Index::build_with_budget(&program, &events, budget).unwrap();
+        assert!(fallback.columns.is_empty());
+        let expected = recognise(&program, events).unwrap();
+        assert_eq!(recognise_index(&program, &fallback), expected);
+        let source = Counted { events, reads: Cell::new(0) };
+        let retained = Index::build_with_budget(&program, &source, budget + 5).unwrap();
+        assert_eq!(retained.columns.len(), 1);
+        assert_eq!(recognise_index(&program, &retained), expected);
+        assert_eq!(source.reads.get(), events.len());
+    }
+
 }
