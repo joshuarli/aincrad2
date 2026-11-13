@@ -340,6 +340,10 @@ impl<'a> Index<'a> {
     }
 
     fn build_with_budget(program: &Program, events: &'a dyn EventSource, budget: usize) -> Result<Self, StoryError> {
+        Self::build_with_policy(program, events, budget, false)
+    }
+
+    fn build_with_policy(program: &Program, events: &'a dyn EventSource, budget: usize, drain_after_error: bool) -> Result<Self, StoryError> {
         let directory = column_specs(program).count().min(budget / std::mem::size_of::<Column>());
         let mut columns = Vec::<Column>::with_capacity(directory);
         let mut remaining = budget.saturating_sub(columns.capacity() * std::mem::size_of::<Column>());
@@ -366,38 +370,51 @@ impl<'a> Index<'a> {
         let mut index = Self { metadata: Vec::with_capacity(events.len()), causes: Vec::new(), events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new(), columns };
         let mut seen = HashMap::with_capacity(events.len());
         let mut previous = None;
+        let mut first_error = None;
         for position in 0..events.len() {
             let event = events.event(position);
-            let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
-            let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
-            let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
-            if previous.is_some_and(|previous| previous >= (event.time, event.id)) { return Err(wrong("is not in chronicle order".into())); }
-            if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
-            for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
-                match value {
-                    None if !optional => return Err(wrong(format!("lacks `{name}`, which `{}` requires", schema.name))),
-                    Some(value) if !fits(value, *value_type) => return Err(wrong(format!("gives `{name}` a value of the wrong type for `{}`", schema.name))),
-                    _ => {}
+            if first_error.is_some() { continue; }
+            let result = (|| -> Result<(), StoryError> {
+                let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
+                let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
+                let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
+                if previous.is_some_and(|previous| previous >= (event.time, event.id)) { return Err(wrong("is not in chronicle order".into())); }
+                if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
+                for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
+                    match value {
+                        None if !optional => return Err(wrong(format!("lacks `{name}`, which `{}` requires", schema.name))),
+                        Some(value) if !fits(value, *value_type) => return Err(wrong(format!("gives `{name}` a value of the wrong type for `{}`", schema.name))),
+                        _ => {}
+                    }
                 }
-            }
-            if !schema.caused && !event.causes.is_empty() { return Err(wrong(format!("records causes, and `{}` declares none", schema.name))); }
-            // Only events already seen are earlier, so this is also the check that a cause is.
-            if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
-            if seen.insert(event.id, at).is_some() { return Err(wrong("occurs more than once".into())); }
-            previous = Some((event.time, event.id));
-            let start = index.causes.len();
-            index.causes.extend_from_slice(&event.causes);
-            index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
-            let row = index.by_kind[usize::from(event.kind.0)].len();
-            let from = index.columns.partition_point(|column| column.kind < event.kind);
-            let to = index.columns.partition_point(|column| column.kind <= event.kind);
-            for column in &mut index.columns[from..to] { column.write(row, &event, events.len(), &mut remaining); }
-            index.by_kind[usize::from(event.kind.0)].push(at);
-            for access in &lookups[usize::from(event.kind.0)] {
-                let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
-                for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
+                if !schema.caused && !event.causes.is_empty() { return Err(wrong(format!("records causes, and `{}` declares none", schema.name))); }
+                // Only events already seen are earlier, so this is also the check that a cause is.
+                if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
+                match seen.entry(event.id) {
+                    hashbrown::hash_map::Entry::Occupied(_) => return Err(wrong("occurs more than once".into())),
+                    hashbrown::hash_map::Entry::Vacant(entry) => { entry.insert(at); }
+                }
+                previous = Some((event.time, event.id));
+                let start = index.causes.len();
+                index.causes.extend_from_slice(&event.causes);
+                index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
+                let row = index.by_kind[usize::from(event.kind.0)].len();
+                let from = index.columns.partition_point(|column| column.kind < event.kind);
+                let to = index.columns.partition_point(|column| column.kind <= event.kind);
+                for column in &mut index.columns[from..to] { column.write(row, &event, events.len(), &mut remaining); }
+                index.by_kind[usize::from(event.kind.0)].push(at);
+                for access in &lookups[usize::from(event.kind.0)] {
+                    let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
+                    for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
+                }
+                Ok(())
+            })();
+            if let Err(error) = result {
+                if !drain_after_error { return Err(error); }
+                first_error = Some(error);
             }
         }
+        if let Some(error) = first_error { return Err(error); }
         index.columns.retain(|column| column.chunks.is_some() || column.groups.is_some());
         index.ids = seen.into_iter().collect();
         index.ids.sort_unstable_by_key(|(id, _)| *id);
@@ -863,6 +880,18 @@ pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<V
     Ok(recognise_index(program, &index))
 }
 
+/// Recognises a source while deferring the first event validation error until every
+/// full event has been read once in ordinal order during indexing. After an error,
+/// later full events are still read but are not validated or indexed; a panic while
+/// reading them propagates instead of returning the saved error. On success,
+/// recognition may read `event_fields` as usual, whose default calls `event` again.
+/// Index allocation and earlier indexing can panic before later events are read,
+/// unlike materializing all events before recognition.
+pub fn recognise_source_deferred_validation(program: &Program, events: &dyn EventSource) -> Result<Vec<StoryMatch>, StoryError> {
+    let index = Index::build_with_policy(program, events, PROJECTION_BUDGET, true)?;
+    Ok(recognise_index(program, &index))
+}
+
 fn recognise_index(program: &Program, index: &Index<'_>) -> Vec<StoryMatch> {
     let mut matches = Vec::new();
     for (number, pattern) in program.patterns.iter().enumerate() {
@@ -930,6 +959,65 @@ impl Program {
 mod projection_tests {
     use super::*;
     use crate::tests::{Chronicle, DAY, PERSON, definition, of, pattern, person, stage};
+
+    #[test]
+    fn deferred_validation_drains_full_events_and_preserves_first_error() {
+        use std::cell::RefCell;
+        struct Traced<'a> { events: &'a [Event], calls: RefCell<Vec<(&'static str, usize)>>, panic_at: Option<usize> }
+        impl EventSource for Traced<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> {
+                self.calls.borrow_mut().push(("event", at));
+                if self.panic_at == Some(at) { panic!("conversion {at}"); }
+                Cow::Borrowed(&self.events[at])
+            }
+            fn event_fields(&self, at: usize) -> Cow<'_, Event> {
+                self.calls.borrow_mut().push(("fields", at));
+                Cow::Borrowed(&self.events[at])
+            }
+        }
+        let program = Program::build(definition(vec![pattern("quarrel", vec![stage("event", &["quarrel"], &[("who", &["p"])], &[], &[])], &["p"])])).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        for at in 0..4 { log.add("quarrel", at, vec![Some(person(at))], &[]); }
+        fn source(events: &[Event], panic_at: Option<usize>) -> Traced<'_> { Traced { events, calls: RefCell::new(Vec::new()), panic_at } }
+        let valid = source(&log.events, None);
+        let expected = recognise(&program, &log.events).unwrap();
+        assert!(!expected.is_empty());
+        assert_eq!(recognise_source_deferred_validation(&program, &valid).unwrap(), expected);
+        let generic_valid = source(&log.events, None);
+        assert_eq!(recognise_source(&program, &generic_valid).unwrap(), expected);
+        assert_eq!(*valid.calls.borrow(), *generic_valid.calls.borrow());
+        let full_calls: Vec<_> = valid.calls.borrow().iter().filter(|(kind, _)| *kind == "event").copied().collect();
+        assert_eq!(full_calls, [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
+
+        for (case, message) in [(0, "unknown chronicle kind"), (1, "not in chronicle order"), (2, "does not give the fields"), (3, "lacks `who`"), (4, "wrong type"), (5, "declares none"), (6, "not an earlier event"), (7, "occurs more than once")] {
+            let mut invalid = log.events.clone();
+            match case {
+                0 => invalid[1].kind = KindId(u16::MAX),
+                1 => invalid[1].time = SimTime(0),
+                2 => invalid[1].values.clear(),
+                3 => invalid[1].values[0] = None,
+                4 => invalid[1].values[0] = Some(Value::Number(1)),
+                5 => invalid[1].causes.push(EventId(0)),
+                6 => { invalid[1].kind = program.kind_id("left").unwrap(); invalid[1].values.push(Some(of(4, 1))); invalid[1].causes.push(EventId(2)); }
+                7 => invalid[1].id = invalid[0].id,
+                _ => unreachable!(),
+            }
+            if case == 1 { invalid[1].id = invalid[0].id; }
+            invalid[2].kind = KindId(u16::MAX);
+            let generic = source(&invalid, None);
+            let first = recognise_source(&program, &generic).unwrap_err();
+            assert!(first.0.contains(message), "{case}: {first}");
+            assert_eq!(*generic.calls.borrow(), [("event", 0), ("event", 1)]);
+            let deferred = source(&invalid, None);
+            assert_eq!(recognise_source_deferred_validation(&program, &deferred), Err(first));
+            assert_eq!(*deferred.calls.borrow(), [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
+            let panicking = source(&invalid, Some(3));
+            let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_source_deferred_validation(&program, &panicking))).unwrap_err();
+            assert_eq!(failure.downcast_ref::<String>().map(String::as_str), Some("conversion 3"));
+            assert_eq!(*panicking.calls.borrow(), [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
+        }
+    }
 
     #[test]
     fn wide_scalar_alias_does_not_cache_a_nested_fact() {
