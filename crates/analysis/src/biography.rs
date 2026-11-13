@@ -373,6 +373,7 @@ impl Context<'_> {
     fn stakes(&self,event:&ChronicleEvent)->u16 {self.kind_stakes(event.kind)}
     fn kind_stakes(&self,kind:ChronicleKindId)->u16 {self.world.telling.words.stakes.get(kind.index()).copied().unwrap_or(0)}
     fn event_kind(&self,id:EventId)->Option<ChronicleKindId> {self.life_context.anchors.get(id.index()).and_then(|anchor|anchor.kind)}
+    fn direct_causes(&self,id:EventId)->Vec<EventId> {if self.event_kind(id).is_some() {self.causes.direct_ids_at(id.index())} else {Vec::new()}}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
     /// Whether the pack has words for a kind of line: a pack that has none does not tell it.
     fn has(&self,name:&str)->bool {self.templates.contains_key(name)}
@@ -596,7 +597,7 @@ impl Context<'_> {
             let candidate=&events[kept[*selected]];
             if candidate.theme==Theme::Cognition {continue;}
             for id in &candidate.line.evidence {
-                if let Some(event)=self.event(*id) {caused.extend(self.causes.direct(&event));}
+                caused.extend(self.direct_causes(*id));
             }
         }
         let linked=kept.iter().enumerate().filter(|(position,at)|events[**at].theme==Theme::Cognition&&!chosen.told.contains(position)&&caused.contains(&events[**at].line.evidence[0]))
@@ -2293,20 +2294,26 @@ mod tests {
         let (content,mut whole)=fixture();
         whole.chronicle=vec![recorded(&content,0,100,"grief",&[0,1],30),recorded(&content,2,200,"near-death",&[0],10),
             recorded(&content,1,300,"wedding",&[0,1],0),recorded(&content,9,400,"near-death",&[0],10)].into();
+        whole.chronicle[2].reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
         whole.time=SimTime(500);
         let mut sealed=whole.clone();sealed.chronicle.seal(4,|event|event.id==EventId(1));
         let mut sealed_without_kept=whole.clone();sealed_without_kept.chronicle.seal(4,|_|false);
         let mut shifted=whole.clone();
         for (event,id) in shifted.chronicle.iter_mut().zip([2,1,0,9]) {event.id=EventId(id);}
         shifted.chronicle.seal(4,|event|event.id==EventId(0));
+        let mut duplicate=whole.clone();
+        duplicate.chronicle[1].id=EventId(1);duplicate.chronicle[1].reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});duplicate.chronicle[3].id=EventId(1);
         let scores=vec![1000;4];
         eprintln!("kind index bytes per position: {}",std::mem::size_of::<Option<ChronicleKindId>>());
-        for source in [&whole,&sealed,&sealed_without_kept,&shifted] {
+        for source in [&whole,&sealed,&sealed_without_kept,&shifted,&duplicate] {
             let recall=notability::top_stakes_events_by_person(source,&content,&scores);
             let cognition=HashMap::new();
             let context=Context {life_context:LifeContext::new(source,&content),nerve:nerve::NerveIndex::read(source,&content),promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates:source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&[],recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::read(source,&content),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             for id in [0,1,2,3,4,9,u32::MAX].map(EventId) {
                 assert_eq!(context.event_kind(id),context.event(id).map(|event|event.kind),"{id:?}");
+                let expected=context.event(id).map(|event|context.causes.direct(&event)).unwrap_or_default();
+                let _reader=context.reader.borrow_mut();
+                assert_eq!(context.direct_causes(id),expected,"{id:?}");
             }
             let candidates:Vec<Candidate>=[vec![EventId(0)],vec![EventId(1)],vec![EventId(2)],vec![EventId(9)],vec![EventId(0),EventId(1),EventId(9)],vec![],vec![EventId(0),EventId(1)]].into_iter().enumerate().map(|(at,evidence)|Candidate {
                 line:Telling {line:BiographyLine {from:SimTime(at as u32),to:SimTime(at as u32),text:format!("line {at}"),mentions:vec![],evidence,tally:false,felt:None},kind:if at==4 {RECOGNISED} else if at==6 {KEPT_FIGHT} else {"test"},values:vec![],repeat:String::new(),count:1},
