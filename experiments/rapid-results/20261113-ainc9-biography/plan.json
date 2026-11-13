@@ -131,5 +131,12 @@
       },
       "note": "One bracketed screen, not a conclusive speed estimate; the experimental dependency is not promoted."
     }
+  },
+  "decode_reuse": {
+    "proposal": "reuse event allocations with Vec<ChronicleEvent>::deserialize_in_place",
+    "finding": "current serde_derive feature graph does not generate struct in-place deserialization; the default replaces each ChronicleEvent, including actor and reason vectors",
+    "additional_constraint": "Held yields owned events so callers take per-event allocations",
+    "measurements": null,
+    "verdict": "not prototyped: reuses only outer vector under current feature graph; nested reuse requires broader feature or implementation and separate validation"
   }
 }
