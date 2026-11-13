@@ -288,11 +288,12 @@ impl World {
     }
 
     pub(crate) fn violence_holds_stress(&self,person:PlayerId)->bool {self.violence.guilt.binary_search(&person).is_ok()}
-    pub(crate) fn validate_violence(&self)->Result<(),String> {
+    pub(crate) fn validate_violence(&self)->Result<(),String> {self.validate_violence_with_len(self.chronicle.len())}
+    pub(crate) fn validate_violence_with_len(&self,chronicle_len:usize)->Result<(),String> {
         let mut episodes:Vec<_>=self.violence.fights.iter().map(|fight|fight.episode).collect();episodes.sort();
         if episodes.windows(2).any(|pair|pair[0]==pair[1]) {return Err("duplicate player violence episode".into());}
         if self.violence.fights.windows(2).any(|pair|pair[0].fight>=pair[1].fight)||self.violence.guilt.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("player violence history or guilt ordering violated".into());}
-        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=self.chronicle.len()||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
+        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=chronicle_len||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
         if let Some(pending)=&self.violence.pending {if pending.battle.pair[0]>=pending.battle.pair[1]||pending.battle.pair.iter().any(|person|person.index()>=self.players.len()||!self.players[person.index()].is_alive())||!self.pending_battle.as_ref().is_some_and(|battle|battle.episode==pending.battle.episode&&battle.party==pending.battle.pair) {return Err("pending player fight is inconsistent".into());}}
         Ok(())
     }

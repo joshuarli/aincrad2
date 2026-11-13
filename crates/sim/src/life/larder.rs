@@ -180,7 +180,8 @@ impl World {
     }
     /// What grows wild in the place, and the waters hidden in it.
     pub(crate) fn explore_larder(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.explore_waters(player,location,episode);}
-    pub(crate) fn validate_larder(&self)->Result<(),String> {
+    pub(crate) fn validate_larder(&self)->Result<(),String> {self.validate_larder_with_len(self.chronicle.len())}
+    pub(crate) fn validate_larder_with_len(&self,chronicle_len:usize)->Result<(),String> {
         for player in &self.players {
             let pantry=&player.larder.pantry;
             if pantry.len()>MAX_PANTRY||pantry.windows(2).any(|pair|(pair[0].kind,pair[0].grade)>=(pair[1].kind,pair[1].grade))||pantry.iter().any(|held|held.qty==0||!(1..=5).contains(&held.grade)||held.kind.index()>=self.content.items.len()) {return Err("pantry violated".into());}
@@ -191,7 +192,7 @@ impl World {
             if tally.fed_days>tally.days||tally.drunk_days>tally.drinks {return Err("larder tally violated".into());}
             // Remembered meals are dishes of the pack told in the chronicle, with no gap before the oldest and no memory twice.
             let remembered=&player.larder.remembered;
-            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=self.chronicle.len())
+            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=chronicle_len)
                 ||remembered.iter().flatten().enumerate().any(|(at,meal)|remembered.iter().flatten().skip(at+1).any(|other|(other.dish,other.memory)==(meal.dish,meal.memory))) {return Err("remembered meals violated".into());}
         }
         Ok(())

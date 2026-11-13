@@ -439,7 +439,8 @@ impl World {
         }
     }
 
-    pub(crate) fn validate_expeditions(&self)->Result<(),String> {
+    pub(crate) fn validate_expeditions(&self)->Result<(),String> {self.validate_expeditions_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
+    pub(crate) fn validate_expeditions_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
         let rules=self.content.expeditions;
         if self.told.len()>usize::from(rules.told)||self.told.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("told expeditions exceed their budget or are out of order".into());}
         if self.expeditions.iter().zip(self.expeditions.iter().skip(1)).any(|(earlier,later)|earlier.id>=later.id)||self.expeditions.iter().any(|expedition|expedition.id.0>=self.expedition_count) {return Err("expeditions are out of order or ahead of their count".into());}
@@ -464,7 +465,7 @@ impl World {
                     let sound=match entry.what {
                         Logged::Fight {fight,place,monster,..}=>fight.0<self.fight_count&&place.index()<self.locations.len()&&monster.index()<self.content.monsters.len(),
                         // What happened to people of two outings at once is stamped with the first's and is a line in both.
-                        Logged::Event {event,..}=>self.chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
+                        Logged::Event {event,..}=>chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
                     };
                     if !sound||entry.time<expedition.started||expedition.ended.is_some_and(|ended|entry.time>ended) {return Err("expedition log entry violated".into());}
                 }

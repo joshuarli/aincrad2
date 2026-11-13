@@ -732,8 +732,54 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
     assert_eq!(restored.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
     restored.validate_invariants().unwrap();
+    let compare=|label:&str, candidate:&World| {
+        let mut literal=candidate.clone();
+        literal.chronicle.unseal();
+        assert_eq!(candidate.validate_invariants_batch(),literal.validate_invariants(),"{label}");
+    };
+    let mut valid=world.clone();
+    valid.chronicle.seal(valid.chronicle.len(), |_| true);
+    compare("valid sealed",&valid);
+    let mut sparse=world.clone();
+    sparse.chronicle.seal(sparse.chronicle.len(), |_| false);
+    assert_eq!(sparse.validate_invariants_batch(),Ok(()));
+    compare("valid sealed with no resident events",&sparse);
+    let mut retained=valid.clone();
+    retained.chronicle[receipt.index()].actors.clear();
+    compare("retained edit",&retained);
+    let mut shared=retained.clone();
+    shared.chronicle=shared.chronicle.copy();
+    compare("shared retained edit",&shared);
+    let mut bad_cause=world.clone();
+    bad_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
+    bad_cause.chronicle.seal(bad_cause.chronicle.len(), |_| true);
+    let mut bad_event_cause=world.clone();
+    bad_event_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Event(later);
+    bad_event_cause.chronicle.seal(bad_event_cause.chronicle.len(), |_| false);
     world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
+    let mut sealed=world.clone();
+    sealed.chronicle.seal(sealed.chronicle.len(), |_| true);
+    let mut literal=sealed.clone();
+    literal.chronicle.unseal();
+    assert_eq!(literal.validate_invariants(), Err("commitment receipt index disagrees with chronicle".into()));
+    assert_eq!(sealed.validate_invariants_batch(), literal.validate_invariants(), "batch must match literal unseal");
+    compare("invalid cause",&bad_cause);
+    let mut competing=bad_cause.clone();
+    competing.standing.commitments.get_mut(0).unwrap().receipt=Some(later);
+    let mut competing_literal=competing.clone();competing_literal.chronicle.unseal();
+    assert_eq!(competing_literal.validate_invariants(),Err("chronicle commitment cause has no earlier receipt".into()));
+    compare("cause precedes bad receipt",&competing);
+    compare("future event cause",&bad_event_cause);
+    let mut shared_bad=bad_cause.clone();
+    shared_bad.chronicle=shared_bad.chronicle.copy();
+    compare("shared invalid cause",&shared_bad);
+    let mut gap=world.clone();
+    let template=gap.chronicle[0].clone();
+    gap.chronicle=(0..9).map(|id| {let mut event=template.clone();event.id=EventId(if id==3 {5}else{id});event.time=SimTime(id);event}).collect::<Vec<_>>().into();
+    gap.chronicle.seal(3, |_| false);
+    gap.chronicle.seal(6, |_| false);
+    compare("segment gap",&gap);
 }
 
 #[test]

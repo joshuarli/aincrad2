@@ -834,7 +834,8 @@ impl World {
     fn ordinary_fights(&self)->usize {self.fights.iter().filter(|fight|fight.boss.is_none()).count()}
 
     pub(crate) fn validate_fights(&self)->Result<(),String> {self.validate_fights_with(&mut ReplayKeys::new(&self.battle))}
-    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {
+    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {self.validate_fights_with_chronicle(replays,&crate::world::ValidationChronicle::resident(&self.chronicle))}
+    pub(crate) fn validate_fights_with_chronicle(&self,replays:&mut ReplayKeys,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
         if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
         let mut checked=self.replay_checks.lock();
@@ -866,7 +867,7 @@ impl World {
                 }) {return Err("kept fight reward receipt violated".into());}
             }
             for &id in &fight.events {
-                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
+                if !chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
             }
             let key=replays.fight_key(fight);
             let dead=match checked.fights.binary_search_by_key(&key,|(held,_)|*held) {
@@ -880,7 +881,7 @@ impl World {
                 },
             };
             passed.push((key,dead));
-            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
+            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(chronicle.get(id.index()).expect("validated fight event").kind)==Some(ChronicleName::Death)).count();
             if dead!=recorded {return Err("kept fight death receipts violated".into());}
         }
         passed.sort_unstable();

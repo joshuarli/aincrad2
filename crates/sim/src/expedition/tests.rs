@@ -47,6 +47,14 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
     let open=world.expeditions[0].clone();
     assert!(open.open()&&open.detail.is_some()&&open.returned().next().is_none());
     world.validate_invariants().unwrap();
+    assert!(open.detail.as_ref().unwrap().log.iter().any(|entry|matches!(entry.what,Logged::Event {..})));
+    let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
+    let mut literal=sealed.clone();literal.chronicle.unseal();
+    let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
+    let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
+    assert_eq!(literal.validate_expeditions(),Ok(()));
+    assert_eq!(sealed.validate_expeditions_with_chronicle(&view),literal.validate_expeditions());
+    assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
     // Something found on it, so that it is worth keeping once it is over.
     world.expeditions[0].tally.finds=1;
     act(&mut world,P,Action::Travel {to:TOWN});
