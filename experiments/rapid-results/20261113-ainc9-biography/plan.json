@@ -445,5 +445,25 @@
     },
     "limitations": "arbitrary retained-edit biography parity, malformed telling, 10k memory and full paired runtime gate unverified",
     "verdict": "integration prototype; not accepted"
+  },
+  "combined_indexed": {
+    "patch": "combined-indexed.patch",
+    "patch_sha256": "87c1e9239e08860eda7398d03b1ca78085f6a36640ef05dd4a7f9a6c2835179b",
+    "mechanism": "single-pass index of preceding event IDs and times avoids random sealed-segment opens during reconstructed cause validation",
+    "memory": "requests 8 bytes per traversal event plus vector and allocator overhead; full event payloads are not retained",
+    "tests": "cross-segment literal-unseal cause comparison and six-day combined batch fixture passed after removing temporary lookup instrumentation; separate lane passed five receipt/fight/wake/incremental checks and 17 model tests",
+    "review": "independent source review found no demonstrated semantic defect; repeated IDs and corrupt segments lack index-specific runtime checks",
+    "screen": {
+      "workload": "2000 people, 10 floors, 60-day cap, seed 601",
+      "order": [
+        "original-release",
+        "combined-indexed-release",
+        "original-release"
+      ],
+      "decision": "screen only: investigate if candidate exceeds bracketing mean original CPU by more than 1%; five clean alternating pairs and large-run memory remain mandatory for acceptance",
+      "status": "preregistered"
+    },
+    "limitations": "full retained-edit biography parity, larger memory peak and paired acceptance gate remain open",
+    "verdict": "unaccepted prototype"
   }
 }
