@@ -1,0 +1,166 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 6f99f2e9a..31264d6fc 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -157,4 +157,5 @@ dependencies = [
+  "a2-content",
+  "a2-protocol",
++ "bitcode",
+  "postcard",
+  "serde",
+@@ -418,4 +419,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
+
++[[package]]
++name = "bitcode"
++version = "0.6.9"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0a6ed1b54d8dc333e7be604d00fa9262f4635485ffea923647b6521a5fff045d"
++dependencies = [
++ "arrayvec",
++ "bytemuck",
++ "glam",
++ "serde",
++]
++
+ [[package]]
+ name = "bitflags"
+@@ -459,4 +472,10 @@ dependencies = [
+ ]
+
++[[package]]
++name = "bytemuck"
++version = "1.25.2"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "95832e849adfb21180ccb6826a99da14e5d266ae5c2e668e1602cf234f153797"
++
+ [[package]]
+ name = "byteorder"
+@@ -711,4 +730,10 @@ dependencies = [
+ ]
+
++[[package]]
++name = "glam"
++version = "0.34.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "627003914c6057c9c8f0832ee4f870b5a4f599d0cfa83f4072675114860cd0ff"
++
+ [[package]]
+ name = "h12tiny"
+diff --git a/crates/model/Cargo.toml b/crates/model/Cargo.toml
+index e2cf95e52..2d3db9004 100644
+--- a/crates/model/Cargo.toml
++++ b/crates/model/Cargo.toml
+@@ -15,4 +15,5 @@ a2-allocation-audit = { workspace = true, optional = true }
+ a2-content.workspace = true
+ a2-protocol.workspace = true
++bitcode = { version = "=0.6.9", default-features = false, features = ["serde", "std"] }
+ postcard.workspace = true
+ serde.workspace = true
+diff --git a/crates/model/src/chronicle.rs b/crates/model/src/chronicle.rs
+index c9993afba..d1fae0a77 100644
+--- a/crates/model/src/chronicle.rs
++++ b/crates/model/src/chronicle.rs
+@@ -29,5 +29,5 @@ struct SealedSegment { first: usize, events: usize, compressed: Arc<[u8]> }
+ impl SealedSegment {
+     fn seal(events: &[ChronicleEvent]) -> Self {
+-        let raw = postcard::to_allocvec(events).expect("chronicle events serialize");
++        let raw = bitcode::serialize(events).expect("chronicle events serialize");
+         let compressed = zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).expect("chronicle events compress");
+         Self { first: events[0].id.index(), events: events.len(), compressed: compressed.into() }
+@@ -37,5 +37,5 @@ impl SealedSegment {
+         let size = usize::try_from(size).expect("a sealed segment's decompressed size fits in memory");
+         let raw = zstd::bulk::decompress(&self.compressed, size).expect("a sealed segment decompresses");
+-        let events: Vec<ChronicleEvent> = postcard::from_bytes(&raw).expect("a sealed segment decodes");
++        let events: Vec<ChronicleEvent> = bitcode::deserialize(&raw).expect("a sealed segment decodes");
+         assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
+         events
+@@ -445,4 +445,88 @@ mod tests {
+     }
+
++    fn rich_event(id: u32) -> ChronicleEvent {
++        use a2_base::ids::*;
++        use a2_protocol::{FactRef, ProposalClass, Reason, ReasonRef};
++        let mut event = event(id, (id % 2) as u16);
++        event.actors = vec![PlayerId(3), PlayerId(7)];
++        event.reasons = vec![
++            ReasonRef::Consideration { id: ConsiderationId(2), name: "choice λ".into() },
++            ReasonRef::Belief(FactRef { kind: FactKindId(4), a: 123, b: u32::MAX }),
++            ReasonRef::Memory { about: PlayerId(9), slot: u8::MAX },
++            ReasonRef::Commitment(CommitmentId(5)),
++            ReasonRef::Event(EventId(0x8000_0001)),
++            ReasonRef::Trait(TraitId(6)),
++            ReasonRef::Appeal(PlayerId(8)),
++            ReasonRef::Condition(ConditionId(9)),
++            ReasonRef::Impression { impression: ImpressionId(10), about: PlayerId(11) },
++            ReasonRef::ExpectedAnswer { of: PlayerId(12), class: ProposalClass::Social },
++        ].into_iter().enumerate().map(|(i, reference)| Reason { reference, weight: i as i32 - 5 }).collect();
++        event.item = Some(ItemId(0x8000_0002));
++        event.commitment = Some(CommitmentId(13));
++        event.fact = Some(crate::state::FactKey { kind: FactKindId(14), a: 15, b: 16 });
++        event.value = i32::MIN;
++        event.second = Some(i32::MAX);
++        event.expedition = Some(ExpeditionId(0x8000_0003));
++        event
++    }
++
++    #[test]
++    fn sealed_segments_match_whole_events_snapshots_and_walks() {
++        let count = CHUNK_EVENTS + 8;
++        let mut whole = log(count as u32);
++        for id in [0, 3, CHUNK_EVENTS - 1, CHUNK_EVENTS, count - 1] { whole[id] = rich_event(id as u32); }
++        let mut sealed = whole.clone();
++        sealed.seal(3, |event| event.id.0 == 1);
++        sealed.seal(CHUNK_EVENTS + 5, |event| event.id.index() == CHUNK_EVENTS);
++        let Past::Sealed(segments) = &sealed.past else { panic!("sealed") };
++        assert_eq!(segments.iter().map(|s| s.events).collect::<Vec<_>>(), [3, CHUNK_EVENTS, 2]);
++
++        let mut base = sealed.clone();
++        let mut shared = base.copy();
++        shared.push(rich_event(count as u32));
++        let mut extended = whole.clone();
++        extended.push(rich_event(count as u32));
++        for (actual, expected) in [(&sealed, &whole), (&shared, &extended)] {
++            let expected_events: Vec<_> = expected.held(..).map(Cow::into_owned).collect();
++            assert_eq!(actual.held(..).map(Cow::into_owned).collect::<Vec<_>>(), expected_events);
++            let mut reader = actual.reader();
++            for (index, event) in expected_events.iter().enumerate() { assert_eq!(reader.get(index), Some(event), "event {index}"); }
++            assert_eq!(reader.get(expected_events.len()), None);
++            let snapshot = postcard::to_allocvec(actual).unwrap();
++            assert_eq!(snapshot, postcard::to_allocvec(expected).unwrap());
++            assert_eq!(postcard::from_bytes::<ChronicleLog>(&snapshot).unwrap(), *expected);
++            let held_walk = |log: &ChronicleLog| a2_base::ids::events_held(|| {
++                postcard::to_allocvec(&(EventId(77), log, EventId(88))).unwrap();
++            });
++            assert_eq!(held_walk(actual), held_walk(expected));
++            assert_eq!(held_walk(actual), [77, 88]);
++            let minted_walk = |log: &ChronicleLog| a2_base::ids::minted_walk(|| { postcard::to_allocvec(log).unwrap(); });
++            assert_eq!(minted_walk(actual), minted_walk(expected));
++            assert!(minted_walk(actual).1 > 0);
++        }
++    }
++
++    #[test]
++    fn sealing_walks_event_ids_like_postcard() {
++        let events = vec![rich_event(0), event(1, 1), rich_event(2)];
++        let postcard_held = a2_base::ids::events_held(|| { postcard::to_allocvec(&events).unwrap(); });
++        let seal_held = a2_base::ids::events_held(|| { SealedSegment::seal(&events); });
++        assert_eq!(seal_held, postcard_held);
++        assert_eq!(seal_held, [0, 0x8000_0001, 1, 2, 0x8000_0001]);
++        let postcard_minted = a2_base::ids::minted_walk(|| { postcard::to_allocvec(&events).unwrap(); });
++        let seal_minted = a2_base::ids::minted_walk(|| { SealedSegment::seal(&events); });
++        assert_eq!(seal_minted, postcard_minted);
++        assert_eq!(seal_minted, (9, 6));
++    }
++
++    #[test]
++    fn sealed_frame_rejects_invalid_payload_and_wrong_event_count() {
++        let segment = SealedSegment::seal(&[rich_event(0), event(1, 1)]);
++        let wrong_count = SealedSegment { events: 3, ..segment.clone() };
++        assert!(std::panic::catch_unwind(|| wrong_count.open()).is_err());
++        let invalid = SealedSegment { compressed: zstd::bulk::compress(&[], SEALED_COMPRESSION_LEVEL).unwrap().into(), ..segment };
++        assert!(std::panic::catch_unwind(|| invalid.open()).is_err());
++    }
++
+     #[test]
+     fn sealed_bulk_frames_record_size_and_match_stream_decoding() {

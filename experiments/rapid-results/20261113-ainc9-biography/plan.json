@@ -75,5 +75,15 @@
     "binary_size_bytes": 39962488,
     "baseline_binary_size_bytes": 39961368,
     "verdict": "promising at 2k; 10k memory and parity pending"
+  },
+  "codec": {
+    "patch": "segment-codec.patch",
+    "patch_sha256": "f124870e839ce0ab1efdf4139d786f9d8ddf98adc97fb1df3e03369b2718ab1a",
+    "dependency": "bitcode 0.6.9 with serde and std",
+    "scope": "in-memory sealed segments; public snapshots remain postcard",
+    "screen_minimum_cpu_improvement_percent": 1.0,
+    "semantic_parity_required": true,
+    "large_run_required_for_promotion": true,
+    "verdict": "pending"
   }
 }
