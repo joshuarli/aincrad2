@@ -563,6 +563,15 @@
     "expected_effect": "remove two eager segment-opening passes; other traversals and cache misses remain",
     "constraints": "distinguish directly sealed from Shared/no-op logs, preserve ordinary callers and corruption-before-program-error ordering, and avoid binding the view to a different world",
     "limits": "source-grounded design only; no implementation, runtime measurement or allocation-failure proof",
-    "verdict": "prototype with focused differential tests before screening"
+    "verdict": "prototype with focused differential tests before screening",
+    "winddown": {
+      "branch": "park/ainc9-shared-view",
+      "commit": "85fa67e47c15c5831f40a92cccfc20097f7b16a0",
+      "patch": "shared-view-winddown.patch",
+      "patch_sha256": "cb52d940d8cf8e883584e208c3ef483b36d76af24d02d274e5e4e02b20cba429",
+      "tests": "one combined batch oracle, five story source, four evidence, four model view, two reconstructed validation, and focused receipt, fight, outing, wake, and deferred-validation tests passed in the lane",
+      "limits": "unreviewed integration; real corrupt-segment versus invalid story pack combination untested; runtime, 10k peak, full malformed and allocation-failure behavior not verified",
+      "verdict": "parked, not accepted"
+    }
   }
 }
