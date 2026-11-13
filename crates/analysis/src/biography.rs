@@ -91,7 +91,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
         let cognition=cognitive_choices(world,content,&events,&causes);
-        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,life_context:LifeContext::new(world,content),recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -265,11 +265,54 @@ fn cognitive_choices(world:&World,content:&Content,events:&[Vec<(&ChronicleEvent
 fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
     event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
 }
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct PriorMarriage {position:usize,late:PlayerId,at:SimTime,widowed:bool}
+struct LifeContext {attempts:HashMap<(PlayerId,i32),SimTime>,marriages:Vec<Vec<(SimTime,[Option<PriorMarriage>;2])>>}
+impl LifeContext {
+    fn new(world:&World,content:&Content)->Self {
+        let mut attempts=HashMap::<(PlayerId,i32),SimTime>::new();
+        let mut marriages=vec![Vec::<PriorMarriage>::new();world.players.len()];
+        for (position,event) in world.chronicle.held(..).enumerate() {
+            if content.chronicle_kinds[event.kind.index()].name=="boss-attempt" {
+                for actor in named_once(&event) {attempts.entry((actor,event.value)).and_modify(|at|*at=(*at).min(event.time)).or_insert(event.time);}
+            }
+            let name=content.runtime.chronicle_name(event.kind);
+            if !matches!(name,Some(ChronicleName::Widowed|ChronicleName::Separated)) {continue;}
+            for player in named_once(&event).take(2) {
+                if event.actors.first()!=Some(&player)&&event.actors.get(1)!=Some(&player) {continue;}
+                if name==Some(ChronicleName::Widowed)&&event.actors.first()!=Some(&player) {continue;}
+                if let Some(late)=event.actors.iter().copied().find(|&id|id!=player) {
+                    marriages[player.index()].push(PriorMarriage {position,late,at:event.time,widowed:name==Some(ChronicleName::Widowed)});
+                }
+            }
+        }
+        let marriages=marriages.into_iter().map(|mut events| {
+            events.sort_unstable_by_key(|event|event.at);
+            let mut best:[Option<PriorMarriage>;2]=[None,None];
+            events.into_iter().map(|event| {
+                let mut choices=[best[0],best[1],Some(event)];
+                choices.sort_unstable_by_key(|choice|std::cmp::Reverse(choice.map(|entry|entry.position)));
+                best=[choices[0],choices.into_iter().flatten().find(|entry|Some(entry.late)!=choices[0].map(|first|first.late))];
+                (event.at,best)
+            }).collect()
+        }).collect();
+        Self {attempts,marriages}
+    }
+    fn attempted_before(&self,player:PlayerId,value:i32,at:SimTime)->bool {
+        self.attempts.get(&(player,value)).is_some_and(|first|*first<at)
+    }
+    fn prior_marriage(&self,player:PlayerId,spouse:PlayerId,at:SimTime)->Option<PriorMarriage> {
+        let events=&self.marriages[player.index()];
+        let end=events.partition_point(|(time,_)|*time<at);
+        end.checked_sub(1).and_then(|index|events[index].1.into_iter().flatten().find(|entry|entry.late!=spouse))
+    }
+}
 struct Context<'a> {
     world:&'a World,reader:RefCell<a2_model::chronicle::ChronicleReader<'a>>,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     /// Each person's events retain chronicle order, including those where they are
     /// a secondary actor; personal outcome queries still check the primary actor.
     events:&'a [Vec<(&'a ChronicleEvent,i64)>],
+    life_context:LifeContext,
     recall:&'a [BTreeSet<EventId>],
     /// The same events by person, found by time.
     own:Vec<highlights::OwnEvents<'a>>,
@@ -820,7 +863,7 @@ impl Context<'_> {
             "clear-missed" if personal=>{
                 let boss=a2_base::ids::BossId(u16::try_from(event.value).expect("a boss id fits"));
                 // Someone who had already gone in against the boss and was not there at the end is told apart from someone who never set out.
-                let gone_in_before=self.events[player.index()].iter().any(|(earlier,_)|earlier.value==event.value&&earlier.time<event.time&&self.kind(earlier)=="boss-attempt");
+                let gone_in_before=self.life_context.attempted_before(player,event.value,event.time);
                 let template=if gone_in_before {"biography-clear-missed-after-march"} else {"biography-clear-missed"};
                 Some((self.point(event,template,&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
             }
@@ -1005,16 +1048,10 @@ impl Context<'_> {
             },
         }
         // A second marriage is told as one: the loss or parting it came after, with the day, the latest before the wedding.
-        let before=self.events[player.index()].iter().map(|(event,_)|*event).filter(|earlier|earlier.time<event.time&&earlier.actors.first().copied().is_some_and(|first|first==player||earlier.actors.get(1)==Some(&player))).filter_map(|earlier|{
-            let name=self.content.runtime.chronicle_name(earlier.kind)?;
-            let late=earlier.actors.iter().copied().find(|&id|id!=player)?;
-            match name {
-                ChronicleName::Widowed if earlier.actors.first()==Some(&player)=>Some(("biography-wedding-after-widowing",late,earlier.time)),
-                ChronicleName::Separated=>Some(("biography-wedding-after-parting",late,earlier.time)),
-                _=>None,
-            }
-        }).filter(|(_,late,_)|*late!=spouse).last();
-        if let Some((template,late,at))=before {more.insert(0,self.template(template,&[("{late}",self.player(late)),("{when}",at.day().to_string().into())]));}
+        if let Some(before)=self.life_context.prior_marriage(player,spouse,event.time) {
+            let template=if before.widowed {"biography-wedding-after-widowing"} else {"biography-wedding-after-parting"};
+            more.insert(0,self.template(template,&[("{late}",self.player(before.late)),("{when}",before.at.day().to_string().into())]));
+        }
         // The vow broken, whoever broke it: said once, the first time and how often, and "the same day" where it was the wedding day.
         if let Some(first)=couple.breaches.first() {
             let name=match (first.unfaithful==player,couple.breaches.len()>1,first.at.day()==event.time.day()) {
@@ -1171,7 +1208,7 @@ impl BiographyIndex {
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::new(world);
         let cognition=cognitive_choices(world,content,&events,&causes);
-        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content,templates,events:&events,life_context:LifeContext::new(world,content),recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content),cognition:&cognition};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1198,6 +1235,69 @@ mod tests {
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
             actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None}
+    }
+    #[test]
+    fn life_context_matches_whole_history_with_sealed_out_of_order_events() {
+        let (content,mut whole)=fixture();
+        whole.chronicle=vec![
+            recorded(&content,41,3000,"boss-attempt",&[1,0,0],7),
+            recorded(&content,11,2000,"separated",&[0,1],0),
+            recorded(&content,79,4000,"widowed",&[0,2],0),
+            recorded(&content,32,2000,"separated",&[3,0,0],0),
+            recorded(&content,90,1000,"boss-attempt",&[0,0,1],7),
+            recorded(&content,14,1000,"widowed",&[1,0],0),
+            recorded(&content,50,1500,"separated",&[0,0,4],0),
+            recorded(&content,3,2000,"widowed",&[0,1,1],0),
+            recorded(&content,29,2500,"boss-attempt",&[2,2],8),
+            recorded(&content,88,3000,"boss-attempt",&[2,0,0],0),
+            recorded(&content,60,3500,"wedding",&[0,1],0),
+            recorded(&content,7,3500,"clear-missed",&[0],0),
+        ].into();
+        let mut dense=whole.clone();
+        for (position,event) in dense.chronicle.iter_mut().enumerate() {event.id=EventId(position as u32);}
+        let mut sealed=dense.clone();sealed.chronicle.seal(5,|event|event.id==EventId(3));sealed.chronicle.seal(9,|_|false);
+        assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(3).is_some()&&sealed.chronicle.get(7).is_none());
+        for source in [&whole,&sealed] {
+            let index=LifeContext::new(source,&content);
+            for player in (0..6).map(PlayerId) {
+                for time in [0,1000,1500,2000,2001,2500,3000,3500,4000,4001,5000].map(SimTime) {
+                    for value in [0,7,8,9] {
+                        let expected=whole.chronicle.iter().filter(|event|event.actors.contains(&player)).any(|event|event.value==value&&event.time<time&&content.chronicle_kinds[event.kind.index()].name=="boss-attempt");
+                        assert_eq!(index.attempted_before(player,value,time),expected,"{player:?} {value} {time:?}");
+                    }
+                    for spouse in (0..6).map(PlayerId) {
+                        let expected=whole.chronicle.iter().enumerate().filter(|(_,event)|event.actors.contains(&player))
+                            .filter(|(_,earlier)|earlier.time<time&&earlier.actors.first().copied().is_some_and(|first|first==player||earlier.actors.get(1)==Some(&player)))
+                            .filter_map(|(position,earlier)| {
+                                let name=content.runtime.chronicle_name(earlier.kind)?;
+                                let late=earlier.actors.iter().copied().find(|&id|id!=player)?;
+                                match name {
+                                    ChronicleName::Widowed if earlier.actors.first()==Some(&player)=>Some(PriorMarriage {position,late,at:earlier.time,widowed:true}),
+                                    ChronicleName::Separated=>Some(PriorMarriage {position,late,at:earlier.time,widowed:false}),
+                                    _=>None,
+                                }
+                            }).filter(|entry|entry.late!=spouse).last();
+                        assert_eq!(index.prior_marriage(player,spouse,time),expected,"{player:?} {spouse:?} {time:?}");
+                    }
+                }
+            }
+            assert_eq!(index.prior_marriage(PlayerId(0),PlayerId(1),SimTime(3500)),Some(PriorMarriage {position:6,late:PlayerId(4),at:SimTime(1500),widowed:false}));
+            assert_eq!(index.prior_marriage(PlayerId(0),PlayerId(4),SimTime(3500)),Some(PriorMarriage {position:7,late:PlayerId(1),at:SimTime(2000),widowed:true}));
+            assert!(index.attempted_before(PlayerId(0),7,SimTime(1001)));
+            assert!(!index.attempted_before(PlayerId(0),7,SimTime(1000)));
+        }
+        let histories:Vec<Vec<(&ChronicleEvent,i64)>>=(0..dense.players.len()).map(|player|dense.chronicle.iter().filter(|event|event.actors.contains(&PlayerId(player as u32))).map(|event|(event,1000)).collect()).collect();
+        let recall=vec![BTreeSet::new();whole.players.len()];let cognition=HashMap::new();
+        let tell=|source:&World| {
+            let templates=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+            let context=Context {world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,life_context:LifeContext::new(source,&content),recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            [10,11].map(|position|{let telling=context.turn(&dense.chronicle[position],PlayerId(0)).unwrap().0;(telling.kind,telling.line)})
+        };
+        let lines=tell(&dense);assert_eq!(tell(&sealed),lines);
+        assert!(lines[0].1.text.contains(history::player_name(&whole,&content,PlayerId(4))),"{}",lines[0].1.text);
+        assert_eq!(lines[1].0,"biography-clear-missed-after-march");
+        assert_eq!(lines[0].1.evidence,vec![EventId(10)]);
+        assert_eq!(lines[1].1.evidence,vec![EventId(11)]);
     }
     #[test]
     fn sealed_notability_and_couples_match_whole_with_nonresident_causes() {
@@ -1327,7 +1427,7 @@ mod tests {
         let recall=vec![BTreeSet::new();world.players.len()];
         let own=histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect();
         let cognition=HashMap::new();
-        let context=Context {world:&world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own,stories:&[],promoted:&[],
+        let context=Context {world:&world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,life_context:LifeContext::new(&world,&content),recall:&recall,own,stories:&[],promoted:&[],
             causes:history::Causes::new(&world),clears:crate::floors::clears(&world,&content),
             ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),
             outings:crate::outings::Outings::new(&world,&content),couples:couple::Couples::new(&world,&content),floor:i32::MIN,
@@ -1357,7 +1457,7 @@ mod tests {
             let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();world.players.len()];
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=HashMap::new();
-            let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&events,recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&events,life_context:LifeContext::new(world,&content),recall:&recall,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(world,&content),couples:couple::Couples::new(world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             let line=|id,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},turn:false,joinable:true};
             context.join_caused(vec![line(0,"A first event.",1440),line(1,"A second event.",1441)])
         };
@@ -1393,7 +1493,7 @@ mod tests {
         let stories=vec![StoryLine {player:PlayerId(0),pattern:1,from:SimTime(5100),to:SimTime(5200),told:Told::from("marriage"),evidence:vec![EventId(2),EventId(3)],weight:1000},StoryLine {player:PlayerId(0),pattern:2,from:SimTime(5000),to:SimTime(5100),told:Told::from("other"),evidence:vec![EventId(2),EventId(0)],weight:1000}];
         let run=|source:&World| {
             let templates:HashMap<_,_>=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
-            let context=Context {world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&stories,promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let context=Context {world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,life_context:LifeContext::new(source,&content),recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&stories,promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(histories.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
             assert_eq!(context.event(EventId(100)).as_deref(),None);
             assert!(context.is_wedding(EventId(2))&&context.is_vow_broken(EventId(3)));
             assert!(!context.is_wedding(EventId(3))&&!context.is_vow_broken(EventId(2)));
