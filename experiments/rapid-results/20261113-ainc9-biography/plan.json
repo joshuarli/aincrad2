@@ -583,661 +583,661 @@
         "path": ".work/wt/agent-a6c96f8fddfda6a4b",
         "branch": "perf-parallel-decisions",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-anchor-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-anchor-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-baseline",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-bio-cache",
-        "branch": "work/ainc9-bio-cache",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-bio-cache",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-bio-core",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-bio-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-bio-events",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-bio-events",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-bio-leads",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-bio-leads",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography-final",
-        "branch": "work/ainc9-biography-final",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography-final",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography-pass2",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography-pass2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography-point",
-        "branch": "work/ainc9-biography-point",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography-point",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-biography-scoring",
-        "branch": "work/ainc9-biography-scoring",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-biography-scoring",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-borrowed-walk",
         "branch": "park/winddown-ainc9-borrowed-walk",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-bulk-decode",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-candidates",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-candidates",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-canonical-metric",
         "branch": "park/winddown-ainc9-canonical-metric",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-canonical-telling",
         "branch": "park/winddown-ainc9-canonical-telling",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-cause-filter",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-clear-fusion",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-clear-fusion",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-clear-review",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-cognitive-projection",
         "branch": "park/winddown-ainc9-cognitive-projection",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-combined-parity",
         "branch": "park/winddown-ainc9-combined-parity",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-deferred-validation",
         "branch": "park/winddown-ainc9-deferred-validation",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-direct-causes",
-        "branch": "work/ainc9-direct-causes",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-direct-causes",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-earned-fusion",
         "branch": "park/winddown-ainc9-earned-fusion",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-earned-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-earned-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-fare-core",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-fare-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-feeling-anchor",
-        "branch": "work/ainc9-feeling-anchor",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-feeling-anchor",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-feelings",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-feelings",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-fights",
-        "branch": "work/ainc9-fights",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-fights",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-filter-review",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-frame-encode",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-helpers",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-helpers",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-inplace-decode",
         "branch": "park/winddown-ainc9-inplace-decode",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-invariant-adapter",
         "branch": "park/winddown-ainc9-invariant-adapter",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-invariant-adapter-v2",
         "branch": "park/winddown-ainc9-invariant-adapter-v2",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-invariant-parity",
         "branch": "park/winddown-ainc9-invariant-parity",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-join-index",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-latest-attribution",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-life-context",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-life-context",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-life-scan",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-metric-passes",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-metric-passes",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-metric-passes2",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-metric-passes2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-metric2",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-metric2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-metrics",
         "branch": "work/ainc9-metrics",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-negative",
-        "branch": "work/ainc9-negative",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-negative",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-nerve-core",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-nerve-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-original",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-outing-index",
-        "branch": "work/ainc9-outing-index",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-outing-index",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-outing-performance",
-        "branch": "work/ainc9-outing-performance",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-outing-performance",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-outing-projection",
         "branch": "park/winddown-ainc9-outing-projection",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-outing-reuse",
-        "branch": "work/ainc9-outing-reuse",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-outing-reuse",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-outings",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-outings",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-own-feeling",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-own-feeling",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-positional-story",
         "branch": "park/winddown-ainc9-positional-story",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-positional-view",
         "branch": "park/winddown-ainc9-positional-view",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-propagation-fusion",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-purpose-index",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-reader",
-        "branch": "work/ainc9-reader",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-reader",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-reader-cursor",
         "branch": "park/winddown-ainc9-reader-cursor",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-release-candidate",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-release-original",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-retained-parity",
         "branch": "park/winddown-ainc9-retained-parity",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-retelling",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-retelling",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-review-story",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-segment-codec",
         "branch": "park/winddown-ainc9-segment-codec",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-shared-story",
-        "branch": "work/ainc9-shared-story",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-shared-story",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-shared-story-v2",
         "branch": "park/winddown-ainc9-shared-story-v2",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-shared-view",
         "branch": "park/ainc9-shared-view",
         "state": "clean",
-        "reason": "parked prototype; focused tests passed, review and performance gates pending"
+        "reason": "unaccepted shared view prototype parked; patch and evidence preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-significance-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-significance-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-social-fusion",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-social-fusion",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-social-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-social-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-social-perf",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-social-perf",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-budget",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-story-cache",
-        "branch": "work/ainc9-story-cache",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-cache",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-core",
-        "branch": "work/ainc9-story-core",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-cost",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-errors",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-errors",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-fields",
-        "branch": "work/ainc9-story-fields",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-fields",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-integration",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-integration",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-story-projection",
-        "branch": "work/ainc9-story-projection",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-story-projection",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-teller",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-teller",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-teller-perf",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-teller-perf",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-telling-full",
         "branch": "park/winddown-ainc9-telling-full",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-telling-local",
         "branch": "park/winddown-ainc9-telling-local",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-timing-candidate",
         "branch": "(detached)",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/ainc9-timing-original",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-timing-original",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-town-pass",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-town-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-validation-index",
         "branch": "park/winddown-ainc9-validation-index",
         "state": "clean",
-        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-variable-groups",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-variable-groups",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; guard allowed"
       },
       {
         "path": ".work/wt/ainc9-wedding-pass",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/pending-join-review",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-call-goal",
         "branch": "campaign/rapid-call-goal",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-exact-party",
         "branch": "campaign/rapid-exact-party",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-exercise",
         "branch": "campaign/rapid-exercise",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-expedition",
         "branch": "campaign/rapid-expedition",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-expedition-purpose",
         "branch": "campaign/rapid-expedition-purpose",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-information",
         "branch": "campaign/rapid-information",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-party-cause",
         "branch": "campaign/rapid-party-cause",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-raid-call",
         "branch": "campaign/rapid-raid-call",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-raid-exposure",
         "branch": "campaign/rapid-raid-exposure",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-speed-study",
         "branch": "campaign/rapid-speed-study",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-throughput",
         "branch": "campaign/rapid-throughput",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-training",
         "branch": "campaign/rapid-training",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-training-harness",
         "branch": "campaign/rapid-training-harness",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/rapid-training-mechanism",
         "branch": "campaign/rapid-training-mechanism",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-training-prospective",
         "branch": "campaign/rapid-training-prospective",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       },
       {
         "path": ".work/wt/rapid-training-traces",
         "branch": "campaign/rapid-training-traces",
         "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "reason": "uncommitted changes; ownership and disposition review required; guard unallowed"
       },
       {
         "path": ".work/wt/replay",
         "branch": "(detached)",
         "state": "clean",
-        "reason": "pre-existing clean parked or independent checkout; guard allowance recorded"
+        "reason": "retained clean checkout; guard allowed"
       }
     ],
     "unmerged_branches": [
@@ -1256,32 +1256,81 @@
       "park/d246-pending-join",
       "park/d246-pending-party-probe",
       "park/d246-scout-training",
+      "park/winddown-ainc9-anchor-pass",
+      "park/winddown-ainc9-bio-cache",
+      "park/winddown-ainc9-bio-core",
+      "park/winddown-ainc9-bio-events",
+      "park/winddown-ainc9-bio-leads",
+      "park/winddown-ainc9-biography",
+      "park/winddown-ainc9-biography-final",
+      "park/winddown-ainc9-biography-pass",
+      "park/winddown-ainc9-biography-pass2",
+      "park/winddown-ainc9-biography-point",
+      "park/winddown-ainc9-biography-scoring",
       "park/winddown-ainc9-borrowed-walk",
+      "park/winddown-ainc9-candidates",
       "park/winddown-ainc9-canonical-metric",
       "park/winddown-ainc9-canonical-telling",
+      "park/winddown-ainc9-clear-fusion",
       "park/winddown-ainc9-cognitive-projection",
       "park/winddown-ainc9-combined-parity",
       "park/winddown-ainc9-deferred-validation",
+      "park/winddown-ainc9-direct-causes",
       "park/winddown-ainc9-earned-fusion",
+      "park/winddown-ainc9-earned-pass",
+      "park/winddown-ainc9-fare-core",
+      "park/winddown-ainc9-feeling-anchor",
+      "park/winddown-ainc9-feelings",
+      "park/winddown-ainc9-fights",
+      "park/winddown-ainc9-helpers",
       "park/winddown-ainc9-inplace-decode",
       "park/winddown-ainc9-invariant-adapter",
       "park/winddown-ainc9-invariant-adapter-v2",
       "park/winddown-ainc9-invariant-parity",
+      "park/winddown-ainc9-life-context",
+      "park/winddown-ainc9-metric-passes",
+      "park/winddown-ainc9-metric-passes2",
+      "park/winddown-ainc9-metric2",
+      "park/winddown-ainc9-negative",
+      "park/winddown-ainc9-nerve-core",
+      "park/winddown-ainc9-outing-index",
+      "park/winddown-ainc9-outing-performance",
       "park/winddown-ainc9-outing-projection",
+      "park/winddown-ainc9-outing-reuse",
+      "park/winddown-ainc9-outings",
+      "park/winddown-ainc9-own-feeling",
       "park/winddown-ainc9-positional-story",
       "park/winddown-ainc9-positional-view",
+      "park/winddown-ainc9-reader",
       "park/winddown-ainc9-reader-cursor",
       "park/winddown-ainc9-retained-parity",
+      "park/winddown-ainc9-retelling",
       "park/winddown-ainc9-segment-codec",
+      "park/winddown-ainc9-shared-story",
       "park/winddown-ainc9-shared-story-v2",
+      "park/winddown-ainc9-significance-pass",
+      "park/winddown-ainc9-social-fusion",
+      "park/winddown-ainc9-social-pass",
+      "park/winddown-ainc9-social-perf",
+      "park/winddown-ainc9-story-cache",
+      "park/winddown-ainc9-story-core",
+      "park/winddown-ainc9-story-errors",
+      "park/winddown-ainc9-story-fields",
+      "park/winddown-ainc9-story-integration",
+      "park/winddown-ainc9-story-projection",
+      "park/winddown-ainc9-teller",
+      "park/winddown-ainc9-teller-perf",
       "park/winddown-ainc9-telling-full",
       "park/winddown-ainc9-telling-local",
+      "park/winddown-ainc9-timing-original",
+      "park/winddown-ainc9-town-pass",
       "park/winddown-ainc9-validation-index",
+      "park/winddown-ainc9-variable-groups",
       "work/ainc9-shared-story"
     ],
-    "guard": "44 clean retained checkouts allowed; 66 dirty checkouts remain unallowed and untouched",
+    "guard": "93 clean retained checkouts allowed; 17 dirty checkouts remain unallowed and untouched",
     "active_processes": "none observed after lane completion",
     "next": "review preserved changes and resolve the closeout guard before resuming; then finish AINC-9 before D254",
-    "session_lanes_parked": 21
+    "session_lanes_parked": 70
   }
 }
