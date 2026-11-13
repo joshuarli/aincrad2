@@ -56,6 +56,12 @@ impl Dictionary {
         let id=u32::try_from(self.entries.len()).map_err(|_|invalid("chronicle dictionary exceeds identifier range"))?;
         self.entries.insert(row,id);Ok(id)
     }
+    fn intern_serialized<T:Serialize+?Sized>(&mut self,row:&T,scratch:&mut Vec<u8>)->Result<u32> {
+        scratch.clear();*scratch=postcard::to_extend(row,std::mem::take(scratch))?;
+        if let Some(&id)=self.entries.get(scratch.as_slice()) {return Ok(id);}
+        let id=u32::try_from(self.entries.len()).map_err(|_|invalid("chronicle dictionary exceeds identifier range"))?;
+        self.entries.insert(scratch.clone(),id);Ok(id)
+    }
     fn write(&self,out:&mut Vec<u8>)->Result<()> {
         write_u32(out,u32::try_from(self.entries.len()).map_err(|_|invalid("chronicle dictionary exceeds identifier range"))?);
         // Lookup order is immaterial; emitted rows follow their first appearance IDs.
@@ -159,14 +165,14 @@ pub fn stored_len<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIt
 
 fn encode_frame<E:std::borrow::Borrow<ChronicleEvent>>(first:u32,events:&[E])->Result<Vec<u8>> {
     let mut headers=Dictionary::default();let mut tails=Dictionary::default();let mut reasons=Dictionary::default();let mut names=Dictionary::default();
-    let mut body=Vec::new();let mut previous_time=0;
+    let mut body=Vec::new();let mut previous_time=0;let mut scratch=Vec::new();
     for event in events {
         let event=event.borrow();
         // Modular deltas are a reversible integer representation, including decreasing
         // times and forward/self references. They do not impose causal validity rules.
         write_u32(&mut body,relative(event.time.0,previous_time));previous_time=event.time.0;
-        write_u32(&mut body,headers.intern(postcard::to_allocvec(&HeaderRef {kind:event.kind,actors:&event.actors,location:event.location})?)?);
-        write_u32(&mut body,tails.intern(postcard::to_allocvec(&Tail {item:event.item,commitment:event.commitment,fact:event.fact,value:event.value,second:event.second,expedition:event.expedition})?)?);
+        write_u32(&mut body,headers.intern_serialized(&HeaderRef {kind:event.kind,actors:&event.actors,location:event.location},&mut scratch)?);
+        write_u32(&mut body,tails.intern_serialized(&Tail {item:event.item,commitment:event.commitment,fact:event.fact,value:event.value,second:event.second,expedition:event.expedition},&mut scratch)?);
         let mut template=Vec::new();let mut causes=Vec::new();
         for reason in &event.reasons {
             let reference=match &reason.reference {
@@ -183,9 +189,10 @@ fn encode_frame<E:std::borrow::Borrow<ChronicleEvent>>(first:u32,events:&[E])->R
             };
             template.push(TemplateReason {reference,weight:reason.weight});
         }
-        write_u32(&mut body,reasons.intern(postcard::to_allocvec(&template)?)?);
+        write_u32(&mut body,reasons.intern_serialized(&template,&mut scratch)?);
         for cause in causes {write_u32(&mut body,cause);}
     }
+    drop(scratch);
     let mut payload=Vec::new();write_u32(&mut payload,first);write_u32(&mut payload,u32::try_from(events.len()).expect("a frame fits"));
     headers.write(&mut payload)?;tails.write(&mut payload)?;reasons.write(&mut payload)?;names.write(&mut payload)?;
     payload.extend_from_slice(&body);
@@ -270,6 +277,84 @@ mod tests {
     use a2_protocol::{FactRef,Reason,ReasonRef};
     use a2_sim::{ChronicleEvent,state::FactKey};
 
+    #[derive(Default)]
+    struct LegacyDictionary {entries:hashbrown::HashMap<Vec<u8>,u32>}
+    impl LegacyDictionary {
+        fn intern(&mut self,row:Vec<u8>)->Result<u32> {
+            if let Some(&id)=self.entries.get(&row) {return Ok(id);}
+            let id=u32::try_from(self.entries.len()).map_err(|_|invalid("chronicle dictionary exceeds identifier range"))?;
+            self.entries.insert(row,id);Ok(id)
+        }
+        fn write(&self,out:&mut Vec<u8>)->Result<()> {
+            write_u32(out,u32::try_from(self.entries.len()).map_err(|_|invalid("chronicle dictionary exceeds identifier range"))?);
+            let mut rows=self.entries.iter().collect::<Vec<_>>();rows.sort_unstable_by_key(|(_,id)|**id);
+            for (row,_) in rows {
+                write_u32(out,u32::try_from(row.len()).map_err(|_|invalid("chronicle dictionary row exceeds length range"))?);
+                out.extend_from_slice(row);
+            }
+            Ok(())
+        }
+    }
+
+    fn legacy_write<E:std::borrow::Borrow<ChronicleEvent>>(events:impl ExactSizeIterator<Item=E>,fingerprint:&[u8;32],mut out:impl std::io::Write)->Result<u64> {
+        let count=u32::try_from(events.len()).map_err(|_|invalid("chronicle exceeds event identifier range"))?;
+        out.write_all(MAGIC)?;out.write_all(&[CODEC_VERSION])?;out.write_all(fingerprint)?;out.write_all(&count.to_le_bytes())?;
+        let mut written=(MAGIC.len()+1+fingerprint.len()+4) as u64;
+        let mut frame:Vec<E>=Vec::with_capacity(FRAME_EVENTS);let mut first=0u32;
+        let mut flush=|frame:&mut Vec<E>,first:&mut u32|->Result<()> {
+            if frame.is_empty() {return Ok(());}
+            let compressed=legacy_encode_frame(*first,frame)?;
+            out.write_all(&u32::try_from(compressed.len()).map_err(|_|invalid("chronicle frame exceeds length range"))?.to_le_bytes())?;
+            out.write_all(&compressed)?;
+            written+=4+compressed.len() as u64;
+            *first=first.checked_add(u32::try_from(frame.len()).expect("a frame fits")).ok_or_else(||invalid("chronicle exceeds event identifier range"))?;
+            frame.clear();Ok(())
+        };
+        for event in events {
+            let expected=first.checked_add(u32::try_from(frame.len()).expect("a frame fits")).ok_or_else(||invalid("chronicle exceeds event identifier range"))?;
+            if event.borrow().id.0!=expected {return Err(invalid("chronicle event ids are not dense from zero"));}
+            frame.push(event);
+            if frame.len()==FRAME_EVENTS {flush(&mut frame,&mut first)?;}
+        }
+        flush(&mut frame,&mut first)?;
+        if first!=count {return Err(invalid("chronicle yielded a different number of events than it said"));}
+        drop(flush);out.flush()?;
+        Ok(written)
+    }
+
+    fn legacy_encode_frame<E:std::borrow::Borrow<ChronicleEvent>>(first:u32,events:&[E])->Result<Vec<u8>> {
+        let mut headers=LegacyDictionary::default();let mut tails=LegacyDictionary::default();let mut reasons=LegacyDictionary::default();let mut names=LegacyDictionary::default();
+        let mut body=Vec::new();let mut previous_time=0;
+        for event in events {
+            let event=event.borrow();
+            write_u32(&mut body,relative(event.time.0,previous_time));previous_time=event.time.0;
+            write_u32(&mut body,headers.intern(postcard::to_allocvec(&HeaderRef {kind:event.kind,actors:&event.actors,location:event.location})?)?);
+            write_u32(&mut body,tails.intern(postcard::to_allocvec(&Tail {item:event.item,commitment:event.commitment,fact:event.fact,value:event.value,second:event.second,expedition:event.expedition})?)?);
+            let mut template=Vec::new();let mut causes=Vec::new();
+            for reason in &event.reasons {
+                let reference=match &reason.reference {
+                    ReasonRef::Consideration {id,name}=>Reference::Consideration {id:*id,name:names.intern(name.as_bytes().to_vec())?},
+                    ReasonRef::Belief(fact)=>Reference::Belief(fact.clone()),
+                    ReasonRef::Memory {about,slot}=>Reference::Memory {about:*about,slot:*slot},
+                    ReasonRef::Commitment(id)=>Reference::Commitment(*id),
+                    ReasonRef::Event(id)=>{causes.push(relative(event.id.0,id.0));Reference::Event},
+                    ReasonRef::Trait(id)=>Reference::Trait(*id),
+                    ReasonRef::Appeal(id)=>Reference::Appeal(*id),
+                    ReasonRef::Condition(id)=>Reference::Condition(*id),
+                    ReasonRef::Impression {impression,about}=>Reference::Impression {impression:*impression,about:*about},
+                    ReasonRef::ExpectedAnswer {of,class}=>Reference::ExpectedAnswer {of:*of,class:*class},
+                };
+                template.push(TemplateReason {reference,weight:reason.weight});
+            }
+            write_u32(&mut body,reasons.intern(postcard::to_allocvec(&template)?)?);
+            for cause in causes {write_u32(&mut body,cause);}
+        }
+        let mut payload=Vec::new();write_u32(&mut payload,first);write_u32(&mut payload,u32::try_from(events.len()).expect("a frame fits"));
+        headers.write(&mut payload)?;tails.write(&mut payload)?;reasons.write(&mut payload)?;names.write(&mut payload)?;
+        payload.extend_from_slice(&body);
+        zstd::bulk::compress(&payload,3).map_err(|_|invalid("chronicle compression failed"))
+    }
+
     fn event(id:u32,time:u32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:ChronicleKindId(u16::MAX),actors:vec![PlayerId(u32::MAX),PlayerId(1),PlayerId(u32::MAX)],location:LocationId(u16::MAX),
             reasons:vec![
@@ -330,4 +415,101 @@ mod tests {
         let mut trailing=encoded;trailing.push(0);
         assert!(decode(&trailing,&[9;32]).unwrap_err().to_string().contains("trailing"));
     }
+    fn assert_legacy(events:&[ChronicleEvent]) {
+        let mut old=Vec::new();let old_len=legacy_write(events.iter(),&[37;32],&mut old).unwrap();
+        let mut new=Vec::new();let new_len=write(events.iter(),&[37;32],&mut new).unwrap();
+        assert_eq!(old,new);assert_eq!(old_len,new_len);assert_eq!(stored_len(events.iter(),&[37;32]).unwrap(),old_len);
+    }
+
+    #[test]
+    fn legacy_bytes_cover_frames_repeated_unique_shifted_and_extreme_rows() {
+        assert_legacy(&[]);
+        let mut events=(0..FRAME_EVENTS+3).map(|id| {
+            let mut e=event(id as u32,if id%2==0 {u32::MAX} else {id as u32});
+            if id%3==0 {e.actors.clear();e.reasons.clear();e.item=None;e.commitment=None;e.fact=None;e.second=None;e.expedition=None;}
+            if id%97==0 {e.actors=vec![PlayerId(id as u32);id%257];e.value=id as i32;}
+            if id%101==0 {e.reasons.push(Reason {reference:ReasonRef::Consideration {id:ConsiderationId(1),name:"名".repeat(id%131)},weight:id as i32});}
+            e
+        }).collect::<Vec<_>>();
+        assert_legacy(&events);
+        events.drain(..FRAME_EVENTS-2);
+        for (id,e) in events.iter_mut().enumerate() {e.id=EventId(id as u32);}
+        assert_legacy(&events);
+        assert_eq!(legacy_encode_frame(u32::MAX-3,&events).unwrap(),encode_frame(u32::MAX-3,&events).unwrap());
+    }
+
+    struct Observed<'a> {event:&'a ChronicleEvent,walk:std::rc::Rc<std::cell::RefCell<Vec<u32>>>}
+    impl std::borrow::Borrow<ChronicleEvent> for Observed<'_> {
+        fn borrow(&self)->&ChronicleEvent {self.walk.borrow_mut().push(self.event.id.0);self.event}
+    }
+    struct FailingWriter {remaining:usize,bytes:Vec<u8>}
+    impl std::io::Write for FailingWriter {
+        fn write(&mut self,bytes:&[u8])->std::io::Result<usize> {
+            if self.remaining==0 {return Err(std::io::Error::other("injected writer failure"));}
+            let n=bytes.len().min(self.remaining);self.bytes.extend_from_slice(&bytes[..n]);self.remaining-=n;Ok(n)
+        }
+        fn flush(&mut self)->std::io::Result<()> {Ok(())}
+    }
+    fn observed_write(events:&[ChronicleEvent],limit:usize,legacy:bool)->(String,Vec<u8>,Vec<u32>) {
+        let walk=std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+        let items=events.iter().map(|event|Observed {event,walk:walk.clone()}).collect::<Vec<_>>();
+        let mut output=FailingWriter {remaining:limit,bytes:Vec::new()};
+        let result=if legacy {legacy_write(items.into_iter(),&[37;32],&mut output)} else {write(items.into_iter(),&[37;32],&mut output)};
+        let outcome=match result {Ok(n)=>format!("ok {n}"),Err(error)=>error.to_string()};
+        let trace=walk.borrow().clone();(outcome,output.bytes,trace)
+    }
+    #[test]
+    fn legacy_walk_and_first_error_match_for_writes_and_malformed_ids() {
+        let mut events=(0..FRAME_EVENTS+2).map(|id| {let mut e=event(id as u32,id as u32);e.reasons.clear();e}).collect::<Vec<_>>();
+        for limit in [0,4,5,37,41,42,100,usize::MAX] {assert_eq!(observed_write(&events,limit,true),observed_write(&events,limit,false));}
+        events[FRAME_EVENTS+1].id=EventId(0);
+        for limit in [0,41,100,usize::MAX] {assert_eq!(observed_write(&events,limit,true),observed_write(&events,limit,false));}
+    }
+
+    struct RowProbe<'a> {trace:&'a std::cell::RefCell<Vec<u8>>,fail:bool,size:usize}
+    impl Serialize for RowProbe<'_> {
+        fn serialize<S:serde::Serializer>(&self,serializer:S)->std::result::Result<S::Ok,S::Error> {
+            self.trace.borrow_mut().push(1);
+            use serde::ser::SerializeSeq;
+            let mut seq=serializer.serialize_seq(Some(2))?;seq.serialize_element(&19u8)?;
+            if self.fail {return Err(serde::ser::Error::custom("injected row failure"));}
+            seq.serialize_element(&vec![19u8;self.size])?;seq.end()
+        }
+    }
+    #[test]
+    fn legacy_serialization_errors_order_and_scratch_bound() {
+        let mut old=LegacyDictionary::default();let mut new=Dictionary::default();let mut scratch=Vec::new();
+        let old_trace=std::cell::RefCell::new(Vec::new());let new_trace=std::cell::RefCell::new(Vec::new());
+        let mut largest=0;
+        for (size,fail) in [(1,false),(8193,false),(1,false),(4,true),(8193,false),(16385,false),(0,false)] {
+            let a=RowProbe {trace:&old_trace,fail,size};let b=RowProbe {trace:&new_trace,fail,size};
+            let before=scratch.capacity();
+            let expected=postcard::to_allocvec(&a).map_err(Error::from).and_then(|row|old.intern(row)).map_err(|e|e.to_string());
+            let actual=new.intern_serialized(&b,&mut scratch).map_err(|e|e.to_string());
+            assert_eq!(expected,actual);assert_eq!(*old_trace.borrow(),*new_trace.borrow());
+            if !fail {largest=largest.max(postcard::to_allocvec(&a).unwrap().len());old_trace.borrow_mut().pop();}
+            assert!(scratch.capacity()<=largest.saturating_mul(2).max(8));
+            if size<=1 && before>8 {assert_eq!(scratch.capacity(),before);}
+        }
+        let mut a=Vec::new();let mut b=Vec::new();old.write(&mut a).unwrap();new.write(&mut b).unwrap();assert_eq!(a,b);
+    }
+
+    #[test]
+    fn legacy_matches_seeded_world_histories_and_preserves_snapshot_hash() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=24;content.population.cast=false;
+        let battle=a2_cardinal::battle::compile_battle_unlocked(&root).unwrap().0;
+        for seed in [1,19] {
+            let mut world=crate::test_run::told_world(&content,&battle,seed);world.run_until(SimTime(2*1440));
+            assert!(!world.chronicle.is_empty());
+            let snapshot=world.snapshot();let hash=world.hash();
+            let cut=world.chronicle.len()/2;world.chronicle.seal(cut,|event|event.id.0%3==0);
+            assert!(world.chronicle.is_sealed());assert_eq!(snapshot,world.snapshot());assert_eq!(hash,world.hash());
+            let mut old=Vec::new();let old_len=legacy_write(world.chronicle.held(..),&world.content_fp,&mut old).unwrap();
+            let mut new=Vec::new();let new_len=write(world.chronicle.held(..),&world.content_fp,&mut new).unwrap();
+            assert_eq!(old,new);assert_eq!(old_len,new_len);assert_eq!(snapshot,world.snapshot());assert_eq!(hash,world.hash());
+            let restored=decode(&new,&world.content_fp).unwrap();assert_eq!(postcard::to_allocvec(&restored).unwrap(),postcard::to_allocvec(&world.chronicle.held(..).collect::<Vec<_>>()).unwrap());
+        }
+    }
+
 }
