@@ -57,6 +57,11 @@ and 11.45 s sealed. Biography construction took 1.12 s and 3.09 s respectively;
 the whole-log interval includes significance-score construction, which the sealed path
 does earlier. These single-pair stage timings locate further investigation; they are
 not a replacement for the five-pair CPU gate.
+A second single-run diagnostic split the sealed biography time into 1.08 s for
+cognition and life-context finishing, 0.48 s for outings, 0.50 s for candidates,
+0.44 s for inputs, 0.27 s for couples, and 0.19 s for selection. The final
+opening, closing and nerve-chapter work took 0.006 s. These wall times are nested
+in biography construction and are not independent speedup measurements.
 The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
 columns and was stopped during measurement after repeated segment reads were sampled;
 its 5.2 GiB measurement peak is partial. With a fixed 1 GiB cap, a later intermediate
@@ -134,6 +139,9 @@ bound. Do not promise a numerical saving or increase worker slots before this ev
   2,000-person run spent 60 ms in that scan for 188 living makers; its complete
   non-timing metrics matched the baseline. This diagnostic overlapped other work, and
   even eliminating the whole scan would not close the observed paired CPU gap.
+- Skip biography sections unused by the metric. The final sections took 6 ms in the
+  2,000-person diagnostic, and skipping them can suppress failures on malformed worlds
+  or presentation templates. The metric retains the complete biography path.
 
 ## Open questions
 
