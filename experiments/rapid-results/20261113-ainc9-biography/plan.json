@@ -328,8 +328,38 @@
     "screen_minimum_cpu_improvement_percent": 0.3,
     "semantic_parity_required": true,
     "large_run_and_full_batch_gate_required_for_promotion": true,
-    "verdict": "pending",
-    "review": "no demonstrated behavior defect; exact capacity boundary and broader malformed frame coverage remain unverified"
+    "verdict": "not promoted: did not meet predeclared 0.3% CPU improvement",
+    "review": "no demonstrated behavior defect; exact capacity boundary and broader malformed frame coverage remain unverified",
+    "screen": {
+      "order": [
+        "sealed",
+        "borrowed",
+        "sealed"
+      ],
+      "cpu_seconds": [
+        106.94,
+        107.94,
+        106.52
+      ],
+      "wall_seconds": [
+        107.64,
+        108.54,
+        106.59
+      ],
+      "measurement_peak_kib": [
+        998176,
+        1012320,
+        1018000
+      ],
+      "cpu_change_vs_control_mean_percent": 1.1337,
+      "all_readiness_checks_passed": true,
+      "non_timing_outputs_equal": true,
+      "binary_bytes": {
+        "sealed": 39961368,
+        "borrowed": 39968824
+      },
+      "note": "One bracketed screen, not a conclusive regression estimate."
+    }
   },
   "invariant_adapter": {
     "patch": "invariant-adapter.patch",
