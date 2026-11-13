@@ -1766,6 +1766,46 @@ mod tests {
     }
 
     #[test]
+    fn cached_causal_join_matches_reader_oracle() {
+        let (content,mut whole)=fixture();
+        let mut events:Vec<_>=(0..9).map(|id|recorded(&content,id,1440+id,"near-death",&[0],0)).collect();
+        for id in [1,3,5,7] {events[id].reasons.push(Reason {reference:ReasonRef::Event(EventId(id as u32-1)),weight:100});}
+        whole.chronicle=events.into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
+        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
+        let mut retained=whole.clone();retained.chronicle.seal(3,|event|event.id==EventId(1));retained.chronicle.seal(6,|_|false);retained.chronicle.seal(9,|_|false);retained.chronicle[1].reasons.clear();
+        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle.seal(3,|_|false);shifted.chronicle.seal(6,|_|false);shifted.chronicle.seal(9,|_|false);
+        let mut duplicate=whole.clone();duplicate.chronicle[8].id=EventId(7);duplicate.chronicle.seal(3,|_|false);duplicate.chronicle.seal(6,|_|false);duplicate.chronicle.seal(9,|_|false);
+        let join=|source:&World,cached:bool,missing:Option<EventId>| {
+            let events:Vec<Vec<(&ChronicleEvent,i64)>>=vec![Vec::new();source.players.len()];
+            let recall=vec![BTreeSet::new();source.players.len()];let cognition=HashMap::new();
+            let causes=history::Causes::new(source);
+            if cached {causes.direct_ids_at(0);}
+            let context=Context {life_context:LifeContext::new(source,&content),nerve:nerve::NerveIndex::read(source,&content),promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates:source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&events,recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes,clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(&content,PlayerId(index as u32),events)).collect()),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let line=|ids:Vec<EventId>,text:&str,time|Placed {line:BiographyLine {from:SimTime(time),to:SimTime(time),text:text.into(),mentions:Vec::new(),evidence:ids,tally:false,felt:None},turn:false,joinable:true};
+            if let Some(id)=missing {return context.join_caused(vec![line(vec![EventId(0)],"First.",1440),line(vec![id],"Missing.",1441)]);}
+            let story=StoryLine {player:PlayerId(0),pattern:1,from:SimTime(1442),to:SimTime(1444),told:Told::from("A story."),evidence:vec![EventId(2),EventId(4)],weight:800};
+            context.join_caused(vec![line(vec![EventId(0)],"First.",1440),line(vec![EventId(1)],"Second.",1441),line(story.evidence,&story.told.text,story.to.0),line(vec![EventId(5)],"A consequence.",1445),line(vec![EventId(6)],"Another.",1446),line(vec![EventId(7)],"Last.",1447)])
+        };
+        for source in [&whole,&sealed,&shared,&retained,&shared_retained,&shifted,&duplicate] {
+            let expected=join(source,false,None);let actual=join(source,true,None);
+            assert_eq!(actual,expected);
+            assert_eq!(actual.iter().map(|(line,_)|line.render(true)).collect::<Vec<_>>(),expected.iter().map(|(line,_)|line.render(true)).collect::<Vec<_>>());
+        }
+        assert_ne!(join(&retained,true,None),join(&sealed,true,None));
+        assert_eq!(join(&sealed,true,None)[0].0.evidence,[EventId(0),EventId(1)]);
+        assert_eq!(join(&sealed,true,None)[1].0.evidence,[EventId(2),EventId(4),EventId(5)]);
+        let mut gap=whole.clone();gap.chronicle[2].id=EventId(10);gap.chronicle[3].id=EventId(2);gap.chronicle[4].id=EventId(2);gap.chronicle.truncate(5);gap.chronicle.seal(2,|_|false);gap.chronicle.seal(4,|event|event.id==EventId(2));
+        for (source,id,message) in [(&sealed,EventId(99),"biography evidence is recorded"),(&gap,EventId(3),"biography evidence is held")] {
+            for cached in [false,true] {
+                let error=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||join(source,cached,Some(id)))).unwrap_err();
+                assert_eq!(error.downcast_ref::<&str>().copied().or_else(||error.downcast_ref::<String>().map(String::as_str)),Some(message));
+            }
+        }
+    }
+
+    #[test]
     fn context_choices_and_feelings_match_with_sealed_evidence() {
         let (content,mut world)=fixture();
         let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();

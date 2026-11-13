@@ -413,6 +413,12 @@ impl<'a> Causes<'a> {
         slots.into_iter().map(|prior| if self.shape.in_order { EventId(u32::try_from(prior).expect("a chronicle fits its ids")) } else { key(prior).1 }).collect()
     }
 
+    pub(crate) fn cached_direct_ids_at(&self, position: usize) -> Option<Vec<EventId>> {
+        let log=&self.world.chronicle;
+        if !log.is_sealed() || !self.shape.in_order || self.shape.direct_relation.get().is_some() || log.resident()!=log.len()-log.first_recent() || self.shape.relation.get().is_none() { return None; }
+        Some(self.direct_ids_at(position))
+    }
+
     /// An event's direct causes with the role of each, in chronicle order. A cause the event names outright is read
     /// by its kind even where a promise the event names also carries it.
     pub fn direct_edges(&self, event: &ChronicleEvent) -> Vec<CauseEdge> {
@@ -657,6 +663,40 @@ mod tests {
             }
             assert!(causes.direct_ids_at(source.chronicle.len()).is_empty());
         }
+    }
+    #[test]
+    fn cached_direct_causes_require_a_complete_unretained_ordered_history() {
+        let content=Content::empty("cached-direct");
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        whole.chronicle=(0..9).map(|id|event(id,id*10,0,id.checked_sub(1).map(EventId))).collect();
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
+        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
+        let mut shared_recent=whole.clone();shared_recent.chronicle.seal(3,|_|false);let _copy=shared_recent.chronicle.copy();
+        let mut retained=whole.clone();retained.chronicle.seal(3,|event|event.id==EventId(1));retained.chronicle.seal(6,|_|false);retained.chronicle.seal(9,|_|false);
+        retained.chronicle[1].reasons.clear();
+        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle.seal(3,|_|false);shifted.chronicle.seal(6,|_|false);shifted.chronicle.seal(9,|_|false);
+        let mut duplicate=whole.clone();duplicate.chronicle[2].id=EventId(1);duplicate.chronicle.seal(3,|_|false);duplicate.chronicle.seal(6,|_|false);duplicate.chronicle.seal(9,|_|false);
+        for (source,eligible) in [(&whole,false),(&sealed,true),(&shared,true),(&shared_recent,false),(&retained,false),(&shared_retained,false),(&shifted,false),(&duplicate,false)] {
+            let causes=Causes::new(source);
+            assert!(causes.shape.relation.get().is_none());
+            assert_eq!(causes.cached_direct_ids_at(1),None);
+            assert!(causes.shape.relation.get().is_none());
+            let mut reader=source.chronicle.reader();
+            let expected:Vec<_>=(0..source.chronicle.len()).map(|position|reader.get(position).map(|event|causes.direct(event))).collect();
+            causes.direct_ids_at(0);
+            let relation=causes.shape.relation.get().map(std::ptr::from_ref);
+            if eligible {assert!(relation.is_some());}
+            let shared_shape=Causes::over(source,causes.shape());
+            assert!(std::sync::Arc::ptr_eq(&causes.shape,&shared_shape.shape));
+            for (position,expected) in expected.into_iter().enumerate() {
+                let cached=causes.cached_direct_ids_at(position);
+                if eligible {assert_eq!(cached,expected);} else {assert_eq!(cached,None);}
+            }
+            assert_eq!(causes.shape.relation.get().map(std::ptr::from_ref),relation);
+            assert_eq!(shared_shape.shape.relation.get().map(std::ptr::from_ref),relation);
+        }
+        assert_eq!(Causes::new(&retained).direct(retained.chronicle.reader().get(1).unwrap()),Vec::<EventId>::new());
     }
     #[test]
     fn chain_ids_reuses_compact_relation_across_sealed_segments() {

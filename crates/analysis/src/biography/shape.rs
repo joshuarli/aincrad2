@@ -18,6 +18,7 @@ impl Context<'_> {
     fn caused_by(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, earlier: &BiographyLine, later: &BiographyLine) -> bool {
         later.evidence.iter().any(|id| {
             let position=self.causes.position_of(*id).expect("biography evidence is recorded");
+            if let Some(causes)=self.causes.cached_direct_ids_at(position) { return causes.iter().any(|cause| earlier.evidence.contains(cause)); }
             let event=reader.get(position).expect("biography evidence is held");
             self.causes.direct(event).iter().any(|cause| earlier.evidence.contains(cause))
         })
