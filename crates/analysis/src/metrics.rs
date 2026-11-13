@@ -869,11 +869,12 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     let lives=crate::biography::BiographyIndex::with(world,content,&crate::history::significance_scores(world,content),&recognised.lines,&[]);
     let (mut told,mut told_of)=(0i64,0i64);
     let mut chronicle_reader=world.chronicle.reader();
+    let earned_at:Vec<_>=(0..world.chronicle.len()).map(|position|chronicle_reader.get(position).map(|event|Some(event.kind)==earned)).collect();
     for player in &world.players {
         let lines=lives.lines(player.id);
         if lines.is_empty() {continue;}
         told+=1;
-        told_of+=i64::from(lines.iter().flat_map(|line|&line.evidence).any(|event|Some(chronicle_reader.get(event.index()).expect("biography evidence is recorded").kind)==earned));
+        told_of+=i64::from(lines.iter().flat_map(|line|&line.evidence).any(|event|earned_at.get(event.index()).copied().flatten().expect("biography evidence is recorded")));
     }
     if told>0 {values.insert("leisure.biographies_with_lifestyle_permille".into(),mul_div(told_of,1000,told));}
 }
