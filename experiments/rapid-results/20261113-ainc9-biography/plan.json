@@ -481,6 +481,13 @@
       "limits": "one bracketing screen, not five paired runs; candidate phase marker absent so sampled peak is not a measurement-phase comparison"
     },
     "limitations": "full retained-edit biography parity, larger memory peak and paired acceptance gate remain open",
-    "verdict": "semantic fixture matched but runtime screen fails; not accepted"
+    "verdict": "semantic fixture matched but runtime screen fails; not accepted",
+    "profile": {
+      "workload": "same 2000-person seed 601 fixture",
+      "sample": "5 seconds during end-of-run validation; 3539 main-thread samples all under validate_invariants_batch",
+      "observation": "random positional event lookups reopen sealed segments; 1327 samples were in the goal-reference iterator, and 2211 more were in other invariant checks",
+      "limitation": "single sampled interval; not a CPU-time breakdown or acceptance timing",
+      "verdict": "investigate bounded sparse reference lookup while preserving validation order"
+    }
   }
 }
