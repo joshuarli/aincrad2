@@ -35,7 +35,16 @@ Each batch invocation permits at most two simultaneous measurements; the coordin
 still owns the host-wide limit. That cap limits concurrency rather than one worker's
 history-dependent expansion. Sealed segments themselves remain resident;
 streaming evaluation alone does not make an indefinitely long world use bounded memory.
-The current peak and achievable savings remain unproven.
+The candidate's long-run peak and achievable savings remain unproven.
+
+The first sealed batch candidate preserves the measured outputs but fails the runtime
+gate. Five alternating release pairs at 2,000 people, ten floors, seed 601 and a 60-day
+cap had median CPU times of 103.11 s for the whole-log baseline and 118.45 s for the
+candidate; the paired increase was 14.72–15.23%. All five pairs agreed on the final hash,
+invariants, story counts, unavailable fields and non-timing metrics. The candidate is not
+accepted while that regression remains. A separate 10,000-person whole-log diagnostic
+peaked at 4.2 GiB during simulation and 14.4 GiB during measurement; its timing overlapped
+other work and does not satisfy a speed gate.
 
 ## Design
 
