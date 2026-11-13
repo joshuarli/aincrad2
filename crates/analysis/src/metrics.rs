@@ -118,6 +118,7 @@ fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised
 fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    let propagation=PropagationMetrics::read(world,content);
     #[cfg(test)]
     if separate_passes {values.extend(crate::social_psychology::measure(world,content));}
     let mut social=crate::social_psychology::Accumulator::new();
@@ -233,8 +234,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     for (flavour,count) in a2_content::Inspiration::ALL.iter().zip(inspirations) {
         values.insert(format!("whimsy.inspired_{}",flavour.name()),i64::try_from(count).expect("inspirations fit"));
     }
-    let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key().kind==kind&&matches!(record.source(),a2_sim::Source::Told(_))).count());
-    values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
+    values.insert("whimsy.moment_place_told".into(),i64::try_from(propagation.moment_told).expect("tellings fit"));
     let tenth=usize::try_from(a2_base::fixed::ceil_div(i64::try_from(world.players.len()).expect("population fits"),10)).expect("tenth fits");
     for (name,wandering) in [("wanderers",true),("stayers",false)] {
         let mut people:Vec<_>=world.players.iter().map(|player|player.id).collect();
@@ -362,15 +362,14 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     values.insert("friendships".into(),friendships.len() as i64);
     values.insert("failed_boss_attempts".into(),*values.get("events.boss-retreat").unwrap_or(&0));
     if !world.players.is_empty(){values.insert("career_changes_per_player_permille".into(),mul_div(*values.get("events.career-change").unwrap_or(&0),1000,world.players.len() as i64));}
-    let hops:Vec<_>=world.propagation.iter().map(|record|u32::from(record.hops)).collect();
-    if let Some(value)=percentile(&hops,50){values.insert("propagation_hops_p50".into(),i64::from(value));}
+    if let Some(value)=propagation.hops_p50 {values.insert("propagation_hops_p50".into(),i64::from(value));}
     for item in &content.items {
         if let Some(prices)=world.market.get(item.id.index()).filter(|prices|!prices.is_empty()) {
             let spread=prices.iter().max().expect("nonempty")-prices.iter().min().expect("nonempty");
             values.insert(format!("material_price_spread.{}",item.name),i64::from(spread));
         }
     }
-    hidden_knowledge(world,content,values);
+    values.extend(propagation.hidden_knowledge);
     let decisions:i64=world.players.iter().map(|player|i64::from(player.cognition.decisions)).sum();
     let switches:i64=world.players.iter().map(|player|i64::from(player.cognition.voluntary_switches)).sum();
     values.insert("decision_count".into(),decisions);
@@ -567,7 +566,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     values.insert("items.mended_by_shop".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_none())).count() as i64);
     values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
     values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
-    water(world,content,values,count_name("hidden-water-found"),count_name("water-secret-sold"));
+    water(world,content,values,count_name("hidden-water-found"),count_name("water-secret-sold"),propagation.water_told);
     // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
     values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
     living_levels(world,content,values);
@@ -686,30 +685,58 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     metrics
 }
 
-/// Ever knowing a hidden place begins at the first positive acquisition, even if
-/// later records deny it or reinforce it. Death does not change the population
-/// denominator, and record order does not change the first day it was known.
-fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
-    if world.players.is_empty() {return;}
-    let Some(fact)=content.facts.iter().find(|fact|fact.name=="location-exists") else {return;};
-    let horizon=world.time.day();
-    let mut learned:BTreeMap<u32,BTreeMap<PlayerId,u32>>=content.locations.iter().filter(|location|location.hidden)
-        .map(|location|(u32::from(location.id.0),BTreeMap::new())).collect();
-    if learned.is_empty() {return;}
-    for record in &world.propagation {
-        if record.key().kind!=fact.id||record.value<=0||record.time.day()>horizon {continue;}
-        if let Some(people)=learned.get_mut(&record.key().a) {
-            people.entry(record.learner).and_modify(|day|*day=(*day).min(record.time.day())).or_insert(record.time.day());
+struct PropagationMetrics {
+    moment_told:usize,
+    hops_p50:Option<u32>,
+    hidden_knowledge:BTreeMap<String,i64>,
+    water_told:usize,
+}
+
+fn propagation_hops_p50(hops:&[usize;256],len:usize)->Option<u32> {
+    if len==0 {return None;}
+    let last=i64::try_from(len-1).expect("length fits i64");
+    let rank=usize::try_from(mul_div(last,1,2)).expect("percentile index fits usize");
+    let mut count=0usize;
+    Some(hops.iter().position(|bucket|{count+=bucket;count>rank}).expect("hop rank is present") as u32)
+}
+
+impl PropagationMetrics {
+    fn read(world:&World,content:&Content)->Self {
+        let moment=content.runtime.fact(a2_content::runtime::FactName::MomentPlace);
+        let hidden=content.facts.iter().find(|fact|fact.name=="location-exists").map(|fact|fact.id);
+        let water=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
+        let horizon=world.time.day();
+        let mut learned:BTreeMap<u32,BTreeMap<PlayerId,u32>>=if !world.players.is_empty()&&hidden.is_some() {
+            content.locations.iter().filter(|location|location.hidden).map(|location|(u32::from(location.id.0),BTreeMap::new())).collect()
+        } else {BTreeMap::new()};
+        let mut water_learners=BTreeSet::new();
+        let mut hops=[0usize;256];let mut moment_told=0usize;
+        for record in &world.propagation {
+            hops[usize::from(record.hops)]+=1;
+            let key=record.key();
+            if Some(key.kind)==hidden&&record.value>0&&record.time.day()<=horizon {
+                if let Some(people)=learned.get_mut(&key.a) {
+                    people.entry(record.learner).and_modify(|day|*day=(*day).min(record.time.day())).or_insert(record.time.day());
+                }
+            }
+            if matches!(record.source(),a2_sim::Source::Told(_)) {
+                if Some(key.kind)==moment {moment_told+=1;}
+                if Some(key.kind)==water&&record.value!=0 {water_learners.insert((record.learner,key.a));}
+            }
         }
-    }
-    for location in content.locations.iter().filter(|location|location.hidden) {
-        let mut days=BTreeMap::<u32,i64>::new();
-        for day in learned[&u32::from(location.id.0)].values() {*days.entry(*day).or_default()+=1;}
-        let mut count=0;
-        for day in 0..=horizon {
-            count+=days.get(&day).copied().unwrap_or(0);
-            values.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(count,1000,world.players.len() as i64));
+        let hops_p50=propagation_hops_p50(&hops,world.propagation.len());
+        let mut hidden_knowledge=BTreeMap::new();
+        for location in content.locations.iter().filter(|location|location.hidden) {
+            let Some(people)=learned.get(&u32::from(location.id.0)) else {continue;};
+            let mut days=BTreeMap::<u32,i64>::new();
+            for day in people.values() {*days.entry(*day).or_default()+=1;}
+            let mut count=0;
+            for day in 0..=horizon {
+                count+=days.get(&day).copied().unwrap_or(0);
+                hidden_knowledge.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(count,1000,world.players.len() as i64));
+            }
         }
+        Self {moment_told,hops_p50,hidden_knowledge,water_told:water_learners.len()}
     }
 }
 
@@ -717,7 +744,7 @@ fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i6
 /// rarity and by grade, how much of the catch reached someone else and how much of that a
 /// cook, what vendors took and paid for, how many hidden waters were found, told of and
 /// sold, and how each water's great fish fared.
-fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,found:usize,sold:usize) {
+fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,found:usize,sold:usize,told:usize) {
     let anglers=||world.players.iter().map(|player|&player.larder.angling);
     values.insert("water.hours".into(),world.waters.iter().map(|water|i64::from(water.tally.hours)).sum());
     values.insert("water.empty_hours".into(),world.waters.iter().map(|water|i64::from(water.tally.empty)).sum());
@@ -734,10 +761,8 @@ fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,found:us
     values.insert("water.people_who_traded_fish".into(),anglers().filter(|angling|angling.traded>0).count() as i64);
     values.insert("water.sold_to_vendors".into(),anglers().map(|angling|i64::from(angling.sold)).sum());
     values.insert("water.col_from_vendors".into(),anglers().map(|angling|i64::from(angling.earned)).sum());
-    let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
-    let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key().kind)==hidden&&record.value!=0&&matches!(record.source(),a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key().a)).collect();
     values.insert("water.hidden.found".into(),found as i64);
-    values.insert("water.hidden.told".into(),told.len() as i64);
+    values.insert("water.hidden.told".into(),told as i64);
     values.insert("water.hidden.sold".into(),sold as i64);
     let (mut hooked,mut lost,mut landed)=(0i64,0i64,0i64);
     for (state,water) in world.waters.iter().zip(&content.waters) {
@@ -1048,6 +1073,84 @@ mod tests {
             }
         }
         values
+    }
+
+    fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+        values.extend(PropagationMetrics::read(world,content).hidden_knowledge);
+    }
+
+    fn propagation_reference(world:&World,content:&Content,mut metrics:Metrics)->Metrics {
+        let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key().kind==kind&&matches!(record.source(),a2_sim::Source::Told(_))).count());
+        metrics.values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
+        let hops:Vec<_>=world.propagation.iter().map(|record|u32::from(record.hops)).collect();
+        metrics.values.remove("propagation_hops_p50");
+        if let Some(value)=percentile(&hops,50) {metrics.values.insert("propagation_hops_p50".into(),i64::from(value));}
+        metrics.values.retain(|name,_|!name.starts_with("hidden_knowledge_ever_share."));
+        metrics.values.extend(hidden_knowledge_reference(world,content));
+        let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
+        let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key().kind)==hidden&&record.value!=0&&matches!(record.source(),a2_sim::Source::Told(_))).map(|record|(record.learner,record.key().a)).collect();
+        metrics.values.insert("water.hidden.told".into(),told.len() as i64);
+        metrics
+    }
+
+    #[test]
+    fn propagation_hop_percentile_keeps_lower_rank_and_large_counts() {
+        let mut counts=[0usize;256];
+        assert_eq!(propagation_hops_p50(&counts,0),None);
+        counts[0]=2;counts[255]=2;
+        assert_eq!(propagation_hops_p50(&counts,4),Some(0));
+        counts[255]=3;
+        assert_eq!(propagation_hops_p50(&counts,5),Some(255));
+        if usize::BITS>=64 {
+            let large=usize::try_from(i64::MAX).unwrap();
+            counts=[0;256];counts[1]=large/2;counts[254]=large-large/2;
+            assert_eq!(propagation_hops_p50(&counts,large),Some(254));
+        }
+    }
+
+    #[test]
+    fn propagation_fusion_matches_independent_readers_in_complete_metrics() {
+        use a2_sim::state::{FactKey,PropagationRecord,Source};
+        let mut world=knowledge_world();world.time=a2_base::SimTime(5*1440);
+        let location=world.content.locations.iter().find(|location|location.hidden).unwrap().id;
+        let place=world.content.facts.iter().find(|fact|fact.name=="location-exists").unwrap().id;
+        let water=world.content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id;
+        let moment=world.content.runtime.fact(a2_content::runtime::FactName::MomentPlace).unwrap();
+        let record=|day:u32,learner,kind,a,value,source,hops|PropagationRecord::new(a2_base::SimTime(day*1440),PlayerId(learner),FactKey {kind,a,b:0},value,a2_base::Permille::ONE,source,hops);
+        let records=vec![record(4,0,place,u32::from(location.0),1,Source::Observed,255),
+            record(1,0,place,u32::from(location.0),1,Source::Told(PlayerId(1)),0),
+            record(0,1,place,u32::from(location.0),0,Source::Observed,3),
+            record(2,1,place,u32::from(location.0),1,Source::Observed,3),
+            record(9,2,place,u32::from(location.0),1,Source::Observed,4),
+            record(2,1,water,7,-1,Source::Told(PlayerId(0)),5),
+            record(3,1,water,7,1,Source::Told(PlayerId(2)),6),
+            record(3,1,water,8,1,Source::Told(PlayerId(2)),7),
+            record(3,2,water,7,0,Source::Told(PlayerId(0)),8),
+            record(3,2,water,7,1,Source::Observed,9),
+            record(3,2,water,7,1,Source::Told(PlayerId(0)),9),
+            record(3,0,moment,0,0,Source::Told(PlayerId(1)),10),
+            record(3,0,moment,0,-1,Source::Told(PlayerId(1)),11),
+            record(3,1,moment,0,1,Source::Observed,12)];
+        let check=|world:&World,content:&Content| {
+            let actual=measure(world,content);
+            let expected=propagation_reference(world,content,actual.clone());
+            assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
+            assert_eq!(actual.unavailable.iter().filter(|name|name.as_str()=="propagation_hops_p50").count(),usize::from(world.propagation.is_empty()));
+        };
+        world.propagation=records.clone().into_iter().collect();
+        check(&world,&world.content);
+        assert_eq!(measure(&world,&world.content).values["water.hidden.told"],3);
+        assert_eq!(measure(&world,&world.content).values["whimsy.moment_place_told"],2);
+        world.propagation=records.iter().cloned().cycle().take(4101).collect();
+        check(&world,&world.content);
+        let mut absent=(*world.content).clone();absent.facts.retain(|fact|fact.name!="location-exists"&&fact.name!="hidden-water");
+        check(&world,&absent);
+        let mut empty_facts=(*world.content).clone();empty_facts.facts.clear();
+        let empty=PropagationMetrics::read(&world,&empty_facts);
+        assert_eq!(empty.hidden_knowledge,hidden_knowledge_reference(&world,&empty_facts));assert_eq!(empty.water_told,0);
+        let mut empty_population=world.clone();empty_population.players=Default::default();
+        assert_eq!(PropagationMetrics::read(&empty_population,&world.content).hidden_knowledge,hidden_knowledge_reference(&empty_population,&world.content));
+        world.propagation.clear();check(&world,&world.content);
     }
 
     fn knowledge_world()->World {
