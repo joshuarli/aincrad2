@@ -195,7 +195,7 @@ impl Teller<'_> {
         &self.world.telling.template(name).unwrap_or_else(|| panic!("missing presentation template {name}")).text
     }
     fn person(&self, player: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, player), Entity::Player(player)) }
-    fn day(&self, event: EventId) -> Told { self.world.chronicle[event.index()].time.day().to_string().into() }
+    fn day(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, event: EventId) -> Told { reader.get(event.index()).expect("a story event is in the chronicle").time.day().to_string().into() }
     fn row(&self, parts: Vec<Told>) -> Told {
         let last = parts.len().saturating_sub(1);
         let mut row = Told::default();
@@ -207,13 +207,17 @@ impl Teller<'_> {
     }
 
     pub(crate) fn value(&self, value: &Value) -> Told {
+        self.value_with(&mut self.world.chronicle.reader(), value)
+    }
+
+    fn value_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, value: &Value) -> Told {
         let Value::Entity(named) = value else {
             return match value {
                 Value::Number(number) => number.to_string().into(),
                 Value::Bool(truth) => if *truth { "true" } else { "false" }.into(),
-                Value::Event(event) => crate::history::sentence(self.world,&self.world.chronicle[event.index()], &[]).into(),
-                Value::Group(members) => self.row(members.iter().map(|member| self.value(&Value::Entity(*member))).collect()),
-                Value::Fact(parts) => Told::join(parts.iter().map(|part| self.value(part)), " "),
+                Value::Event(event) => crate::history::sentence(self.world, reader.get(event.index()).expect("a story event is in the chronicle"), &[]).into(),
+                Value::Group(members) => self.row(members.iter().map(|member| self.value_with(reader, &Value::Entity(*member))).collect()),
+                Value::Fact(parts) => Told::join(parts.iter().map(|part| self.value_with(reader, part)), " "),
                 Value::Entity(_) => unreachable!("handled above"),
             };
         };
@@ -246,17 +250,21 @@ impl Teller<'_> {
 
     /// One authored line of a match. `others` is whoever the line calls the others.
     pub fn say(&self, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
+        self.say_with(&mut self.world.chronicle.reader(), matched, pieces, others)
+    }
+
+    fn say_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
         let mut told = Told::default();
         for piece in pieces {
             match piece {
                 Piece::Text(text) => told.push(text.as_str()),
                 // Only an argument a fact turned out not to have is unbound in a match; a schema cannot know a fact's arity.
-                Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value(value))),
+                Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value_with(reader, value))),
                 Piece::Others => told.push(self.row(others.iter().map(|player| self.person(*player)).collect())),
                 Piece::Count => told.push("1"),
-                Piece::FirstDay => told.push(self.day(matched.evidence[0])),
-                Piece::LastDay => told.push(self.day(*matched.evidence.last().expect("a match rests on events"))),
-                Piece::StageDay(stage) => told.push(self.day(matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
+                Piece::FirstDay => told.push(self.day(reader, matched.evidence[0])),
+                Piece::LastDay => told.push(self.day(reader, *matched.evidence.last().expect("a match rests on events"))),
+                Piece::StageDay(stage) => told.push(self.day(reader, matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
             }
         }
         told
@@ -264,17 +272,17 @@ impl Teller<'_> {
 
     /// A counted line standing for several matches of one pattern in one life: how many, from the day
     /// the first began to the day the last ended, and everyone else who was in them.
-    fn say_counted(&self, matches: &[&StoryMatch], pieces: &[Piece], player: PlayerId) -> Told {
+    fn say_counted(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, matches: &[&StoryMatch], pieces: &[Piece], player: PlayerId) -> Told {
         let others: BTreeSet<PlayerId> = matches.iter().flat_map(|matched| self.people(matched)).filter(|other| *other != player).collect();
-        let first = matches.iter().map(|matched| matched.evidence[0]).min_by_key(|event| (self.world.chronicle[event.index()].time, *event)).expect("several matches");
-        let last = matches.iter().map(|matched| matched.completed).max_by_key(|event| (self.world.chronicle[event.index()].time, *event)).expect("several matches");
+        let first = matches.iter().map(|matched| matched.evidence[0]).min_by_key(|event| (reader.get(event.index()).expect("a story event is in the chronicle").time, *event)).expect("several matches");
+        let last = matches.iter().map(|matched| matched.completed).max_by_key(|event| (reader.get(event.index()).expect("a story event is in the chronicle").time, *event)).expect("several matches");
         let mut told = Told::default();
         for piece in pieces {
             match piece {
                 Piece::Text(text) => told.push(text.as_str()),
                 Piece::Count => told.push(crate::history::amount_word(self.world, matches.len()).as_str()),
-                Piece::FirstDay => told.push(self.day(first)),
-                Piece::LastDay => told.push(self.day(last)),
+                Piece::FirstDay => told.push(self.day(reader, first)),
+                Piece::LastDay => told.push(self.day(reader, last)),
                 Piece::Others => told.push(self.row(others.iter().map(|other| self.person(*other)).collect())),
                 Piece::Variable(_) | Piece::StageDay(_) => unreachable!("a counted line names only count, days and others"),
             }
@@ -285,7 +293,8 @@ impl Teller<'_> {
     /// The lines the matches give each of their people. A line that speaks of the others
     /// is told once of each person, of everyone they shared that storylet with.
     pub fn lines(&self, matches: &[StoryMatch]) -> Vec<StoryLine> {
-        let time = |event: &EventId| self.world.chronicle[event.index()].time;
+        let reader = std::cell::RefCell::new(self.world.chronicle.reader());
+        let time = |event: &EventId| reader.borrow_mut().get(event.index()).expect("a story event is in the chronicle").time;
         let mut shared = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
         let mut singles = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
         let mut lines = Vec::new();
@@ -308,21 +317,21 @@ impl Teller<'_> {
             if let (Some(many), true) = (&line.many, matches.len() > 1) {
                 let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
                 let evidence: Vec<EventId> = evidence.into_iter().collect();
-                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&matches, many, player), evidence, weight });
+                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&mut reader.borrow_mut(), &matches, many, player), evidence, weight });
                 continue;
             }
             for matched in matches {
                 // What was counted up to is told from its first event to its last; anything else on the day it completed.
                 let to = time(&matched.completed);
                 let from = if self.program.definition.patterns[usize::from(pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
-                lines.push(StoryLine { player, pattern, from, to, told: self.say(matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
+                lines.push(StoryLine { player, pattern, from, to, told: self.say_with(&mut reader.borrow_mut(), matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
             }
         }
         for ((pattern, index, player), matches) in shared {
             let others: BTreeSet<PlayerId> = matches.iter().flat_map(|matched| self.people(matched)).filter(|other| *other != player).collect();
             let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
             let evidence: Vec<EventId> = evidence.into_iter().collect();
-            let told = self.say(matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
+            let told = self.say_with(&mut reader.borrow_mut(), matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
             lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told, evidence, weight: self.program.definition.patterns[usize::from(pattern)].weight });
         }
         lines
@@ -334,7 +343,7 @@ mod source_tests {
     use super::*;
     use a2_base::ids::{CommitmentId, LocationId};
     use a2_protocol::{Reason, ReasonRef};
-    use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef};
+    use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef, ToldDef};
 
     #[test]
     fn chronicle_source_matches_whole_oracle_and_errors() {
@@ -344,11 +353,11 @@ mod source_tests {
         let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
         let mut later = stage("later");
         later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
-        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, ..PatternDef::default() }];
+        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, told: vec![ToldDef { of: vec!["p".into()], text: "{p} on {first-day}, {last-day}, {earlier.day}".into(), many: Some("{count} from {first-day} to {last-day} with {others}".into()) }, ToldDef { of: vec!["p".into()], text: "{p} with {others} on {first-day}".into(), many: None }], ..PatternDef::default() }];
         let program = Program::build(definition).unwrap();
         let mut whole = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
         let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
-        let mut events: Vec<_> = (0..9).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 10), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: vec![], item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect();
+        let mut events: Vec<_> = (0..9).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 1440), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: vec![], item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect();
         events[1].commitment = Some(CommitmentId(0));
         events[4].commitment = Some(CommitmentId(0));
         events[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
@@ -361,7 +370,32 @@ mod source_tests {
         let mut sealed = whole.clone();
         sealed.chronicle.seal(3, |event| event.id == EventId(1));
         sealed.chronicle.seal(7, |_| false);
-        assert_eq!(recognise_chronicle(&program, &sealed, &content), Ok(expected));
+        assert_eq!(recognise_chronicle(&program, &sealed, &content), Ok(expected.clone()));
+        let whole_teller = Teller { program: &program, world: &whole, content: &content };
+        let sealed_teller = Teller { program: &program, world: &sealed, content: &content };
+        let mut matches = expected.clone();
+        let mut repeated = matches[0].clone();
+        repeated.repeat = true;
+        matches.push(repeated);
+        let describe = |lines: Vec<StoryLine>| lines.into_iter().map(|line| (line.player, line.pattern, line.from, line.to, line.told, line.evidence, line.weight)).collect::<Vec<_>>();
+        let whole_lines = describe(whole_teller.lines(&matches));
+        assert_eq!(whole_lines.len(), 2);
+        assert_eq!(describe(whole_teller.lines(&expected)), whole_lines);
+        assert!(whole_lines.iter().all(|line| line.5.contains(&EventId(7)) && line.5.iter().any(|id| id.0 < 7)));
+        assert_eq!(describe(sealed_teller.lines(&matches)), whole_lines);
+        for matched in &matches {
+            for line in program.told(matched.pattern) {
+                assert_eq!(sealed_teller.say(matched, &line.pieces, &[PlayerId(0)]), whole_teller.say(matched, &line.pieces, &[PlayerId(0)]));
+            }
+        }
+        let mut numeric = matches[0].clone();
+        let variable = numeric.values.iter().position(Option::is_some).unwrap();
+        numeric.values[variable] = Some(Value::Number(-42));
+        let numeric_line = [Piece::Variable(variable), Piece::FirstDay, Piece::LastDay, Piece::StageDay(0)];
+        assert_eq!(sealed_teller.say(&numeric, &numeric_line, &[]), whole_teller.say(&numeric, &numeric_line, &[]));
+        for value in [Value::Number(-42), Value::Bool(true), Value::Entity(EntityId { domain: DomainId(ChronicleDomain::Location as u16), id: 0 }), Value::Group(vec![EntityId { domain: DomainId(ChronicleDomain::Person as u16), id: 0 }])] {
+            assert_eq!(sealed_teller.value(&value), whole_teller.value(&value));
+        }
         whole.chronicle[8].actors.clear();
         let error = recognise(&program, &whole, &content).unwrap_err();
         assert_eq!(recognise_chronicle(&program, &whole, &content), Err(error.clone()));
