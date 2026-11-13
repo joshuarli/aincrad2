@@ -364,3 +364,63 @@ fn colliding_binding_cache_entries_preserve_matches() {
         assert_eq!(matched.cast, [person(1), of(4, 2)]);
     }
 }
+
+#[test]
+fn repeated_negative_candidates_across_segments_have_bounded_reads() {
+    use std::{borrow::Cow, cell::Cell};
+    struct Segmented<'a> { events: &'a [Event], calls: Cell<usize>, opened: Cell<Option<usize>>, switches: Cell<usize> }
+    impl EventSource for Segmented<'_> {
+        fn len(&self) -> usize { self.events.len() }
+        fn event(&self, ordinal: usize) -> Cow<'_, Event> {
+            self.calls.set(self.calls.get() + 1);
+            let segment = ordinal / 64;
+            if self.opened.replace(Some(segment)) != Some(segment) { self.switches.set(self.switches.get() + 1); }
+            Cow::Owned(self.events[ordinal].clone())
+        }
+    }
+    let mut p = pattern("return", vec![
+        stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+    ], &["p", "g"]);
+    p.unless.push(NegativeDef { stage: stage("intervening", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]), between: ["leaving".into(), "joining".into()] });
+    let program = Program::build(definition(vec![p])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 2))], &[]);
+    for _ in 1..64 { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+    for _ in 0..64 { chronicle.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+    let expected: Vec<_> = (64..128).map(|id| StoryMatch { pattern: 0, cast: vec![person(1), of(4, 2)], values: vec![Some(person(1)), Some(of(4, 2))],
+        completed: EventId(id), evidence: vec![EventId(0), EventId(id)], repeat: false, stage_events: vec![Some(EventId(0)), Some(EventId(id))], folds: vec![] }).collect();
+    assert_eq!(recognise(&program, &chronicle.events).unwrap(), expected);
+    let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0) };
+    assert_eq!(recognise_source(&program, &source).unwrap(), expected);
+    eprintln!("{} calls, {} segment switches", source.calls.get(), source.switches.get());
+    assert!(source.calls.get() <= 3 * chronicle.events.len(), "{} calls", source.calls.get());
+    assert!(source.switches.get() <= 8, "{} segment switches", source.switches.get());
+}
+
+#[test]
+fn negative_stages_keep_identity_order_and_filtered_fallback() {
+    let core = || vec![
+        stage("trade", &["trade"], &[("who", &["p"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+    ];
+    let mut two = pattern("two", core(), &["p", "g"]);
+    two.unless.push(NegativeDef { stage: stage("same-company", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]), between: ["trade".into(), "joining".into()] });
+    two.unless.push(NegativeDef { stage: stage("any-company", &["left"], &[("member", &["p"])], &[], &[]), between: ["trade".into(), "joining".into()] });
+    let mut filtered = pattern("filtered", core(), &["p", "g"]);
+    filtered.unless.push(NegativeDef { stage: stage("same-company", &["left"], &[("member", &["p"])], &["eq(company, g)"], &[]), between: ["trade".into(), "joining".into()] });
+    let program = Program::build(definition(vec![two, filtered])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("trade", 0, vec![Some(person(1)), Some(of(3, 0))], &[]);
+    for _ in 0..2 { chronicle.add("left", 1, vec![Some(person(1)), Some(of(4, 1))], &[]); }
+    chronicle.add("joined", 2, vec![Some(person(1)), Some(of(4, 2))], &[]);
+    for _ in 0..2 { chronicle.add("left", 3, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+    chronicle.add("joined", 4, vec![Some(person(1)), Some(of(4, 2))], &[]);
+    assert_eq!(recognise(&program, &chronicle.events).unwrap(), [StoryMatch { pattern: 1, cast: vec![person(1), of(4, 2)], values: vec![Some(person(1)), Some(of(4, 2))], completed: EventId(3), evidence: vec![EventId(0), EventId(3)], repeat: false, stage_events: vec![Some(EventId(0)), Some(EventId(3))], folds: vec![] }]);
+    let why = program.why_not("two", &chronicle.events, &BTreeMap::new()).unwrap();
+    assert_eq!((why[0].stopped_at.as_deref(), why[0].nearest), (Some("unless any-company"), Some(EventId(1))));
+    assert_eq!((why[1].stopped_at.as_deref(), why[1].nearest), (Some("unless same-company"), Some(EventId(4))));
+    let why = program.why_not("filtered", &chronicle.events, &BTreeMap::new()).unwrap();
+    assert!(why[0].matched);
+    assert_eq!((why[1].stopped_at.as_deref(), why[1].nearest), (Some("unless same-company"), Some(EventId(4))));
+}

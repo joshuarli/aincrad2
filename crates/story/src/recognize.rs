@@ -278,9 +278,8 @@ fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env
 }
 
 impl<'a> Search<'a> {
-    fn binding_values(&mut self, at: usize, event: u32) -> Vec<Option<Value>> {
-        let stage = &self.pattern.stages[at];
-        let slot = (event as usize).wrapping_add(at.wrapping_mul(2053)) % BINDING_CACHE_SLOTS;
+    fn binding_values(&mut self, at: usize, stage: &Stage, event: u32) -> Vec<Option<Value>> {
+        let slot = (event as usize).wrapping_mul(17).wrapping_add(at.wrapping_mul(683)) % BINDING_CACHE_SLOTS;
         if let Some(Some(known)) = self.bindings.get(slot) && known.stage == at && known.event == event { return known.values.clone(); }
         let typed = self.index.event(event);
         let mut values = vec![None; stage.fields.len()];
@@ -361,7 +360,7 @@ impl<'a> Search<'a> {
         if !self.links_hold(at, event, bound) { return Vec::new(); }
         let mut envs = vec![env.clone()];
         let cacheable = stage.fields.len() <= BINDING_CACHE_FIELDS && stage.binds.iter().all(|bind| !matches!(stage.fields[bind.field].1, Type::Fact | Type::Group(..) | Type::Any));
-        let values = (cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| self.binding_values(at, event));
+        let values = (cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| self.binding_values(at, stage, event));
         let typed = (!cacheable && (!stage.binds.is_empty() || !stage.pairs.is_empty())).then(|| index.event(event));
         for bind in &stage.binds {
             envs = match &values { Some(values) => bind_value(bind, values[bind.field].clone(), envs), None => self.apply(stage, bind, typed.as_deref().expect("a binding reads its event"), envs) };
@@ -443,14 +442,18 @@ impl<'a> Search<'a> {
 
     fn complete(&mut self, env: &Env, bound: &[u32], folds: &[Vec<FoldHit>], out: &mut Vec<Instance>) -> bool {
         let (pattern, index) = (self.pattern, self.index);
-        for negative in &pattern.negatives {
+        for (at, negative) in pattern.negatives.iter().enumerate() {
             let Path::Lookup { field, var } = &negative.stage.path else { unreachable!("a negative stage is looked up") };
             let Some(key) = &env[*var] else { continue; };
+            let cacheable = negative.filters.is_empty() && negative.stage.fields.len() <= BINDING_CACHE_FIELDS && negative.stage.binds.iter().all(|bind| !matches!(negative.stage.fields[bind.field].1, Type::Fact | Type::Group(..) | Type::Any));
             let happened = index.keyed(&negative.stage, *field, key, Some(bound[negative.between[0]]), bound[negative.between[1]]).into_iter().find(|candidate| {
-                let event = index.event(*candidate);
+                let values = cacheable.then(|| self.binding_values(pattern.stages.len() + at, &negative.stage, *candidate));
+                let event = (!cacheable).then(|| index.event(*candidate));
                 let mut envs = vec![env.clone()];
-                for bind in &negative.stage.binds { envs = self.apply(&negative.stage, bind, &event, envs); }
-                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, &event))) == Some(Value::Bool(true))))
+                for bind in &negative.stage.binds {
+                    envs = match &values { Some(values) => bind_value(bind, values[bind.field].clone(), envs), None => self.apply(&negative.stage, bind, event.as_deref().expect("a binding reads its event"), envs) };
+                }
+                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, event.as_deref().expect("a filter reads its event")))) == Some(Value::Bool(true))))
             });
             if let Some(happened) = happened {
                 self.note(pattern.stages.len() + 1, &format!("unless {}", negative.stage.name), Some(happened), || format!("happened between {} and {}", pattern.stages[negative.between[0]].name, pattern.stages[negative.between[1]].name));
