@@ -407,5 +407,14 @@
         }
       }
     }
+  },
+  "combined_telling_metric": {
+    "patch": "combined-telling-metric.patch",
+    "patch_sha256": "c4bd157bf00fddffa76423400a7edb3350495b0d3b404c700c176682e1bada4e",
+    "base": "02fd0b4b76cc82fc73e4c683c8a2a6ab38f24307",
+    "scope": "batch caller plus canonical story telling, invariant validation and lifestyle evidence prototypes",
+    "test": "sealed_batch_reading_matches_the_whole_chronicle passed: one end-to-end six-day fixture compares story lines, matches, metrics, narration, hash, and invariants",
+    "limitations": "reviewed avoidable scans still present; arbitrary retained-edit biography parity, other malformed cases, 10k peak, and runtime gate remain open",
+    "verdict": "integration prototype only; not accepted"
   }
 }
