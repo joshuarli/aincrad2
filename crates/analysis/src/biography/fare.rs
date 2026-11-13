@@ -44,19 +44,27 @@ impl PromiseWanted {
             if let Some(key)=event.actors.first().copied().zip(event.commitment) {self.0.insert(key);}
         }
     }
+    pub(super) fn outcomes(self)->PromiseOutcomeBuilder {PromiseOutcomeBuilder {wanted:self.0,outcomes:HashMap::new()}}
+    #[cfg(test)]
     pub(super) fn finish(self,world:&a2_sim::World,content:&a2_content::Content)->PromiseOutcomes {
-        let mut outcomes:HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>=HashMap::new();
-        if self.0.is_empty() {return PromiseOutcomes(outcomes);}
-        for event in world.chronicle.held(..) {
-            let category=match content.chronicle_kinds[event.kind.index()].name.as_str() {
-                "commitment-broken"=>0,"commitment-kept"=>1,"commitment-withdrawn"=>2,_=>continue,
-            };
-            if let (Some(&actor),Some(commitment))=(event.actors.first(),event.commitment) && self.0.contains(&(actor,commitment)) {
-                outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id:event.id,time:event.time});
-            }
-        }
-        PromiseOutcomes(outcomes)
+        let mut outcomes=self.outcomes();
+        if !outcomes.wanted.is_empty() {for event in world.chronicle.held(..) {outcomes.push(content,&event);}}
+        outcomes.finish()
     }
+}
+
+pub(super) struct PromiseOutcomeBuilder {wanted:HashSet<(PlayerId,CommitmentId)>,outcomes:HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>}
+impl PromiseOutcomeBuilder {
+    pub(super) fn push(&mut self,content:&a2_content::Content,event:&ChronicleEvent) {
+        if self.wanted.is_empty() {return;}
+        let category=match content.chronicle_kinds[event.kind.index()].name.as_str() {
+            "commitment-broken"=>0,"commitment-kept"=>1,"commitment-withdrawn"=>2,_=>return,
+        };
+        if let (Some(&actor),Some(commitment))=(event.actors.first(),event.commitment) && self.wanted.contains(&(actor,commitment)) {
+            self.outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id:event.id,time:event.time});
+        }
+    }
+    pub(super) fn finish(self)->PromiseOutcomes {PromiseOutcomes(self.outcomes)}
 }
 
 impl Context<'_> {
@@ -187,11 +195,18 @@ mod tests {
         let promise=told.record(1,"drunk-promise",&[0,1],Some(0),0);
         let outcome=told.record(2,"commitment-kept",&[0],Some(0),0);
         let scores=vec![100;told.world.chronicle.len()];
-        let expected=BiographyIndex::new(&told.world,&told.content,&scores).lines(PlayerId(0)).to_vec();
-        assert!(expected.iter().any(|line|line.evidence==[promise,outcome]));
+        let expected=BiographyIndex::new(&told.world,&told.content,&scores);
+        assert!(expected.lines(PlayerId(0)).iter().any(|line|line.evidence==[promise,outcome]));
         told.world.chronicle.seal(2,|event|event.id==promise);
         assert!(told.world.chronicle.get(outcome.index()).is_none());
-        assert_eq!(BiographyIndex::new(&told.world,&told.content,&scores).lines(PlayerId(0)),expected);
+        let actual=BiographyIndex::new(&told.world,&told.content,&scores);
+        for player in (0..told.world.players.len()).map(|id|PlayerId(id as u32)) {
+            assert_eq!(actual.lines(player),expected.lines(player));
+            assert_eq!(actual.chapters(player),expected.chapters(player));
+            assert_eq!(actual.opening(player),expected.opening(player));
+            assert_eq!(actual.closing(player),expected.closing(player));
+            assert_eq!(actual.nerve(player),expected.nerve(player));
+        }
     }
 
     #[test]
@@ -231,7 +246,10 @@ mod tests {
             let expected=super::PromiseOutcomes::read(&world,&told.content);
             let mut wanted=super::PromiseWanted::default();
             for event in world.chronicle.held(..) {wanted.push(&told.content,&event);}
-            let actual=wanted.finish(&world,&told.content);
+            let mut outcomes=wanted.outcomes();
+            let causes=crate::history::Causes::new(&world);
+            super::super::cognitive_choices_observing(&world,&told.content,&causes,|event|outcomes.push(&told.content,event));
+            let actual=outcomes.finish();
             for event in world.chronicle.held(..) {
                 for player in [PlayerId(0),PlayerId(1),PlayerId(2)] {
                     let result=|index:&super::PromiseOutcomes|index.outcome(&event,player).map(|(outcome,template)|(outcome.id,outcome.time,template));

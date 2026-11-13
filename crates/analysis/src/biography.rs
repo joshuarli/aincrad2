@@ -90,10 +90,13 @@ impl BiographyIndex {
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let recall=notability::top_stakes_events_by_person(world,content,scores);
         let causes=history::Causes::over(world,shape);
-        let cognition=cognitive_choices(world,content,&causes);
-        let (life_context,promise_outcomes)=match evidence {
-            BiographyEvidence::Shared {life,wanted}=>(life.finish(world,content),wanted.finish(world,content)),
-            #[cfg(test)] BiographyEvidence::Separate=>(LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
+        let (cognition,life_context,promise_outcomes)=match evidence {
+            BiographyEvidence::Shared {life,wanted}=>{
+                let mut outcomes=wanted.outcomes();
+                let cognition=cognitive_choices_observing(world,content,&causes,|event|outcomes.push(content,event));
+                (cognition,life.finish(world,content),outcomes.finish())
+            },
+            #[cfg(test)] BiographyEvidence::Separate=>(cognitive_choices(world,content,&causes),LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
         };
         let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives=context.candidate_lives(scores,&facts);
@@ -240,12 +243,17 @@ const READ_KINDS:&[&str]=&[
 ];
 fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().map(|kind|READ_KINDS.contains(&kind.name.as_str())).collect()}
 struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
+#[cfg(test)]
 fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
+    cognitive_choices_observing(world,content,causes,|_|{})
+}
+fn cognitive_choices_observing(world:&World,content:&Content,causes:&history::Causes<'_>,mut observe:impl FnMut(&ChronicleEvent))->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
     let goals:HashMap<_,_>=world.chronicle.held(..).enumerate().filter_map(|(position,event)| {
         (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted)).then(||event.actors.first().map(|actor|(position,(*actor,crate::motive::AdoptedGoal {time:event.time,kind:event.value})))).flatten()
     }).collect();
     for event in world.chronicle.held(..) {
+        observe(&event);
         let Some(&actor)=event.actors.first() else {continue;};
         let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
         if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
