@@ -175,6 +175,7 @@ fn column_specs(program: &Program) -> impl Iterator<Item = (KindId, Access, Type
         std::iter::once((kind, Access::Place, Type::Any, 7)).chain(schema.fields.iter().enumerate().filter_map(move |(slot, (_, value_type, _))| {
             match value_type {
                 Type::Number | Type::Id(_) => Some((kind, Access::Slot(u16::try_from(slot).ok()?), *value_type, 5)),
+                Type::Group(_, max) => Some((kind, Access::Slot(u16::try_from(slot).ok()?), *value_type, 3 + usize::from(*max) * 4)),
                 _ => None,
             }
         }))
@@ -211,6 +212,11 @@ impl Column {
         match value {
             Some(Value::Number(number)) => { bytes[0] = 1; bytes[1..5].copy_from_slice(&number.to_le_bytes()); }
             Some(Value::Entity(entity)) => { bytes[0] = 1; bytes[1..5].copy_from_slice(&entity.id.to_le_bytes()); }
+            Some(Value::Group(members)) => {
+                bytes[0] = 1;
+                bytes[1..3].copy_from_slice(&(members.len() as u16).to_le_bytes());
+                for (member, id) in members.iter().zip(bytes[3..].chunks_exact_mut(4)) { id.copy_from_slice(&member.id.to_le_bytes()); }
+            }
             None => {}
             _ => unreachable!("validated scalar column"),
         }
@@ -221,6 +227,10 @@ impl Column {
         let offset = (row % COLUMN_CHUNK_ROWS) * self.width;
         let bytes = &chunks[row / COLUMN_CHUNK_ROWS].as_ref().expect("a retained row was allocated")[offset..offset + self.width];
         if bytes[0] == 0 { return None; }
+        if let Type::Group(domain, _) = self.value_type {
+            let len = usize::from(u16::from_le_bytes(bytes[1..3].try_into().unwrap()));
+            return Some(Value::Group(bytes[3..3 + len * 4].chunks_exact(4).map(|id| EntityId { domain, id: u32::from_le_bytes(id.try_into().unwrap()) }).collect()));
+        }
         let payload = u32::from_le_bytes(bytes[1..5].try_into().unwrap());
         match self.value_type {
             Type::Number => Some(Value::Number(payload as i32)),
@@ -922,7 +932,8 @@ mod projection_tests {
         }
         let left = program.kind_id("left").unwrap();
         assert_eq!(projected.columns.iter().filter(|column| column.kind == left && column.access == Access::Slot(0)).count(), 1);
-        assert!(projected.columns.iter().all(|column| !matches!(column.access, Access::Part(..)) && !matches!(column.value_type, Type::Fact | Type::Group(..))));
+        assert!(projected.columns.iter().all(|column| !matches!(column.access, Access::Part(..)) && !matches!(column.value_type, Type::Fact)));
+        assert!(projected.columns.iter().any(|column| matches!(column.value_type, Type::Group(..))));
         let charged = |index: &Index<'_>| index.columns.capacity() * std::mem::size_of::<Column>() + index.columns.iter().map(|column| {
             let chunks = column.chunks.as_ref().unwrap();
             let actual = chunks.len() * std::mem::size_of::<Option<Box<[u8]>>>() + chunks.iter().flatten().map(|chunk| chunk.len()).sum::<usize>();
@@ -1026,6 +1037,139 @@ mod projection_tests {
         assert_eq!(retained.columns.len(), 1);
         assert_eq!(recognise_index(&program, &retained), expected);
         assert_eq!(source.reads.get(), events.len());
+    }
+
+    #[test]
+    fn group_columns_preserve_presence_domains_cross_kind_and_validation() {
+        let member = pattern("member", vec![stage("hunt", &["hunt", "other-hunt"], &[("members", &["p"])], &["member(p, members)"], &[])], &["p"]);
+        let mut whole_stage = stage("hunt", &["hunt", "other-hunt"], &[], &[], &[]);
+        whole_stage.binds.push(BindDef { field: "members".into(), variables: vec!["party".into()], whole: true });
+        let whole = pattern("whole", vec![whole_stage], &["party"]);
+        let mut def = definition(vec![member, whole]);
+        def.schemas[6].fields[0].optional = true;
+        def.schemas.push(SchemaDef { kind: "other-hunt".into(), fields: vec![
+            FieldDef { name: "unused".into(), value_type: ValueType::Number, optional: false },
+            FieldDef { name: "members".into(), value_type: ValueType::Group { domain: "person".into(), max: 6 }, optional: true },
+        ], caused: false });
+        let program = Program::build(def).unwrap();
+        let group = |ids: &[u32]| Some(Value::Group(ids.iter().map(|id| EntityId { domain: DomainId(PERSON), id: *id }).collect()));
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        log.add("hunt", 0, vec![None], &[]);
+        log.add("hunt", 1, vec![group(&[])], &[]);
+        log.add("hunt", 2, vec![group(&[0, 3, u32::MAX])], &[]);
+        log.add("other-hunt", 3, vec![Some(Value::Number(9)), group(&[2, 4])], &[]);
+        let events = log.events.as_slice();
+        let projected = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        let fallback = Index::build_with_budget(&program, &events, 0).unwrap();
+        let expected = recognise_index(&program, &fallback);
+        assert_eq!(recognise_index(&program, &projected), expected);
+        assert!(expected.iter().any(|m| m.completed == EventId(1) && m.cast == vec![Value::Group(vec![])]));
+        assert!(!expected.iter().any(|m| m.completed == EventId(0)));
+        for name in ["member", "whole"] {
+            assert_eq!(program.why_not_with_budget(name, events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget(name, events, &BTreeMap::new(), 0));
+        }
+        for value in [
+            Value::Group((0..7).map(|id| EntityId { domain: DomainId(PERSON), id }).collect()),
+            Value::Group(vec![EntityId { domain: DomainId(0), id: 1 }]),
+            Value::Group(vec![EntityId { domain: DomainId(PERSON), id: 2 }, EntityId { domain: DomainId(PERSON), id: 1 }]),
+            Value::Group(vec![EntityId { domain: DomainId(PERSON), id: 1 }; 2]),
+        ] {
+            let mut invalid = log.events.clone();
+            invalid[2].values[0] = Some(value);
+            let invalid = invalid.as_slice();
+            let error = Index::build_with_budget(&program, &invalid, 0).err();
+            assert!(error.is_some());
+            assert_eq!(Index::build_with_budget(&program, &invalid, PROJECTION_BUDGET).err(), error);
+        }
+    }
+
+    #[test]
+    fn segmented_group_bindings_use_columns_and_fall_back_at_the_budget() {
+        use std::cell::Cell;
+        struct Segmented<'a> { events: &'a [Event], fields: Cell<usize> }
+        impl EventSource for Segmented<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> { Cow::Borrowed(&self.events[at]) }
+            fn event_fields(&self, at: usize) -> Cow<'_, Event> { self.fields.set(self.fields.get() + 1); Cow::Borrowed(&self.events[at]) }
+        }
+        let mut returning = pattern("return", vec![
+            stage("hunting", &["hunt"], &[("members", &["p"])], &[], &[]),
+            stage("joining", &["joined"], &[("member", &["p"])], &[], &[]),
+        ], &["p"]);
+        returning.unless.push(NegativeDef { stage: stage("intervening", &["hunt"], &[("members", &["p"])], &["member(p, members)"], &[]), between: ["hunting".into(), "joining".into()] });
+        let program = Program::build(definition(vec![returning])).unwrap();
+        let group = |id| Some(Value::Group(vec![EntityId { domain: DomainId(PERSON), id }]));
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        log.add("hunt", 0, vec![group(1)], &[]);
+        for _ in 1..64 { log.add("hunt", 0, vec![group(2)], &[]); }
+        for _ in 0..64 { log.add("joined", 1, vec![Some(person(1)), Some(of(4, 2))], &[]); }
+        let source = Segmented { events: &log.events, fields: Cell::new(0) };
+        let projected = Index::build_with_budget(&program, &source, PROJECTION_BUDGET).unwrap();
+        let expected = recognise_index(&program, &projected);
+        assert_eq!(expected.len(), 64);
+        assert_eq!(source.fields.get(), 0);
+        let fallback = Index::build_with_budget(&program, &source, 0).unwrap();
+        assert_eq!(recognise_index(&program, &fallback), expected);
+        assert!(source.fields.get() > 0);
+        let group_column = projected.columns.iter().find(|column| matches!(column.value_type, Type::Group(..))).unwrap();
+        assert_eq!(group_column.width, 3 + 6 * 4);
+        let total = projected.columns.capacity() * std::mem::size_of::<Column>() + projected.columns.iter().map(|column| column.charged).sum::<usize>();
+        assert!(total <= PROJECTION_BUDGET);
+        let tiny = Index::build_with_budget(&program, &source, std::mem::size_of::<Column>() + 1).unwrap();
+        assert!(tiny.columns.is_empty());
+        assert_eq!(recognise_index(&program, &tiny), expected);
+        let size = std::mem::size_of::<Column>() + std::mem::size_of::<Option<Box<[u8]>>>() + 64 * group_column.width;
+        let single = Program::build(definition(vec![pattern("one", vec![stage("hunt", &["hunt"], &[("members", &["p"])], &[], &[])], &["p"])])).unwrap();
+        let events = &log.events[..64];
+        let too_small = Index::build_with_budget(&single, &events, size - 1).unwrap();
+        assert!(too_small.columns.is_empty());
+        let fits = Index::build_with_budget(&single, &events, size).unwrap();
+        assert_eq!(fits.columns.len(), 1);
+        assert_eq!(fits.columns[0].charged + fits.columns.capacity() * std::mem::size_of::<Column>(), size);
+        assert_eq!(recognise_index(&single, &fits), recognise_index(&single, &too_small));
+        let mut log = Chronicle { program: &single, events: Vec::new() };
+        for _ in 0..=COLUMN_CHUNK_ROWS { log.add("hunt", 0, vec![group(1)], &[]); }
+        let events = log.events.as_slice();
+        let budget = std::mem::size_of::<Column>() + 2 * std::mem::size_of::<Option<Box<[u8]>>>() + COLUMN_CHUNK_ROWS * group_column.width;
+        let discarded = Index::build_with_budget(&single, &events, budget).unwrap();
+        assert!(discarded.columns.is_empty());
+        let retained = Index::build_with_budget(&single, &events, budget + group_column.width).unwrap();
+        assert_eq!(retained.columns.len(), 1);
+        assert_eq!(recognise_index(&single, &discarded), recognise_index(&single, &retained));
+    }
+
+    #[test]
+    fn optional_folded_groups_and_maximum_width_preserve_fallback() {
+        let mut hunting = stage("hunting", &["hunt"], &[("members", &["p"])], &[], &[]);
+        hunting.optional = true;
+        hunting.many = true;
+        let joining = stage("joining", &["joined"], &[("member", &["p"])], &[], &[]);
+        let mut folded = pattern("folded-group", vec![hunting, joining], &[]);
+        folded.roles = vec![RoleDef { name: "person".into(), variable: "p".into(), optional: false, many: None }];
+        let program = Program::build(definition(vec![folded])).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        for time in 0..2 { log.add("hunt", time, vec![Some(Value::Group(vec![EntityId { domain: DomainId(PERSON), id: 1 }]))], &[]); }
+        log.add("joined", 2, vec![Some(person(1)), Some(of(4, 1))], &[]);
+        log.add("joined", 3, vec![Some(person(2)), Some(of(4, 1))], &[]);
+        let events = log.events.as_slice();
+        let fallback = Index::build_with_budget(&program, &events, 0).unwrap();
+        let projected = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        let expected = recognise_index(&program, &fallback);
+        assert_eq!(recognise_index(&program, &projected), expected);
+        assert!(expected.iter().any(|matched| !matched.folds.is_empty()));
+        assert!(expected.iter().any(|matched| matched.stage_events[0].is_none()));
+        assert_eq!(program.why_not_with_budget("folded-group", events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget("folded-group", events, &BTreeMap::new(), 0));
+
+        let mut def = definition(vec![pattern("one", vec![stage("hunt", &["hunt"], &[("members", &["p"])], &[], &[])], &["p"])]);
+        def.schemas[6].fields[0].value_type = ValueType::Group { domain: "person".into(), max: u16::MAX };
+        let program = Program::build(def).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        for _ in 0..COLUMN_CHUNK_ROWS { log.add("hunt", 0, vec![Some(Value::Group(vec![]))], &[]); }
+        let events = log.events.as_slice();
+        let budget = std::mem::size_of::<Column>() + std::mem::size_of::<Option<Box<[u8]>>>() + 1024;
+        let fallback = Index::build_with_budget(&program, &events, budget).unwrap();
+        assert!(fallback.columns.is_empty());
+        assert_eq!(recognise_index(&program, &fallback), recognise(&program, events).unwrap());
     }
 
 }
