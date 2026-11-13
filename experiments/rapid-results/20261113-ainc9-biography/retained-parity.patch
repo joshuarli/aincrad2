@@ -1,8 +1,8 @@
 diff --git a/crates/analysis/src/stories.rs b/crates/analysis/src/stories.rs
-index 1f8f7aca0..69396f9ea 100644
+index 1f8f7aca0..13304c821 100644
 --- a/crates/analysis/src/stories.rs
 +++ b/crates/analysis/src/stories.rs
-@@ -417,6 +417,31 @@ mod source_tests {
+@@ -417,6 +417,43 @@ mod source_tests {
      use a2_protocol::{Reason, ReasonRef};
      use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef, ToldDef};
 
@@ -29,6 +29,18 @@ index 1f8f7aca0..69396f9ea 100644
 +        let candidate = recognise_chronicle(&program, &sealed, &content).unwrap();
 +        assert_eq!(baseline.len(), 1);
 +        assert!(candidate.is_empty());
++        let mut malformed = whole.clone();
++        malformed.chronicle[0].time = SimTime(2);
++        malformed.chronicle[1].time = SimTime(1);
++        let mut late = malformed.chronicle[1].clone();
++        late.id = EventId(2);
++        late.time = SimTime(3);
++        late.kind = a2_base::ids::ChronicleKindId(u16::MAX);
++        malformed.chronicle.push(late);
++        let original = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise(&program, &malformed, &content)));
++        let streamed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_chronicle(&program, &malformed, &content)));
++        assert!(original.is_err());
++        assert!(matches!(streamed, Ok(Err(_))));
 +    }
 +
      #[test]
