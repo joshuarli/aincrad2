@@ -416,5 +416,25 @@
     "test": "sealed_batch_reading_matches_the_whole_chronicle passed: one end-to-end six-day fixture compares story lines, matches, metrics, narration, hash, and invariants",
     "limitations": "reviewed avoidable scans still present; arbitrary retained-edit biography parity, other malformed cases, 10k peak, and runtime gate remain open",
     "verdict": "integration prototype only; not accepted"
+  },
+  "combined_reviewed": {
+    "patch": "combined-reviewed.patch",
+    "patch_sha256": "9f73e6dc41ad092837fd08555035b45e0ccb4091d62e10bd6b07e47372e7c3fe",
+    "delta_patch": "telling-review-fix.patch",
+    "delta_sha256": "fd8c2fd9a3be0a12e0e463e1d71cae0889994444fd66ff152a859d735a2ce369",
+    "tests": "five story source, 21 retelling, 17 model chronicle, 16 story projection, full metric comparison for one retained-kind case, and one six-day integrated batch oracle passed",
+    "review": "restores borrowed ordinary retelling and reuses recognition view; canonical death and wedding landmark bypass remains unmeasured",
+    "screen": {
+      "workload": "2000 people, 10 floors, 60-day cap, seed 601",
+      "order": [
+        "original-release",
+        "combined-reviewed-release",
+        "original-release"
+      ],
+      "decision": "screen only: if candidate exceeds the mean original CPU by more than 1%, investigate before any five-pair acceptance gate; a screen cannot establish acceptance",
+      "status": "preregistered"
+    },
+    "limitations": "arbitrary retained-edit biography parity, malformed telling, 10k memory and full paired runtime gate unverified",
+    "verdict": "integration prototype; not accepted"
   }
 }

@@ -1,0 +1,91 @@
+--- a/crates/analysis/src/retelling.rs
++++ b/crates/analysis/src/retelling.rs
+@@ -211,8 +211,8 @@
+     low
+ }
+ 
+-fn read_event(reader: &mut a2_model::chronicle::ChronicleReader<'_>, at: usize, view: Option<&CanonicalView<'_>>) -> Option<ChronicleEvent> {
+-    match view { Some(view) => view.borrow_mut().get(at).cloned(), None => reader.get(at).cloned() }
++fn read_event<'a>(reader: &'a mut a2_model::chronicle::ChronicleReader<'_>, at: usize, view: Option<&CanonicalView<'_>>) -> Option<Cow<'a, ChronicleEvent>> {
++    match view { Some(view) => view.borrow_mut().get(at).cloned().map(Cow::Owned), None => reader.get(at).map(Cow::Borrowed) }
+ }
+ 
+ fn kind_is(world: &World, event: &ChronicleEvent, name: ChronicleName) -> bool { world.content.runtime.chronicle_name(event.kind) == Some(name) }
+@@ -498,7 +498,7 @@
+         if looked.contains(&id) || looked.len() >= CAUSE_BUDGET { continue; }
+         looked.push(id);
+         let Some(cause) = read_event(&mut reader, id.index(), view).filter(|cause| cause.id == id) else { continue; };
+-        if (kind_is(world, &cause, ChronicleName::Stole) || kind_is(world, &cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause.clone()); }
++        if (kind_is(world, &cause, ChronicleName::Stole) || kind_is(world, &cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause.into_owned()); }
+         if depth < CAUSE_DEPTH {
+             pending.extend(cause.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some((id, depth + 1)), _ => None }));
+         }
+@@ -579,7 +579,7 @@
+     let before = before(world, &mut reader, event, view);
+     let accusation = (0..before).rev().find_map(|at| {
+         let known = read_event(&mut reader, at, view).expect("a chronicle holds every recorded position");
+-        (kind_is(world, &known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused)).then(|| known.clone())
++        (kind_is(world, &known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused)).then(|| known.into_owned())
+     })?;
+     let lover = *accusation.actors.get(2)?;
+     Some(Retelling { template: template(world, "forgave-incident-affair")?, tokens: vec![("forgiver", person(*forgiver)), ("accused", person(*accused)), ("lover", person(lover))] })
+@@ -765,6 +765,9 @@
+         sealed.chronicle.seal(20, |_| false);
+         sealed.chronicle.seal(23, |_| false);
+         assert_eq!(sealed.chronicle.resident(), 0);
++        let mut reader = sealed.chronicle.reader();
++        assert!(matches!(read_event(&mut reader, 0, None), Some(Cow::Borrowed(_))));
++        drop(reader);
+         let actual: Vec<_> = sealed.chronicle.held(..).map(|event| (retold(&sealed, &event), crate::history::sentence(&sealed, &event, &event.reasons))).collect();
+         assert_eq!(actual, expected);
+         let with_landmarks = with_landmarks(&sealed, || sealed.chronicle.held(..).map(|event| retold(&sealed, &event)).collect::<Vec<_>>());
+--- a/crates/analysis/src/stories.rs
++++ b/crates/analysis/src/stories.rs
+@@ -251,12 +251,13 @@
+ 
+     /// Recognises and tells stories from a chronicle that may contain sealed segments.
+     pub fn of_chronicle(program: &Program, world: &World, content: &Content) -> Result<Self, StoryError> {
+-        let matches = recognise_chronicle(program, world, content)?;
+-        let teller = Teller { program, world, content };
+-        let view = match world.chronicle.unsealed_view() {
+-            a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => Some(std::cell::RefCell::new(view)),
+-            a2_model::chronicle::UnsealedChronicleView::Resident(_) => None,
++        let source = unsealed_story_source(program, world, content)?;
++        let matches = a2_story::recognise_source_deferred_validation(program, &source)?;
++        let view = match source {
++            UnsealedStorySource::Reconstructed(source) => Some(source.view),
++            UnsealedStorySource::Resident(_) => None,
+         };
++        let teller = Teller { program, world, content };
+         let lines = teller.lines_with(&matches, view.as_ref());
+         let counts = program.definition.patterns.iter().enumerate().map(|(index, pattern)| (pattern.name.clone(), matches.iter().filter(|matched| usize::from(matched.pattern) == index && !matched.repeat).count())).collect();
+         Ok(Self { matches, lines, counts })
+@@ -613,6 +614,20 @@
+         raw_unsealed.chronicle.unseal();
+         assert!(recognise(&program, &raw_unsealed, &content).unwrap().is_empty());
+         assert_eq!(recognise_chronicle(&program, &shared_raw, &content), recognise(&program, &raw_unsealed, &content));
++        let shared_empty = Recognised::of_chronicle(&program, &shared_raw, &content).unwrap();
++        let expected_empty = Recognised::of(&program, &raw_unsealed, &content).unwrap();
++        assert!(shared_empty.matches.is_empty() && shared_empty.lines.is_empty());
++        assert_eq!(shared_empty.counts, expected_empty.counts);
++        let mut sealed_empty = whole.clone();
++        sealed_empty.chronicle[1].reasons.clear();
++        sealed_empty.chronicle.seal(2, |_| true);
++        sealed_empty.chronicle[0].actors[0] = PlayerId(1);
++        let mut literal_empty = sealed_empty.clone();
++        literal_empty.chronicle.unseal();
++        let actual_empty = Recognised::of_chronicle(&program, &sealed_empty, &content).unwrap();
++        let expected_empty = Recognised::of(&program, &literal_empty, &content).unwrap();
++        assert!(actual_empty.matches.is_empty() && actual_empty.lines.is_empty());
++        assert_eq!(actual_empty.counts, expected_empty.counts);
+         let mut malformed = whole.clone();
+         malformed.chronicle[0].time = SimTime(2);
+         malformed.chronicle[1].time = SimTime(1);
+@@ -664,6 +679,7 @@
+         let mut missing_actor = whole.clone();
+         missing_actor.chronicle[1].actors.clear();
+         compare("missing required actor", &missing_actor);
++        assert_eq!(Recognised::of_chronicle(&program, &missing_actor, &content).unwrap_err(), Recognised::of(&program, &missing_actor, &content).unwrap_err());
+         compare("valid whole", &whole);
+         let mut shared = retained_id.clone();
+         shared.chronicle = shared.chronicle.copy();
