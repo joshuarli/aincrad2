@@ -37,7 +37,7 @@
     "binary_sha256": "bf44bc47837fabf0803ecec205cccf227172ee0747bbe3cc990740f0bdda4310",
     "screen_cpu_seconds": 106.17,
     "baseline_cpu_seconds": [
-      106.60,
+      106.6,
       106.56,
       106.61,
       106.46,
@@ -48,7 +48,7 @@
       106.18,
       106.23,
       106.21,
-      106.30
+      106.3
     ],
     "baseline_wall_seconds": [
       106.68,
@@ -61,7 +61,7 @@
       106.09,
       106.27,
       106.41,
-      106.30,
+      106.3,
       106.38
     ],
     "paired_cpu_percent": {
@@ -213,7 +213,7 @@
     "couples_events": 14486,
     "couples_event_share_percent": 0.63,
     "instrumented_stage_wall_seconds": {
-      "candidate_lives": 0.50,
+      "candidate_lives": 0.5,
       "couples": 0.27
     },
     "evidence": "event counts from cursor-screen-a metrics; stage times from instrumented biography diagnostic",
@@ -259,7 +259,7 @@
         106.18
       ],
       "wall_seconds": [
-        106.80,
+        106.8,
         108.16,
         106.27
       ],
@@ -530,7 +530,7 @@
         103.08
       ],
       "candidate_wall_seconds": 110.54,
-      "candidate_vs_baseline_mean_cpu_percent": 6.70,
+      "candidate_vs_baseline_mean_cpu_percent": 6.7,
       "semantic_outputs_equal": true,
       "readiness": "before and after passed for all three runs",
       "binary_sha256": "e94569280dcaac3723347f4f6dccc04a043ad5ac8d8ced635ce26edbf22646c8",
@@ -1331,6 +1331,885 @@
     "guard": "closeout attempt cancelled after user chose to preserve 17 dirty checkouts and leave the audit incomplete; 93 clean checkouts had been allowed",
     "active_processes": "none observed after lane completion",
     "next": "review preserved changes and repeat the closeout audit before resuming; then finish AINC-9 before D254",
-    "session_lanes_parked": 70
+    "session_lanes_parked": 70,
+    "commit": "0ac941626c706f5ed5ad1d12a0c1324e0ed2c7df",
+    "screens": {
+      "workload": "2000 people, 10 floors, 60-day cap, seed 601, --screen; bracketed original-release runs around the candidate",
+      "decision": "before any five-pair acceptance gate, investigate if the candidate exceeds the mean original CPU by more than 1%; a screen cannot establish acceptance",
+      "pre_fix": {
+        "note": "single bracketed screen at 85fa67e47; bundle overwritten by the post-fix build, so the pre-fix binary sha is not recoverable",
+        "candidate_cpu_seconds": [
+          115.38
+        ],
+        "original_cpu_seconds": [
+          104.33,
+          102.52
+        ],
+        "candidate_vs_original_mean_cpu_percent": 11.56,
+        "semantic_outputs_equal": true,
+        "peak_state_kib": {
+          "original": [
+            1535760,
+            1535744
+          ],
+          "candidate": [
+            1021728
+          ]
+        }
+      },
+      "post_fix": {
+        "fix": "build only the cause index the batch mode reads (park/ainc9-shared-view 0ac941626c706f5ed5ad1d12a0c1324e0ed2c7df)",
+        "candidate_cpu_seconds": [
+          105.94,
+          105.74
+        ],
+        "original_cpu_seconds": [
+          104.33,
+          102.52,
+          99.83,
+          100.13
+        ],
+        "candidate_vs_original_mean_cpu_percent": 4.07,
+        "semantic_outputs_equal": true,
+        "peak_state_kib": {
+          "original": [
+            1535760,
+            1535744,
+            1535376,
+            1536160
+          ],
+          "candidate": [
+            1009584,
+            1011152
+          ]
+        },
+        "binary_sha256": "e156c9b1e443e74e2c6ff35e22916ff61a9999392cd3629d0f244c3071047e21"
+      },
+      "final_hash": "e279168630e6e89e6bbd89e7ef51aac79a717e457abf1ebbe54c68238b46e293",
+      "unavailable_equal": true,
+      "patterns_equal": true,
+      "status": "not promoted: candidate remains above the preregistered 1% investigation threshold; residual is per-pass re-decode versus the one-time unseal in the original path; acceptance needs the measurement passes fused over one traversal"
+    },
+    "verdict": "parked, not accepted: parity and a 34% peak-memory reduction established at 2k; runtime screen exceeds the 1% investigation threshold; 10,000-person measurement pending"
+  },
+  "shared_view_winddown": {
+    "date": "2026-11-13",
+    "status": "paused; closeout audit incomplete",
+    "retired_clean_integrated_worktrees": 35,
+    "retained_worktrees": [
+      {
+        "path": ".work/wt/agent-a6c96f8fddfda6a4b",
+        "branch": "perf-parallel-decisions",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-anchor-pass",
+        "branch": "park/winddown-ainc9-anchor-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-baseline",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-bio-cache",
+        "branch": "park/winddown-ainc9-bio-cache",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-bio-core",
+        "branch": "park/winddown-ainc9-bio-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-bio-events",
+        "branch": "park/winddown-ainc9-bio-events",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-bio-leads",
+        "branch": "park/winddown-ainc9-bio-leads",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography",
+        "branch": "park/winddown-ainc9-biography",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography-final",
+        "branch": "park/winddown-ainc9-biography-final",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography-pass",
+        "branch": "park/winddown-ainc9-biography-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography-pass2",
+        "branch": "park/winddown-ainc9-biography-pass2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography-point",
+        "branch": "park/winddown-ainc9-biography-point",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-biography-scoring",
+        "branch": "park/winddown-ainc9-biography-scoring",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-borrowed-walk",
+        "branch": "park/winddown-ainc9-borrowed-walk",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-bulk-decode",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-candidates",
+        "branch": "park/winddown-ainc9-candidates",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-canonical-metric",
+        "branch": "park/winddown-ainc9-canonical-metric",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-canonical-telling",
+        "branch": "park/winddown-ainc9-canonical-telling",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-cause-filter",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-clear-fusion",
+        "branch": "park/winddown-ainc9-clear-fusion",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-clear-review",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-cognitive-projection",
+        "branch": "park/winddown-ainc9-cognitive-projection",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-combined-parity",
+        "branch": "park/winddown-ainc9-combined-parity",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-deferred-validation",
+        "branch": "park/winddown-ainc9-deferred-validation",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-direct-causes",
+        "branch": "park/winddown-ainc9-direct-causes",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-earned-fusion",
+        "branch": "park/winddown-ainc9-earned-fusion",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-earned-pass",
+        "branch": "park/winddown-ainc9-earned-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-fare-core",
+        "branch": "park/winddown-ainc9-fare-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-feeling-anchor",
+        "branch": "park/winddown-ainc9-feeling-anchor",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-feelings",
+        "branch": "park/winddown-ainc9-feelings",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-fights",
+        "branch": "park/winddown-ainc9-fights",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-filter-review",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-frame-encode",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-helpers",
+        "branch": "park/winddown-ainc9-helpers",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-inplace-decode",
+        "branch": "park/winddown-ainc9-inplace-decode",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-invariant-adapter",
+        "branch": "park/winddown-ainc9-invariant-adapter",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-invariant-adapter-v2",
+        "branch": "park/winddown-ainc9-invariant-adapter-v2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-invariant-parity",
+        "branch": "park/winddown-ainc9-invariant-parity",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-join-index",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-latest-attribution",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-life-context",
+        "branch": "park/winddown-ainc9-life-context",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-life-scan",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-metric-passes",
+        "branch": "park/winddown-ainc9-metric-passes",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-metric-passes2",
+        "branch": "park/winddown-ainc9-metric-passes2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-metric2",
+        "branch": "park/winddown-ainc9-metric2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-metrics",
+        "branch": "work/ainc9-metrics",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-negative",
+        "branch": "park/winddown-ainc9-negative",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-nerve-core",
+        "branch": "park/winddown-ainc9-nerve-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-original",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-outing-index",
+        "branch": "park/winddown-ainc9-outing-index",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-outing-performance",
+        "branch": "park/winddown-ainc9-outing-performance",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-outing-projection",
+        "branch": "park/winddown-ainc9-outing-projection",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-outing-reuse",
+        "branch": "park/winddown-ainc9-outing-reuse",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-outings",
+        "branch": "park/winddown-ainc9-outings",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-own-feeling",
+        "branch": "park/winddown-ainc9-own-feeling",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-positional-story",
+        "branch": "park/winddown-ainc9-positional-story",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-positional-view",
+        "branch": "park/winddown-ainc9-positional-view",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-propagation-fusion",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-purpose-index",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-reader",
+        "branch": "park/winddown-ainc9-reader",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-reader-cursor",
+        "branch": "park/winddown-ainc9-reader-cursor",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-release-candidate",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-release-original",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-retained-parity",
+        "branch": "park/winddown-ainc9-retained-parity",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-retelling",
+        "branch": "park/winddown-ainc9-retelling",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-review-story",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-segment-codec",
+        "branch": "park/winddown-ainc9-segment-codec",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-shared-story",
+        "branch": "park/winddown-ainc9-shared-story",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-shared-story-v2",
+        "branch": "park/winddown-ainc9-shared-story-v2",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-shared-view",
+        "branch": "park/ainc9-shared-view",
+        "state": "clean",
+        "reason": "unaccepted shared view prototype parked; patch and evidence preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-significance-pass",
+        "branch": "park/winddown-ainc9-significance-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-social-fusion",
+        "branch": "park/winddown-ainc9-social-fusion",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-social-pass",
+        "branch": "park/winddown-ainc9-social-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-social-perf",
+        "branch": "park/winddown-ainc9-social-perf",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-budget",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-story-cache",
+        "branch": "park/winddown-ainc9-story-cache",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-core",
+        "branch": "park/winddown-ainc9-story-core",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-cost",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-errors",
+        "branch": "park/winddown-ainc9-story-errors",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-fields",
+        "branch": "park/winddown-ainc9-story-fields",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-integration",
+        "branch": "park/winddown-ainc9-story-integration",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-story-projection",
+        "branch": "park/winddown-ainc9-story-projection",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-teller",
+        "branch": "park/winddown-ainc9-teller",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-teller-perf",
+        "branch": "park/winddown-ainc9-teller-perf",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-telling-full",
+        "branch": "park/winddown-ainc9-telling-full",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-telling-local",
+        "branch": "park/winddown-ainc9-telling-local",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-timing-candidate",
+        "branch": "(detached)",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/ainc9-timing-original",
+        "branch": "park/winddown-ainc9-timing-original",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-town-pass",
+        "branch": "park/winddown-ainc9-town-pass",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-validation-index",
+        "branch": "park/winddown-ainc9-validation-index",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-variable-groups",
+        "branch": "park/winddown-ainc9-variable-groups",
+        "state": "clean",
+        "reason": "unaccepted campaign prototype parked locally; worker scope and changes preserved; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/ainc9-wedding-pass",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/pending-join-review",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-call-goal",
+        "branch": "campaign/rapid-call-goal",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-exact-party",
+        "branch": "campaign/rapid-exact-party",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-exercise",
+        "branch": "campaign/rapid-exercise",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-expedition",
+        "branch": "campaign/rapid-expedition",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-expedition-purpose",
+        "branch": "campaign/rapid-expedition-purpose",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-information",
+        "branch": "campaign/rapid-information",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-party-cause",
+        "branch": "campaign/rapid-party-cause",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-raid-call",
+        "branch": "campaign/rapid-raid-call",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-raid-exposure",
+        "branch": "campaign/rapid-raid-exposure",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-speed-study",
+        "branch": "campaign/rapid-speed-study",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-throughput",
+        "branch": "campaign/rapid-throughput",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-training",
+        "branch": "campaign/rapid-training",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-training-harness",
+        "branch": "campaign/rapid-training-harness",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/rapid-training-mechanism",
+        "branch": "campaign/rapid-training-mechanism",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-training-prospective",
+        "branch": "campaign/rapid-training-prospective",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      },
+      {
+        "path": ".work/wt/rapid-training-traces",
+        "branch": "campaign/rapid-training-traces",
+        "state": "dirty",
+        "reason": "uncommitted changes; ownership and disposition review required; not audited clean"
+      },
+      {
+        "path": ".work/wt/replay",
+        "branch": "(detached)",
+        "state": "clean",
+        "reason": "retained clean checkout; previously allowed before closeout cancellation"
+      }
+    ],
+    "unmerged_branches": [
+      "campaign/rapid-expedition-purpose",
+      "exp/boss-persist-20",
+      "exp/comrade-call",
+      "exp/fall-news",
+      "exp/signer-passes-call",
+      "exp/xp-300",
+      "exp/xp-growth-1100",
+      "park/ainc9-shared-view",
+      "park/d246-frontier-company",
+      "park/d246-material-backoff",
+      "park/d246-material-last",
+      "park/d246-notice-gate",
+      "park/d246-pending-join",
+      "park/d246-pending-party-probe",
+      "park/d246-scout-training",
+      "park/winddown-ainc9-anchor-pass",
+      "park/winddown-ainc9-bio-cache",
+      "park/winddown-ainc9-bio-core",
+      "park/winddown-ainc9-bio-events",
+      "park/winddown-ainc9-bio-leads",
+      "park/winddown-ainc9-biography",
+      "park/winddown-ainc9-biography-final",
+      "park/winddown-ainc9-biography-pass",
+      "park/winddown-ainc9-biography-pass2",
+      "park/winddown-ainc9-biography-point",
+      "park/winddown-ainc9-biography-scoring",
+      "park/winddown-ainc9-borrowed-walk",
+      "park/winddown-ainc9-candidates",
+      "park/winddown-ainc9-canonical-metric",
+      "park/winddown-ainc9-canonical-telling",
+      "park/winddown-ainc9-clear-fusion",
+      "park/winddown-ainc9-cognitive-projection",
+      "park/winddown-ainc9-combined-parity",
+      "park/winddown-ainc9-deferred-validation",
+      "park/winddown-ainc9-direct-causes",
+      "park/winddown-ainc9-earned-fusion",
+      "park/winddown-ainc9-earned-pass",
+      "park/winddown-ainc9-fare-core",
+      "park/winddown-ainc9-feeling-anchor",
+      "park/winddown-ainc9-feelings",
+      "park/winddown-ainc9-fights",
+      "park/winddown-ainc9-helpers",
+      "park/winddown-ainc9-inplace-decode",
+      "park/winddown-ainc9-invariant-adapter",
+      "park/winddown-ainc9-invariant-adapter-v2",
+      "park/winddown-ainc9-invariant-parity",
+      "park/winddown-ainc9-life-context",
+      "park/winddown-ainc9-metric-passes",
+      "park/winddown-ainc9-metric-passes2",
+      "park/winddown-ainc9-metric2",
+      "park/winddown-ainc9-negative",
+      "park/winddown-ainc9-nerve-core",
+      "park/winddown-ainc9-outing-index",
+      "park/winddown-ainc9-outing-performance",
+      "park/winddown-ainc9-outing-projection",
+      "park/winddown-ainc9-outing-reuse",
+      "park/winddown-ainc9-outings",
+      "park/winddown-ainc9-own-feeling",
+      "park/winddown-ainc9-positional-story",
+      "park/winddown-ainc9-positional-view",
+      "park/winddown-ainc9-reader",
+      "park/winddown-ainc9-reader-cursor",
+      "park/winddown-ainc9-retained-parity",
+      "park/winddown-ainc9-retelling",
+      "park/winddown-ainc9-segment-codec",
+      "park/winddown-ainc9-shared-story",
+      "park/winddown-ainc9-shared-story-v2",
+      "park/winddown-ainc9-significance-pass",
+      "park/winddown-ainc9-social-fusion",
+      "park/winddown-ainc9-social-pass",
+      "park/winddown-ainc9-social-perf",
+      "park/winddown-ainc9-story-cache",
+      "park/winddown-ainc9-story-core",
+      "park/winddown-ainc9-story-errors",
+      "park/winddown-ainc9-story-fields",
+      "park/winddown-ainc9-story-integration",
+      "park/winddown-ainc9-story-projection",
+      "park/winddown-ainc9-teller",
+      "park/winddown-ainc9-teller-perf",
+      "park/winddown-ainc9-telling-full",
+      "park/winddown-ainc9-telling-local",
+      "park/winddown-ainc9-timing-original",
+      "park/winddown-ainc9-town-pass",
+      "park/winddown-ainc9-validation-index",
+      "park/winddown-ainc9-variable-groups",
+      "work/ainc9-shared-story"
+    ],
+    "guard": "closeout attempt cancelled after user chose to preserve 17 dirty checkouts and leave the audit incomplete; 93 clean checkouts had been allowed",
+    "active_processes": "none observed after lane completion",
+    "next": "review preserved changes and repeat the closeout audit before resuming; then finish AINC-9 before D254",
+    "session_lanes_parked": 70,
+    "commit": "0ac9416262f2a3d2a0b7f8d49f98233b2eb7d5866f",
+    "screens": {
+      "workload": "2000 people, 10 floors, 60-day cap, seed 601, --screen; bracketed original-release runs around the candidate",
+      "order": [
+        "original-release",
+        "shared-view-release",
+        "original-release"
+      ],
+      "decision": "before any five-pair acceptance gate, investigate if the candidate exceeds the mean original CPU by more than 1%; a screen cannot establish acceptance",
+      "pre_fix": {
+        "candidate_cpu_seconds": 115.38,
+        "candidate_cpu_seconds_bracket": null,
+        "original_cpu_seconds": [
+          104.33,
+          102.52
+        ],
+        "candidate_vs_original_mean_cpu_percent": 11.6,
+        "semantic_outputs_equal": true,
+        "peak_kib": {
+          "original": [
+            1572618,
+            1572602
+          ],
+          "candidate": 1046249
+        },
+        "binary_sha256": "a19a10d86890c5754229acdaced24c124ebc1c0df03c865af17d4c6c98db2cc8"
+      },
+      "post_fix": {
+        "fix": "build only the cause index the batch mode reads (park/ainc9-shared-view 0ac941626)",
+        "candidate_cpu_seconds": [
+          105.94,
+          105.74
+        ],
+        "original_cpu_seconds": [
+          104.33,
+          102.52,
+          99.83,
+          100.13
+        ],
+        "candidate_vs_original_mean_cpu_percent": 4.0,
+        "semantic_outputs_equal": true,
+        "peak_kib": {
+          "original": [
+            1572618,
+            1572602,
+            1572225,
+            1573028
+          ],
+          "candidate": [
+            1033814,
+            1035420
+          ]
+        },
+        "binary_sha256": "e156c9b1e443e74e2c6ff35e22916ff61a9999392cd3629d0f244c3071047e21"
+      },
+      "final_hash": "e279168630e6e89e6bbd89e7ef51aac79a717e457abf1ebbe54c68238b46e293",
+      "unavailable_equal": true,
+      "patterns_equal": true,
+      "status": "not promoted: candidate exceeds the preregistered 1% investigation threshold; residual is per-pass re-decode versus the one-time unseal in the original path; closing it needs the measurement passes fused over a single traversal"
+    },
+    "verdict": "parked, not accepted: parity and a 34-35% peak-memory reduction established at 2k; runtime screen still exceeds the 1% investigation threshold; 10,000-person measurement pending"
   }
 }
