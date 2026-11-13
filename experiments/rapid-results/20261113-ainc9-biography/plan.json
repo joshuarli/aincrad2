@@ -377,6 +377,14 @@
     "validation_scan": "stream held events rather than clone every ordinal; random cause lookups use a separate decoded-segment cache",
     "tests": "focused receipt, fight, wake, outing and whole-versus-sealed batch tests passed; 51 story tests passed on identical recognition code in its lane",
     "limitations": "retained-edit parity for metrics and narration, nested shared story cases, competing failures, two-segment peak, integration review and runtime gates remain unverified; public model/story/simulation APIs are added",
-    "verdict": "partial integration prototype; not accepted"
+    "verdict": "partial integration prototype; not accepted",
+    "review": {
+      "retained_time": "story line evidence times and day text still use retained-first reader",
+      "retained_kind": "EarnedEvidence fallback can use retained-first kind for leisure.biographies_with_lifestyle_permille",
+      "production_reachability": "post-seal mutation not established",
+      "hash_and_recollection": "review found no difference from retained edits alone",
+      "validation_scan": "held iterator plus random lookup can retain two decoded segments and a raw buffer; peak unmeasured",
+      "status": "source-traced findings; focused runtime reproductions and fixes pending"
+    }
   }
 }
