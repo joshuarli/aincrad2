@@ -1390,7 +1390,23 @@
       "patterns_equal": true,
       "status": "not promoted: candidate remains above the preregistered 1% investigation threshold; residual is per-pass re-decode versus the one-time unseal in the original path; acceptance needs the measurement passes fused over one traversal"
     },
-    "verdict": "parked, not accepted: parity and a 34% peak-memory reduction established at 2k; runtime screen exceeds the 1% investigation threshold; 10,000-person measurement pending"
+    "verdict": "parked, not accepted: parity and a 34% peak-memory reduction established at 2k; runtime screen exceeds the 1% investigation threshold; 10,000-person measurement pending",
+    "independent_review": {
+      "reviewer": "opencode subagent, 2026-11-13",
+      "tests_rerun": [
+        "a2-model --lib chronicle",
+        "a2-sim --lib reconstructed",
+        "a2-worldlab sealed_batch_reading_matches_the_whole_chronicle",
+        "a2-analysis --lib batch_lifestyle_evidence_matches_literal_unseal_after_retained_edit"
+      ],
+      "demonstrated_defects": [
+        "biography scores built from held(..) can panic in BiographyIndex::with when a hand-built sealed log has internal id gaps (scores.len() != dense chronicle len); production reachability unestablished",
+        "player_event() .expect is safe only because every player_event operand is drawn from the collected entries; any future caller with an id outside that set panics instead of failing validation (fragile contract, same class as assert_eq!(from, 0))"
+      ],
+      "verified": "ordinary validation paths byte-identical; resident-mode replication exact; canonical-causal-index equivalence held-within-gaps; deferred-validation and positional-view panic-order semantics match literal unseal on corrupt input as documented",
+      "hot_paths": "BatchChronicle::new opens every segment once to count lengths and drops events; metrics' main pass, stored_len encode, biography walks and validation resident_from each re-decode; recognition builds both canonical and resident cause indices without the lazy fix (0ac941626)",
+      "runtime_significance": "accounts for the observed regression to 115.4 user seconds before the cause-index fix and for the residual ~4% after; closing it requires fusing the measurement passes over one traversal"
+    }
   },
   "shared_view_winddown": {
     "date": "2026-11-13",
