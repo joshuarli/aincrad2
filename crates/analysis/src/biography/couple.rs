@@ -18,13 +18,13 @@ pub(super) struct Couples {couples:BTreeMap<EventId,Couple>,weddings:Vec<(SimTim
 impl Couples {
     pub(super) fn new(world:&World,content:&Content)->Self {
         // Each wedding with the marriage it made, which a vow broken names.
-        let weddings:Vec<(EventId,SimTime,PlayerId,PlayerId,i32)>=world.chronicle.iter()
+        let weddings:Vec<(EventId,SimTime,PlayerId,PlayerId,i32)>=world.chronicle.held(..)
             .filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Wedding)&&event.actors.len()>=2)
             .map(|event|(event.id,event.time,event.actors[0],event.actors[1],event.value)).collect();
         let mut couples:BTreeMap<EventId,Couple>=weddings.iter().map(|(id,_,a,b,_)|(*id,Couple {dates:0,hunts:0,heirs:Vec::new(),breaches:Vec::new(),together:world.players[a.index()].is_alive()&&world.players[b.index()].is_alive()})).collect();
         let dated:Vec<(SimTime,PlayerId,PlayerId)>=weddings.iter().map(|(_,at,a,b,_)|(*at,*a,*b)).collect();
         if weddings.is_empty() {return Self {couples,weddings:dated};}
-        for event in &world.chronicle {
+        for event in world.chronicle.held(..) {
             let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
             if !matches!(name,ChronicleName::DateKept|ChronicleName::PartyHunt|ChronicleName::HeirNamed|ChronicleName::Separated|ChronicleName::Widowed|ChronicleName::FidelityBreached) {continue;}
             for (id,at,a,b,bond) in &weddings {

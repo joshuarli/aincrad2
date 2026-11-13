@@ -1188,6 +1188,31 @@ mod tests {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
             actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None}
     }
+    #[test]
+    fn sealed_notability_and_couples_match_whole_with_nonresident_causes() {
+        let (content,mut whole)=fixture();
+        let mut events=vec![recorded(&content,0,10,"date-kept",&[0,1],0),recorded(&content,1,20,"wedding",&[0,1],7),
+            recorded(&content,2,30,"fidelity-breached",&[0,2],7),recorded(&content,3,40,"separated",&[0,1],0),
+            recorded(&content,4,50,"death",&[0,0],0),recorded(&content,5,60,"death",&[1],0)];
+        events[4].reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
+        events[5].reasons.push(Reason {reference:ReasonRef::Event(EventId(4)),weight:100});
+        whole.chronicle=events.into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(2,|event|event.id==EventId(1));sealed.chronicle.seal(5,|_|false);
+        assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(4).is_none());
+        let reference=notability::Reckoning::new(&whole,&content);
+        let actual=notability::Reckoning::new(&sealed,&content);
+        assert_eq!((0..whole.chronicle.len()).map(|at|actual.parts(at)).collect::<Vec<_>>(),(0..whole.chronicle.len()).map(|at|reference.parts(at)).collect::<Vec<_>>());
+        assert!(reference.parts(0).consequence>0);
+        assert_eq!(notability::top_stakes_events_by_person(&sealed,&content,&actual.scores()),notability::top_stakes_events_by_person(&whole,&content,&reference.scores()));
+        let ranked=notability::top_stakes_events_by_person(&sealed,&content,&[0,0,0,0,1000,1000]);
+        assert_eq!(ranked[0],BTreeSet::from([EventId(4)]));assert_eq!(ranked[1],BTreeSet::from([EventId(5)]));
+        let expected=couple::Couples::new(&whole,&content);let actual=couple::Couples::new(&sealed,&content);
+        assert_eq!(actual.wedding_before(PlayerId(0),PlayerId(1),SimTime(20)),expected.wedding_before(PlayerId(0),PlayerId(1),SimTime(20)));
+        let (expected,actual)=(expected.of(EventId(1)).unwrap(),actual.of(EventId(1)).unwrap());
+        assert_eq!((actual.dates,actual.hunts,&actual.heirs,actual.together),(expected.dates,expected.hunts,&expected.heirs,expected.together));
+        assert_eq!(actual.breaches.iter().map(|b|(b.event,b.at,b.unfaithful,b.lover)).collect::<Vec<_>>(),expected.breaches.iter().map(|b|(b.event,b.at,b.unfaithful,b.lover)).collect::<Vec<_>>());
+        assert_eq!((actual.dates,actual.breaches.len(),actual.together),(1,1,false));
+    }
     /// The lives as told, every event scored as a notable one.
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![1000;world.chronicle.len()])}
     /// Every highlight told, whatever it scored: for what is about who a line is told to and in what words.
