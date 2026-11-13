@@ -1,0 +1,839 @@
+diff --git a/crates/model/src/chronicle.rs b/crates/model/src/chronicle.rs
+index c9993afba..780985fc9 100644
+--- a/crates/model/src/chronicle.rs
++++ b/crates/model/src/chronicle.rs
+@@ -57,6 +57,18 @@ impl ChronicleLog {
+     pub fn reserve_exact(&mut self, additional: usize) { self.recent.reserve_exact(additional); }
+     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
+     pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None } }
++    /// An ordinal view of `held(..)`, including its segment gaps and excluding retained edits to sealed events.
++    /// Construction opens each selected segment in traversal order and can panic wherever collecting `held(..)` would.
++    pub fn positional_view(&self) -> ChroniclePositionalView<'_> { ChroniclePositionalView::new(self.held(..)) }
++    /// The sequence and source semantics that `unseal(); iter()` would expose.
++    /// A directly sealed log is reconstructed from held segments; all other logs,
++    /// including shared logs over sealed bases, retain their actual resident traversal.
++    pub fn unsealed_view(&self) -> UnsealedChronicleView<'_> {
++        match self.past {
++            Past::Sealed(_) => UnsealedChronicleView::Reconstructed(self.positional_view()),
++            _ => UnsealedChronicleView::Resident(ChroniclePositionalView::from_resident(self.iter())),
++        }
++    }
+     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {
+         match index.checked_sub(self.first_recent) {
+             Some(at) => self.recent.get(at),
+@@ -308,6 +320,91 @@ impl ChronicleReader<'_> {
+     }
+ }
+
++/// Ordinal access to a chronicle traversal, retaining at most one decoded segment.
++/// A held traversal opens every selected segment during construction, as collecting `held(..)` does.
++pub struct ChroniclePositionalView<'a> {
++    spans: Vec<PositionalSpan<'a>>,
++    len: usize,
++    opened: Option<(usize, Vec<ChronicleEvent>)>,
++}
++
++/// Whether literal unsealing reconstructs a log or leaves its resident traversal intact.
++pub enum UnsealedChronicleView<'a> {
++    Reconstructed(ChroniclePositionalView<'a>),
++    Resident(ChroniclePositionalView<'a>),
++}
++
++struct PositionalSpan<'a> { end: usize, source: PositionalSource<'a> }
++enum PositionalSource<'a> {
++    Segment { segment: &'a SealedSegment, from: usize },
++    Resident(&'a [ChronicleEvent]),
++}
++
++impl<'a> ChroniclePositionalView<'a> {
++    fn new(held: Held<'a>) -> Self {
++        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
++        view.append(held);
++        view
++    }
++
++    fn from_resident(events: Events<'a>) -> Self {
++        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
++        view.append_resident(events);
++        view
++    }
++
++    fn append(&mut self, held: Held<'a>) {
++        if let Some(base) = held.base { self.append(*base); }
++        for segment in held.segments {
++            let (from, to) = segment_offsets(segment, held.start, held.end);
++            let mut events = segment.open();
++            events.truncate(to);
++            events.drain(..from);
++            self.len += events.len();
++            self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Segment { segment, from } });
++        }
++        self.append_resident(held.resident);
++    }
++
++    fn append_resident(&mut self, events: Events<'a>) {
++        if !events.before_done {
++            self.append_slice(events.kept.as_slice());
++            self.append_slice(events.frozen.front.as_slice());
++            for chunk in events.frozen.chunks { self.append_slice(chunk); }
++            self.append_slice(events.frozen.back.as_slice());
++            if let Some(base) = events.base { self.append_resident(*base); }
++        }
++        self.append_slice(events.recent.as_slice());
++    }
++
++    fn append_slice(&mut self, events: &'a [ChronicleEvent]) {
++        if events.is_empty() { return; }
++        self.len += events.len();
++        self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Resident(events) });
++    }
++
++    /// Number of events yielded by the held traversal, which may differ from the log length.
++    pub fn len(&self) -> usize { self.len }
++    /// Whether the held traversal yields no events.
++    pub fn is_empty(&self) -> bool { self.len == 0 }
++    /// The event at a zero-based traversal ordinal, or `None` outside the traversal.
++    pub fn get(&mut self, ordinal: usize) -> Option<&ChronicleEvent> {
++        let at = self.spans.partition_point(|span| span.end <= ordinal);
++        let span = self.spans.get(at)?;
++        let offset = ordinal - if at == 0 { 0 } else { self.spans[at - 1].end };
++        match &span.source {
++            PositionalSource::Resident(events) => events.get(offset),
++            PositionalSource::Segment { segment, from } => {
++                if self.opened.as_ref().is_none_or(|(opened, _)| *opened != at) {
++                    self.opened = None;
++                    self.opened = Some((at, segment.open()));
++                }
++                self.opened.as_ref().unwrap().1.get(from + offset)
++            }
++        }
++    }
++}
++
+ #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+ pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, past: *const u8, len: usize }
+
+@@ -369,6 +466,9 @@ pub struct Held<'a> {
+     resident: Events<'a>,
+     remaining: usize,
+ }
++fn segment_offsets(segment: &SealedSegment, start: usize, end: usize) -> (usize, usize) {
++    (start.max(segment.first) - segment.first, end.min(segment.end()) - segment.first)
++}
+ impl<'a> Iterator for Held<'a> {
+     type Item = Cow<'a, ChronicleEvent>;
+     fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
+@@ -376,7 +476,7 @@ impl<'a> Iterator for Held<'a> {
+             if let Some(event) = self.base.as_mut().and_then(|base| base.next()) { break Some(event); }
+             if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
+             let Some(segment) = self.segments.next() else { break self.resident.next().map(Cow::Borrowed) };
+-            let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
++            let (from, to) = segment_offsets(segment, self.start, self.end);
+             self.opened = Vec::new().into_iter();
+             let mut events = segment.open();
+             events.truncate(to);
+@@ -444,6 +544,123 @@ mod tests {
+         for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+     }
+
++    fn compare_positional(log: &ChronicleLog) {
++        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
++        let mut view = log.positional_view();
++        assert_eq!(view.len(), expected.len());
++        assert_eq!(view.is_empty(), expected.is_empty());
++        for index in (0..=expected.len()).rev().chain(0..=expected.len()).chain([usize::MAX]) {
++            assert_eq!(view.get(index), expected.get(index), "ordinal {index}");
++        }
++    }
++
++    #[test]
++    fn positional_view_matches_held_across_storage_and_partial_shared_boundaries() {
++        compare_positional(&ChronicleLog::new());
++        let whole: ChronicleLog = vec![event(9, 0), event(1, 1), event(1, 0), event(0, 1)].into();
++        compare_positional(&whole);
++
++        let events: Vec<_> = (0..u32::try_from(CHUNK_EVENTS + 2).unwrap()).map(|id| event(id, 0)).collect();
++        let frozen = ChronicleLog::frozen(events.chunks(CHUNK_EVENTS).map(<[ChronicleEvent]>::to_vec));
++        let mut view = frozen.positional_view();
++        let expected: Vec<_> = frozen.held(..).map(Cow::into_owned).collect();
++        assert_eq!(view.len(), expected.len());
++        for index in [CHUNK_EVENTS + 1, 0, CHUNK_EVENTS - 1, CHUNK_EVENTS, CHUNK_EVENTS + 2] {
++            assert_eq!(view.get(index), expected.get(index));
++        }
++        for (index, event) in expected.iter().enumerate() { assert_eq!(view.get(index), Some(event)); }
++        let partial = ChronicleLog { first_recent: CHUNK_EVENTS - 2, past: Past::Shared(Arc::new(frozen)), recent: vec![event(3, 1)], ..ChronicleLog::default() };
++        let expected: Vec<_> = partial.held(..).map(Cow::into_owned).collect();
++        let mut view = partial.positional_view();
++        assert_eq!(view.len(), expected.len());
++        for index in [0, CHUNK_EVENTS - 3, CHUNK_EVENTS - 2, CHUNK_EVENTS - 1] { assert_eq!(view.get(index), expected.get(index)); }
++
++        let mut sealed = log(12);
++        sealed.seal(4, |event| event.id == EventId(1));
++        sealed.seal(9, |_| false);
++        sealed.kept[0].id = EventId(8);
++        sealed.kept[0].value = 999;
++        let snapshot = postcard::to_allocvec(&sealed).unwrap();
++        compare_positional(&sealed);
++        assert_ne!(sealed.reader().get(8), sealed.positional_view().get(8));
++        assert_eq!(postcard::to_allocvec(&sealed).unwrap(), snapshot);
++        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed)), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
++        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared)), recent: vec![event(2, 0)], ..ChronicleLog::default() };
++        compare_positional(&nested);
++    }
++
++    #[test]
++    fn unsealed_view_matches_literal_unseal_for_nested_shared_and_gaps() {
++        let mut sealed = log(12);
++        sealed.seal(4, |event| event.id == EventId(1));
++        sealed.seal(9, |_| false);
++        sealed.kept[0].value = 999;
++        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed.clone())), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
++        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared.clone())), recent: vec![event(2, 0)], ..ChronicleLog::default() };
++        for (log, reconstructs) in [(sealed, true), (shared, false), (nested, false), (log(4), false)] {
++            let mut literal = log.clone();
++            literal.unseal();
++            let expected: Vec<_> = literal.iter().cloned().collect();
++            let mut view = match log.unsealed_view() {
++                UnsealedChronicleView::Reconstructed(view) => { assert!(reconstructs); view }
++                UnsealedChronicleView::Resident(view) => { assert!(!reconstructs); view }
++            };
++            assert_eq!(view.len(), expected.len());
++            for at in (0..=expected.len()).rev() { assert_eq!(view.get(at), expected.get(at)); }
++        }
++    }
++
++    #[test]
++    fn positional_view_matches_held_with_gaps_and_malformed_event_ids() {
++        let segments = vec![
++            SealedSegment::seal(&[event(0, 0), event(7, 1), event(7, 0)]),
++            SealedSegment::seal(&[event(5, 0), event(2, 1), event(1, 0)]),
++        ];
++        let log = ChronicleLog { first_recent: 9, past: Past::Sealed(segments), recent: vec![event(0, 1)], ..ChronicleLog::default() };
++        compare_positional(&log);
++        let shared = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(log)), recent: vec![event(99, 0)], ..ChronicleLog::default() };
++        compare_positional(&shared);
++        let missing = ChronicleLog { first_recent: 9, past: Past::Sealed(Vec::new()), recent: vec![event(40, 0)], ..ChronicleLog::default() };
++        compare_positional(&missing);
++    }
++
++    #[test]
++    fn positional_view_opens_every_selected_segment_in_held_order_and_evicts() {
++        let mut log = log(10);
++        log.seal(3, |_| false);
++        log.seal(7, |_| false);
++        let mut view = log.positional_view();
++        assert!(view.opened.is_none());
++        assert_eq!(view.get(0), Some(&event(0, 0)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
++        assert_eq!(view.get(5), Some(&event(5, 1)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 4);
++        assert_eq!(view.get(0), Some(&event(0, 0)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
++        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
++        let mut random = 17usize;
++        for _ in 0..100 {
++            random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
++            let index = random % (expected.len() + 1);
++            assert_eq!(view.get(index), expected.get(index));
++        }
++
++        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
++        segments[0].compressed = Arc::from(&b"bad"[..]);
++        segments[1].events += 1;
++        let panic_text = |failure: Box<dyn std::any::Any + Send>| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap();
++        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
++        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
++        assert_eq!(panic_text(held), panic_text(view));
++        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
++        segments[0] = SealedSegment::seal(&[event(0, 0), event(1, 1), event(2, 0)]);
++        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
++        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
++        assert_eq!(panic_text(held), panic_text(view));
++        let partial = ChronicleLog { first_recent: 3, past: Past::Shared(Arc::new(log)), recent: Vec::new(), ..ChronicleLog::default() };
++        compare_positional(&partial);
++    }
++
+     #[test]
+     fn sealed_bulk_frames_record_size_and_match_stream_decoding() {
+         let large: Vec<u8> = (0..2_000_000u32).map(|value| (value.wrapping_mul(37) >> 7) as u8).collect();
+diff --git a/crates/sim/src/bridge.rs b/crates/sim/src/bridge.rs
+index 3b123663c..e433e67ba 100644
+--- a/crates/sim/src/bridge.rs
++++ b/crates/sim/src/bridge.rs
+@@ -834,7 +834,8 @@ impl World {
+     fn ordinary_fights(&self)->usize {self.fights.iter().filter(|fight|fight.boss.is_none()).count()}
+
+     pub(crate) fn validate_fights(&self)->Result<(),String> {self.validate_fights_with(&mut ReplayKeys::new(&self.battle))}
+-    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {
++    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {self.validate_fights_with_chronicle(replays,&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_fights_with_chronicle(&self,replays:&mut ReplayKeys,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
+         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
+         let mut checked=self.replay_checks.lock();
+@@ -866,7 +867,7 @@ impl World {
+                 }) {return Err("kept fight reward receipt violated".into());}
+             }
+             for &id in &fight.events {
+-                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
++                if !chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
+             }
+             let key=replays.fight_key(fight);
+             let dead=match checked.fights.binary_search_by_key(&key,|(held,_)|*held) {
+@@ -880,7 +881,7 @@ impl World {
+                 },
+             };
+             passed.push((key,dead));
+-            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
++            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(chronicle.get(id.index()).expect("validated fight event").kind)==Some(ChronicleName::Death)).count();
+             if dead!=recorded {return Err("kept fight death receipts violated".into());}
+         }
+         passed.sort_unstable();
+diff --git a/crates/sim/src/combat.rs b/crates/sim/src/combat.rs
+index 68523a7a8..02fea50d8 100644
+--- a/crates/sim/src/combat.rs
++++ b/crates/sim/src/combat.rs
+@@ -1116,6 +1116,13 @@ pub(crate) mod tests {
+         assert_eq!(again.state_digest,fight.digest);
+         assert!(again.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Died {actor,..} if actor==ActorId(0))));
+         world.validate_invariants().unwrap();
++        let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++        assert_eq!(literal.validate_fights(),Ok(()));
++        assert_eq!(sealed.validate_fights_with_chronicle(&mut crate::bridge::ReplayKeys::new(&sealed.battle),&view),literal.validate_fights());
++        assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+         // A fight that passed once is resolved again when its record changes, and its death
+         // receipts are counted against the chronicle on every validation.
+         let mut changed=world.clone();changed.fights[0].digest[0]^=1;
+diff --git a/crates/sim/src/crime.rs b/crates/sim/src/crime.rs
+index de6233eb9..a18f1d2c4 100644
+--- a/crates/sim/src/crime.rs
++++ b/crates/sim/src/crime.rs
+@@ -474,16 +474,17 @@ impl World {
+         let accused=self.accusations_by(id).iter().map(|index|&self.crimes.accusations[usize::try_from(*index).expect("accusations fit")]).filter(|entry|entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
+         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
+     }
+-    pub fn validate_crime(&self)->Result<(),String> {
++    pub fn validate_crime(&self)->Result<(),String> {self.validate_crime_with_len(self.chronicle.len())}
++    pub(crate) fn validate_crime_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime attempt ownership is invalid".into());}
+         if self.players.iter().any(|person|person.renown.harmed_at>self.time) {return Err("criminal mark is dated in the future".into());}
+
+         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime action days are invalid".into());}
+-        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=self.chronicle.len()||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
+-        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=self.chronicle.len()||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
+-        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=self.chronicle.len()||accusation.withdrawn.is_some_and(|event|event.index()>=self.chronicle.len()) {return Err("accusation evidence references are invalid".into());}}
+-        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=self.chronicle.len() {return Err("bribe evidence references are invalid".into());}}
+-        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=self.chronicle.len() {return Err("bounty references are invalid".into());}}
++        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=chronicle_len||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
++        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=chronicle_len||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
++        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=chronicle_len||accusation.withdrawn.is_some_and(|event|event.index()>=chronicle_len) {return Err("accusation evidence references are invalid".into());}}
++        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=chronicle_len {return Err("bribe evidence references are invalid".into());}}
++        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=chronicle_len {return Err("bounty references are invalid".into());}}
+         Ok(())
+     }
+ }
+diff --git a/crates/sim/src/expedition.rs b/crates/sim/src/expedition.rs
+index d3e65f2c5..9b147cbce 100644
+--- a/crates/sim/src/expedition.rs
++++ b/crates/sim/src/expedition.rs
+@@ -439,7 +439,8 @@ impl World {
+         }
+     }
+
+-    pub(crate) fn validate_expeditions(&self)->Result<(),String> {
++    pub(crate) fn validate_expeditions(&self)->Result<(),String> {self.validate_expeditions_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_expeditions_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let rules=self.content.expeditions;
+         if self.told.len()>usize::from(rules.told)||self.told.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("told expeditions exceed their budget or are out of order".into());}
+         if self.expeditions.iter().zip(self.expeditions.iter().skip(1)).any(|(earlier,later)|earlier.id>=later.id)||self.expeditions.iter().any(|expedition|expedition.id.0>=self.expedition_count) {return Err("expeditions are out of order or ahead of their count".into());}
+@@ -464,7 +465,7 @@ impl World {
+                     let sound=match entry.what {
+                         Logged::Fight {fight,place,monster,..}=>fight.0<self.fight_count&&place.index()<self.locations.len()&&monster.index()<self.content.monsters.len(),
+                         // What happened to people of two outings at once is stamped with the first's and is a line in both.
+-                        Logged::Event {event,..}=>self.chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
++                        Logged::Event {event,..}=>chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
+                     };
+                     if !sound||entry.time<expedition.started||expedition.ended.is_some_and(|ended|entry.time>ended) {return Err("expedition log entry violated".into());}
+                 }
+diff --git a/crates/sim/src/expedition/tests.rs b/crates/sim/src/expedition/tests.rs
+index 6d6272c51..8a1309f4a 100644
+--- a/crates/sim/src/expedition/tests.rs
++++ b/crates/sim/src/expedition/tests.rs
+@@ -47,6 +47,14 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
+     let open=world.expeditions[0].clone();
+     assert!(open.open()&&open.detail.is_some()&&open.returned().next().is_none());
+     world.validate_invariants().unwrap();
++    assert!(open.detail.as_ref().unwrap().log.iter().any(|entry|matches!(entry.what,Logged::Event {..})));
++    let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++    let mut literal=sealed.clone();literal.chronicle.unseal();
++    let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++    let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++    assert_eq!(literal.validate_expeditions(),Ok(()));
++    assert_eq!(sealed.validate_expeditions_with_chronicle(&view),literal.validate_expeditions());
++    assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+     // Something found on it, so that it is worth keeping once it is over.
+     world.expeditions[0].tally.finds=1;
+     act(&mut world,P,Action::Travel {to:TOWN});
+diff --git a/crates/sim/src/life.rs b/crates/sim/src/life.rs
+index 1282d77ba..574070daf 100644
+--- a/crates/sim/src/life.rs
++++ b/crates/sim/src/life.rs
+@@ -95,10 +95,11 @@ impl World {
+     pub fn week_begins(&self)->bool {self.time.day()==calendar_week(self.time)*7}
+     /// What daily life shows of a place to someone standing in it.
+     pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player),game:self.observe_game(player),counters:self.observe_counters_here(player),tavern:self.observe_tavern_here(player),songs:self.observe_songs_here(player),soup_kitchens:self.observe_soup_kitchens(player)}}
+-    pub(crate) fn validate_life(&self)->Result<(),String> {
+-        self.validate_making()?;
++    pub(crate) fn validate_life(&self)->Result<(),String> {self.validate_life_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_life_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
++        self.validate_making_with_len(chronicle.len())?;
+         self.validate_crafting()?;
+-        self.validate_larder()?;
++        self.validate_larder_with_len(chronicle.len())?;
+         self.validate_sittings()?;
+         self.validate_cook_offs()?;
+         self.validate_countryside_state()?;
+@@ -107,7 +108,7 @@ impl World {
+         self.validate_home()?;
+         self.validate_taverns()?;
+         self.validate_apothecary()?;
+-        self.validate_lots()?;
++        self.validate_lots_with_len(chronicle.len())?;
+         self.validate_garden_state()?;
+         self.validate_medicine()?;
+         self.validate_counters()?;
+@@ -115,9 +116,9 @@ impl World {
+         self.validate_served()?;
+         self.validate_houses()?;
+         self.validate_bad_servings()?;
+-        self.validate_patronage()?;
++        self.validate_patronage_with_len(chronicle.len())?;
+         self.validate_whimsy()?;
+-        self.validate_leisure()
++        self.validate_leisure_with_chronicle(chronicle)
+     }
+ }
+
+diff --git a/crates/sim/src/life/larder.rs b/crates/sim/src/life/larder.rs
+index bafe9639e..3f96fb019 100644
+--- a/crates/sim/src/life/larder.rs
++++ b/crates/sim/src/life/larder.rs
+@@ -180,7 +180,8 @@ impl World {
+     }
+     /// What grows wild in the place, and the waters hidden in it.
+     pub(crate) fn explore_larder(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.explore_waters(player,location,episode);}
+-    pub(crate) fn validate_larder(&self)->Result<(),String> {
++    pub(crate) fn validate_larder(&self)->Result<(),String> {self.validate_larder_with_len(self.chronicle.len())}
++    pub(crate) fn validate_larder_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         for player in &self.players {
+             let pantry=&player.larder.pantry;
+             if pantry.len()>MAX_PANTRY||pantry.windows(2).any(|pair|(pair[0].kind,pair[0].grade)>=(pair[1].kind,pair[1].grade))||pantry.iter().any(|held|held.qty==0||!(1..=5).contains(&held.grade)||held.kind.index()>=self.content.items.len()) {return Err("pantry violated".into());}
+@@ -191,7 +192,7 @@ impl World {
+             if tally.fed_days>tally.days||tally.drunk_days>tally.drinks {return Err("larder tally violated".into());}
+             // Remembered meals are dishes of the pack told in the chronicle, with no gap before the oldest and no memory twice.
+             let remembered=&player.larder.remembered;
+-            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=self.chronicle.len())
++            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=chronicle_len)
+                 ||remembered.iter().flatten().enumerate().any(|(at,meal)|remembered.iter().flatten().skip(at+1).any(|other|(other.dish,other.memory)==(meal.dish,meal.memory))) {return Err("remembered meals violated".into());}
+         }
+         Ok(())
+diff --git a/crates/sim/src/life/leisure.rs b/crates/sim/src/life/leisure.rs
+index 21b30be59..54a11f2f7 100644
+--- a/crates/sim/src/life/leisure.rs
++++ b/crates/sim/src/life/leisure.rs
+@@ -682,11 +682,12 @@ impl World {
+         self.schedule(self.time,EventKind::Wake {player,generation});
+     }
+
+-    pub(crate) fn validate_leisure(&self)->Result<(),String> {
++    pub(crate) fn validate_leisure(&self)->Result<(),String> {self.validate_leisure_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_leisure_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let content=&self.content;
+         for player in &self.players {
+             let leisure=&player.nerve.leisure;
+-            self.validate_nerve(player.id)?;
++            self.validate_nerve_with_chronicle(player.id,chronicle)?;
+             if leisure.recent.len()>RECENT_PASTIMES||leisure.recent.iter().any(|had|had.pastime.index()>=content.pastimes.len()||had.day>self.time.day()) {return Err("remembered pastimes violated".into());}
+             if leisure.earning.windows(2).any(|pair|pair[0].rule>=pair[1].rule)||leisure.earning.iter().any(|entry|usize::from(entry.rule)>=content.lifestyles.len()||entry.last_day>self.time.day()) {return Err("lifestyle counts violated".into());}
+             if leisure.lifestyle.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("lifestyle traits out of order".into());}
+diff --git a/crates/sim/src/life/lots.rs b/crates/sim/src/life/lots.rs
+index deae565f2..3f980469f 100644
+--- a/crates/sim/src/life/lots.rs
++++ b/crates/sim/src/life/lots.rs
+@@ -192,8 +192,9 @@ impl World {
+             self.record(receipt,location);
+         }
+     }
+-    pub(crate) fn validate_lots(&self)->Result<(),String> {
+-        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=self.chronicle.len()||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
++    pub(crate) fn validate_lots(&self)->Result<(),String> {self.validate_lots_with_len(self.chronicle.len())}
++    pub(crate) fn validate_lots_with_len(&self,chronicle_len:usize)->Result<(),String> {
++        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=chronicle_len||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
+         for player in &self.players {
+             let lots=&player.larder.lots;
+             if lots.len()>MAX_LOTS_HELD||lots.windows(2).any(|pair|pair[0].lot>=pair[1].lot)||lots.iter().any(|known|known.qty==0||known.lot.index()>=self.lots.len()) {return Err("lots held violated".into());}
+diff --git a/crates/sim/src/life/making.rs b/crates/sim/src/life/making.rs
+index 9f73b0281..47941be3d 100644
+--- a/crates/sim/src/life/making.rs
++++ b/crates/sim/src/life/making.rs
+@@ -174,18 +174,19 @@ impl World {
+     pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);self.batches_after_death(dead);}
+     /// The chests a search of the place may find, and whatever else lies about it.
+     pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
+-    pub(crate) fn validate_making(&self)->Result<(),String> {
++    pub(crate) fn validate_making(&self)->Result<(),String> {self.validate_making_with_len(self.chronicle.len())}
++    pub(crate) fn validate_making_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         for player in &self.players {
+             let known=&player.making.recipes;
+             if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
+             if player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
+             // What family handed down is a known home recipe, once each, told in the chronicle, within the bound.
+             let handed=&player.making.handed;
+-            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=self.chronicle.len()
++            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=chronicle_len
+                 ||known.binary_search(&entry.recipe).is_err()||!self.content.home_recipe(&self.content.recipes[entry.recipe.index()])||handed[..at].iter().any(|earlier|earlier.recipe==entry.recipe)) {return Err("handed-down recipes violated".into());}
+         }
+         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
+-        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=self.chronicle.len()||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
++        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=chronicle_len||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
+         self.validate_apprenticeships()
+     }
+     /// Checks that `id` can begin making now and says how many minutes it takes.
+diff --git a/crates/sim/src/life/nerve.rs b/crates/sim/src/life/nerve.rs
+index 02ee771a6..9a53af5e1 100644
+--- a/crates/sim/src/life/nerve.rs
++++ b/crates/sim/src/life/nerve.rs
+@@ -601,6 +601,14 @@ mod tests {
+         for id in [P,Q] {assert!(world.players[id.index()].nerve.stress<50);assert_eq!(world.players[id.index()].nerve.leisure.mourning_until,7);}
+         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)));
+         world.ledger.validate(&world.ledger_holdings()).unwrap();
++        let mut sealed=world.clone();
++        sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++        assert_eq!(literal.validate_nerve(P),Ok(()));
++        assert_eq!(sealed.validate_nerve_with_chronicle(P,&view),literal.validate_nerve(P));
++        assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+     }
+     #[test]
+     fn authored_social_episode_duration_completes_a_paid_wake() {
+@@ -738,14 +746,15 @@ impl World {
+ }
+
+ impl World {
+-    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {
++    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {self.validate_nerve_with_chronicle(id,&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_nerve_with_chronicle(&self,id:PlayerId,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let player=&self.players[id.index()];let course=&player.nerve.course;
+         if !self.content.nerve.levels.is_empty()&&player.nerve.stress>100 {return Err("stress leaves its 0..100 scale".into());}
+         if course.armed&!31!=0||course.highest>5||course.dungeon_strain_remainder>=60_000||course.marks.len()>self.content.nerve_entries.len()*3||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
+-        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||self.chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
+-        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=self.chronicle.len()||loss.supported.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
++        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
++        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=chronicle.len()||loss.supported.is_some_and(|event|event.index()>=chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
+         for line in &course.recent {if line.minute>self.time.0||line.cause.is_some_and(|cause|cause.index()>=self.content.stress_causes.len()) {return Err("nerve ledger names an unknown source or future time".into());}}
+-        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=self.chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
++        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
+         Ok(())
+     }
+ }
+diff --git a/crates/sim/src/life/patronage.rs b/crates/sim/src/life/patronage.rs
+index 8219edcfc..d71b25775 100644
+--- a/crates/sim/src/life/patronage.rs
++++ b/crates/sim/src/life/patronage.rs
+@@ -204,14 +204,15 @@ impl World {
+     /// The kept meals ascend by diner, one a person, of people the world has, at no later day
+     /// than today; the reviews ascend by town and keeper, one a keeper on a board, at towns,
+     /// with stars of 1 to 5 and an event that tells them.
+-    pub(crate) fn validate_patronage(&self) -> Result<(), String> {
++    pub(crate) fn validate_patronage(&self) -> Result<(), String> {self.validate_patronage_with_len(self.chronicle.len())}
++    pub(crate) fn validate_patronage_with_len(&self,chronicle_len:usize)-> Result<(), String> {
+         let state = &self.patronage;
+         let today = self.time.day();
+         if state.visits.windows(2).any(|pair| pair[0].diner >= pair[1].diner) || state.visits.iter().any(|visit| visit.diner.index() >= self.players.len() || visit.keeper.index() >= self.players.len() || visit.day > today || visit.kind.index() >= self.content.items.len()) {
+             return Err("a kept counter meal is out of order or names what the world has not".into());
+         }
+         if state.reviews.windows(2).any(|pair| (pair[0].town, pair[0].keeper) >= (pair[1].town, pair[1].keeper)) || state.reviews.iter().any(|review| review.keeper.index() >= self.players.len() || review.critic.index() >= self.players.len()
+-            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= self.chronicle.len() || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
++            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= chronicle_len || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
+             return Err("a review on a notice board is out of order or names what the world has not".into());
+         }
+         Ok(())
+diff --git a/crates/sim/src/tests.rs b/crates/sim/src/tests.rs
+index 6356b599b..f0633fa29 100644
+--- a/crates/sim/src/tests.rs
++++ b/crates/sim/src/tests.rs
+@@ -732,8 +732,54 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
+     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
+     assert_eq!(restored.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
+     restored.validate_invariants().unwrap();
++    let compare=|label:&str, candidate:&World| {
++        let mut literal=candidate.clone();
++        literal.chronicle.unseal();
++        assert_eq!(candidate.validate_invariants_batch(),literal.validate_invariants(),"{label}");
++    };
++    let mut valid=world.clone();
++    valid.chronicle.seal(valid.chronicle.len(), |_| true);
++    compare("valid sealed",&valid);
++    let mut sparse=world.clone();
++    sparse.chronicle.seal(sparse.chronicle.len(), |_| false);
++    assert_eq!(sparse.validate_invariants_batch(),Ok(()));
++    compare("valid sealed with no resident events",&sparse);
++    let mut retained=valid.clone();
++    retained.chronicle[receipt.index()].actors.clear();
++    compare("retained edit",&retained);
++    let mut shared=retained.clone();
++    shared.chronicle=shared.chronicle.copy();
++    compare("shared retained edit",&shared);
++    let mut bad_cause=world.clone();
++    bad_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
++    bad_cause.chronicle.seal(bad_cause.chronicle.len(), |_| true);
++    let mut bad_event_cause=world.clone();
++    bad_event_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Event(later);
++    bad_event_cause.chronicle.seal(bad_event_cause.chronicle.len(), |_| false);
+     world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
+     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
++    let mut sealed=world.clone();
++    sealed.chronicle.seal(sealed.chronicle.len(), |_| true);
++    let mut literal=sealed.clone();
++    literal.chronicle.unseal();
++    assert_eq!(literal.validate_invariants(), Err("commitment receipt index disagrees with chronicle".into()));
++    assert_eq!(sealed.validate_invariants_batch(), literal.validate_invariants(), "batch must match literal unseal");
++    compare("invalid cause",&bad_cause);
++    let mut competing=bad_cause.clone();
++    competing.standing.commitments.get_mut(0).unwrap().receipt=Some(later);
++    let mut competing_literal=competing.clone();competing_literal.chronicle.unseal();
++    assert_eq!(competing_literal.validate_invariants(),Err("chronicle commitment cause has no earlier receipt".into()));
++    compare("cause precedes bad receipt",&competing);
++    compare("future event cause",&bad_event_cause);
++    let mut shared_bad=bad_cause.clone();
++    shared_bad.chronicle=shared_bad.chronicle.copy();
++    compare("shared invalid cause",&shared_bad);
++    let mut gap=world.clone();
++    let template=gap.chronicle[0].clone();
++    gap.chronicle=(0..9).map(|id| {let mut event=template.clone();event.id=EventId(if id==3 {5}else{id});event.time=SimTime(id);event}).collect::<Vec<_>>().into();
++    gap.chronicle.seal(3, |_| false);
++    gap.chronicle.seal(6, |_| false);
++    compare("segment gap",&gap);
+ }
+
+ #[test]
+diff --git a/crates/sim/src/violence.rs b/crates/sim/src/violence.rs
+index af665cc13..8ce97f584 100644
+--- a/crates/sim/src/violence.rs
++++ b/crates/sim/src/violence.rs
+@@ -288,11 +288,12 @@ impl World {
+     }
+
+     pub(crate) fn violence_holds_stress(&self,person:PlayerId)->bool {self.violence.guilt.binary_search(&person).is_ok()}
+-    pub(crate) fn validate_violence(&self)->Result<(),String> {
++    pub(crate) fn validate_violence(&self)->Result<(),String> {self.validate_violence_with_len(self.chronicle.len())}
++    pub(crate) fn validate_violence_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         let mut episodes:Vec<_>=self.violence.fights.iter().map(|fight|fight.episode).collect();episodes.sort();
+         if episodes.windows(2).any(|pair|pair[0]==pair[1]) {return Err("duplicate player violence episode".into());}
+         if self.violence.fights.windows(2).any(|pair|pair[0].fight>=pair[1].fight)||self.violence.guilt.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("player violence history or guilt ordering violated".into());}
+-        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=self.chronicle.len()||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
++        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=chronicle_len||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
+         if let Some(pending)=&self.violence.pending {if pending.battle.pair[0]>=pending.battle.pair[1]||pending.battle.pair.iter().any(|person|person.index()>=self.players.len()||!self.players[person.index()].is_alive())||!self.pending_battle.as_ref().is_some_and(|battle|battle.episode==pending.battle.episode&&battle.party==pending.battle.pair) {return Err("pending player fight is inconsistent".into());}}
+         Ok(())
+     }
+diff --git a/crates/sim/src/world.rs b/crates/sim/src/world.rs
+index 417feae4e..e8745b03b 100644
+--- a/crates/sim/src/world.rs
++++ b/crates/sim/src/world.rs
+@@ -13,6 +13,28 @@ use serde::{Deserialize, Serialize};
+ use crate::rng::{stream,RngTag};
+ pub use crate::state::*;
+
++pub(crate) struct ValidationChronicle<'a> {
++    log: &'a a2_model::chronicle::ChronicleLog,
++    reconstructed: Option<std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>>,
++}
++impl<'a> ValidationChronicle<'a> {
++    pub(crate) fn resident(log: &'a a2_model::chronicle::ChronicleLog) -> Self { Self { log, reconstructed: None } }
++    pub(crate) fn reconstructed(log: &'a a2_model::chronicle::ChronicleLog, view: a2_model::chronicle::ChroniclePositionalView<'a>) -> Self { Self { log, reconstructed: Some(std::cell::RefCell::new(view)) } }
++    pub(crate) fn len(&self) -> usize { self.reconstructed.as_ref().map_or_else(|| self.log.len(), |view| view.borrow().len()) }
++    pub(crate) fn get(&self, index: usize) -> Option<std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> {
++        match &self.reconstructed { Some(view) => view.borrow_mut().get(index).cloned().map(std::borrow::Cow::Owned), None => self.log.get(index).map(std::borrow::Cow::Borrowed) }
++    }
++    fn is_sealed(&self) -> bool { self.reconstructed.is_none() && self.log.is_sealed() }
++    fn first_recent(&self) -> usize { if self.reconstructed.is_some() { 0 } else { self.log.first_recent() } }
++    fn kept_in_order(&self) -> bool { self.reconstructed.is_some() || self.log.kept_in_order() }
++    fn resident_from(&self, from: usize) -> Box<dyn Iterator<Item=std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> + '_> {
++        match &self.reconstructed {
++            Some(_) => Box::new((from..self.len()).map(|index| self.get(index).expect("valid ordinal"))),
++            None => Box::new(self.log.resident_from(from).map(std::borrow::Cow::Borrowed)),
++        }
++    }
++}
++
+ pub const SAVE_FORMAT:u32=83;
+ /// The chronicle value of a thing changing hands, which says where it went: to someone
+ /// (the event then names them and, after them, whoever it left), to the ground of a
+@@ -966,13 +988,24 @@ impl World {
+         }).collect()
+     }
+     pub fn validate_invariants(&self)->Result<(),String> {self.validate_invariants_after(&mut ChronicleChecked::default())}
++    /// Validate the result of literal chronicle unsealing without retaining all events.
++    /// Shared and other unseal-noop histories use ordinary validation unchanged.
++    pub fn validate_invariants_batch(&self)->Result<(),String> {
++        match self.chronicle.unsealed_view() {
++            a2_model::chronicle::UnsealedChronicleView::Resident(_) => self.validate_invariants(),
++            a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => {
++                let chronicle=ValidationChronicle::reconstructed(&self.chronicle,view);
++                self.validate_invariants_from(ChronicleChecked::default(),&chronicle).map(|_| ())
++            }
++        }
++    }
+     /// `validate_invariants` for a caller that validated this world before, with `checked`,
+     /// and has only appended to its chronicle since, as a checkpoint writer following one world
+     /// does: the events checked then are not read again. A failure, or a chronicle shorter than
+     /// was checked, leaves `checked` empty, so the next validation reads the whole chronicle.
+     pub fn validate_invariants_after(&self,checked:&mut ChronicleChecked)->Result<(),String> {
+         let from=std::mem::take(checked);
+-        let reached=self.validate_invariants_from(from)?;
++        let reached=self.validate_invariants_from(from,&ValidationChronicle::resident(&self.chronicle))?;
+         *checked=reached;
+         Ok(())
+     }
+@@ -1017,21 +1050,21 @@ impl World {
+         }
+         Ok(())
+     }
+-    fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
++    fn validate_invariants_from(&self,checked:ChronicleChecked,chronicle:&ValidationChronicle<'_>)->Result<ChronicleChecked,String> {
+         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
+         self.validate_scene_presence()?;
+         self.validate_romances()?;
+-        self.validate_crime()?;
+-        self.validate_violence()?;
++        self.validate_crime_with_len(chronicle.len())?;
++        self.validate_violence_with_len(chronicle.len())?;
+         for person in &self.players {
+             let grounds=&person.mind.unproductive_training;
+             if grounds.len()>self.content.locations.len() || grounds.windows(2).any(|pair|pair[0].location>=pair[1].location)
+                 || grounds.iter().any(|ground|ground.location.index()>=self.content.locations.len() || ground.day>self.time.day()) {
+                 return Err("invalid subjective training-ground memory".into());
+             }
+-            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
++            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
+             person.incidents.validate(self.content.incidents.len())?;
+-            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
++            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
+             a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
+             let presumed_limit=usize::from(self.content.tuning.presumed_limit);
+             if person.relations.iter().any(|edge|edge.presumed.len()>presumed_limit||edge.presumed.windows(2).any(|pair|pair[0].key()>=pair[1].key())) {return Err("a relationship's presumed entries exceed their bound or are not in key order".into());}
+@@ -1044,13 +1077,13 @@ impl World {
+         self.validate_groups()?;
+         self.tallies.validate(self.content.bosses.len())?;
+         if self.goal_events.len()!=self.players.len()||self.career_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+-        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
+-        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
++        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
++        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
+         // Only receipts in the preceding prefix can justify a commitment cause.
+         // Keep its earliest time/ID pair so repeated causes do not rescan history,
+         // including when a malformed chronicle has receipts out of time order.
+         let ChronicleChecked {events:from,receipts:mut commitment_receipts,mut ahead}=checked;
+-        if from>self.chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
++        if from>chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
+         // The commitment history only grows: receipts found for commitments it did not yet hold
+         // count from when it does.
+         commitment_receipts.resize(self.standing.commitments.len().max(commitment_receipts.len()),None);
+@@ -1060,10 +1093,10 @@ impl World {
+         });
+         // Each kind's actor bounds, reckoned once rather than for each of its events.
+         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
+-        let first_recent=self.chronicle.first_recent();
+-        if from==0&&!self.chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
+-        let start=if self.chronicle.is_sealed() {from.max(first_recent)} else {from};
+-        for (index,event) in self.chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
++        let first_recent=chronicle.first_recent();
++        if from==0&&!chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
++        let start=if chronicle.is_sealed() {from.max(first_recent)} else {from};
++        for (index,event) in chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
+             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
+             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
+                 return Err("stress reading exceeds the meter storage domain".into());
+@@ -1075,11 +1108,11 @@ impl World {
+             for reason in &event.reasons {match &reason.reference {
+                 ReasonRef::Event(prior)=>{
+                     causes+=1;
+-                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
++                    if !schema.caused||prior.index()>=index||!(chronicle.is_sealed()&&prior.index()<first_recent&&chronicle.get(prior.index()).is_none()||chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                 },
+                 ReasonRef::Commitment(prior)=>{
+                     causes+=1;
+-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
++                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                 },
+                 _=>{},
+             }}
+@@ -1092,8 +1125,8 @@ impl World {
+                 }
+             }
+         }
+-        if !self.chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+-        let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
++        if !chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
++        let checked=ChronicleChecked {events:chronicle.len(),receipts:commitment_receipts,ahead};
+         self.money_conservation()?;
+         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
+         self.item_ownership()?;
+@@ -1104,16 +1137,16 @@ impl World {
+         for (index,p) in self.players.iter().enumerate() {
+             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
+             if let Some(id)=p.mind.intention.receipt() {
+-                let valid=self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
+-                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
++                let valid=chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
++                if !valid||p.mind.intention.as_ref().is_none_or(|intention|chronicle.get(id.index()).expect("validated event").second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
+             }
+             let goals=&self.goal_events[index];
+             if goals.iter().flatten().any(|(goal,id)|{
+-                self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
++                chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
+                     ||!p.mind.goals.iter().any(|active|active.kind==*goal)
+             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
+                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
+-            if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
++            if self.career_events[index].is_some_and(|id|chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
+             if let Some(activity)=&p.activity {
+                 let nominal=self.live_episodes.iter().find(|continuation|continuation.activity.id==activity.id).map_or(activity,|continuation|&continuation.activity);
+                 let minutes=nominal.ends.0.checked_sub(nominal.started.0).ok_or("activity ends before it starts")?;
+@@ -1127,14 +1160,14 @@ impl World {
+                 }
+                 if p.is_alive()&&activity.ends<self.time {return Err(format!("living player {} activity {:?} ended at {} before minute {}",p.id.0,activity.action,activity.ends.0,self.time.0));}
+                 let attribution=&activity.attribution;
+-                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
++                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
+             }
+             if p.is_alive()!=(p.body.hp>0) {return Err("life and HP disagree".into());}
+             // Everyone stands somewhere on every temperament axis; nothing else is a value.
+             let required_traits:Vec<_>=self.content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&!self.content.is_retired(def.id)).map(|def|def.id).collect();
+             if p.traits.len()!=required_traits.len()||p.base_traits.len()!=required_traits.len()||required_traits.iter().any(|id|!p.traits.contains_key(id)||!p.base_traits.contains_key(id)) {return Err("player trait set incomplete".into());}
+             if p.drift_week.len()>required_traits.len()||p.drift_week.keys().chain(p.trait_drift.keys()).chain(p.pending_drift.keys()).any(|id|!required_traits.contains(id))||p.drift_week_day>self.time.day() {return Err("trait drift history violated".into());}
+-            if let Some(shock)=&p.mind.recent_shock && (!self.chronicle.get(shock.event.index()).is_some_and(|event|event.time==shock.time&&event.actors==vec![p.id]&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
++            if let Some(shock)=&p.mind.recent_shock && (!chronicle.get(shock.event.index()).is_some_and(|event|event.time==shock.time&&event.actors==vec![p.id]&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
+             // What a person holds is checked before any limit that is read from it.
+             self.validate_conditions(p,&condition_ends)?;
+             crate::sheet::validate(&self.content,&p.sheet)?;
+@@ -1183,12 +1216,12 @@ impl World {
+         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
+         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
+         let mut replays=crate::bridge::ReplayKeys::from_fingerprint(self.replay_pack_fingerprint());
+-        self.validate_fights_with(&mut replays)?;
++        self.validate_fights_with_chronicle(&mut replays,chronicle)?;
+         self.validate_boss_carry()?;
+         self.validate_work_with(&mut replays)?;
+-        self.validate_life()?;
++        self.validate_life_with_chronicle(chronicle)?;
+         self.validate_floors()?;
+-        self.validate_expeditions()?;
++        self.validate_expeditions_with_chronicle(chronicle)?;
+         self.validate_dungeon()?;
+         self.validate_fame_history()?;
+         Ok(checked)
