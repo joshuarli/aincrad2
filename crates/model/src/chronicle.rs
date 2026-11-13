@@ -57,6 +57,18 @@ impl ChronicleLog {
     pub fn reserve_exact(&mut self, additional: usize) { self.recent.reserve_exact(additional); }
     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
     pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None } }
+    /// An ordinal view of `held(..)`, including its segment gaps and excluding retained edits to sealed events.
+    /// Construction opens each selected segment in traversal order and can panic wherever collecting `held(..)` would.
+    pub fn positional_view(&self) -> ChroniclePositionalView<'_> { ChroniclePositionalView::new(self.held(..)) }
+    /// The sequence and source semantics that `unseal(); iter()` would expose.
+    /// A directly sealed log is reconstructed from held segments; all other logs,
+    /// including shared logs over sealed bases, retain their actual resident traversal.
+    pub fn unsealed_view(&self) -> UnsealedChronicleView<'_> {
+        match self.past {
+            Past::Sealed(_) => UnsealedChronicleView::Reconstructed(self.positional_view()),
+            _ => UnsealedChronicleView::Resident(ChroniclePositionalView::from_resident(self.iter())),
+        }
+    }
     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {
         match index.checked_sub(self.first_recent) {
             Some(at) => self.recent.get(at),
@@ -308,6 +320,91 @@ impl ChronicleReader<'_> {
     }
 }
 
+/// Ordinal access to a chronicle traversal, retaining at most one decoded segment.
+/// A held traversal opens every selected segment during construction, as collecting `held(..)` does.
+pub struct ChroniclePositionalView<'a> {
+    spans: Vec<PositionalSpan<'a>>,
+    len: usize,
+    opened: Option<(usize, Vec<ChronicleEvent>)>,
+}
+
+/// Whether literal unsealing reconstructs a log or leaves its resident traversal intact.
+pub enum UnsealedChronicleView<'a> {
+    Reconstructed(ChroniclePositionalView<'a>),
+    Resident(ChroniclePositionalView<'a>),
+}
+
+struct PositionalSpan<'a> { end: usize, source: PositionalSource<'a> }
+enum PositionalSource<'a> {
+    Segment { segment: &'a SealedSegment, from: usize },
+    Resident(&'a [ChronicleEvent]),
+}
+
+impl<'a> ChroniclePositionalView<'a> {
+    fn new(held: Held<'a>) -> Self {
+        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
+        view.append(held);
+        view
+    }
+
+    fn from_resident(events: Events<'a>) -> Self {
+        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
+        view.append_resident(events);
+        view
+    }
+
+    fn append(&mut self, held: Held<'a>) {
+        if let Some(base) = held.base { self.append(*base); }
+        for segment in held.segments {
+            let (from, to) = segment_offsets(segment, held.start, held.end);
+            let mut events = segment.open();
+            events.truncate(to);
+            events.drain(..from);
+            self.len += events.len();
+            self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Segment { segment, from } });
+        }
+        self.append_resident(held.resident);
+    }
+
+    fn append_resident(&mut self, events: Events<'a>) {
+        if !events.before_done {
+            self.append_slice(events.kept.as_slice());
+            self.append_slice(events.frozen.front.as_slice());
+            for chunk in events.frozen.chunks { self.append_slice(chunk); }
+            self.append_slice(events.frozen.back.as_slice());
+            if let Some(base) = events.base { self.append_resident(*base); }
+        }
+        self.append_slice(events.recent.as_slice());
+    }
+
+    fn append_slice(&mut self, events: &'a [ChronicleEvent]) {
+        if events.is_empty() { return; }
+        self.len += events.len();
+        self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Resident(events) });
+    }
+
+    /// Number of events yielded by the held traversal, which may differ from the log length.
+    pub fn len(&self) -> usize { self.len }
+    /// Whether the held traversal yields no events.
+    pub fn is_empty(&self) -> bool { self.len == 0 }
+    /// The event at a zero-based traversal ordinal, or `None` outside the traversal.
+    pub fn get(&mut self, ordinal: usize) -> Option<&ChronicleEvent> {
+        let at = self.spans.partition_point(|span| span.end <= ordinal);
+        let span = self.spans.get(at)?;
+        let offset = ordinal - if at == 0 { 0 } else { self.spans[at - 1].end };
+        match &span.source {
+            PositionalSource::Resident(events) => events.get(offset),
+            PositionalSource::Segment { segment, from } => {
+                if self.opened.as_ref().is_none_or(|(opened, _)| *opened != at) {
+                    self.opened = None;
+                    self.opened = Some((at, segment.open()));
+                }
+                self.opened.as_ref().unwrap().1.get(from + offset)
+            }
+        }
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, past: *const u8, len: usize }
 
@@ -369,6 +466,9 @@ pub struct Held<'a> {
     resident: Events<'a>,
     remaining: usize,
 }
+fn segment_offsets(segment: &SealedSegment, start: usize, end: usize) -> (usize, usize) {
+    (start.max(segment.first) - segment.first, end.min(segment.end()) - segment.first)
+}
 impl<'a> Iterator for Held<'a> {
     type Item = Cow<'a, ChronicleEvent>;
     fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
@@ -376,7 +476,7 @@ impl<'a> Iterator for Held<'a> {
             if let Some(event) = self.base.as_mut().and_then(|base| base.next()) { break Some(event); }
             if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
             let Some(segment) = self.segments.next() else { break self.resident.next().map(Cow::Borrowed) };
-            let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
+            let (from, to) = segment_offsets(segment, self.start, self.end);
             self.opened = Vec::new().into_iter();
             let mut events = segment.open();
             events.truncate(to);
@@ -442,6 +542,129 @@ mod tests {
         let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
         let mut reader = log.reader();
         for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+    }
+
+    fn compare_positional(log: &ChronicleLog) {
+        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
+        let mut view = log.positional_view();
+        assert_eq!(view.len(), expected.len());
+        assert_eq!(view.is_empty(), expected.is_empty());
+        for index in (0..=expected.len()).rev().chain(0..=expected.len()).chain([usize::MAX]) {
+            assert_eq!(view.get(index), expected.get(index), "ordinal {index}");
+        }
+    }
+
+    #[test]
+    fn positional_view_matches_held_across_storage_and_partial_shared_boundaries() {
+        compare_positional(&ChronicleLog::new());
+        let whole: ChronicleLog = vec![event(9, 0), event(1, 1), event(1, 0), event(0, 1)].into();
+        compare_positional(&whole);
+
+        let events: Vec<_> = (0..u32::try_from(CHUNK_EVENTS + 2).unwrap()).map(|id| event(id, 0)).collect();
+        let frozen = ChronicleLog::frozen(events.chunks(CHUNK_EVENTS).map(<[ChronicleEvent]>::to_vec));
+        let mut view = frozen.positional_view();
+        let expected: Vec<_> = frozen.held(..).map(Cow::into_owned).collect();
+        assert_eq!(view.len(), expected.len());
+        for index in [CHUNK_EVENTS + 1, 0, CHUNK_EVENTS - 1, CHUNK_EVENTS, CHUNK_EVENTS + 2] {
+            assert_eq!(view.get(index), expected.get(index));
+        }
+        for (index, event) in expected.iter().enumerate() { assert_eq!(view.get(index), Some(event)); }
+        let partial = ChronicleLog { first_recent: CHUNK_EVENTS - 2, past: Past::Shared(Arc::new(frozen)), recent: vec![event(3, 1)], ..ChronicleLog::default() };
+        let expected: Vec<_> = partial.held(..).map(Cow::into_owned).collect();
+        let mut view = partial.positional_view();
+        assert_eq!(view.len(), expected.len());
+        for index in [0, CHUNK_EVENTS - 3, CHUNK_EVENTS - 2, CHUNK_EVENTS - 1] { assert_eq!(view.get(index), expected.get(index)); }
+
+        let mut sealed = log(12);
+        sealed.seal(4, |event| event.id == EventId(1));
+        sealed.seal(9, |_| false);
+        sealed.kept[0].id = EventId(8);
+        sealed.kept[0].value = 999;
+        let snapshot = postcard::to_allocvec(&sealed).unwrap();
+        compare_positional(&sealed);
+        assert_ne!(sealed.reader().get(8), sealed.positional_view().get(8));
+        assert_eq!(postcard::to_allocvec(&sealed).unwrap(), snapshot);
+        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed)), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
+        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared)), recent: vec![event(2, 0)], ..ChronicleLog::default() };
+        compare_positional(&nested);
+    }
+
+    #[test]
+    fn unsealed_view_matches_literal_unseal_for_nested_shared_and_gaps() {
+        let mut sealed = log(12);
+        sealed.seal(4, |event| event.id == EventId(1));
+        sealed.seal(9, |_| false);
+        sealed.kept[0].value = 999;
+        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed.clone())), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
+        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared.clone())), recent: vec![event(2, 0)], ..ChronicleLog::default() };
+        for (log, reconstructs) in [(sealed, true), (shared, false), (nested, false), (log(4), false)] {
+            let mut literal = log.clone();
+            literal.unseal();
+            let expected: Vec<_> = literal.iter().cloned().collect();
+            let mut view = match log.unsealed_view() {
+                UnsealedChronicleView::Reconstructed(view) => { assert!(reconstructs); view }
+                UnsealedChronicleView::Resident(view) => { assert!(!reconstructs); view }
+            };
+            assert_eq!(view.len(), expected.len());
+            for at in (0..=expected.len()).rev() { assert_eq!(view.get(at), expected.get(at)); }
+        }
+    }
+
+    #[test]
+    fn positional_view_matches_held_with_gaps_and_malformed_event_ids() {
+        let segments = vec![
+            SealedSegment::seal(&[event(0, 0), event(7, 1), event(7, 0)]),
+            SealedSegment::seal(&[event(5, 0), event(2, 1), event(1, 0)]),
+        ];
+        let log = ChronicleLog { first_recent: 9, past: Past::Sealed(segments), recent: vec![event(0, 1)], ..ChronicleLog::default() };
+        compare_positional(&log);
+        let shared = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(log)), recent: vec![event(99, 0)], ..ChronicleLog::default() };
+        compare_positional(&shared);
+        let missing = ChronicleLog { first_recent: 9, past: Past::Sealed(Vec::new()), recent: vec![event(40, 0)], ..ChronicleLog::default() };
+        compare_positional(&missing);
+    }
+
+    #[test]
+    fn positional_view_opens_every_selected_segment_in_held_order_and_evicts() {
+        let mut log = log(10);
+        log.seal(3, |_| false);
+        log.seal(7, |_| false);
+        let mut view = log.positional_view();
+        assert!(view.opened.is_none());
+        assert_eq!(view.get(0), Some(&event(0, 0)));
+        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
+        assert_eq!(view.get(5), Some(&event(5, 1)));
+        assert_eq!(view.opened.as_ref().unwrap().1.len(), 4);
+        assert_eq!(view.get(0), Some(&event(0, 0)));
+        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
+        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
+        let mut random = 17usize;
+        for _ in 0..100 {
+            random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let index = random % (expected.len() + 1);
+            assert_eq!(view.get(index), expected.get(index));
+        }
+
+        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
+        segments[0].compressed = Arc::from(&b"bad"[..]);
+        segments[1].events += 1;
+        let panic_text = |failure: Box<dyn std::any::Any + Send>| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap();
+        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
+        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
+        let literal = std::panic::catch_unwind(|| { let mut literal = log.clone(); literal.unseal(); }).unwrap_err();
+        let expected = panic_text(held);
+        assert_eq!(expected, panic_text(view));
+        assert_eq!(expected, panic_text(literal));
+        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
+        segments[0] = SealedSegment::seal(&[event(0, 0), event(1, 1), event(2, 0)]);
+        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
+        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
+        let literal = std::panic::catch_unwind(|| { let mut literal = log.clone(); literal.unseal(); }).unwrap_err();
+        let expected = panic_text(held);
+        assert_eq!(expected, panic_text(view));
+        assert_eq!(expected, panic_text(literal));
+        let partial = ChronicleLog { first_recent: 3, past: Past::Shared(Arc::new(log)), recent: Vec::new(), ..ChronicleLog::default() };
+        compare_positional(&partial);
     }
 
     #[test]

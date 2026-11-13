@@ -732,8 +732,161 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
     assert_eq!(restored.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
     restored.validate_invariants().unwrap();
+    let compare=|label:&str, candidate:&World| {
+        let mut literal=candidate.clone();
+        literal.chronicle.unseal();
+        assert_eq!(candidate.validate_invariants_batch(),literal.validate_invariants(),"{label}");
+    };
+    let mut valid=world.clone();
+    valid.chronicle.seal(valid.chronicle.len(), |_| true);
+    compare("valid sealed",&valid);
+    let mut sparse=world.clone();
+    sparse.chronicle.seal(sparse.chronicle.len(), |_| false);
+    assert_eq!(sparse.validate_invariants_batch(),Ok(()));
+    compare("valid sealed with no resident events",&sparse);
+    let mut retained=valid.clone();
+    retained.chronicle[receipt.index()].actors.clear();
+    compare("retained edit",&retained);
+    let mut shared=retained.clone();
+    shared.chronicle=shared.chronicle.copy();
+    compare("shared retained edit",&shared);
+    let mut bad_cause=world.clone();
+    bad_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
+    bad_cause.chronicle.seal(bad_cause.chronicle.len(), |_| true);
+    let mut bad_event_cause=world.clone();
+    bad_event_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Event(later);
+    bad_event_cause.chronicle.seal(bad_event_cause.chronicle.len(), |_| false);
     world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
+    let mut sealed=world.clone();
+    sealed.chronicle.seal(sealed.chronicle.len(), |_| true);
+    let mut literal=sealed.clone();
+    literal.chronicle.unseal();
+    assert_eq!(literal.validate_invariants(), Err("commitment receipt index disagrees with chronicle".into()));
+    assert_eq!(sealed.validate_invariants_batch(), literal.validate_invariants(), "batch must match literal unseal");
+    compare("invalid cause",&bad_cause);
+    let mut competing=bad_cause.clone();
+    competing.standing.commitments.get_mut(0).unwrap().receipt=Some(later);
+    let mut competing_literal=competing.clone();competing_literal.chronicle.unseal();
+    assert_eq!(competing_literal.validate_invariants(),Err("chronicle commitment cause has no earlier receipt".into()));
+    compare("cause precedes bad receipt",&competing);
+    compare("future event cause",&bad_event_cause);
+    let mut shared_bad=bad_cause.clone();
+    shared_bad.chronicle=shared_bad.chronicle.copy();
+    compare("shared invalid cause",&shared_bad);
+    let mut gap=world.clone();
+    let template=gap.chronicle[0].clone();
+    gap.chronicle=(0..9).map(|id| {let mut event=template.clone();event.id=EventId(if id==3 {5}else{id});event.time=SimTime(id);event}).collect::<Vec<_>>().into();
+    gap.chronicle.seal(3, |_| false);
+    gap.chronicle.seal(6, |_| false);
+    compare("segment gap",&gap);
+}
+
+#[test]
+fn reconstructed_causal_validation_matches_literal_unseal() {
+    let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+    let template_id=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
+    let template=world.chronicle[template_id.index()].clone();
+    world.chronicle=(0..12).map(|id| {
+        let mut event=template.clone();event.id=EventId(id);event.time=SimTime::ZERO;
+        event.reasons=if id>=5 {vec![Reason {reference:ReasonRef::Event(EventId(if id%2==0 {0}else{4})),weight:1000}]}else{Vec::new()};event
+    }).collect::<Vec<_>>().into();
+    let compare=|label:&str, candidate:&World, expected:Result<(),String>| {
+        assert_eq!(candidate.validate_invariants(),expected,"{label}: ordinary");
+        let mut sealed=candidate.clone();
+        sealed.chronicle.seal(4, |_| false);sealed.chronicle.seal(8, |_| false);sealed.chronicle.seal(12, |_| false);
+        let mut literal=sealed.clone();literal.chronicle.unseal();
+        assert_eq!(literal.validate_invariants(),expected,"{label}: literal");
+        assert_eq!(sealed.validate_invariants_batch(),expected,"{label}: batch");
+        let mut shared=sealed.clone();shared.chronicle=shared.chronicle.copy();
+        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
+        assert_eq!(shared.validate_invariants_batch(),shared_literal.validate_invariants(),"{label}: shared no-op");
+        assert_eq!(shared.validate_invariants_batch(),shared.validate_invariants(),"{label}: shared ordinary");
+    };
+    compare("alternating segments and equal times",&world,Ok(()));
+    let cause_error=|cause|Err(format!("chronicle `intention-change` event 6 cites cause {cause} without permission or a strictly earlier receipt"));
+    let mut future=world.clone();future.chronicle[6].reasons[0].reference=ReasonRef::Event(EventId(7));
+    compare("future cause",&future,cause_error(7));
+    let mut missing=world.clone();missing.chronicle[6].reasons[0].reference=ReasonRef::Event(EventId(u32::MAX));
+    compare("missing cause",&missing,cause_error(u32::MAX));
+    let mut time=world.clone();time.chronicle[0].time=SimTime(1);
+    compare("later source time",&time,Err("chronicle `intention-change` event 6 cites cause 0 without permission or a strictly earlier receipt".into()));
+    let mut too_many=world.clone();too_many.chronicle[6].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1000};9];
+    compare("cause limit",&too_many,Err("chronicle has more than eight direct causes".into()));
+    let mut identity=future.clone();identity.chronicle[2].id=EventId(99);
+    compare("identity precedes cause",&identity,Err("chronicle identity or actor reference violated".into()));
+    let mut cause_first=future.clone();cause_first.chronicle[9].id=EventId(99);
+    compare("cause precedes identity",&cause_first,cause_error(7));
+}
+
+#[test]
+fn reconstructed_player_references_match_literal_and_shared_validation() {
+    let mut content=persistent_plan_fixture();
+    content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:256});
+    for name in ["near-death","wealth-loss"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:shipped_schema(name),consequences:shipped_consequences(name)});}
+    let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+    let who=PlayerId(0);let place=LocationId(0);
+    let career=world.record(Receipt::CareerChange {who,career:CareerId(0)},place);
+    let wrong=world.record(Receipt::WrongBeliefUse {user:who,what:crate::FactKey {kind:FactKindId(0),a:0,b:0},actual:1,believed:0},place);
+    let goal=world.record(Receipt::GoalAdopted {seeker:who,goal:GoalKindId(0)},place);
+    let intention=world.record(Receipt::IntentionChange {planner:who,active:1,method:Some(MethodId(0))},place);
+    let harm=world.record(Receipt::MisinformationHarm {victim:who,damage:1},place);
+    let shock=world.record(Receipt::NearDeath {survivor:who,hp_share:1},place);
+    world.career_events[0]=Some(career);world.goal_events[0][0]=Some((GoalKindId(0),goal));
+    world.players[0].mind.goals.push(GoalStatus {kind:GoalKindId(0),origin:GoalOrigin::Career(CareerId(0)),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
+    world.players[0].mind.intention=Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:Default::default(),last_step_at:SimTime::ZERO,assumptions:Default::default(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Default::default()}).into();
+    world.players[0].mind.intention.record_adoption(intention);
+    world.players[0].mind.recent_shock=Some(ShockStatus {event:shock,time:SimTime::ZERO});
+    world.players[0].activity=Some(crate::state::Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime::ZERO,ends:SimTime(30),attribution:crate::state::EpisodeAttribution {known:true,injured:true,harm:Some(harm),wrong_belief_causes:vec![wrong]},expedition:None});
+    let compare=|label:&str,candidate:&World,expected:Result<(),String>| {
+        assert_eq!(candidate.validate_invariants(),expected,"{label}: ordinary");
+        let mut sealed=candidate.clone();
+        sealed.chronicle.seal(2, |_| true);sealed.chronicle.seal(4, |_| true);sealed.chronicle.seal(6, |_| true);
+        let mut literal=sealed.clone();literal.chronicle.unseal();
+        assert_eq!(literal.validate_invariants(),expected,"{label}: literal");
+        assert_eq!(sealed.validate_invariants_batch(),expected,"{label}: batch");
+        let mut shared=sealed.clone();shared.chronicle=shared.chronicle.copy();
+        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
+        assert_eq!(shared.validate_invariants_batch(),shared_literal.validate_invariants(),"{label}: shared literal");
+        assert_eq!(shared.validate_invariants_batch(),shared.validate_invariants(),"{label}: shared ordinary");
+    };
+    compare("valid references in three segments",&world,Ok(()));
+    let mut duplicate=world.clone();duplicate.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes.push(wrong);
+    compare("duplicate referenced position",&duplicate,Ok(()));
+    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),EventId(u32::MAX)));
+    compare("missing goal",&invalid,Err("active goal event references violated".into()));
+    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),career));
+    compare("wrong goal kind",&invalid,Err("active goal event references violated".into()));
+    let mut invalid=world.clone();invalid.chronicle[goal.index()].value=1;
+    compare("wrong goal value",&invalid,Err("active goal event references violated".into()));
+    let mut invalid=world.clone();invalid.chronicle[goal.index()].actors=vec![PlayerId(1)];
+    compare("wrong goal actor",&invalid,Err("active goal event references violated".into()));
+    let mut invalid=world.clone();invalid.career_events[0]=Some(goal);
+    compare("wrong career kind",&invalid,Err("player 0 career event does not name their career change".into()));
+    let mut invalid=world.clone();invalid.players[0].mind.intention.record_adoption(goal);
+    compare("wrong intention kind",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",goal.0)));
+    let mut invalid=world.clone();invalid.chronicle[intention.index()].second=Some(1);
+    compare("wrong intention method",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",intention.0)));
+    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes=vec![goal];
+    compare("wrong attribution kind",&invalid,Err("episode attribution violated".into()));
+    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes=vec![wrong;10_000];
+    compare("oversized attribution",&invalid,Err("episode attribution violated".into()));
+    invalid.money_initial+=1;
+    compare("ledger before oversized attribution",&invalid,Err("money conservation violated".into()));
+    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.harm=Some(wrong);
+    compare("wrong harm kind",&invalid,Err("episode attribution violated".into()));
+    let mut invalid=world.clone();invalid.chronicle[harm.index()].actors=vec![PlayerId(1)];
+    compare("wrong harm actor",&invalid,Err("episode attribution violated".into()));
+    let mut invalid=world.clone();invalid.players[0].mind.recent_shock.as_mut().unwrap().time=SimTime(1);
+    compare("wrong shock time",&invalid,Err("own shock reference violated".into()));
+    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),career));invalid.career_events[0]=Some(goal);
+    compare("goal before career",&invalid,Err("active goal event references violated".into()));
+    let mut invalid=world.clone();invalid.players[0].mind.intention.record_adoption(goal);invalid.goal_events[0][0]=Some((GoalKindId(0),career));
+    compare("intention before goal",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",goal.0)));
+    let mut invalid=world.clone();invalid.chronicle[wrong.index()].id=EventId(99);invalid.goal_events[0][0]=Some((GoalKindId(0),career));
+    compare("chronicle before player",&invalid,Err("chronicle identity or actor reference violated".into()));
+    let mut invalid=world.clone();invalid.money_initial+=1;invalid.goal_events[0][0]=Some((GoalKindId(0),career));
+    compare("ledger before player",&invalid,Err("money conservation violated".into()));
 }
 
 #[test]

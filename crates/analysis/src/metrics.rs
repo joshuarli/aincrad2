@@ -30,6 +30,7 @@ struct TownStayers {
 }
 
 struct EarnedEvidence {
+    reconstructed_len:Option<usize>,
     earned:Option<a2_base::ids::ChronicleKindId>,
     positions:Option<Vec<Option<bool>>>,
 }
@@ -38,15 +39,26 @@ impl EarnedEvidence {
     fn new(world:&World,content:&Content)->Self {
         let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
         let eligible=!content.pastimes.is_empty()&&world.chronicle.resident()==world.chronicle.len()-world.chronicle.first_recent();
-        Self {earned,positions:eligible.then(||Vec::with_capacity(world.chronicle.len()))}
+        Self {earned,positions:eligible.then(||Vec::with_capacity(world.chronicle.len())),reconstructed_len:None}
+    }
+
+    fn reconstruct(&mut self,view:a2_model::chronicle::ChroniclePositionalView<'_>) {
+        let len=view.len();
+        self.reconstructed_len=Some(len);
+        self.positions=Some(Vec::with_capacity(len));
     }
 
     fn observe(&mut self,position:usize,event:&a2_sim::ChronicleEvent) {
-        if event.id.index()!=position {self.positions=None;}
+        if self.reconstructed_len.is_none()&&event.id.index()!=position {self.positions=None;}
         if let Some(positions)=&mut self.positions {positions.push(Some(Some(event.kind)==self.earned));}
     }
 
     fn finish(mut self,world:&World)->Vec<Option<bool>> {
+        if let Some(len)=self.reconstructed_len {
+            let positions=self.positions.expect("reconstructed evidence is collected");
+            assert_eq!(positions.len(),len,"reconstructed evidence matches the preconstructed view");
+            return positions;
+        }
         if self.positions.as_ref().is_some_and(|positions|positions.len()!=world.chronicle.len()) {self.positions=None;}
         self.positions.unwrap_or_else(|| {
             let mut reader=world.chronicle.reader();
@@ -112,10 +124,17 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {measure_recognised_using(world,content,recognised,true)}
 
 fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised,use_held:bool)->Metrics {
-    measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false,#[cfg(test)] false)
+    measure_recognised_impl(world,content,recognised,use_held,None,#[cfg(test)] false,#[cfg(test)] false)
 }
 
-fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool,#[cfg(test)] separate_clears:bool)->Metrics {
+/// Measures with batch lifestyle evidence from a view of this world's chronicle made before recognition.
+/// Directly sealed logs use the reconstructed positions; other logs retain their reader semantics.
+pub fn measure_recognised_with_unsealed_evidence(world:&World,content:&Content,recognised:&Recognised,view:a2_model::chronicle::UnsealedChronicleView<'_>)->Metrics {
+    let reconstructed=match view {a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=>Some(view),a2_model::chronicle::UnsealedChronicleView::Resident(_)=>None};
+    measure_recognised_impl(world,content,recognised,true,reconstructed,#[cfg(test)] false,#[cfg(test)] false)
+}
+
+fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,post_unseal:Option<a2_model::chronicle::ChroniclePositionalView<'_>>,#[cfg(test)] separate_passes:bool,#[cfg(test)] separate_clears:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
     let propagation=PropagationMetrics::read(world,content);
@@ -138,6 +157,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     let mut town_stayers=TownStayers::new(world,content);
     let mut significance=(!content.pastimes.is_empty()).then(||crate::history::SignificanceScores::new(world,content));
     let mut earned_evidence=EarnedEvidence::new(world,content);
+    if let Some(view)=post_unseal {if !content.pastimes.is_empty() {earned_evidence.reconstruct(view);}}
     #[cfg(test)]
     let mut observed_clears=if separate_clears {None} else {crate::floors::ClearCollector::new(content)};
     #[cfg(not(test))]
@@ -1444,6 +1464,23 @@ mod tests {
             let oracle:Vec<_>=(0..world.chronicle.len()).map(|position|reader.get(position).map(|event|Some(event.kind)==Some(earned))).collect();
             assert_eq!(oracle,expected);
             assert_eq!(evidence.finish(world),oracle);
+            let mut literal=world.clone();literal.chronicle.unseal();
+            let mut literal_reader=literal.chronicle.reader();
+            let literal_evidence:Vec<_>=(0..literal.chronicle.len()).map(|position|literal_reader.get(position).map(|event|Some(event.kind)==Some(earned))).collect();
+            let mut batch=EarnedEvidence::new(world,&content);
+            if let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=world.chronicle.unsealed_view() {batch.reconstruct(view);}
+            for (position,event) in world.chronicle.held(..).enumerate() {batch.observe(position,&event);}
+            assert_eq!(batch.finish(world),literal_evidence);
+            let actual=std::panic::catch_unwind(||measure_recognised_with_unsealed_evidence(world,&content,&Recognised::default(),world.chronicle.unsealed_view()));
+            let expected=std::panic::catch_unwind(||measure(&literal,&content));
+            match (actual,expected) {
+                (Ok(actual),Ok(expected))=>{assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);},
+                (Err(actual),Err(expected))=>{
+                    let message=|failure:Box<dyn std::any::Any+Send>|failure.downcast_ref::<String>().cloned().or_else(||failure.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
+                    assert_eq!(message(actual),message(expected));
+                },
+                _=>panic!("batch and literal metrics differ in whether they fail"),
+            }
             if world.chronicle.held(..).enumerate().all(|(position,event)|event.id.index()==position) {
                 let actual=measure_recognised_using(world,&content,&Recognised::default(),true);
                 let reference=measure_recognised_using(world,&content,&Recognised::default(),false);
@@ -1469,6 +1506,46 @@ mod tests {
         check(&shifted,false,vec![Some(true),Some(false),Some(true),Some(false)]);
         let mut sparse=shifted.clone();sparse.chronicle.seal(2,|_|false);
         check(&sparse,false,vec![None,Some(true),Some(true),Some(false)]);
+        let mut duplicate=world.clone();
+        duplicate.chronicle.iter_mut().nth(1).unwrap().id=EventId(0);
+        duplicate.chronicle.seal(2,|_|false);
+        check(&duplicate,false,vec![Some(true),Some(false),Some(true),Some(false)]);
+    }
+
+    #[test]
+    fn batch_lifestyle_evidence_matches_literal_unseal_after_retained_edit() {
+        use a2_base::ids::EventId;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=1;content.population.cast=false;
+        let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").unwrap().id;
+        let other=content.chronicle_kinds.iter().find(|kind|kind.name=="intimacy-shared").unwrap().id;
+        content.chronicle_kinds[earned.index()].significance=3000;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        let way=i32::from(content.traits.iter().find(|definition|definition.name=="bath-regular").unwrap().id.0);
+        world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(0),time:a2_base::SimTime(1440),kind:earned,actors:vec![PlayerId(0)],location:content.population.start,item:None,commitment:None,fact:None,value:way,second:None,reasons:vec![],expedition:None});
+        world.time=a2_base::SimTime(25*1440);
+        world.chronicle.seal(1,|_|true);world.chronicle[0].kind=other;
+        let mut literal=world.clone();literal.chronicle.unseal();
+        let key="leisure.biographies_with_lifestyle_permille";
+        let expected=measure(&literal,&content).values[key];
+        assert_eq!(expected,1000);
+        assert_eq!(measure(&world,&content).values[key],0);
+        let actual=measure_recognised_with_unsealed_evidence(&world,&content,&Recognised::default(),world.chronicle.unsealed_view());
+        assert_eq!(actual.values[key],expected);
+        let expected_all=measure(&literal,&content);
+        assert_eq!(actual.values,expected_all.values);
+        assert_eq!(actual.unavailable,expected_all.unavailable);
+        let mut shared=world.clone();shared.chronicle=shared.chronicle.copy();
+        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
+        let shared_expected=measure(&shared_literal,&content);
+        let shared_actual=measure_recognised_with_unsealed_evidence(&shared,&content,&Recognised::default(),shared.chronicle.unsealed_view());
+        assert_eq!(shared_actual.values,shared_expected.values);
+        assert_eq!(shared_actual.unavailable,shared_expected.unavailable);
+        let mut empty=content.clone();empty.pastimes.clear();
+        let actual=measure_recognised_with_unsealed_evidence(&world,&empty,&Recognised::default(),world.chronicle.unsealed_view());
+        let expected=measure(&literal,&empty);
+        assert_eq!(actual.values,expected.values);
+        assert_eq!(actual.unavailable,expected.unavailable);
     }
 
     #[test]
@@ -1523,7 +1600,7 @@ mod tests {
         let reference=|world:&World,measured:&Metrics| {
             let mut values=measured.values.clone();
             values.retain(|name,_|!name.starts_with("leisure."));
-            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None},None);
+            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None,reconstructed_len:None},None);
             assert_eq!(measured.values,values);
         };
         reference(&world,&whole);
@@ -1610,8 +1687,8 @@ mod tests {
                     assert_eq!(actual.closing(player),expected.closing(player));
                     assert_eq!(actual.nerve(player),expected.nerve(player));
                 }
-                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,false,false);
-                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
+                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,None,false,false);
+                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,None,true,true);
                 assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
             };
             compare(&oracle);
@@ -1655,9 +1732,9 @@ mod tests {
                 if oracle.iter().all(|clear|clear.floor!=floor.number) {oracle.push(crate::floors::Clear {floor:floor.number,boss,time:event.time,event:event.id});}
             }
             assert_eq!(crate::floors::clears(source,content),oracle);
-            let expected=measure_recognised_impl(source,content,&Recognised::default(),true,false,true);
+            let expected=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,true);
             let actual=crate::frozen::scoped(|| {
-                let actual=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
+                let actual=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,false);
                 assert_eq!(crate::floors::clears(source,content),oracle);
                 actual
             });
@@ -1665,11 +1742,11 @@ mod tests {
             let cached=vec![crate::floors::Clear {floor:content.floors[0].number,boss:first,time:SimTime(1440),event:EventId(99)}];
             let reference=crate::frozen::scoped(|| {
                 crate::frozen::clears(source,||cached.clone());
-                measure_recognised_impl(source,content,&Recognised::default(),true,false,true)
+                measure_recognised_impl(source,content,&Recognised::default(),true,None,false,true)
             });
             crate::frozen::scoped(|| {
                 crate::frozen::clears(source,||cached.clone());
-                let measured=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
+                let measured=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,false);
                 assert_eq!(measured.values,reference.values);assert_eq!(measured.unavailable,reference.unavailable);
                 assert_eq!(crate::floors::clears(source,content),cached);
             });
@@ -1690,7 +1767,7 @@ mod tests {
         }
         assert_eq!(shifted_oracle.iter().map(|clear|clear.event).collect::<Vec<_>>(),vec![EventId(14),EventId(15)]);
         let panic=|source:&World,separate_clears| {
-            let caught=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure_recognised_impl(source,&content,&Recognised::default(),true,false,separate_clears))).unwrap_err();
+            let caught=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure_recognised_impl(source,&content,&Recognised::default(),true,None,false,separate_clears))).unwrap_err();
             caught.downcast_ref::<String>().cloned().or_else(||caught.downcast_ref::<&str>().map(|message|(*message).to_owned())).unwrap()
         };
         let shifted_reference=panic(&shifted,true);
@@ -1718,7 +1795,7 @@ mod tests {
         }
         let compare=|source:&World| {
             let fused=measure(source,&content);
-            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
+            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,None,true,true);
             assert_eq!(fused.values,separate.values);assert_eq!(fused.unavailable,separate.unavailable);
             let social=crate::social_psychology::measure(source,&content);
             for (key,value) in social {assert_eq!(fused.values.get(&key),Some(&value),"{key}");}

@@ -13,6 +13,39 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
+pub(crate) struct ValidationChronicle<'a> {
+    log: &'a a2_model::chronicle::ChronicleLog,
+    reconstructed: Option<std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>>,
+}
+impl<'a> ValidationChronicle<'a> {
+    pub(crate) fn resident(log: &'a a2_model::chronicle::ChronicleLog) -> Self { Self { log, reconstructed: None } }
+    pub(crate) fn reconstructed(log: &'a a2_model::chronicle::ChronicleLog, view: a2_model::chronicle::ChroniclePositionalView<'a>) -> Self { Self { log, reconstructed: Some(std::cell::RefCell::new(view)) } }
+    pub(crate) fn len(&self) -> usize { self.reconstructed.as_ref().map_or_else(|| self.log.len(), |view| view.borrow().len()) }
+    pub(crate) fn get(&self, index: usize) -> Option<std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> {
+        match &self.reconstructed { Some(view) => view.borrow_mut().get(index).cloned().map(std::borrow::Cow::Owned), None => self.log.get(index).map(std::borrow::Cow::Borrowed) }
+    }
+    fn is_sealed(&self) -> bool { self.reconstructed.is_none() && self.log.is_sealed() }
+    fn first_recent(&self) -> usize { if self.reconstructed.is_some() { 0 } else { self.log.first_recent() } }
+    fn kept_in_order(&self) -> bool { self.reconstructed.is_some() || self.log.kept_in_order() }
+    fn resident_from(&self, from: usize) -> Box<dyn Iterator<Item=std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> + '_> {
+        match &self.reconstructed {
+            Some(_) => Box::new(self.log.held(..).skip(from)),
+            None => Box::new(self.log.resident_from(from).map(std::borrow::Cow::Borrowed)),
+        }
+    }
+}
+
+#[derive(Clone,Copy)]
+struct PlayerEvent {
+    id:EventId, time:SimTime, kind:ChronicleKindId, first_actor:Option<PlayerId>, single_actor:bool,
+    value:i32, second:Option<i32>,
+}
+impl From<&a2_model::state::ChronicleEvent> for PlayerEvent {
+    fn from(event:&a2_model::state::ChronicleEvent)->Self {
+        Self {id:event.id,time:event.time,kind:event.kind,first_actor:event.actors.first().copied(),single_actor:event.actors.len()==1,value:event.value,second:event.second}
+    }
+}
+
 pub const SAVE_FORMAT:u32=83;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
@@ -966,13 +999,24 @@ impl World {
         }).collect()
     }
     pub fn validate_invariants(&self)->Result<(),String> {self.validate_invariants_after(&mut ChronicleChecked::default())}
+    /// Validate the result of literal chronicle unsealing without retaining all events.
+    /// Shared and other unseal-noop histories use ordinary validation unchanged.
+    pub fn validate_invariants_batch(&self)->Result<(),String> {
+        match self.chronicle.unsealed_view() {
+            a2_model::chronicle::UnsealedChronicleView::Resident(_) => self.validate_invariants(),
+            a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => {
+                let chronicle=ValidationChronicle::reconstructed(&self.chronicle,view);
+                self.validate_invariants_from(ChronicleChecked::default(),&chronicle).map(|_| ())
+            }
+        }
+    }
     /// `validate_invariants` for a caller that validated this world before, with `checked`,
     /// and has only appended to its chronicle since, as a checkpoint writer following one world
     /// does: the events checked then are not read again. A failure, or a chronicle shorter than
     /// was checked, leaves `checked` empty, so the next validation reads the whole chronicle.
     pub fn validate_invariants_after(&self,checked:&mut ChronicleChecked)->Result<(),String> {
         let from=std::mem::take(checked);
-        let reached=self.validate_invariants_from(from)?;
+        let reached=self.validate_invariants_from(from,&ValidationChronicle::resident(&self.chronicle))?;
         *checked=reached;
         Ok(())
     }
@@ -1017,21 +1061,21 @@ impl World {
         }
         Ok(())
     }
-    fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
+    fn validate_invariants_from(&self,checked:ChronicleChecked,chronicle:&ValidationChronicle<'_>)->Result<ChronicleChecked,String> {
         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
         self.validate_scene_presence()?;
         self.validate_romances()?;
-        self.validate_crime()?;
-        self.validate_violence()?;
+        self.validate_crime_with_len(chronicle.len())?;
+        self.validate_violence_with_len(chronicle.len())?;
         for person in &self.players {
             let grounds=&person.mind.unproductive_training;
             if grounds.len()>self.content.locations.len() || grounds.windows(2).any(|pair|pair[0].location>=pair[1].location)
                 || grounds.iter().any(|ground|ground.location.index()>=self.content.locations.len() || ground.day>self.time.day()) {
                 return Err("invalid subjective training-ground memory".into());
             }
-            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
+            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
             person.incidents.validate(self.content.incidents.len())?;
-            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
+            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
             a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
             let presumed_limit=usize::from(self.content.tuning.presumed_limit);
             if person.relations.iter().any(|edge|edge.presumed.len()>presumed_limit||edge.presumed.windows(2).any(|pair|pair[0].key()>=pair[1].key())) {return Err("a relationship's presumed entries exceed their bound or are not in key order".into());}
@@ -1044,13 +1088,13 @@ impl World {
         self.validate_groups()?;
         self.tallies.validate(self.content.bosses.len())?;
         if self.goal_events.len()!=self.players.len()||self.career_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
-        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
-        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
+        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
+        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
         // Only receipts in the preceding prefix can justify a commitment cause.
         // Keep its earliest time/ID pair so repeated causes do not rescan history,
         // including when a malformed chronicle has receipts out of time order.
         let ChronicleChecked {events:from,receipts:mut commitment_receipts,mut ahead}=checked;
-        if from>self.chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
+        if from>chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
         // The commitment history only grows: receipts found for commitments it did not yet hold
         // count from when it does.
         commitment_receipts.resize(self.standing.commitments.len().max(commitment_receipts.len()),None);
@@ -1060,10 +1104,30 @@ impl World {
         });
         // Each kind's actor bounds, reckoned once rather than for each of its events.
         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
-        let first_recent=self.chronicle.first_recent();
-        if from==0&&!self.chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
-        let start=if self.chronicle.is_sealed() {from.max(first_recent)} else {from};
-        for (index,event) in self.chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
+        let first_recent=chronicle.first_recent();
+        if from==0&&!chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
+        let start=if chronicle.is_sealed() {from.max(first_recent)} else {from};
+        let mut player_events=chronicle.reconstructed.as_ref().map(|_| {
+            let references=||self.players.iter().enumerate().flat_map(|(index,player)| {
+                let attribution=player.activity.as_ref().into_iter().flat_map(|activity|activity.attribution.wrong_belief_causes.iter().copied().take(crate::agent::MAX_DECISION_BELIEF_USES).chain(activity.attribution.harm));
+                player.mind.intention.receipt().into_iter()
+                    .chain(self.goal_events[index].iter().flatten().map(|(_,id)|*id))
+                    .chain(self.career_events[index])
+                    .chain(player.mind.recent_shock.as_ref().map(|shock|shock.event))
+                    .chain(attribution)
+            });
+            let mut entries=Vec::with_capacity(references().count());
+            entries.extend(references().map(|id|(id,None::<PlayerEvent>)));
+            entries.sort_unstable_by_key(|(id,_)|*id);
+            entries.dedup_by_key(|(id,_)|*id);
+            entries
+        });
+        let mut player_event_at=0;
+        let mut cause_index=chronicle.reconstructed.as_ref().map(|_| {
+            assert_eq!(from,0,"reconstructed validation must start at the beginning");
+            Vec::<(EventId,SimTime)>::with_capacity(chronicle.len())
+        });
+        for (index,event) in chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
@@ -1075,11 +1139,15 @@ impl World {
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                    let valid_source=|| match &cause_index {
+                        Some(entries)=>entries.get(prior.index()).is_some_and(|&(id,time)|id==*prior&&(time,id)<(event.time,event.id)),
+                        None=>chronicle.is_sealed()&&prior.index()<first_recent&&chronicle.get(prior.index()).is_none()||chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)),
+                    };
+                    if !schema.caused||prior.index()>=index||!valid_source() {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
@@ -1091,9 +1159,15 @@ impl World {
                     None=>ahead.push((commitment.index(),current)),
                 }
             }
+            if let Some(entries)=&mut cause_index {entries.push((event.id,event.time));}
+            if let Some(entries)=&mut player_events && entries.get(player_event_at).is_some_and(|(id,_)|id.index()==index) {
+                entries[player_event_at].1=Some(PlayerEvent::from(event.as_ref()));
+                player_event_at+=1;
+            }
         }
-        if !self.chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
-        let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
+        drop(cause_index);
+        if !chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+        let checked=ChronicleChecked {events:chronicle.len(),receipts:commitment_receipts,ahead};
         self.money_conservation()?;
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
         self.item_ownership()?;
@@ -1101,19 +1175,23 @@ impl World {
         if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
         let mut condition_ends:Vec<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
         condition_ends.sort_unstable();condition_ends.dedup();
+        let player_event=|id:EventId| match &player_events {
+            Some(entries)=>entries[entries.binary_search_by_key(&id,|(position,_)|*position).expect("player reference was collected")].1,
+            None=>chronicle.get(id.index()).as_deref().map(PlayerEvent::from),
+        };
         for (index,p) in self.players.iter().enumerate() {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
             if let Some(id)=p.mind.intention.receipt() {
-                let valid=self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
-                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
+                let valid=player_event(id).is_some_and(|event|event.id==id&&event.single_actor&&event.first_actor==Some(p.id)&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
+                if !valid||p.mind.intention.as_ref().is_none_or(|intention|player_event(id).expect("validated event").second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
             }
             let goals=&self.goal_events[index];
             if goals.iter().flatten().any(|(goal,id)|{
-                self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
+                player_event(*id).is_none_or(|event|event.id!=*id||!event.single_actor||event.first_actor!=Some(p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
                     ||!p.mind.goals.iter().any(|active|active.kind==*goal)
             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
-            if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
+            if self.career_events[index].is_some_and(|id|player_event(id).is_none_or(|event|event.id!=id||event.first_actor!=Some(p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
             if let Some(activity)=&p.activity {
                 let nominal=self.live_episodes.iter().find(|continuation|continuation.activity.id==activity.id).map_or(activity,|continuation|&continuation.activity);
                 let minutes=nominal.ends.0.checked_sub(nominal.started.0).ok_or("activity ends before it starts")?;
@@ -1127,14 +1205,14 @@ impl World {
                 }
                 if p.is_alive()&&activity.ends<self.time {return Err(format!("living player {} activity {:?} ended at {} before minute {}",p.id.0,activity.action,activity.ends.0,self.time.0));}
                 let attribution=&activity.attribution;
-                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
+                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!player_event(*id).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!player_event(id).is_some_and(|event|event.single_actor&&event.first_actor==Some(p.id)&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
             }
             if p.is_alive()!=(p.body.hp>0) {return Err("life and HP disagree".into());}
             // Everyone stands somewhere on every temperament axis; nothing else is a value.
             let required_traits:Vec<_>=self.content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&!self.content.is_retired(def.id)).map(|def|def.id).collect();
             if p.traits.len()!=required_traits.len()||p.base_traits.len()!=required_traits.len()||required_traits.iter().any(|id|!p.traits.contains_key(id)||!p.base_traits.contains_key(id)) {return Err("player trait set incomplete".into());}
             if p.drift_week.len()>required_traits.len()||p.drift_week.keys().chain(p.trait_drift.keys()).chain(p.pending_drift.keys()).any(|id|!required_traits.contains(id))||p.drift_week_day>self.time.day() {return Err("trait drift history violated".into());}
-            if let Some(shock)=&p.mind.recent_shock && (!self.chronicle.get(shock.event.index()).is_some_and(|event|event.time==shock.time&&event.actors==vec![p.id]&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
+            if let Some(shock)=&p.mind.recent_shock && (!player_event(shock.event).is_some_and(|event|event.time==shock.time&&event.single_actor&&event.first_actor==Some(p.id)&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
             // What a person holds is checked before any limit that is read from it.
             self.validate_conditions(p,&condition_ends)?;
             crate::sheet::validate(&self.content,&p.sheet)?;
@@ -1161,6 +1239,7 @@ impl World {
             if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
             if let Some(id)=p.raid && p.is_alive()&&!self.raids.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("raid membership violated".into());}
         }
+        drop(player_events);
         for (index,party) in self.parties.iter().enumerate() {
             if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
             if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
@@ -1183,12 +1262,12 @@ impl World {
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
         let mut replays=crate::bridge::ReplayKeys::from_fingerprint(self.replay_pack_fingerprint());
-        self.validate_fights_with(&mut replays)?;
+        self.validate_fights_with_chronicle(&mut replays,chronicle)?;
         self.validate_boss_carry()?;
         self.validate_work_with(&mut replays)?;
-        self.validate_life()?;
+        self.validate_life_with_chronicle(chronicle)?;
         self.validate_floors()?;
-        self.validate_expeditions()?;
+        self.validate_expeditions_with_chronicle(chronicle)?;
         self.validate_dungeon()?;
         self.validate_fame_history()?;
         Ok(checked)
