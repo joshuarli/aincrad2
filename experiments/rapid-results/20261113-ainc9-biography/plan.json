@@ -255,5 +255,13 @@
     "remaining_mismatch": "unseal is a no-op for Shared logs; their old story path can see retained edits while this canonical held view sees the original sealed value",
     "remaining_scope": "telling, metrics, narration, validation and full batch are not adapted; conversion and segment prepasses add unmeasured cost",
     "verdict": "partial prototype; not accepted"
+  },
+  "deferred_validation": {
+    "patch": "deferred-validation.patch",
+    "patch_sha256": "ef0ae08df75d145407248c115dcb13a8b0d2b80d580c5aa466269d48a8df8975",
+    "mechanism": "opt-in source recognition retains first validation error while draining later event conversions",
+    "tests": "51 story tests, 2 analysis story-source tests and 3 positional-view tests passed; the new test failed before implementation",
+    "limitations": "u32 ordinal overflow and allocation-panic ordering are unverified; shared-log mismatch and other batch consumers remain unresolved; adds a public story API",
+    "verdict": "partial prototype; no full batch or timing acceptance"
   }
 }
