@@ -682,11 +682,13 @@ impl World {
         self.schedule(self.time,EventKind::Wake {player,generation});
     }
 
-    pub(crate) fn validate_leisure(&self)->Result<(),String> {
+    #[cfg(test)]
+    pub(crate) fn validate_leisure(&self)->Result<(),String> {self.validate_leisure_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
+    pub(crate) fn validate_leisure_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_, '_>)->Result<(),String> {
         let content=&self.content;
         for player in &self.players {
             let leisure=&player.nerve.leisure;
-            self.validate_nerve(player.id)?;
+            self.validate_nerve_with_chronicle(player.id,chronicle)?;
             if leisure.recent.len()>RECENT_PASTIMES||leisure.recent.iter().any(|had|had.pastime.index()>=content.pastimes.len()||had.day>self.time.day()) {return Err("remembered pastimes violated".into());}
             if leisure.earning.windows(2).any(|pair|pair[0].rule>=pair[1].rule)||leisure.earning.iter().any(|entry|usize::from(entry.rule)>=content.lifestyles.len()||entry.last_day>self.time.day()) {return Err("lifestyle counts violated".into());}
             if leisure.lifestyle.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("lifestyle traits out of order".into());}

@@ -20,7 +20,7 @@ pub use build::{HistoryLine, Program, ToldLine};
 pub use card::{CardPlan, Guard, OutcomeAt, Part, PlannedWhy, StageWhat};
 pub use episode::{CardBeat, CardSegs, CardWhy, Facts, Record, Seg, Standing, plain};
 pub use model::*;
-pub use recognize::{EventSource, WhyNot, recognise, recognise_source};
+pub use recognize::{EventSource, WhyNot, recognise, recognise_source, recognise_source_deferred_validation};
 
 /// Why a program was refused, or a chronicle was not one it can read.
 #[derive(Clone, Debug, PartialEq, Eq)]

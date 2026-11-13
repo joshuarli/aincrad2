@@ -204,14 +204,14 @@ impl World {
     /// The kept meals ascend by diner, one a person, of people the world has, at no later day
     /// than today; the reviews ascend by town and keeper, one a keeper on a board, at towns,
     /// with stars of 1 to 5 and an event that tells them.
-    pub(crate) fn validate_patronage(&self) -> Result<(), String> {
+    pub(crate) fn validate_patronage_with_len(&self,chronicle_len:usize)-> Result<(), String> {
         let state = &self.patronage;
         let today = self.time.day();
         if state.visits.windows(2).any(|pair| pair[0].diner >= pair[1].diner) || state.visits.iter().any(|visit| visit.diner.index() >= self.players.len() || visit.keeper.index() >= self.players.len() || visit.day > today || visit.kind.index() >= self.content.items.len()) {
             return Err("a kept counter meal is out of order or names what the world has not".into());
         }
         if state.reviews.windows(2).any(|pair| (pair[0].town, pair[0].keeper) >= (pair[1].town, pair[1].keeper)) || state.reviews.iter().any(|review| review.keeper.index() >= self.players.len() || review.critic.index() >= self.players.len()
-            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= self.chronicle.len() || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
+            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= chronicle_len || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
             return Err("a review on a notice board is out of order or names what the world has not".into());
         }
         Ok(())

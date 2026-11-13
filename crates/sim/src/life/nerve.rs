@@ -601,6 +601,14 @@ mod tests {
         for id in [P,Q] {assert!(world.players[id.index()].nerve.stress<50);assert_eq!(world.players[id.index()].nerve.leisure.mourning_until,7);}
         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)));
         world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let mut sealed=world.clone();
+        sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
+        let mut literal=sealed.clone();literal.chronicle.unseal();
+        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
+        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
+        assert_eq!(literal.validate_nerve(P),Ok(()));
+        assert_eq!(sealed.validate_nerve_with_chronicle(P,&view),literal.validate_nerve(P));
+        assert_eq!(crate::world::BatchChronicle::new(&sealed).validate_invariants(),literal.validate_invariants());
     }
     #[test]
     fn authored_social_episode_duration_completes_a_paid_wake() {
@@ -738,14 +746,16 @@ impl World {
 }
 
 impl World {
-    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {
+    #[cfg(test)]
+    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {self.validate_nerve_with_chronicle(id,&crate::world::ValidationChronicle::resident(&self.chronicle))}
+    pub(crate) fn validate_nerve_with_chronicle(&self,id:PlayerId,chronicle:&crate::world::ValidationChronicle<'_, '_>)->Result<(),String> {
         let player=&self.players[id.index()];let course=&player.nerve.course;
         if !self.content.nerve.levels.is_empty()&&player.nerve.stress>100 {return Err("stress leaves its 0..100 scale".into());}
         if course.armed&!31!=0||course.highest>5||course.dungeon_strain_remainder>=60_000||course.marks.len()>self.content.nerve_entries.len()*3||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
-        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||self.chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
-        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=self.chronicle.len()||loss.supported.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
+        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
+        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=chronicle.len()||loss.supported.is_some_and(|event|event.index()>=chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
         for line in &course.recent {if line.minute>self.time.0||line.cause.is_some_and(|cause|cause.index()>=self.content.stress_causes.len()) {return Err("nerve ledger names an unknown source or future time".into());}}
-        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=self.chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
+        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
         Ok(())
     }
 }

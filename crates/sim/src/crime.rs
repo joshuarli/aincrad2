@@ -474,16 +474,17 @@ impl World {
         let accused=self.accusations_by(id).iter().map(|index|&self.crimes.accusations[usize::try_from(*index).expect("accusations fit")]).filter(|entry|entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
     }
-    pub fn validate_crime(&self)->Result<(),String> {
+    pub fn validate_crime(&self)->Result<(),String> {self.validate_crime_with_len(self.chronicle.len())}
+    pub(crate) fn validate_crime_with_len(&self,chronicle_len:usize)->Result<(),String> {
         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime attempt ownership is invalid".into());}
         if self.players.iter().any(|person|person.renown.harmed_at>self.time) {return Err("criminal mark is dated in the future".into());}
 
         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime action days are invalid".into());}
-        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=self.chronicle.len()||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
-        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=self.chronicle.len()||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
-        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=self.chronicle.len()||accusation.withdrawn.is_some_and(|event|event.index()>=self.chronicle.len()) {return Err("accusation evidence references are invalid".into());}}
-        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=self.chronicle.len() {return Err("bribe evidence references are invalid".into());}}
-        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=self.chronicle.len() {return Err("bounty references are invalid".into());}}
+        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=chronicle_len||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
+        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=chronicle_len||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
+        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=chronicle_len||accusation.withdrawn.is_some_and(|event|event.index()>=chronicle_len) {return Err("accusation evidence references are invalid".into());}}
+        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=chronicle_len {return Err("bribe evidence references are invalid".into());}}
+        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=chronicle_len {return Err("bounty references are invalid".into());}}
         Ok(())
     }
 }
