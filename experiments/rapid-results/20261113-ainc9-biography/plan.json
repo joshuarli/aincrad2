@@ -659,9 +659,9 @@
       },
       {
         "path": ".work/wt/ainc9-borrowed-walk",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-borrowed-walk",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-bulk-decode",
@@ -677,15 +677,15 @@
       },
       {
         "path": ".work/wt/ainc9-canonical-metric",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-canonical-metric",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-canonical-telling",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-canonical-telling",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-cause-filter",
@@ -707,21 +707,21 @@
       },
       {
         "path": ".work/wt/ainc9-cognitive-projection",
-        "branch": "work/ainc9-cognitive-projection",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-cognitive-projection",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-combined-parity",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-combined-parity",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-deferred-validation",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-deferred-validation",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-direct-causes",
@@ -731,9 +731,9 @@
       },
       {
         "path": ".work/wt/ainc9-earned-fusion",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-earned-fusion",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-earned-pass",
@@ -785,27 +785,27 @@
       },
       {
         "path": ".work/wt/ainc9-inplace-decode",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-inplace-decode",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-invariant-adapter",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-invariant-adapter",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-invariant-adapter-v2",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-invariant-adapter-v2",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-invariant-parity",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-invariant-parity",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-join-index",
@@ -887,9 +887,9 @@
       },
       {
         "path": ".work/wt/ainc9-outing-projection",
-        "branch": "work/ainc9-outing-projection",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-outing-projection",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-outing-reuse",
@@ -911,15 +911,15 @@
       },
       {
         "path": ".work/wt/ainc9-positional-story",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-positional-story",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-positional-view",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-positional-view",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-propagation-fusion",
@@ -941,9 +941,9 @@
       },
       {
         "path": ".work/wt/ainc9-reader-cursor",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-reader-cursor",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-release-candidate",
@@ -959,9 +959,9 @@
       },
       {
         "path": ".work/wt/ainc9-retained-parity",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-retained-parity",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-retelling",
@@ -977,9 +977,9 @@
       },
       {
         "path": ".work/wt/ainc9-segment-codec",
-        "branch": "work/ainc9-segment-codec",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-segment-codec",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-shared-story",
@@ -989,9 +989,9 @@
       },
       {
         "path": ".work/wt/ainc9-shared-story-v2",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-shared-story-v2",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-shared-view",
@@ -1085,15 +1085,15 @@
       },
       {
         "path": ".work/wt/ainc9-telling-full",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-telling-full",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-telling-local",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-telling-local",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-timing-candidate",
@@ -1115,9 +1115,9 @@
       },
       {
         "path": ".work/wt/ainc9-validation-index",
-        "branch": "(detached)",
-        "state": "dirty",
-        "reason": "uncommitted work retained untouched; ownership and integration need review"
+        "branch": "park/winddown-ainc9-validation-index",
+        "state": "clean",
+        "reason": "session-owned prototype parked without acceptance; see experiment evidence"
       },
       {
         "path": ".work/wt/ainc9-variable-groups",
@@ -1256,10 +1256,32 @@
       "park/d246-pending-join",
       "park/d246-pending-party-probe",
       "park/d246-scout-training",
+      "park/winddown-ainc9-borrowed-walk",
+      "park/winddown-ainc9-canonical-metric",
+      "park/winddown-ainc9-canonical-telling",
+      "park/winddown-ainc9-cognitive-projection",
+      "park/winddown-ainc9-combined-parity",
+      "park/winddown-ainc9-deferred-validation",
+      "park/winddown-ainc9-earned-fusion",
+      "park/winddown-ainc9-inplace-decode",
+      "park/winddown-ainc9-invariant-adapter",
+      "park/winddown-ainc9-invariant-adapter-v2",
+      "park/winddown-ainc9-invariant-parity",
+      "park/winddown-ainc9-outing-projection",
+      "park/winddown-ainc9-positional-story",
+      "park/winddown-ainc9-positional-view",
+      "park/winddown-ainc9-reader-cursor",
+      "park/winddown-ainc9-retained-parity",
+      "park/winddown-ainc9-segment-codec",
+      "park/winddown-ainc9-shared-story-v2",
+      "park/winddown-ainc9-telling-full",
+      "park/winddown-ainc9-telling-local",
+      "park/winddown-ainc9-validation-index",
       "work/ainc9-shared-story"
     ],
-    "guard": "23 clean retained checkouts allowed; 87 dirty checkouts remain unallowed and untouched",
+    "guard": "44 clean retained checkouts allowed; 66 dirty checkouts remain unallowed and untouched",
     "active_processes": "none observed after lane completion",
-    "next": "review preserved changes and resolve the closeout guard before resuming; then finish AINC-9 before D254"
+    "next": "review preserved changes and resolve the closeout guard before resuming; then finish AINC-9 before D254",
+    "session_lanes_parked": 21
   }
 }
