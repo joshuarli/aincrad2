@@ -174,18 +174,20 @@ impl World {
     pub(crate) fn death_making(&mut self,dead:PlayerId) {self.books_after_death(dead);self.batches_after_death(dead);}
     /// The chests a search of the place may find, and whatever else lies about it.
     pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
-    pub(crate) fn validate_making(&self)->Result<(),String> {
+    #[cfg(test)]
+    pub(crate) fn validate_making(&self)->Result<(),String> {self.validate_making_with_len(self.chronicle.len())}
+    pub(crate) fn validate_making_with_len(&self,chronicle_len:usize)->Result<(),String> {
         for player in &self.players {
             let known=&player.making.recipes;
             if known.windows(2).any(|pair|pair[0]>=pair[1])||known.iter().any(|recipe|recipe.index()>=self.content.recipes.len()) {return Err("known recipes violated".into());}
             if player.making.taken.iter().any(|(kind,count)|*count==0||self.content.material(*kind).is_none()) {return Err("bulk holdings violated".into());}
             // What family handed down is a known home recipe, once each, told in the chronicle, within the bound.
             let handed=&player.making.handed;
-            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=self.chronicle.len()
+            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=chronicle_len
                 ||known.binary_search(&entry.recipe).is_err()||!self.content.home_recipe(&self.content.recipes[entry.recipe.index()])||handed[..at].iter().any(|earlier|earlier.recipe==entry.recipe)) {return Err("handed-down recipes violated".into());}
         }
         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
-        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=self.chronicle.len()||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
+        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=chronicle_len||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
         self.validate_apprenticeships()
     }
     /// Checks that `id` can begin making now and says how many minutes it takes.

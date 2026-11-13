@@ -1116,6 +1116,13 @@ pub(crate) mod tests {
         assert_eq!(again.state_digest,fight.digest);
         assert!(again.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Died {actor,..} if actor==ActorId(0))));
         world.validate_invariants().unwrap();
+        let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
+        let mut literal=sealed.clone();literal.chronicle.unseal();
+        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
+        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
+        assert_eq!(literal.validate_fights(),Ok(()));
+        assert_eq!(sealed.validate_fights_with_chronicle(&mut crate::bridge::ReplayKeys::new(&sealed.battle),&view),literal.validate_fights());
+        assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
         // A fight that passed once is resolved again when its record changes, and its death
         // receipts are counted against the chronicle on every validation.
         let mut changed=world.clone();changed.fights[0].digest[0]^=1;

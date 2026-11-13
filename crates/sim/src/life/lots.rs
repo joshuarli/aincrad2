@@ -192,8 +192,8 @@ impl World {
             self.record(receipt,location);
         }
     }
-    pub(crate) fn validate_lots(&self)->Result<(),String> {
-        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=self.chronicle.len()||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
+    pub(crate) fn validate_lots_with_len(&self,chronicle_len:usize)->Result<(),String> {
+        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=chronicle_len||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
         for player in &self.players {
             let lots=&player.larder.lots;
             if lots.len()>MAX_LOTS_HELD||lots.windows(2).any(|pair|pair[0].lot>=pair[1].lot)||lots.iter().any(|known|known.qty==0||known.lot.index()>=self.lots.len()) {return Err("lots held violated".into());}
