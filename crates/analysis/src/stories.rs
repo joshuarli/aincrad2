@@ -147,7 +147,7 @@ impl a2_story::EventSource for ChronicleSource<'_> {
     fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
         let mut reader = self.reader.borrow_mut();
         let event = reader.get(ordinal).expect("an event source ordinal is within the chronicle");
-        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused && !event.reasons.is_empty() { self.causes.direct(event) } else { Vec::new() };
+        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused && !event.reasons.is_empty() { self.causes.direct_at_reader_slot(ordinal, event) } else { Vec::new() };
         std::borrow::Cow::Owned(self.typist.typed(event, causes))
     }
     fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
@@ -433,7 +433,7 @@ mod source_tests {
         events[1].commitment = Some(CommitmentId(0));
         events[4].commitment = Some(CommitmentId(0));
         events[3].reasons = vec![Reason { reference: ReasonRef::Appeal(PlayerId(0)), weight: 1 }];
-        events[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
+        events[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }, Reason { reference: ReasonRef::Event(EventId(4)), weight: 1 }, Reason { reference: ReasonRef::Event(EventId(7)), weight: 1 }, Reason { reference: ReasonRef::Event(EventId(8)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
         events[8].reasons = vec![Reason { reference: ReasonRef::Event(EventId(7)), weight: 1 }];
         whole.chronicle = events.into();
         let expected = recognise(&program, &whole, &content).unwrap();
@@ -444,6 +444,71 @@ mod source_tests {
         sealed.chronicle.seal(3, |event| event.id == EventId(1));
         sealed.chronicle.seal(7, |_| false);
         assert_eq!(recognise_chronicle(&program, &sealed, &content), Ok(expected.clone()));
+        struct OriginalSource<'a>(&'a ChronicleSource<'a>);
+        impl a2_story::EventSource for OriginalSource<'_> {
+            fn len(&self) -> usize { self.0.typist.world.chronicle.len() }
+            fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+                let mut reader = self.0.reader.borrow_mut();
+                let event = reader.get(ordinal).expect("an event source ordinal is within the chronicle");
+                let causes = if self.0.typist.content.chronicle_kinds[event.kind.index()].schema.caused && !event.reasons.is_empty() { self.0.causes.direct(event) } else { Vec::new() };
+                std::borrow::Cow::Owned(self.0.typist.typed(event, causes))
+            }
+        }
+        let mut unordered = whole.clone();
+        unordered.chronicle[2].time = SimTime(8 * 1440);
+        let mut unordered_sealed = unordered.clone();
+        unordered_sealed.chronicle.seal(3, |event| event.id == EventId(1));
+        unordered_sealed.chronicle.seal(7, |_| false);
+        let mut shifted = whole.clone();
+        for event in shifted.chronicle.iter_mut() { event.id.0 += 2; }
+        let mut shifted_sealed = shifted.clone();
+        shifted_sealed.chronicle.seal(3, |_| false);
+        shifted_sealed.chronicle.seal(7, |_| false);
+        let mut malformed = whole.clone();
+        malformed.chronicle[8].actors.clear();
+        let mut altered_retained = sealed.clone();
+        altered_retained.chronicle[1].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }];
+        let mut incomplete = whole.clone();
+        incomplete.chronicle[2].id = EventId(10);
+        incomplete.chronicle[3].id = EventId(2);
+        incomplete.chronicle[4].id = EventId(2);
+        incomplete.chronicle.seal(2, |_| false);
+        incomplete.chronicle.seal(4, |event| event.id == EventId(2));
+        for world in [&whole, &sealed, &unordered, &unordered_sealed, &shifted, &shifted_sealed, &malformed, &altered_retained, &incomplete] {
+            let source = ChronicleSource { typist: Typist::new(world, &content, &program).unwrap(), causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
+            let original = OriginalSource(&source);
+            let mut reader = world.chronicle.reader();
+            let panic_text = |panic: Box<dyn std::any::Any + Send>| panic.downcast_ref::<&str>().map(|s| (*s).to_owned()).or_else(|| panic.downcast_ref::<String>().cloned());
+            for ordinal in 0..world.chronicle.len() {
+                if let Some(event) = reader.get(ordinal) {
+                    let direct = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| source.causes.direct(event)));
+                    let projected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a2_story::EventSource::event(&source, ordinal)));
+                    let original_event = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a2_story::EventSource::event(&original, ordinal)));
+                    match (direct, projected, original_event) {
+                        (Ok(direct), Ok(projected), Ok(original_event)) => { assert_eq!(projected.causes, direct); assert_eq!(projected, original_event); }
+                        (Err(direct), Err(projected), Err(original_event)) => { let projected = panic_text(projected); assert_eq!(panic_text(direct), projected); assert_eq!(projected, panic_text(original_event)); }
+                        _ => panic!("event panics differ"),
+                    }
+                }
+            }
+            let recognise = |source: &dyn a2_story::EventSource| std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| a2_story::recognise_source(&program, source)));
+            let expected = recognise(&original);
+            let actual = recognise(&source);
+            match (expected, actual) {
+                (Ok(Ok(expected)), Ok(Ok(actual))) => {
+                    assert_eq!(actual, expected);
+                    let tell = |matches| std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| format!("{:?}", Recognised::from_matches(&program, world, &content, matches))));
+                    match (tell(expected), tell(actual)) {
+                        (Ok(expected), Ok(actual)) => assert_eq!(actual, expected),
+                        (Err(expected), Err(actual)) => assert_eq!(panic_text(expected), panic_text(actual)),
+                        _ => panic!("telling panics differ"),
+                    }
+                }
+                (Ok(Err(expected)), Ok(Err(actual))) => assert_eq!(actual, expected),
+                (Err(expected), Err(actual)) => assert_eq!(panic_text(expected), panic_text(actual)),
+                _ => panic!("recognition panics differ"),
+            }
+        }
         for world in [&whole, &sealed] {
             let source = ChronicleSource { typist: Typist::new(world, &content, &program).unwrap(), causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
             let mut reader = world.chronicle.reader();

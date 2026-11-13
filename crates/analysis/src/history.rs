@@ -356,6 +356,26 @@ impl<'a> Causes<'a> {
         slots.into_iter().map(|position| reader.get(position).expect("a direct cause is recorded").id).collect()
     }
 
+    pub(crate) fn direct_at_reader_slot(&self, ordinal: usize, event: &ChronicleEvent) -> Vec<EventId> {
+        if !self.world.chronicle.is_sealed() || !self.shape.in_order || self.shape.direct_relation.get().is_some() || event.id.index() != ordinal { return self.direct(event); }
+        let mut slots = Vec::new();
+        self.ordered_slots(event, ordinal, &mut slots);
+        slots.into_iter().map(|position| EventId(u32::try_from(position).expect("a chronicle fits its ids"))).collect()
+    }
+
+    fn ordered_slots(&self, event: &ChronicleEvent, slot: usize, causes: &mut Vec<usize>) {
+        use a2_protocol::ReasonRef;
+        for reason in &event.reasons {
+            match &reason.reference {
+                ReasonRef::Event(id) => causes.extend(Some(id.index()).filter(|before| *before < slot)),
+                ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().take_while(|before| *before < slot)),
+                _ => {}
+            }
+        }
+        causes.sort_unstable();
+        causes.dedup();
+    }
+
     /// The chronicle positions of an event's direct causes, in chronicle order, put into `causes` after clearing it so that
     /// whoever asks for every event's causes can reuse the one buffer.
     pub fn direct_slots(&self, event: &ChronicleEvent, causes: &mut Vec<usize>) {
@@ -365,15 +385,7 @@ impl<'a> Causes<'a> {
         let mut reader = self.reader.borrow_mut();
         let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| reader.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
         if let Some(slot) = own_slot {
-            for reason in &event.reasons {
-                match &reason.reference {
-                    ReasonRef::Event(id) => causes.extend(Some(id.index()).filter(|before| *before < slot)),
-                    ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().take_while(|before| *before < slot)),
-                    _ => {}
-                }
-            }
-            causes.sort_unstable();
-            causes.dedup();
+            self.ordered_slots(event, slot, causes);
             return;
         }
         let mut earlier = |position: &usize| { let prior = reader.get(*position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
@@ -613,12 +625,17 @@ mod tests {
         let expected={let causes=Causes::new(&whole);whole.chronicle.iter().map(|event|causes.direct(event)).collect::<Vec<_>>()};
         let mut sealed=whole.clone();
         sealed.chronicle.seal(3,|event|event.id==EventId(1));
-        sealed.chronicle.seal(7,|_|false);
+        sealed.chronicle.seal(8,|_|false);
         let causes=Causes::new(&sealed);
         let actual=sealed.chronicle.held(..).map(|event|causes.direct(&event)).collect::<Vec<_>>();
         assert_eq!(actual,expected);
         assert_eq!(actual[7],vec![EventId(0),EventId(1),EventId(4)]);
         assert_eq!(actual[8],vec![EventId(7)]);
+        let mut reader=sealed.chronicle.reader();
+        let event=reader.get(7).unwrap();
+        let _cause_reader=causes.reader.borrow_mut();
+        assert_eq!(causes.direct_at_reader_slot(7,event),actual[7]);
+        drop(_cause_reader);
         let expected_chain=Causes::new(&whole).chain(EventId(8)).into_iter().map(|event|event.id).collect::<Vec<_>>();
         assert_eq!(causes.chain_ids(EventId(8)),expected_chain);
         assert_eq!(causes.chain_ids(EventId(99)),Vec::<EventId>::new());
