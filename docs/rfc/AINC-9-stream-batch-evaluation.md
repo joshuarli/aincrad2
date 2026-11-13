@@ -102,6 +102,8 @@ bound. Do not promise a numerical saving or increase worker slots before this ev
 - Count postcard chronicle bytes while encoding storage. The length formula matches
   successful ordinary serialization, but interleaving the passes changes serializer
   walk side effects and can change which malformed input fails first.
+- Reuse a hash computed during snapshot-length counting. Skipping the later hash walk
+  changes serializer observations and the commitment store's decoded-page cache state.
 - Lower sealed-segment zstd compression from level 3 to 1. Five alternating comparisons
   against the current candidate showed a median CPU change of −0.08% (−0.29% to +0.05%);
   this did not establish a useful benefit, so the existing level remains.
