@@ -557,5 +557,12 @@
     "review": "independent exact-delta review found no concrete defect; direct sealed, Shared, empty pastimes and pre-recognition view ordering were source-traced",
     "limitations": "runtime effect unmeasured; view is still constructed separately by multiple stages; full biography and large-run gates remain open",
     "verdict": "unaccepted prototype"
+  },
+  "shared_view_design": {
+    "proposal": "construct one batch-owned unsealed view before story-program parsing and borrow it sequentially for recognition, telling, metrics and invariant validation",
+    "expected_effect": "remove two eager segment-opening passes; other traversals and cache misses remain",
+    "constraints": "distinguish directly sealed from Shared/no-op logs, preserve ordinary callers and corruption-before-program-error ordering, and avoid binding the view to a different world",
+    "limits": "source-grounded design only; no implementation, runtime measurement or allocation-failure proof",
+    "verdict": "prototype with focused differential tests before screening"
   }
 }
