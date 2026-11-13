@@ -199,14 +199,14 @@ impl FeelingAnchor {
 }
 
 struct FeelingPosition {id:EventId,time:SimTime,before:i32}
-struct FeelingEvent {felt:Felt,time:SimTime,location:LocationId,expedition:Option<ExpeditionId>,value:i32}
-struct PersonFeelings {positions:Vec<FeelingPosition>,feelings:Vec<FeelingEvent>,last:i32,last_time:Option<SimTime>,in_time_order:bool}
+struct FeelingEvent {felt:Felt,time:SimTime,location:LocationId,expedition:Option<ExpeditionId>,value:i32,lead:bool}
+struct PersonFeelings {positions:Vec<FeelingPosition>,feelings:Vec<FeelingEvent>,leads:Box<[usize]>,last:i32,last_time:Option<SimTime>,in_time_order:bool}
 
 pub(crate) struct FeelingIndex {people:Vec<PersonFeelings>}
 impl FeelingIndex {
     pub(crate) fn new(content:&Content,people:usize,log:&a2_model::chronicle::ChronicleLog)->Self {
-        let mut people:Vec<PersonFeelings>=(0..people).map(|_|PersonFeelings {positions:Vec::new(),feelings:Vec::new(),last:0,last_time:None,in_time_order:true}).collect();
-        for event in log.held(..) {
+        let mut people:Vec<PersonFeelings>=(0..people).map(|_|PersonFeelings {positions:Vec::new(),feelings:Vec::new(),leads:Box::default(),last:0,last_time:None,in_time_order:true}).collect();
+        for (position,event) in log.held(..).enumerate() {
             let event=&*event;
             let name=content.runtime.chronicle_name(event.kind);
             for person in event.actors.iter().copied().enumerate().filter(|(at,person)|!event.actors[..*at].contains(person)).map(|(_,person)|person) {
@@ -217,7 +217,10 @@ impl FeelingIndex {
                 let feeling=if name==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&person) {
                     event.second.and_then(|id|u16::try_from(id).ok()).map(|cause|Felt::Strain {who:person,to:nerve_level(content,event.value),cause:StressCauseId(cause),event:event.id})
                 } else {felt_with_before(content,person,event,||own.last)};
-                if let Some(felt)=feeling {own.feelings.push(FeelingEvent {felt,time:event.time,location:event.location,expedition:event.expedition,value:event.value});}
+                if let Some(felt)=feeling {
+                    let lead=matches!(felt,Felt::Broke {..}|Felt::Held {..}|Felt::Mourned {..}|Felt::Steadied {..})&&log.get(event.id.index()).map_or(position==event.id.index(),|source|source==event);
+                    own.feelings.push(FeelingEvent {felt,time:event.time,location:event.location,expedition:event.expedition,value:event.value,lead});
+                }
                 if event.actors.first()==Some(&person)&&matches!(name,Some(ChronicleName::NerveStrained|ChronicleName::NerveEased)) {own.last=event.value;}
             }
         }
@@ -225,6 +228,10 @@ impl FeelingIndex {
             own.positions.sort_by_key(|position|position.id);
             let positions=&own.positions;let in_time_order=own.in_time_order;let last=own.last;
             own.feelings.retain(|feeling|!matches!(feeling.felt,Felt::Strain {..})||nerve_level(content,feeling.value)>nerve_level(content,Self::before(positions,in_time_order,last,feeling.felt.event(),feeling.time)));
+            let mut leads=Vec::with_capacity(own.feelings.iter().filter(|feeling|feeling.lead).count());
+            leads.extend(own.feelings.iter().enumerate().filter_map(|(at,feeling)|feeling.lead.then_some(at)));
+            leads.sort_unstable_by_key(|at|own.feelings[*at].felt.event());
+            own.leads=leads.into_boxed_slice();
         }
         Self {people}
     }
@@ -232,9 +239,15 @@ impl FeelingIndex {
         let start=positions.partition_point(|position|position.id<id);
         positions[start..].iter().take_while(|position|position.id==id).find(|position|!in_time_order||position.time>=time).map_or(last,|position|position.before)
     }
+    #[cfg(test)]
     pub(crate) fn felt_of(&self,content:&Content,person:PlayerId,event:&ChronicleEvent)->Option<Felt> {
         let own=&self.people[person.index()];
         felt_with_before(content,person,event,||Self::before(&own.positions,own.in_time_order,own.last,event.id,event.time))
+    }
+    pub(crate) fn lead_felt(&self,person:PlayerId,id:EventId)->Option<Felt> {
+        let own=&self.people[person.index()];
+        let at=own.leads.binary_search_by_key(&id,|at|own.feelings[*at].felt.event()).ok()?;
+        Some(own.feelings[own.leads[at]].felt)
     }
     pub(crate) fn felt_near(&self,person:PlayerId,id:EventId,anchor:&FeelingAnchor,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
         let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
@@ -394,6 +407,22 @@ mod tests {
         assert_eq!(index.felt_near(PlayerId(0),anchor.id,&FeelingAnchor::from_event(&anchor),|_|true).map(Felt::event),Some(EventId(12)));
         assert_eq!(index.felt_near(PlayerId(0),anchor.id,&FeelingAnchor::from_event(&anchor),|felt|felt.cause()!=Some(StressCauseId(2))).map(Felt::event),Some(EventId(11)));
         assert_eq!(index.felt_near(PlayerId(0),EventId(12),&FeelingAnchor::from_event(&anchor),|_|true).map(Felt::event),Some(EventId(16)));
+    }
+
+    #[test]
+    fn reaction_lead_index_memory_is_bounded_by_indexed_feelings() {
+        struct PreviousFeelingEvent {_felt:Felt,_time:SimTime,_location:LocationId,_expedition:Option<ExpeditionId>,_value:i32}
+        let (content,_)=world();
+        let events=vec![at(&content,0,1,ChronicleName::Grief,&[0,1],0,None),at(&content,1,2,ChronicleName::Held,&[0],0,Some(0)),at(&content,2,3,ChronicleName::NerveEased,&[0],0,Some(0))];
+        let log:a2_model::chronicle::ChronicleLog=events.into();
+        let index=FeelingIndex::new(&content,2,&log);
+        let feelings:usize=index.people.iter().map(|own|own.feelings.len()).sum();
+        let leads:usize=index.people.iter().map(|own|own.leads.len()).sum();
+        assert_eq!((feelings,leads),(3,2));
+        assert!(index.people.iter().all(|own|own.leads.len()<=own.feelings.len()));
+        let before=std::mem::size_of::<PreviousFeelingEvent>();let after=std::mem::size_of::<FeelingEvent>();
+        eprintln!("feeling bytes before={before} after={after}; lead slice bytes/person={}; lead index bytes/entry={}; fixture lead entries={leads}",std::mem::size_of::<Box<[usize]>>(),std::mem::size_of::<usize>());
+        assert!(after<=before+std::mem::align_of::<PreviousFeelingEvent>());
     }
 
     #[test]
