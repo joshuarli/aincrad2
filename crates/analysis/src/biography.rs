@@ -76,7 +76,16 @@ impl BiographyIndex {
         let indices=BiographyInputs::read(world,content);
         Self::build_with_inputs(world,content,scores,stories,promoted,floor,shape,indices)
     }
+    pub(crate) fn with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],clears:&[crate::floors::Clear])->Self {
+        let shape=history::Causes::new(world).shape();
+        assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
+        let indices=BiographyInputs::read(world,content);
+        Self::build_with_clears(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape,indices,Some(clears))
+    }
     fn build_with_inputs(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs)->Self {
+        Self::build_with_clears(world,content,scores,stories,promoted,floor,shape,indices,None)
+    }
+    fn build_with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs,clears:Option<&[crate::floors::Clear]>)->Self {
         let BiographyInputs {facts,ledgers,nerve,own,evidence}=indices;
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let recall=notability::top_stakes_events_by_person(world,content,scores);
@@ -86,7 +95,7 @@ impl BiographyIndex {
             BiographyEvidence::Shared {life,wanted}=>(life.finish(world,content),wanted.finish(world,content)),
             #[cfg(test)] BiographyEvidence::Separate=>(LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
         };
-        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
+        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content),cognition:&cognition};
         let lives=context.candidate_lives(scores,&facts);
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();

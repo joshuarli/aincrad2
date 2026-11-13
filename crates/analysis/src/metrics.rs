@@ -115,11 +115,11 @@ fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised
     measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false)
 }
 
-fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_social:bool)->Metrics {
+fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
     #[cfg(test)]
-    if separate_social {values.extend(crate::social_psychology::measure(world,content));}
+    if separate_passes {values.extend(crate::social_psychology::measure(world,content));}
     let mut social=crate::social_psychology::Accumulator::new();
     let mut event_counts=vec![0usize;content.chronicle_kinds.len()];
     let mut inspirations=vec![0usize;a2_content::Inspiration::ALL.len()];
@@ -141,7 +141,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
         #[cfg(test)]
-        if !separate_social {social.observe(&event,content);}
+        if !separate_passes {social.observe(&event,content);}
         #[cfg(not(test))]
         social.observe(&event,content);
         earned_evidence.observe(position,&event);
@@ -203,7 +203,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
         }
     }
     #[cfg(test)]
-    if !separate_social {values.extend(social.finish(world));}
+    if !separate_passes {values.extend(social.finish(world));}
     #[cfg(not(test))]
     values.extend(social.finish(world));
     let count_name=|name:&str|content.chronicle_kinds.iter().filter(|kind|kind.name==name).map(|kind|event_counts[kind.id.index()]).sum::<usize>();
@@ -617,7 +617,11 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     values.insert("home.places".into(),content.dwellings.len() as i64);
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
-    leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()),earned_evidence);
+    #[cfg(test)]
+    let biography_clears=if separate_passes {None} else {Some(clears.as_slice())};
+    #[cfg(not(test))]
+    let biography_clears=Some(clears.as_slice());
+    leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()),earned_evidence,biography_clears);
     nerve(world,values,nerve_events);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
@@ -883,7 +887,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
 /// their days people with one began shaken, against people without; which pastime each
 /// person favours and how many different sets of pastimes are returned to; who holds a
 /// way of life; and in how many life stories one is told.
-fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised,scores:&[i64],earned_evidence:EarnedEvidence) {
+fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised,scores:&[i64],earned_evidence:EarnedEvidence,clears:Option<&[crate::floors::Clear]>) {
     if content.pastimes.is_empty() {return;}
     for pastime in &content.pastimes {values.insert(format!("leisure.favourite.{}",pastime.name),0);values.insert(format!("leisure.returned_to.{}",pastime.name),0);}
     for rule in &content.lifestyles {values.insert(format!("leisure.lifestyle.{}",content.traits[rule.earns.index()].name),0);}
@@ -919,7 +923,10 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.nerve.stress)).collect();
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
-    let lives=crate::biography::BiographyIndex::with(world,content,scores,&recognised.lines,&[]);
+    let lives=match clears {
+        Some(clears)=>crate::biography::BiographyIndex::with_clears(world,content,scores,&recognised.lines,&[],clears),
+        None=>crate::biography::BiographyIndex::with(world,content,scores,&recognised.lines,&[]),
+    };
     let (mut told,mut told_of)=(0i64,0i64);
     let earned_at=earned_evidence.finish(world);
     for player in &world.players {
@@ -1405,7 +1412,7 @@ mod tests {
         let reference=|world:&World,measured:&Metrics| {
             let mut values=measured.values.clone();
             values.retain(|name,_|!name.starts_with("leisure."));
-            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None});
+            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None},None);
             assert_eq!(measured.values,values);
         };
         reference(&world,&whole);
@@ -1452,6 +1459,58 @@ mod tests {
         assert_eq!(values[&format!("impressions.holders_permille.{}",first.name)],1000/living);
         assert_eq!(values[&format!("impressions.holders_permille.{}",second.name)],1000/living);
         assert_eq!((values[&format!("impressions.named_by_events.{}",first.name)],values[&format!("impressions.named_by_events.{}",second.name)]),(2,0));
+    }
+
+    #[test]
+    fn reused_clears_match_reader_oracle_for_metrics_and_biographies() {
+        use a2_base::{SimTime,ids::{BossId,EventId}};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.population.cast=false;
+        let boss=content.floors[0].boss.unwrap();
+        let unknown=(0..=u16::MAX).map(BossId).find(|boss|crate::floors::of_boss(&content,*boss).is_none()).unwrap();
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        for (id,value,actors) in [(0,i32::from(boss.0),vec![PlayerId(0)]),(1,i32::from(boss.0),vec![PlayerId(1)]),(2,i32::from(unknown.0),vec![]),(3,-1,vec![]),(4,65536,vec![])] {
+            world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:SimTime((5-id)*1440),kind,actors,location:content.population.start,reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
+        }
+        world.time=SimTime(6*1440);
+        let mut sealed=world.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(5,|_|false);
+        let mut retained=world.clone();retained.chronicle.seal(5,|event|event.id==EventId(0)||event.id==EventId(3));
+        for source in [&world,&sealed,&retained] {
+            let mut reader=source.chronicle.reader();
+            let mut oracle=Vec::new();
+            for position in 0..source.chronicle.len() {
+                let event=reader.get(position).unwrap();
+                if event.kind!=kind {continue;}
+                let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {continue;};
+                let Some(floor)=crate::floors::of_boss(&content,boss) else {continue;};
+                if oracle.iter().all(|clear:&crate::floors::Clear|clear.floor!=floor.number) {oracle.push(crate::floors::Clear {floor:floor.number,boss,time:event.time,event:event.id});}
+            }
+            assert_eq!(oracle.len(),1);assert_eq!(oracle[0].event,EventId(0));
+            assert_eq!(crate::floors::clears(source,&content),oracle);
+            let compare=|clears:&[crate::floors::Clear]| {
+                let scores=crate::history::significance_scores(source,&content);
+                let expected=crate::biography::BiographyIndex::with(source,&content,&scores,&[],&[]);
+                let actual=crate::biography::BiographyIndex::with_clears(source,&content,&scores,&[],&[],clears);
+                for player in source.players.iter().map(|player|player.id) {
+                    assert_eq!(actual.lines(player),expected.lines(player));
+                    assert_eq!(actual.chapters(player),expected.chapters(player));
+                    assert_eq!(actual.opening(player),expected.opening(player));
+                    assert_eq!(actual.closing(player),expected.closing(player));
+                    assert_eq!(actual.nerve(player),expected.nerve(player));
+                }
+                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,false);
+                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,true);
+                assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
+            };
+            compare(&oracle);
+            crate::frozen::scoped(|| {compare(&oracle);assert_eq!(crate::floors::clears(source,&content),oracle);});
+            crate::frozen::scoped(|| {
+                let cached=crate::frozen::clears(source,Vec::new);
+                assert!(cached.is_empty());compare(&cached);
+                assert!(crate::floors::clears(source,&content).is_empty());
+            });
+        }
     }
 
     #[test]
