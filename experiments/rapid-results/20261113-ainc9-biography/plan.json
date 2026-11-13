@@ -138,5 +138,19 @@
     "additional_constraint": "Held yields owned events so callers take per-event allocations",
     "measurements": null,
     "verdict": "not prototyped: reuses only outer vector under current feature graph; nested reuse requires broader feature or implementation and separate validation"
+  },
+  "reader_cursor": {
+    "patch": "reader-cursor.patch",
+    "patch_sha256": "c150a437bcddb2f822e007895be9b1eb8646ab306c03edca1a5fe7a8f714b69f",
+    "mechanism": "bounded cursor for sequential lookups of retained events in direct sealed logs, with original lookup for irregular and shared logs",
+    "screen_order": [
+      "sealed baseline",
+      "cursor candidate",
+      "sealed baseline"
+    ],
+    "screen_minimum_cpu_improvement_percent": 0.5,
+    "semantic_parity_required": true,
+    "large_run_and_full_batch_gate_required_for_promotion": true,
+    "verdict": "pending"
   }
 }
