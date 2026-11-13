@@ -293,5 +293,15 @@
     "tests": "51 story tests, 2 analysis story-source tests and 3 positional-view tests passed; the new test failed before implementation",
     "limitations": "u32 ordinal overflow and allocation-panic ordering are unverified; shared-log mismatch and other batch consumers remain unresolved; adds a public story API",
     "verdict": "partial prototype; no full batch or timing acceptance"
+  },
+  "invariant_parity": {
+    "reproducer": "invariant-parity.patch",
+    "patch_sha256": "4ab4cea15f0ded597f11e1bb2662e3c2ce23551d93c22dd7d9d0720c82444f23",
+    "test": "tests::commitment_receipt_is_recorded_before_consequences_and_checked_on_restore",
+    "test_result": "1 passed: the added assertions confirm divergent verdicts",
+    "sealed_verdict": null,
+    "after_unseal_verdict": "commitment receipt index disagrees with chronicle",
+    "cause": "sealed validation skips checks that the old batch path performs after unseal",
+    "verdict": "unresolved batch invariant parity discrepancy"
   }
 }
