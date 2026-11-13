@@ -947,6 +947,13 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
     let recognised=stories::Recognised::of(&program,world,&world.content)?;
     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
 }
+fn recognise_held(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
+    let program=story.program()?;
+    #[allow(clippy::disallowed_types)]
+    let start=Instant::now();
+    let recognised=stories::Recognised::of_chronicle(&program,world,&world.content)?;
+    Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
+}
 #[cfg(feature="authoring")]
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
     let release=release_for_content(options,content,battle,story)?;
@@ -1554,13 +1561,13 @@ impl Drop for MeasuringSlot<'_> {
     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
 }
 fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
+    eprintln!("AINC9_MEASUREMENT_BEGIN");
+    let mut measured=a2_analysis::frozen::scoped(|| {
+        (run.recognised,run.recognition_micros)=recognise_held(release.packs().story(),&run.world)?;
+        run_metrics(&run)
+    })?;
     let narration=release.packs().narration();
-    // A batch row reads the whole chronicle, which the run held sealed.
-    run.world.chronicle.unseal();
-    (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
-    let mut measured=run_metrics(&run)?;
-    // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
     let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
     measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
     let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
@@ -1846,6 +1853,39 @@ mod test_support;
 #[cfg(all(test,feature="authoring"))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sealed_batch_reading_matches_the_whole_chronicle() {
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Seal {days:2},day_cap:6,output:None,..history_options("sealed-batch-parity")};
+        let release=load_input(&options).unwrap();
+        let mut run=run_with_release_progress(&options,&release,false).unwrap();
+        let sealed=run.world.clone();
+        assert!(sealed.chronicle.is_sealed()&&sealed.chronicle.resident()<sealed.chronicle.len());
+        let mut whole=run.world.clone();whole.chronicle.unseal();
+        assert_eq!(sealed.hash(),whole.hash());
+        assert_eq!(sealed.validate_invariants(),whole.validate_invariants());
+        sealed.validate_invariants().unwrap();
+        let program=release.packs().story().program().unwrap();
+        let original=stories::Recognised::of(&program,&whole,&whole.content).unwrap();
+        let streamed=stories::Recognised::of_chronicle(&program,&sealed,&sealed.content).unwrap();
+        assert_eq!(streamed.matches,original.matches);assert_eq!(streamed.counts,original.counts);
+        let lines=|stories:&stories::Recognised|stories.lines.iter().map(|line|(line.player,line.pattern,line.from,line.to,line.told.clone(),line.evidence.clone(),line.weight)).collect::<Vec<_>>();
+        assert_eq!(lines(&streamed),lines(&original));
+        let expected=metrics::measure_recognised(&whole,&whole.content,&original);
+        let actual=metrics::measure_recognised(&sealed,&sealed.content,&streamed);
+        let differences:Vec<_>=actual.values.keys().chain(expected.values.keys()).collect::<BTreeSet<_>>().into_iter().filter_map(|key| {
+            let (actual,expected)=(actual.values.get(key),expected.values.get(key));(actual!=expected).then_some((key,actual,expected))
+        }).collect();
+        assert!(differences.is_empty(),"{differences:?}");assert_eq!(actual.unavailable,expected.unavailable);
+        let narration=release.packs().narration();
+        assert_eq!(a2_analysis::fights::recollection(&sealed,&sealed.content,narration),a2_analysis::fights::recollection(&whole,&whole.content,narration));
+        run.world=sealed;
+        let (batch,_)=measure_batch_run(run,options.seed,&release).unwrap();
+        assert_eq!(batch.final_hash,a2_sim::world::hex(&whole.hash()));assert_eq!(batch.invariant_error,None);
+        for (name,value) in &expected.values {assert_eq!(batch.metrics.values.get(name),Some(value),"{name}");}
+        assert_eq!(batch.metrics.unavailable,expected.unavailable);
+        assert_eq!(batch.patterns,original.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect::<Vec<_>>());
+    }
 
     #[test]
     fn peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak() {

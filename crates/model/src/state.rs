@@ -2,7 +2,8 @@
 //! is and what the chronicle holds. The world owns these; a decision reads its own.
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
+use serde_derive::Deserialize;
 
 /// A condition a person holds now, and the minute it runs out. The scheduler carries an
 /// end event for exactly this `until`; an end that names another minute is stale.
