@@ -33,7 +33,9 @@ impl SealedSegment {
         Self { first: events[0].id.index(), events: events.len(), compressed: compressed.into() }
     }
     fn open(&self) -> Vec<ChronicleEvent> {
-        let raw = zstd::stream::decode_all(&*self.compressed).expect("a sealed segment decompresses");
+        let size = zstd::decompressed_size(&self.compressed).expect("a sealed segment records its decompressed size");
+        let size = usize::try_from(size).expect("a sealed segment's decompressed size fits in memory");
+        let raw = zstd::bulk::decompress(&self.compressed, size).expect("a sealed segment decompresses");
         let events: Vec<ChronicleEvent> = postcard::from_bytes(&raw).expect("a sealed segment decodes");
         assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
         events
@@ -375,9 +377,11 @@ impl<'a> Iterator for Held<'a> {
             if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
             let Some(segment) = self.segments.next() else { break self.resident.next().map(Cow::Borrowed) };
             let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
+            self.opened = Vec::new().into_iter();
             let mut events = segment.open();
             events.truncate(to);
-            self.opened = events.split_off(from).into_iter();
+            events.drain(..from);
+            self.opened = events.into_iter();
         };
         if next.is_some() { self.remaining -= 1; }
         next
@@ -438,6 +442,54 @@ mod tests {
         let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
         let mut reader = log.reader();
         for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+    }
+
+    #[test]
+    fn sealed_bulk_frames_record_size_and_match_stream_decoding() {
+        let large: Vec<u8> = (0..2_000_000u32).map(|value| (value.wrapping_mul(37) >> 7) as u8).collect();
+        for raw in [&[][..], &b"chronicle"[..], large.as_slice()] {
+            let compressed = zstd::bulk::compress(raw, SEALED_COMPRESSION_LEVEL).unwrap();
+            assert_eq!(zstd::decompressed_size(&compressed), Some(u64::try_from(raw.len()).unwrap()));
+            assert_eq!(zstd::zstd_safe::find_frame_compressed_size(&compressed).unwrap(), compressed.len());
+            let bulk = zstd::bulk::decompress(&compressed, raw.len()).unwrap();
+            assert_eq!(bulk, raw);
+            assert_eq!(bulk, zstd::stream::decode_all(compressed.as_slice()).unwrap());
+        }
+    }
+
+    #[test]
+    fn sealed_frames_reject_missing_size_and_damaged_data() {
+        let segment = SealedSegment::seal(&[event(0, 0), event(1, 1)]);
+        let raw = zstd::stream::decode_all(&*segment.compressed).unwrap();
+        let sizeless = zstd::stream::encode_all(raw.as_slice(), SEALED_COMPRESSION_LEVEL).unwrap();
+        assert_eq!(zstd::decompressed_size(&sizeless), None);
+        assert_eq!(zstd::stream::decode_all(sizeless.as_slice()).unwrap(), raw);
+        let open = |compressed: Vec<u8>| SealedSegment { compressed: compressed.into(), ..segment.clone() }.open();
+        assert!(std::panic::catch_unwind(|| open(sizeless)).is_err());
+
+        for end in 1..segment.compressed.len() {
+            let truncated = &segment.compressed[..end];
+            assert!(zstd::stream::decode_all(truncated).is_err(), "truncation at {end}");
+            assert!(std::panic::catch_unwind(|| open(truncated.to_vec())).is_err(), "truncation at {end}");
+        }
+        let mut corrupt = segment.compressed.to_vec();
+        corrupt[0] ^= 0xff;
+        assert!(zstd::stream::decode_all(corrupt.as_slice()).is_err());
+        assert!(std::panic::catch_unwind(|| open(corrupt)).is_err());
+    }
+
+    #[test]
+    fn exact_first_frame_size_does_not_assume_concatenated_output_fits() {
+        let first = zstd::bulk::compress(b"first", SEALED_COMPRESSION_LEVEL).unwrap();
+        let second = zstd::bulk::compress(b"second", SEALED_COMPRESSION_LEVEL).unwrap();
+        let mut joined = first.clone();
+        joined.extend_from_slice(&second);
+        let size = usize::try_from(zstd::decompressed_size(&joined).unwrap()).unwrap();
+        assert_eq!(zstd::stream::decode_all(joined.as_slice()).unwrap(), b"firstsecond");
+        assert!(zstd::bulk::decompress(&joined, size).is_err());
+        joined.truncate(first.len());
+        joined.extend_from_slice(&zstd::bulk::compress(b"", SEALED_COMPRESSION_LEVEL).unwrap());
+        assert_eq!(zstd::bulk::decompress(&joined, size).unwrap(), zstd::stream::decode_all(joined.as_slice()).unwrap());
     }
 
     #[test]
@@ -522,6 +574,8 @@ mod tests {
         assert_eq!(sealed.held(2..6).len(), 4);
         assert!(sealed.held(..).zip(whole.iter()).all(|(read, was)| *read == *was));
         assert_eq!(postcard::to_allocvec(&sealed).unwrap(), postcard::to_allocvec(&whole).unwrap());
+        let restored: ChronicleLog = postcard::from_bytes(&postcard::to_allocvec(&sealed).unwrap()).unwrap();
+        assert_eq!(restored, whole);
         assert!(sealed.sealed_bytes() > 0);
         let mut unsealed = sealed.clone();
         unsealed.unseal();
