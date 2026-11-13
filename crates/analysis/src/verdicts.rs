@@ -132,9 +132,24 @@ pub(crate) fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::Chr
 pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: &Chronicled, outing: &Expedition) -> Option<Judged> {
     if outing.open() { return None; }
     let (tally, heads) = (&outing.tally, u32::try_from(outing.members.len()).expect("members fit").max(1));
-    // The beat is read from the log where one was kept, and from the chronicle events that name the outing otherwise.
-    chronicled.with_lines(world, content, outing, |log| {
-    let found_event = log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if is_found(content, *mark, event) => Some(event.id), _ => None });
+    let (mut found_event,mut boss_event,mut death_event,mut trap_event)=(None,None,None,None);
+    let (mut hardest,mut fled)=(None,None);
+    chronicled.visit_lines(world,content,outing,|line| match line {
+        Line::Event {mark,event,..}=>{
+            if found_event.is_none() && is_found(content,mark,event) {found_event=Some(event.id);}
+            match mark {
+                Mark::BossFell if boss_event.is_none()=>boss_event=Some(event.id),
+                Mark::Death if death_event.is_none()=>death_event=Some(event.id),
+                Mark::TrapSprung if trap_event.is_none()=>trap_event=Some(event.id),
+                _=>(),
+            }
+        }
+        Line::Fight {monster,count,result,harm,..}=>{
+            let met=Met {monster,count};
+            if hardest.is_none_or(|(_,previous)|harm>=previous) {hardest=Some((met,harm));}
+            if fled.is_none() && result==FightResult::Fled {fled=Some(met);}
+        }
+    });
     let counted_finds = u32::from(tally.chests) + u32::from(tally.finds) > 0;
     let middle = ordinary.at(outing.deepest);
     let rich = tally.col / heads > middle.col_head && tally.col > 0;
@@ -152,7 +167,6 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         Ending::TurnedBack(_) => if rich || found { Verdict::GoodDay } else { Verdict::Wasted },
         Ending::Home => if rich || found { Verdict::GoodDay } else { Verdict::Uneventful },
     };
-    let beat_event = |wanted: &[Mark]| log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if wanted.contains(mark) => Some(event.id), _ => None });
     let injury=if tally.wounds>0 {
         let mut injury=None;
         chronicled.visit_events(world,outing,|event| {
@@ -161,25 +175,23 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         });
         Some(injury.expect("an outing's lasting-injury tally has a chronicle event"))
     } else {None};
-    let fights = || log.iter().filter_map(|line| match line { Line::Fight { monster, count, result, harm, .. } => Some((Met { monster: *monster, count: *count }, *result, *harm)), _ => None });
-    let cost = Beat::Cost { harm: tally.harm, hardest: fights().max_by_key(|(_, _, harm)| *harm).map(|(met, ..)| met) };
+    let cost = Beat::Cost { harm: tally.harm, hardest: hardest.map(|(met,_)|met) };
     let takings = Beat::Takings { col: tally.col, xp: tally.xp };
     let (beat, event) = match (verdict, outing.ending) {
-        (Verdict::Triumph, _) => (Beat::BossFell, beat_event(&[Mark::BossFell])),
-        (Verdict::Disaster | Verdict::PaidFor, _) if lost > 0 => (Beat::Lost(outing.lost[0]), beat_event(&[Mark::Death])),
-        (Verdict::Rout, _) => (Beat::Ran(fights().find(|(_, result, _)| *result == FightResult::Fled).map(|(met, ..)| met)), None),
+        (Verdict::Triumph, _) => (Beat::BossFell, boss_event),
+        (Verdict::Disaster | Verdict::PaidFor, _) if lost > 0 => (Beat::Lost(outing.lost[0]), death_event),
+        (Verdict::Rout, _) => (Beat::Ran(fled), None),
         (Verdict::Narrow | Verdict::PaidFor | Verdict::Disaster, _) => injury.map_or((cost, None), |event| (Beat::Injury(event), Some(event))),
         (Verdict::GoodDay, _) => match found_event {
             Some(event) => (Beat::Found(event), Some(event)),
             None if counted_finds => (Beat::FoundCounted { chests: tally.chests, finds: tally.finds }, None),
             None => (takings, None),
         },
-        (Verdict::Wasted, Ending::TurnedBack(why)) => if tally.sprung > 0 { (Beat::Trap, beat_event(&[Mark::TrapSprung])) } else { (Beat::Turned(why), None) },
+        (Verdict::Wasted, Ending::TurnedBack(why)) => if tally.sprung > 0 { (Beat::Trap, trap_event) } else { (Beat::Turned(why), None) },
         (Verdict::Uneventful, _) if tally.col > 0 || tally.xp > 0 => (takings, None),
         _ => (Beat::Nothing, None),
     };
     Some(Judged { verdict, beat, event })
-    })
 }
 
 /// What an outing was for, and how that is known.

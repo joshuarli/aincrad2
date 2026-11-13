@@ -32,17 +32,22 @@ pub struct Chronicled {
     calls:std::collections::BTreeMap<CommitmentId,u32>,
     /// The positions of everyone's leaving a raid, ascending.
     departures:Vec<u32>,
+    stayed:std::collections::BTreeMap<ExpeditionId,Vec<(SimTime,LocationId,PlayerId)>>,
 }
 impl Chronicled {
     pub fn of(world:&World)->Self {
         let runtime=&world.content.runtime;
         let (formed,announced,left)=(runtime.chronicle(ChronicleName::RaidFormed),runtime.chronicle(ChronicleName::RaidAnnounced),runtime.chronicle(ChronicleName::RaidLeft));
-        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new()};
+        let party_left=runtime.chronicle(ChronicleName::PartyLeft);
+        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default()};
         for (position,event) in world.chronicle.held(..).enumerate() {
             let position=u32::try_from(position).expect("chronicle fits");
             if let Some(expedition)=event.expedition {
                 if found.slots.len()<=expedition.index() {found.slots.resize_with(expedition.index()+1,Vec::new);}
                 found.slots[expedition.index()].push(position);
+            }
+            if (Some(event.kind)==left || Some(event.kind)==party_left) && let (Some(expedition),Some(who))=(event.expedition,event.actors.first()) {
+                found.stayed.entry(expedition).or_default().push((event.time,event.location,*who));
             }
             if Some(event.kind)==formed {found.musterings.push(position);}
             else if Some(event.kind)==announced {if let Some(call)=event.commitment {found.calls.entry(call).or_insert(position);}}
@@ -59,15 +64,6 @@ impl Chronicled {
             .filter(|event|event.time>=expedition.started&&event.time<=until).collect())
     }
 
-    pub(crate) fn held_events(&self,world:&World,expedition:&Expedition)->Vec<ChronicleEvent> {
-        let until=expedition.ended.unwrap_or(world.time);
-        let mut reader=world.chronicle.reader();
-        self.slots.get(expedition.id.index()).map_or_else(Vec::new,|slots|slots.iter().filter_map(|slot| {
-            let event=reader.get(*slot as usize).expect("indexed event exists");
-            (event.time>=expedition.started&&event.time<=until).then(||event.clone())
-        }).collect())
-    }
-
     pub(crate) fn visit_events(&self,world:&World,expedition:&Expedition,mut visit:impl FnMut(&ChronicleEvent)->bool) {
         let until=expedition.ended.unwrap_or(world.time);
         let mut reader=world.chronicle.reader();
@@ -77,41 +73,30 @@ impl Chronicled {
         }
     }
 
-    pub(crate) fn with_lines<R>(&self,world:&World,content:&Content,expedition:&Expedition,f:impl FnOnce(Vec<Line<'_>>)->R)->R {
-        if !world.chronicle.is_sealed() {return f(self.lines(world,content,expedition));}
-        let events=match &expedition.detail {
+    pub(crate) fn visit_lines(&self,world:&World,content:&Content,expedition:&Expedition,mut visit:impl FnMut(Line<'_>)) {
+        match &expedition.detail {
             Some(detail)=>{
                 let mut reader=world.chronicle.reader();
-                detail.log.iter().filter_map(|entry|match entry.what {
-                    Logged::Event {event,..}=>Some(reader.get(event.index()).expect("logged event exists").clone()),
-                    Logged::Fight {..}=>None,
-                }).collect::<Vec<_>>()
+                for entry in &detail.log {
+                    match entry.what {
+                        Logged::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col}=>visit(Line::Fight {time:entry.time,fight,place,monster,count,boss,result,harm,remedies,xp,col}),
+                        Logged::Event {mark,event}=>visit(Line::Event {time:entry.time,mark,event:reader.get(event.index()).expect("logged event exists")}),
+                    }
+                }
             }
-            None=>self.held_events(world,expedition),
-        };
-        let lines=match &expedition.detail {
-            Some(detail)=>{
-                let mut events=events.iter();
-                detail.log.iter().map(|entry|match entry.what {
-                    Logged::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col}=>Line::Fight {time:entry.time,fight,place,monster,count,boss,result,harm,remedies,xp,col},
-                    Logged::Event {mark,..}=>Line::Event {time:entry.time,mark,event:events.next().expect("logged event was read")},
-                }).collect()
-            }
-            None=>events.iter().filter_map(|event|content.runtime.chronicle_name(event.kind).and_then(mark_of).map(|mark|Line::Event {time:event.time,mark,event})).collect(),
-        };
-        f(lines)
+            None=>self.visit_events(world,expedition,|event| {
+                if let Some(mark)=content.runtime.chronicle_name(event.kind).and_then(mark_of) {visit(Line::Event {time:event.time,mark,event});}
+                true
+            }),
+        }
     }
 
     /// Who went on an outing: those it was made up of, less those recorded leaving the party or the raid where it began, in the minute it set
     /// out. They were on the call and never went anywhere, so they are neither among those who came back nor among those who did not.
     pub fn went(&self,world:&World,expedition:&Expedition)->Vec<PlayerId> {
-        let leaving:Vec<_>=[ChronicleName::RaidLeft,ChronicleName::PartyLeft].into_iter().filter_map(|name|world.content.runtime.chronicle(name)).collect();
-        let mut stayed=Vec::new();
-        self.visit_events(world,expedition,|event| {
-            if leaving.contains(&event.kind)&&event.time==expedition.started&&event.location==expedition.origin {stayed.extend(event.actors.first().copied());}
-            true
-        });
-        let went:Vec<PlayerId>=expedition.members.iter().copied().filter(|member|!stayed.contains(member)).collect();
+        let until=expedition.ended.unwrap_or(world.time);
+        let stayed=self.stayed.get(&expedition.id);
+        let went:Vec<PlayerId>=expedition.members.iter().copied().filter(|member|!stayed.is_some_and(|stayed|stayed.iter().any(|(time,place,who)|*time==expedition.started && *time<=until && *place==expedition.origin && who==member))).collect();
         // An outing everyone left was still made by its leader.
         if went.is_empty() {vec![expedition.leader]} else {went}
     }
@@ -500,26 +485,76 @@ mod tests {
         assert!(sealed.chronicle.get(found.index()).is_none()&&sealed.chronicle.get(injury.index()).is_none());
         assert!(sealed.chronicle.get(left.index()).is_some()&&sealed.chronicle.get(recent.index()).is_some());
         let resident=sealed.chronicle.resident();
+        let mut shared=sealed.clone();shared.chronicle=sealed.chronicle.copy();
         let expected=crate::outings::Outings::new(&whole,&content);
         let actual=crate::outings::Outings::new(&sealed,&content);
+        let shared_teller=crate::outings::Outings::new(&shared,&content);
         assert_eq!(crate::verdicts::purpose(&sealed,&content,&indexed),Some(Purpose::Inferred(method)));
         assert_eq!(actual.chronicled().went(&sealed,&indexed),vec![PlayerId(0)]);
-        assert_eq!(actual.chronicled().held_events(&sealed,&indexed).iter().map(|event|event.id).collect::<Vec<_>>(),vec![left,found,recent]);
+        let mut without_events=sealed.clone();without_events.chronicle.clear();
+        assert_eq!(actual.chronicled().went(&without_events,&indexed),vec![PlayerId(0)]);
+        let event_ids=|world:&World,chronicled:&Chronicled,outing:&Expedition| {let mut ids=Vec::new();chronicled.visit_events(world,outing,|event| {ids.push(event.id);true});ids};
+        assert_eq!(event_ids(&sealed,actual.chronicled(),&indexed),vec![left,found,recent]);
         for outing in [&indexed,&detailed,&limited,&wounded] {
             assert_eq!(actual.judged(outing),expected.judged(outing));
-            for viewpoint in [None,Some(PlayerId(0)),Some(PlayerId(1))] {assert_eq!(actual.tell(outing,viewpoint),expected.tell(outing,viewpoint));}
+            assert_eq!(shared_teller.judged(outing),expected.judged(outing));
+            for viewpoint in [None,Some(PlayerId(0)),Some(PlayerId(1))] {assert_eq!(actual.tell(outing,viewpoint),expected.tell(outing,viewpoint));assert_eq!(shared_teller.tell(outing,viewpoint),expected.tell(outing,viewpoint));}
             assert_eq!(actual.facet(Note::Finds,outing),expected.facet(Note::Finds,outing));
-            let lines=|world:&World,chronicled:&Chronicled|chronicled.with_lines(world,&content,outing,|lines|lines.into_iter().map(|line|format!("{line:?}")).collect::<Vec<_>>());
+            let lines=|world:&World,chronicled:&Chronicled| {let mut lines=Vec::new();chronicled.visit_lines(world,&content,outing,|line|lines.push(format!("{line:?}")));lines};
             assert_eq!(lines(&sealed,actual.chronicled()),lines(&whole,expected.chronicled()));
             assert_eq!(lines(&whole,expected.chronicled()),expected.chronicled().lines(&whole,&content,outing).iter().map(|line|format!("{line:?}")).collect::<Vec<_>>());
-            assert_eq!(actual.chronicled().held_events(&sealed,outing).iter().map(|event|event.id).collect::<Vec<_>>(),expected.chronicled().events(&whole,outing).iter().map(|event|event.id).collect::<Vec<_>>());
+            assert_eq!(event_ids(&sealed,actual.chronicled(),outing),expected.chronicled().events(&whole,outing).iter().map(|event|event.id).collect::<Vec<_>>());
         }
+        let mut visited=Vec::new();
+        actual.chronicled().visit_lines(&sealed,&content,&detailed,|line|visited.push(match line {Line::Event {event,..}=>Some(event.id),Line::Fight {..}=>None}));
+        assert_eq!(visited,vec![Some(found),None,Some(recent)]);
         assert_eq!(actual.judged(&indexed).unwrap().beat,Beat::Found(found));
         assert_eq!(actual.judged(&detailed).unwrap().event,Some(found));
         assert_eq!(actual.judged(&limited).unwrap().event,Some(recent));
         assert_eq!(actual.judged(&wounded).unwrap().beat,Beat::Injury(injury));
         assert_eq!(sealed.chronicle.resident(),resident);
         assert!(sealed.chronicle.is_sealed());
+    }
+
+    #[test]
+    fn streamed_verdicts_preserve_all_beats_and_order_on_sealed_chronicles() {
+        use a2_sim::expedition::{LogEntry,Logged};
+        use crate::verdicts::{Beat,Judged,Met,Ordinary,Verdict,judge};
+        let (content,mut whole)=shipped();
+        whole.chronicle.clear();
+        let place=content.population.start;
+        let first=recorded(&content,&mut whole,ChronicleName::Discovery,20,&[0],Some(0),place);
+        let second=recorded(&content,&mut whole,ChronicleName::Discovery,30,&[0],Some(0),place);
+        let fight=|time,fight,monster,result|LogEntry {time:SimTime(time),what:Logged::Fight {fight:FightId(fight),place,monster:MonsterId(monster),count:2,boss:None,result,harm:50,remedies:0,xp:0,col:0}};
+        let event=|id,mark|LogEntry {time:SimTime(25),what:Logged::Event {mark,event:id}};
+        let mut base=outing(&content,0,Band::Party(PartyId(0)),&[0,1,2],"West Field",0,Tally::default());
+        base.started=SimTime(10);base.ended=Some(SimTime(50));base.origin=place;
+        base.detail=Some(Box::new(Detail {log:vec![event(second,Mark::BossFell),event(first,Mark::BossFell),event(second,Mark::Death),event(first,Mark::Death),event(second,Mark::TrapSprung),event(first,Mark::TrapSprung),fight(26,0,0,FightResult::Fled),fight(27,1,1,FightResult::Fled)],..Detail::default()}));
+        let mut sealed=whole.clone();sealed.chronicle.seal(1,|_|false);sealed.chronicle.seal(2,|_|false);
+        let ordinary=Ordinary::same_everywhere(100,50);
+        let indexes=[Chronicled::of(&whole),Chronicled::of(&sealed)];
+        let cases=[
+            (Ending::BossFell(BossId(0)),Tally::default(),vec![],Judged {verdict:Verdict::Triumph,beat:Beat::BossFell,event:Some(second)}),
+            (Ending::Home,Tally {col:900,..Tally::default()},vec![],Judged {verdict:Verdict::GoodDay,beat:Beat::Takings {col:900,xp:0},event:None}),
+            (Ending::Home,Tally {col:900,..Tally::default()},vec![PlayerId(2)],Judged {verdict:Verdict::PaidFor,beat:Beat::Lost(PlayerId(2)),event:Some(second)}),
+            (Ending::Home,Tally {harm:3000,..Tally::default()},vec![],Judged {verdict:Verdict::Narrow,beat:Beat::Cost {harm:3000,hardest:Some(Met {monster:MonsterId(1),count:2})},event:None}),
+            (Ending::Fled,Tally::default(),vec![],Judged {verdict:Verdict::Rout,beat:Beat::Ran(Some(Met {monster:MonsterId(0),count:2})),event:None}),
+            (Ending::WipedOut,Tally::default(),vec![PlayerId(2)],Judged {verdict:Verdict::Disaster,beat:Beat::Lost(PlayerId(2)),event:Some(second)}),
+            (Ending::TurnedBack(a2_sim::expedition::Why::Trapped),Tally {sprung:1,..Tally::default()},vec![],Judged {verdict:Verdict::Wasted,beat:Beat::Trap,event:Some(second)}),
+            (Ending::Home,Tally::default(),vec![],Judged {verdict:Verdict::Uneventful,beat:Beat::Nothing,event:None}),
+        ];
+        for (ending,tally,lost,expected) in cases {
+            let mut outing=base.clone();outing.ending=ending;outing.tally=tally;outing.lost=lost;
+            for (world,index) in [(&whole,&indexes[0]),(&sealed,&indexes[1])] {
+                assert_eq!(judge(world,&content,&ordinary,index,&outing),Some(expected));
+            }
+            assert_eq!(crate::outings::Outings::new(&sealed,&content).tell(&outing,None),crate::outings::Outings::new(&whole,&content).tell(&outing,None));
+        }
+        let mut found=base.clone();
+        found.detail.as_mut().unwrap().log=vec![event(second,Mark::Found),event(first,Mark::Found)];
+        for (world,index) in [(&whole,&indexes[0]),(&sealed,&indexes[1])] {
+            assert_eq!(judge(world,&content,&ordinary,index,&found),Some(Judged {verdict:Verdict::GoodDay,beat:Beat::Found(second),event:Some(second)}));
+        }
     }
 
     #[test]

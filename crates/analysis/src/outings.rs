@@ -147,7 +147,7 @@ impl<'a> Outings<'a> {
     /// Empty where the log kept none.
     fn named_finds(&self, outing: &Expedition) -> Option<Told> {
         let mut seen = Vec::<EventId>::new();
-        self.chronicled.with_lines(self.world, self.content, outing, |lines| for line in lines {
+        self.chronicled.visit_lines(self.world, self.content, outing, |line| {
             if let crate::expeditions::Line::Event { mark, event, .. } = line && is_found(self.content, mark, event) && !seen.contains(&event.id) { seen.push(event.id); }
         });
         let mut named = distinct(seen.into_iter().map(|event| self.found_as(event, "find")).collect());
@@ -197,16 +197,14 @@ impl<'a> Outings<'a> {
     }
 
     fn fought_foe(&self, outing: &Expedition) -> Option<Told> {
-        self.chronicled.with_lines(self.world,self.content,outing,|lines| lines.into_iter().rev().find_map(|line|{
-            let crate::expeditions::Line::Fight {monster,boss,..}=line else {return None;};
-            match boss {
-                Some(boss)=>Some(Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss))),
-                None=>Some(Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(monster))),
-            }
-        })).or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|match fight.boss {
+        let mut foe=None;
+        self.chronicled.visit_lines(self.world,self.content,outing,|line| {
+            if let crate::expeditions::Line::Fight {monster,boss,..}=line {foe=Some((monster,boss));}
+        });
+        foe.or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|(fight.monster,fight.boss))).map(|(monster,boss)|match boss {
             Some(boss)=>Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)),
-            None=>Told::naming(&self.content.monsters[fight.monster.index()].name,Entity::Monster(fight.monster)),
-        }))
+            None=>Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(monster)),
+        })
     }
 
     /// What a good day cost, said as a clause that follows its beat: nothing lost, or the hit points that were.
