@@ -10,7 +10,7 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
     let trajectories=[("strain_changes","nerve-strained"),("crossing_holds","held"),("crossing_breaks","broke"),("recoveries","nerve-recovered"),("known_losses","grief"),("wakes","wake-kept"),("confiding","confided"),("corrections","misinformed"),("forgiveness","forgave-incident"),("explicit_expulsions","guild-member-cast-out")];
     let mut counts=BTreeMap::<&str,i64>::new();let mut crossings=[0i64;5];let mut holds=[0i64;5];let mut breaks=[0i64;5];
     let mut recovered_minutes=0i64;let mut recovered_with_onset=0i64;let mut fatigue=0i64;
-    let mut reader=world.chronicle.reader();
+    let mut recoveries=Vec::new();let mut onset_requests=Vec::new();
     for event in world.chronicle.held(..) {
         let name=content.chronicle_kinds[event.kind.index()].name.as_str();
         *counts.entry(name).or_default()+=1;
@@ -21,9 +21,31 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
             }
         }
         if name=="nerve-recovered" {
-            if let Some(onset)=event.reasons.iter().find_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(id)=>reader.get(id.index()).map(|event|event.time),_=>None}) {recovered_minutes+=i64::from(event.time.0.saturating_sub(onset.0));recovered_with_onset+=1;}
+            let recovery=recoveries.len();
+            recoveries.push((event.time,None));
+            for (order,reason) in event.reasons.iter().enumerate() {
+                if let a2_protocol::ReasonRef::Event(id)=reason.reference {onset_requests.push((id.index(),recovery,order));}
+            }
         }
         if name=="confided" {fatigue+=i64::from(event.value);}
+    }
+    onset_requests.sort_unstable_by_key(|request|request.0);
+    let mut reader=world.chronicle.reader();
+    let mut at=0;
+    while at<onset_requests.len() {
+        let id=onset_requests[at].0;
+        let onset=reader.get(id).map(|event|event.time);
+        while at<onset_requests.len()&&onset_requests[at].0==id {
+            let (_,recovery,order)=onset_requests[at];
+            if let Some(onset)=onset {
+                let chosen=&mut recoveries[recovery].1;
+                if chosen.is_none_or(|(earlier,_)|order<earlier) {*chosen=Some((order,onset));}
+            }
+            at+=1;
+        }
+    }
+    for (time,onset) in recoveries {
+        if let Some((_,onset))=onset {recovered_minutes+=i64::from(time.0.saturating_sub(onset.0));recovered_with_onset+=1;}
     }
     for (key,name) in trajectories {values.insert(format!("social.trajectory.{key}"),counts.get(name).copied().unwrap_or(0));}
     for level in 1..=5 {let index=level-1;values.insert(format!("social.exposure.level{level}.crossings"),crossings[index]);values.insert(format!("social.exposure.level{level}.held"),holds[index]);values.insert(format!("social.exposure.level{level}.broke"),breaks[index]);}
@@ -56,4 +78,57 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
     // Amount on the confiding receipt is actual provider effort, not inferred distress.
     values.insert("social.trajectory.provider_fatigue".into(),fatigue);
     values
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{SimTime,ids::{EventId,PlayerId}};
+    use a2_protocol::{Reason,ReasonRef};
+
+    fn oracle(world:&World,content:&Content)->(i64,i64) {
+        let mut reader=world.chronicle.reader();
+        let mut minutes=0;let mut count=0;
+        for event in world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="nerve-recovered") {
+            if let Some(onset)=event.reasons.iter().find_map(|reason|match reason.reference {ReasonRef::Event(id)=>reader.get(id.index()).map(|source|source.time),_=>None}) {
+                minutes+=i64::from(event.time.0.saturating_sub(onset.0));count+=1;
+            }
+        }
+        (minutes,count)
+    }
+
+    #[test]
+    fn recovery_references_match_reader_oracle_across_segments_and_positions() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.population.cast=false;
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);whole.chronicle.clear();
+        let event_ref=|id|Reason {reference:ReasonRef::Event(EventId(id)),weight:1};
+        let other=||Reason {reference:ReasonRef::Memory {about:PlayerId(0),slot:0},weight:1};
+        for id in 0..11 {
+            let reasons=match id {
+                3=>vec![event_ref(u32::MAX),event_ref(6),event_ref(0)],
+                7=>vec![event_ref(4),event_ref(1)],
+                8=>vec![other(),event_ref(u32::MAX)],
+                9=>vec![other(),event_ref(1),event_ref(0)],
+                10=>vec![event_ref(99),event_ref(10),event_ref(0)],
+                _=>vec![],
+            };
+            let name=if matches!(id,3|7|8|9|10) {"nerve-recovered"} else {"nerve-strained"};
+            whole.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:SimTime((id+1)*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,
+                actors:vec![PlayerId(0)],location:content.population.start,reasons,item:None,commitment:None,fact:None,value:0,second:None,expedition:None});
+        }
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle[10].id=EventId(99);
+        for source in [&whole,&shifted] {
+            let expected=measure(source,&content);
+            assert_eq!(oracle(source,&content),(110,4));
+            assert_eq!((expected["social.trajectory.recovered_response_minutes"],expected["social.trajectory.recoveries_with_onset"]),oracle(source,&content));
+            let mut sealed=source.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
+            assert_eq!(measure(&sealed,&content),expected);
+            assert_eq!(oracle(&sealed,&content),oracle(source,&content));
+        }
+        let mut kept=shifted.clone();kept.chronicle.seal(3,|event|event.id==EventId(1));kept.chronicle.seal(6,|_|false);kept.chronicle.seal(9,|_|false);
+        assert_eq!(oracle(&kept,&content),(100,4));
+        let values=measure(&kept,&content);
+        assert_eq!((values["social.trajectory.recovered_response_minutes"],values["social.trajectory.recoveries_with_onset"]),oracle(&kept,&content));
+    }
 }
