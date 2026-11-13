@@ -454,6 +454,18 @@ impl LifeContextBuilder {
         LifeContext {attempts,marriages,anchors,widowed}
     }
 }
+#[derive(Clone,Copy)]
+enum CauseTarget {MisinformationHarm(PlayerId),TurningPoint}
+impl CauseTarget {
+    fn matches_kind(self,kind:&str)->bool {
+        match self {Self::MisinformationHarm(_)=>kind=="misinformation-harm",Self::TurningPoint=>matches!(kind,"death"|"near-death"|"commitment-broken")}
+    }
+    fn matches_event(self,content:&Content,event:&ChronicleEvent)->bool {
+        self.matches_kind(&content.chronicle_kinds[event.kind.index()].name)&&match self {Self::MisinformationHarm(player)=>event.actors.contains(&player),Self::TurningPoint=>true}
+    }
+}
+#[cfg(test)]
+thread_local! {static READER_CAUSES:std::cell::Cell<bool>=const {std::cell::Cell::new(false)};}
 struct Context<'a> {
     world:&'a World,reader:RefCell<a2_model::chronicle::ChronicleReader<'a>>,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     #[cfg(test)]
@@ -902,7 +914,23 @@ impl Context<'_> {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
     }
     // Biographies and patterns use the same durable cause relation.
-    fn last_cause(&self,event:&ChronicleEvent,accept:impl Fn(&ChronicleEvent)->bool)->Option<ChronicleEvent> {
+    fn last_cause(&self,event:&ChronicleEvent,target:CauseTarget)->Option<ChronicleEvent> {
+        #[cfg(test)]
+        if READER_CAUSES.with(|reader|reader.get()) {
+            return match target {
+                CauseTarget::MisinformationHarm(player)=>self.last_cause_reader(event,|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player)),
+                CauseTarget::TurningPoint=>self.last_cause_reader(event,|cause|matches!(self.kind(cause),"death"|"near-death"|"commitment-broken")),
+            };
+        }
+        self.causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
+            let position=self.causes.position_of(id)?;
+            if self.life_context.anchors.get(position).and_then(|anchor|anchor.kind).and_then(|kind|self.content.chronicle_kinds.get(kind.index())).is_some_and(|kind|!target.matches_kind(&kind.name)) {return None;}
+            let cause=self.event_at(position)?;
+            target.matches_event(self.content,&cause).then(||cause.into_owned())
+        })
+    }
+    #[cfg(test)]
+    fn last_cause_reader(&self,event:&ChronicleEvent,accept:impl Fn(&ChronicleEvent)->bool)->Option<ChronicleEvent> {
         self.causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find_map(|id| {
             let position=self.causes.position_of(id)?;
             let cause=self.event_at(position)?;
@@ -956,7 +984,7 @@ impl Context<'_> {
                 Some((self.point(event,if kind=="way-earned" {"biography-way-earned"}else{"biography-way-lost"},&[("{way}",Told::naming(&held.title.to_lowercase(),Entity::Trait(held.id))),("{level}",event.second?.to_string().into())]),Theme::Living))
             },
             "death"|"near-death" if personal=>{
-                let harm=self.last_cause(event,|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
+                let harm=self.last_cause(event,CauseTarget::MisinformationHarm(player));
                 // What ended a life is what the death itself records, which is the one reading every teller of a death shares: a trap that
                 // went off earlier on the same outing and hurt no one is not what a fight later killed them.
                 let killed=if kind=="death" {self.death_of(player,event)} else {None};
@@ -981,7 +1009,7 @@ impl Context<'_> {
             }
             "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Theme::Relationships)),
             "career-change"|"trait-drift" if personal=>{
-                let cause=self.last_cause(event,|cause|matches!(self.kind(cause),"death"|"near-death"|"commitment-broken"))?;
+                let cause=self.last_cause(event,CauseTarget::TurningPoint)?;
                 let other=cause.actors.first().copied()?;
                 let source=match (self.kind(&cause),other==player) {
                     ("death",true)=>return None,("death",false)=>"biography-cause-death",
@@ -2396,6 +2424,82 @@ mod tests {
         // The name in the counted line is still a name a page can link.
         let lines=lives.lines(PlayerId(0));let line=lines.iter().find(|line|line.text.starts_with("Turned down")).unwrap();
         assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Riku Sasaki",Entity::Player(PlayerId(1))),("Mio Abe",Entity::Player(PlayerId(2)))]);
+    }
+
+    #[test]
+    fn causal_kind_filter_matches_reader_biographies_and_preserves_fallback() {
+        let (content,mut whole)=fixture();
+        let mut events=vec![
+            recorded(&content,0,100,"misinformation-harm",&[0],0),
+            recorded(&content,1,200,"misinformation-harm",&[0],0),
+            recorded(&content,2,300,"conversation",&[0,1],0),
+            recorded(&content,3,400,"near-death",&[0],10),
+            recorded(&content,4,500,"conversation",&[0,1],0),
+            recorded(&content,5,600,"career-change",&[0],0),
+            recorded(&content,6,700,"trait-drift",&[0],10),
+            recorded(&content,7,800,"near-death",&[1],10),
+            recorded(&content,8,900,"conversation",&[0,1],0),
+            recorded(&content,9,1000,"career-change",&[0],0),
+        ];
+        events[6].second=Some(i32::from(content.traits[0].id.0));
+        for (at,causes) in [(2,vec![1]),(3,vec![2,99]),(4,vec![3]),(5,vec![4]),(6,vec![4]),(7,vec![0]),(9,vec![8,99])] {
+            events[at].reasons=causes.into_iter().map(|id|Reason {reference:ReasonRef::Event(EventId(id)),weight:100}).collect();
+        }
+        whole.chronicle=events.into();whole.time=SimTime(2000);
+        let mut sealed=whole.clone();sealed.chronicle.seal(10,|_|false);
+        let mut retained=whole.clone();retained.chronicle.seal(10,|event|event.id==EventId(3));
+        retained.chronicle[3]=recorded(&content,3,400,"commitment-broken",&[1,0],42);
+        let mut shared=retained.clone();shared.chronicle=shared.chronicle.copy();
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);
+        let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(10,|_|false);
+        let mut shifted_kept=shifted.clone();shifted_kept.chronicle.seal(10,|event|event.id==EventId(1));
+        for source in [&whole,&sealed,&retained,&shared,&shifted,&shifted_sealed,&shifted_kept] {
+            let scores=vec![1000;source.chronicle.len()];
+            let shape=history::Causes::new(source).shape();
+            let build=||BiographyIndex::build_with_inputs(source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(source,&content));
+            let actual=build();
+            READER_CAUSES.with(|reader|reader.set(true));
+            let expected=build();
+            READER_CAUSES.with(|reader|reader.set(false));
+            for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
+                assert_eq!(actual.lines(player),expected.lines(player));
+                assert_eq!(actual.chapters(player),expected.chapters(player));
+                assert_eq!(actual.opening(player),expected.opening(player));
+                assert_eq!(actual.closing(player),expected.closing(player));
+                assert_eq!(actual.nerve(player),expected.nerve(player));
+                for (left,right) in actual.lines(player).iter().zip(expected.lines(player)) {assert_eq!(left.render(true),right.render(true));}
+            }
+        }
+        let scores=vec![1000;whole.chronicle.len()];
+        let lives=BiographyIndex::at_floor(&whole,&content,&scores,i32::MIN);
+        let retained_lives=BiographyIndex::at_floor(&retained,&content,&scores,i32::MIN);
+        let career=|lives:&BiographyIndex|lives.lines(PlayerId(0)).iter().find(|line|line.evidence.contains(&EventId(5))&&line.evidence.contains(&EventId(3))).unwrap().text.clone();
+        assert_ne!(career(&lives),career(&retained_lives));
+        assert_eq!(history::Causes::new(&shifted).position_of(EventId(2)),Some(1));
+        assert!(LifeContext::new(&shifted,&content).anchors[1].kind.is_none());
+        assert!(lives.lines(PlayerId(0)).iter().any(|line|line.evidence.contains(&EventId(3))&&line.evidence.contains(&EventId(1))));
+        assert!(lives.lines(PlayerId(0)).iter().any(|line|line.evidence.contains(&EventId(5))&&line.evidence.contains(&EventId(3))));
+        assert!(!lives.lines(PlayerId(1)).iter().any(|line|line.evidence.contains(&EventId(7))&&line.evidence.contains(&EventId(0))));
+
+        let recall=vec![BTreeSet::new();sealed.players.len()];let cognition=HashMap::new();
+        let mut context=Context {life_context:LifeContext::new(&sealed,&content),nerve:nerve::NerveIndex::read(&sealed,&content),promise_outcomes:fare::PromiseOutcomes::read(&sealed,&content),world:&sealed,reader:RefCell::new(sealed.chronicle.reader()),content:&content,templates:sealed.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&[],recall:&recall,own:highlights::FeelingIndex::new(&content,sealed.players.len(),&sealed.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(&sealed),clears:crate::floors::clears(&sealed,&content),ledgers:work::Ledgers::read(&sealed,&content),outings:crate::outings::Outings::new(&sealed,&content),couples:couple::Couples::new(&sealed,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+        let event=&whole.chronicle[9];
+        let kind=|name:&str|matches!(name,"death"|"near-death"|"commitment-broken");
+        let accept=|cause:&ChronicleEvent|kind(&content.chronicle_kinds[cause.kind.index()].name);
+        {let _borrow=context.reader.borrow_mut();assert!(context.last_cause(event,CauseTarget::TurningPoint).is_none());assert!(context.last_cause(event,CauseTarget::MisinformationHarm(PlayerId(0))).is_none());}
+        for unknown in [None,Some(ChronicleKindId(u16::MAX))] {
+            context.life_context.anchors[8].kind=unknown;
+            let _borrow=context.reader.borrow_mut();
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||context.last_cause(event,CauseTarget::TurningPoint))).is_err());
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||context.last_cause(event,CauseTarget::MisinformationHarm(PlayerId(0))))).is_err());
+        }
+        let mut invalid=whole.clone();invalid.chronicle.seal(10,|event|event.id==EventId(8));
+        invalid.chronicle[8].kind=ChronicleKindId(u16::MAX);
+        let invalid_context=Context {world:&invalid,reader:RefCell::new(invalid.chronicle.reader()),causes:history::Causes::new(&invalid),..context};
+        let message=|error:Box<dyn std::any::Any+Send>|error.downcast_ref::<String>().cloned().or_else(||error.downcast_ref::<&str>().map(|text|text.to_string())).unwrap();
+        let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||invalid_context.last_cause(event,CauseTarget::TurningPoint)));
+        let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||invalid_context.last_cause_reader(event,accept)));
+        assert_eq!(message(actual.unwrap_err()),message(expected.unwrap_err()));
     }
 
     #[test]
