@@ -60,6 +60,9 @@ with a 6.90 GiB measurement peak; adding goal collection matched at 6.85 GiB.
 The latest candidate also matched on that seed, with a 4.19 GiB simulation peak and
 6.85 GiB measurement peak, 52.5% below the whole-log measurement peak. This is one
 large seed, and its timing overlapped other work; it is not a speed gate.
+The [unaccepted batch switch](AINC-9-stream-batch-candidate.patch) preserves the
+tested implementation for the next iteration; it applies to the current tree but
+must not be promoted until the paired runtime gate passes.
 
 ## Design
 
