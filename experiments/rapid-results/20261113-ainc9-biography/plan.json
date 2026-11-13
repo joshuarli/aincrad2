@@ -100,6 +100,36 @@
     "screen_minimum_cpu_improvement_percent": 1.0,
     "semantic_parity_required": true,
     "large_run_required_for_promotion": true,
-    "verdict": "pending"
+    "verdict": "rejected: screen improvement below predeclared 1.0% minimum",
+    "screen": {
+      "order": [
+        "sealed",
+        "codec",
+        "sealed"
+      ],
+      "cpu_seconds": [
+        106.52,
+        105.65,
+        106.29
+      ],
+      "wall_seconds": [
+        106.66,
+        106.17,
+        106.38
+      ],
+      "measurement_peak_kib": [
+        998208,
+        1033776,
+        1018080
+      ],
+      "cpu_change_vs_control_mean_percent": -0.7096,
+      "all_readiness_checks_passed": true,
+      "non_timing_outputs_equal": true,
+      "binary_bytes": {
+        "sealed": 39961368,
+        "codec": 40045688
+      },
+      "note": "One bracketed screen, not a conclusive speed estimate; the experimental dependency is not promoted."
+    }
   }
 }
