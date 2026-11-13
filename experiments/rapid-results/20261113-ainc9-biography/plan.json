@@ -380,14 +380,17 @@
     "verdict": "partial integration prototype; not accepted",
     "review": {
       "retained_time": "confirmed by a focused literal-unseal oracle: sealed line starts at minute 11520 rather than 1440, with days 7, 8, 7 rather than 0, 1, 0",
-      "retained_kind": "EarnedEvidence fallback can use retained-first kind for leisure.biographies_with_lifestyle_permille",
+      "retained_kind": "confirmed: lifestyle biography metric is 0 on sealed candidate versus 1000 after literal unseal; focused batch-specific prototype passes that case, Shared and empty-pastime cases",
       "production_reachability": "post-seal mutation not established",
       "hash_and_recollection": "review found no difference from retained edits alone",
       "validation_scan": "held iterator plus random lookup can retain two decoded segments and a raw buffer; peak unmeasured",
-      "status": "narration mismatch reproduced; metric reproduction and fixes pending",
+      "status": "narration and metric mismatches reproduced; metric-only prototype tested but not integrated; full biography and narration remain open",
       "nested_telling": "ordinary Value::Event telling reads retained edits in a nested cause; post-unseal telling needs a reconstructed view through retelling",
       "telling_patch": "telling-parity.patch",
-      "telling_patch_sha256": "bade1cfed4f81725c7077557ccebdfe3851f2ded111092566661d797e1637faf"
+      "telling_patch_sha256": "bade1cfed4f81725c7077557ccebdfe3851f2ded111092566661d797e1637faf",
+      "biography": "Context::event_at and other biography lookups still prefer retained edits; full biography parity remains unverified",
+      "metric_patch": "metric-parity.patch",
+      "metric_patch_sha256": "5cb12bc634ce4e3483aba0299fefa49a05af91b57fdbd8ae830274e0e3b6dc57"
     }
   }
 }
