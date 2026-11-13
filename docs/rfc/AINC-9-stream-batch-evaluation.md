@@ -48,8 +48,13 @@ peaked at 4.2 GiB during simulation and 14.4 GiB during measurement; its timing 
 other work and does not satisfy a speed gate.
 The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
 columns and was stopped during measurement after repeated segment reads were sampled;
-its 5.2 GiB measurement peak is partial. The revised fixed cap is 1 GiB, with the same
-fallback, and still needs a completed large run and fresh paired timing.
+its 5.2 GiB measurement peak is partial. With a fixed 1 GiB cap, a later intermediate
+candidate completed the same large seed with all 242 columns retained, 767,641,304 bytes
+charged, and no field-lookup fallback. Its sampled simulation and measurement peaks were
+4.2 GiB and 7.2 GiB respectively; the final hash, invariants, story counts, unavailable
+fields and non-timing metrics matched the whole-log baseline. This is one seed and an
+intermediate executable: the final candidate still needs its own large-run peak and fresh
+paired timing. The large-run timing overlapped other work and is not a speed gate.
 
 ## Design
 
