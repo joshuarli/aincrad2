@@ -166,20 +166,38 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
 /// current inbound familiarity of distinct actors, and explicit negative memories.
 /// Scores follow chronicle order and are computed in one pass over relations and events.
 pub fn significance_scores(world:&World,content:&Content)->Vec<i64> {
-    use a2_protocol::ReasonRef;
-    let mut known_by=vec![0u32;world.players.len()];
-    for player in &world.players {for edge in &player.relations {if edge.familiarity.get()>0{known_by[edge.to.index()]+=1;}}}
-    let mut first_kind=vec![true;content.chronicle_kinds.len()];let mut seen_actors=vec![false;world.players.len()];
-    world.chronicle.held(..).map(|event| {
+    let mut scores=SignificanceScores::new(world,content);
+    for event in world.chronicle.held(..) {scores.observe(&event,content);}
+    scores.finish()
+}
+
+pub(crate) struct SignificanceScores {
+    known_by:Vec<u32>,
+    first_kind:Vec<bool>,
+    seen_actors:Vec<bool>,
+    scores:Vec<i64>,
+}
+
+impl SignificanceScores {
+    pub(crate) fn new(world:&World,content:&Content)->Self {
+        let mut known_by=vec![0u32;world.players.len()];
+        for player in &world.players {for edge in &player.relations {if edge.familiarity.get()>0{known_by[edge.to.index()]+=1;}}}
+        Self {known_by,first_kind:vec![true;content.chronicle_kinds.len()],seen_actors:vec![false;world.players.len()],scores:Vec::with_capacity(world.chronicle.len())}
+    }
+
+    pub(crate) fn observe(&mut self,event:&ChronicleEvent,content:&Content) {
+        use a2_protocol::ReasonRef;
         let kind=&content.chronicle_kinds[event.kind.index()];
         let mut score=i64::from(kind.significance);
         if let Some(curve)=kind.magnitude_curve{score+=i64::from(content.curves[curve.index()].curve.eval(event.value));}
-        if first_kind[event.kind.index()]{score+=i64::from(content.tuning.significance_rarity_bonus);first_kind[event.kind.index()]=false;}
-        for actor in &event.actors {if !seen_actors[actor.index()]{score+=i64::from(known_by[actor.index()])*i64::from(content.tuning.significance_participant_weight);seen_actors[actor.index()]=true;}}
-        for actor in &event.actors {seen_actors[actor.index()]=false;}
+        if self.first_kind[event.kind.index()]{score+=i64::from(content.tuning.significance_rarity_bonus);self.first_kind[event.kind.index()]=false;}
+        for actor in &event.actors {if !self.seen_actors[actor.index()]{score+=i64::from(self.known_by[actor.index()])*i64::from(content.tuning.significance_participant_weight);self.seen_actors[actor.index()]=true;}}
+        for actor in &event.actors {self.seen_actors[actor.index()]=false;}
         if event.reasons.iter().any(|reason|reason.weight<0&&matches!(reason.reference,ReasonRef::Memory{..})){score+=i64::from(content.tuning.significance_reversal_bonus);}
-        score
-    }).collect()
+        self.scores.push(score);
+    }
+
+    pub(crate) fn finish(self)->Vec<i64> {self.scores}
 }
 
 pub fn biography(world:&World,content:&Content,player:PlayerId,why:bool)->Vec<String> {
@@ -1138,17 +1156,29 @@ mod tests {
         for player in &mut world.players {player.relations.clear();}
         world.players[1].relations.push(a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
         content.tuning.significance_rarity_bonus=10;content.tuning.significance_participant_weight=3;content.tuning.significance_reversal_bonus=11;
-        content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(0,0),(10,50)]).unwrap()}];
+        content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(-10,-50),(0,0),(10,50)]).unwrap()}];
         content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),schema:crate::test_run::shipped_schema("upgrade"),consequences:Vec::new()},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,schema:crate::test_run::shipped_schema("commitment-refused"),consequences:Vec::new()}];
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
         refusal.reasons.push(Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:0},weight:-1});
         let mut positive=refusal.clone();positive.id=EventId(3);positive.reasons[0].weight=1;
-        world.chronicle=vec![small,large,refusal,positive].into();
-        assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+        let mut negative=event(4,4,0,None);negative.value=-10;
+        world.chronicle=vec![small,large,refusal,positive,negative].into();
+        let check=|world:&World,expected:&[i64]| {
+            let mut shared=SignificanceScores::new(world,&content);
+            for event in world.chronicle.held(..) {shared.observe(&event,&content);}
+            assert_eq!(shared.finish(),expected);
+            assert_eq!(significance_scores(world,&content),expected);
+        };
+        check(&world,&[28,63,44,23,-37]);
+        let mut shifted=world.clone();
+        for (event,id) in shifted.chronicle.iter_mut().zip([7,30,9,42,15]) {event.id=EventId(id);}
+        check(&shifted,&[28,63,44,23,-37]);
         world.chronicle.seal(3,|event|event.id==EventId(1));
-        assert_eq!(significance_scores(&world,&content),vec![28,63,44,23]);
+        check(&world,&[28,63,44,23,-37]);
+        world.chronicle.clear();
+        check(&world,&[]);
     }
 
     #[test]
