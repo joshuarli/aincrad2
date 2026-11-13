@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use a2_base::ids::{EventId,PlayerId};
 use a2_content::runtime::ChronicleName;
 use a2_sim::state::Life;
-use crate::{highlights::{self,Felt},told::{Entity,Told}};
+use crate::{highlights::Felt,told::{Entity,Told}};
 use super::{BiographyLine,Context};
 
 /// How close to the person's death a nerve easing is taken to be of that death.
@@ -27,8 +27,9 @@ impl Context<'_> {
     /// mourning, a heartening. The line says it in its own words, so it has no clause beside it, and the event it rests on is the feeling's.
     pub(super) fn own_felt(&self,player:PlayerId,line:&BiographyLine)->Option<Felt> {
         if line.tally {return None;}
+        let kind=line.evidence.first().and_then(|id|self.event_kind(*id))?;
+        if !self.reaction_kind(kind) {return None;}
         let lead=self.lead(line)?;
-        if !self.is_reaction(&lead) {return None;}
         self.own.felt_of(self.content,player,&lead)
             .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
     }
@@ -38,9 +39,9 @@ impl Context<'_> {
         let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())).filter(|felt|!self.eased_over_a_death(player,*felt,&line)) else {return line;};
         // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
         let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
-        let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(&own,&anchor));
+        let there=named_place&&line.evidence.first().and_then(|id|self.event_anchor(*id)).zip(self.event_anchor(felt.event())).is_some_and(|(anchor,own)|own.location==anchor.location||own.expedition.is_some()&&own.expedition==anchor.expedition);
         // Beside a widowing the death a nerve gave way or held under is the spouse's: the one friend who died then.
-        let spouse=self.lead(&line).is_some_and(|anchor|self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed));
+        let spouse=line.evidence.first().and_then(|id|self.event_kind(*id)).is_some_and(|kind|self.content.runtime.chronicle_name(kind)==Some(ChronicleName::Widowed));
         let clause=self.felt_told(felt,there,spouse);
         if !said.insert(clause.text.clone()) {return line;}
         told.insert(felt.event());
@@ -57,8 +58,8 @@ impl Context<'_> {
     fn eased_over_a_death(&self,player:PlayerId,felt:Felt,line:&BiographyLine)->bool {
         let Life::Dead {at,..}=self.world.players[player.index()].life else {return false;};
         let Felt::Eased {..}=felt else {return false;};
-        let near=|event:&a2_sim::state::ChronicleEvent|event.time.0.abs_diff(at.0)<=EASED_NEAR_DEATH_MINUTES;
-        self.event(felt.event()).is_some_and(|event|near(&event))||self.lead(line).is_some_and(|event|near(&event))
+        let near=|anchor:&crate::highlights::FeelingAnchor|anchor.time.0.abs_diff(at.0)<=EASED_NEAR_DEATH_MINUTES;
+        self.event_anchor(felt.event()).is_some_and(near)||line.evidence.first().and_then(|id|self.event_anchor(*id)).is_some_and(near)
     }
     /// A cause of strain or relief as a noun phrase, in the pack's words.
     pub(super) fn cause_phrase(&self,cause:a2_base::ids::StressCauseId)->Told {

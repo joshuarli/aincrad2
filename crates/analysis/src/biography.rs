@@ -89,7 +89,7 @@ impl BiographyIndex {
             let joined=context.join_caused(context.choose(player,context.merged(life),&repeats,&mut used));
             // A feeling is told once. A line that tells one reaction and nothing else gives way to the line the reaction is read beside,
             // and where no line is by, it stands; a feeling the life tells elsewhere in its own words is not told again.
-            let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&context.lead(line).is_some_and(|event|context.is_reaction(&event));
+            let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&line.evidence.first().and_then(|id|context.event_kind(*id)).is_some_and(|kind|context.reaction_kind(kind));
             let mut told:BTreeSet<EventId>=joined.iter().filter(|(line,_)|!alone(line)).flat_map(|(line,_)|line.evidence.iter().copied()).collect();
             let mut said=BTreeSet::<String>::new();
             let felt:Vec<(BiographyLine,bool)>=joined.into_iter().map(|(line,turn)|(context.felt(player,line,&mut told,&mut said),turn)).collect();
@@ -367,12 +367,13 @@ struct Context<'a> {
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
     /// Whether an event is a vow broken, which the wedding's line tells.
-    fn is_vow_broken(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(&event)=="fidelity-breached")}
-    fn is_wedding(&self,id:EventId)->bool {self.event(id).is_some_and(|event|self.kind(&event)=="wedding")}
+    fn is_vow_broken(&self,id:EventId)->bool {self.event_kind(id).is_some_and(|kind|self.content.chronicle_kinds[kind.index()].name=="fidelity-breached")}
+    fn is_wedding(&self,id:EventId)->bool {self.event_kind(id).is_some_and(|kind|self.content.chronicle_kinds[kind.index()].name=="wedding")}
     /// What the telling pack says an event of this kind puts at risk for those it happens to.
     fn stakes(&self,event:&ChronicleEvent)->u16 {self.kind_stakes(event.kind)}
     fn kind_stakes(&self,kind:ChronicleKindId)->u16 {self.world.telling.words.stakes.get(kind.index()).copied().unwrap_or(0)}
-    fn event_kind(&self,id:EventId)->Option<ChronicleKindId> {self.life_context.anchors.get(id.index()).and_then(|anchor|anchor.kind)}
+    fn event_anchor(&self,id:EventId)->Option<&highlights::FeelingAnchor> {self.life_context.anchors.get(id.index()).filter(|anchor|anchor.kind.is_some())}
+    fn event_kind(&self,id:EventId)->Option<ChronicleKindId> {self.event_anchor(id).and_then(|anchor|anchor.kind)}
     fn direct_causes(&self,id:EventId)->Vec<EventId> {if self.event_kind(id).is_some() {self.causes.direct_ids_at(id.index())} else {Vec::new()}}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
     /// Whether the pack has words for a kind of line: a pack that has none does not tell it.
@@ -516,6 +517,7 @@ impl Context<'_> {
     /// The event a line is chiefly about: the first it rests on.
     fn lead(&self,line:&BiographyLine)->Option<Cow<'_,ChronicleEvent>> {self.event(*line.evidence.first()?)}
     /// Whether an event is a recorded reaction of the person it happened to.
+    #[cfg(test)]
     fn is_reaction(&self,event:&ChronicleEvent)->bool {self.reaction_kind(event.kind)}
     fn reaction_kind(&self,kind:ChronicleKindId)->bool {
         matches!(self.content.runtime.chronicle_name(kind),Some(ChronicleName::Broke|ChronicleName::Held|ChronicleName::Grief|ChronicleName::Heartened|ChronicleName::NerveBroken|ChronicleName::NerveMended|ChronicleName::TurnedBack|ChronicleName::PushedOn|ChronicleName::Confided))
@@ -666,7 +668,14 @@ impl Context<'_> {
     /// A life leads with the heaviest turn it has, by what it put at stake and then which came last: all of its marriage, in
     /// the order it happened, or the lord it helped bring down. The rest follows in the order it happened.
     fn lead_first(&self,player:PlayerId,lines:&mut Vec<Placed>) {
-        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|self.event(*id)).filter_map(|event|self.leading(player,&event)).collect::<Vec<_>>();
+        let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id| {
+            let kind=self.event_kind(*id)?;
+            match self.content.runtime.chronicle_name(kind)? {
+                ChronicleName::BossCleared=>Some((false,self.kind_stakes(kind))),
+                ChronicleName::Wedding|ChronicleName::Widowed|ChronicleName::Separated|ChronicleName::FidelityBreached=>self.event(*id).and_then(|event|self.leading(player,&event)),
+                _=>None,
+            }
+        }).collect::<Vec<_>>();
         let Some((best,_))=lines.iter().enumerate().filter_map(|(at,placed)|leads(placed).into_iter().map(|(_,stakes)|stakes).max().map(|stakes|(at,(stakes,placed.line.from)))).max_by_key(|(_,rank)|*rank) else {return;};
         let of_marriage=|placed:&Placed|leads(placed).iter().any(|(marriage,_)|*marriage);
         let marriage_leads=of_marriage(&lines[best]);
@@ -1199,7 +1208,7 @@ impl Context<'_> {
             }
             for told in self.promoted.iter().filter(|told|told.player==player) {
                 let narrated=Told {text:told.text.clone(),mentions:told.mentions.clone()};
-                let place=told.evidence.first().and_then(|id|self.event(*id)).map(|event|event.location).filter(|_|!narrated.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
+                let place=told.evidence.first().and_then(|id|self.event_anchor(*id)).map(|anchor|anchor.location).filter(|_|!narrated.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
                 let narrated=match place {Some(place)=>self.template("biography-kept-fight-at",&[("{location}",self.place(place)),("{narration}",decapitalised(narrated))]),None=>narrated};
                 candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:narrated.text,mentions:narrated.mentions,evidence:told.evidence.clone(),tally:false,felt:None},kind:KEPT_FIGHT,values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,role:Role::Event});
             }
@@ -1258,7 +1267,7 @@ impl Context<'_> {
         // A sentence that names no place is set in the fight's.
         for told in self.promoted.iter().filter(|told|told.player==player) {
             let narrated=Told {text:told.text.clone(),mentions:told.mentions.clone()};
-            let place=told.evidence.first().and_then(|id|self.event(*id)).map(|event|event.location).filter(|_|!narrated.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
+            let place=told.evidence.first().and_then(|id|self.event_anchor(*id)).map(|anchor|anchor.location).filter(|_|!narrated.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_))));
             let narrated=match place {Some(place)=>self.template("biography-kept-fight-at",&[("{location}",self.place(place)),("{narration}",decapitalised(narrated))]),None=>narrated};
             candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:narrated.text,mentions:narrated.mentions,evidence:told.evidence.clone(),tally:false,felt:None},kind:KEPT_FIGHT,values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,role:Role::Event});
         }
@@ -2287,6 +2296,49 @@ mod tests {
         }
         assert!(actual.lines(PlayerId(0)).iter().any(|line|line.evidence.contains(&EventId(3))));
         assert!(!actual.nerve(PlayerId(0)).is_empty());
+    }
+
+    #[test]
+    fn final_leads_and_own_feelings_match_event_oracle_without_irrelevant_reads() {
+        let (content,mut whole)=fixture();
+        whole.chronicle=vec![recorded(&content,0,100,"near-death",&[0],10),recorded(&content,1,200,"wedding",&[0,1],0),
+            recorded(&content,2,300,"widowed",&[0,1],0),recorded(&content,3,400,"separated",&[0,1],0),
+            recorded(&content,4,500,"fidelity-breached",&[0],0),recorded(&content,5,600,"boss-cleared",&[0],0),
+            recorded(&content,6,700,"grief",&[0,1],0),recorded(&content,12,800,"near-death",&[0],10)].into();
+        whole.time=SimTime(900);
+        let mut sealed=whole.clone();sealed.chronicle.seal(8,|_|false);
+        let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);
+        let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(8,|_|false);
+        for source in [&whole,&sealed,&shifted,&shifted_sealed] {
+            let recall=vec![BTreeSet::new();source.players.len()];let cognition=HashMap::new();
+            let context=Context {life_context:LifeContext::new(source,&content),nerve:nerve::NerveIndex::read(source,&content),promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates:source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&[],recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::read(source,&content),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let line=|evidence:Vec<EventId>,time:u32|BiographyLine {from:SimTime(time),to:SimTime(time),text:format!("line {time}"),mentions:Vec::new(),evidence,tally:false,felt:None};
+            let make_lines=||vec![line(vec![EventId(0),EventId(5)],100),line(vec![EventId(1),EventId(6)],200),line(vec![EventId(2),EventId(3)],300),line(vec![EventId(4)],400),line(vec![EventId(12)],500)].into_iter().map(|line|Placed {line,turn:false,joinable:false}).collect::<Vec<_>>();
+            let leads=|placed:&Placed|placed.line.evidence.iter().filter_map(|id|context.event(*id)).filter_map(|event|context.leading(PlayerId(0),&event)).collect::<Vec<_>>();
+            let mut expected=make_lines();
+            if let Some((best,_))=expected.iter().enumerate().filter_map(|(at,placed)|leads(placed).into_iter().map(|(_,stakes)|stakes).max().map(|stakes|(at,(stakes,placed.line.from)))).max_by_key(|(_,rank)|*rank) {
+                let marriage=leads(&expected[best]).iter().any(|(marriage,_)|*marriage);
+                let (front,back):(Vec<_>,Vec<_>)=expected.into_iter().enumerate().partition(|(at,placed)|*at==best||marriage&&leads(placed).iter().any(|(marriage,_)|*marriage));
+                expected=front.into_iter().chain(back).map(|(_,placed)|placed).collect();
+            }
+            let mut actual=make_lines();context.lead_first(PlayerId(0),&mut actual);
+            assert_eq!(actual.iter().map(|placed|&placed.line).collect::<Vec<_>>(),expected.iter().map(|placed|&placed.line).collect::<Vec<_>>());
+            for id in [0,1,2,3,4,5,6,7,12,u32::MAX] {
+                let line=line(vec![EventId(id)],id);
+                let expected=context.lead(&line).filter(|event|context.is_reaction(event)).and_then(|event|context.own.felt_of(&content,PlayerId(0),&event)).filter(|felt|felt.cause().is_none_or(|cause|context.has(&format!("felt-cause-{}",content.stress_causes[cause.index()].name))));
+                assert_eq!(context.own_felt(PlayerId(0),&line),expected,"{id}");
+                if id==6 {assert!(matches!(expected,Some(Felt::Mourned {of:PlayerId(1),event:EventId(6),..})));}
+            }
+            if source.chronicle.is_sealed() {
+                let _borrow=context.reader.borrow();
+                let mut irrelevant=vec![Placed {line:line(vec![EventId(0),EventId(7),EventId(12)],0),turn:false,joinable:false}];
+                context.lead_first(PlayerId(0),&mut irrelevant);
+                assert_eq!(context.own_felt(PlayerId(0),&irrelevant[0].line),None);
+                assert!(!context.is_wedding(EventId(0))&&!context.is_vow_broken(EventId(0)));
+                let mut boss=vec![Placed {line:line(vec![EventId(5)],0),turn:false,joinable:false}];
+                context.lead_first(PlayerId(0),&mut boss);
+            }
+        }
     }
 
     #[test]
