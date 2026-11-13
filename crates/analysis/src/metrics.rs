@@ -78,6 +78,11 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
     let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
     let mut taken_dwellings=BTreeSet::new();let mut named_counts=BTreeMap::new();
+    let mut roster_counts=vec![0u16;world.groups.len()];let mut three_by_twenty=vec![false;world.groups.len()];let mut outlasted=0u32;
+    let mut event_details=BTreeMap::new();
+    let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
+    let mut keys_taken=BTreeMap::new();let (mut keys_total,mut keys_order,mut found_again)=(0i64,0i64,0i64);
+    let mut nerve_events=NerveEvents::new(world,content);
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
         event_counts[event.kind.index()]+=1;
@@ -102,6 +107,34 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             "home-taken"|"household-formed"=>{taken_dwellings.insert(event.value);},
             _=>{},
         }
+        use a2_content::runtime::ChronicleName as N;
+        let kind=content.runtime.chronicle_name(event.kind);
+        if matches!(kind,Some(N::BandFounded|N::GroupJoined|N::GroupLeft)) {
+            let group=usize::try_from(event.value).expect("group receipt is nonnegative");
+            match kind {
+                Some(N::BandFounded)=>roster_counts[group]=1,
+                Some(N::GroupJoined)=>{roster_counts[group]+=1;if event.time.day()<=20&&roster_counts[group]>=3 {three_by_twenty[group]=true;}},
+                Some(N::GroupLeft)=>{roster_counts[group]-=1;if event.second==Some(a2_protocol::GroupLeaveReason::Death as i32)&&roster_counts[group]>0 {outlasted+=1;}},
+                _=>unreachable!("filtered group roster receipt"),
+            }
+        }
+        if name=="death" {
+            *event_details.entry(format!("deaths.zone.{}",content.locations[event.location.index()].name)).or_insert(0i64)+=1;
+            *event_details.entry(format!("deaths.day.{}",event.time.day())).or_insert(0)+=1;
+            match crate::medicine::death_cause(content,event.value) {
+                Some(cause)=>*event_details.entry(format!("deaths.cause.{cause}")).or_insert(0)+=1,
+                None=>{let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
+                    *event_details.entry(format!("deaths.cause.{source}.{}",event.value)).or_insert(0)+=1;}
+            }
+        }
+        if name=="boss-retreat" && let Some(floor)=u16::try_from(event.value).ok().and_then(|boss|crate::floors::of_boss(content,a2_base::ids::BossId(boss))) {
+            *event_details.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_insert(0)+=1;
+        }
+        if name=="intention-change" && let Some(player)=event.actors.first() && let Ok(method)=u16::try_from(event.value) {sequences[player.index()].push(method);}
+        let event_kind=Some(event.kind);
+        if event_kind==content.runtime.chronicle(N::KeyTaken) {keys_total+=1;keys_order+=i64::from(event.commitment.is_some());*keys_taken.entry(event.value).or_insert(0i64)+=1;}
+        if event_kind==content.runtime.chronicle(N::BookFound)&&event.value==1 {found_again+=1;}
+        nerve_events.observe(&event,content,kind);
         if count_impressions {
             let named:BTreeSet<_>=event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Impression {impression,..}=>Some(impression),_=>None}).collect();
             for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
@@ -147,19 +180,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     values.insert("whimsy.journal_firsts".into(),i64::try_from(world.players.iter().map(|player|player.whimsy.journal.len()).sum::<usize>()).expect("firsts fit"));
     let groups=&world.groups;
-    let mut roster_counts=vec![0u16;groups.len()];let mut three_by_twenty=vec![false;groups.len()];let mut outlasted=0u32;
-    for event in world.chronicle.held(..) {
-        use a2_content::runtime::ChronicleName as N;
-        let kind=content.runtime.chronicle_name(event.kind);
-        if !matches!(kind,Some(N::BandFounded|N::GroupJoined|N::GroupLeft)){continue;}
-        let group=usize::try_from(event.value).expect("group receipt is nonnegative");
-        match kind {
-            Some(N::BandFounded)=>roster_counts[group]=1,
-            Some(N::GroupJoined)=>{roster_counts[group]+=1;if event.time.day()<=20&&roster_counts[group]>=3 {three_by_twenty[group]=true;}},
-            Some(N::GroupLeft)=>{roster_counts[group]-=1;if event.second==Some(a2_protocol::GroupLeaveReason::Death as i32)&&roster_counts[group]>0 {outlasted+=1;}},
-            _=>unreachable!("filtered group roster receipt"),
-        }
-    }
     values.insert("groups.three_by_day20".into(),i64::try_from(three_by_twenty.iter().filter(|&&formed|formed).count()).expect("group count fits"));
     values.insert("groups.outlasted_death".into(),i64::from(outlasted));
     for (name,count) in [
@@ -226,6 +246,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);
     values.insert("wealth_gini_permille".into(), i64::from(gini_permille(&world.players.iter().map(|player| player.wallet).collect::<Vec<_>>())));
     for definition in &content.chronicle_kinds {values.insert(format!("events.{}",definition.name),0);}
+    for definition in &content.chronicle_kinds {*values.entry(format!("events.{}",definition.name)).or_default()+=event_counts[definition.id.index()] as i64;}
     for definition in &content.careers {values.insert(format!("career.{}",definition.name),0);}
     for definition in &content.locations {values.insert(format!("deaths.zone.{}",definition.name),0);}
     for day in 0..=world.time.day() {values.insert(format!("deaths.day.{day}"),0);}
@@ -259,24 +280,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         cast_alive+=i64::from(player.is_alive());
     }
     values.insert("cast.alive".into(),cast_alive);
-    for event in world.chronicle.held(..) {
-        let name = &content.chronicle_kinds[event.kind.index()].name;
-        *values.entry(format!("events.{name}")).or_default() += 1;
-        if name == "death" {
-            *values.entry(format!("deaths.zone.{}", content.locations[event.location.index()].name)).or_default() += 1;
-            *values.entry(format!("deaths.day.{}", event.time.day())).or_default() += 1;
-            // A death no fight ended names what did; one in a fight names what was fought.
-            match crate::medicine::death_cause(content,event.value) {
-                Some(cause)=>*values.entry(format!("deaths.cause.{cause}")).or_default()+=1,
-                None=>{let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
-                    *values.entry(format!("deaths.cause.{source}.{}",event.value)).or_default()+=1;}
-            }
-        }
-        // A retreat records which boss was left standing as its value.
-        if name == "boss-retreat" && let Some(floor)=u16::try_from(event.value).ok().and_then(|boss|crate::floors::of_boss(content,a2_base::ids::BossId(boss))) {
-            *values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default()+=1;
-        }
-    }
+    for (key,count) in event_details {*values.entry(key).or_default()+=count;}
     // Each floor has its own clear day. `clear_day` is the first built floor's, so a batch
     // measured when the world had one floor still compares with one that has more.
     let clears=crate::floors::clears(world,content);
@@ -326,10 +330,6 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut duration_counts=BTreeMap::new();
     for player in &world.players {for (&duration,&count) in player.cognition.intention_durations.iter() {*duration_counts.entry(duration).or_insert(0u64)+=u64::from(count);}}
     if let Some(duration)=crate::statistics::histogram_median(&duration_counts){values.insert("completed_intention_duration_p50_minutes".into(),i64::from(duration));}
-    let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
-    for event in world.chronicle.held(..) {if content.chronicle_kinds[event.kind.index()].name=="intention-change"
-        && let Some(player)=event.actors.first() && let Ok(method)=u16::try_from(event.value) {sequences[player.index()].push(method);}
-    }
     let grams:BTreeSet<[u16;5]>=sequences.iter().flat_map(|sequence|sequence.windows(5)).map(|window|window.try_into().expect("five methods")).collect();
     let windows:i64=sequences.iter().map(|sequence|sequence.len().saturating_sub(4) as i64).sum();
     values.insert("method_5gram_unique_count".into(),grams.len() as i64);
@@ -501,7 +501,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("items.mended_by_shop".into(),world.items.iter().filter(|item|item.mended.is_some_and(|mend|mend.by.is_none())).count() as i64);
     values.insert("players_wearing_made_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.prosthetic.is_some())).count() as i64);
     values.insert("players_missing_part".into(),world.players.iter().filter(|player|player.fighting.injuries.iter().any(|injury|injury.bare_loss())).count() as i64);
-    water(world,content,values);
+    water(world,content,values,count_name("hidden-water-found"),count_name("water-secret-sold"));
     // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
     values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
     living_levels(world,content,values);
@@ -552,7 +552,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
     leisure(world,content,values,recognised);
-    nerve(world,content,values);
+    nerve(world,values,nerve_events);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
@@ -568,16 +568,9 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         use a2_content::runtime::ChronicleName;
         use a2_protocol::{Good,Proposal};
         use a2_sim::state::{CPhase,OStatus};
-        let kind=|name:ChronicleName|content.runtime.chronicle(name);
-        let mut keys_taken=BTreeMap::new();let (mut keys_total,mut keys_order,mut sold,mut lent,mut found_again,mut stale)=(0i64,0i64,0i64,0i64,0i64,0i64);
-        for event in world.chronicle.held(..) {
-            let event_kind=Some(event.kind);
-            if event_kind==kind(ChronicleName::KeyTaken) {keys_total+=1;keys_order+=i64::from(event.commitment.is_some());*keys_taken.entry(event.value).or_insert(0i64)+=1;}
-            if event_kind==kind(ChronicleName::BookSold) {sold+=1;}
-            if event_kind==kind(ChronicleName::BookLent) {lent+=1;}
-            if event_kind==kind(ChronicleName::BookFound)&&event.value==1 {found_again+=1;}
-            if event_kind==kind(ChronicleName::ChestEmpty) {stale+=1;}
-        }
+        let sold=count_kind(ChronicleName::BookSold) as i64;
+        let lent=count_kind(ChronicleName::BookLent) as i64;
+        let stale=count_kind(ChronicleName::ChestEmpty) as i64;
         for key in &content.keys {values.insert(format!("keys.taken.{}",content.items[key.item.index()].name),keys_taken.get(&i32::from(key.item.0)).copied().unwrap_or(0));}
         values.insert("keys.taken".into(),keys_total);
         values.insert("keys.taken_to_order".into(),keys_order);
@@ -654,7 +647,7 @@ fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i6
 /// rarity and by grade, how much of the catch reached someone else and how much of that a
 /// cook, what vendors took and paid for, how many hidden waters were found, told of and
 /// sold, and how each water's great fish fared.
-fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,found:usize,sold:usize) {
     let anglers=||world.players.iter().map(|player|&player.larder.angling);
     values.insert("water.hours".into(),world.waters.iter().map(|water|i64::from(water.tally.hours)).sum());
     values.insert("water.empty_hours".into(),world.waters.iter().map(|water|i64::from(water.tally.empty)).sum());
@@ -673,9 +666,9 @@ fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     values.insert("water.col_from_vendors".into(),anglers().map(|angling|i64::from(angling.earned)).sum());
     let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
     let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key().kind)==hidden&&record.value!=0&&matches!(record.source(),a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key().a)).collect();
-    values.insert("water.hidden.found".into(),world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="hidden-water-found").count() as i64);
+    values.insert("water.hidden.found".into(),found as i64);
     values.insert("water.hidden.told".into(),told.len() as i64);
-    values.insert("water.hidden.sold".into(),world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="water-secret-sold").count() as i64);
+    values.insert("water.hidden.sold".into(),sold as i64);
     let (mut hooked,mut lost,mut landed)=(0i64,0i64,0i64);
     for (state,water) in world.waters.iter().zip(&content.waters) {
         let Some(named)=water.named_fish else {continue;};
@@ -931,10 +924,10 @@ mod tests {
         let mut world=encounter_world(1,false);
         let kind=world.content.runtime.chronicle(a2_content::runtime::ChronicleName::NerveEased).unwrap();
         world.chronicle.push(a2_sim::ChronicleEvent {id:a2_base::ids::EventId(u32::try_from(world.chronicle.len()).unwrap()),time:world.time,kind,actors:vec![PlayerId(0)],location:world.players[0].body.location,item:None,commitment:None,fact:None,value:i32::from(u16::MAX),second:None,reasons:Vec::new(),expedition:None});
-        let mut values=BTreeMap::new();nerve(&world,&world.content,&mut values);
+        let _=measure(&world,&world.content);
         for value in [-1,i32::from(u16::MAX)+1] {
             world.chronicle.last_mut().unwrap().value=value;
-            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||nerve(&world,&world.content,&mut BTreeMap::new()))).is_err());
+            assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure(&world,&world.content))).is_err());
         }
     }
 
@@ -1338,15 +1331,56 @@ mod tests {
             world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:a2_base::SimTime(id*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors:vec![PlayerId(0)],location:content.population.start,item:None,commitment:None,fact:None,value,second:None,reasons,expedition:None});
         }
         let social=crate::social_psychology::measure(&world,&content);
-        let mut nerve_values=BTreeMap::new();nerve(&world,&content,&mut nerve_values);
-        let mut water_values=BTreeMap::new();water(&world,&content,&mut water_values);
+        let whole=measure(&world,&content);
         world.chronicle.seal(4,|event|event.id.0==2);
         assert_eq!(crate::social_psychology::measure(&world,&content),social);
-        let mut sealed_nerve=BTreeMap::new();nerve(&world,&content,&mut sealed_nerve);assert_eq!(sealed_nerve,nerve_values);
-        let mut sealed_water=BTreeMap::new();water(&world,&content,&mut sealed_water);assert_eq!(sealed_water,water_values);
+        let sealed=measure(&world,&content);
+        assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
         assert_eq!(social["social.trajectory.recovered_response_minutes"],10);
-        assert_eq!(water_values["water.hidden.found"],1);
-        assert_eq!(water_values["water.hidden.sold"],1);
+        assert_eq!(whole.values["water.hidden.found"],1);
+        assert_eq!(whole.values["water.hidden.sold"],1);
+    }
+
+    #[test]
+    fn consolidated_event_metrics_match_across_sealed_segments() {
+        use a2_base::ids::{CommitmentId,EventId,GroupId,GroupNameId};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=3;content.population.cast=false;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        world.groups.push(a2_sim::guilds::Group {id:GroupId(0),name:GroupNameId(0),name_serial:0,founded:a2_base::SimTime(0),dissolved:None,leader:Some(PlayerId(0)),members:vec![PlayerId(0),PlayerId(2)],purse:0,address:content.population.start,loot_due:vec![],store:vec![],ledger:vec![],dues:0,loot:content.bands.loot,last_dues_week:0,guild:Default::default()});
+        let inspiration=content.stress_causes.iter().position(|cause|cause.name=="inspiration").unwrap() as i32;
+        let key=i32::from(content.keys[0].item.0);
+        let boss=i32::from(content.floors[0].boss.unwrap().0);
+        let events=[("band-founded",0,None,false),("group-joined",0,None,false),("group-joined",0,None,false),
+            ("group-left",0,Some(a2_protocol::GroupLeaveReason::Death as i32),false),
+            ("nerve-strained",30,Some(inspiration),false),("nerve-eased",10,Some(inspiration),false),
+            ("broke",0,None,false),("death",0,None,false),("boss-retreat",boss,None,false),
+            ("intention-change",1,None,false),("intention-change",2,None,false),("intention-change",3,None,false),
+            ("intention-change",4,None,false),("intention-change",5,None,false),("intention-change",6,None,false),
+            ("key-taken",key,None,true),("key-taken",key,None,false),("book-sold",0,None,false),
+            ("book-lent",0,None,false),("book-found",1,None,false),("book-found",0,None,false),
+            ("chest-empty",0,None,false),("hidden-water-found",0,None,false),("water-secret-sold",0,None,false)];
+        for (id,(name,value,second,ordered)) in events.into_iter().enumerate() {
+            let id=EventId(id as u32);
+            let book=name.starts_with("book-");
+            world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors:if book {vec![PlayerId(0),PlayerId(1)]} else {vec![PlayerId(0)]},location:content.population.start,item:book.then(||world.items[0].id),commitment:ordered.then_some(CommitmentId(0)),fact:None,value,second,reasons:vec![],expedition:None});
+        }
+        world.time=a2_base::SimTime(1440);
+        let whole=measure(&world,&content);
+        for (name,expected) in [("groups.three_by_day20",1),("groups.outlasted_death",1),("events.group-joined",2),
+            ("events.death",1),("deaths.day.0",1),("failed_boss_attempts.floor1",1),
+            ("method_5gram_unique_count",2),("method_5gram_diversity_permille",1000),
+            ("nerve.strain.inspiration",30),("nerve.relief.inspiration",20),("nerve.deaths_after_break",1),
+            ("whimsy.inspiration_relief_share_permille",1000),("keys.taken",2),("keys.taken_to_order",1),
+            ("books.changed_hands",3),("books.found_again",1),("chests.stale_walks",1),
+            ("water.hidden.found",1),("water.hidden.sold",1)] {assert_eq!(whole.values[name],expected,"{name}");}
+        assert_eq!(whole.values[&format!("keys.taken.{}",content.items[content.keys[0].item.index()].name)],2);
+        assert_eq!(whole.values[&format!("deaths.zone.{}",content.locations[content.population.start.index()].name)],1);
+        world.chronicle.seal(6,|event|event.id.0==2);
+        world.chronicle.seal(17,|event|event.id.0==10);
+        let sealed=measure(&world,&content);
+        assert_eq!(sealed.values,whole.values);
+        assert_eq!(sealed.unavailable,whole.unavailable);
     }
 
     #[test]
@@ -1359,18 +1393,35 @@ mod tests {
     }
 }
 
-fn nerve(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+struct NerveEvents {
+    before:Vec<i32>, last_break:Vec<Option<a2_base::SimTime>>, following:i64, total_relief:i64,
+    causes:BTreeMap<String,i64>,
+}
+
+impl NerveEvents {
+    fn new(world:&World,content:&Content)->Self {
+        let mut causes=BTreeMap::new();
+        for cause in &content.stress_causes {causes.insert(format!("nerve.strain.{}",cause.name),0);causes.insert(format!("nerve.relief.{}",cause.name),0);}
+        Self {before:vec![0;world.players.len()],last_break:vec![None;world.players.len()],following:0,total_relief:0,causes}
+    }
+
+    fn observe(&mut self,event:&a2_sim::ChronicleEvent,content:&Content,kind:Option<a2_content::runtime::ChronicleName>) {
+        let Some(&id)=event.actors.first() else {return;};
+        match kind {
+            Some(a2_content::runtime::ChronicleName::NerveStrained|a2_content::runtime::ChronicleName::NerveEased)=>{assert!((0..=i32::from(u16::MAX)).contains(&event.value),"stress reading exceeds the meter storage domain");let change=event.value-self.before[id.index()];self.before[id.index()]=event.value;if change<0 {self.total_relief-=i64::from(change);}if let Some(source)=event.second {let cause=&content.stress_causes[usize::try_from(source).expect("source fits")];*self.causes.entry(format!("nerve.{}.{}",if change>=0 {"strain"} else {"relief"},cause.name)).or_default()+=i64::from(change.abs());}},
+            Some(a2_content::runtime::ChronicleName::Broke)=>self.last_break[id.index()]=Some(event.time),
+            Some(a2_content::runtime::ChronicleName::Death)=>{if self.last_break[id.index()].is_some_and(|time|event.time.0.saturating_sub(time.0)<=a2_base::time::MINUTES_PER_DAY) {self.following+=1;}},_=>{},
+        }
+    }
+}
+
+fn nerve(world:&World,values:&mut BTreeMap<String,i64>,events:NerveEvents) {
     for level in 0..=5 {values.insert(format!("nerve.level.{level}"),world.players.iter().filter(|player|player.is_alive()&&world.nerve_level(player.id)==level).count() as i64);}
     for level in 0..5 {values.insert(format!("nerve.breaks.{}",level+1),world.players.iter().map(|player|i64::from(player.nerve.course.breaks[level])).sum());values.insert(format!("nerve.holds.{}",level+1),world.players.iter().map(|player|i64::from(player.nerve.course.holds[level])).sum());}
     values.insert("nerve.retested".into(),world.players.iter().map(|player|(0..5).filter(|&level|u32::from(player.nerve.course.breaks[level])+u32::from(player.nerve.course.holds[level])>1).count() as i64).sum());
     values.insert("nerve.marks_deepened".into(),world.players.iter().map(|player|player.nerve.course.marks.iter().filter(|mark|mark.grade>1).count() as i64).sum());
-    let mut before=vec![0i32;world.players.len()];let mut last_break=vec![None;world.players.len()];let mut following=0;let mut total_relief=0;
-    for cause in &content.stress_causes {values.insert(format!("nerve.strain.{}",cause.name),0);values.insert(format!("nerve.relief.{}",cause.name),0);}
-    for event in world.chronicle.held(..) {let Some(&id)=event.actors.first() else {continue;};match content.runtime.chronicle_name(event.kind) {
-        Some(a2_content::runtime::ChronicleName::NerveStrained|a2_content::runtime::ChronicleName::NerveEased)=>{assert!((0..=i32::from(u16::MAX)).contains(&event.value),"stress reading exceeds the meter storage domain");let change=event.value-before[id.index()];before[id.index()]=event.value;if change<0 {total_relief-=i64::from(change);}if let Some(source)=event.second {let cause=&content.stress_causes[usize::try_from(source).expect("source fits")];*values.entry(format!("nerve.{}.{}",if change>=0 {"strain"} else {"relief"},cause.name)).or_default()+=i64::from(change.abs());}},
-        Some(a2_content::runtime::ChronicleName::Broke)=>last_break[id.index()]=Some(event.time),
-        Some(a2_content::runtime::ChronicleName::Death)=>{if last_break[id.index()].is_some_and(|time|event.time.0.saturating_sub(time.0)<=a2_base::time::MINUTES_PER_DAY) {following+=1;}},_=>{},
-    }}values.insert("nerve.deaths_after_break".into(),following);
+    values.extend(events.causes);
+    values.insert("nerve.deaths_after_break".into(),events.following);
     let inspired=values.get("nerve.relief.inspiration").copied().unwrap_or(0);
-    values.insert("whimsy.inspiration_relief_share_permille".into(),if total_relief>0 {mul_div(inspired,1000,total_relief)}else{0});
+    values.insert("whimsy.inspiration_relief_share_permille".into(),if events.total_relief>0 {mul_div(inspired,1000,events.total_relief)}else{0});
 }
