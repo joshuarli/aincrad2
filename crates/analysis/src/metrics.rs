@@ -29,6 +29,32 @@ struct TownStayers {
     left_town:Vec<bool>,
 }
 
+struct EarnedEvidence {
+    earned:Option<a2_base::ids::ChronicleKindId>,
+    positions:Option<Vec<Option<bool>>>,
+}
+
+impl EarnedEvidence {
+    fn new(world:&World,content:&Content)->Self {
+        let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
+        let eligible=!content.pastimes.is_empty()&&world.chronicle.resident()==world.chronicle.len()-world.chronicle.first_recent();
+        Self {earned,positions:eligible.then(||Vec::with_capacity(world.chronicle.len()))}
+    }
+
+    fn observe(&mut self,position:usize,event:&a2_sim::ChronicleEvent) {
+        if event.id.index()!=position {self.positions=None;}
+        if let Some(positions)=&mut self.positions {positions.push(Some(Some(event.kind)==self.earned));}
+    }
+
+    fn finish(mut self,world:&World)->Vec<Option<bool>> {
+        if self.positions.as_ref().is_some_and(|positions|positions.len()!=world.chronicle.len()) {self.positions=None;}
+        self.positions.unwrap_or_else(|| {
+            let mut reader=world.chronicle.reader();
+            (0..world.chronicle.len()).map(|position|reader.get(position).map(|event|Some(event.kind)==self.earned)).collect()
+        })
+    }
+}
+
 impl TownStayers {
     fn new(world:&World,content:&Content)->Option<Self> {
         let field=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id))
@@ -83,7 +109,9 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 
 /// A world's metrics, with what a story program recognised in it counted and told.
 
-pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
+pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {measure_recognised_using(world,content,recognised,true)}
+
+fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised,use_held:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
     values.extend(crate::social_psychology::measure(world,content));
@@ -102,8 +130,11 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut nerve_events=NerveEvents::new(world,content);
     let mut town_stayers=TownStayers::new(world,content);
     let mut significance=(!content.pastimes.is_empty()).then(||crate::history::SignificanceScores::new(world,content));
+    let mut earned_evidence=EarnedEvidence::new(world,content);
+    if !use_held {earned_evidence.positions=None;}
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
+        earned_evidence.observe(position,&event);
         if let Some(scores)=&mut significance {scores.observe(&event,content);}
         if let Some(stayers)=&mut town_stayers {stayers.observe(&event,content);}
         event_counts[event.kind.index()]+=1;
@@ -572,7 +603,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.places".into(),content.dwellings.len() as i64);
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
-    leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()));
+    leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()),earned_evidence);
     nerve(world,values,nerve_events);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
@@ -838,7 +869,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
 /// their days people with one began shaken, against people without; which pastime each
 /// person favours and how many different sets of pastimes are returned to; who holds a
 /// way of life; and in how many life stories one is told.
-fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised,scores:&[i64]) {
+fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised,scores:&[i64],earned_evidence:EarnedEvidence) {
     if content.pastimes.is_empty() {return;}
     for pastime in &content.pastimes {values.insert(format!("leisure.favourite.{}",pastime.name),0);values.insert(format!("leisure.returned_to.{}",pastime.name),0);}
     for rule in &content.lifestyles {values.insert(format!("leisure.lifestyle.{}",content.traits[rule.earns.index()].name),0);}
@@ -874,11 +905,9 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.nerve.stress)).collect();
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
-    let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
     let lives=crate::biography::BiographyIndex::with(world,content,scores,&recognised.lines,&[]);
     let (mut told,mut told_of)=(0i64,0i64);
-    let mut chronicle_reader=world.chronicle.reader();
-    let earned_at:Vec<_>=(0..world.chronicle.len()).map(|position|chronicle_reader.get(position).map(|event|Some(event.kind)==earned)).collect();
+    let earned_at=earned_evidence.finish(world);
     for player in &world.players {
         let lines=lives.lines(player.id);
         if lines.is_empty() {continue;}
@@ -1264,6 +1293,68 @@ mod tests {
     }
 
     #[test]
+    fn earned_evidence_matches_reader_for_dense_and_anomalous_histories() {
+        use a2_base::ids::EventId;
+        assert_eq!(std::mem::size_of::<Option<bool>>(),1);
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=1;content.population.cast=false;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").unwrap().id;
+        let other=content.chronicle_kinds.iter().find(|kind|kind.name=="intimacy-shared").unwrap().id;
+        for id in 0..4 {
+            world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:a2_base::SimTime(id*10),kind:if id%2==0 {earned}else{other},actors:vec![],location:content.population.start,item:None,commitment:None,fact:None,value:0,second:None,reasons:vec![],expedition:None});
+        }
+        let check=|world:&World,fast:bool,expected:Vec<Option<bool>>| {
+            let mut evidence=EarnedEvidence::new(world,&content);
+            for (position,event) in world.chronicle.held(..).enumerate() {evidence.observe(position,&event);}
+            assert_eq!(evidence.positions.as_ref().is_some_and(|positions|positions.len()==world.chronicle.len()),fast);
+            let mut reader=world.chronicle.reader();
+            let oracle:Vec<_>=(0..world.chronicle.len()).map(|position|reader.get(position).map(|event|Some(event.kind)==Some(earned))).collect();
+            assert_eq!(oracle,expected);
+            assert_eq!(evidence.finish(world),oracle);
+            if world.chronicle.held(..).enumerate().all(|(position,event)|event.id.index()==position) {
+                let actual=measure_recognised_using(world,&content,&Recognised::default(),true);
+                let reference=measure_recognised_using(world,&content,&Recognised::default(),false);
+                assert_eq!(actual.values,reference.values);
+                assert_eq!(actual.unavailable,reference.unavailable);
+            }
+        };
+        check(&world,true,vec![Some(true),Some(false),Some(true),Some(false)]);
+        let whole=measure(&world,&content);
+        let mut sealed=world.clone();sealed.chronicle.seal(2,|_|false);sealed.chronicle.seal(4,|_|false);
+        check(&sealed,true,vec![Some(true),Some(false),Some(true),Some(false)]);
+        let measured=measure(&sealed,&content);
+        assert_eq!(measured.values,whole.values);assert_eq!(measured.unavailable,whole.unavailable);
+        let mut retained=world.clone();retained.chronicle.seal(2,|event|event.id==EventId(0));retained.chronicle[0].kind=other;
+        check(&retained,false,vec![Some(false),Some(false),Some(true),Some(false)]);
+        let mut shared=world.clone();shared.chronicle=shared.chronicle.copy();
+        check(&shared,false,vec![Some(true),Some(false),Some(true),Some(false)]);
+        let mut shared_sealed=sealed.clone();shared_sealed.chronicle.seal(4,|_|false);shared_sealed.chronicle=shared_sealed.chronicle.copy();
+        check(&shared_sealed,true,vec![Some(true),Some(false),Some(true),Some(false)]);
+        let mut shared_retained=retained.clone();shared_retained.chronicle=shared_retained.chronicle.copy();
+        check(&shared_retained,false,vec![Some(false),Some(false),Some(true),Some(false)]);
+        let mut shifted=world.clone();for event in shifted.chronicle.iter_mut() {event.id.0+=1;}
+        check(&shifted,false,vec![Some(true),Some(false),Some(true),Some(false)]);
+        let mut sparse=shifted.clone();sparse.chronicle.seal(2,|_|false);
+        check(&sparse,false,vec![None,Some(true),Some(true),Some(false)]);
+    }
+
+    #[test]
+    fn earned_evidence_matches_frozen_history() {
+        use a2_base::ids::EventId;
+        let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);
+        let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").unwrap().id;
+        let events=(0..a2_sim::state::CHUNK_EVENTS).map(|id|a2_sim::ChronicleEvent {id:EventId(id as u32),time:a2_base::SimTime(id as u32),kind:earned,actors:vec![],location:content.population.start,item:None,commitment:None,fact:None,value:0,second:None,reasons:vec![],expedition:None}).collect();
+        world.chronicle=a2_sim::state::ChronicleLog::frozen([events]);
+        let mut evidence=EarnedEvidence::new(&world,&content);
+        for (position,event) in world.chronicle.held(..).enumerate() {evidence.observe(position,&event);}
+        let mut reader=world.chronicle.reader();
+        let oracle=(0..world.chronicle.len()).map(|position|reader.get(position).map(|event|event.kind==earned)).collect::<Vec<_>>();
+        assert_eq!(evidence.finish(&world),oracle);
+    }
+
+    #[test]
     fn relationship_metrics_count_receipts_false_claims_and_remarried_couples() {
         use a2_base::ids::{CommitmentId,EventId,MarriageId};
         use a2_protocol::{Reason,ReasonRef};
@@ -1300,7 +1391,7 @@ mod tests {
         let reference=|world:&World,measured:&Metrics| {
             let mut values=measured.values.clone();
             values.retain(|name,_|!name.starts_with("leisure."));
-            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content));
+            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None});
             assert_eq!(measured.values,values);
         };
         reference(&world,&whole);
