@@ -112,10 +112,10 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {measure_recognised_using(world,content,recognised,true)}
 
 fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised,use_held:bool)->Metrics {
-    measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false)
+    measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false,#[cfg(test)] false)
 }
 
-fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool)->Metrics {
+fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool,#[cfg(test)] separate_clears:bool)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
     let propagation=PropagationMetrics::read(world,content);
@@ -138,6 +138,10 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     let mut town_stayers=TownStayers::new(world,content);
     let mut significance=(!content.pastimes.is_empty()).then(||crate::history::SignificanceScores::new(world,content));
     let mut earned_evidence=EarnedEvidence::new(world,content);
+    #[cfg(test)]
+    let mut observed_clears=if separate_clears {None} else {crate::floors::ClearCollector::new(content)};
+    #[cfg(not(test))]
+    let mut observed_clears=crate::floors::ClearCollector::new(content);
     if !use_held {earned_evidence.positions=None;}
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
@@ -202,6 +206,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
             let named:BTreeSet<_>=event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Impression {impression,..}=>Some(impression),_=>None}).collect();
             for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
         }
+        if let Some(collector)=&mut observed_clears {collector.observe(&event);}
     }
     #[cfg(test)]
     if !separate_passes {values.extend(social.finish(world));}
@@ -349,7 +354,10 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     for (key,count) in event_details {*values.entry(key).or_default()+=count;}
     // Each floor has its own clear day. `clear_day` is the first built floor's, so a batch
     // measured when the world had one floor still compares with one that has more.
-    let clears=crate::floors::clears(world,content);
+    #[cfg(test)]
+    let clears=if separate_clears {crate::frozen::clears(world,||crate::floors::legacy_read_clears(world,content))} else {crate::frozen::clears(world,||observed_clears.map_or_else(Vec::new,|collector|collector.finish()))};
+    #[cfg(not(test))]
+    let clears=crate::frozen::clears(world,||observed_clears.map_or_else(Vec::new,|collector|collector.finish()));
     values.insert("floors_cleared".into(),clears.len() as i64);
     for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
     if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
@@ -1602,8 +1610,8 @@ mod tests {
                     assert_eq!(actual.closing(player),expected.closing(player));
                     assert_eq!(actual.nerve(player),expected.nerve(player));
                 }
-                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,false);
-                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,true);
+                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,false,false);
+                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
                 assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
             };
             compare(&oracle);
@@ -1614,6 +1622,88 @@ mod tests {
                 assert!(crate::floors::clears(source,&content).is_empty());
             });
         }
+    }
+
+    #[test]
+    fn collected_floor_clears_match_independent_reader_and_full_metrics() {
+        use a2_base::{SimTime,ids::{BossId,ChronicleKindId,EventId}};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.population.cast=false;
+        content.floors.truncate(1);
+        let first=content.floors[0].boss.unwrap();
+        let second=(0..=u16::MAX).map(BossId).find(|boss|*boss!=first).unwrap();
+        let stray=(0..=u16::MAX).map(BossId).find(|boss|*boss!=first&&*boss!=second).unwrap();
+        let mut floor=content.floors[0].clone();floor.number=2;floor.boss=Some(second);content.floors.push(floor);
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        let mut duplicate=content.chronicle_kinds[kind.index()].clone();duplicate.id=ChronicleKindId(content.chronicle_kinds.len() as u16);
+        let duplicate_kind=duplicate.id;content.chronicle_kinds.push(duplicate);
+        for (id,event_kind,value,day) in [(0,duplicate_kind,i32::from(first.0),1),(1,kind,-1,2),(2,kind,65536,3),
+            (3,kind,i32::from(stray.0),4),(4,kind,i32::from(second.0),8),(5,kind,i32::from(first.0),6),
+            (6,kind,i32::from(second.0),5),(7,kind,i32::from(first.0),4)] {
+            world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:SimTime(day*1440),kind:event_kind,actors:vec![],location:content.population.start,reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None});
+        }
+        world.time=SimTime(10*1440);
+        let check=|source:&World,content:&Content| {
+            let cleared=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").map(|kind|kind.id);
+            let mut reader=source.chronicle.reader();let mut oracle:Vec<crate::floors::Clear>=Vec::new();
+            for position in 0..source.chronicle.len() {
+                let event=reader.get(position).unwrap();
+                if Some(event.kind)!=cleared {continue;}
+                let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {continue;};
+                let Some(floor)=content.floors.iter().find(|floor|floor.boss==Some(boss)) else {continue;};
+                if oracle.iter().all(|clear|clear.floor!=floor.number) {oracle.push(crate::floors::Clear {floor:floor.number,boss,time:event.time,event:event.id});}
+            }
+            assert_eq!(crate::floors::clears(source,content),oracle);
+            let expected=measure_recognised_impl(source,content,&Recognised::default(),true,false,true);
+            let actual=crate::frozen::scoped(|| {
+                let actual=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
+                assert_eq!(crate::floors::clears(source,content),oracle);
+                actual
+            });
+            assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
+            let cached=vec![crate::floors::Clear {floor:content.floors[0].number,boss:first,time:SimTime(1440),event:EventId(99)}];
+            let reference=crate::frozen::scoped(|| {
+                crate::frozen::clears(source,||cached.clone());
+                measure_recognised_impl(source,content,&Recognised::default(),true,false,true)
+            });
+            crate::frozen::scoped(|| {
+                crate::frozen::clears(source,||cached.clone());
+                let measured=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
+                assert_eq!(measured.values,reference.values);assert_eq!(measured.unavailable,reference.unavailable);
+                assert_eq!(crate::floors::clears(source,content),cached);
+            });
+            oracle
+        };
+        let whole=check(&world,&content);
+        assert_eq!(whole.iter().map(|clear|clear.event).collect::<Vec<_>>(),vec![EventId(4),EventId(5)]);
+        let mut sealed=world.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);
+        assert_eq!(check(&sealed,&content),whole);
+        let mut shifted=world.clone();for event in shifted.chronicle.iter_mut() {event.id.0+=10;}
+        let mut reader=shifted.chronicle.reader();let mut shifted_oracle=Vec::new();
+        for position in 0..shifted.chronicle.len() {
+            let event=reader.get(position).unwrap();
+            if event.kind!=kind {continue;}
+            let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {continue;};
+            let Some(floor)=content.floors.iter().find(|floor|floor.boss==Some(boss)) else {continue;};
+            if shifted_oracle.iter().all(|clear:&crate::floors::Clear|clear.floor!=floor.number) {shifted_oracle.push(crate::floors::Clear {floor:floor.number,boss,time:event.time,event:event.id});}
+        }
+        assert_eq!(shifted_oracle.iter().map(|clear|clear.event).collect::<Vec<_>>(),vec![EventId(14),EventId(15)]);
+        let panic=|source:&World,separate_clears| {
+            let caught=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure_recognised_impl(source,&content,&Recognised::default(),true,false,separate_clears))).unwrap_err();
+            caught.downcast_ref::<String>().cloned().or_else(||caught.downcast_ref::<&str>().map(|message|(*message).to_owned())).unwrap()
+        };
+        let shifted_reference=panic(&shifted,true);
+        crate::frozen::scoped(|| {
+            assert_eq!(panic(&shifted,false),shifted_reference);
+            assert_eq!(crate::floors::clears(&shifted,&content),shifted_oracle);
+        });
+        let mut unmapped=content.clone();for floor in &mut unmapped.floors {floor.boss=None;}
+        assert!(check(&world,&unmapped).is_empty());
+        let mut no_kind=content.clone();for kind in &mut no_kind.chronicle_kinds {if kind.name=="boss-cleared" {kind.name="other-clear".into();}}
+        assert!(check(&world,&no_kind).is_empty());
+        let mut malformed=world.clone();malformed.chronicle.iter_mut().next().unwrap().kind=ChronicleKindId(u16::MAX);
+        assert_eq!(panic(&malformed,false),panic(&malformed,true));
     }
 
     #[test]
@@ -1628,7 +1718,7 @@ mod tests {
         }
         let compare=|source:&World| {
             let fused=measure(source,&content);
-            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,true);
+            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
             assert_eq!(fused.values,separate.values);assert_eq!(fused.unavailable,separate.unavailable);
             let social=crate::social_psychology::measure(source,&content);
             for (key,value) in social {assert_eq!(fused.values.get(&key),Some(&value),"{key}");}

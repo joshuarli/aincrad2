@@ -19,10 +19,38 @@ pub fn of_location(content:&Content,location:LocationId)->Option<&FloorDef> {con
 /// nothing, and a floor counts once however its boss is met again.
 pub fn clears(world:&World,content:&Content)->Vec<Clear> {crate::frozen::clears(world,||read_clears(world,content))}
 fn read_clears(world:&World,content:&Content)->Vec<Clear> {
+    let Some(mut collector)=ClearCollector::new(content) else {return Vec::new();};
+    for event in world.chronicle.held(..) {collector.observe(&event);}
+    collector.finish()
+}
+
+pub(crate) struct ClearCollector<'a> {
+    content:&'a Content,
+    kind:a2_base::ids::ChronicleKindId,
+    found:Vec<Clear>,
+}
+
+impl<'a> ClearCollector<'a> {
+    pub(crate) fn new(content:&'a Content)->Option<Self> {
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared")?.id;
+        Some(Self {content,kind,found:Vec::new()})
+    }
+
+    pub(crate) fn observe(&mut self,event:&a2_sim::ChronicleEvent) {
+        if event.kind!=self.kind {return;}
+        let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {return;};
+        let Some(floor)=of_boss(self.content,boss) else {return;};
+        if self.found.iter().all(|known|known.floor!=floor.number) {self.found.push(Clear {floor:floor.number,boss,time:event.time,event:event.id});}
+    }
+
+    pub(crate) fn finish(self)->Vec<Clear> {self.found}
+}
+
+#[cfg(test)]
+pub(crate) fn legacy_read_clears(world:&World,content:&Content)->Vec<Clear> {
     let Some(cleared)=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").map(|kind|kind.id) else {return Vec::new();};
     let mut found:Vec<Clear>=Vec::new();
     for event in world.chronicle.held(..).filter(|event|event.kind==cleared) {
-        // The clear records which boss fell as its value.
         let Some(boss)=u16::try_from(event.value).ok().map(BossId) else {continue;};
         let Some(floor)=of_boss(content,boss) else {continue;};
         if found.iter().all(|known|known.floor!=floor.number) {found.push(Clear {floor:floor.number,boss,time:event.time,event:event.id});}
