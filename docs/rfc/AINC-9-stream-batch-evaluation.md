@@ -110,6 +110,12 @@ bound. Do not promise a numerical saving or increase worker slots before this ev
 - Collect couple histories during cognition. Five alternating pairs saved a median 0.23%
   CPU (0.03–0.38%), while moving potentially large evidence allocations earlier into
   other live biography state. That small saving did not justify the unmeasured overlap.
+- Inline actor and reason collections in every event. This would change public Rust
+  field types and affect snapshot decoding; the allocation share and memory impact are
+  unmeasured, so the compatibility cost is not justified by the available profile.
+- Reserve the full sealed-segment event count while decoding. The profile showed few
+  vector-growth samples, and preserving failure behavior for malformed segments would
+  require additional decoding logic. No material benefit has been established.
 
 ## Open questions
 
