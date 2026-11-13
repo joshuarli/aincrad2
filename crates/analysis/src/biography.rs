@@ -828,19 +828,20 @@ impl Context<'_> {
         let mut evidence=Vec::new();
         for id in group.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
         let (from,to)=(group.iter().map(|candidate|candidate.line.from).min()?,group.iter().map(|candidate|candidate.line.to).max()?);
-        // Whom it was most to or from, counted from the events themselves: the one with more than anyone else, and at least three.
-        let mut people=BTreeMap::<PlayerId,usize>::new();
-        for id in &evidence {
-            // Of what the person did, those it was done to; of what was done to them, the one who did it.
-            let Some(event)=self.event(*id) else {continue;};
-            let others:Vec<PlayerId>=if event.actors.first()==Some(&player) {event.actors[1..].to_vec()} else {event.actors.first().copied().into_iter().collect()};
-            for who in others.into_iter().filter(|who|*who!=player) {*people.entry(who).or_default()+=1;}
-        }
-        let mut ranked:Vec<(PlayerId,usize)>=people.into_iter().collect();
-        ranked.sort_by_key(|(who,times)|(std::cmp::Reverse(*times),*who));
-        let most=ranked.first().copied().filter(|(_,times)|*times>=MIN_MOST_OFTEN&&ranked.get(1).is_none_or(|(_,next)|next<times));
-        let said=match most.filter(|_|self.has(&format!("{phrase}-most"))) {
-            Some((who,_))=>self.template(&format!("{phrase}-most"),&[("{times}",self.times(count)),("{other}",self.player(who))]),
+        let most_phrase=format!("{phrase}-most");
+        let most=if self.has(&most_phrase) {
+            let mut people=BTreeMap::<PlayerId,usize>::new();
+            for id in &evidence {
+                let Some(event)=self.event(*id) else {continue;};
+                let others:Vec<PlayerId>=if event.actors.first()==Some(&player) {event.actors[1..].to_vec()} else {event.actors.first().copied().into_iter().collect()};
+                for who in others.into_iter().filter(|who|*who!=player) {*people.entry(who).or_default()+=1;}
+            }
+            let mut ranked:Vec<(PlayerId,usize)>=people.into_iter().collect();
+            ranked.sort_by_key(|(who,times)|(std::cmp::Reverse(*times),*who));
+            ranked.first().copied().filter(|(_,times)|*times>=MIN_MOST_OFTEN&&ranked.get(1).is_none_or(|(_,next)|next<times))
+        } else {None};
+        let said=match most {
+            Some((who,_))=>self.template(&most_phrase,&[("{times}",self.times(count)),("{other}",self.player(who))]),
             None=>self.template(&phrase,&[("{times}",self.times(count))]),
         };
         let told=capitalised(self.template(REST,&[("{parts}",said)]));
@@ -2701,6 +2702,20 @@ mod tests {
         }
         assert!(actual.lines(PlayerId(0)).iter().any(|line|line.evidence.contains(&EventId(3))));
         assert!(!actual.nerve(PlayerId(0)).is_empty());
+    }
+
+    #[test]
+    fn rest_without_person_wording_keeps_evidence_without_reading_events() {
+        let (content,mut world)=fixture();
+        world.chronicle=(0..5).map(|id|recorded(&content,id,(id+1)*100,"saved",&[0,1],0)).collect();
+        world.chronicle.seal(5,|_|false);
+        let recall=vec![BTreeSet::new();world.players.len()];let cognition=HashMap::new();
+        let context=Context {life_context:LifeContext::new(&world,&content),nerve:nerve::NerveIndex::read(&world,&content),promise_outcomes:fare::PromiseOutcomes::read(&world,&content),world:&world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates:world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&[],recall:&recall,own:highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(&world),clears:crate::floors::clears(&world,&content),ledgers:work::Ledgers::read(&world,&content),outings:crate::outings::Outings::new(&world,&content),couples:couple::Couples::new(&world,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+        let candidates=(0..5).map(|id|Candidate {line:Telling {line:BiographyLine {from:SimTime((id+1)*100),to:SimTime((id+1)*100),text:String::new(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None},kind:"biography-rescue",values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:1000,mandatory:false,role:Role::Event}).collect::<Vec<_>>();
+        let _borrow=context.reader.borrow_mut();
+        let line=context.rest(PlayerId(0),&candidates,0).unwrap();
+        assert_eq!(line.text,"Saved someone in a fight.");
+        assert_eq!(line.evidence,(0..5).map(EventId).collect::<Vec<_>>());
     }
 
     #[test]
