@@ -11,6 +11,7 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
     let mut counts=BTreeMap::<&str,i64>::new();let mut crossings=[0i64;5];let mut holds=[0i64;5];let mut breaks=[0i64;5];
     let mut recovered_minutes=0i64;let mut recovered_with_onset=0i64;let mut fatigue=0i64;
     let mut recoveries=Vec::new();let mut onset_requests=Vec::new();
+    let mut contributions=BTreeMap::new();let mut contributed=0i64;let mut dues_broken=0i64;let mut dismissals=0i64;
     for event in world.chronicle.held(..) {
         let name=content.chronicle_kinds[event.kind.index()].name.as_str();
         *counts.entry(name).or_default()+=1;
@@ -28,6 +29,8 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
             }
         }
         if name=="confided" {fatigue+=i64::from(event.value);}
+        if matches!(name,"group-dues"|"purse-given") {let amount=i64::from(event.second.unwrap_or(0).max(0));contributed+=amount;if let Some(person)=event.actors.first() {*contributions.entry(*person).or_insert(0i64)+=amount;}}
+        dues_broken+=i64::from(name=="group-dues-broken");dismissals+=i64::from(name=="group-left"&&event.second==Some(a2_protocol::GroupLeaveReason::Dismissed as i32));
     }
     onset_requests.sort_unstable_by_key(|request|request.0);
     let mut reader=world.chronicle.reader();
@@ -69,11 +72,6 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
         if let Some(group)=world.observe(player.id).me.group {let standing=group.guild.standing;members+=1;legitimate+=i64::from(standing.legitimacy>0);dependent+=i64::from(standing.dependency>0);coerced+=i64::from(standing.coercion>0);outside+=i64::from(standing.outside_option.is_some());}
     }
     for (name,count) in [("members",members),("procedurally_legitimate",legitimate),("dependent",dependent),("coerced",coerced),("known_outside_option",outside)] {values.insert(format!("social.institution.living.{name}"),count);}
-    let mut contributions=BTreeMap::new();let mut contributed=0i64;let mut dues_broken=0i64;let mut dismissals=0i64;
-    for event in world.chronicle.held(..) {let name=content.chronicle_kinds[event.kind.index()].name.as_str();
-        if matches!(name,"group-dues"|"purse-given") {let amount=i64::from(event.second.unwrap_or(0).max(0));contributed+=amount;if let Some(person)=event.actors.first() {*contributions.entry(*person).or_insert(0i64)+=amount;}}
-        dues_broken+=i64::from(name=="group-dues-broken");dismissals+=i64::from(name=="group-left"&&event.second==Some(a2_protocol::GroupLeaveReason::Dismissed as i32));
-    }
     for (name,count) in [("contributed_col",contributed),("contributing_people",contributions.len() as i64),("largest_person_contribution",contributions.values().copied().max().unwrap_or(0)),("dues_broken",dues_broken),("dismissed_exits",dismissals)] {values.insert(format!("social.institution.trajectory.{name}"),count);}
     // Amount on the confiding receipt is actual provider effort, not inferred distress.
     values.insert("social.trajectory.provider_fatigue".into(),fatigue);
@@ -113,13 +111,16 @@ mod tests {
                 10=>vec![event_ref(99),event_ref(10),event_ref(0)],
                 _=>vec![],
             };
-            let name=if matches!(id,3|7|8|9|10) {"nerve-recovered"} else {"nerve-strained"};
+            let name=match id {3|7|8|9|10=>"nerve-recovered",0=>"group-dues",1=>"purse-given",2=>"group-dues-broken",4=>"group-left",5=>"purse-given",6=>"group-dues",_=>"nerve-strained"};
             whole.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:SimTime((id+1)*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,
-                actors:vec![PlayerId(0)],location:content.population.start,reasons,item:None,commitment:None,fact:None,value:0,second:None,expedition:None});
+                actors:if id==6 {vec![]} else {vec![PlayerId(if id==1 {1} else {0})]},location:content.population.start,reasons,item:None,commitment:None,fact:None,value:0,second:match id {0=>Some(12),1=>Some(7),4=>Some(a2_protocol::GroupLeaveReason::Dismissed as i32),5=>Some(-4),6=>Some(3),_=>None},expedition:None});
         }
         let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle[10].id=EventId(99);
         for source in [&whole,&shifted] {
             let expected=measure(source,&content);
+            for (key,value) in [("contributed_col",22),("contributing_people",2),("largest_person_contribution",12),("dues_broken",1),("dismissed_exits",1)] {
+                assert_eq!(expected[&format!("social.institution.trajectory.{key}")],value);
+            }
             assert_eq!(oracle(source,&content),(110,4));
             assert_eq!((expected["social.trajectory.recovered_response_minutes"],expected["social.trajectory.recoveries_with_onset"]),oracle(source,&content));
             let mut sealed=source.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
