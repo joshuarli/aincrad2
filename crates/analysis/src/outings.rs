@@ -118,7 +118,8 @@ impl<'a> Outings<'a> {
 
     /// The same thing as a noun phrase for a list: "the watch post strongbox". `form` is `found` for the clause and `find` for the noun.
     fn found_as(&self, event: EventId, form: &str) -> Told {
-        let event = &self.world.chronicle[event.index()];
+        let mut reader = self.world.chronicle.reader();
+        let event = reader.get(event.index()).expect("found event exists");
         let place = Told::naming(&self.content.locations[event.location.index()].name, Entity::Location(event.location));
         let words = |domain| Told::from(self.world.domain_words(domain, event.value).unwrap_or_else(|| panic!("a found thing names a {}", domain.name())).as_str());
         let name = self.content.runtime.chronicle_name(event.kind).unwrap_or_else(|| panic!("a find is a kind the runtime knows"));
@@ -146,9 +147,9 @@ impl<'a> Outings<'a> {
     /// Empty where the log kept none.
     fn named_finds(&self, outing: &Expedition) -> Option<Told> {
         let mut seen = Vec::<EventId>::new();
-        for line in self.chronicled.lines(self.world, self.content, outing) {
+        self.chronicled.with_lines(self.world, self.content, outing, |lines| for line in lines {
             if let crate::expeditions::Line::Event { mark, event, .. } = line && is_found(self.content, mark, event) && !seen.contains(&event.id) { seen.push(event.id); }
-        }
+        });
         let mut named = distinct(seen.into_iter().map(|event| self.found_as(event, "find")).collect());
         named.truncate(NAMED_FINDS);
         let last = named.pop()?;
@@ -174,7 +175,8 @@ impl<'a> Outings<'a> {
             Beat::Cost { harm, hardest: Some(met) } => ("outing-beat-cost-against", vec![("{harm}", self.figure(harm)), ("{met}", self.met(met))]),
             Beat::Cost { harm, hardest: None } => ("outing-beat-cost", vec![("{harm}", self.figure(harm))]),
             Beat::Injury(id) => {
-                let event=&self.world.chronicle[id.index()];
+                let mut reader=self.world.chronicle.reader();
+                let event=reader.get(id.index()).expect("injury event exists");
                 let injured=*event.actors.first().expect("a lasting injury names the injured person");
                 ("outing-beat-injury", vec![("{who}",self.player(injured)),("{injury}",crate::fights::injury_told(self.world,event.value))])
             }
@@ -195,13 +197,13 @@ impl<'a> Outings<'a> {
     }
 
     fn fought_foe(&self, outing: &Expedition) -> Option<Told> {
-        self.chronicled.lines(self.world,self.content,outing).into_iter().rev().find_map(|line|{
+        self.chronicled.with_lines(self.world,self.content,outing,|lines| lines.into_iter().rev().find_map(|line|{
             let crate::expeditions::Line::Fight {monster,boss,..}=line else {return None;};
             match boss {
                 Some(boss)=>Some(Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss))),
                 None=>Some(Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(monster))),
             }
-        }).or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|match fight.boss {
+        })).or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|match fight.boss {
             Some(boss)=>Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)),
             None=>Told::naming(&self.content.monsters[fight.monster.index()].name,Entity::Monster(fight.monster)),
         }))

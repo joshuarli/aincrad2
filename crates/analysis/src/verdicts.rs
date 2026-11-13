@@ -133,7 +133,7 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
     if outing.open() { return None; }
     let (tally, heads) = (&outing.tally, u32::try_from(outing.members.len()).expect("members fit").max(1));
     // The beat is read from the log where one was kept, and from the chronicle events that name the outing otherwise.
-    let log = chronicled.lines(world, content, outing);
+    chronicled.with_lines(world, content, outing, |log| {
     let found_event = log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if is_found(content, *mark, event) => Some(event.id), _ => None });
     let counted_finds = u32::from(tally.chests) + u32::from(tally.finds) > 0;
     let middle = ordinary.at(outing.deepest);
@@ -154,7 +154,7 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
     };
     let beat_event = |wanted: &[Mark]| log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if wanted.contains(mark) => Some(event.id), _ => None });
     let injury=if tally.wounds>0 {
-        Some(chronicled.events(world,outing).into_iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury))
+        Some(chronicled.held_events(world,outing).into_iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::LastingInjury))
             .expect("an outing's lasting-injury tally has a chronicle event").id)
     } else {None};
     let fights = || log.iter().filter_map(|line| match line { Line::Fight { monster, count, result, harm, .. } => Some((Met { monster: *monster, count: *count }, *result, *harm)), _ => None });
@@ -175,6 +175,7 @@ pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: 
         _ => (Beat::Nothing, None),
     };
     Some(Judged { verdict, beat, event })
+    })
 }
 
 /// What an outing was for, and how that is known.
@@ -193,10 +194,17 @@ impl Purpose {
 pub fn purpose(world: &World, content: &Content, outing: &Expedition) -> Option<Purpose> {
     if let Some(method) = outing.purpose { return Some(Purpose::Recorded(method)); }
     let kind = content.runtime.chronicle(ChronicleName::IntentionChange)?;
-    let before = world.chronicle.partition_point(|event| event.time <= outing.started);
-    world.chronicle.range(..before).rev().take_while(|event| outing.started.0 - event.time.0 <= 2 * 1440)
-        .find(|event| event.kind == kind && event.actors.first() == Some(&outing.leader))
-        .and_then(|event| event.second).and_then(|method| u16::try_from(method).ok()).map(MethodId)
+    let mut reader=world.chronicle.reader();
+    let (mut low,mut high)=(0,world.chronicle.len());
+    while low<high {
+        let middle=low+(high-low)/2;
+        if reader.get(middle).expect("event exists").time<=outing.started {low=middle+1;} else {high=middle;}
+    }
+    (0..low).rev().find_map(|at| {
+        let event=reader.get(at).expect("event exists");
+        if outing.started.0-event.time.0>2*1440 {return Some(None);}
+        (event.kind==kind&&event.actors.first()==Some(&outing.leader)).then_some(event.second)
+    }).flatten().and_then(|method| u16::try_from(method).ok()).map(MethodId)
         .filter(|method| method.index() < content.methods.len()).map(Purpose::Inferred)
 }
 
