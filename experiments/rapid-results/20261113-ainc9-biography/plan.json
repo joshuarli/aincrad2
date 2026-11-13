@@ -195,5 +195,13 @@
     "production_reachability": "post-seal mutation not established",
     "error_order_risk": "confirmed by focused test: later invalid kind panics in whole-log conversion while streaming returns an earlier chronological-order error",
     "verdict": "unresolved parity discrepancy; batch switch remains unaccepted"
+  },
+  "story_error_order_attempt": {
+    "patch": "story-error-order.patch",
+    "patch_sha256": "ebd6b7931222dc7a5b70261d709fadb5c3aa8e80642e05e0be1856212e6f6c36",
+    "mechanism": "after validation fails, replay conversions before returning the error",
+    "tests": "source_tests: 2 passed; included reproducer failed before patch and passed after",
+    "unresolved": "inaccessible ordinal slots in malformed sealed histories may cause a new panic; retained-edit discrepancy remains",
+    "verdict": "partial prototype; not accepted"
   }
 }
