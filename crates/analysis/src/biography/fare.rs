@@ -1,11 +1,36 @@
 //! What the table and the cup add to a life story: the firsts and the thresholds as they
 //! were chronicled, a promise made drunk with what became of it, and two lines read from
 //! what the person's eating and drinking came to.
-use a2_base::ids::{ItemKindId,PlayerId};
+use a2_base::{SimTime,ids::{CommitmentId,EventId,ItemKindId,PlayerId}};
+use hashbrown::HashMap;
 use a2_content::runtime::ScaleName;
 use a2_sim::state::{ChronicleEvent,Life};
 use crate::told::{Entity,Told};
 use super::{Candidate,Context,Role,Telling,Theme};
+
+#[derive(Clone,Copy)]
+struct Outcome {id:EventId,time:SimTime}
+
+pub(super) struct PromiseOutcomes(HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>);
+impl PromiseOutcomes {
+    pub(super) fn read(world:&a2_sim::World,content:&a2_content::Content)->Self {
+        let mut outcomes:HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>=HashMap::new();
+        for event in world.chronicle.held(..) {
+            let category=match content.chronicle_kinds[event.kind.index()].name.as_str() {
+                "commitment-broken"=>0,"commitment-kept"=>1,"commitment-withdrawn"=>2,_=>continue,
+            };
+            if let (Some(&actor),Some(commitment))=(event.actors.first(),event.commitment) {
+                outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id:event.id,time:event.time});
+            }
+        }
+        Self(outcomes)
+    }
+    fn outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(Outcome,&'static str)> {
+        let outcomes=self.0.get(&(player,promise.commitment?))?;
+        ["biography-drunk-promise-broken","biography-drunk-promise-kept","biography-drunk-promise-withdrawn"].into_iter().enumerate()
+            .find_map(|(category,template)|outcomes[category].iter().rev().find(|event|(event.time,event.id)>(promise.time,promise.id)).map(|event|(*event,template)))
+    }
+}
 
 impl Context<'_> {
     fn dish(&self,value:i32)->Told {
@@ -13,13 +38,8 @@ impl Context<'_> {
         Told::naming(&self.content.items[kind.index()].name,Entity::Kind(kind))
     }
     fn habit(&self,value:i32)->Told {self.content.habits[usize::try_from(value).expect("a habit's chronicle names it")].title.to_lowercase().into()}
-    /// What became of a promise `player` made drunk, with the template that tells it: the
-    /// last of their obligations under it to be broken, or else kept, or else taken back.
-    fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(&ChronicleEvent,&'static str)> {
-        let commitment=promise.commitment?;
-        let later=self.events[player.index()].iter().map(|(event,_)|*event).filter(|event|event.commitment==Some(commitment)&&(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
-        [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
-            .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(event,template)))
+    fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(Outcome,&'static str)> {
+        self.promise_outcomes.outcome(promise,player)
     }
     pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Theme)> {
         let primary=event.actors.first().copied()?;
@@ -126,7 +146,46 @@ mod tests {
         told.record(12,"commitment-broken",&[1,0],Some(0),0);
         told.record(2,"commitment-broken",&[0,1],Some(0),0);
         told.record(13,"commitment-broken",&[0,1],Some(1),0);
-        assert!(told.lines(0).iter().any(|(evidence,_)|evidence==&[promise,last]));
+        let expected=told.lines(0);
+        assert!(expected.iter().any(|(evidence,_)|evidence==&[promise,last]));
+        told.world.chronicle.seal(told.world.chronicle.len(),|event|event.id==promise);
+        assert!(told.world.chronicle.get(last.index()).is_none());
+        let line=|lines:Vec<(Vec<EventId>,String)>|lines.into_iter().find(|(evidence,_)|evidence.first()==Some(&promise));
+        assert_eq!(line(told.lines(0)),line(expected));
+    }
+
+    #[test]
+    fn sealed_outcome_preserves_whole_biography() {
+        let mut told=Told::new();
+        let promise=told.record(1,"drunk-promise",&[0,1],Some(0),0);
+        let outcome=told.record(2,"commitment-kept",&[0],Some(0),0);
+        let scores=vec![100;told.world.chronicle.len()];
+        let expected=BiographyIndex::new(&told.world,&told.content,&scores).lines(PlayerId(0)).to_vec();
+        assert!(expected.iter().any(|line|line.evidence==[promise,outcome]));
+        told.world.chronicle.seal(2,|event|event.id==promise);
+        assert!(told.world.chronicle.get(outcome.index()).is_none());
+        assert_eq!(BiographyIndex::new(&told.world,&told.content,&scores).lines(PlayerId(0)),expected);
+    }
+
+    #[test]
+    fn outcome_index_uses_time_and_id_as_threshold_not_record_order() {
+        let mut told=Told::new();
+        let promise=told.record(3,"drunk-promise",&[0,1],Some(0),0);
+        told.record(4,"commitment-broken",&[0,1],Some(0),0);
+        told.world.chronicle.last_mut().unwrap().id=EventId(50);
+        told.record(4,"commitment-broken",&[1,0],Some(0),0);
+        let later=told.record(4,"commitment-broken",&[0,1],Some(0),0);
+        told.record(2,"commitment-broken",&[0,1],Some(0),0);
+        let index=super::PromiseOutcomes::read(&told.world,&told.content);
+        let mut threshold=told.world.chronicle.get(promise.index()).unwrap().clone();
+        threshold.id=EventId(2);
+        assert_eq!(index.outcome(&threshold,PlayerId(0)).unwrap().0.id,later);
+        threshold.time=SimTime(4*1440);threshold.id=EventId(2);
+        assert_eq!(index.outcome(&threshold,PlayerId(0)).unwrap().0.id,later);
+        threshold.id=later;
+        assert_eq!(index.outcome(&threshold,PlayerId(0)).unwrap().0.id,EventId(50));
+        threshold.id=EventId(50);
+        assert!(index.outcome(&threshold,PlayerId(0)).is_none());
     }
 
     #[test]
