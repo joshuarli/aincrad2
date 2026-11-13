@@ -22,7 +22,7 @@ pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
     let Some(field)=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id))
         .min_by_key(|location|(location.level_min,location.id)) else {return Vec::new();};
     let mut left_town=vec![false;world.players.len()];
-    for event in &world.chronicle {
+    for event in world.chronicle.held(..) {
         if event.time.day()>3&&!content.locations[event.location.index()].safe&&event.location!=field.id {
             for actor in &event.actors {left_town[actor.index()]=true;}
         }
@@ -77,14 +77,21 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         ("reconciliations","reconciled"),("care","spouse-cared"),("separations","separated"),
         ("widowhood","widowed"),("interruptions","relationship-interrupted"),
     ] {
-        let count=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();
+        let count=world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();
         values.insert(format!("relationships.{key}"),i64::try_from(count).expect("relationship receipts fit"));
     }
-    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&!world.chronicle.range(..event.id.index()).any(|prior|content.chronicle_kinds[prior.kind.index()].name=="fidelity-breached"&&prior.actors.first()==event.actors.get(1)&&prior.actors.get(1)==event.actors.get(2))).count();
+    let mut breaches=BTreeSet::new();let mut false_accusations=0usize;
+    for event in world.chronicle.held(..) {
+        match content.chronicle_kinds[event.kind.index()].name.as_str() {
+            "affair-accused"=>false_accusations+=usize::from(!breaches.contains(&(event.actors.get(1).copied(),event.actors.get(2).copied()))),
+            "fidelity-breached"=>{breaches.insert((event.actors.first().copied(),event.actors.get(1).copied()));},
+            _=>{},
+        }
+    }
     values.insert("relationships.false_accusations".into(),i64::try_from(false_accusations).expect("accusations fit"));
     let mut married=vec![false;world.players.len()];
     let mut remarriages=0i64;
-    for event in &world.chronicle {
+    for event in world.chronicle.held(..) {
         if content.chronicle_kinds[event.kind.index()].name!="wedding" {continue;}
         if event.actors.iter().any(|actor|married[actor.index()]) {remarriages+=1;}
         for actor in &event.actors {married[actor.index()]=true;}
@@ -97,16 +104,16 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("whimsy.kept_work_bouts".into(),world.work.records.len() as i64);
     values.extend(game_metrics(world));
     for (key,name) in [("moments_found","moment-found"),("moment_echoes","moment-echo"),("moments_shared","moment-shared"),("names_given","moment-named"),("keepsakes_given","keepsake-given"),("ways_earned","way-earned"),("picnics","picnic"),("picnics_spoiled","picnic-spoiled"),("gifts_welcomed","gift-welcomed"),("gifts_slighted","gift-slighted")] {
-        values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
+        values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
     }
     for flavour in a2_content::Inspiration::ALL {
-        let count=world.chronicle.iter().filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"moment-found"|"moment-echo")&&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")].flavour==*flavour).count();
+        let count=world.chronicle.held(..).filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"moment-found"|"moment-echo")&&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")].flavour==*flavour).count();
         values.insert(format!("whimsy.inspired_{}",flavour.name()),i64::try_from(count).expect("inspirations fit"));
     }
     let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key().kind==kind&&matches!(record.source(),a2_sim::Source::Told(_))).count());
     values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
     let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
-    for event in &world.chronicle {
+    for event in world.chronicle.held(..) {
         match content.chronicle_kinds[event.kind.index()].name.as_str() {
             "travel-arrived"=>for actor in &event.actors {travel[actor.index()]+=1;},
             "moment-found"|"moment-echo"=>if let Some(actor)=event.actors.first() {moments[actor.index()]+=1;},
@@ -125,7 +132,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("whimsy.journal_firsts".into(),i64::try_from(world.players.iter().map(|player|player.whimsy.journal.len()).sum::<usize>()).expect("firsts fit"));
     let groups=&world.groups;
     let mut roster_counts=vec![0u16;groups.len()];let mut three_by_twenty=vec![false;groups.len()];let mut outlasted=0u32;
-    for event in &world.chronicle {
+    for event in world.chronicle.held(..) {
         use a2_content::runtime::ChronicleName as N;
         let kind=content.runtime.chronicle_name(event.kind);
         if !matches!(kind,Some(N::BandFounded|N::GroupJoined|N::GroupLeft)){continue;}
@@ -144,10 +151,10 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         ("groups.active",groups.iter().filter(|group|group.dissolved.is_none()).count() as u64),
         ("groups.members",world.players.iter().filter(|player|player.group.is_some()).count() as u64),
         ("groups.purse_col",groups.iter().map(|group|u64::from(group.purse)).sum()),
-        ("groups.dues_paid",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDues)).count() as u64),
-        ("groups.dues_broken",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDuesBroken)).count() as u64),
-        ("groups.voluntary_departures",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)&&event.second.is_some_and(|reason|(0..=3).contains(&reason))).count() as u64),
-        ("groups.departures",world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)).count() as u64),
+        ("groups.dues_paid",world.chronicle.held(..).filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDues)).count() as u64),
+        ("groups.dues_broken",world.chronicle.held(..).filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupDuesBroken)).count() as u64),
+        ("groups.voluntary_departures",world.chronicle.held(..).filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)&&event.second.is_some_and(|reason|(0..=3).contains(&reason))).count() as u64),
+        ("groups.departures",world.chronicle.held(..).filter(|event|content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::GroupLeft)).count() as u64),
     ] {values.insert(name.into(),i64::try_from(count).expect("group count fits metrics"));}
     values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
     values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
@@ -236,7 +243,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         cast_alive+=i64::from(player.is_alive());
     }
     values.insert("cast.alive".into(),cast_alive);
-    for event in &world.chronicle {
+    for event in world.chronicle.held(..) {
         let name = &content.chronicle_kinds[event.kind.index()].name;
         *values.entry(format!("events.{name}")).or_default() += 1;
         if name == "death" {
@@ -262,7 +269,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
     for floor in &content.floors {values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default();}
     let mut player_upgrades=0i64;let mut npc_upgrades=0i64;
-    for event in &world.chronicle {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
+    for event in world.chronicle.held(..) {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
     making(world,content,values);
     for (storylet,count) in &recognised.counts {values.insert(format!("story.{storylet}"),*count as i64);}
@@ -306,7 +313,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     for player in &world.players {for (&duration,&count) in player.cognition.intention_durations.iter() {*duration_counts.entry(duration).or_insert(0u64)+=u64::from(count);}}
     if let Some(duration)=crate::statistics::histogram_median(&duration_counts){values.insert("completed_intention_duration_p50_minutes".into(),i64::from(duration));}
     let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
-    for event in &world.chronicle {if content.chronicle_kinds[event.kind.index()].name=="intention-change"
+    for event in world.chronicle.held(..) {if content.chronicle_kinds[event.kind.index()].name=="intention-change"
         && let Some(player)=event.actors.first() && let Ok(method)=u16::try_from(event.value) {sequences[player.index()].push(method);}
     }
     let grams:BTreeSet<[u16;5]>=sequences.iter().flat_map(|sequence|sequence.windows(5)).map(|window|window.try_into().expect("five methods")).collect();
@@ -345,10 +352,15 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     // What the living make of one another: for each impression, the share of them holding it of anyone
     // (permille of the living), and the events whose reasons name it, each counted once.
     if !living.is_empty()&&!content.impressions.is_empty() {
+        let mut named_counts=BTreeMap::new();
+        for event in world.chronicle.held(..) {
+            let named:BTreeSet<_>=event.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Impression {impression,..}=>Some(impression),_=>None}).collect();
+            for impression in named {*named_counts.entry(impression).or_insert(0i64)+=1;}
+        }
         for definition in &content.impressions {
             let holders=living.iter().filter(|player|player.impressions.iter().any(|held|held.impression==definition.id)).count() as i64;
             values.insert(format!("impressions.holders_permille.{}",definition.name),mul_div(holders,1000,living.len() as i64));
-            let named=world.chronicle.iter().filter(|event|event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Impression {impression,..} if impression==definition.id))).count();
+            let named=named_counts.get(&definition.id).copied().unwrap_or(0);
             values.insert(format!("impressions.named_by_events.{}",definition.name),named as i64);
         }
     }
@@ -520,8 +532,9 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.store.stows_refused".into(),i64::from(homes.stows_refused));
     values.insert("home.heirs_named".into(),world.players.iter().filter(|player|player.home.heir.is_some()).count() as i64);
     let mut held=0i64;let mut ever=0i64;
+    let taken_dwellings:BTreeSet<_>=world.chronicle.held(..).filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"home-taken"|"household-formed")).map(|event|event.value).collect();
     for definition in &content.dwellings {
-        let taken=world.chronicle.iter().any(|event|event.value==i32::from(definition.id.0)&&matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"home-taken"|"household-formed"));
+        let taken=taken_dwellings.contains(&i32::from(definition.id.0));
         let tenants=world.dwellings[definition.id.index()].tenants.len();
         values.insert(format!("home.held.{}",definition.name),i64::from(tenants>0));
         values.insert(format!("home.ever_held.{}",definition.name),i64::from(taken));
@@ -548,20 +561,27 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         use a2_protocol::{Good,Proposal};
         use a2_sim::state::{CPhase,OStatus};
         let kind=|name:ChronicleName|content.runtime.chronicle(name);
-        let count=|name:ChronicleName,keep:&dyn Fn(&a2_sim::ChronicleEvent)->bool|kind(name).map_or(0,|kind|world.chronicle.iter().filter(|event|event.kind==kind&&keep(event)).count() as i64);
-        for key in &content.keys {values.insert(format!("keys.taken.{}",content.items[key.item.index()].name),count(ChronicleName::KeyTaken,&|event|event.value==i32::from(key.item.0)));}
-        values.insert("keys.taken".into(),count(ChronicleName::KeyTaken,&|_|true));
-        values.insert("keys.taken_to_order".into(),count(ChronicleName::KeyTaken,&|event|event.commitment.is_some()));
+        let mut keys_taken=BTreeMap::new();let (mut keys_total,mut keys_order,mut sold,mut lent,mut found_again,mut stale)=(0i64,0i64,0i64,0i64,0i64,0i64);
+        for event in world.chronicle.held(..) {
+            let event_kind=Some(event.kind);
+            if event_kind==kind(ChronicleName::KeyTaken) {keys_total+=1;keys_order+=i64::from(event.commitment.is_some());*keys_taken.entry(event.value).or_insert(0i64)+=1;}
+            if event_kind==kind(ChronicleName::BookSold) {sold+=1;}
+            if event_kind==kind(ChronicleName::BookLent) {lent+=1;}
+            if event_kind==kind(ChronicleName::BookFound)&&event.value==1 {found_again+=1;}
+            if event_kind==kind(ChronicleName::ChestEmpty) {stale+=1;}
+        }
+        for key in &content.keys {values.insert(format!("keys.taken.{}",content.items[key.item.index()].name),keys_taken.get(&i32::from(key.item.0)).copied().unwrap_or(0));}
+        values.insert("keys.taken".into(),keys_total);
+        values.insert("keys.taken_to_order".into(),keys_order);
         let orders:Vec<_>=world.standing.commitments.iter().filter(|commitment|matches!(&commitment.proposal,Proposal::Exchange {want,..} if commitment.window.start>commitment.created&&want.goods.iter().any(|good|matches!(good,Good::Items {kind,..} if content.key(*kind).is_some())))).collect();
         values.insert("keys.orders_placed".into(),orders.len() as i64);
         values.insert("keys.orders_taken".into(),orders.iter().filter(|order|!matches!(order.phase,CPhase::Proposed|CPhase::Refused|CPhase::Expired)).count() as i64);
         values.insert("keys.orders_kept".into(),orders.iter().filter(|order|order.phase==CPhase::Closed&&order.obligations.iter().all(|duty|duty.status==OStatus::Met)).count() as i64);
-        let (sold,lent,found_again)=(count(ChronicleName::BookSold,&|_|true),count(ChronicleName::BookLent,&|_|true),count(ChronicleName::BookFound,&|event|event.value==1));
         values.insert("books.changed_hands".into(),sold+lent+found_again);
         values.insert("books.found_again".into(),found_again);
         values.insert("chests.total".into(),world.chests.len() as i64);
         values.insert("chests.opened".into(),world.chests.iter().filter(|chest|chest.opened_by.is_some()).count() as i64);
-        values.insert("chests.stale_walks".into(),count(ChronicleName::ChestEmpty,&|_|true));
+        values.insert("chests.stale_walks".into(),stale);
         let unknown=world.recipes_unknown();
         let mut knowers=vec![0u32;content.recipes.len()];
         for player in world.players.iter().filter(|player|player.is_alive()) {for recipe in &player.making.recipes {knowers[recipe.index()]+=1;}}
@@ -645,9 +665,9 @@ fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     values.insert("water.col_from_vendors".into(),anglers().map(|angling|i64::from(angling.earned)).sum());
     let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
     let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key().kind)==hidden&&record.value!=0&&matches!(record.source(),a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key().a)).collect();
-    values.insert("water.hidden.found".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="hidden-water-found").count() as i64);
+    values.insert("water.hidden.found".into(),world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="hidden-water-found").count() as i64);
     values.insert("water.hidden.told".into(),told.len() as i64);
-    values.insert("water.hidden.sold".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="water-secret-sold").count() as i64);
+    values.insert("water.hidden.sold".into(),world.chronicle.held(..).filter(|event|content.chronicle_kinds[event.kind.index()].name=="water-secret-sold").count() as i64);
     let (mut hooked,mut lost,mut landed)=(0i64,0i64,0i64);
     for (state,water) in world.waters.iter().zip(&content.waters) {
         let Some(named)=water.named_fish else {continue;};
@@ -835,11 +855,12 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
     let lives=crate::biography::BiographyIndex::with(world,content,&crate::history::significance_scores(world,content),&recognised.lines,&[]);
     let (mut told,mut told_of)=(0i64,0i64);
+    let mut chronicle_reader=world.chronicle.reader();
     for player in &world.players {
         let lines=lives.lines(player.id);
         if lines.is_empty() {continue;}
         told+=1;
-        told_of+=i64::from(lines.iter().flat_map(|line|&line.evidence).any(|event|Some(world.chronicle[event.index()].kind)==earned));
+        told_of+=i64::from(lines.iter().flat_map(|line|&line.evidence).any(|event|Some(chronicle_reader.get(event.index()).expect("biography evidence is recorded").kind)==earned));
     }
     if told>0 {values.insert("leisure.biographies_with_lifestyle_permille".into(),mul_div(told_of,1000,told));}
 }
@@ -1116,7 +1137,7 @@ mod tests {
         assert_eq!(world.players[1].body.hp,world.players[1].body.hp_max);assert!(world.players[1].fighting.injuries.is_empty());
         // The leader's hunt came from an external controller. Its beliefs were read as a native decision's are, so the
         // casualty's injury has a context and nobody's is of unknown attribution; the companion routed without taking damage.
-        let unknown=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::MisinformationAttributionUnknown)).collect::<Vec<_>>();
+        let unknown=world.chronicle.held(..).filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::MisinformationAttributionUnknown)).collect::<Vec<_>>();
         assert!(unknown.is_empty());
         let harmed=i64::try_from(world.players.iter().filter(|player|!player.is_alive()||player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count()).unwrap();
         let measured=measure(&world,&world.content);
@@ -1271,6 +1292,28 @@ mod tests {
     }
 
     #[test]
+    fn sealed_history_matches_whole_for_social_nerve_and_water_metrics() {
+        use a2_base::ids::EventId;
+        use a2_protocol::{Reason,ReasonRef};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.population.cast=false;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        for (id,name,value,reasons) in [(0,"nerve-strained",20,vec![]),(1,"nerve-recovered",0,vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1}]),(2,"hidden-water-found",0,vec![]),(3,"water-secret-sold",0,vec![]),(4,"confided",7,vec![])] {
+            world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:a2_base::SimTime(id*10),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors:vec![PlayerId(0)],location:content.population.start,item:None,commitment:None,fact:None,value,second:None,reasons,expedition:None});
+        }
+        let social=crate::social_psychology::measure(&world,&content);
+        let mut nerve_values=BTreeMap::new();nerve(&world,&content,&mut nerve_values);
+        let mut water_values=BTreeMap::new();water(&world,&content,&mut water_values);
+        world.chronicle.seal(4,|event|event.id.0==2);
+        assert_eq!(crate::social_psychology::measure(&world,&content),social);
+        let mut sealed_nerve=BTreeMap::new();nerve(&world,&content,&mut sealed_nerve);assert_eq!(sealed_nerve,nerve_values);
+        let mut sealed_water=BTreeMap::new();water(&world,&content,&mut sealed_water);assert_eq!(sealed_water,water_values);
+        assert_eq!(social["social.trajectory.recovered_response_minutes"],10);
+        assert_eq!(water_values["water.hidden.found"],1);
+        assert_eq!(water_values["water.hidden.sold"],1);
+    }
+
+    #[test]
     fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
         let content=Content::empty("coverage");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);
         world.misinformation_metrics=a2_sim::shared::Shared::from(a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1});
@@ -1287,7 +1330,7 @@ fn nerve(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     values.insert("nerve.marks_deepened".into(),world.players.iter().map(|player|player.nerve.course.marks.iter().filter(|mark|mark.grade>1).count() as i64).sum());
     let mut before=vec![0i32;world.players.len()];let mut last_break=vec![None;world.players.len()];let mut following=0;let mut total_relief=0;
     for cause in &content.stress_causes {values.insert(format!("nerve.strain.{}",cause.name),0);values.insert(format!("nerve.relief.{}",cause.name),0);}
-    for event in &world.chronicle {let Some(&id)=event.actors.first() else {continue;};match content.runtime.chronicle_name(event.kind) {
+    for event in world.chronicle.held(..) {let Some(&id)=event.actors.first() else {continue;};match content.runtime.chronicle_name(event.kind) {
         Some(a2_content::runtime::ChronicleName::NerveStrained|a2_content::runtime::ChronicleName::NerveEased)=>{assert!((0..=i32::from(u16::MAX)).contains(&event.value),"stress reading exceeds the meter storage domain");let change=event.value-before[id.index()];before[id.index()]=event.value;if change<0 {total_relief-=i64::from(change);}if let Some(source)=event.second {let cause=&content.stress_causes[usize::try_from(source).expect("source fits")];*values.entry(format!("nerve.{}.{}",if change>=0 {"strain"} else {"relief"},cause.name)).or_default()+=i64::from(change.abs());}},
         Some(a2_content::runtime::ChronicleName::Broke)=>last_break[id.index()]=Some(event.time),
         Some(a2_content::runtime::ChronicleName::Death)=>{if last_break[id.index()].is_some_and(|time|event.time.0.saturating_sub(time.0)<=a2_base::time::MINUTES_PER_DAY) {following+=1;}},_=>{},
