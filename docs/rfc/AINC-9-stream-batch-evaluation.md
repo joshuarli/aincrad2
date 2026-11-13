@@ -37,12 +37,13 @@ history-dependent expansion. Sealed segments themselves remain resident;
 streaming evaluation alone does not make an indefinitely long world use bounded memory.
 The candidate's long-run peak and achievable savings remain unproven.
 
-The first sealed batch candidate preserves the measured outputs but fails the runtime
-gate. Five alternating release pairs at 2,000 people, ten floors, seed 601 and a 60-day
-cap had median CPU times of 103.11 s for the whole-log baseline and 118.45 s for the
-candidate; the paired increase was 14.72–15.23%. All five pairs agreed on the final hash,
-invariants, story counts, unavailable fields and non-timing metrics. The candidate is not
-accepted while that regression remains. A separate 10,000-person whole-log diagnostic
+The sealed batch candidate preserves the measured outputs but fails the runtime gate.
+Five alternating release pairs at 2,000 people, ten floors, seed 601 and a 60-day cap
+had median CPU times of 103.03 s for the whole-log baseline and 116.61 s for the revised
+candidate; the paired increase was 12.95–13.54%. An earlier candidate measured a
+14.87% median increase. All ten pairs agreed on the final hash, invariants,
+story counts, unavailable fields and non-timing metrics. The candidate is not accepted
+while that regression remains. A separate 10,000-person whole-log diagnostic
 peaked at 4.2 GiB during simulation and 14.4 GiB during measurement; its timing overlapped
 other work and does not satisfy a speed gate.
 The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
