@@ -51,6 +51,12 @@ The same five pairs recorded median story-recognition wall times of 0.557 s for 
 whole-log path and 1.607 s for the candidate; the paired increase ranged from 1.027 s
 to 1.066 s. This timer excludes the baseline's preceding unseal and does not measure
 the rest of batch processing or CPU time.
+An instrumented 2,000-person diagnostic pair, with readiness checks before and after
+each run, matched non-timing outputs. Batch measurement wall time was 8.20 s whole-log
+and 11.45 s sealed. Biography construction took 1.12 s and 3.09 s respectively;
+the whole-log interval includes significance-score construction, which the sealed path
+does earlier. These single-pair stage timings locate further investigation; they are
+not a replacement for the five-pair CPU gate.
 The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
 columns and was stopped during measurement after repeated segment reads were sampled;
 its 5.2 GiB measurement peak is partial. With a fixed 1 GiB cap, a later intermediate
