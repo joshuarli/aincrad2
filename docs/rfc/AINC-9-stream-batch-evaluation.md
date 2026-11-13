@@ -56,7 +56,7 @@ charged, and no field-lookup fallback. Its sampled simulation and measurement pe
 fields and non-timing metrics matched the whole-log baseline. Follow-up intermediates
 with shared analysis also matched; their measurement peaks were 7.16 GiB and, with
 floor and recall collection fused, 6.84 GiB. The frame-buffer candidate also matched,
-with a 6.90 GiB measurement peak.
+with a 6.90 GiB measurement peak; adding goal collection matched at 6.85 GiB.
 These are one seed and intermediate executables: the final candidate still needs its own large-run peak and fresh
 paired timing. The large-run timing overlapped other work and is not a speed gate.
 
