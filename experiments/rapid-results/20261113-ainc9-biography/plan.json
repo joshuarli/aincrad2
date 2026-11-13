@@ -489,5 +489,14 @@
       "limitation": "single sampled interval; not a CPU-time breakdown or acceptance timing",
       "verdict": "investigate bounded sparse reference lookup while preserving validation order"
     }
+  },
+  "player_projection": {
+    "patch": "player-projection.patch",
+    "patch_sha256": "41960e15d0c428f0b3e996eaf2f238ec1e3bfd7c24119776d8667a893d6f30fb",
+    "mechanism": "during reconstructed validation collect only player-owned event references and retain compact fields during the ordered chronicle scan",
+    "memory": "36 bytes per collected reference including duplicates plus vector/allocator overhead, and 8 bytes per event for the existing cause index on the measured target",
+    "tests": "two reconstructed validation cases and five receipt/fight/wake/incremental checks passed in the lane; malformed reference and competing error cases included",
+    "limitations": "independent source review, combined batch integration, runtime screen and 10k memory gate pending; wedding, raid, fight, wake and expedition references still use positional lookup",
+    "verdict": "unaccepted prototype"
   }
 }
