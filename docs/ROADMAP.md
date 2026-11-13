@@ -37,7 +37,7 @@ deferred to the backlog with an owner call.
 
 ## Now: tune at 10,000 people
 
-**Active, 2026-11-12: restart with targeted parallel experiments.**
+**Status: winding down, 2026-11-13.** Do not start another wave; finish or park the active work and record the resume point here.
 [D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) supersedes winddown and the serial
 one-lever procedure. The current failure is a 35-floor world that runs out of a functioning front
 around floors 22 to 26. Diagnose and repair that transition directly. The recorded 20-floor baseline
