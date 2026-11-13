@@ -151,7 +151,37 @@
     "screen_minimum_cpu_improvement_percent": 0.5,
     "semantic_parity_required": true,
     "large_run_and_full_batch_gate_required_for_promotion": true,
-    "verdict": "pending"
+    "verdict": "not promoted: did not meet predeclared 0.5% CPU improvement",
+    "screen": {
+      "order": [
+        "sealed",
+        "cursor",
+        "sealed"
+      ],
+      "cpu_seconds": [
+        106.75,
+        106.62,
+        106.38
+      ],
+      "wall_seconds": [
+        107.47,
+        107.15,
+        106.46
+      ],
+      "measurement_peak_kib": [
+        1000400,
+        1007136,
+        1000000
+      ],
+      "cpu_change_vs_control_mean_percent": 0.0516,
+      "all_readiness_checks_passed": true,
+      "non_timing_outputs_equal": true,
+      "binary_bytes": {
+        "sealed": 39961368,
+        "cursor": 39961368
+      },
+      "note": "One bracketed screen; not a conclusive speed estimate."
+    }
   },
   "retained_parity": {
     "reproducer": "retained-parity.patch",
