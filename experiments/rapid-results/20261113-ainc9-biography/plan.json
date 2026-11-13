@@ -32,7 +32,48 @@
     "verdict": "not promoted: single screen did not meet the predeclared CPU improvement"
   },
   "cognitive": {
+    "patch": "cognitive.patch",
+    "patch_sha256": "91476e6e83ddf3c8efc5bdbb007479562a065fa8e89d98af325c66b030fd992d",
+    "binary_sha256": "bf44bc47837fabf0803ecec205cccf227172ee0747bbe3cc990740f0bdda4310",
     "screen_cpu_seconds": 106.17,
-    "verdict": "five-pair confirmation pending"
+    "baseline_cpu_seconds": [
+      106.60,
+      106.56,
+      106.61,
+      106.46,
+      106.77
+    ],
+    "candidate_cpu_seconds": [
+      106.02,
+      106.18,
+      106.23,
+      106.21,
+      106.30
+    ],
+    "baseline_wall_seconds": [
+      106.68,
+      106.66,
+      106.68,
+      106.54,
+      106.86
+    ],
+    "candidate_wall_seconds": [
+      106.09,
+      106.27,
+      106.41,
+      106.30,
+      106.38
+    ],
+    "paired_cpu_percent": {
+      "median": -0.357,
+      "min": -0.544,
+      "max": -0.235
+    },
+    "semantic_outputs_equal": true,
+    "all_readiness_checks_passed": true,
+    "projection_retained_budget_bytes": 268435456,
+    "binary_size_bytes": 39962488,
+    "baseline_binary_size_bytes": 39961368,
+    "verdict": "promising at 2k; 10k memory and parity pending"
   }
 }

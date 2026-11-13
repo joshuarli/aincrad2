@@ -1,0 +1,331 @@
+diff --git a/crates/analysis/src/biography.rs b/crates/analysis/src/biography.rs
+index 9d4223096..96165efdb 100644
+--- a/crates/analysis/src/biography.rs
++++ b/crates/analysis/src/biography.rs
+@@ -95,7 +95,10 @@ impl BiographyIndex {
+         let causes=history::Causes::over(world,shape);
+         let (cognition,life_context,promise_outcomes)=match evidence {
+-            BiographyEvidence::Shared {life,wanted,goals}=>{
++            BiographyEvidence::Shared {life,wanted,goals,projection}=>{
+                 let mut outcomes=wanted.outcomes();
+-                let cognition=cognitive_choices_with_goals(world,content,&causes,goals,|event|outcomes.push(content,event));
++                let cognition=match projection {
++                    Some(records)=>cognitive_choices_from_projection(world,content,&causes,goals,&mut outcomes,records),
++                    None=>cognitive_choices_with_goals(world,content,&causes,goals,|event|outcomes.push(content,event)),
++                };
+                 (cognition,life.finish(world,content),outcomes.finish())
+             },
+@@ -263,4 +266,23 @@ fn original_adopted_goals(world:&World,content:&Content)->AdoptedGoals {
+     }).collect()
+ }
++fn best_belief(event:&ChronicleEvent)->Option<a2_sim::state::FactKey> {
++    event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
++        ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
++        _=>None,
++    }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact)
++}
++fn cognitive_choice(world:&World,causes:&history::Causes<'_>,goals:&AdoptedGoals,actor:PlayerId,id:EventId,time:SimTime,kind:ChronicleKindId,value:i32,second:Option<i32>,name:ChronicleName,fact:impl FnOnce()->Option<a2_sim::state::FactKey>)->Option<CognitiveChoice> {
++    let goal_id=causes.chain_ids(id).into_iter().rev().filter(|cause|*cause!=id).find(|cause| {
++        causes.position_of(*cause).and_then(|position|goals.get(&position)).is_some_and(|(owner,goal)|*owner==actor&&(name==ChronicleName::IntentionChange||goal.kind==value))
++    })?;
++    let goal=goals[&causes.position_of(goal_id).expect("a chain event is recorded")].1;
++    if time.0.saturating_sub(goal.time.0)<1440 {return None;}
++    let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {
++        crate::motive::biography_goal_span_line(world,actor,kind,time,goal)
++    } else {
++        crate::motive::biography_choice_line(world,actor,second,goal,fact())
++    }?;
++    Some(CognitiveChoice {goal:goal_id,goal_kind:goal.kind,told})
++}
+ fn cognitive_choices_with_goals(world:&World,content:&Content,causes:&history::Causes<'_>,goals:AdoptedGoals,mut observe:impl FnMut(&ChronicleEvent))->HashMap<EventId,CognitiveChoice> {
+     let mut choices=HashMap::new();
+@@ -270,18 +292,39 @@ fn cognitive_choices_with_goals(world:&World,content:&Content,causes:&history::C
+         let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+         if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
+-        let Some(goal_id)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find(|id| {
+-            causes.position_of(*id).and_then(|position|goals.get(&position)).is_some_and(|(owner,goal)|*owner==actor&&(name==ChronicleName::IntentionChange||goal.kind==event.value))
+-        }) else {continue;};
+-        let goal=goals[&causes.position_of(goal_id).expect("a chain event is recorded")].1;
+-        if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
+-        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,goal)} else {
+-            let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
+-                ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
+-                _=>None,
+-            }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
+-            crate::motive::biography_choice_line(world,&event,goal,fact)
+-        };
+-        let Some(told)=told else {continue;};
+-        choices.insert(event.id,CognitiveChoice {goal:goal_id,goal_kind:goal.kind,told});
++        if let Some(choice)=cognitive_choice(world,causes,&goals,actor,event.id,event.time,event.kind,event.value,event.second,name,||best_belief(&event)) {choices.insert(event.id,choice);}
++    }
++    choices
++}
++const COGNITIVE_PROJECTION_BUDGET:usize=256*1024*1024;
++struct CognitiveRecord {
++    ordinal:usize,actor:Option<PlayerId>,id:EventId,time:SimTime,kind:ChronicleKindId,value:i32,second:Option<i32>,
++    commitment:Option<a2_base::ids::CommitmentId>,category:Option<usize>,fact:Option<a2_sim::state::FactKey>,
++}
++struct CognitiveProjection {records:Option<Vec<CognitiveRecord>>,limit:usize}
++impl CognitiveProjection {
++    fn new(limit:usize)->Self {Self {records:Some(Vec::new()),limit}}
++    fn push(&mut self,content:&Content,ordinal:usize,event:&ChronicleEvent) {
++        let Some(records)=&mut self.records else {return;};
++        let name=content.runtime.chronicle_name(event.kind);
++        let cognitive=matches!(name,Some(ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned));
++        let category=fare::PromiseOutcomeBuilder::category(content,event.kind);
++        if !cognitive&&category.is_none() {return;}
++        let maximum=self.limit.saturating_sub(std::mem::size_of::<Self>())/std::mem::size_of::<CognitiveRecord>();
++        if records.len()>=maximum||records.last().is_some_and(|record|record.ordinal>=ordinal) {self.records=None;return;}
++        if records.len()==records.capacity() {
++            let target=records.capacity().saturating_mul(2).max(8).min(maximum);
++            if target<=records.len()||records.try_reserve_exact(target-records.len()).is_err()||records.capacity()>maximum {self.records=None;return;}
++        }
++        records.push(CognitiveRecord {ordinal,actor:event.actors.first().copied(),id:event.id,time:event.time,kind:event.kind,value:event.value,second:event.second,commitment:event.commitment,category,fact:if name==Some(ChronicleName::IntentionChange) {best_belief(event)} else {None}});
++    }
++}
++fn cognitive_choices_from_projection(world:&World,content:&Content,causes:&history::Causes<'_>,goals:AdoptedGoals,outcomes:&mut fare::PromiseOutcomeBuilder,records:Vec<CognitiveRecord>)->HashMap<EventId,CognitiveChoice> {
++    let mut choices=HashMap::new();
++    for record in records {
++        if let Some(category)=record.category {outcomes.push_fields(record.actor,record.commitment,category,record.id,record.time);}
++        let Some(actor)=record.actor else {continue;};
++        let Some(name)=content.runtime.chronicle_name(record.kind) else {continue;};
++        if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
++        if let Some(choice)=cognitive_choice(world,causes,&goals,actor,record.id,record.time,record.kind,record.value,record.second,name,||record.fact) {choices.insert(record.id,choice);}
+     }
+     choices
+@@ -325,10 +368,12 @@ impl CandidateFacts {
+     }
+ }
+-enum BiographyEvidence {Shared {life:LifeContextBuilder,wanted:fare::PromiseWanted,goals:AdoptedGoals},#[cfg(test)] Separate}
++enum BiographyEvidence {Shared {life:LifeContextBuilder,wanted:fare::PromiseWanted,goals:AdoptedGoals,projection:Option<Vec<CognitiveRecord>>},#[cfg(test)] Separate}
+ enum BiographyRecall {Shared(notability::RecallEvents),#[cfg(test)] Separate}
+ enum BiographyWeddings {Shared(Vec<couple::Wedding>),#[cfg(test)] Separate}
+ struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence,recall:BiographyRecall,weddings:BiographyWeddings}
+ impl BiographyInputs {
+-    fn read(world:&World,content:&Content)->Self {
++    fn read(world:&World,content:&Content)->Self {Self::read_with_projection_limit(world,content,COGNITIVE_PROJECTION_BUDGET)}
++    fn read_with_projection_limit(world:&World,content:&Content,projection_limit:usize)->Self {
++        let mut projection=CognitiveProjection::new(projection_limit);
+         let mut facts=CandidateFactsBuilder::new(world.players.len());
+         let mut ledgers=work::LedgersBuilder::new(world.players.len());
+@@ -357,4 +402,5 @@ impl BiographyInputs {
+                 life.push(content,position,&event);
+                 wanted.push(content,&event);
++                projection.push(content,position,&event);
+                 recall.push(world,content,position,&event,notability::RecallActorOrder::FirstSeen);
+             }
+@@ -362,5 +408,5 @@ impl BiographyInputs {
+         let facts=facts.finish();
+         if let Some(kind)=invalid_named_kind.or(invalid_kind) {let _=&content.chronicle_kinds[kind.index()];}
+-        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted,goals},recall:BiographyRecall::Shared(recall),weddings:BiographyWeddings::Shared(weddings)}
++        Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted,goals,projection:projection.records},recall:BiographyRecall::Shared(recall),weddings:BiographyWeddings::Shared(weddings)}
+     }
+     #[cfg(test)]
+@@ -1710,4 +1756,51 @@ mod tests {
+     }
+     #[test]
++    fn cognitive_projection_handles_representative_relevant_event_volume() {
++        let (content,mut world)=fixture();
++        let template=recorded(&content,0,1,"intention-change",&[0],0);
++        let events=(0..400_000).map(|id|{let mut event=template.clone();event.id=EventId(id);event}).collect::<Vec<_>>();
++        world.chronicle=events.into();
++        let inputs=BiographyInputs::read(&world,&content);
++        let BiographyEvidence::Shared {projection,..}=inputs.evidence else {unreachable!()};
++        let projection=projection.expect("representative event volume fits the byte budget");
++        assert_eq!(projection.len(),400_000);
++        assert!(projection.capacity()*std::mem::size_of::<CognitiveRecord>()+std::mem::size_of::<CognitiveProjection>()<=COGNITIVE_PROJECTION_BUDGET);
++    }
++    #[test]
++    fn cognitive_projection_fits_the_large_diagnostic_volume() {
++        let (content,_)=fixture();
++        let event=recorded(&content,0,1,"intention-change",&[0],0);
++        let mut projection=CognitiveProjection::new(COGNITIVE_PROJECTION_BUDGET);
++        for ordinal in 0..2_500_000 {projection.push(&content,ordinal,&event);}
++        let records=projection.records.expect("large diagnostic volume fits the byte budget");
++        assert_eq!(records.len(),2_500_000);
++        assert!(records.capacity()*std::mem::size_of::<CognitiveRecord>()+std::mem::size_of::<CognitiveProjection>()<=COGNITIVE_PROJECTION_BUDGET);
++    }
++    #[test]
++    fn projection_budgets_preserve_invalid_actor_kind_and_duplicate_failure_order() {
++        let (content,mut world)=fixture();
++        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
++        for case in 0..5 {
++            let mut first=recorded(&content,0,1,"intention-change",&[0],0);
++            let mut second=recorded(&content,1,2,"commitment-broken",&[0],0);
++            if case==0 {first.kind=ChronicleKindId(u16::MAX);second.actors=vec![PlayerId(u32::MAX)];}
++            if case==1 {first.actors=vec![PlayerId(u32::MAX)];second.kind=ChronicleKindId(u16::MAX);}
++            if case==2 {first.kind=ChronicleKindId(u16::MAX);second.id=EventId(0);}
++            if case==3 {first.kind=ChronicleKindId(u16::MAX);first.actors.clear();second.kind=ChronicleKindId(u16::MAX-1);}
++            if case==4 {second.id=EventId(0);}
++            world.chronicle=vec![first,second].into();
++            for storage in 0..3 {
++                let mut source=world.clone();
++                if storage>0 {source.chronicle.seal(1,|_|storage==2);}
++                let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::separate(&source,&content)));
++                let expected=message(expected.err().unwrap());
++                for budget in [0,1,64] {
++                    let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read_with_projection_limit(&source,&content,budget)));
++                    assert_eq!(message(actual.err().unwrap()),expected,"case={case} storage={storage} budget={budget}");
++                }
++            }
++        }
++    }
++    #[test]
+     fn world_outing_evidence_matches_uncached_telling_for_every_viewpoint() {
+         use a2_base::ids::{ExpeditionId,FightId,MonsterId,PartyId};
+diff --git a/crates/analysis/src/biography/fare.rs b/crates/analysis/src/biography/fare.rs
+index ef3abf8e3..8039f0442 100644
+--- a/crates/analysis/src/biography/fare.rs
++++ b/crates/analysis/src/biography/fare.rs
+@@ -56,11 +56,17 @@ impl PromiseWanted {
+ pub(super) struct PromiseOutcomeBuilder {wanted:HashSet<(PlayerId,CommitmentId)>,outcomes:HashMap<(PlayerId,CommitmentId),[Vec<Outcome>;3]>}
+ impl PromiseOutcomeBuilder {
++    pub(super) fn category(content:&a2_content::Content,kind:a2_base::ids::ChronicleKindId)->Option<usize> {
++        match content.chronicle_kinds[kind.index()].name.as_str() {
++            "commitment-broken"=>Some(0),"commitment-kept"=>Some(1),"commitment-withdrawn"=>Some(2),_=>None,
++        }
++    }
+     pub(super) fn push(&mut self,content:&a2_content::Content,event:&ChronicleEvent) {
+         if self.wanted.is_empty() {return;}
+-        let category=match content.chronicle_kinds[event.kind.index()].name.as_str() {
+-            "commitment-broken"=>0,"commitment-kept"=>1,"commitment-withdrawn"=>2,_=>return,
+-        };
+-        if let (Some(&actor),Some(commitment))=(event.actors.first(),event.commitment) && self.wanted.contains(&(actor,commitment)) {
+-            self.outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id:event.id,time:event.time});
++        let Some(category)=Self::category(content,event.kind) else {return;};
++        self.push_fields(event.actors.first().copied(),event.commitment,category,event.id,event.time);
++    }
++    pub(super) fn push_fields(&mut self,actor:Option<PlayerId>,commitment:Option<CommitmentId>,category:usize,id:EventId,time:SimTime) {
++        if let (Some(actor),Some(commitment))=(actor,commitment) && self.wanted.contains(&(actor,commitment)) {
++            self.outcomes.entry((actor,commitment)).or_default()[category].push(Outcome {id,time});
+         }
+     }
+@@ -270,4 +276,100 @@ mod tests {
+     }
+
++    #[test]
++    fn projected_cognition_and_outcomes_match_held_scan_with_budgets_and_storage() {
++        use a2_protocol::{FactRef,Reason,ReasonRef};
++        use super::super::{BiographyEvidence,BiographyInputs,cognitive_choices_with_goals,cognitive_choices_from_projection};
++        let mut told=Told::new();
++        let goal=told.content.goals.iter().find(|goal|goal.name=="earn-col").unwrap().id;
++        let method=told.content.methods.iter().find(|method|method.goal==goal).unwrap().id;
++        let fact=told.content.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
++        told.record(4,"commitment-broken",&[0],Some(7),0);
++        told.record(1,"goal-adopted",&[0],None,i32::from(goal.0));
++        told.record(5,"intention-change",&[0],None,0);
++        told.world.chronicle[2].second=Some(i32::from(method.0));
++        told.world.chronicle[2].reasons=vec![
++            Reason {reference:ReasonRef::Event(EventId(1)),weight:1},
++            Reason {reference:ReasonRef::Belief(FactRef {kind:fact,a:0,b:0}),weight:100},
++            Reason {reference:ReasonRef::Belief(FactRef {kind:fact,a:1,b:0}),weight:100},
++        ];
++        told.record(2,"drunk-promise",&[0,1],Some(7),0);
++        told.record(6,"commitment-broken",&[0],Some(7),0);
++        told.record(7,"commitment-kept",&[0],Some(7),0);
++        told.record(4,"commitment-kept",&[0],Some(8),0);
++        told.record(2,"drunk-promise",&[0,1],Some(8),0);
++        for shifted in [false,true] {
++            for storage in 0..3 {
++                let mut world=told.world.clone();
++                if shifted {
++                    world.chronicle[1].id=EventId(2);
++                    world.chronicle[2].id=EventId(1);
++                    world.chronicle[2].reasons[0].reference=ReasonRef::Event(EventId(2));
++                }
++                if storage>0 {world.chronicle.seal(3,|event|storage==2&&event.id.0%2==0);world.chronicle.seal(5,|_|false);}
++                let causes=crate::history::Causes::new(&world);
++                for budget in [0,1,65_536] {
++                    let inputs=BiographyInputs::read_with_projection_limit(&world,&told.content,budget);
++                    let BiographyEvidence::Shared {wanted,goals,projection,..}=inputs.evidence else {unreachable!()};
++                    assert_eq!(projection.is_some(),budget==65_536);
++                    let mut expected_outcomes=super::PromiseWanted::default();
++                    for event in world.chronicle.held(..) {expected_outcomes.push(&told.content,&event);}
++                    let mut expected_outcomes=expected_outcomes.outcomes();
++                    let expected=cognitive_choices_with_goals(&world,&told.content,&causes,goals.clone(),|event|expected_outcomes.push(&told.content,event));
++                    let mut actual_outcomes=wanted.outcomes();
++                    let actual=match projection {
++                        Some(records)=>cognitive_choices_from_projection(&world,&told.content,&causes,goals,&mut actual_outcomes,records),
++                        None=>cognitive_choices_with_goals(&world,&told.content,&causes,goals,|event|actual_outcomes.push(&told.content,event)),
++                    };
++                    let plain=|choices:hashbrown::HashMap<_,super::super::CognitiveChoice>|choices.into_iter().map(|(id,choice)|(id,(choice.goal,choice.goal_kind,choice.told))).collect::<std::collections::BTreeMap<_,_>>();
++                    let expected=plain(expected);assert_eq!(plain(actual),expected);
++                    if !shifted {assert_eq!(expected.len(),1,"storage={storage} budget={budget}");}
++                    let last=crate::motive::biography_choice_line(&world,PlayerId(0),Some(i32::from(method.0)),crate::motive::AdoptedGoal {time:SimTime(1440),kind:i32::from(goal.0)},Some(a2_sim::state::FactKey {kind:fact,a:1,b:0})).unwrap();
++                    let first=crate::motive::biography_choice_line(&world,PlayerId(0),Some(i32::from(method.0)),crate::motive::AdoptedGoal {time:SimTime(1440),kind:i32::from(goal.0)},Some(a2_sim::state::FactKey {kind:fact,a:0,b:0})).unwrap();
++                    assert_ne!(first,last);
++                    if let Some(choice)=expected.values().next() {assert_eq!(choice.2,last);}
++                    let expected_outcomes=expected_outcomes.finish();let actual_outcomes=actual_outcomes.finish();
++                    for event in world.chronicle.held(..) {
++                        let result=|index:&super::PromiseOutcomes|index.outcome(&event,PlayerId(0)).map(|(outcome,template)|(outcome.id,outcome.time,template));
++                        assert_eq!(result(&actual_outcomes),result(&expected_outcomes));
++                    }
++                    let promise=world.chronicle.held(..).nth(3).unwrap();
++                    assert_eq!(actual_outcomes.outcome(&promise,PlayerId(0)).unwrap().0.id,EventId(4));
++                    let late=world.chronicle.held(..).nth(7).unwrap();
++                    assert_eq!(actual_outcomes.outcome(&late,PlayerId(0)).unwrap().0.id,EventId(6));
++                }
++            }
++        }
++    }
++
++    #[test]
++    fn projected_outcome_precedes_the_same_events_rendering_failure() {
++        use a2_protocol::{FactRef,Reason,ReasonRef};
++        use super::super::{BiographyEvidence,BiographyInputs,cognitive_choices_with_goals,cognitive_choices_from_projection};
++        let mut told=Told::new();
++        let goal=told.content.goals.iter().find(|goal|goal.name=="earn-col").unwrap().id;
++        let method=told.content.methods.iter().find(|method|method.goal==goal).unwrap().id;
++        told.record(1,"goal-adopted",&[0],None,i32::from(goal.0));
++        let promise=told.record(2,"drunk-promise",&[0,1],Some(7),0);
++        let choice=told.record(4,"intention-change",&[0],Some(7),0);
++        told.world.chronicle[2].second=Some(i32::from(method.0));
++        told.world.chronicle[2].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1},Reason {reference:ReasonRef::Belief(FactRef {kind:a2_base::ids::FactKindId(u16::MAX),a:0,b:0}),weight:100}];
++        let kind=told.world.chronicle[2].kind;
++        told.content.chronicle_kinds[kind.index()].name="commitment-broken".into();
++        let causes=crate::history::Causes::new(&told.world);
++        let inputs=BiographyInputs::read_with_projection_limit(&told.world,&told.content,65_536);
++        let BiographyEvidence::Shared {wanted,goals,projection,..}=inputs.evidence else {unreachable!()};
++        let mut old_wanted=super::PromiseWanted::default();
++        for event in told.world.chronicle.held(..) {old_wanted.push(&told.content,&event);}
++        let mut old=old_wanted.outcomes();let mut new=wanted.outcomes();
++        let old_error=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||cognitive_choices_with_goals(&told.world,&told.content,&causes,goals.clone(),|event|old.push(&told.content,event))));
++        let new_error=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||cognitive_choices_from_projection(&told.world,&told.content,&causes,goals,&mut new,projection.unwrap())));
++        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned())).unwrap();
++        assert_eq!(message(old_error.err().unwrap()),message(new_error.err().unwrap()));
++        let promise=told.world.chronicle.get(promise.index()).unwrap();
++        let result=|index:super::PromiseOutcomes|index.outcome(promise,PlayerId(0)).map(|(outcome,_)|outcome.id);
++        assert_eq!(result(old.finish()),Some(choice));
++        assert_eq!(result(new.finish()),Some(choice));
++    }
++
+     #[test]
+     fn firsts_thresholds_and_what_a_life_at_table_came_to_are_told() {
+diff --git a/crates/analysis/src/motive.rs b/crates/analysis/src/motive.rs
+index b6e33a457..14e2d8ed0 100644
+--- a/crates/analysis/src/motive.rs
++++ b/crates/analysis/src/motive.rs
+@@ -32,7 +32,6 @@ use crate::why::{Decision,Decisions,reach};
+ pub(crate) struct AdoptedGoal {pub time:a2_base::SimTime,pub kind:i32}
+
+-pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:AdoptedGoal,fact:Option<FactKey>)->Option<Told> {
+-    let actor=*event.actors.first()?;
+-    let method=event.second.and_then(|id|u16::try_from(id).ok()).map(MethodId).and_then(|id|world.content.methods.get(id.index()))?;
++pub(crate) fn biography_choice_line(world:&World,actor:PlayerId,second:Option<i32>,goal:AdoptedGoal,fact:Option<FactKey>)->Option<Told> {
++    let method=second.and_then(|id|u16::try_from(id).ok()).map(MethodId).and_then(|id|world.content.methods.get(id.index()))?;
+     let goal_name=world.domain_words(ChronicleDomain::Goal,goal.kind)?;
+     let who=Told::naming(world.player_name(actor),Entity::Player(actor));
+@@ -49,10 +48,9 @@ pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:Adop
+ }
+
+-pub(crate) fn biography_goal_span_line(world:&World,event:&ChronicleEvent,goal:AdoptedGoal)->Option<Told> {
+-    let actor=*event.actors.first()?;
+-    let outcome=match world.content.runtime.chronicle_name(event.kind)? {ChronicleName::GoalAchieved=>"achieved it",ChronicleName::GoalAbandoned=>"let it go",_=>return None};
++pub(crate) fn biography_goal_span_line(world:&World,actor:PlayerId,kind:a2_base::ids::ChronicleKindId,time:a2_base::SimTime,goal:AdoptedGoal)->Option<Told> {
++    let outcome=match world.content.runtime.chronicle_name(kind)? {ChronicleName::GoalAchieved=>"achieved it",ChronicleName::GoalAbandoned=>"let it go",_=>return None};
+     let who=Told::naming(world.player_name(actor),Entity::Player(actor));
+     let start=Told::from(goal.time.day().to_string());
+-    let end=Told::from(event.time.day().to_string());
++    let end=Told::from(time.day().to_string());
+     let goal=Told::from(world.domain_words(ChronicleDomain::Goal,goal.kind)?);
+     Some(Told::fill("motive-goal-span",world.telling.template("motive-goal-span")?.text.as_str(),&[("{who}",who),("{goal}",goal),("{start}",start),("{end}",end),("{outcome}",Told::from(outcome))]))
