@@ -303,5 +303,13 @@
     "after_unseal_verdict": "commitment receipt index disagrees with chronicle",
     "cause": "sealed validation skips checks that the old batch path performs after unseal",
     "verdict": "unresolved batch invariant parity discrepancy"
+  },
+  "shared_story": {
+    "patch": "shared-story.patch",
+    "patch_sha256": "799c2503a2d7b6b99b6dbded9e7b2a9d691e8832c6fac42ed2c29b85a08227e5",
+    "mechanism": "select reconstructed held traversal for directly sealed logs and resident traversal plus ordinary causes when unseal is a no-op",
+    "tests": "2 analysis story-source tests, 17 model chronicle tests, and the deferred-validation test passed; shared mismatch failed before the change",
+    "limitations": "full nested-shared story oracle, memory and runtime are unverified; other batch consumers and allocation-failure ordering remain open; adds public view and story APIs",
+    "verdict": "prototype only; no full batch or performance acceptance"
   }
 }
