@@ -1390,7 +1390,7 @@
       "patterns_equal": true,
       "status": "not promoted: candidate remains above the preregistered 1% investigation threshold; residual is per-pass re-decode versus the one-time unseal in the original path; acceptance needs the measurement passes fused over one traversal"
     },
-    "verdict": "parked, not accepted: parity and a 34% peak-memory reduction established at 2k; runtime screen exceeds the 1% investigation threshold; 10,000-person measurement pending",
+    "verdict": "parked, not accepted: parity established exactly (2k metrics and 10k hash), peak memory about 34% lower at 2k and about 47% of the whole-log measurement peak at 10k; runtime screen exceeds the 1% investigation threshold (+4.1% versus four control runs); acceptance needs the measurement passes fused over one traversal",
     "independent_review": {
       "reviewer": "opencode subagent, 2026-11-13",
       "tests_rerun": [
@@ -1406,6 +1406,19 @@
       "verified": "ordinary validation paths byte-identical; resident-mode replication exact; canonical-causal-index equivalence held-within-gaps; deferred-validation and positional-view panic-order semantics match literal unseal on corrupt input as documented",
       "hot_paths": "BatchChronicle::new opens every segment once to count lengths and drops events; metrics' main pass, stored_len encode, biography walks and validation resident_from each re-decode; recognition builds both canonical and resident cause indices without the lazy fix (0ac941626)",
       "runtime_significance": "accounts for the observed regression to 115.4 user seconds before the cause-index fix and for the residual ~4% after; closing it requires fusing the measurement passes over one traversal"
+    },
+    "large_run": {
+      "workload": "10000 people, 20 floors, 100-day cap, seed 601, --screen",
+      "command": "A2_WORKERS=1 worldlab batch --screen --content <frozen original-release bundle> --players 10000 --floors 20 --day-cap 100 --seeds 601",
+      "elapsed_seconds": 1571.978,
+      "owned_peak_kib": 7170832,
+      "time_l_max_rss_bytes": 7181834024,
+      "whole_log_measurement_peak_kib": 15106304,
+      "final_hash": "bf141c49e3ba416adc1d143de538fb2c40d2809c8080c985586e9d4b73b57da2",
+      "hash_matches_recorded_large_run": true,
+      "invariant_error": null,
+      "note": "Final hash is identical to the recorded 10k large run for the same seed and packs, so the candidate is semantically exact at this scale. Peak is comparable to the best prior sealed candidates (7198240 KiB) and about 47% of the whole-log measurement peak. Timing overlapped other lanes and is not a speed gate; the 2k paired screen is the runtime evidence.",
+      "binary_sha256": "e156c9b1e443e74e2c6ff35e22916ff61a9999392cd3629d0f244c3071047e21"
     }
   },
   "shared_view_winddown": {
