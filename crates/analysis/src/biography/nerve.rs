@@ -3,9 +3,60 @@ use a2_base::ids::PlayerId;
 use a2_content::runtime::ChronicleName;
 use super::{BiographyLine,Context};
 
+#[derive(Clone,Copy)]
+struct Test {id:a2_base::ids::EventId,time:a2_base::SimTime,value:i32,held:bool}
+
+#[derive(Default)]
+struct Person {tests:Vec<Test>,confided:Option<usize>,turned_back:Option<usize>,pushed_on:Option<usize>}
+
+pub(super) struct NerveIndex {people:Vec<Person>}
+impl NerveIndex {
+    pub(super) fn read(world:&a2_sim::World,content:&a2_content::Content)->Self {
+        let reads=super::reading_kinds(content);
+        let mut people:Vec<Person>=(0..world.players.len()).map(|_|Person::default()).collect();
+        for (position,event) in world.chronicle.held(..).enumerate() {
+            if !reads[event.kind.index()] {continue;}
+            match content.runtime.chronicle_name(event.kind) {
+                Some(ChronicleName::Broke|ChronicleName::Held)=>if let Some(person)=event.actors.first() {
+                    people[person.index()].tests.push(Test {id:event.id,time:event.time,value:event.value,held:content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)});
+                },
+                Some(ChronicleName::Confided)=>if let Some(person)=event.actors.first() {people[person.index()].confided=Some(position);},
+                Some(ChronicleName::TurnedBack)=>if let Some(person)=event.actors.get(1) {people[person.index()].turned_back=Some(position);},
+                Some(ChronicleName::PushedOn)=>if let Some(person)=event.actors.get(1) {people[person.index()].pushed_on=Some(position);},
+                _=>{}
+            }
+        }
+        Self {people}
+    }
+}
+
 impl Context<'_> {
     pub(super) fn nerve_chapter(&self,id:PlayerId,told:&std::collections::BTreeSet<a2_base::ids::EventId>)->Vec<BiographyLine> {
-        // One reading of the life finds the tests of nerve and the last of each kind of line told beside them.
+        let person=&self.nerve.people[id.index()];
+        let tests=&person.tests;
+        let mut lines=Vec::new();
+        if let (Some(first),Some(last))=(tests.first(),tests.last()) {
+            let held=tests.iter().filter(|event|event.held).count();
+            let highest=tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].level).max().expect("at least one test");
+            let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().take(2).map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
+            lines.push(self.told(first.time,last.time,if tests.iter().any(|event|told.contains(&event.id)) {"biography-nerve-level"} else if held==0 {"biography-nerve-course-broke"} else if held==tests.len() {"biography-nerve-course-held"} else {"biography-nerve-course"},vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
+        }
+        for position in [person.confided,person.turned_back,person.pushed_on].into_iter().flatten() {
+            let event=self.event_at(position).expect("nerve event is recorded");
+            if let Some((line,_))=self.leisure_turn(&event,id,self.kind(&event),id) {lines.push(line.line);}
+        }
+        lines.sort_by_key(|line|(line.from,line.evidence.first().copied()));lines
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use a2_base::{ids::*,SimTime};
+    use a2_sim::state::ChronicleEvent;
+    use crate::biography::{BiographyIndex,BiographyLine};
+    use a2_content::runtime::ChronicleName;
+    impl super::Context<'_> {
+    fn reference_chapter(&self,id:PlayerId,told:&std::collections::BTreeSet<a2_base::ids::EventId>)->Vec<BiographyLine> {
         let (mut tests,mut confided,mut turned_back,mut pushed_on)=(Vec::new(),None,None,None);
         for (event,_) in self.events[id.index()].iter().filter(|(event,_)|self.reads[event.kind.index()]) {
             let name=self.content.runtime.chronicle_name(event.kind);
@@ -16,7 +67,6 @@ impl Context<'_> {
                     _=>{}
                 }
             }
-            // Someone turned back for, or pushed on past, is the second actor: the stake is theirs.
             if event.actors.get(1)==Some(&id) {
                 match name {
                     Some(ChronicleName::TurnedBack)=>turned_back=Some(*event),
@@ -25,8 +75,6 @@ impl Context<'_> {
                 }
             }
         }
-        // Breaks the life's lines already tell, with their worst cause and the mark it left, are not counted and marked again: the
-        // course is then only the level reached.
         let mut lines=Vec::new();
         if let (Some(first),Some(last))=(tests.first(),tests.last()) {
             let held=tests.iter().filter(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)).count();
@@ -39,13 +87,59 @@ impl Context<'_> {
         }
         lines.sort_by_key(|line|(line.from,line.evidence.first().copied()));lines
     }
-}
+    }
 
-#[cfg(test)]
-mod tests {
-    use a2_base::{ids::*,SimTime};
-    use a2_sim::state::ChronicleEvent;
-    use crate::biography::BiographyIndex;
+    #[test]
+    fn nerve_index_matches_reference_for_whole_and_sealed_chapters() {
+        use std::{cell::RefCell,collections::BTreeSet};
+        use crate::{biography::{self,Context},highlights,history};
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=3;
+        let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);whole.chronicle.clear();
+        let entry=|level,held|i32::from(content.nerve_entries.iter().find(|entry|entry.level==level&&entry.held==held).unwrap().id.0);
+        let event=|id,time,name,actors:Vec<PlayerId>,value|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.runtime.chronicle(name).unwrap(),actors,location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value,second:Some(0),expedition:None};
+        use a2_content::runtime::ChronicleName::*;
+        whole.chronicle=vec![
+            event(0,30,Broke,vec![PlayerId(0),PlayerId(0)],entry(1,false)),
+            event(1,10,Held,vec![PlayerId(0),PlayerId(1)],entry(3,true)),
+            event(2,20,Broke,vec![PlayerId(1),PlayerId(0)],entry(2,false)),
+            event(3,40,Confided,vec![PlayerId(0),PlayerId(1),PlayerId(0)],0),
+            event(4,50,Confided,vec![PlayerId(0),PlayerId(2)],0),
+            event(5,60,TurnedBack,vec![PlayerId(1),PlayerId(0),PlayerId(0)],0),
+            event(6,70,TurnedBack,vec![PlayerId(2),PlayerId(0)],0),
+            event(7,80,PushedOn,vec![PlayerId(1),PlayerId(0)],0),
+            event(8,90,PushedOn,vec![PlayerId(0),PlayerId(0)],0),
+            event(9,100,Held,vec![PlayerId(2),PlayerId(0)],entry(1,true)),
+        ].into();
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(9,|_|false);
+        assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(1).is_some()&&sealed.chronicle.get(8).is_none());
+        let mut histories=vec![Vec::new();whole.players.len()];
+        for event in whole.chronicle.iter() {for player in biography::named_once(event) {histories[player.index()].push((event,0));}}
+        let run=|world:&a2_sim::World| {
+            let templates=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+            let recall=vec![BTreeSet::new();world.players.len()];
+            let cognition=hashbrown::HashMap::new();
+            let context=Context {world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,nerve:super::NerveIndex::read(world,&content),recall:&recall,own:histories.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:biography::work::Ledgers::read(world,&content),outings:crate::outings::Outings::new(world,&content),couples:biography::couple::Couples::new(world,&content),floor:i32::MIN,reads:biography::reading_kinds(&content),cognition:&cognition};
+            let mut chapters=Vec::new();
+            for player in 0..3 {for told in [BTreeSet::new(),BTreeSet::from([EventId(0)]),BTreeSet::from([EventId(2),EventId(9)])] {
+                let id=PlayerId(player);
+                let expected=context.reference_chapter(id,&told);
+                let actual=context.nerve_chapter(id,&told);
+                assert_eq!(actual,expected,"player {player}, told {told:?}");
+                chapters.push(actual);
+            }}
+            chapters
+        };
+        let expected=run(&whole);let actual=run(&sealed);assert_eq!(actual,expected);
+        let course=expected[0].iter().find(|line|line.evidence==[EventId(0),EventId(1)]).unwrap();
+        assert_eq!((course.from,course.to),(SimTime(30),SimTime(10)));
+        assert!(course.text.contains("level III")&&course.text.contains("broke")&&course.text.contains("held"));
+        assert!(expected[1].iter().any(|line|line.text=="Reached nerve level III."&&line.evidence==[EventId(0),EventId(1)]));
+        assert_eq!(expected[0].iter().flat_map(|line|line.evidence.iter().copied()).collect::<Vec<_>>(),vec![EventId(0),EventId(1),EventId(4),EventId(6),EventId(8)]);
+        assert!(expected[3].iter().any(|line|line.evidence==[EventId(2)]));
+        assert!(expected[6].iter().any(|line|line.evidence==[EventId(9)]));
+    }
+
     #[test]
     fn nerve_chapter_reads_crossings_and_marks_from_events_without_current_state() {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
