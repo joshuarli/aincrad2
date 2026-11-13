@@ -45,6 +45,10 @@ invariants, story counts, unavailable fields and non-timing metrics. The candida
 accepted while that regression remains. A separate 10,000-person whole-log diagnostic
 peaked at 4.2 GiB during simulation and 14.4 GiB during measurement; its timing overlapped
 other work and does not satisfy a speed gate.
+The intermediate sealed run exhausted its 256 MiB projection budget at 148 of 242
+columns and was stopped during measurement after repeated segment reads were sampled;
+its 5.2 GiB measurement peak is partial. The revised fixed cap is 1 GiB, with the same
+fallback, and still needs a completed large run and fresh paired timing.
 
 ## Design
 
