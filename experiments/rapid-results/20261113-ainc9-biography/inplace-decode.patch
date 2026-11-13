@@ -23,7 +23,7 @@ index e2cf95e52..29930ab1d 100644
 
  [lints]
 diff --git a/crates/model/src/chronicle.rs b/crates/model/src/chronicle.rs
-index c9993afba..a433cbd2e 100644
+index c9993afba..332270e32 100644
 --- a/crates/model/src/chronicle.rs
 +++ b/crates/model/src/chronicle.rs
 @@ -7,6 +7,7 @@ use std::sync::Arc;
@@ -81,7 +81,7 @@ index c9993afba..a433cbd2e 100644
          }
          let (first, events) = self.opened.as_ref().unwrap();
          events.get(index - first)
-@@ -444,6 +471,92 @@ mod tests {
+@@ -444,6 +471,127 @@ mod tests {
          for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
      }
 
@@ -169,6 +169,41 @@ index c9993afba..a433cbd2e 100644
 +                _ => panic!("decode outcomes differ at prefix {end}"),
 +            }
 +        }
++    }
++
++    #[test]
++    fn reopened_segments_match_fresh_decoding_when_sequences_change() {
++        use a2_protocol::{Reason, ReasonRef};
++        let mut first = event(0, 0);
++        first.reasons = vec![Reason { reference: ReasonRef::Consideration { id: a2_base::ids::ConsiderationId(1), name: "choice".into() }, weight: 10 }];
++        let mut second = event(1, 1);
++        second.reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }];
++        let frames = [vec![first.clone()], vec![second.clone(), first, event(2, 0)], vec![second], Vec::new()];
++        let mut reused = Vec::new();
++        for frame in frames {
++            let raw = postcard::to_allocvec(&frame).unwrap();
++            let segment = SealedSegment { first: 0, events: frame.len(), compressed: zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).unwrap().into() };
++            segment.reopen(&mut reused);
++            assert_eq!(reused, segment.open());
++        }
++    }
++
++    #[test]
++    fn reuse_limit_counts_consideration_names() {
++        use a2_protocol::{Reason, ReasonRef};
++        let mut held = event(0, 0);
++        held.reasons.push(Reason { reference: ReasonRef::Consideration { id: a2_base::ids::ConsiderationId(1), name: String::new() }, weight: 1 });
++        let mut events = vec![held];
++        assert!(reusable_segment(&events));
++        let ReasonRef::Consideration { name, .. } = &mut events[0].reasons[0].reference else { unreachable!() };
++        *name = String::with_capacity(REUSED_SEGMENT_LIMIT);
++        assert!(!reusable_segment(&events));
++        let mut log = log(2);
++        log.seal(1, |_| false);
++        log.seal(2, |_| false);
++        let mut reader = log.reader();
++        reader.opened = Some((0, events));
++        assert_eq!(reader.get(1), Some(&event(1, 1)));
 +    }
 +
      #[test]
