@@ -1,0 +1,151 @@
+{
+  "id": "training-exposure-01",
+  "status": "exposure-complete-mechanism-identified",
+  "date": "2026-11-13",
+  "purpose": "Attribute the ~90% zero-XP material-hunt exposure in the day-30 prospective cohort to a mechanism, before selecting a distinct productive-training mechanism. Follow-up to 20261112-training-decision-trace and 20261112-exact-party; observation-only, never a production merge.",
+  "base_revision": "816a2a128763ad5084651c5a6cee2a82f47bdd0c",
+  "probe_commit": "6ae0d006e",
+  "binary_sha256": "cfb5361053968985d37532cd683952a0594d9f3ea1eed9a87d93d674e4c898a5",
+  "probe_sha256": "46dd2df436bbb2e2104166030d9ea8889cbddafdbb49c92018f112756b2b10ca",
+  "seeds": [
+    "603",
+    "606"
+  ],
+  "window": "day 30 through day 32, hourly drains and daily invariant checks",
+  "resource_policy": "One continuation at a time, A2_WORKERS=1, ~10 GiB peak owned RSS each, 1200 second timeout; both completed in ~57 seconds with endpoint parity true.",
+  "checkpoint_sha256": {
+    "603-day30": "a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2",
+    "606-day30": "e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8"
+  },
+  "expected_day32_hash": {
+    "603": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
+    "606": "d14cf5f44c2bbdb8d40240075d1eb6938ba2f9cf49b5d7c857eb350f7a0bb72c"
+  },
+  "validity": {
+    "valid": 2,
+    "invalid": 0,
+    "missing": 0,
+    "timeouts": 0,
+    "endpoint_parity": true,
+    "daily_invariants": "passed",
+    "determinism_note": "Both continuations reproduce the frozen day-32 hashes exactly, so the instrumentation changes no decision."
+  },
+  "instrumentation": "Per hunt episode started by the prospective cohort (living hunter/frontliner careers at day 30): the intention method read at episode start, the actor's zone-material and key-source beliefs with world truth at start time, and at episode end the reported XP, encounter count, per-outcome fight tally and peak effective danger. Episodes pair exactly by episode ID. No decision is changed.",
+  "results": {
+    "603": {
+      "cohort": 2675,
+      "with_positive_zone_material_belief": 2674,
+      "paired_hunts": 5117,
+      "zero_encounter_hunts": 4584,
+      "zero_encounter_percent": 89.6,
+      "encounter_xp": 276425,
+      "outcomes": {
+        "won": 681,
+        "fled": 1,
+        "stalemate": 2,
+        "defeated": 0
+      },
+      "zero_encounter_by_method": [
+        [
+          "train-for-boss",
+          88.1,
+          1759
+        ],
+        [
+          "hunt-and-sell",
+          92.6,
+          1407
+        ],
+        [
+          "party-hunt",
+          86.1,
+          1050
+        ],
+        [
+          "gather-upgrade-materials",
+          92.3,
+          689
+        ]
+      ],
+      "zero_encounter_by_top_location_percent": {
+        "1": 92.0,
+        "5": 90.4,
+        "12": 98.6,
+        "8": 95.9,
+        "3": 82.7,
+        "7": 90.0,
+        "16": 97.6,
+        "48": 97.3
+      }
+    },
+    "606": {
+      "cohort": 2564,
+      "with_positive_zone_material_belief": 2561,
+      "paired_hunts": 4785,
+      "zero_encounter_hunts": 4233,
+      "zero_encounter_percent": 88.5,
+      "encounter_xp": 317304,
+      "outcomes": {
+        "won": 699,
+        "fled": 1,
+        "stalemate": 4,
+        "defeated": 0
+      },
+      "zero_encounter_by_method": [
+        [
+          "train-for-boss",
+          84.7,
+          1598
+        ],
+        [
+          "hunt-and-sell",
+          92.5,
+          1297
+        ],
+        [
+          "party-hunt",
+          85.8,
+          1014
+        ],
+        [
+          "gather-upgrade-materials",
+          93.3,
+          713
+        ]
+      ],
+      "zero_encounter_by_top_location_percent": {
+        "1": 94.0,
+        "8": 95.5,
+        "5": 88.0,
+        "12": 98.2,
+        "3": 83.5,
+        "7": 90.7,
+        "16": 94.0,
+        "4": 61.9
+      }
+    }
+  },
+  "mechanism": "Encounter supply is a shared per-location spawn pool (crates/sim/src/combat.rs: every encounter spawn decrements locations[].pool by one; allocation across a company is deterministic, place-scoped and submission-order-independent, crates/sim/src/place_claims.rs), replenished only at DayStart at respawn_per_hour of the spawn_pool per hour (world.rs DayStart: groups = respawn_per_hour * elapsed / 60, capped at spawn_pool). Floor tables carry pool 60 and respawn ~15%/hour, so a location yields at most ~60 encounters a day. Hundreds of hunt-hours per location-day at day 30 exceed that supply, so the pool sits near zero and hunts produce no encounter to fight, never mind win. Agents cannot will their way out of this: the failure is upstream of decision quality, risk policy and belief freshness.",
+  "contributing_facts": [
+    "Zero-encounter exposure is uniform across decision methods (84-100%) and across top hunting locations (83-99%); it is not a decision, belief or routing defect.",
+    "Encounters that do happen are essentially never lost (won 681+699, fled 2, stalemate 6, defeated 0), so agents are not avoiding fights they cannot win.",
+    "2674/2675 and 2561/2564 sampled cohort members hold at least one positive zone-material belief; knowledge is not the binding constraint.",
+    "One location (4) shows markedly better supply (~51-62% zero) and collects disproportionate XP, consistent with pool exhaustion elsewhere rather than with universal table emptiness."
+  ],
+  "implications": [
+    "Pending-join contention (exact-party) and repeated empty material hunts are both downstream symptoms; neither is fixable by a gather/backoff/visible-status candidate on the decision side.",
+    "Productive hunt XP is encounter-supply-limited campaign-wide at day 30; raising hunt productivity requires raising encounter supply (spawn_pool, respawn_per_hour or encounters_per_hour), a content/economy change that must clear the normal selection, holdout and earlier-floor guardrail gates, or a spawn-share mechanic (personal spawn weighting) that keeps D249 mortality meaningful.",
+    "The frontier-stall (floors 22-26) has the same shape of symptom at the top of the world; any supply change should be evaluated at both ends before adoption."
+  ],
+  "verdict": "Exposure cause identified: prospective hunters produce almost no XP because encounter spawn supply is exhausted, not because of decision failure. No candidate mechanism was tested here and none is proposed from this alone. The productive-training lane's mechanism question must now be answered against encounter supply: either raise supply within D207/D249/D246 gates, or change how pools are shared. Do not retry pending-join or material-backoff candidates.",
+  "commands": {
+    "build": "TMPDIR=$PWD/.work/tmp CARGO_BUILD_JOBS=4 cargo build --profile iteration -p a2-worldlab --example training_exposure",
+    "run": "A2_WORKERS=1 watch .work/tmp/ainc9-results/exposure-{seed} target/iteration/examples/training_exposure batches/d246-step3r-saved/s{seed} {seed} > .work/tmp/ainc9-results/exposure-{seed}.log 2>&1"
+  },
+  "raw_evidence": {
+    "format": "JSONL per seed (census, hunt_start, hunt_end, day, endpoint rows); not committed, ~16 MB per seed",
+    "regenerate": "rerun the probe against the saved batches/d246-step3r-saved/s{seed} day-30 checkpoint with the frozen packs; endpoint hash must equal expected_day32_hash",
+    "probe_source": "experiments/rapid-results/20261113-training-exposure/probe.rs (built as crates/worldlab/examples/training_exposure.rs on campaign/rapid-training-prospective)"
+  },
+  "next": "Bring an encounter-supply candidate (spawn/respawn tuning or spawn-share) to the rapid-tuning campaign for selection at 2 selection seeds; require the declared useful effect on productive hunt XP and encounters per person-hour, preserve D249 mortality and the frontier floors 22-26 screen before adoption. If the owner wants decision-side work anyway, the only evidence-supported target is hunting loc 4-like well-supplied zones, which none of the scored methods currently prefers without an information/yield change."
+}
