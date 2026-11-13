@@ -147,7 +147,7 @@ impl a2_story::EventSource for ChronicleSource<'_> {
     fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
         let mut reader = self.reader.borrow_mut();
         let event = reader.get(ordinal).expect("an event source ordinal is within the chronicle");
-        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() };
+        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused && !event.reasons.is_empty() { self.causes.direct(event) } else { Vec::new() };
         std::borrow::Cow::Owned(self.typist.typed(event, causes))
     }
     fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
@@ -432,6 +432,7 @@ mod source_tests {
         let mut events: Vec<_> = (0..9).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 1440), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: vec![], item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect();
         events[1].commitment = Some(CommitmentId(0));
         events[4].commitment = Some(CommitmentId(0));
+        events[3].reasons = vec![Reason { reference: ReasonRef::Appeal(PlayerId(0)), weight: 1 }];
         events[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
         events[8].reasons = vec![Reason { reference: ReasonRef::Event(EventId(7)), weight: 1 }];
         whole.chronicle = events.into();
@@ -443,6 +444,15 @@ mod source_tests {
         sealed.chronicle.seal(3, |event| event.id == EventId(1));
         sealed.chronicle.seal(7, |_| false);
         assert_eq!(recognise_chronicle(&program, &sealed, &content), Ok(expected.clone()));
+        for world in [&whole, &sealed] {
+            let source = ChronicleSource { typist: Typist::new(world, &content, &program).unwrap(), causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
+            let mut reader = world.chronicle.reader();
+            for ordinal in 0..world.chronicle.len() {
+                let event = reader.get(ordinal).unwrap();
+                let causes = if content.chronicle_kinds[event.kind.index()].schema.caused { source.causes.direct(event) } else { Vec::new() };
+                assert_eq!(a2_story::EventSource::event(&source, ordinal).as_ref(), &source.typist.typed(event, causes));
+            }
+        }
         let whole_teller = Teller { program: &program, world: &whole, content: &content };
         let sealed_teller = Teller { program: &program, world: &sealed, content: &content };
         let mut matches = expected.clone();
