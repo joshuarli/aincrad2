@@ -203,37 +203,47 @@ struct FeelingEvent {felt:Felt,time:SimTime,location:LocationId,expedition:Optio
 struct PersonFeelings {positions:Vec<FeelingPosition>,feelings:Vec<FeelingEvent>,leads:Box<[usize]>,last:i32,last_time:Option<SimTime>,in_time_order:bool}
 
 pub(crate) struct FeelingIndex {people:Vec<PersonFeelings>}
-impl FeelingIndex {
-    pub(crate) fn new(content:&Content,people:usize,log:&a2_model::chronicle::ChronicleLog)->Self {
-        let mut people:Vec<PersonFeelings>=(0..people).map(|_|PersonFeelings {positions:Vec::new(),feelings:Vec::new(),leads:Box::default(),last:0,last_time:None,in_time_order:true}).collect();
-        for (position,event) in log.held(..).enumerate() {
-            let event=&*event;
-            let name=content.runtime.chronicle_name(event.kind);
-            for person in event.actors.iter().copied().enumerate().filter(|(at,person)|!event.actors[..*at].contains(person)).map(|(_,person)|person) {
-                let own=&mut people[person.index()];
-                own.in_time_order &= own.last_time.is_none_or(|time|time<=event.time);
-                own.last_time=Some(event.time);
-                own.positions.push(FeelingPosition {id:event.id,time:event.time,before:own.last});
-                let feeling=if name==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&person) {
-                    event.second.and_then(|id|u16::try_from(id).ok()).map(|cause|Felt::Strain {who:person,to:nerve_level(content,event.value),cause:StressCauseId(cause),event:event.id})
-                } else {felt_with_before(content,person,event,||own.last)};
-                if let Some(felt)=feeling {
-                    let lead=matches!(felt,Felt::Broke {..}|Felt::Held {..}|Felt::Mourned {..}|Felt::Steadied {..})&&log.get(event.id.index()).map_or(position==event.id.index(),|source|source==event);
-                    own.feelings.push(FeelingEvent {felt,time:event.time,location:event.location,expedition:event.expedition,value:event.value,lead});
-                }
-                if event.actors.first()==Some(&person)&&matches!(name,Some(ChronicleName::NerveStrained|ChronicleName::NerveEased)) {own.last=event.value;}
+pub(crate) struct FeelingBuilder {people:Vec<PersonFeelings>}
+impl FeelingBuilder {
+    pub(crate) fn new(people:usize)->Self {
+        Self {people:(0..people).map(|_|PersonFeelings {positions:Vec::new(),feelings:Vec::new(),leads:Box::default(),last:0,last_time:None,in_time_order:true}).collect()}
+    }
+    pub(crate) fn push(&mut self,content:&Content,log:&a2_model::chronicle::ChronicleLog,position:usize,event:&ChronicleEvent) {
+        let name=content.runtime.chronicle_name(event.kind);
+        for person in event.actors.iter().copied().enumerate().filter(|(at,person)|!event.actors[..*at].contains(person)).map(|(_,person)|person) {
+            let own=&mut self.people[person.index()];
+            own.in_time_order &= own.last_time.is_none_or(|time|time<=event.time);
+            own.last_time=Some(event.time);
+            own.positions.push(FeelingPosition {id:event.id,time:event.time,before:own.last});
+            let feeling=if name==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&person) {
+                event.second.and_then(|id|u16::try_from(id).ok()).map(|cause|Felt::Strain {who:person,to:nerve_level(content,event.value),cause:StressCauseId(cause),event:event.id})
+            } else {felt_with_before(content,person,event,||own.last)};
+            if let Some(felt)=feeling {
+                let lead=matches!(felt,Felt::Broke {..}|Felt::Held {..}|Felt::Mourned {..}|Felt::Steadied {..})&&log.get(event.id.index()).map_or(position==event.id.index(),|source|source==event);
+                own.feelings.push(FeelingEvent {felt,time:event.time,location:event.location,expedition:event.expedition,value:event.value,lead});
             }
+            if event.actors.first()==Some(&person)&&matches!(name,Some(ChronicleName::NerveStrained|ChronicleName::NerveEased)) {own.last=event.value;}
         }
-        for own in &mut people {
+    }
+    pub(crate) fn finish(mut self,content:&Content)->FeelingIndex {
+        for own in &mut self.people {
             own.positions.sort_by_key(|position|position.id);
             let positions=&own.positions;let in_time_order=own.in_time_order;let last=own.last;
-            own.feelings.retain(|feeling|!matches!(feeling.felt,Felt::Strain {..})||nerve_level(content,feeling.value)>nerve_level(content,Self::before(positions,in_time_order,last,feeling.felt.event(),feeling.time)));
+            own.feelings.retain(|feeling|!matches!(feeling.felt,Felt::Strain {..})||nerve_level(content,feeling.value)>nerve_level(content,FeelingIndex::before(positions,in_time_order,last,feeling.felt.event(),feeling.time)));
             let mut leads=Vec::with_capacity(own.feelings.iter().filter(|feeling|feeling.lead).count());
             leads.extend(own.feelings.iter().enumerate().filter_map(|(at,feeling)|feeling.lead.then_some(at)));
             leads.sort_unstable_by_key(|at|own.feelings[*at].felt.event());
             own.leads=leads.into_boxed_slice();
         }
-        Self {people}
+        FeelingIndex {people:self.people}
+    }
+}
+impl FeelingIndex {
+    #[cfg(test)]
+    pub(crate) fn new(content:&Content,people:usize,log:&a2_model::chronicle::ChronicleLog)->Self {
+        let mut builder=FeelingBuilder::new(people);
+        for (position,event) in log.held(..).enumerate() {builder.push(content,log,position,&event);}
+        builder.finish(content)
     }
     fn before(positions:&[FeelingPosition],in_time_order:bool,last:i32,id:EventId,time:SimTime)->i32 {
         let start=positions.partition_point(|position|position.id<id);
@@ -348,14 +358,20 @@ mod tests {
         events[0].expedition=Some(a2_base::ids::ExpeditionId(3));
         let compare=|events:&[ChronicleEvent],log:&a2_model::chronicle::ChronicleLog| {
             let index=FeelingIndex::new(&content,3,log);
+            let mut builder=FeelingBuilder::new(3);
+            for (position,event) in log.held(..).enumerate() {builder.push(&content,log,position,&event);}
+            let shared=builder.finish(&content);
             let absent=at(&content,999,1010,ChronicleName::NerveStrained,&[0],rung,Some(1));
             let mut same_id=absent.clone();same_id.id=events[2].id;same_id.time=SimTime(5000);
             for person in (0..3).map(PlayerId) {
                 let own=OwnEvents::new(events.iter().filter(|event|event.actors.contains(&person)));
                 for event in events.iter().chain([&absent,&same_id]) {
+                    assert_eq!(shared.felt_of(&content,person,event),index.felt_of(&content,person,event));
+                    assert_eq!(shared.lead_felt(person,event.id),index.lead_felt(person,event.id));
                     assert_eq!(index.felt_of(&content,person,event),felt_of(&content,person,&own,event),"felt_of {person:?} {event:?}");
                     for excluded in [None,Some(StressCauseId(1)),Some(StressCauseId(2))] {
                         let sayable=|felt:&Felt|excluded.is_none()||felt.cause()!=excluded;
+                        assert_eq!(shared.felt_near(person,event.id,&FeelingAnchor::from_event(event),sayable),index.felt_near(person,event.id,&FeelingAnchor::from_event(event),sayable));
                         assert_eq!(index.felt_near(person,event.id,&FeelingAnchor::from_event(event),sayable),felt_near(&content,person,&own,event,sayable),"felt_near {person:?} {event:?} {excluded:?}");
                     }
                     let calls=std::cell::RefCell::new(Vec::new());
@@ -371,15 +387,21 @@ mod tests {
         let mut sealed=whole.clone();sealed.seal(4,|event|event.id==EventId(1));sealed.seal(events.len(),|_|false);
         assert!(sealed.get(0).is_none());
         compare(&events,&sealed);
-        for (at,event) in events.iter_mut().enumerate() {event.id=EventId([40,2,50,6,12,8,90,20,23,15][at]);}
+        for (at,event) in events.iter_mut().enumerate() {event.id=EventId([0,2,50,6,4,8,90,20,23,15][at]);}
         let non_dense:a2_model::chronicle::ChronicleLog=events.clone().into();
         compare(&events,&non_dense);
+        let mut non_dense_sealed=non_dense.clone();non_dense_sealed.seal(4,|event|event.id==EventId(2));non_dense_sealed.seal(events.len(),|_|false);
+        assert!(non_dense_sealed.held(..).map(|event|event.into_owned()).eq(events.iter().cloned()));
+        compare(&events,&non_dense_sealed);
         events.sort_by_key(|event|event.time);
         let ordered:a2_model::chronicle::ChronicleLog=events.clone().into();
         compare(&events,&ordered);
         events[2].id=events[1].id;
         let repeated:a2_model::chronicle::ChronicleLog=events.clone().into();
         compare(&events,&repeated);
+        let mut repeated_sealed=repeated.clone();repeated_sealed.seal(events.len(),|_|false);
+        assert!(repeated_sealed.held(..).map(|event|event.into_owned()).eq(events.iter().cloned()));
+        compare(&events,&repeated_sealed);
     }
 
     #[test]
