@@ -39,7 +39,7 @@ impl Context<'_> {
             let held=tests.iter().filter(|event|event.held).count();
             let highest=tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].level).max().expect("at least one test");
             let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().take(2).map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
-            lines.push(self.told(first.time,last.time,if tests.iter().any(|event|told.contains(&event.id)) {"biography-nerve-level"} else if held==0 {"biography-nerve-course-broke"} else if held==tests.len() {"biography-nerve-course-held"} else {"biography-nerve-course"},vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
+            lines.push(self.told_with_lead(first.time,last.time,if tests.iter().any(|event|told.contains(&event.id)) {"biography-nerve-level"} else if held==0 {"biography-nerve-course-broke"} else if held==tests.len() {"biography-nerve-course-held"} else {"biography-nerve-course"},vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect(),None).line);
         }
         for position in [person.confided,person.turned_back,person.pushed_on].into_iter().flatten() {
             let event=self.event_at(position).expect("nerve event is recorded");
@@ -113,9 +113,9 @@ mod tests {
         ].into();
         let mut sealed=whole.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(9,|_|false);
         assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(1).is_some()&&sealed.chronicle.get(8).is_none());
-        let mut histories=vec![Vec::new();whole.players.len()];
-        for event in whole.chronicle.iter() {for player in biography::named_once(event) {histories[player.index()].push((event,0));}}
-        let run=|world:&a2_sim::World| {
+        let run=|world:&a2_sim::World,reference:&a2_sim::World| {
+            let mut histories=vec![Vec::new();reference.players.len()];
+            for event in reference.chronicle.iter() {for player in biography::named_once(event) {histories[player.index()].push((event,0));}}
             let templates=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=hashbrown::HashMap::new();
@@ -130,7 +130,13 @@ mod tests {
             }}
             chapters
         };
-        let expected=run(&whole);let actual=run(&sealed);assert_eq!(actual,expected);
+        let expected=run(&whole,&whole);let actual=run(&sealed,&whole);assert_eq!(actual,expected);
+        for sparse in [false,true] {
+            let mut altered=whole.clone();
+            if sparse {altered.chronicle[2].id=EventId(20);} else {altered.chronicle[1].id=EventId(2);altered.chronicle[2].id=EventId(1);}
+            let mut sealed=altered.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(9,|_|false);
+            assert_eq!(run(&sealed,&altered),run(&altered,&altered));
+        }
         let course=expected[0].iter().find(|line|line.evidence==[EventId(0),EventId(1)]).unwrap();
         assert_eq!((course.from,course.to),(SimTime(30),SimTime(10)));
         assert!(course.text.contains("level III")&&course.text.contains("broke")&&course.text.contains("held"));

@@ -254,8 +254,10 @@ fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)-
 fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
     event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
 }
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+struct LifestyleEarned {id:EventId,time:SimTime,lead:(ChronicleKindId,i32,Option<i32>)}
 #[derive(Default)]
-struct CandidatePerson {had_event:bool,held:BTreeMap<i32,(EventId,SimTime)>,passed:BTreeMap<EventId,(EventId,SimTime)>,ended:BTreeSet<EventId>,widowed:BTreeSet<PlayerId>}
+struct CandidatePerson {had_event:bool,held:BTreeMap<i32,LifestyleEarned>,passed:BTreeMap<EventId,LifestyleEarned>,ended:BTreeSet<EventId>,widowed:BTreeSet<PlayerId>}
 struct CandidateFacts {people:Vec<CandidatePerson>}
 impl CandidateFacts {
     fn read(world:&World,content:&Content)->Self {
@@ -268,8 +270,8 @@ impl CandidateFacts {
             let Some(actor)=event.actors.first() else {continue;};
             let person=&mut people[actor.index()];
             match content.chronicle_kinds.get(event.kind.index()).map(|kind|kind.name.as_str()) {
-                Some("lifestyle-earned")=>{person.held.insert(event.value,(event.id,event.time));},
-                Some("lifestyle-lost")=>if let Some(earned)=person.held.remove(&event.value) {person.passed.insert(event.id,earned);person.ended.insert(earned.0);},
+                Some("lifestyle-earned")=>{person.held.insert(event.value,LifestyleEarned {id:event.id,time:event.time,lead:(event.kind,event.value,event.second)});},
+                Some("lifestyle-lost")=>if let Some(earned)=person.held.remove(&event.value) {person.passed.insert(event.id,earned);person.ended.insert(earned.id);},
                 Some("widowed")=>if let Some(dead)=event.actors.get(1) {person.widowed.insert(*dead);},
                 _=>{},
             }
@@ -397,14 +399,14 @@ impl Context<'_> {
     /// A line said with `template`.
     fn told(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>)->Telling {
         let lead=evidence.first().and_then(|id|self.event(*id));
-        self.told_with_lead(from,to,template,values,evidence,lead.as_deref())
+        self.told_with_lead(from,to,template,values,evidence,lead.as_deref().map(|event|(event.kind,event.value,event.second)))
     }
-    fn told_with_lead(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>,lead:Option<&ChronicleEvent>)->Telling {
+    fn told_with_lead(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>,lead:Option<(ChronicleKindId,i32,Option<i32>)>)->Telling {
         // Where the pack has several wordings of a line, the event or the figures choose one, and always the same.
         let key=evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(values.iter().map(|(_,value)|value.text.len()).sum::<usize>()).unwrap_or(0));
         let wording=self.wording(template,key);
         let told=self.template(&wording,&values);
-        let repeat=lead.map_or_else(String::new,|lead|format!("{template}|{}|{}|{}",lead.kind.0,lead.value,lead.second.unwrap_or(-1)));
+        let repeat=lead.map_or_else(String::new,|(kind,value,second)|format!("{template}|{}|{}|{}",kind.0,value,second.unwrap_or(-1)));
         Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false,felt:None},kind:template,values,repeat,count:1}
     }
     /// A line said with `template` from the person's own totals, which rest on no event.
@@ -781,7 +783,7 @@ impl Context<'_> {
         if let Some(floor)=crate::floors::of_location(self.content,event.location) {values.push(("{floor}",floor.number.to_string().into()));}
         values.extend_from_slice(extra);
         let lead=self.event_anchor(event.id).map(|_|event);
-        self.told_with_lead(event.time,event.time,template,values,vec![event.id],lead)
+        self.told_with_lead(event.time,event.time,template,values,vec![event.id],lead.map(|event|(event.kind,event.value,event.second)))
     }
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
@@ -1191,9 +1193,9 @@ impl Context<'_> {
                 if person.ended.contains(&event.id) {continue;}
                 if self.kind(&event)=="grief"&&event.actors.first()==Some(&player)&&event.actors.get(1).is_some_and(|dead|person.widowed.contains(dead)) {continue;}
                 let own_must=self.kind(&event)=="death"&&event.actors.first()==Some(&player)||self.clears.iter().any(|clear|clear.event==event.id);
-                if let Some((earned,at))=person.passed.get(&event.id) {
+                if let Some(earned)=person.passed.get(&event.id) {
                     let Some(way)=usize::try_from(event.value).ok().and_then(|id|self.content.traits.get(id)).filter(|way|!self.trade_way(player,way.id)) else{continue;};
-                    let line=self.told(*at,event.time,"biography-lifestyle-passed",vec![("{trait}",Told::naming(&way.title.to_lowercase(),Entity::Trait(way.id)))],vec![*earned,event.id]);
+                    let line=self.told_with_lead(earned.time,event.time,"biography-lifestyle-passed",vec![("{trait}",Told::naming(&way.title.to_lowercase(),Entity::Trait(way.id)))],vec![earned.id,event.id],self.event_anchor(earned.id).map(|_|earned.lead));
                     lives[player.index()].push(Candidate {line,theme:Theme::Living,score:scores[position],mandatory:own_must,role:Role::Event});continue;
                 }
                 if let Some((line,theme))=self.turn(&event,player) {
@@ -2261,15 +2263,16 @@ mod tests {
             broke,
             recorded(&content,9,9000,"lifestyle-lost",&[0],way),
         ].into();
+        whole.chronicle[1].second=Some(7);whole.chronicle[2].second=Some(7);
         whole.time=SimTime(10000);
         let scores:Vec<i64>=(0..whole.chronicle.len()).map(|index|1000+index as i64*17).collect();
         let stories=vec![StoryLine {player:PlayerId(0),pattern:1,from:SimTime(1000),to:SimTime(4000),told:Told::from("A habit passed."),evidence:vec![EventId(0),EventId(3)],weight:800},StoryLine {player:PlayerId(3),pattern:2,from:SimTime(1000),to:SimTime(2000),told:Told::from("No recorded life."),evidence:vec![EventId(0)],weight:800}];
         let promoted=vec![crate::fights::Promoted {player:PlayerId(1),fight:a2_base::ids::FightId(0),time:SimTime(7500),text:"Survived a fight.".into(),mentions:Vec::new(),weight:900,evidence:vec![EventId(7)]}];
         let mut sealed=whole.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(9,|_|false);
         assert!(sealed.chronicle.get(0).is_none()&&sealed.chronicle.get(1).is_some()&&sealed.chronicle.get(8).is_none());
-        let mut histories=vec![Vec::new();whole.players.len()];
-        for (position,event) in whole.chronicle.iter().enumerate() {for player in named_once(event) {histories[player.index()].push((event,scores[position]));}}
-        let candidates=|source:&World| {
+        let candidates=|source:&World,reference:&World,base:bool| {
+            let mut histories=vec![Vec::new();reference.players.len()];
+            for (position,event) in reference.chronicle.iter().enumerate() {for player in named_once(event) {histories[player.index()].push((event,scores[position]));}}
             let templates=source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
             let recall=notability::top_stakes_events_by_person(source,&content,&scores);
             let causes=history::Causes::new(source);
@@ -2278,17 +2281,49 @@ mod tests {
             let actual=context.candidate_lives(&scores,&CandidateFacts::read(source,&content));
             let expected:Vec<_>=histories.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(index as u32),events)).collect();
             assert_eq!(actual,expected);
-            assert!(actual[0].iter().any(|candidate|candidate.line.evidence==[EventId(2),EventId(3)]&&candidate.score==scores[3]));
-            assert!(actual[1].iter().any(|candidate|candidate.line.evidence==[EventId(1),EventId(4)]&&candidate.score==scores[4]));
-            assert!(!actual[0].iter().any(|candidate|candidate.line.evidence==[EventId(5)]));
-            assert!(actual[0].iter().any(|candidate|candidate.line.kind==RECOGNISED));
-            assert!(actual[1].iter().any(|candidate|candidate.line.kind==KEPT_FIGHT));
-            assert!(actual[3].is_empty());
             let repeats=Repeats::of(&actual).0;
-            assert!(repeats.values().any(|entries|entries.len()>1));
+            if base {
+                assert!(actual[0].iter().any(|candidate|candidate.line.evidence==[EventId(2),EventId(3)]&&candidate.score==scores[3]));
+                assert!(actual[1].iter().any(|candidate|candidate.line.evidence==[EventId(1),EventId(4)]&&candidate.score==scores[4]));
+                assert!(!actual[0].iter().any(|candidate|candidate.line.evidence==[EventId(5)]));
+                assert!(actual[0].iter().any(|candidate|candidate.line.kind==RECOGNISED));
+                assert!(actual[1].iter().any(|candidate|candidate.line.kind==KEPT_FIGHT));
+                assert!(actual[3].is_empty());
+                let first=actual[0].iter().find(|candidate|candidate.line.kind=="biography-lifestyle-passed").unwrap();
+                let second=actual[1].iter().find(|candidate|candidate.line.kind=="biography-lifestyle-passed").unwrap();
+                assert_eq!(first.line.repeat,format!("biography-lifestyle-passed|{}|{}|7",whole.chronicle[2].kind.0,way));
+                assert_eq!(first.line.repeat,second.line.repeat);
+                assert_eq!(repeats[&first.line.repeat].len(),2);
+            }
             (actual,repeats)
         };
-        assert_eq!(candidates(&sealed),candidates(&whole));
+        assert_eq!(candidates(&sealed,&whole,true),candidates(&whole,&whole,true));
+        for sparse in [false,true] {
+            let mut altered=whole.clone();
+            if sparse {altered.chronicle[2].id=EventId(20);} else {altered.chronicle[2].id=EventId(5);altered.chronicle[5].id=EventId(2);}
+            let mut sealed=altered.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(9,|_|false);
+            let expected=candidates(&altered,&altered,false);
+            let actual=candidates(&sealed,&altered,false);
+            assert_eq!(actual,expected);
+            let passed=actual.0[0].iter().find(|candidate|candidate.line.kind=="biography-lifestyle-passed").unwrap();
+            assert_eq!(passed.line.evidence[0],if sparse {EventId(20)} else {EventId(5)});
+            assert!(passed.line.repeat.is_empty());
+            assert!(actual.0[1].iter().any(|candidate|candidate.line.kind=="biography-lifestyle-passed"&&!candidate.line.repeat.is_empty()));
+        }
+        let mut shifted=whole.clone();shifted.chronicle[2].id=EventId(5);shifted.chronicle[5].id=EventId(2);
+        let mut kept=shifted.clone();kept.chronicle.seal(3,|event|event.id==EventId(5));kept.chronicle.seal(7,|_|false);kept.chronicle.seal(9,|_|false);
+        let whole_candidates=candidates(&shifted,&shifted,false);
+        let kept_candidates=candidates(&kept,&shifted,false);
+        let passed=|candidates:&(Vec<Vec<Candidate>>,BTreeMap<String,Vec<(SimTime,EventId)>>)|candidates.0[0].iter().find(|candidate|candidate.line.kind=="biography-lifestyle-passed").unwrap().line.repeat.clone();
+        assert!(passed(&whole_candidates).is_empty());
+        assert!(passed(&kept_candidates).ends_with("|7"));
+        let mut different_second=whole.clone();different_second.chronicle[1].second=Some(8);
+        let mut sealed_second=different_second.clone();sealed_second.chronicle.seal(9,|_|false);
+        let actual=candidates(&sealed_second,&different_second,false);
+        assert_eq!(actual,candidates(&different_second,&different_second,false));
+        let passed=|player:usize|actual.0[player].iter().find(|candidate|candidate.line.kind=="biography-lifestyle-passed").unwrap().line.repeat.as_str();
+        assert_ne!(passed(0),passed(1));
+        assert!(passed(1).ends_with("|8"));
         let build=|world:&World|BiographyIndex::build(world,&content,&scores,&stories,&promoted,i32::MIN,history::Causes::new(world).shape());
         let expected=build(&whole);let actual=build(&sealed);
         for index in 0..whole.players.len() {
@@ -2417,7 +2452,7 @@ mod tests {
         let (content,mut world)=fixture();
         world.chronicle=vec![recorded(&content,5,1,"lifestyle-earned",&[0,1],0),recorded(&content,2,2,"lifestyle-lost",&[0,1],0)].into();
         let facts=CandidateFacts::read(&world,&content);
-        assert_eq!(facts.people[0].passed.get(&EventId(2)),Some(&(EventId(5),SimTime(1))));
+        assert_eq!(facts.people[0].passed.get(&EventId(2)),Some(&LifestyleEarned {id:EventId(5),time:SimTime(1),lead:(world.chronicle[0].kind,0,world.chronicle[0].second)}));
         assert!(facts.people[0].ended.contains(&EventId(5))&&facts.people[1].passed.is_empty());
     }
 
