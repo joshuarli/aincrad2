@@ -135,7 +135,9 @@ const PROJECTION_BUDGET: usize = 256 * 1024 * 1024;
 const COLUMN_CHUNK_ROWS: usize = 256;
 
 type ColumnChunks = Box<[Option<Box<[u8]>>]>;
-struct Column { kind: KindId, access: Access, value_type: Type, width: usize, uses: usize, chunks: Option<ColumnChunks>, charged: usize }
+type GroupRows = Box<[Option<Box<[u32]>>]>;
+type GroupChunks = Box<[Option<GroupRows>]>;
+struct Column { kind: KindId, access: Access, value_type: Type, width: usize, uses: usize, chunks: Option<ColumnChunks>, groups: Option<GroupChunks>, charged: usize }
 
 fn expression_reads(expr: &Expr, stage: Option<usize>, field: usize) -> bool {
     match expr {
@@ -172,12 +174,15 @@ fn uses(program: &Program, kind: KindId, access: Access) -> usize {
 fn column_specs(program: &Program) -> impl Iterator<Item = (KindId, Access, Type, usize, usize)> + '_ {
     program.schemas.iter().enumerate().flat_map(|(kind, schema)| {
         let kind = KindId(kind as u16);
-        std::iter::once((kind, Access::Place, Type::Any, 7)).chain(schema.fields.iter().enumerate().filter_map(move |(slot, (_, value_type, _))| {
-            match value_type {
-                Type::Number | Type::Id(_) => Some((kind, Access::Slot(u16::try_from(slot).ok()?), *value_type, 5)),
-                Type::Group(_, max) => Some((kind, Access::Slot(u16::try_from(slot).ok()?), *value_type, 3 + usize::from(*max) * 4)),
+        std::iter::once((kind, Access::Place, Type::Any, 7)).chain(schema.fields.iter().enumerate().flat_map(move |(slot, (_, value_type, _))| {
+            let slot = u16::try_from(slot).ok();
+            let scalar = slot.and_then(|slot| match value_type {
+                Type::Number | Type::Id(_) => Some((kind, Access::Slot(slot), *value_type, 5)),
+                Type::Group(_, max) => Some((kind, Access::Slot(slot), *value_type, 3 + usize::from(*max) * 4)),
                 _ => None,
-            }
+            });
+            let fact = slot.filter(|_| matches!(value_type, Type::Fact));
+            std::iter::once(scalar).chain((0..3).map(move |part| fact.map(|slot| (kind, Access::Part(slot, part), Type::Any, 7)))).flatten()
         }))
     }).filter_map(|(kind, access, value_type, width)| {
         let uses = uses(program, kind, access);
@@ -186,7 +191,50 @@ fn column_specs(program: &Program) -> impl Iterator<Item = (KindId, Access, Type
 }
 
 impl Column {
+    fn discard(&mut self, remaining: &mut usize) {
+        *remaining += self.charged;
+        self.chunks = None;
+        self.groups = None;
+        self.charged = 0;
+    }
+
     fn write(&mut self, row: usize, event: &Event, total: usize, remaining: &mut usize) {
+        if matches!(self.value_type, Type::Group(_, max) if max > 64) {
+            let Some(groups) = &mut self.groups else { return; };
+            let chunk = row / COLUMN_CHUNK_ROWS;
+            if groups[chunk].is_none() {
+                let rows = (total - chunk * COLUMN_CHUNK_ROWS).min(COLUMN_CHUNK_ROWS);
+                let Some(size) = rows.checked_mul(std::mem::size_of::<Option<Box<[u32]>>>()) else { self.discard(remaining); return; };
+                if size > *remaining { self.discard(remaining); return; }
+                groups[chunk] = Some(vec![None; rows].into_boxed_slice());
+                self.charged += size;
+                *remaining -= size;
+            }
+            let Access::Slot(slot) = self.access else { unreachable!() };
+            if let Some(Value::Group(members)) = &event.values[usize::from(slot)] {
+                let Some(size) = members.len().checked_mul(std::mem::size_of::<u32>()) else { self.discard(remaining); return; };
+                if size > *remaining { self.discard(remaining); return; }
+                let mut ids = vec![0u32; members.len()].into_boxed_slice();
+                for (id, member) in ids.iter_mut().zip(members) { *id = member.id; }
+                groups[chunk].as_mut().unwrap()[row % COLUMN_CHUNK_ROWS] = Some(ids);
+                self.charged += size;
+                *remaining -= size;
+            }
+            return;
+        }
+        let part = match self.access {
+            Access::Part(slot, part) => match &event.values[usize::from(slot)] {
+                Some(Value::Fact(parts)) => parts.get(usize::from(part)),
+                _ => None,
+            },
+            _ => None,
+        };
+        if matches!(self.access, Access::Part(..)) && matches!(part, Some(Value::Fact(_) | Value::Group(_))) {
+            *remaining += self.charged;
+            self.chunks = None;
+            self.charged = 0;
+            return;
+        }
         let Some(chunks) = &mut self.chunks else { return; };
         let chunk = row / COLUMN_CHUNK_ROWS;
         if chunks[chunk].is_none() {
@@ -207,6 +255,17 @@ impl Column {
                 return;
             }
             Access::Slot(slot) => event.values[usize::from(slot)].as_ref(),
+            Access::Part(..) => {
+                match part {
+                    None => {},
+                    Some(Value::Number(number)) => { bytes[0] = 1; bytes[1..5].copy_from_slice(&number.to_le_bytes()); }
+                    Some(Value::Bool(value)) => { bytes[0] = 2; bytes[1] = u8::from(*value); }
+                    Some(Value::Entity(entity)) => { bytes[0] = 3; bytes[1..5].copy_from_slice(&entity.id.to_le_bytes()); bytes[5..7].copy_from_slice(&entity.domain.0.to_le_bytes()); }
+                    Some(Value::Event(id)) => { bytes[0] = 4; bytes[1..5].copy_from_slice(&id.0.to_le_bytes()); }
+                    Some(Value::Fact(_) | Value::Group(_)) => unreachable!(),
+                }
+                return;
+            }
             _ => unreachable!(),
         };
         match value {
@@ -223,10 +282,24 @@ impl Column {
     }
 
     fn read(&self, row: usize) -> Option<Value> {
+        if let Type::Group(domain, max) = self.value_type && max > 64 {
+            let groups = self.groups.as_ref().expect("a retained column has groups");
+            return groups[row / COLUMN_CHUNK_ROWS].as_ref().expect("a retained row was allocated")[row % COLUMN_CHUNK_ROWS].as_ref()
+                .map(|ids| Value::Group(ids.iter().map(|id| EntityId { domain, id: *id }).collect()));
+        }
         let chunks = self.chunks.as_ref().expect("a retained column has chunks");
         let offset = (row % COLUMN_CHUNK_ROWS) * self.width;
         let bytes = &chunks[row / COLUMN_CHUNK_ROWS].as_ref().expect("a retained row was allocated")[offset..offset + self.width];
         if bytes[0] == 0 { return None; }
+        if matches!(self.access, Access::Part(..)) {
+            return Some(match bytes[0] {
+                1 => Value::Number(i32::from_le_bytes(bytes[1..5].try_into().unwrap())),
+                2 => Value::Bool(bytes[1] != 0),
+                3 => Value::Entity(EntityId { domain: DomainId(u16::from_le_bytes(bytes[5..7].try_into().unwrap())), id: u32::from_le_bytes(bytes[1..5].try_into().unwrap()) }),
+                4 => Value::Event(EventId(u32::from_le_bytes(bytes[1..5].try_into().unwrap()))),
+                _ => unreachable!(),
+            });
+        }
         if let Type::Group(domain, _) = self.value_type {
             let len = usize::from(u16::from_le_bytes(bytes[1..3].try_into().unwrap()));
             return Some(Value::Group(bytes[3..3 + len * 4].chunks_exact(4).map(|id| EntityId { domain, id: u32::from_le_bytes(id.try_into().unwrap()) }).collect()));
@@ -274,13 +347,15 @@ impl<'a> Index<'a> {
             let at = columns.partition_point(|column| (std::cmp::Reverse(column.uses), column.kind, column.access) < (std::cmp::Reverse(uses), kind, access));
             if at >= directory { continue; }
             if columns.len() == directory { columns.pop(); }
-            columns.insert(at, Column { kind, access, value_type, width, uses, chunks: None, charged: 0 });
+            columns.insert(at, Column { kind, access, value_type, width, uses, chunks: None, groups: None, charged: 0 });
         }
         columns.retain_mut(|column| {
             let count = events.len() / COLUMN_CHUNK_ROWS + usize::from(events.len() % COLUMN_CHUNK_ROWS != 0);
-            let Some(size) = count.checked_mul(std::mem::size_of::<Option<Box<[u8]>>>()) else { return false; };
+            let entry = if matches!(column.value_type, Type::Group(_, max) if max > 64) { std::mem::size_of::<Option<GroupRows>>() } else { std::mem::size_of::<Option<Box<[u8]>>>() };
+            let Some(size) = count.checked_mul(entry) else { return false; };
             if size > remaining { return false; }
-            column.chunks = Some(vec![None; count].into_boxed_slice());
+            if matches!(column.value_type, Type::Group(_, max) if max > 64) { column.groups = Some(vec![None; count].into_boxed_slice()); }
+            else { column.chunks = Some(vec![None; count].into_boxed_slice()); }
             column.charged = size;
             remaining -= size;
             true
@@ -323,7 +398,7 @@ impl<'a> Index<'a> {
                 for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
             }
         }
-        index.columns.retain(|column| column.chunks.is_some());
+        index.columns.retain(|column| column.chunks.is_some() || column.groups.is_some());
         index.ids = seen.into_iter().collect();
         index.ids.sort_unstable_by_key(|(id, _)| *id);
         Ok(index)
@@ -458,9 +533,18 @@ fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env
 
 impl<'a> Search<'a> {
     fn binding_values(&mut self, at: usize, stage: &Stage, event: u32, filter_fields: bool) -> Option<Vec<Option<Value>>> {
+        let kind = self.index.meta(event).kind;
+        let schema = &self.program.schemas[usize::from(kind.0)];
+        let scalar_sources = stage.fields.iter().enumerate().filter(|(_, (_, value_type, _))| matches!(value_type, Type::Number | Type::Bool | Type::Id(_) | Type::Event)).all(|(field, _)| {
+            match stage_access(stage, field, kind) {
+                Some(Access::Event | Access::Time | Access::Place) => true,
+                Some(Access::Slot(slot)) => schema.fields.get(usize::from(slot)).is_some_and(|(_, value_type, _)| matches!(value_type, Type::Number | Type::Bool | Type::Id(_) | Type::Event)),
+                Some(Access::Part(..)) | None => false,
+            }
+        });
         let bindings = stage.binds.iter().map(|bind| bind.field).chain(stage.pairs.iter().flat_map(|pair| pair.fields));
         let filter_fields = stage.fields.iter().enumerate().filter(|(_, (_, value_type, _))| filter_fields && matches!(value_type, Type::Number | Type::Bool | Type::Id(_) | Type::Event)).map(|(field, _)| field);
-        if !scalar_bindings(stage) || !bindings.chain(filter_fields).any(|field| self.index.source_backed(stage, field, event)) { return None; }
+        if !scalar_bindings(stage) || !scalar_sources || !bindings.chain(filter_fields).any(|field| self.index.source_backed(stage, field, event)) { return None; }
         let slot = (event as usize).wrapping_mul(17).wrapping_add(at.wrapping_mul(683)) % BINDING_CACHE_SLOTS;
         if let Some(Some(known)) = self.bindings.get(slot) && known.stage == at && known.event == event { return Some(known.values.clone()); }
         let typed = self.index.event(event);
@@ -848,6 +932,23 @@ mod projection_tests {
     use crate::tests::{Chronicle, DAY, PERSON, definition, of, pattern, person, stage};
 
     #[test]
+    fn wide_scalar_alias_does_not_cache_a_nested_fact() {
+        let mut spec=definition(vec![pattern("wide",vec![stage("found",&["wide"],&[("who",&["p"])],&["eq(late-number, late-number)"],&[])],&["p"])]);
+        let mut fields=vec![FieldDef {name:"who".into(),value_type:ValueType::Id("person".into()),optional:false},FieldDef {name:"fact".into(),value_type:ValueType::Fact,optional:false}];
+        fields.extend((2..65537).map(|at|FieldDef {name:format!("unused-{at}"),value_type:ValueType::Fact,optional:true}));
+        fields.push(FieldDef {name:"late-number".into(),value_type:ValueType::Number,optional:true});
+        spec.schemas.push(SchemaDef {kind:"wide".into(),fields,caused:false});
+        let program=Program::build(spec).unwrap();
+        let mut values=vec![None;65538];
+        values[0]=Some(person(1));values[1]=Some(Value::Fact(vec![of(2,7),Value::Group(vec![crate::model::EntityId {domain:DomainId(PERSON),id:1}])]));
+        let mut log=Chronicle {program:&program,events:Vec::new()};log.add("wide",0,values,&[]);
+        let source=log.events.as_slice();let index=Index::build_with_budget(&program,&source,0).unwrap();
+        let pattern=&program.patterns[0];let mut search=Search {program:&program,pattern,index:&index,diagnose:false,trace:None,bindings:Vec::new()};
+        assert!(search.binding_values(0,&pattern.stages[0],0,false).is_none());
+        assert_eq!(recognise_index(&program,&index).len(),1);
+    }
+
+    #[test]
     fn wide_unused_scalar_slot_does_not_alias_a_fact_field() {
         let mut spec=definition(vec![pattern("fact",vec![stage("found",&["wide"],&[("what",&["f"]),("who",&["p"])],&[],&[])],&["p"])]);
         let mut fields=vec![FieldDef {name:"what".into(),value_type:ValueType::Fact,optional:false},FieldDef {name:"who".into(),value_type:ValueType::Id("person".into()),optional:false}];
@@ -864,6 +965,27 @@ mod projection_tests {
         let expected=recognise_index(&program,&baseline);
         assert_eq!(expected.len(),1);
         assert_eq!(recognise(&program,&log.events).unwrap(),expected);
+    }
+
+    #[test]
+    fn fact_part_slots_at_and_beyond_u16_limit_match_whole_event_access() {
+        let mut def = definition(vec![pattern("edge", vec![stage("found", &["wide"], &[("who", &["p"])], &["eq(beyond-first, beyond-first)"], &[])], &["p"])]);
+        let mut fields = vec![FieldDef { name: "who".into(), value_type: ValueType::Id("person".into()), optional: false }];
+        fields.extend((1..=usize::from(u16::MAX)).map(|at| FieldDef { name: format!("unused-{at}"), value_type: ValueType::Fact, optional: true }));
+        fields.push(FieldDef { name: "beyond".into(), value_type: ValueType::Fact, optional: true });
+        def.schemas.push(SchemaDef { kind: "wide".into(), fields, caused: false });
+        let program = Program::build(def).unwrap();
+        let mut values = vec![None; usize::from(u16::MAX) + 2];
+        values[0] = Some(person(1));
+        values[usize::from(u16::MAX) + 1] = Some(Value::Fact(vec![of(2, 1), Value::Number(-1)]));
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        log.add("wide", 0, values, &[]);
+        let events = log.events.as_slice();
+        let stage = &program.patterns[0].stages[0];
+        let field = stage.fields.iter().position(|(name, _, _)| name == "beyond-first").unwrap();
+        let index = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        assert_eq!(field_of(stage, field, &events[0]), index.field(stage, field, 0));
+        assert_eq!(recognise_index(&program, &index), recognise_index(&program, &Index::build_with_budget(&program, &events, 0).unwrap()));
     }
 
     #[test]
@@ -932,7 +1054,7 @@ mod projection_tests {
         }
         let left = program.kind_id("left").unwrap();
         assert_eq!(projected.columns.iter().filter(|column| column.kind == left && column.access == Access::Slot(0)).count(), 1);
-        assert!(projected.columns.iter().all(|column| !matches!(column.access, Access::Part(..)) && !matches!(column.value_type, Type::Fact)));
+        assert!(projected.columns.iter().all(|column| !matches!(column.value_type, Type::Fact)));
         assert!(projected.columns.iter().any(|column| matches!(column.value_type, Type::Group(..))));
         let charged = |index: &Index<'_>| index.columns.capacity() * std::mem::size_of::<Column>() + index.columns.iter().map(|column| {
             let chunks = column.chunks.as_ref().unwrap();
@@ -1170,6 +1292,247 @@ mod projection_tests {
         let fallback = Index::build_with_budget(&program, &events, budget).unwrap();
         assert!(fallback.columns.is_empty());
         assert_eq!(recognise_index(&program, &fallback), recognise(&program, events).unwrap());
+    }
+
+    #[test]
+    fn fact_part_columns_preserve_segmented_reads_values_errors_and_fallback() {
+        use std::cell::Cell;
+        struct Segmented<'a> { events: &'a [Event], fields: Cell<usize> }
+        impl EventSource for Segmented<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> { Cow::Borrowed(&self.events[at]) }
+            fn event_fields(&self, at: usize) -> Cow<'_, Event> { self.fields.set(self.fields.get() + 1); Cow::Borrowed(&self.events[at]) }
+        }
+        let one = pattern("parts", vec![stage("learning", &["learned"], &[("learner", &["p"]), ("what-kind", &["k"])], &["eq(what-first, what-first)"], &[])], &["p"]);
+        let mut prior = stage("prior", &[], &[("event", &["e"])], &[], &[]);
+        prior.optional = true;
+        let later = stage("later", &["learned"], &[("learner", &["p"])], &["eq(what-second, what-second)"], &[(LinkKind::DirectlyBecause, "prior", 0)]);
+        let optional = pattern("optional", vec![prior, later], &["p"]);
+        let mut def = definition(vec![one, optional]);
+        def.schemas[4].fields[2].optional = true;
+        def.schemas[4].caused = true;
+        let program = Program::build(def).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        log.add("quarrel", 0, vec![Some(person(1))], &[]);
+        let scalars = [Value::Number(i32::MIN), Value::Number(i32::MAX), Value::Bool(false), Value::Bool(true), of(u16::MAX, u32::MAX), Value::Event(EventId(u32::MAX))];
+        for i in 0..260 {
+            let fact = match i % 8 {
+                0 => None,
+                1 => Some(Value::Fact(vec![of(99, i)])),
+                _ => Some(Value::Fact(vec![of(99, i), scalars[(i as usize - 2) % scalars.len()].clone(), scalars[(i as usize - 2) % scalars.len()].clone()])),
+            };
+            log.add("learned", i + 1, vec![Some(person(i)), None, fact, Some(Value::Number(0))], if i % 2 == 0 { &[0] } else { &[] });
+        }
+        let source = Segmented { events: &log.events, fields: Cell::new(0) };
+        let projected = Index::build_with_budget(&program, &source, PROJECTION_BUDGET).unwrap();
+        let fallback = Index::build_with_budget(&program, &source, 0).unwrap();
+        let kind = program.kind_id("learned").unwrap();
+        for part in 0..3 {
+            let column = projected.columns.iter().find(|column| column.kind == kind && column.access == Access::Part(2, part)).unwrap();
+            assert_eq!(column.width, 7);
+            for (row, event) in log.events[1..].iter().enumerate() { assert_eq!(column.read(row), read(event, Access::Part(2, part))); }
+        }
+        let expected = recognise_index(&program, &fallback);
+        assert!(!expected.is_empty());
+        source.fields.set(0);
+        assert_eq!(recognise_index(&program, &projected), expected);
+        assert_eq!(source.fields.get(), 0);
+        for name in ["parts", "optional"] { assert_eq!(program.why_not_with_budget(name, &log.events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget(name, &log.events, &BTreeMap::new(), 0)); }
+        let charged = |index: &Index<'_>| index.columns.capacity() * std::mem::size_of::<Column>() + index.columns.iter().map(|column| column.charged).sum::<usize>();
+        assert!(charged(&projected) <= PROJECTION_BUDGET);
+        let tiny_budget = std::mem::size_of::<Column>() + std::mem::size_of::<Option<Box<[u8]>>>() * 2 + COLUMN_CHUNK_ROWS * 7;
+        let tiny = Index::build_with_budget(&program, &source, tiny_budget).unwrap();
+        assert!(charged(&tiny) <= tiny_budget);
+        assert_eq!(recognise_index(&program, &tiny), expected);
+        assert!(tiny.columns.len() < projected.columns.len());
+        for nested in [Value::Group(vec![EntityId { domain: DomainId(1), id: 0 }; 100_000]), Value::Fact(vec![Value::Fact(vec![Value::Group(vec![EntityId { domain: DomainId(2), id: 4 }; 100_000])])])] {
+            let mut events = log.events.clone();
+            events[200].values[2] = Some(Value::Fact(vec![of(99, 1), nested, Value::Bool(true)]));
+            let segmented = Segmented { events: &events, fields: Cell::new(0) };
+            let indexed = Index::build_with_budget(&program, &segmented, PROJECTION_BUDGET).unwrap();
+            assert!(!indexed.columns.iter().any(|column| column.kind == kind && column.access == Access::Part(2, 1)));
+            assert!(indexed.columns.iter().any(|column| column.kind == kind && column.access == Access::Part(2, 2)));
+            assert!(charged(&indexed) <= PROJECTION_BUDGET);
+            let baseline = Index::build_with_budget(&program, &segmented, 0).unwrap();
+            let expected = recognise_index(&program, &baseline);
+            segmented.fields.set(0);
+            assert_eq!(recognise_index(&program, &indexed), expected);
+            assert!(segmented.fields.get() > 0);
+            for name in ["parts", "optional"] { assert_eq!(program.why_not_with_budget(name, &events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget(name, &events, &BTreeMap::new(), 0)); }
+            events[201].values[0] = None;
+            events[202].values[3] = None;
+            let events = events.as_slice();
+            let error = Index::build_with_budget(&program, &events, 0).err();
+            assert!(error.as_ref().is_some_and(|error| error.0.contains("event 201")));
+            assert_eq!(Index::build_with_budget(&program, &events, PROJECTION_BUDGET).err(), error);
+        }
+    }
+
+    #[test]
+    fn fact_part_binding_and_exact_budget_fallback() {
+        use std::cell::Cell;
+        struct Segmented<'a> { events: &'a [Event], fields: Cell<usize> }
+        impl EventSource for Segmented<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> { Cow::Borrowed(&self.events[at]) }
+            fn event_fields(&self, at: usize) -> Cow<'_, Event> { self.fields.set(self.fields.get() + 1); Cow::Borrowed(&self.events[at]) }
+        }
+        let program = Program::build(definition(vec![pattern("part", vec![stage("learned", &["learned"], &[("what-first", &["v"])], &[], &[])], &["v"])])).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        for i in 0..=COLUMN_CHUNK_ROWS { log.add("learned", i as u32, vec![Some(person(1)), None, Some(Value::Fact(vec![of(2, 7), Value::Number(i as i32)])), Some(Value::Number(0))], &[]); }
+        let source = Segmented { events: &log.events, fields: Cell::new(0) };
+        let budget = std::mem::size_of::<Column>() + 2 * std::mem::size_of::<Option<Box<[u8]>>>() + COLUMN_CHUNK_ROWS * 7;
+        let discarded = Index::build_with_budget(&program, &source, budget).unwrap();
+        assert!(discarded.columns.is_empty());
+        let expected = recognise_index(&program, &discarded);
+        assert_eq!(expected.len(), COLUMN_CHUNK_ROWS + 1);
+        let retained = Index::build_with_budget(&program, &source, budget + 7).unwrap();
+        assert_eq!(retained.columns.len(), 1);
+        assert_eq!(retained.columns.capacity() * std::mem::size_of::<Column>() + retained.columns[0].charged, budget + 7);
+        source.fields.set(0);
+        assert_eq!(recognise_index(&program, &retained), expected);
+        assert_eq!(source.fields.get(), 0);
+
+        let mut events = log.events.clone();
+        events[100].values[2] = Some(Value::Fact(vec![of(2, 7), Value::Fact(vec![of(2, 3)])]));
+        let events = events.as_slice();
+        let stage = &program.patterns[0].stages[0];
+        let oracle = std::panic::catch_unwind(|| bind_event(stage, &stage.binds[0], &events[100], vec![vec![None; program.patterns[0].variables.len()]]));
+        assert!(oracle.is_err());
+        for budget in [0, PROJECTION_BUDGET] {
+            let index = Index::build_with_budget(&program, &events, budget).unwrap();
+            assert!(index.columns.is_empty());
+            let actual = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_index(&program, &index)));
+            assert_eq!(actual.is_err(), oracle.is_err());
+        }
+    }
+
+    #[test]
+    fn fact_part_group_binding_matches_whole_event_oracle() {
+        let program = Program::build(definition(vec![pattern("part", vec![stage("learned", &["learned"], &[("what-first", &["v"])], &[], &[])], &["v"])])).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        let groups = [vec![], vec![EntityId { domain: DomainId(PERSON), id: 1 }, EntityId { domain: DomainId(PERSON), id: 2 }]];
+        for (i, members) in groups.iter().enumerate() { log.add("learned", i as u32, vec![Some(person(1)), None, Some(Value::Fact(vec![of(2, 7), Value::Group(members.clone())])), Some(Value::Number(0))], &[]); }
+        let stage = &program.patterns[0].stages[0];
+        let mut expected = Vec::new();
+        for event in &log.events {
+            for env in bind_event(stage, &stage.binds[0], event, vec![vec![None; program.patterns[0].variables.len()]]) { expected.push((event.id, env[stage.binds[0].vars[0]].clone().unwrap())); }
+        }
+        assert_eq!(expected, vec![(EventId(1), person(1)), (EventId(1), person(2))]);
+        let events = log.events.as_slice();
+        for budget in [0, PROJECTION_BUDGET] {
+            let index = Index::build_with_budget(&program, &events, budget).unwrap();
+            assert!(!index.columns.iter().any(|column| column.access == Access::Part(2, 1)));
+            let actual: Vec<_> = recognise_index(&program, &index).into_iter().map(|m| (m.completed, m.cast[0].clone())).collect();
+            assert_eq!(actual, expected);
+        }
+    }
+
+    #[test]
+    fn fact_part_group_lookup_matches_whole_event_member_keys() {
+        let repeat = pattern("repeat", vec![stage("earlier", &["learned"], &[("what-first", &["v"])], &[], &[]), stage("later", &["learned"], &[("what-first", &["v"])], &[], &[])], &["v"]);
+        let program = Program::build(definition(vec![repeat])).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        for (i, members) in [vec![], vec![EntityId { domain: DomainId(PERSON), id: 1 }, EntityId { domain: DomainId(PERSON), id: 2 }], vec![], vec![EntityId { domain: DomainId(PERSON), id: 1 }, EntityId { domain: DomainId(PERSON), id: 2 }]].into_iter().enumerate() {
+            log.add("learned", i as u32, vec![Some(person(1)), None, Some(Value::Fact(vec![of(2, 7), Value::Group(members)])), Some(Value::Number(0))], &[]);
+        }
+        let kind = program.kind_id("learned").unwrap();
+        let events = log.events.as_slice();
+        let baseline = Index::build_with_budget(&program, &events, 0).unwrap();
+        let keys = &baseline.keyed[&(kind, Access::Part(2, 1))];
+        assert_eq!(keys.len(), 2);
+        assert_eq!(keys.get(&person(1)), Some(&vec![1, 3]));
+        assert_eq!(keys.get(&person(2)), Some(&vec![1, 3]));
+        let expected = recognise_index(&program, &baseline);
+        assert_eq!(expected.len(), 2);
+        let projected = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        assert_eq!(recognise_index(&program, &projected), expected);
+    }
+    #[test]
+    fn fact_part_group_negative_lookup_preserves_member_semantics() {
+        let mut story = pattern("unless", vec![stage("earlier", &["old"], &[("what-first", &["v"])], &[], &[]), stage("later", &["new"], &[("what-first", &["v"])], &[], &[])], &["v"]);
+        story.unless.push(NegativeDef { stage: stage("between", &["middle"], &[("what-first", &["v"])], &[], &[]), between: ["earlier".into(), "later".into()] });
+        let mut def = definition(vec![story]);
+        for name in ["old", "middle", "new"] { let mut schema = def.schemas[4].clone(); schema.kind = name.into(); def.schemas.push(schema); }
+        let program = Program::build(def).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        let group = |ids: &[u32]| Value::Group(ids.iter().map(|id| EntityId { domain: DomainId(PERSON), id: *id }).collect());
+        for (i, (kind, value)) in [("old", group(&[1, 2])), ("middle", group(&[1])), ("new", group(&[1, 2]))].into_iter().enumerate() {
+            log.add(kind, i as u32, vec![Some(person(1)), None, Some(Value::Fact(vec![of(2, 7), value])), Some(Value::Number(0))], &[]);
+        }
+        let events = log.events.as_slice();
+        let baseline = Index::build_with_budget(&program, &events, 0).unwrap();
+        let expected = recognise_index(&program, &baseline);
+        assert_eq!(expected.len(), 1);
+        assert_eq!(expected[0].cast, vec![person(2)]);
+        assert_eq!(expected[0].evidence, vec![EventId(0), EventId(2)]);
+        let projected = Index::build_with_budget(&program, &events, PROJECTION_BUDGET).unwrap();
+        assert_eq!(recognise_index(&program, &projected), expected);
+        assert_eq!(program.why_not_with_budget("unless", events, &BTreeMap::new(), PROJECTION_BUDGET), program.why_not_with_budget("unless", events, &BTreeMap::new(), 0));
+    }
+
+    #[test]
+    fn large_declared_groups_use_actual_size_and_discard_on_oversize() {
+        use std::cell::Cell;
+        struct Counted<'a> { events: &'a [Event], full: Cell<usize>, fields: Cell<usize> }
+        impl EventSource for Counted<'_> {
+            fn len(&self) -> usize { self.events.len() }
+            fn event(&self, at: usize) -> Cow<'_, Event> { self.full.set(self.full.get() + 1); Cow::Borrowed(&self.events[at]) }
+            fn event_fields(&self, at: usize) -> Cow<'_, Event> { self.fields.set(self.fields.get() + 1); Cow::Borrowed(&self.events[at]) }
+        }
+        let mut whole = stage("hunt", &["hunt"], &[], &[], &[]);
+        whole.binds.push(BindDef { field: "members".into(), variables: vec!["party".into()], whole: true });
+        let mut def = definition(vec![pattern("whole", vec![whole], &["party"]), pattern("member", vec![stage("hunt", &["hunt"], &[("members", &["p"])], &["member(p, members)"], &[])], &["p"])]);
+        def.schemas[6].fields[0].value_type = ValueType::Group { domain: "person".into(), max: 65534 };
+        def.schemas[6].fields[0].optional = true;
+        let program = Program::build(def).unwrap();
+        let mut log = Chronicle { program: &program, events: Vec::new() };
+        let group = |ids: &[u32]| Some(Value::Group(ids.iter().map(|id| EntityId { domain: DomainId(PERSON), id: *id }).collect()));
+        log.add("hunt", 0, vec![None], &[]);
+        log.add("hunt", 1, vec![group(&[])], &[]);
+        log.add("hunt", 2, vec![group(&[0, 3, u32::MAX])], &[]);
+        for time in 3..260 { log.add("hunt", time, vec![group(&[1])], &[]); }
+        let source = Counted { events: &log.events, full: Cell::new(0), fields: Cell::new(0) };
+        let rows = log.events.len();
+        let directory = rows.div_ceil(COLUMN_CHUNK_ROWS) * std::mem::size_of::<Option<GroupRows>>();
+        let size = std::mem::size_of::<Column>() + directory + rows * std::mem::size_of::<Option<Box<[u32]>>>() + (3 + 257) * std::mem::size_of::<u32>();
+        let index = Index::build_with_budget(&program, &source, size).unwrap();
+        assert_eq!(index.columns.len(), 1);
+        let column = &index.columns[0];
+        assert_eq!(column.charged + index.columns.capacity() * std::mem::size_of::<Column>(), size);
+        let groups = column.groups.as_ref().unwrap();
+        let actual = groups.len() * std::mem::size_of::<Option<GroupRows>>() + groups.iter().flatten().map(|rows| rows.len() * std::mem::size_of::<Option<Box<[u32]>>>() + rows.iter().flatten().map(|ids| ids.len() * std::mem::size_of::<u32>()).sum::<usize>()).sum::<usize>();
+        assert_eq!(actual, column.charged);
+        for (row, event) in log.events.iter().enumerate() { assert_eq!(column.read(row), read(event, Access::Slot(0))); }
+        let baseline = Index::build_with_budget(&program, &source, 0).unwrap();
+        let expected = recognise_index(&program, &baseline);
+        assert!(expected.iter().any(|m| m.completed == EventId(1) && m.cast == vec![Value::Group(vec![])]));
+        assert!(!expected.iter().any(|m| m.completed == EventId(0)));
+        source.full.set(0);
+        source.fields.set(0);
+        assert_eq!(recognise_index(&program, &index), expected);
+        assert_eq!(source.full.get(), 0);
+        assert_eq!(source.fields.get(), 0);
+        let too_small = Index::build_with_budget(&program, &source, size - 1).unwrap();
+        assert!(too_small.columns.is_empty());
+        assert!(too_small.columns.capacity() * std::mem::size_of::<Column>() <= size - 1);
+        source.fields.set(0);
+        assert_eq!(recognise_index(&program, &too_small), expected);
+        assert!(source.fields.get() > 0);
+
+        let mut events = log.events.clone();
+        events[259].values[0] = group(&(0..4096).collect::<Vec<_>>());
+        let oversize = Counted { events: &events, full: Cell::new(0), fields: Cell::new(0) };
+        let index = Index::build_with_budget(&program, &oversize, size).unwrap();
+        assert!(index.columns.is_empty());
+        let baseline = Index::build_with_budget(&program, &oversize, 0).unwrap();
+        assert_eq!(recognise_index(&program, &index), recognise_index(&program, &baseline));
+        events[100].values[0] = Some(Value::Number(3));
+        events[200].values[0] = Some(Value::Number(4));
+        let events = events.as_slice();
+        let error = Index::build_with_budget(&program, &events, 0).err();
+        assert!(error.as_ref().is_some_and(|error| error.0.contains("event 100")));
+        assert_eq!(Index::build_with_budget(&program, &events, size).err(), error);
     }
 
 }
