@@ -337,6 +337,7 @@
     "mechanism": "explicit batch validator reads a reconstructed ordinal view for directly sealed histories and retains ordinary validation for unseal-noop histories",
     "tests": "receipt counterexample and focused cause, shared, retained, segment-gap, fight, wake, expedition and incremental checks passed; 17 model chronicle tests and cargo check passed",
     "limitations": "16 files changed; full suite, independent review, end-to-end batch parity, memory and runtime remain unverified; cargo check reported dead-code warnings in retained wrappers",
-    "verdict": "prototype only; not accepted"
+    "verdict": "prototype only; not accepted",
+    "review": "no demonstrated literal-unseal mismatch in source review; unused validator wrappers, competing failures, nested shared cases and cross-segment causes remain to be addressed or verified"
   }
 }
