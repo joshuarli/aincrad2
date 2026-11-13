@@ -384,13 +384,21 @@
       "production_reachability": "post-seal mutation not established",
       "hash_and_recollection": "review found no difference from retained edits alone",
       "validation_scan": "held iterator plus random lookup can retain two decoded segments and a raw buffer; peak unmeasured",
-      "status": "narration and metric mismatches reproduced; metric-only prototype tested but not integrated; full biography and narration remain open",
+      "status": "narration and metric prototypes tested separately; integration and full biography remain open",
       "nested_telling": "ordinary Value::Event telling reads retained edits in a nested cause; post-unseal telling needs a reconstructed view through retelling",
       "telling_patch": "telling-parity.patch",
       "telling_patch_sha256": "bade1cfed4f81725c7077557ccebdfe3851f2ded111092566661d797e1637faf",
       "biography": "Context::event_at and other biography lookups still prefer retained edits; full biography parity remains unverified",
       "metric_patch": "metric-parity.patch",
-      "metric_patch_sha256": "5cb12bc634ce4e3483aba0299fefa49a05af91b57fdbd8ae830274e0e3b6dc57"
+      "metric_patch_sha256": "5cb12bc634ce4e3483aba0299fefa49a05af91b57fdbd8ae830274e0e3b6dc57",
+      "telling_fix": {
+        "patch": "telling-fix.patch",
+        "patch_sha256": "3806cc88aba2b5f0c11587e836c93e5443c2ae4372d9ffa28b195b5cccc3803e",
+        "tests": "5 story source, 21 retelling, 1 sealed history, 17 chronicle, and 16 story projection tests passed",
+        "scope": "extends canonical post-unseal reading through story evidence times and nested event retelling, retaining ordinary and Shared reader modes",
+        "limitations": "independent review, complete batch integration, biography parity and runtime gates remain open; event cloning and landmark bypass need performance review",
+        "verdict": "partial tested prototype; not accepted"
+      }
     }
   }
 }
