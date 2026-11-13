@@ -1,0 +1,38 @@
+{
+  "task": "AINC-9",
+  "workload": {
+    "players": 2000,
+    "floors": 10,
+    "day_cap": 60,
+    "seed": 601
+  },
+  "screen_minimum_cpu_improvement_percent": 0.3,
+  "screen_order": [
+    "sealed baseline",
+    "cognitive",
+    "outing",
+    "sealed baseline"
+  ],
+  "outing": {
+    "patch": "outing.patch",
+    "patch_sha256": "12e781777de638abb5808f952e571ade6df7fe6d48046be8d1fac735baa75ead",
+    "binary_sha256": "0afaa563b6cffec9cd547840849b4f662de365a30f7080ba3aaf21826a9d7c67",
+    "baseline_cpu_seconds": [
+      106.49,
+      106.49
+    ],
+    "candidate_cpu_seconds": 106.84,
+    "baseline_wall_seconds": [
+      106.63,
+      106.58
+    ],
+    "candidate_wall_seconds": 107.39,
+    "semantic_outputs_equal": true,
+    "ready_before_and_after": true,
+    "verdict": "not promoted: single screen did not meet the predeclared CPU improvement"
+  },
+  "cognitive": {
+    "screen_cpu_seconds": 106.17,
+    "verdict": "five-pair confirmation pending"
+  }
+}
