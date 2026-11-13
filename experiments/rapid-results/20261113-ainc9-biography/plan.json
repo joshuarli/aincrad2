@@ -554,7 +554,7 @@
     "mechanism": "collect reconstructed lifestyle evidence during the existing held-event metrics pass, using traversal ordinals even for malformed IDs",
     "memory": "one byte per yielded event plus vector and allocator overhead when pastimes exist; no evidence vector when pastimes are absent",
     "tests": "two earned-evidence tests, one retained-edit full-metrics test, and one six-day combined batch fixture passed; model chronicle suite passed 17 tests in the lane",
-    "review": "initial source trace found no demonstrated defect; exact-delta follow-up pending",
+    "review": "independent exact-delta review found no concrete defect; direct sealed, Shared, empty pastimes and pre-recognition view ordering were source-traced",
     "limitations": "runtime effect unmeasured; view is still constructed separately by multiple stages; full biography and large-run gates remain open",
     "verdict": "unaccepted prototype"
   }
