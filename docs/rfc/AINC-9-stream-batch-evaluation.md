@@ -39,9 +39,9 @@ The candidate's long-run peak and achievable savings remain unproven.
 
 The sealed batch candidate preserves the measured outputs but fails the runtime gate.
 Five alternating release pairs at 2,000 people, ten floors, seed 601 and a 60-day cap
-had median CPU times of 102.85 s for the whole-log baseline and 107.83 s for the latest
-candidate; the paired increase was 4.65–5.07%, with a median of 4.88%. Earlier
-candidates measured median increases of 14.87%, 13.28%, 12.29%, 7.70%, 6.27% and 5.21%. All thirty-five pairs agreed on
+had median CPU times of 102.91 s for the whole-log baseline and 107.10 s for the latest
+candidate; the paired increase was 3.99–4.23%, with a median of 4.10%. Earlier
+candidates measured median increases of 14.87%, 13.28%, 12.29%, 7.70%, 6.27%, 5.21% and 4.88%. All forty pairs agreed on
 the final hash, invariants, story counts, unavailable fields and non-timing metrics.
 The candidate is not accepted
 while that regression remains. A separate 10,000-person whole-log diagnostic
