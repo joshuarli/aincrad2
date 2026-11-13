@@ -203,5 +203,21 @@
     "tests": "source_tests: 2 passed; included reproducer failed before patch and passed after",
     "unresolved": "inaccessible ordinal slots in malformed sealed histories may cause a new panic; retained-edit discrepancy remains",
     "verdict": "partial prototype; not accepted"
+  },
+  "selective_decode_exposure": {
+    "workload": "2,000 people, 10 floors, 60-day cap, seed 601",
+    "events_total": 2286441,
+    "candidate_lives_kinds": 125,
+    "candidate_lives_events": 356090,
+    "candidate_lives_event_share_percent": 15.57,
+    "couples_events": 14486,
+    "couples_event_share_percent": 0.63,
+    "instrumented_stage_wall_seconds": {
+      "candidate_lives": 0.50,
+      "couples": 0.27
+    },
+    "evidence": "event counts from cursor-screen-a metrics; stage times from instrumented biography diagnostic",
+    "limitations": "stage wall times are single-run diagnostics, not CPU savings or an acceptance gate; selecting events adds index and sealing costs",
+    "verdict": "no prototype: these two stages alone do not plausibly close the observed 3.74-second paired median CPU gap; additional expensive consumers would need exposure"
   }
 }
