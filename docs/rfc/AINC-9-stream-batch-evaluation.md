@@ -53,8 +53,9 @@ its 5.2 GiB measurement peak is partial. With a fixed 1 GiB cap, a later interme
 candidate completed the same large seed with all 242 columns retained, 767,641,304 bytes
 charged, and no field-lookup fallback. Its sampled simulation and measurement peaks were
 4.2 GiB and 7.2 GiB respectively; the final hash, invariants, story counts, unavailable
-fields and non-timing metrics matched the whole-log baseline. This is one seed and an
-intermediate executable: the final candidate still needs its own large-run peak and fresh
+fields and non-timing metrics matched the whole-log baseline. A follow-up intermediate
+with shared story and metric analysis also matched and peaked at 7.16 GiB in measurement.
+These are one seed and intermediate executables: the final candidate still needs its own large-run peak and fresh
 paired timing. The large-run timing overlapped other work and is not a speed gate.
 
 ## Design
