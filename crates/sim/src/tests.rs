@@ -734,6 +734,12 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     restored.validate_invariants().unwrap();
     world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
+    let mut sealed=world.clone();
+    sealed.chronicle.seal(sealed.chronicle.len(), |_| true);
+    let sealed_error=sealed.validate_invariants().err();
+    sealed.chronicle.unseal();
+    assert_eq!(sealed.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
+    assert_eq!(sealed_error,None);
 }
 
 #[test]
