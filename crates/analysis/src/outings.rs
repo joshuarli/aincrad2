@@ -218,10 +218,10 @@ impl<'a> Outings<'a> {
     }
 
     fn fought_foe(&self, outing: &Expedition) -> Option<Told> {
-        let mut foe=None;
-        self.chronicled.visit_lines(self.world,self.content,outing,|line| {
-            if let crate::expeditions::Line::Fight {monster,boss,..}=line {foe=Some((monster,boss));}
-        });
+        let foe=outing.detail.as_ref().and_then(|detail|detail.log.iter().rev().find_map(|entry|match entry.what {
+            a2_sim::expedition::Logged::Fight {monster,boss,..}=>Some((monster,boss)),
+            a2_sim::expedition::Logged::Event {..}=>None,
+        }));
         foe.or_else(||self.world.fights.iter().rev().find(|fight|fight.expedition==Some(outing.id)).map(|fight|(fight.monster,fight.boss))).map(|(monster,boss)|match boss {
             Some(boss)=>Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)),
             None=>Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(monster)),
