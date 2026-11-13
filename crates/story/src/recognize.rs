@@ -130,7 +130,7 @@ struct Index<'a> {
     columns: Vec<Column>,
 }
 
-const PROJECTION_BUDGET: usize = 256 * 1024 * 1024;
+const PROJECTION_BUDGET: usize = 1024 * 1024 * 1024;
 
 const COLUMN_CHUNK_ROWS: usize = 256;
 
