@@ -391,11 +391,16 @@ impl LifeContext {
         end.checked_sub(1).and_then(|index|events[index].1.into_iter().flatten().find(|entry|entry.late!=spouse))
     }
 }
-struct LifeContextBuilder {attempts:HashMap<(PlayerId,i32),SimTime>,marriages:Vec<Vec<PriorMarriage>>,anchors:Vec<highlights::FeelingAnchor>,widowed:Vec<(EventId,PlayerId)>,sealed:bool}
+enum AnchorMode {Whole,Dense,Lookup}
+struct LifeContextBuilder {attempts:HashMap<(PlayerId,i32),SimTime>,marriages:Vec<Vec<PriorMarriage>>,anchors:Vec<highlights::FeelingAnchor>,widowed:Vec<(EventId,PlayerId)>,mode:AnchorMode}
 impl LifeContextBuilder {
-    fn new(world:&World)->Self {Self {attempts:HashMap::new(),marriages:vec![Vec::new();world.players.len()],anchors:Vec::with_capacity(world.chronicle.len()),widowed:Vec::new(),sealed:world.chronicle.is_sealed()}}
+    fn new(world:&World)->Self {
+        let mode=if !world.chronicle.is_sealed() {AnchorMode::Whole} else if world.chronicle.resident()==world.chronicle.len()-world.chronicle.first_recent() {AnchorMode::Dense} else {AnchorMode::Lookup};
+        Self {attempts:HashMap::new(),marriages:vec![Vec::new();world.players.len()],anchors:Vec::with_capacity(world.chronicle.len()),widowed:Vec::new(),mode}
+    }
     fn push(&mut self,content:&Content,position:usize,event:&ChronicleEvent) {
-            if !self.sealed {
+            if matches!(self.mode,AnchorMode::Dense)&&event.id.index()!=position {self.mode=AnchorMode::Lookup;self.anchors.clear();self.widowed.clear();}
+            if !matches!(self.mode,AnchorMode::Lookup) {
                 self.anchors.push(highlights::FeelingAnchor::at(position,Some(event)));
                 if event.id.index()==position&&content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Widowed) {
                     if let Some(actor)=event.actors.get(1) {self.widowed.push((event.id,*actor));}
@@ -415,8 +420,9 @@ impl LifeContextBuilder {
             }
     }
     fn finish(self,world:&World,content:&Content)->LifeContext {
-        let Self {attempts,marriages,mut anchors,mut widowed,sealed}=self;
-        if sealed {
+        let Self {attempts,marriages,mut anchors,mut widowed,mode}=self;
+        if matches!(mode,AnchorMode::Lookup)||matches!(mode,AnchorMode::Dense)&&anchors.len()!=world.chronicle.len() {
+            anchors.clear();widowed.clear();
             let mut reader=world.chronicle.reader();
             for position in 0..world.chronicle.len() {
                 let event=reader.get(position).filter(|event|event.id.index()==position);
@@ -2363,19 +2369,33 @@ mod tests {
         for promises in [true,false] {
             let mut base=whole.clone();
             if !promises {base.chronicle[4]=recorded(&content,4,400,"wealth-loss",&[0,1,0],0);}
-            for variant in 0..6 {
+            for variant in 0..15 {
                 let mut source=base.clone();
-                if variant==2||variant==3 {source.chronicle[4].id=EventId(40);}
-                if variant>=4 {source.chronicle[2].id=EventId(3);source.chronicle[3].id=EventId(2);}
-                if variant==1||variant==3||variant==5 {source.chronicle.seal(3,|event|event.id==EventId(1));source.chronicle.seal(7,|event|variant==5&&event.id==EventId(3));source.chronicle.seal(9,|_|false);}
+                if matches!(variant,2|3|10) {source.chronicle[4].id=EventId(40);}
+                if matches!(variant,4|5|11) {source.chronicle[1].id=EventId(2);source.chronicle[2].id=EventId(1);}
+                if variant==7 {source.chronicle[2].id=EventId(1);}
+                if variant==8 {source.chronicle[2].id=EventId(u32::MAX);}
+                if matches!(variant,1|3|5|6|7|8|9|10|11) {
+                    source.chronicle.seal(3,|event|matches!(variant,1|3|5|9)&&event.id==EventId(1));
+                    source.chronicle.seal(7,|event|variant==5&&event.id==EventId(3));source.chronicle.seal(9,|_|false);
+                }
+                if variant==9 {source.chronicle[1]=recorded(&content,1,1234,"widowed",&[0,2],0);}
+                if variant==13 {source.chronicle.seal(10,|_|false);}
+                if variant==14 {source.chronicle.seal(10,|event|event.id==EventId(1));}
+                if variant>=12 {source.chronicle=source.chronicle.copy();}
+
                 let reference=LifeContext::new(&source,&content);
-                let BiographyEvidence::Shared {life,..}=BiographyInputs::read(&source,&content).evidence else {unreachable!()};
+                let mut life=LifeContextBuilder::new(&source);
+                for (position,event) in source.chronicle.held(..).enumerate() {life.push(&content,position,&event);}
+                assert_eq!(matches!(life.mode,AnchorMode::Dense),matches!(variant,6|13),"variant {variant}");
+                if matches!(variant,6|13) {assert_eq!(life.anchors.len(),source.chronicle.len());}
                 let shared=life.finish(&source,&content);
                 assert_eq!(shared.attempts,reference.attempts);
                 assert_eq!(shared.marriages,reference.marriages);
                 assert_eq!(shared.widowed,reference.widowed);
                 let anchors=|life:&LifeContext|life.anchors.iter().map(|anchor|(anchor.time,anchor.location,anchor.expedition,anchor.kind)).collect::<Vec<_>>();
                 assert_eq!(anchors(&shared),anchors(&reference));
+                if variant==7 {continue;}
                 let scores:Vec<_>=(0..source.chronicle.len()).map(|position|1000+position as i64*19).collect();
                 let shape=history::Causes::new(&source).shape();
                 let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content));
@@ -2389,6 +2409,21 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn life_context_matches_frozen_history() {
+        let (content,mut world)=fixture();
+        let events=(0..a2_sim::state::CHUNK_EVENTS).map(|id|recorded(&content,id as u32,id as u32,"boss-attempt",&[0,1],2)).collect();
+        world.chronicle=a2_sim::state::ChronicleLog::frozen([events]);
+        let reference=LifeContext::new(&world,&content);
+        let mut builder=LifeContextBuilder::new(&world);
+        for (position,event) in world.chronicle.held(..).enumerate() {builder.push(&content,position,&event);}
+        let actual=builder.finish(&world,&content);
+        assert_eq!(actual.attempts,reference.attempts);
+        assert_eq!(actual.marriages,reference.marriages);
+        assert_eq!(actual.widowed,reference.widowed);
+        assert_eq!(actual.anchors.iter().map(|anchor|(anchor.time,anchor.location,anchor.expedition,anchor.kind)).collect::<Vec<_>>(),reference.anchors.iter().map(|anchor|(anchor.time,anchor.location,anchor.expedition,anchor.kind)).collect::<Vec<_>>());
     }
 
     #[test]
