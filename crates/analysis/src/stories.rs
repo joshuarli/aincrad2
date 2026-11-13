@@ -233,7 +233,7 @@ pub fn recognise_chronicle(program: &Program, world: &World, content: &Content) 
 struct BatchStorySource<'a, 'w> {
     typist: Typist<'w>,
     causes: Option<crate::history::CanonicalCauses>,
-    resident_causes: crate::history::Causes<'w>,
+    resident_causes: Option<crate::history::Causes<'w>>,
     view: &'a a2_model::chronicle::ChronicleViewCell<'w>,
 }
 impl a2_story::EventSource for BatchStorySource<'_, '_> {
@@ -242,7 +242,11 @@ impl a2_story::EventSource for BatchStorySource<'_, '_> {
         let mut view = self.view.borrow_mut();
         let event = view.get(ordinal).expect("an event source ordinal is within the chronicle").clone();
         let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused {
-            match &self.causes { Some(causes) => causes.direct(&mut view, &event), None => self.resident_causes.direct(&event) }
+            match (&self.causes, &self.resident_causes) {
+                (Some(causes), _) => causes.direct(&mut view, &event),
+                (None, Some(causes)) => causes.direct(&event),
+                (None, None) => unreachable!("one cause index is built per batch mode"),
+            }
         } else { Vec::new() };
         std::borrow::Cow::Owned(self.typist.typed(&event, causes))
     }
@@ -291,8 +295,10 @@ impl Recognised {
         let world = batch.world();
         let content = &world.content;
         let typist = Typist::new(world, content, program)?;
-        let causes = batch.reconstructed().then(|| crate::history::CanonicalCauses::new(&mut batch.view().borrow_mut()));
-        let source = BatchStorySource { typist, causes, resident_causes: crate::history::Causes::new(world), view: batch.view() };
+        let reconstructed = batch.reconstructed();
+        let causes = reconstructed.then(|| crate::history::CanonicalCauses::new(&mut batch.view().borrow_mut()));
+        let resident_causes = (!reconstructed).then(|| crate::history::Causes::new(world));
+        let source = BatchStorySource { typist, causes, resident_causes, view: batch.view() };
         let matches = a2_story::recognise_source_deferred_validation(program, &source)?;
         let view = batch.reconstructed().then_some(batch.view());
         let lines = Teller { program, world, content }.lines_with(&matches, view);
