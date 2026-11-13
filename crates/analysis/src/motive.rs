@@ -28,10 +28,13 @@ use crate::told::{Entity,Told};
 use crate::ties::{Bond,Ties};
 use crate::why::{Decision,Decisions,reach};
 
-pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:&ChronicleEvent,fact:Option<FactKey>)->Option<Told> {
+#[derive(Clone,Copy)]
+pub(crate) struct AdoptedGoal {pub time:a2_base::SimTime,pub kind:i32}
+
+pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:AdoptedGoal,fact:Option<FactKey>)->Option<Told> {
     let actor=*event.actors.first()?;
     let method=event.second.and_then(|id|u16::try_from(id).ok()).map(MethodId).and_then(|id|world.content.methods.get(id.index()))?;
-    let goal_name=world.domain_words(ChronicleDomain::Goal,goal.value)?;
+    let goal_name=world.domain_words(ChronicleDomain::Goal,goal.kind)?;
     let who=Told::naming(world.player_name(actor),Entity::Player(actor));
     let day=Told::from(goal.time.day().to_string());
     let goal=Told::from(goal_name);
@@ -45,13 +48,13 @@ pub(crate) fn biography_choice_line(world:&World,event:&ChronicleEvent,goal:&Chr
     })
 }
 
-pub(crate) fn biography_goal_span_line(world:&World,event:&ChronicleEvent,goal:&ChronicleEvent)->Option<Told> {
+pub(crate) fn biography_goal_span_line(world:&World,event:&ChronicleEvent,goal:AdoptedGoal)->Option<Told> {
     let actor=*event.actors.first()?;
     let outcome=match world.content.runtime.chronicle_name(event.kind)? {ChronicleName::GoalAchieved=>"achieved it",ChronicleName::GoalAbandoned=>"let it go",_=>return None};
     let who=Told::naming(world.player_name(actor),Entity::Player(actor));
     let start=Told::from(goal.time.day().to_string());
     let end=Told::from(event.time.day().to_string());
-    let goal=Told::from(world.domain_words(ChronicleDomain::Goal,goal.value)?);
+    let goal=Told::from(world.domain_words(ChronicleDomain::Goal,goal.kind)?);
     Some(Told::fill("motive-goal-span",world.telling.template("motive-goal-span")?.text.as_str(),&[("{who}",who),("{goal}",goal),("{start}",start),("{end}",end),("{outcome}",Told::from(outcome))]))
 }
 

@@ -227,27 +227,26 @@ struct CognitiveChoice {goal:EventId,goal_kind:i32,told:Told}
 fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
     let goals:HashMap<_,_>=world.chronicle.held(..).enumerate().filter_map(|(position,event)| {
-        (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted)).then(||event.actors.first().map(|actor|(position,(*actor,event.value)))).flatten()
+        (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted)).then(||event.actors.first().map(|actor|(position,(*actor,crate::motive::AdoptedGoal {time:event.time,kind:event.value})))).flatten()
     }).collect();
-    let mut reader=world.chronicle.reader();
     for event in world.chronicle.held(..) {
         let Some(&actor)=event.actors.first() else {continue;};
         let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
         if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
         let Some(goal_id)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find(|id| {
-            causes.position_of(*id).and_then(|position|goals.get(&position)).is_some_and(|(owner,value)|*owner==actor&&(name==ChronicleName::IntentionChange||*value==event.value))
+            causes.position_of(*id).and_then(|position|goals.get(&position)).is_some_and(|(owner,goal)|*owner==actor&&(name==ChronicleName::IntentionChange||goal.kind==event.value))
         }) else {continue;};
-        let goal=reader.get(causes.position_of(goal_id).expect("a chain event is recorded")).expect("a chain event is held").clone();
+        let goal=goals[&causes.position_of(goal_id).expect("a chain event is recorded")].1;
         if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
-        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,&goal)} else {
+        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,goal)} else {
             let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
                 ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
                 _=>None,
             }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
-            crate::motive::biography_choice_line(world,&event,&goal,fact)
+            crate::motive::biography_choice_line(world,&event,goal,fact)
         };
         let Some(told)=told else {continue;};
-        choices.insert(event.id,CognitiveChoice {goal:goal.id,goal_kind:goal.value,told});
+        choices.insert(event.id,CognitiveChoice {goal:goal_id,goal_kind:goal.kind,told});
     }
     choices
 }
