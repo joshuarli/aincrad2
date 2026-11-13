@@ -519,9 +519,26 @@
         "original-release"
       ],
       "decision": "screen only: investigate if candidate CPU exceeds the mean original CPU by more than 1%; five alternating paired runs and a 10k peak remain required for acceptance",
-      "status": "preregistered"
+      "status": "completed; exceeds preregistered 1% investigation threshold",
+      "baseline_cpu_seconds": [
+        103.18,
+        102.99
+      ],
+      "candidate_cpu_seconds": 109.99,
+      "baseline_wall_seconds": [
+        103.24,
+        103.08
+      ],
+      "candidate_wall_seconds": 110.54,
+      "candidate_vs_baseline_mean_cpu_percent": 6.70,
+      "semantic_outputs_equal": true,
+      "readiness": "before and after passed for all three runs",
+      "binary_sha256": "e94569280dcaac3723347f4f6dccc04a043ad5ac8d8ced635ce26edbf22646c8",
+      "binary_size_bytes": 40048744,
+      "original_binary_size_bytes": 39705560,
+      "limits": "one bracketing screen, not five paired runs; candidate phase marker absent so sampled peak is not a measurement-phase comparison"
     },
     "limitations": "full retained-edit biography parity, other validation lookup costs, 10k peak, and paired runtime gate remain open",
-    "verdict": "unaccepted prototype"
+    "verdict": "semantic fixture matched but runtime screen fails; not accepted"
   }
 }
