@@ -219,5 +219,14 @@
     "evidence": "event counts from cursor-screen-a metrics; stage times from instrumented biography diagnostic",
     "limitations": "stage wall times are single-run diagnostics, not CPU savings or an acceptance gate; selecting events adds index and sealing costs",
     "verdict": "no prototype: these two stages alone do not plausibly close the observed 3.74-second paired median CPU gap; additional expensive consumers would need exposure"
+  },
+  "positional_view": {
+    "patch": "positional-view.patch",
+    "patch_sha256": "39469ee56ba7ec7222dc877a03b3e01dce9a81ac0133dc5f8a1fadb291c5434e",
+    "goal": "ordinal access to the exact held sequence used by unseal, including retained edits and malformed event IDs",
+    "memory": "segment and resident-slice descriptors plus at most one decoded segment; eager prepass opens each selected segment",
+    "tests": "16 model chronicle tests passed, including differential whole/frozen/sealed/shared, malformed IDs and segment failures, plus a complete 65,538-event frozen ordinal walk",
+    "limitations": "prototype introduces a new public reader API and has not been integrated into batch consumers; eager prepass and repeated segment reads have unmeasured cost",
+    "verdict": "prototype only; no batch parity or performance acceptance"
   }
 }
