@@ -1,0 +1,2276 @@
+diff --git a/crates/analysis/src/history.rs b/crates/analysis/src/history.rs
+index 8e784e2b3..a3e6c2312 100644
+--- a/crates/analysis/src/history.rs
++++ b/crates/analysis/src/history.rs
+@@ -51,4 +51,26 @@ pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::R
+ }
+
++/// Tells an event against the reconstructed sequence of a directly sealed log.
++pub(crate) fn sentence_canonical(world: &World, event: &ChronicleEvent, view: &crate::retelling::CanonicalView<'_>) -> String {
++    use a2_content::runtime::ChronicleName as Kind;
++    use a2_protocol::ReasonRef;
++    let text = tidy(&crate::retelling::retold_with(world, event, Some(view)).unwrap_or_else(|| world.event_words(event)));
++    let told = without_reasons(&text);
++    let cause = if matches!(world.content.runtime.chronicle_name(event.kind), Some(Kind::LastingInjury | Kind::BleedingStopped | Kind::BleedingStoppedBy)) {
++        event.reasons.iter().find_map(|reason| match reason.reference {
++            ReasonRef::Event(id) => {
++                let mut view = view.borrow_mut();
++                if let Some(found) = view.get(id.index()).filter(|found| found.id == id) { return Some(found.clone()); }
++                (0..view.len()).filter_map(|at| view.get(at).filter(|found| found.id == id).cloned()).last()
++            }
++            _ => None,
++        })
++    } else { None };
++    match cause.and_then(|cause| clash_clause(world, event, &cause)) {
++        Some(clause) => match told.strip_suffix('.') { Some(bare) => format!("{bare}{clause}."), None => format!("{told}{clause}") },
++        None => told,
++    }
++}
++
+ /// The cause of a wound, in the sentence, only where it adds someone the sentence does not name: a duel, a blow or a
+ /// killing between people tells who the wounded one was set against. A fight in the same place with the same company
+@@ -286,4 +308,61 @@ impl CauseShape {
+ }
+
++pub(crate) struct CanonicalCauses { shape: CauseShape, len: usize }
++
++impl CanonicalCauses {
++    pub(crate) fn new(view: &mut a2_model::chronicle::ChroniclePositionalView<'_>) -> Self {
++        let mut shape = CauseShape { positions: Vec::new(), carrying: Default::default(), effects: std::sync::OnceLock::new(), relation: std::sync::OnceLock::new(), direct_relation: std::sync::OnceLock::new(), in_order: true };
++        let mut previous = None;
++        for position in 0..view.len() {
++            let event = view.get(position).expect("an event source ordinal is within the chronicle");
++            if shape.in_order && (event.id.index() != position || previous.is_some_and(|key| key >= (event.time, event.id))) {
++                shape.positions = (0..position).map(|at| (EventId(u32::try_from(at).expect("a chronicle fits its ids")), at)).collect();
++                shape.in_order = false;
++            }
++            if !shape.in_order { shape.positions.push((event.id, position)); }
++            previous = Some((event.time, event.id));
++            if let Some(commitment) = event.commitment { shape.carrying.entry(commitment).or_default().push(position); }
++        }
++        shape.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
++        shape.positions.dedup_by(|later, earlier| {
++            if later.0 != earlier.0 { return false; }
++            earlier.1 = later.1;
++            true
++        });
++        Self { shape, len: view.len() }
++    }
++
++    pub(crate) fn direct(&self, view: &mut a2_model::chronicle::ChroniclePositionalView<'_>, event: &ChronicleEvent) -> Vec<EventId> {
++        use a2_protocol::ReasonRef;
++        let position_of = |id: EventId| {
++            if self.shape.in_order { return (id.index() < self.len).then_some(id.index()); }
++            self.shape.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.shape.positions[at].1)
++        };
++        let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| view.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
++        let mut slots = Vec::new();
++        for reason in &event.reasons {
++            let candidates: &[usize] = match &reason.reference {
++                ReasonRef::Event(id) => {
++                    if let Some(position) = position_of(*id) {
++                        let earlier = if let Some(slot) = own_slot { position < slot } else { let prior = view.get(position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
++                        if earlier { slots.push(position); }
++                    }
++                    continue;
++                }
++                ReasonRef::Commitment(id) => self.shape.carrying.get(id).map(Vec::as_slice).unwrap_or(&[]),
++                _ => continue,
++            };
++            for &position in candidates {
++                let earlier = if let Some(slot) = own_slot { position < slot } else { let prior = view.get(position).expect("a cause is recorded"); (prior.time, prior.id) < (event.time, event.id) };
++                if earlier { slots.push(position); }
++            }
++        }
++        if own_slot.is_some() { slots.sort_unstable(); }
++        else { slots.sort_by_key(|position| { let prior = view.get(*position).expect("a cause is recorded"); (prior.time, prior.id) }); }
++        slots.dedup();
++        slots.into_iter().map(|position| if self.shape.in_order { EventId(u32::try_from(position).expect("a chronicle fits its ids")) } else { view.get(position).expect("a direct cause is recorded").id }).collect()
++    }
++}
++
+ #[derive(Clone, Copy)]
+ enum CauseReference { Event(EventId), Commitment(a2_base::ids::CommitmentId) }
+@@ -357,4 +436,5 @@ impl<'a> Causes<'a> {
+     }
+
++    #[cfg(test)]
+     pub(crate) fn direct_at_reader_slot(&self, ordinal: usize, event: &ChronicleEvent) -> Vec<EventId> {
+         if !self.world.chronicle.is_sealed() || !self.shape.in_order || self.shape.direct_relation.get().is_some() || event.id.index() != ordinal { return self.direct(event); }
+diff --git a/crates/analysis/src/metrics.rs b/crates/analysis/src/metrics.rs
+index 0b20ac97b..e6b1f363a 100644
+--- a/crates/analysis/src/metrics.rs
++++ b/crates/analysis/src/metrics.rs
+@@ -30,14 +30,15 @@ struct TownStayers {
+ }
+
+-struct EarnedEvidence {
++struct EarnedEvidence<'a> {
++    post_unseal:Option<a2_model::chronicle::ChroniclePositionalView<'a>>,
+     earned:Option<a2_base::ids::ChronicleKindId>,
+     positions:Option<Vec<Option<bool>>>,
+ }
+
+-impl EarnedEvidence {
++impl EarnedEvidence<'_> {
+     fn new(world:&World,content:&Content)->Self {
+         let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
+         let eligible=!content.pastimes.is_empty()&&world.chronicle.resident()==world.chronicle.len()-world.chronicle.first_recent();
+-        Self {earned,positions:eligible.then(||Vec::with_capacity(world.chronicle.len()))}
++        Self {earned,positions:eligible.then(||Vec::with_capacity(world.chronicle.len())),post_unseal:None}
+     }
+
+@@ -48,4 +49,7 @@ impl EarnedEvidence {
+
+     fn finish(mut self,world:&World)->Vec<Option<bool>> {
++        if let Some(mut view)=self.post_unseal {
++            return (0..view.len()).map(|position|view.get(position).map(|event|Some(event.kind)==self.earned)).collect();
++        }
+         if self.positions.as_ref().is_some_and(|positions|positions.len()!=world.chronicle.len()) {self.positions=None;}
+         self.positions.unwrap_or_else(|| {
+@@ -113,8 +117,15 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
+
+ fn measure_recognised_using(world:&World,content:&Content,recognised:&Recognised,use_held:bool)->Metrics {
+-    measure_recognised_impl(world,content,recognised,use_held,#[cfg(test)] false,#[cfg(test)] false)
++    measure_recognised_impl(world,content,recognised,use_held,None,#[cfg(test)] false,#[cfg(test)] false)
+ }
+
+-fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,#[cfg(test)] separate_passes:bool,#[cfg(test)] separate_clears:bool)->Metrics {
++/// Measures with batch lifestyle evidence from a view of this world's chronicle made before recognition.
++/// Directly sealed logs use the reconstructed positions; other logs retain their reader semantics.
++pub fn measure_recognised_with_unsealed_evidence(world:&World,content:&Content,recognised:&Recognised,view:a2_model::chronicle::UnsealedChronicleView<'_>)->Metrics {
++    let reconstructed=match view {a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=>Some(view),a2_model::chronicle::UnsealedChronicleView::Resident(_)=>None};
++    measure_recognised_impl(world,content,recognised,true,reconstructed,#[cfg(test)] false,#[cfg(test)] false)
++}
++
++fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,use_held:bool,post_unseal:Option<a2_model::chronicle::ChroniclePositionalView<'_>>,#[cfg(test)] separate_passes:bool,#[cfg(test)] separate_clears:bool)->Metrics {
+     let mut metrics = Metrics::default();
+     let values = &mut metrics.values;
+@@ -139,4 +150,6 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
+     let mut significance=(!content.pastimes.is_empty()).then(||crate::history::SignificanceScores::new(world,content));
+     let mut earned_evidence=EarnedEvidence::new(world,content);
++    if post_unseal.is_some() {earned_evidence.positions=None;}
++    earned_evidence.post_unseal=post_unseal;
+     #[cfg(test)]
+     let mut observed_clears=if separate_clears {None} else {crate::floors::ClearCollector::new(content)};
+@@ -1445,4 +1458,11 @@ mod tests {
+             assert_eq!(oracle,expected);
+             assert_eq!(evidence.finish(world),oracle);
++            let mut literal=world.clone();literal.chronicle.unseal();
++            let mut literal_reader=literal.chronicle.reader();
++            let literal_evidence:Vec<_>=(0..literal.chronicle.len()).map(|position|literal_reader.get(position).map(|event|Some(event.kind)==Some(earned))).collect();
++            let mut batch=EarnedEvidence::new(world,&content);
++            for (position,event) in world.chronicle.held(..).enumerate() {batch.observe(position,&event);}
++            if let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=world.chronicle.unsealed_view() {batch.post_unseal=Some(view);}
++            assert_eq!(batch.finish(world),literal_evidence);
+             if world.chronicle.held(..).enumerate().all(|(position,event)|event.id.index()==position) {
+                 let actual=measure_recognised_using(world,&content,&Recognised::default(),true);
+@@ -1472,4 +1492,41 @@ mod tests {
+     }
+
++    #[test]
++    fn batch_lifestyle_evidence_matches_literal_unseal_after_retained_edit() {
++        use a2_base::ids::EventId;
++        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
++        content.population.count=1;content.population.cast=false;
++        let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").unwrap().id;
++        let other=content.chronicle_kinds.iter().find(|kind|kind.name=="intimacy-shared").unwrap().id;
++        content.chronicle_kinds[earned.index()].significance=3000;
++        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
++        let way=i32::from(content.traits.iter().find(|definition|definition.name=="bath-regular").unwrap().id.0);
++        world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(0),time:a2_base::SimTime(1440),kind:earned,actors:vec![PlayerId(0)],location:content.population.start,item:None,commitment:None,fact:None,value:way,second:None,reasons:vec![],expedition:None});
++        world.time=a2_base::SimTime(25*1440);
++        world.chronicle.seal(1,|_|true);world.chronicle[0].kind=other;
++        let mut literal=world.clone();literal.chronicle.unseal();
++        let key="leisure.biographies_with_lifestyle_permille";
++        let expected=measure(&literal,&content).values[key];
++        assert_eq!(expected,1000);
++        assert_eq!(measure(&world,&content).values[key],0);
++        let actual=measure_recognised_with_unsealed_evidence(&world,&content,&Recognised::default(),world.chronicle.unsealed_view());
++        assert_eq!(actual.values[key],expected);
++        let expected_all=measure(&literal,&content);
++        let differences:Vec<_>=actual.values.iter().filter(|(name,value)|expected_all.values.get(*name)!=Some(*value)).collect();
++        assert!(differences.is_empty(),"retained edit changed metrics: {differences:?}");
++        assert_eq!(actual.unavailable,expected_all.unavailable);
++        let mut shared=world.clone();shared.chronicle=shared.chronicle.copy();
++        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
++        let shared_expected=measure(&shared_literal,&content);
++        let shared_actual=measure_recognised_with_unsealed_evidence(&shared,&content,&Recognised::default(),shared.chronicle.unsealed_view());
++        assert_eq!(shared_actual.values,shared_expected.values);
++        assert_eq!(shared_actual.unavailable,shared_expected.unavailable);
++        let mut empty=content.clone();empty.pastimes.clear();
++        let actual=measure_recognised_with_unsealed_evidence(&world,&empty,&Recognised::default(),world.chronicle.unsealed_view());
++        let expected=measure(&literal,&empty);
++        assert_eq!(actual.values,expected.values);
++        assert_eq!(actual.unavailable,expected.unavailable);
++    }
++
+     #[test]
+     fn earned_evidence_matches_frozen_history() {
+@@ -1524,5 +1581,5 @@ mod tests {
+             let mut values=measured.values.clone();
+             values.retain(|name,_|!name.starts_with("leisure."));
+-            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None},None);
++            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content),EarnedEvidence {earned:content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id),positions:None,post_unseal:None},None);
+             assert_eq!(measured.values,values);
+         };
+@@ -1611,6 +1668,6 @@ mod tests {
+                     assert_eq!(actual.nerve(player),expected.nerve(player));
+                 }
+-                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,false,false);
+-                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
++                let actual=measure_recognised_impl(source,&content,&Recognised::default(),true,None,false,false);
++                let expected=measure_recognised_impl(source,&content,&Recognised::default(),true,None,true,true);
+                 assert_eq!(actual.values,expected.values);assert_eq!(actual.unavailable,expected.unavailable);
+             };
+@@ -1656,7 +1713,7 @@ mod tests {
+             }
+             assert_eq!(crate::floors::clears(source,content),oracle);
+-            let expected=measure_recognised_impl(source,content,&Recognised::default(),true,false,true);
++            let expected=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,true);
+             let actual=crate::frozen::scoped(|| {
+-                let actual=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
++                let actual=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,false);
+                 assert_eq!(crate::floors::clears(source,content),oracle);
+                 actual
+@@ -1666,9 +1723,9 @@ mod tests {
+             let reference=crate::frozen::scoped(|| {
+                 crate::frozen::clears(source,||cached.clone());
+-                measure_recognised_impl(source,content,&Recognised::default(),true,false,true)
++                measure_recognised_impl(source,content,&Recognised::default(),true,None,false,true)
+             });
+             crate::frozen::scoped(|| {
+                 crate::frozen::clears(source,||cached.clone());
+-                let measured=measure_recognised_impl(source,content,&Recognised::default(),true,false,false);
++                let measured=measure_recognised_impl(source,content,&Recognised::default(),true,None,false,false);
+                 assert_eq!(measured.values,reference.values);assert_eq!(measured.unavailable,reference.unavailable);
+                 assert_eq!(crate::floors::clears(source,content),cached);
+@@ -1691,5 +1748,5 @@ mod tests {
+         assert_eq!(shifted_oracle.iter().map(|clear|clear.event).collect::<Vec<_>>(),vec![EventId(14),EventId(15)]);
+         let panic=|source:&World,separate_clears| {
+-            let caught=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure_recognised_impl(source,&content,&Recognised::default(),true,false,separate_clears))).unwrap_err();
++            let caught=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||measure_recognised_impl(source,&content,&Recognised::default(),true,None,false,separate_clears))).unwrap_err();
+             caught.downcast_ref::<String>().cloned().or_else(||caught.downcast_ref::<&str>().map(|message|(*message).to_owned())).unwrap()
+         };
+@@ -1719,5 +1776,5 @@ mod tests {
+         let compare=|source:&World| {
+             let fused=measure(source,&content);
+-            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,true,true);
++            let separate=measure_recognised_impl(source,&content,&Recognised::default(),true,None,true,true);
+             assert_eq!(fused.values,separate.values);assert_eq!(fused.unavailable,separate.unavailable);
+             let social=crate::social_psychology::measure(source,&content);
+diff --git a/crates/analysis/src/retelling.rs b/crates/analysis/src/retelling.rs
+index 14bc28186..81c7212ca 100644
+--- a/crates/analysis/src/retelling.rs
++++ b/crates/analysis/src/retelling.rs
+@@ -117,10 +117,16 @@ pub struct Retelling<'a> {
+ /// The template an event's record calls for, or `None` where the kind's own sentence is true of every event of it.
+ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++    retelling_with(world, event, None)
++}
++
++pub(crate) type CanonicalView<'a> = RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>;
++
++fn retelling_with<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     match world.content.chronicle_kinds[event.kind.index()].name.as_str() {
+-        "boss-cleared" => cleared(world, event),
+-        "death" => death(world, event),
+-        "trap-sprung" => trap_sprung(world, event),
++        "boss-cleared" => cleared(world, event, view),
++        "death" => death(world, event, view),
++        "trap-sprung" => trap_sprung(world, event, view),
+         "vista-found" => vista_found(world, event),
+-        "heir-named" => heir_named(world, event),
++        "heir-named" => heir_named(world, event, view),
+         "outing-broken" => outing_broken(world, event),
+         "outing-kept" => outing_kept(world, event),
+@@ -128,14 +134,14 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
+         "mercy" => mercy(world, event),
+         "fortune" => fortune(world, event),
+-        "grief" => grief(world, event),
++        "grief" => grief(world, event, view),
+         "group-left" => departed_in_death(world, event),
+         "guild-pact-made" => pact_made(world, event),
+-        "accused" => accused(world, event),
+-        "stole" => stole(world, event),
+-        "caught-stealing" => caught_stealing(world, event),
+-        "forgave-incident" => forgave_incident(world, event),
+-        "wedding" => wedding(world, event),
++        "accused" => accused(world, event, view),
++        "stole" => stole(world, event, view),
++        "caught-stealing" => caught_stealing(world, event, view),
++        "forgave-incident" => forgave_incident(world, event, view),
++        "wedding" => wedding(world, event, view),
+         "widowed" => widowed(world, event),
+-        "reconciled" => reconciled(world, event),
++        "reconciled" => reconciled(world, event, view),
+         "affair-accused" => told_to_a_spouse(world, event, "affair-accused-by-spouse"),
+         "affair-confessed" => told_to_a_spouse(world, event, "affair-confessed-to-spouse"),
+@@ -149,5 +155,9 @@ pub fn retelling<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelli
+ /// The event told by the template its record calls for, as plain words.
+ pub fn retold(world: &World, event: &ChronicleEvent) -> Option<String> {
+-    let retelling = retelling(world, event)?;
++    retold_with(world, event, None)
++}
++
++pub(crate) fn retold_with(world: &World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<String> {
++    let retelling = retelling_with(world, event, view)?;
+     let mut text = retelling.template.to_string();
+     for (token, named) in &retelling.tokens { text = text.replace(&format!("{{{token}}}"), &plain(world, named)); }
+@@ -185,5 +195,6 @@ fn names(world: &World, people: &[PlayerId]) -> String {
+ fn person(who: PlayerId) -> Named { Named::People(vec![who]) }
+
+-fn recorded(world: &World, id: EventId) -> Option<Cow<'_, ChronicleEvent>> {
++fn recorded<'a>(world: &'a World, id: EventId, view: Option<&CanonicalView<'_>>) -> Option<Cow<'a, ChronicleEvent>> {
++    if let Some(view) = view { return view.borrow_mut().get(id.index()).filter(|event| event.id == id).cloned().map(Cow::Owned); }
+     if let Some(event) = world.chronicle.get(id.index()) { return (event.id == id).then_some(Cow::Borrowed(event)); }
+     let mut reader = world.chronicle.reader();
+@@ -191,9 +202,9 @@ fn recorded(world: &World, id: EventId) -> Option<Cow<'_, ChronicleEvent>> {
+ }
+
+-fn before(world: &World, reader: &mut a2_model::chronicle::ChronicleReader<'_>, event: &ChronicleEvent) -> usize {
+-    let (mut low, mut high) = (0, world.chronicle.len());
++fn before(world: &World, reader: &mut a2_model::chronicle::ChronicleReader<'_>, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> usize {
++    let (mut low, mut high) = (0, view.map_or_else(|| world.chronicle.len(), |view| view.borrow().len()));
+     while low < high {
+         let middle = low + (high - low) / 2;
+-        let known = reader.get(middle).expect("a chronicle holds every recorded position");
++        let known = read_event(reader, middle, view).expect("a chronicle holds every recorded position");
+         if (known.time, known.id) < (event.time, event.id) { low = middle + 1; } else { high = middle; }
+     }
+@@ -201,4 +212,8 @@ fn before(world: &World, reader: &mut a2_model::chronicle::ChronicleReader<'_>,
+ }
+
++fn read_event<'a>(reader: &'a mut a2_model::chronicle::ChronicleReader<'_>, at: usize, view: Option<&CanonicalView<'_>>) -> Option<Cow<'a, ChronicleEvent>> {
++    match view { Some(view) => view.borrow_mut().get(at).cloned().map(Cow::Owned), None => reader.get(at).map(Cow::Borrowed) }
++}
++
+ fn kind_is(world: &World, event: &ChronicleEvent, name: ChronicleName) -> bool { world.content.runtime.chronicle_name(event.kind) == Some(name) }
+
+@@ -223,12 +238,12 @@ struct Fight {
+
+ /// The fight a boss fell in: back from its fall to the door being stepped through, at the boss's place.
+-fn the_fight(world: &World, cleared: &ChronicleEvent) -> Fight {
++fn the_fight(world: &World, cleared: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Fight {
+     // A combatant of a fight is numbered after the monsters, bosses next.
+     let opponent = cleared.value + i32::try_from(world.content.monsters.len()).expect("monsters fit");
+     let mut reader = world.chronicle.reader();
+-    let before = before(world, &mut reader, cleared);
++    let before = before(world, &mut reader, cleared, view);
+     let mut fight = Fight { striker: None, ran: Vec::new() };
+     for at in (0..before).rev() {
+-        let earlier = reader.get(at).expect("a chronicle holds every recorded position");
++        let earlier = read_event(&mut reader, at, view).expect("a chronicle holds every recorded position");
+         if cleared.time.0.saturating_sub(earlier.time.0) > FIGHT_WITHIN_MINUTES { break; }
+         if earlier.location != cleared.location { continue; }
+@@ -249,7 +264,7 @@ fn the_fight(world: &World, cleared: &ChronicleEvent) -> Fight {
+ /// last blow, who stood at the end, who fell and who ran: the leader of the march is not always the one on their feet, and a
+ /// company is two or more.
+-fn cleared<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn cleared<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let leader = *event.actors.first()?;
+-    let fight = the_fight(world, event);
++    let fight = the_fight(world, event, view);
+     let (fallen, rest): (Vec<PlayerId>, Vec<PlayerId>) = event.actors.iter().copied().partition(|player| dead_before(world, *player, event));
+     let (ran, standing): (Vec<PlayerId>, Vec<PlayerId>) = rest.into_iter().partition(|player| fight.ran.contains(player));
+@@ -301,9 +316,9 @@ pub(crate) fn inline_name(name: &str) -> String {
+ /// A death is told for how it came: a creature, a boss, a person's blow, or one of the ways to die outside a fight. The first death
+ /// of a world is the kind's own sentence, which says there is no coming back; saying it at every death would make it a refrain.
+-fn death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn death<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [who] = event.actors.as_slice() else { return None; };
+-    let first = match landmarks_of(world) {
++    let first = match if view.is_some() { None } else { landmarks_of(world) } {
+         Some(landmarks) => landmarks.first_death,
+-        None => world.chronicle.held(..).find(|known| kind_is(world, known, ChronicleName::Death)).map(|first| first.id),
++        None => if let Some(view) = view { (0..{ view.borrow().len() }).find_map(|at| { let event = view.borrow_mut().get(at)?.clone(); kind_is(world, &event, ChronicleName::Death).then_some(event.id) }) } else { world.chronicle.held(..).find(|known| kind_is(world, known, ChronicleName::Death)).map(|first| first.id) },
+     };
+     if first.is_none_or(|first| first == event.id) { return None; }
+@@ -323,5 +338,5 @@ const GRAZE_PERMILLE: u16 = 50;
+ /// A trap that went off is told for what it did to the one it caught: it killed them, or it left them unhurt, grazed or hurt, by
+ /// what that kind of trap takes. Where the death it caused is on record, the death is the outcome.
+-fn trap_sprung<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn trap_sprung<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     use a2_protocol::ReasonRef;
+     let [victim] = event.actors.as_slice() else { return None; };
+@@ -329,5 +344,5 @@ fn trap_sprung<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling
+     let by_a_trap = world.content.monsters.len() + world.content.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.iter().position(|way| *way == "a trap")?;
+     let killed = match world.players[victim.index()].life {
+-        Life::Dead { event: death, .. } => recorded(world, death).is_some_and(|death| usize::try_from(death.value) == Ok(by_a_trap) && death.reasons.iter().any(|reason| reason.reference == ReasonRef::Event(event.id))),
++        Life::Dead { event: death, .. } => recorded(world, death, view).is_some_and(|death| usize::try_from(death.value) == Ok(by_a_trap) && death.reasons.iter().any(|reason| reason.reference == ReasonRef::Event(event.id))),
+         Life::Alive => false,
+     };
+@@ -355,9 +370,9 @@ fn vista_found<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling
+ /// Where someone lived when the event happened, if the record says: the home they took or moved into last, unless they have left
+ /// or been put out of one since.
+-fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<String> {
++fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<String> {
+     let mut reader = world.chronicle.reader();
+-    let before = before(world, &mut reader, event);
++    let before = before(world, &mut reader, event, view);
+     for at in (0..before).rev() {
+-        let earlier = reader.get(at).expect("a chronicle holds every recorded position");
++        let earlier = read_event(&mut reader, at, view).expect("a chronicle holds every recorded position");
+         if earlier.actors.first() != Some(&who) { continue; }
+         match world.content.runtime.chronicle_name(earlier.kind) {
+@@ -371,9 +386,9 @@ fn home_of(world: &World, who: PlayerId, event: &ChronicleEvent) -> Option<Strin
+
+ /// An heir named is told with the place the owner left them, where the record puts the owner in one.
+-fn heir_named<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn heir_named<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [owner, heir] = event.actors.as_slice() else { return None; };
+     // The home the naming recorded is the owner's; a naming recorded without one is told for the place the record puts the owner.
+     let recorded_home = event.second.and_then(|home| usize::try_from(home).ok()).and_then(|home| world.content.dwellings.get(home)).map(|home| home.name.clone());
+-    let home = inline_name(&recorded_home.or_else(|| home_of(world, *owner, event))?);
++    let home = inline_name(&recorded_home.or_else(|| home_of(world, *owner, event, view))?);
+     Some(Retelling { template: template(world, "heir-named-at")?, tokens: vec![("owner", person(*owner)), ("heir", person(*heir)), ("dwelling", Named::Words(home))] })
+ }
+@@ -436,8 +451,8 @@ fn tie_to(world: &World, mourner: PlayerId, deceased: PlayerId) -> Tie {
+ /// Grief is told for what the mourner was to the dead and where they were. At the place of the death, within the hour of it, a
+ /// mourner stood over the dead; anywhere else or later a mourner heard. A friend or a spouse is told as one.
+-fn grief<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn grief<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [mourner, deceased] = event.actors.as_slice() else { return None; };
+     let Life::Dead { event: death, .. } = world.players[deceased.index()].life else { return None; };
+-    let death = recorded(world, death)?;
++    let death = recorded(world, death, view)?;
+     let present = death.location == event.location && event.time.0.abs_diff(death.time.0) <= PRESENT_FOR_MINUTES;
+     let name = match (present, tie_to(world, *mourner, *deceased)) {
+@@ -475,5 +490,5 @@ fn departed_in_death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Ret
+
+ /// The theft an accusation of theft or robbery rests on, found by following what the accuser's knowledge was learned from.
+-fn theft_behind(world: &World, accusation: &ChronicleEvent, thief: PlayerId) -> Option<ChronicleEvent> {
++fn theft_behind(world: &World, accusation: &ChronicleEvent, thief: PlayerId, view: Option<&CanonicalView<'_>>) -> Option<ChronicleEvent> {
+     use a2_protocol::ReasonRef;
+     let mut pending: Vec<(EventId, usize)> = accusation.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some((id, 1)), _ => None }).collect();
+@@ -483,6 +498,6 @@ fn theft_behind(world: &World, accusation: &ChronicleEvent, thief: PlayerId) ->
+         if looked.contains(&id) || looked.len() >= CAUSE_BUDGET { continue; }
+         looked.push(id);
+-        let Some(cause) = reader.get(id.index()).filter(|cause| cause.id == id) else { continue; };
+-        if (kind_is(world, cause, ChronicleName::Stole) || kind_is(world, cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause.clone()); }
++        let Some(cause) = read_event(&mut reader, id.index(), view).filter(|cause| cause.id == id) else { continue; };
++        if (kind_is(world, &cause, ChronicleName::Stole) || kind_is(world, &cause, ChronicleName::Robbed)) && cause.actors.first() == Some(&thief) { return Some(cause.into_owned()); }
+         if depth < CAUSE_DEPTH {
+             pending.extend(cause.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some((id, depth + 1)), _ => None }));
+@@ -503,5 +518,5 @@ fn goods_taken(world: &World, theft: &ChronicleEvent) -> String {
+ /// An accusation of a deed is told for what it accused them of: where the record leads back to the theft or the robbery, who was
+ /// robbed and of what; otherwise the deed, in the words the pack gives it.
+-fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn accused<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [accuser, accused] = event.actors.as_slice() else { return None; };
+     let fact = event.fact?;
+@@ -512,5 +527,5 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
+         tokens
+     };
+-    if let Some(theft) = theft_behind(world, event, *accused) {
++    if let Some(theft) = theft_behind(world, event, *accused, view) {
+         let goods = Named::Words(goods_taken(world, &theft));
+         let robbery = kind_is(world, &theft, ChronicleName::Robbed);
+@@ -532,10 +547,10 @@ fn accused<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
+
+ /// A theft is told for a victim the thief had taken from before; any other is the kind's own sentence.
+-fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn stole<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [thief, victim] = event.actors.as_slice() else { return None; };
+     let mut reader = world.chronicle.reader();
+-    let before = before(world, &mut reader, event);
++    let before = before(world, &mut reader, event, view);
+     drop(reader);
+-    let from_victim_before = world.chronicle.held(..before).any(|known| kind_is(world, &known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim));
++    let from_victim_before = if let Some(view) = view { (0..before).any(|at| { let known = view.borrow_mut().get(at).expect("a chronicle holds every recorded position").clone(); kind_is(world, &known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim) }) } else { world.chronicle.held(..before).any(|known| kind_is(world, &known, ChronicleName::Stole) && known.actors.first() == Some(thief) && known.actors.get(1) == Some(victim)) };
+     if !from_victim_before { return None; }
+     Some(Retelling { template: template(world, "stole-again")?, tokens: vec![("thief", person(*thief)), ("victim", person(*victim)), ("goods", Named::Words(goods_taken(world, event))), ("loc", Named::Place(event.location))] })
+@@ -544,7 +559,7 @@ fn stole<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>>
+ /// A thief seen with the goods is told for the theft the record leads back to: what was taken and from whom, and whether the one who
+ /// saw is the one it was taken from.
+-fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [witness, thief] = event.actors.as_slice() else { return None; };
+-    let theft = theft_behind(world, event, *thief)?;
++    let theft = theft_behind(world, event, *thief, view)?;
+     let victim = theft.actors.get(1).copied();
+     let name = match victim {
+@@ -559,11 +574,11 @@ fn caught_stealing<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retel
+
+ /// A private forgiveness is told for the accusation of an affair it settled: the forgiver's own, against the person forgiven.
+-fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [forgiver, accused] = event.actors.as_slice() else { return None; };
+     let mut reader = world.chronicle.reader();
+-    let before = before(world, &mut reader, event);
++    let before = before(world, &mut reader, event, view);
+     let accusation = (0..before).rev().find_map(|at| {
+-        let known = reader.get(at).expect("a chronicle holds every recorded position");
+-        (kind_is(world, known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused)).then(|| known.clone())
++        let known = read_event(&mut reader, at, view).expect("a chronicle holds every recorded position");
++        (kind_is(world, &known, ChronicleName::AffairAccused) && known.actors.first() == Some(forgiver) && known.actors.get(1) == Some(accused)).then(|| known.into_owned())
+     })?;
+     let lover = *accusation.actors.get(2)?;
+@@ -572,11 +587,12 @@ fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Rete
+
+ /// A wedding is told for what the record knows of the two before it: a spouse already lost, or dates already kept together.
+-fn wedding<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn wedding<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [first, second] = event.actors.as_slice() else { return None; };
+-    let known_past = landmarks_of(world).filter(|landmarks| landmarks.in_order && recorded(world, event.id).is_some_and(|slot| slot.time == event.time && slot.actors == event.actors)).and_then(|landmarks| landmarks.weddings.get(&event.id).copied());
++    let known_past = (if view.is_some() { None } else { landmarks_of(world) }).filter(|landmarks| landmarks.in_order && recorded(world, event.id, view).is_some_and(|slot| slot.time == event.time && slot.actors == event.actors)).and_then(|landmarks| landmarks.weddings.get(&event.id).copied());
+     let WeddingPast { dates, widowed } = match known_past {
+         Some(past) => past,
+         None => {
+-            let before = world.chronicle.held(..).take_while(|known| (known.time, known.id) < (event.time, event.id));
++            let before: Box<dyn Iterator<Item = Cow<'_, ChronicleEvent>> + '_> = if let Some(view) = view { Box::new((0..{ view.borrow().len() }).map(|at| Cow::Owned(view.borrow_mut().get(at).expect("a chronicle holds every recorded position").clone()))) } else { Box::new(world.chronicle.held(..)) };
++            let before = before.take_while(|known| (known.time, known.id) < (event.time, event.id));
+             let (mut dates, mut widowed) = (0usize, None);
+             for known in before {
+@@ -616,9 +632,9 @@ fn widowed<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>
+
+ /// A reconciliation is told for what it settled, where the record holds the accusation the talk was arranged about.
+-fn reconciled<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
++fn reconciled<'a>(world: &'a World, event: &ChronicleEvent, view: Option<&CanonicalView<'_>>) -> Option<Retelling<'a>> {
+     let [forgiver, spouse] = event.actors.as_slice() else { return None; };
+     let promise = world.standing.commitments.get(event.commitment?.index())?;
+     let a2_protocol::Proposal::Reconcile { incident, .. } = &promise.proposal else { return None; };
+-    let accusation = recorded(world, *incident).filter(|known| kind_is(world, known, ChronicleName::AffairAccused))?;
++    let accusation = recorded(world, *incident, view).filter(|known| kind_is(world, &known, ChronicleName::AffairAccused))?;
+     let [accuser, _, lover] = accusation.actors.as_slice() else { return None; };
+     Some(Retelling { template: template(world, "reconciled-over-accusation")?, tokens: vec![("forgiver", person(*forgiver)), ("spouse", person(*spouse)), ("loc", Named::Place(event.location)), ("accuser", person(*accuser)), ("lover", person(*lover))] })
+@@ -750,8 +766,28 @@ mod tests {
+         sealed.chronicle.seal(23, |_| false);
+         assert_eq!(sealed.chronicle.resident(), 0);
++        let mut reader = sealed.chronicle.reader();
++        assert!(matches!(read_event(&mut reader, 0, None), Some(Cow::Borrowed(_))));
++        drop(reader);
+         let actual: Vec<_> = sealed.chronicle.held(..).map(|event| (retold(&sealed, &event), crate::history::sentence(&sealed, &event, &event.reasons))).collect();
+         assert_eq!(actual, expected);
+         let with_landmarks = with_landmarks(&sealed, || sealed.chronicle.held(..).map(|event| retold(&sealed, &event)).collect::<Vec<_>>());
+         assert_eq!(with_landmarks, expected.into_iter().map(|(retold, _)| retold).collect::<Vec<_>>());
++
++        let mut edited = whole.clone();
++        edited.chronicle.seal(23, |_| true);
++        edited.chronicle[0].value = 99;
++        edited.chronicle[5].actors[1] = PlayerId(2);
++        edited.chronicle[7].actors[1] = PlayerId(2);
++        edited.chronicle[12].actors[0] = PlayerId(2);
++        let mut literal = edited.clone();
++        literal.chronicle.unseal();
++        let view = match edited.chronicle.unsealed_view() { a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => RefCell::new(view), _ => unreachable!() };
++        let canonical = crate::retelling::with_landmarks(&edited, || (0..events.len()).map(|at| {
++            let event = view.borrow_mut().get(at).unwrap().clone();
++            crate::history::sentence_canonical(&edited, &event, &view)
++        }).collect::<Vec<_>>());
++        let literal_sentences = literal.chronicle.iter().map(|event| crate::history::sentence(&literal, event, &[])).collect::<Vec<_>>();
++        assert_eq!(canonical, literal_sentences);
++        assert_ne!(crate::history::sentence(&edited, &events[3], &[]), literal_sentences[3]);
+     }
+
+diff --git a/crates/analysis/src/stories.rs b/crates/analysis/src/stories.rs
+index 1f8f7aca0..150ec13cb 100644
+--- a/crates/analysis/src/stories.rs
++++ b/crates/analysis/src/stories.rs
+@@ -137,4 +137,5 @@ pub fn recognise(program: &Program, world: &World, content: &Content) -> Result<
+ }
+
++#[cfg(test)]
+ struct ChronicleSource<'a> {
+     typist: Typist<'a>,
+@@ -143,4 +144,5 @@ struct ChronicleSource<'a> {
+ }
+
++#[cfg(test)]
+ impl a2_story::EventSource for ChronicleSource<'_> {
+     fn len(&self) -> usize { self.typist.world.chronicle.len() }
+@@ -158,9 +160,73 @@ impl a2_story::EventSource for ChronicleSource<'_> {
+ }
+
+-/// Recognises the complete chronicle, including sealed events, constructing typed events on demand.
+-/// Returns the same validation errors as recognition over the equivalent whole typed chronicle.
++struct CanonicalChronicleSource<'a> {
++    typist: Typist<'a>,
++    causes: crate::history::CanonicalCauses,
++    view: std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>,
++}
++
++impl a2_story::EventSource for CanonicalChronicleSource<'_> {
++    fn len(&self) -> usize { self.view.borrow().len() }
++    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
++        let mut view = self.view.borrow_mut();
++        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle").clone();
++        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(&mut view, &event) } else { Vec::new() };
++        std::borrow::Cow::Owned(self.typist.typed(&event, causes))
++    }
++    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
++        let mut view = self.view.borrow_mut();
++        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
++        std::borrow::Cow::Owned(self.typist.typed(event, Vec::new()))
++    }
++}
++
++struct ResidentChronicleSource<'a> {
++    typist: Typist<'a>,
++    causes: crate::history::Causes<'a>,
++    view: std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>,
++}
++
++impl a2_story::EventSource for ResidentChronicleSource<'_> {
++    fn len(&self) -> usize { self.view.borrow().len() }
++    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
++        let mut view = self.view.borrow_mut();
++        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
++        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() };
++        std::borrow::Cow::Owned(self.typist.typed(event, causes))
++    }
++    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
++        let mut view = self.view.borrow_mut();
++        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
++        std::borrow::Cow::Owned(self.typist.typed(event, Vec::new()))
++    }
++}
++
++enum UnsealedStorySource<'a> { Reconstructed(CanonicalChronicleSource<'a>), Resident(ResidentChronicleSource<'a>) }
++impl a2_story::EventSource for UnsealedStorySource<'_> {
++    fn len(&self) -> usize { match self { Self::Reconstructed(source) => source.len(), Self::Resident(source) => source.len() } }
++    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> { match self { Self::Reconstructed(source) => source.event(ordinal), Self::Resident(source) => source.event(ordinal) } }
++    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> { match self { Self::Reconstructed(source) => source.event_fields(ordinal), Self::Resident(source) => source.event_fields(ordinal) } }
++}
++
++fn unsealed_story_source<'a>(program: &Program, world: &'a World, content: &'a Content) -> Result<UnsealedStorySource<'a>, StoryError> {
++    use a2_model::chronicle::UnsealedChronicleView;
++    let view = world.chronicle.unsealed_view();
++    let typist = Typist::new(world, content, program)?;
++    Ok(match view {
++        UnsealedChronicleView::Reconstructed(mut view) => {
++            let causes = crate::history::CanonicalCauses::new(&mut view);
++            UnsealedStorySource::Reconstructed(CanonicalChronicleSource { typist, causes, view: std::cell::RefCell::new(view) })
++        }
++        UnsealedChronicleView::Resident(view) => UnsealedStorySource::Resident(ResidentChronicleSource { typist, causes: crate::history::Causes::new(world), view: std::cell::RefCell::new(view) }),
++    })
++}
++
++/// Recognises the sequence exposed by literal `unseal(); iter()`, constructing typed events on demand.
++/// Directly sealed logs are reconstructed; shared logs retain their resident sequence and ordinary causes.
++/// Defers validation errors until all events have been converted; conversion panics propagate.
++/// Index allocation or indexing can panic before later conversions, unlike materializing first.
+ pub fn recognise_chronicle(program: &Program, world: &World, content: &Content) -> Result<Vec<StoryMatch>, StoryError> {
+-    let source = ChronicleSource { typist: Typist::new(world, content, program)?, causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
+-    a2_story::recognise_source(program, &source)
++    let source = unsealed_story_source(program, world, content)?;
++    a2_story::recognise_source_deferred_validation(program, &source)
+ }
+
+@@ -186,5 +252,14 @@ impl Recognised {
+     /// Recognises and tells stories from a chronicle that may contain sealed segments.
+     pub fn of_chronicle(program: &Program, world: &World, content: &Content) -> Result<Self, StoryError> {
+-        Ok(Self::from_matches(program, world, content, recognise_chronicle(program, world, content)?))
++        let source = unsealed_story_source(program, world, content)?;
++        let matches = a2_story::recognise_source_deferred_validation(program, &source)?;
++        let view = match source {
++            UnsealedStorySource::Reconstructed(source) => Some(source.view),
++            UnsealedStorySource::Resident(_) => None,
++        };
++        let teller = Teller { program, world, content };
++        let lines = teller.lines_with(&matches, view.as_ref());
++        let counts = program.definition.patterns.iter().enumerate().map(|(index, pattern)| (pattern.name.clone(), matches.iter().filter(|matched| usize::from(matched.pattern) == index && !matched.repeat).count())).collect();
++        Ok(Self { matches, lines, counts })
+     }
+
+@@ -201,5 +276,5 @@ struct EvidenceTimes(Vec<(EventId, Option<SimTime>)>);
+
+ impl EvidenceTimes {
+-    fn new<'a>(reader: &mut a2_model::chronicle::ChronicleReader<'_>, matches: impl Iterator<Item = &'a StoryMatch>) -> Self {
++    fn new<'a>(reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, matches: impl Iterator<Item = &'a StoryMatch>) -> Self {
+         let mut ids = BTreeSet::new();
+         for matched in matches {
+@@ -208,13 +283,13 @@ impl EvidenceTimes {
+             ids.extend(matched.stage_events.iter().flatten().copied());
+         }
+-        Self(ids.into_iter().map(|id| (id, reader.get(id.index()).map(|event| event.time))).collect())
++        Self(ids.into_iter().map(|id| (id, match view { Some(view) => view.borrow_mut().get(id.index()).map(|event| event.time), None => reader.get(id.index()).map(|event| event.time) })).collect())
+     }
+ }
+
+-fn event_time(reader: &mut a2_model::chronicle::ChronicleReader<'_>, times: Option<&EvidenceTimes>, id: EventId) -> SimTime {
++fn event_time(reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, times: Option<&EvidenceTimes>, id: EventId) -> SimTime {
+     if let Some(times) = times && let Ok(at) = times.0.binary_search_by_key(&id, |(event, _)| *event) {
+         return times.0[at].1.expect("a story event is in the chronicle");
+     }
+-    reader.get(id.index()).expect("a story event is in the chronicle").time
++    match view { Some(view) => view.borrow_mut().get(id.index()).expect("a story event is in the chronicle").time, None => reader.get(id.index()).expect("a story event is in the chronicle").time }
+ }
+
+@@ -227,5 +302,5 @@ impl Teller<'_> {
+     }
+     fn person(&self, player: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, player), Entity::Player(player)) }
+-    fn day(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, times: Option<&EvidenceTimes>, event: EventId) -> Told { event_time(reader, times, event).day().to_string().into() }
++    fn day(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, times: Option<&EvidenceTimes>, event: EventId) -> Told { event_time(reader, view, times, event).day().to_string().into() }
+     fn row(&self, parts: Vec<Told>) -> Told {
+         let last = parts.len().saturating_sub(1);
+@@ -239,15 +314,18 @@ impl Teller<'_> {
+
+     pub(crate) fn value(&self, value: &Value) -> Told {
+-        self.value_with(&mut self.world.chronicle.reader(), value)
++        self.value_with(&mut self.world.chronicle.reader(), None, value)
+     }
+
+-    fn value_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, value: &Value) -> Told {
++    fn value_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, value: &Value) -> Told {
+         let Value::Entity(named) = value else {
+             return match value {
+                 Value::Number(number) => number.to_string().into(),
+                 Value::Bool(truth) => if *truth { "true" } else { "false" }.into(),
+-                Value::Event(event) => crate::history::sentence(self.world, reader.get(event.index()).expect("a story event is in the chronicle"), &[]).into(),
+-                Value::Group(members) => self.row(members.iter().map(|member| self.value_with(reader, &Value::Entity(*member))).collect()),
+-                Value::Fact(parts) => Told::join(parts.iter().map(|part| self.value_with(reader, part)), " "),
++                Value::Event(event) => match view {
++                    Some(view) => { let event = view.borrow_mut().get(event.index()).expect("a story event is in the chronicle").clone(); crate::history::sentence_canonical(self.world, &event, view) }
++                    None => crate::history::sentence(self.world, reader.get(event.index()).expect("a story event is in the chronicle"), &[]),
++                }.into(),
++                Value::Group(members) => self.row(members.iter().map(|member| self.value_with(reader, view, &Value::Entity(*member))).collect()),
++                Value::Fact(parts) => Told::join(parts.iter().map(|part| self.value_with(reader, view, part)), " "),
+                 Value::Entity(_) => unreachable!("handled above"),
+             };
+@@ -282,8 +360,8 @@ impl Teller<'_> {
+     /// One authored line of a match. `others` is whoever the line calls the others.
+     pub fn say(&self, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
+-        self.say_with(&mut self.world.chronicle.reader(), None, matched, pieces, others)
++        self.say_with(&mut self.world.chronicle.reader(), None, None, matched, pieces, others)
+     }
+
+-    fn say_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, times: Option<&EvidenceTimes>, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
++    fn say_with(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, times: Option<&EvidenceTimes>, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
+         let mut told = Told::default();
+         for piece in pieces {
+@@ -291,10 +369,10 @@ impl Teller<'_> {
+                 Piece::Text(text) => told.push(text.as_str()),
+                 // Only an argument a fact turned out not to have is unbound in a match; a schema cannot know a fact's arity.
+-                Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value_with(reader, value))),
++                Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value_with(reader, view, value))),
+                 Piece::Others => told.push(self.row(others.iter().map(|player| self.person(*player)).collect())),
+                 Piece::Count => told.push("1"),
+-                Piece::FirstDay => told.push(self.day(reader, times, matched.evidence[0])),
+-                Piece::LastDay => told.push(self.day(reader, times, *matched.evidence.last().expect("a match rests on events"))),
+-                Piece::StageDay(stage) => told.push(self.day(reader, times, matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
++                Piece::FirstDay => told.push(self.day(reader, view, times, matched.evidence[0])),
++                Piece::LastDay => told.push(self.day(reader, view, times, *matched.evidence.last().expect("a match rests on events"))),
++                Piece::StageDay(stage) => told.push(self.day(reader, view, times, matched.stage_events[*stage].expect("a day is told of a stage every match has"))),
+             }
+         }
+@@ -304,8 +382,8 @@ impl Teller<'_> {
+     /// A counted line standing for several matches of one pattern in one life: how many, from the day
+     /// the first began to the day the last ended, and everyone else who was in them.
+-    fn say_counted(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, times: Option<&EvidenceTimes>, matches: &[&StoryMatch], pieces: &[Piece], player: PlayerId) -> Told {
++    fn say_counted(&self, reader: &mut a2_model::chronicle::ChronicleReader<'_>, view: Option<&crate::retelling::CanonicalView<'_>>, times: Option<&EvidenceTimes>, matches: &[&StoryMatch], pieces: &[Piece], player: PlayerId) -> Told {
+         let others: BTreeSet<PlayerId> = matches.iter().flat_map(|matched| self.people(matched)).filter(|other| *other != player).collect();
+-        let first = matches.iter().map(|matched| matched.evidence[0]).min_by_key(|event| (event_time(reader, times, *event), *event)).expect("several matches");
+-        let last = matches.iter().map(|matched| matched.completed).max_by_key(|event| (event_time(reader, times, *event), *event)).expect("several matches");
++        let first = matches.iter().map(|matched| matched.evidence[0]).min_by_key(|event| (event_time(reader, view, times, *event), *event)).expect("several matches");
++        let last = matches.iter().map(|matched| matched.completed).max_by_key(|event| (event_time(reader, view, times, *event), *event)).expect("several matches");
+         let mut told = Told::default();
+         for piece in pieces {
+@@ -313,6 +391,6 @@ impl Teller<'_> {
+                 Piece::Text(text) => told.push(text.as_str()),
+                 Piece::Count => told.push(crate::history::amount_word(self.world, matches.len()).as_str()),
+-                Piece::FirstDay => told.push(self.day(reader, times, first)),
+-                Piece::LastDay => told.push(self.day(reader, times, last)),
++                Piece::FirstDay => told.push(self.day(reader, view, times, first)),
++                Piece::LastDay => told.push(self.day(reader, view, times, last)),
+                 Piece::Others => told.push(self.row(others.iter().map(|other| self.person(*other)).collect())),
+                 Piece::Variable(_) | Piece::StageDay(_) => unreachable!("a counted line names only count, days and others"),
+@@ -324,5 +402,7 @@ impl Teller<'_> {
+     /// The lines the matches give each of their people. A line that speaks of the others
+     /// is told once of each person, of everyone they shared that storylet with.
+-    pub fn lines(&self, matches: &[StoryMatch]) -> Vec<StoryLine> {
++    pub fn lines(&self, matches: &[StoryMatch]) -> Vec<StoryLine> { self.lines_with(matches, None) }
++
++    fn lines_with(&self, matches: &[StoryMatch], view: Option<&crate::retelling::CanonicalView<'_>>) -> Vec<StoryLine> {
+         let reader = std::cell::RefCell::new(self.world.chronicle.reader());
+         let mut shared = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
+@@ -340,6 +420,6 @@ impl Teller<'_> {
+             }
+         }
+-        let times = EvidenceTimes::new(&mut reader.borrow_mut(), singles.values().chain(shared.values()).flatten().copied());
+-        let time = |event: &EventId| event_time(&mut reader.borrow_mut(), Some(&times), *event);
++        let times = EvidenceTimes::new(&mut reader.borrow_mut(), view, singles.values().chain(shared.values()).flatten().copied());
++        let time = |event: &EventId| event_time(&mut reader.borrow_mut(), view, Some(&times), *event);
+         for ((pattern, index, player), matches) in singles {
+             let line = &self.program.told(pattern)[index];
+@@ -348,5 +428,5 @@ impl Teller<'_> {
+                 let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+                 let evidence: Vec<EventId> = evidence.into_iter().collect();
+-                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&mut reader.borrow_mut(), Some(&times), &matches, many, player), evidence, weight });
++                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&mut reader.borrow_mut(), view, Some(&times), &matches, many, player), evidence, weight });
+                 continue;
+             }
+@@ -354,5 +434,5 @@ impl Teller<'_> {
+                 let to = time(&matched.completed);
+                 let from = if self.program.definition.patterns[usize::from(pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
+-                lines.push(StoryLine { player, pattern, from, to, told: self.say_with(&mut reader.borrow_mut(), Some(&times), matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
++                lines.push(StoryLine { player, pattern, from, to, told: self.say_with(&mut reader.borrow_mut(), view, Some(&times), matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
+             }
+         }
+@@ -361,5 +441,5 @@ impl Teller<'_> {
+             let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+             let evidence: Vec<EventId> = evidence.into_iter().collect();
+-            let told = self.say_with(&mut reader.borrow_mut(), Some(&times), matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
++            let told = self.say_with(&mut reader.borrow_mut(), view, Some(&times), matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
+             lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told, evidence, weight: self.program.definition.patterns[usize::from(pattern)].weight });
+         }
+@@ -391,5 +471,5 @@ impl Teller<'_> {
+                 let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+                 let evidence: Vec<EventId> = evidence.into_iter().collect();
+-                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&mut reader.borrow_mut(), None, &matches, many, player), evidence, weight });
++                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&mut reader.borrow_mut(), None, None, &matches, many, player), evidence, weight });
+                 continue;
+             }
+@@ -397,5 +477,5 @@ impl Teller<'_> {
+                 let to = time(&matched.completed);
+                 let from = if self.program.definition.patterns[usize::from(pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
+-                lines.push(StoryLine { player, pattern, from, to, told: self.say_with(&mut reader.borrow_mut(), None, matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
++                lines.push(StoryLine { player, pattern, from, to, told: self.say_with(&mut reader.borrow_mut(), None, None, matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
+             }
+         }
+@@ -404,5 +484,5 @@ impl Teller<'_> {
+             let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+             let evidence: Vec<EventId> = evidence.into_iter().collect();
+-            let told = self.say_with(&mut reader.borrow_mut(), None, matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
++            let told = self.say_with(&mut reader.borrow_mut(), None, None, matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
+             lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told, evidence, weight: self.program.definition.patterns[usize::from(pattern)].weight });
+         }
+@@ -418,4 +498,224 @@ mod source_tests {
+     use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef, ToldDef};
+
++    #[test]
++    fn chronicle_telling_matches_literal_unseal_after_retained_time_edit() {
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let content = a2_cardinal::compile(&root).unwrap();
++        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
++        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
++        let mut later = stage("later");
++        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
++        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, told: vec![ToldDef { of: vec!["p".into()], text: "{p}: {first-day}, {last-day}, {earlier.day}".into(), many: None }], ..PatternDef::default() }];
++        let program = Program::build(definition).unwrap();
++        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
++        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
++        sealed.chronicle = (0..2).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 1440), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: if id == 1 { vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }] } else { vec![] }, item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect::<Vec<_>>().into();
++        sealed.chronicle.seal(2, |_| true);
++        sealed.chronicle[0].time = SimTime(7 * 1440);
++        sealed.chronicle[1].time = SimTime(8 * 1440);
++        let mut literal = sealed.clone();
++        literal.chronicle.unseal();
++        let expected = Recognised::of(&program, &literal, &content).unwrap();
++        let actual = Recognised::of_chronicle(&program, &sealed, &content).unwrap();
++        assert_eq!(actual.matches, expected.matches);
++        assert!(!expected.lines.is_empty());
++        let describe = |lines: Vec<StoryLine>| lines.into_iter().map(|line| (line.player, line.pattern, line.from, line.to, line.told, line.evidence, line.weight)).collect::<Vec<_>>();
++        assert_eq!(describe(actual.lines), describe(expected.lines.clone()));
++        let ordinary = Teller { program: &program, world: &sealed, content: &content }.lines(&expected.matches);
++        assert_ne!(describe(ordinary), describe(expected.lines));
++        let mut shared = sealed.clone();
++        shared.chronicle = shared.chronicle.copy();
++        let mut shared_literal = shared.clone();
++        shared_literal.chronicle.unseal();
++        let expected_shared = Recognised::of(&program, &shared_literal, &content).unwrap();
++        let actual_shared = Recognised::of_chronicle(&program, &shared, &content).unwrap();
++        assert_eq!(actual_shared.matches, expected_shared.matches);
++        assert_eq!(describe(actual_shared.lines), describe(expected_shared.lines));
++    }
++
++    #[test]
++    fn ordinary_event_value_reads_retained_nested_cause() {
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let mut content = a2_cardinal::compile(&root).unwrap();
++        content.population.count = 8;
++        let program = Program::build(a2_cardinal::story::compile(&root, &[], &content).unwrap().definition).unwrap();
++        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
++        let event = |id, name: &str, actors: Vec<PlayerId>, value, reasons| ChronicleEvent {
++            id: EventId(id), time: SimTime(100 + id * 10), kind: content.chronicle_kinds.iter().find(|kind| kind.name == name).unwrap().id,
++            actors, location: LocationId(0), reasons, item: None, commitment: None, value, expedition: None, fact: None, second: None,
++        };
++        sealed.chronicle = vec![event(0, "stole", vec![PlayerId(3), PlayerId(1)], 20, vec![]), event(1, "caught-stealing", vec![PlayerId(2), PlayerId(3)], 0, vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }])].into();
++        sealed.chronicle.seal(2, |event| event.id == EventId(0));
++        sealed.chronicle[0].value = 99;
++        let mut literal = sealed.clone();
++        literal.chronicle.unseal();
++        let value = Value::Event(EventId(1));
++        let expected = Teller { program: &program, world: &literal, content: &content }.value(&value);
++        let actual = Teller { program: &program, world: &sealed, content: &content }.value(&value);
++        assert_ne!(actual, expected);
++    }
++
++    #[test]
++    fn canonical_event_value_matches_literal_unseal_including_nested_causes() {
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let mut content = a2_cardinal::compile(&root).unwrap();
++        content.population.count = 8;
++        let program = Program::build(a2_cardinal::story::compile(&root, &[], &content).unwrap().definition).unwrap();
++        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
++        let event = |id, name: &str, actors: Vec<PlayerId>, value, reasons| ChronicleEvent {
++            id: EventId(id), time: SimTime(100 + id * 10), kind: content.chronicle_kinds.iter().find(|kind| kind.name == name).unwrap().id,
++            actors, location: LocationId(0), reasons, item: None, commitment: None, value, expedition: None, fact: None, second: None,
++        };
++        sealed.chronicle = vec![event(0, "stole", vec![PlayerId(3), PlayerId(1)], 20, vec![]), event(1, "fact-learned", vec![PlayerId(2)], 0, vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }]), event(2, "caught-stealing", vec![PlayerId(2), PlayerId(3)], 0, vec![Reason { reference: ReasonRef::Event(EventId(1)), weight: 1 }])].into();
++        sealed.chronicle.seal(3, |event| event.id == EventId(0));
++        sealed.chronicle[0].value = 99;
++        let mut literal = sealed.clone();
++        literal.chronicle.unseal();
++        let matched = StoryMatch { pattern: 0, cast: vec![], values: vec![Some(Value::Event(EventId(2)))], completed: EventId(2), evidence: vec![EventId(2)], repeat: false, stage_events: vec![Some(EventId(2))], folds: vec![] };
++        let pieces = [Piece::Text("It was said: ".into()), Piece::Variable(0)];
++        let expected = Teller { program: &program, world: &literal, content: &content }.say(&matched, &pieces, &[]);
++        let view = match sealed.chronicle.unsealed_view() { a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => std::cell::RefCell::new(view), _ => unreachable!() };
++        let actual = Teller { program: &program, world: &sealed, content: &content }.say_with(&mut sealed.chronicle.reader(), Some(&view), None, &matched, &pieces, &[]);
++        assert_eq!(actual, expected);
++        assert_ne!(Teller { program: &program, world: &sealed, content: &content }.say(&matched, &pieces, &[]), expected);
++        let mut shared = sealed.clone();
++        shared.chronicle = shared.chronicle.copy();
++        let mut shared_literal = shared.clone();
++        shared_literal.chronicle.unseal();
++        assert_eq!(Teller { program: &program, world: &shared, content: &content }.value(&Value::Event(EventId(2))), Teller { program: &program, world: &shared_literal, content: &content }.value(&Value::Event(EventId(2))));
++    }
++
++    #[test]
++    fn retained_edits_and_late_conversion_match_whole_oracle() {
++        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let content = a2_cardinal::compile(&root).unwrap();
++        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
++        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
++        let mut later = stage("later");
++        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
++        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, ..PatternDef::default() }];
++        let program = Program::build(definition).unwrap();
++        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
++        assert!(sealed.players.len() > 1);
++        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
++        sealed.chronicle = (0..2).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: if id == 1 { vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }] } else { vec![] }, item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect::<Vec<_>>().into();
++        sealed.chronicle.seal(2, |event| event.id == EventId(0));
++        sealed.chronicle[0].actors[0] = PlayerId(1);
++
++        let mut whole = sealed.clone();
++        whole.chronicle.unseal();
++        let baseline = recognise(&program, &whole, &content).unwrap();
++        let candidate = recognise_chronicle(&program, &sealed, &content).unwrap();
++        assert_eq!(baseline.len(), 1);
++        assert_eq!(candidate, baseline);
++        let mut shared_raw = sealed.clone();
++        shared_raw.chronicle = shared_raw.chronicle.copy();
++        let mut raw_unsealed = shared_raw.clone();
++        raw_unsealed.chronicle.unseal();
++        assert!(recognise(&program, &raw_unsealed, &content).unwrap().is_empty());
++        assert_eq!(recognise_chronicle(&program, &shared_raw, &content), recognise(&program, &raw_unsealed, &content));
++        let shared_empty = Recognised::of_chronicle(&program, &shared_raw, &content).unwrap();
++        let expected_empty = Recognised::of(&program, &raw_unsealed, &content).unwrap();
++        assert!(shared_empty.matches.is_empty() && shared_empty.lines.is_empty());
++        assert_eq!(shared_empty.counts, expected_empty.counts);
++        let mut sealed_empty = whole.clone();
++        sealed_empty.chronicle[1].reasons.clear();
++        sealed_empty.chronicle.seal(2, |_| true);
++        sealed_empty.chronicle[0].actors[0] = PlayerId(1);
++        let mut literal_empty = sealed_empty.clone();
++        literal_empty.chronicle.unseal();
++        let actual_empty = Recognised::of_chronicle(&program, &sealed_empty, &content).unwrap();
++        let expected_empty = Recognised::of(&program, &literal_empty, &content).unwrap();
++        assert!(actual_empty.matches.is_empty() && actual_empty.lines.is_empty());
++        assert_eq!(actual_empty.counts, expected_empty.counts);
++        let mut malformed = whole.clone();
++        malformed.chronicle[0].time = SimTime(2);
++        malformed.chronicle[1].time = SimTime(1);
++        let mut late = malformed.chronicle[1].clone();
++        late.id = EventId(2);
++        late.time = SimTime(3);
++        late.kind = a2_base::ids::ChronicleKindId(u16::MAX);
++        malformed.chronicle.push(late);
++        let original = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise(&program, &malformed, &content)));
++        let streamed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_chronicle(&program, &malformed, &content)));
++        let panic_text = |failure: Box<dyn std::any::Any + Send>| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap();
++        assert_eq!(panic_text(original.unwrap_err()), panic_text(streamed.unwrap_err()));
++
++        let compare = |name: &str, world: &World| {
++            let mut whole = world.clone();
++            whole.chronicle.unseal();
++            let expected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise(&program, &whole, &content)));
++            let actual = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_chronicle(&program, world, &content)));
++            match (expected, actual) {
++                (Ok(expected), Ok(actual)) => assert_eq!(actual, expected, "{name}"),
++                (Err(expected), Err(actual)) => assert_eq!(panic_text(actual), panic_text(expected), "{name}"),
++                _ => panic!("recognition panics differ: {name}"),
++            }
++            let expected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| typed_events(&whole, &content, &program)));
++            let actual = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
++                let source = unsealed_story_source(&program, world, &content)?;
++                Ok::<_, StoryError>((0..a2_story::EventSource::len(&source)).map(|at| a2_story::EventSource::event(&source, at).into_owned()).collect::<Vec<_>>())
++            }));
++            match (expected, actual) {
++                (Ok(expected), Ok(actual)) => assert_eq!(actual, expected, "typed {name}"),
++                (Err(expected), Err(actual)) => assert_eq!(panic_text(actual), panic_text(expected), "typed {name}"),
++                _ => panic!("conversion panics differ: {name}"),
++            }
++        };
++        compare("retained actor", &sealed);
++        let mut retained_time = sealed.clone();
++        retained_time.chronicle[0].time = SimTime(50);
++        compare("retained time", &retained_time);
++        let mut retained_reason = sealed.clone();
++        retained_reason.chronicle[0].reasons = vec![Reason { reference: ReasonRef::Event(EventId(1)), weight: 1 }];
++        compare("retained reason", &retained_reason);
++        let mut retained_id = sealed.clone();
++        retained_id.chronicle[0].id = EventId(7);
++        compare("retained id", &retained_id);
++        compare("malformed with later conversion panic", &malformed);
++        let mut invalid_order = whole.clone();
++        invalid_order.chronicle[0].time = SimTime(2);
++        compare("malformed order", &invalid_order);
++        let mut missing_actor = whole.clone();
++        missing_actor.chronicle[1].actors.clear();
++        compare("missing required actor", &missing_actor);
++        assert_eq!(Recognised::of_chronicle(&program, &missing_actor, &content).unwrap_err(), Recognised::of(&program, &missing_actor, &content).unwrap_err());
++        compare("valid whole", &whole);
++        let mut shared = retained_id.clone();
++        shared.chronicle = shared.chronicle.copy();
++        compare("shared sealed base", &shared);
++        for (name, mut world) in [("shared retained actor", sealed.clone()), ("shared retained time", retained_time), ("shared retained reason", retained_reason), ("shared malformed order", invalid_order), ("shared missing actor", missing_actor)] {
++            world.chronicle = world.chronicle.copy();
++            compare(name, &world);
++        }
++        let mut retained_cause = whole.clone();
++        retained_cause.chronicle.seal(2, |_| true);
++        retained_cause.chronicle[1].reasons.clear();
++        retained_cause.chronicle = retained_cause.chronicle.copy();
++        let mut literal = retained_cause.clone();
++        literal.chronicle.unseal();
++        assert!(recognise(&program, &literal, &content).unwrap().is_empty());
++        compare("shared removed retained cause", &retained_cause);
++
++        let mut gap = whole.clone();
++        let template = gap.chronicle[0].clone();
++        gap.chronicle = (0..9).map(|id| { let mut event = template.clone(); event.id = EventId(if id == 3 { 5 } else { id }); event.time = SimTime(id); event }).collect::<Vec<_>>().into();
++        gap.chronicle[1].commitment = Some(CommitmentId(0));
++        gap.chronicle[4].commitment = Some(CommitmentId(0));
++        gap.chronicle[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(5)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
++        gap.chronicle.seal(3, |_| false);
++        gap.chronicle.seal(6, |_| false);
++        compare("segment gap and cause lookup", &gap);
++        let mut shared_gap = gap.clone();
++        shared_gap.chronicle = shared_gap.chronicle.copy();
++        compare("shared segment gap and cause lookup", &shared_gap);
++        let mut duplicate = whole.clone();
++        duplicate.chronicle = (0..5).map(|id| { let mut event = template.clone(); event.id = EventId(if id == 2 { 1 } else { id }); event.time = SimTime(4 - id); event }).collect::<Vec<_>>().into();
++        duplicate.chronicle[0].commitment = Some(CommitmentId(0));
++        duplicate.chronicle[4].reasons = vec![Reason { reference: ReasonRef::Event(EventId(1)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
++        duplicate.chronicle.seal(3, |_| false);
++        compare("duplicate ids and unordered causes", &duplicate);
++    }
++
+     #[test]
+     fn chronicle_source_matches_whole_oracle_and_errors() {
+diff --git a/crates/model/src/chronicle.rs b/crates/model/src/chronicle.rs
+index c9993afba..a1180d33e 100644
+--- a/crates/model/src/chronicle.rs
++++ b/crates/model/src/chronicle.rs
+@@ -58,4 +58,16 @@ impl ChronicleLog {
+     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
+     pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None } }
++    /// An ordinal view of `held(..)`, including its segment gaps and excluding retained edits to sealed events.
++    /// Construction opens each selected segment in traversal order and can panic wherever collecting `held(..)` would.
++    pub fn positional_view(&self) -> ChroniclePositionalView<'_> { ChroniclePositionalView::new(self.held(..)) }
++    /// The sequence and source semantics that `unseal(); iter()` would expose.
++    /// A directly sealed log is reconstructed from held segments; all other logs,
++    /// including shared logs over sealed bases, retain their actual resident traversal.
++    pub fn unsealed_view(&self) -> UnsealedChronicleView<'_> {
++        match self.past {
++            Past::Sealed(_) => UnsealedChronicleView::Reconstructed(self.positional_view()),
++            _ => UnsealedChronicleView::Resident(ChroniclePositionalView::from_resident(self.iter())),
++        }
++    }
+     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {
+         match index.checked_sub(self.first_recent) {
+@@ -309,4 +321,89 @@ impl ChronicleReader<'_> {
+ }
+
++/// Ordinal access to a chronicle traversal, retaining at most one decoded segment.
++/// A held traversal opens every selected segment during construction, as collecting `held(..)` does.
++pub struct ChroniclePositionalView<'a> {
++    spans: Vec<PositionalSpan<'a>>,
++    len: usize,
++    opened: Option<(usize, Vec<ChronicleEvent>)>,
++}
++
++/// Whether literal unsealing reconstructs a log or leaves its resident traversal intact.
++pub enum UnsealedChronicleView<'a> {
++    Reconstructed(ChroniclePositionalView<'a>),
++    Resident(ChroniclePositionalView<'a>),
++}
++
++struct PositionalSpan<'a> { end: usize, source: PositionalSource<'a> }
++enum PositionalSource<'a> {
++    Segment { segment: &'a SealedSegment, from: usize },
++    Resident(&'a [ChronicleEvent]),
++}
++
++impl<'a> ChroniclePositionalView<'a> {
++    fn new(held: Held<'a>) -> Self {
++        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
++        view.append(held);
++        view
++    }
++
++    fn from_resident(events: Events<'a>) -> Self {
++        let mut view = Self { spans: Vec::new(), len: 0, opened: None };
++        view.append_resident(events);
++        view
++    }
++
++    fn append(&mut self, held: Held<'a>) {
++        if let Some(base) = held.base { self.append(*base); }
++        for segment in held.segments {
++            let (from, to) = segment_offsets(segment, held.start, held.end);
++            let mut events = segment.open();
++            events.truncate(to);
++            events.drain(..from);
++            self.len += events.len();
++            self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Segment { segment, from } });
++        }
++        self.append_resident(held.resident);
++    }
++
++    fn append_resident(&mut self, events: Events<'a>) {
++        if !events.before_done {
++            self.append_slice(events.kept.as_slice());
++            self.append_slice(events.frozen.front.as_slice());
++            for chunk in events.frozen.chunks { self.append_slice(chunk); }
++            self.append_slice(events.frozen.back.as_slice());
++            if let Some(base) = events.base { self.append_resident(*base); }
++        }
++        self.append_slice(events.recent.as_slice());
++    }
++
++    fn append_slice(&mut self, events: &'a [ChronicleEvent]) {
++        if events.is_empty() { return; }
++        self.len += events.len();
++        self.spans.push(PositionalSpan { end: self.len, source: PositionalSource::Resident(events) });
++    }
++
++    /// Number of events yielded by the held traversal, which may differ from the log length.
++    pub fn len(&self) -> usize { self.len }
++    /// Whether the held traversal yields no events.
++    pub fn is_empty(&self) -> bool { self.len == 0 }
++    /// The event at a zero-based traversal ordinal, or `None` outside the traversal.
++    pub fn get(&mut self, ordinal: usize) -> Option<&ChronicleEvent> {
++        let at = self.spans.partition_point(|span| span.end <= ordinal);
++        let span = self.spans.get(at)?;
++        let offset = ordinal - if at == 0 { 0 } else { self.spans[at - 1].end };
++        match &span.source {
++            PositionalSource::Resident(events) => events.get(offset),
++            PositionalSource::Segment { segment, from } => {
++                if self.opened.as_ref().is_none_or(|(opened, _)| *opened != at) {
++                    self.opened = None;
++                    self.opened = Some((at, segment.open()));
++                }
++                self.opened.as_ref().unwrap().1.get(from + offset)
++            }
++        }
++    }
++}
++
+ #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+ pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, past: *const u8, len: usize }
+@@ -370,4 +467,7 @@ pub struct Held<'a> {
+     remaining: usize,
+ }
++fn segment_offsets(segment: &SealedSegment, start: usize, end: usize) -> (usize, usize) {
++    (start.max(segment.first) - segment.first, end.min(segment.end()) - segment.first)
++}
+ impl<'a> Iterator for Held<'a> {
+     type Item = Cow<'a, ChronicleEvent>;
+@@ -377,5 +477,5 @@ impl<'a> Iterator for Held<'a> {
+             if let Some(event) = self.opened.next() { break Some(Cow::Owned(event)); }
+             let Some(segment) = self.segments.next() else { break self.resident.next().map(Cow::Borrowed) };
+-            let (from, to) = (self.start.max(segment.first) - segment.first, self.end.min(segment.end()) - segment.first);
++            let (from, to) = segment_offsets(segment, self.start, self.end);
+             self.opened = Vec::new().into_iter();
+             let mut events = segment.open();
+@@ -445,4 +545,127 @@ mod tests {
+     }
+
++    fn compare_positional(log: &ChronicleLog) {
++        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
++        let mut view = log.positional_view();
++        assert_eq!(view.len(), expected.len());
++        assert_eq!(view.is_empty(), expected.is_empty());
++        for index in (0..=expected.len()).rev().chain(0..=expected.len()).chain([usize::MAX]) {
++            assert_eq!(view.get(index), expected.get(index), "ordinal {index}");
++        }
++    }
++
++    #[test]
++    fn positional_view_matches_held_across_storage_and_partial_shared_boundaries() {
++        compare_positional(&ChronicleLog::new());
++        let whole: ChronicleLog = vec![event(9, 0), event(1, 1), event(1, 0), event(0, 1)].into();
++        compare_positional(&whole);
++
++        let events: Vec<_> = (0..u32::try_from(CHUNK_EVENTS + 2).unwrap()).map(|id| event(id, 0)).collect();
++        let frozen = ChronicleLog::frozen(events.chunks(CHUNK_EVENTS).map(<[ChronicleEvent]>::to_vec));
++        let mut view = frozen.positional_view();
++        let expected: Vec<_> = frozen.held(..).map(Cow::into_owned).collect();
++        assert_eq!(view.len(), expected.len());
++        for index in [CHUNK_EVENTS + 1, 0, CHUNK_EVENTS - 1, CHUNK_EVENTS, CHUNK_EVENTS + 2] {
++            assert_eq!(view.get(index), expected.get(index));
++        }
++        for (index, event) in expected.iter().enumerate() { assert_eq!(view.get(index), Some(event)); }
++        let partial = ChronicleLog { first_recent: CHUNK_EVENTS - 2, past: Past::Shared(Arc::new(frozen)), recent: vec![event(3, 1)], ..ChronicleLog::default() };
++        let expected: Vec<_> = partial.held(..).map(Cow::into_owned).collect();
++        let mut view = partial.positional_view();
++        assert_eq!(view.len(), expected.len());
++        for index in [0, CHUNK_EVENTS - 3, CHUNK_EVENTS - 2, CHUNK_EVENTS - 1] { assert_eq!(view.get(index), expected.get(index)); }
++
++        let mut sealed = log(12);
++        sealed.seal(4, |event| event.id == EventId(1));
++        sealed.seal(9, |_| false);
++        sealed.kept[0].id = EventId(8);
++        sealed.kept[0].value = 999;
++        let snapshot = postcard::to_allocvec(&sealed).unwrap();
++        compare_positional(&sealed);
++        assert_ne!(sealed.reader().get(8), sealed.positional_view().get(8));
++        assert_eq!(postcard::to_allocvec(&sealed).unwrap(), snapshot);
++        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed)), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
++        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared)), recent: vec![event(2, 0)], ..ChronicleLog::default() };
++        compare_positional(&nested);
++    }
++
++    #[test]
++    fn unsealed_view_matches_literal_unseal_for_nested_shared_and_gaps() {
++        let mut sealed = log(12);
++        sealed.seal(4, |event| event.id == EventId(1));
++        sealed.seal(9, |_| false);
++        sealed.kept[0].value = 999;
++        let shared = ChronicleLog { first_recent: 6, past: Past::Shared(Arc::new(sealed.clone())), recent: vec![event(44, 0), event(44, 1)], ..ChronicleLog::default() };
++        let nested = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(shared.clone())), recent: vec![event(2, 0)], ..ChronicleLog::default() };
++        for (log, reconstructs) in [(sealed, true), (shared, false), (nested, false), (log(4), false)] {
++            let mut literal = log.clone();
++            literal.unseal();
++            let expected: Vec<_> = literal.iter().cloned().collect();
++            let mut view = match log.unsealed_view() {
++                UnsealedChronicleView::Reconstructed(view) => { assert!(reconstructs); view }
++                UnsealedChronicleView::Resident(view) => { assert!(!reconstructs); view }
++            };
++            assert_eq!(view.len(), expected.len());
++            for at in (0..=expected.len()).rev() { assert_eq!(view.get(at), expected.get(at)); }
++        }
++    }
++
++    #[test]
++    fn positional_view_matches_held_with_gaps_and_malformed_event_ids() {
++        let segments = vec![
++            SealedSegment::seal(&[event(0, 0), event(7, 1), event(7, 0)]),
++            SealedSegment::seal(&[event(5, 0), event(2, 1), event(1, 0)]),
++        ];
++        let log = ChronicleLog { first_recent: 9, past: Past::Sealed(segments), recent: vec![event(0, 1)], ..ChronicleLog::default() };
++        compare_positional(&log);
++        let shared = ChronicleLog { first_recent: 7, past: Past::Shared(Arc::new(log)), recent: vec![event(99, 0)], ..ChronicleLog::default() };
++        compare_positional(&shared);
++        let missing = ChronicleLog { first_recent: 9, past: Past::Sealed(Vec::new()), recent: vec![event(40, 0)], ..ChronicleLog::default() };
++        compare_positional(&missing);
++    }
++
++    #[test]
++    fn positional_view_opens_every_selected_segment_in_held_order_and_evicts() {
++        let mut log = log(10);
++        log.seal(3, |_| false);
++        log.seal(7, |_| false);
++        let mut view = log.positional_view();
++        assert!(view.opened.is_none());
++        assert_eq!(view.get(0), Some(&event(0, 0)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
++        assert_eq!(view.get(5), Some(&event(5, 1)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 4);
++        assert_eq!(view.get(0), Some(&event(0, 0)));
++        assert_eq!(view.opened.as_ref().unwrap().1.len(), 3);
++        let expected: Vec<_> = log.held(..).map(Cow::into_owned).collect();
++        let mut random = 17usize;
++        for _ in 0..100 {
++            random = random.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
++            let index = random % (expected.len() + 1);
++            assert_eq!(view.get(index), expected.get(index));
++        }
++
++        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
++        segments[0].compressed = Arc::from(&b"bad"[..]);
++        segments[1].events += 1;
++        let panic_text = |failure: Box<dyn std::any::Any + Send>| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap();
++        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
++        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
++        let literal = std::panic::catch_unwind(|| { let mut literal = log.clone(); literal.unseal(); }).unwrap_err();
++        let expected = panic_text(held);
++        assert_eq!(expected, panic_text(view));
++        assert_eq!(expected, panic_text(literal));
++        let Past::Sealed(segments) = &mut log.past else { unreachable!() };
++        segments[0] = SealedSegment::seal(&[event(0, 0), event(1, 1), event(2, 0)]);
++        let held = std::panic::catch_unwind(|| log.held(..).map(Cow::into_owned).collect::<Vec<_>>()).unwrap_err();
++        let view = std::panic::catch_unwind(|| { let _ = log.positional_view(); }).unwrap_err();
++        let literal = std::panic::catch_unwind(|| { let mut literal = log.clone(); literal.unseal(); }).unwrap_err();
++        let expected = panic_text(held);
++        assert_eq!(expected, panic_text(view));
++        assert_eq!(expected, panic_text(literal));
++        let partial = ChronicleLog { first_recent: 3, past: Past::Shared(Arc::new(log)), recent: Vec::new(), ..ChronicleLog::default() };
++        compare_positional(&partial);
++    }
++
+     #[test]
+     fn sealed_bulk_frames_record_size_and_match_stream_decoding() {
+diff --git a/crates/sim/src/bridge.rs b/crates/sim/src/bridge.rs
+index 3b123663c..6121e035e 100644
+--- a/crates/sim/src/bridge.rs
++++ b/crates/sim/src/bridge.rs
+@@ -834,6 +834,9 @@ impl World {
+     fn ordinary_fights(&self)->usize {self.fights.iter().filter(|fight|fight.boss.is_none()).count()}
+
++    #[cfg(test)]
+     pub(crate) fn validate_fights(&self)->Result<(),String> {self.validate_fights_with(&mut ReplayKeys::new(&self.battle))}
+-    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {self.validate_fights_with_chronicle(replays,&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_fights_with_chronicle(&self,replays:&mut ReplayKeys,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
+         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
+@@ -867,5 +870,5 @@ impl World {
+             }
+             for &id in &fight.events {
+-                if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
++                if !chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
+             }
+             let key=replays.fight_key(fight);
+@@ -881,5 +884,5 @@ impl World {
+             };
+             passed.push((key,dead));
+-            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
++            let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(chronicle.get(id.index()).expect("validated fight event").kind)==Some(ChronicleName::Death)).count();
+             if dead!=recorded {return Err("kept fight death receipts violated".into());}
+         }
+diff --git a/crates/sim/src/combat.rs b/crates/sim/src/combat.rs
+index 68523a7a8..02fea50d8 100644
+--- a/crates/sim/src/combat.rs
++++ b/crates/sim/src/combat.rs
+@@ -1117,4 +1117,11 @@ pub(crate) mod tests {
+         assert!(again.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Died {actor,..} if actor==ActorId(0))));
+         world.validate_invariants().unwrap();
++        let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++        assert_eq!(literal.validate_fights(),Ok(()));
++        assert_eq!(sealed.validate_fights_with_chronicle(&mut crate::bridge::ReplayKeys::new(&sealed.battle),&view),literal.validate_fights());
++        assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+         // A fight that passed once is resolved again when its record changes, and its death
+         // receipts are counted against the chronicle on every validation.
+diff --git a/crates/sim/src/crime.rs b/crates/sim/src/crime.rs
+index de6233eb9..a18f1d2c4 100644
+--- a/crates/sim/src/crime.rs
++++ b/crates/sim/src/crime.rs
+@@ -475,14 +475,15 @@ impl World {
+         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
+     }
+-    pub fn validate_crime(&self)->Result<(),String> {
++    pub fn validate_crime(&self)->Result<(),String> {self.validate_crime_with_len(self.chronicle.len())}
++    pub(crate) fn validate_crime_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime attempt ownership is invalid".into());}
+         if self.players.iter().any(|person|person.renown.harmed_at>self.time) {return Err("criminal mark is dated in the future".into());}
+
+         if self.crimes.attempted.iter().any(|(person,day)|person.index()>=self.players.len()||*day>self.time.day()) {return Err("crime action days are invalid".into());}
+-        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=self.chronicle.len()||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
+-        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=self.chronicle.len()||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
+-        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=self.chronicle.len()||accusation.withdrawn.is_some_and(|event|event.index()>=self.chronicle.len()) {return Err("accusation evidence references are invalid".into());}}
+-        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=self.chronicle.len() {return Err("bribe evidence references are invalid".into());}}
+-        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=self.chronicle.len() {return Err("bounty references are invalid".into());}}
++        for crime in &self.crimes.ledger {if crime.thief.index()>=self.players.len()||crime.event.index()>=chronicle_len||crime.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||crime.witnesses.iter().any(|person|person.index()>=self.players.len())||crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item} if item.index()>=self.items.len())) {return Err("crime evidence references are invalid".into());}}
++        for (index,posting) in self.crimes.postings.iter().enumerate() {if posting.id.index()!=index||posting.person.index()>=self.players.len()||posting.event.index()>=chronicle_len||posting.accusers.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("crime posting references are invalid".into());}}
++        for accusation in &self.crimes.accusations {if accusation.accuser.index()>=self.players.len()||accusation.person.index()>=self.players.len()||accusation.event.index()>=chronicle_len||accusation.withdrawn.is_some_and(|event|event.index()>=chronicle_len) {return Err("accusation evidence references are invalid".into());}}
++        for bribe in &self.crimes.bribes {if bribe.commitment.index()>=self.standing.commitments.len()||bribe.briber.index()>=self.players.len()||bribe.taker.index()>=self.players.len()||bribe.taken.index()>=chronicle_len {return Err("bribe evidence references are invalid".into());}}
++        for bounty in &self.crimes.bounties {if bounty.amount==0||bounty.payer.index()>=self.players.len()||bounty.target.index()>=self.players.len()||bounty.event.index()>=chronicle_len {return Err("bounty references are invalid".into());}}
+         Ok(())
+     }
+diff --git a/crates/sim/src/expedition.rs b/crates/sim/src/expedition.rs
+index d3e65f2c5..03f8f1fbe 100644
+--- a/crates/sim/src/expedition.rs
++++ b/crates/sim/src/expedition.rs
+@@ -440,5 +440,7 @@ impl World {
+     }
+
+-    pub(crate) fn validate_expeditions(&self)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_expeditions(&self)->Result<(),String> {self.validate_expeditions_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_expeditions_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let rules=self.content.expeditions;
+         if self.told.len()>usize::from(rules.told)||self.told.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("told expeditions exceed their budget or are out of order".into());}
+@@ -465,5 +467,5 @@ impl World {
+                         Logged::Fight {fight,place,monster,..}=>fight.0<self.fight_count&&place.index()<self.locations.len()&&monster.index()<self.content.monsters.len(),
+                         // What happened to people of two outings at once is stamped with the first's and is a line in both.
+-                        Logged::Event {event,..}=>self.chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
++                        Logged::Event {event,..}=>chronicle.get(event.index()).is_some_and(|recorded|recorded.time==entry.time&&recorded.expedition.is_some()&&recorded.actors.iter().any(|actor|expedition.members.contains(actor))),
+                     };
+                     if !sound||entry.time<expedition.started||expedition.ended.is_some_and(|ended|entry.time>ended) {return Err("expedition log entry violated".into());}
+diff --git a/crates/sim/src/expedition/tests.rs b/crates/sim/src/expedition/tests.rs
+index 6d6272c51..8a1309f4a 100644
+--- a/crates/sim/src/expedition/tests.rs
++++ b/crates/sim/src/expedition/tests.rs
+@@ -48,4 +48,12 @@ fn an_outing_is_exactly_one_expedition_with_its_entries_in_order() {
+     assert!(open.open()&&open.detail.is_some()&&open.returned().next().is_none());
+     world.validate_invariants().unwrap();
++    assert!(open.detail.as_ref().unwrap().log.iter().any(|entry|matches!(entry.what,Logged::Event {..})));
++    let mut sealed=world.clone();sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++    let mut literal=sealed.clone();literal.chronicle.unseal();
++    let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++    let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++    assert_eq!(literal.validate_expeditions(),Ok(()));
++    assert_eq!(sealed.validate_expeditions_with_chronicle(&view),literal.validate_expeditions());
++    assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+     // Something found on it, so that it is worth keeping once it is over.
+     world.expeditions[0].tally.finds=1;
+diff --git a/crates/sim/src/life.rs b/crates/sim/src/life.rs
+index 1282d77ba..c6a189066 100644
+--- a/crates/sim/src/life.rs
++++ b/crates/sim/src/life.rs
+@@ -96,8 +96,8 @@ impl World {
+     /// What daily life shows of a place to someone standing in it.
+     pub(crate) fn observe_life_here(&self,player:&Player)->LocalLife {LocalLife {weather:self.weather,waters:self.observe_waters(player),market:self.observe_market(player),housing:self.observe_housing(player),stations:self.observe_stations(player),leisure:self.observe_leisure_here(player),care:self.observe_care_here(player),game:self.observe_game(player),counters:self.observe_counters_here(player),tavern:self.observe_tavern_here(player),songs:self.observe_songs_here(player),soup_kitchens:self.observe_soup_kitchens(player)}}
+-    pub(crate) fn validate_life(&self)->Result<(),String> {
+-        self.validate_making()?;
++    pub(crate) fn validate_life_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
++        self.validate_making_with_len(chronicle.len())?;
+         self.validate_crafting()?;
+-        self.validate_larder()?;
++        self.validate_larder_with_len(chronicle.len())?;
+         self.validate_sittings()?;
+         self.validate_cook_offs()?;
+@@ -108,5 +108,5 @@ impl World {
+         self.validate_taverns()?;
+         self.validate_apothecary()?;
+-        self.validate_lots()?;
++        self.validate_lots_with_len(chronicle.len())?;
+         self.validate_garden_state()?;
+         self.validate_medicine()?;
+@@ -116,7 +116,7 @@ impl World {
+         self.validate_houses()?;
+         self.validate_bad_servings()?;
+-        self.validate_patronage()?;
++        self.validate_patronage_with_len(chronicle.len())?;
+         self.validate_whimsy()?;
+-        self.validate_leisure()
++        self.validate_leisure_with_chronicle(chronicle)
+     }
+ }
+diff --git a/crates/sim/src/life/larder.rs b/crates/sim/src/life/larder.rs
+index bafe9639e..54d1714a5 100644
+--- a/crates/sim/src/life/larder.rs
++++ b/crates/sim/src/life/larder.rs
+@@ -181,5 +181,7 @@ impl World {
+     /// What grows wild in the place, and the waters hidden in it.
+     pub(crate) fn explore_larder(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.explore_waters(player,location,episode);}
+-    pub(crate) fn validate_larder(&self)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_larder(&self)->Result<(),String> {self.validate_larder_with_len(self.chronicle.len())}
++    pub(crate) fn validate_larder_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         for player in &self.players {
+             let pantry=&player.larder.pantry;
+@@ -192,5 +194,5 @@ impl World {
+             // Remembered meals are dishes of the pack told in the chronicle, with no gap before the oldest and no memory twice.
+             let remembered=&player.larder.remembered;
+-            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=self.chronicle.len())
++            if remembered.windows(2).any(|pair|pair[0].is_none()&&pair[1].is_some())||remembered.iter().flatten().any(|meal|meal.dish.index()>=self.content.items.len()||meal.event.index()>=chronicle_len)
+                 ||remembered.iter().flatten().enumerate().any(|(at,meal)|remembered.iter().flatten().skip(at+1).any(|other|(other.dish,other.memory)==(meal.dish,meal.memory))) {return Err("remembered meals violated".into());}
+         }
+diff --git a/crates/sim/src/life/leisure.rs b/crates/sim/src/life/leisure.rs
+index 21b30be59..41d0c607a 100644
+--- a/crates/sim/src/life/leisure.rs
++++ b/crates/sim/src/life/leisure.rs
+@@ -683,9 +683,11 @@ impl World {
+     }
+
+-    pub(crate) fn validate_leisure(&self)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_leisure(&self)->Result<(),String> {self.validate_leisure_with_chronicle(&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_leisure_with_chronicle(&self,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let content=&self.content;
+         for player in &self.players {
+             let leisure=&player.nerve.leisure;
+-            self.validate_nerve(player.id)?;
++            self.validate_nerve_with_chronicle(player.id,chronicle)?;
+             if leisure.recent.len()>RECENT_PASTIMES||leisure.recent.iter().any(|had|had.pastime.index()>=content.pastimes.len()||had.day>self.time.day()) {return Err("remembered pastimes violated".into());}
+             if leisure.earning.windows(2).any(|pair|pair[0].rule>=pair[1].rule)||leisure.earning.iter().any(|entry|usize::from(entry.rule)>=content.lifestyles.len()||entry.last_day>self.time.day()) {return Err("lifestyle counts violated".into());}
+diff --git a/crates/sim/src/life/lots.rs b/crates/sim/src/life/lots.rs
+index deae565f2..b0b7bb75d 100644
+--- a/crates/sim/src/life/lots.rs
++++ b/crates/sim/src/life/lots.rs
+@@ -193,6 +193,6 @@ impl World {
+         }
+     }
+-    pub(crate) fn validate_lots(&self)->Result<(),String> {
+-        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=self.chronicle.len()||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
++    pub(crate) fn validate_lots_with_len(&self,chronicle_len:usize)->Result<(),String> {
++        if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=chronicle_len||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}
+         for player in &self.players {
+             let lots=&player.larder.lots;
+diff --git a/crates/sim/src/life/making.rs b/crates/sim/src/life/making.rs
+index 9f73b0281..20843be2c 100644
+--- a/crates/sim/src/life/making.rs
++++ b/crates/sim/src/life/making.rs
+@@ -175,5 +175,7 @@ impl World {
+     /// The chests a search of the place may find, and whatever else lies about it.
+     pub(crate) fn explore_making(&mut self,player:PlayerId,location:LocationId,episode:EpisodeId) {self.search_place(player,location,episode);}
+-    pub(crate) fn validate_making(&self)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_making(&self)->Result<(),String> {self.validate_making_with_len(self.chronicle.len())}
++    pub(crate) fn validate_making_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         for player in &self.players {
+             let known=&player.making.recipes;
+@@ -182,9 +184,9 @@ impl World {
+             // What family handed down is a known home recipe, once each, told in the chronicle, within the bound.
+             let handed=&player.making.handed;
+-            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=self.chronicle.len()
++            if handed.len()>MAX_HANDED_DOWN||handed.iter().enumerate().any(|(at,entry)|entry.hands==0||entry.from.index()>=self.players.len()||entry.event.index()>=chronicle_len
+                 ||known.binary_search(&entry.recipe).is_err()||!self.content.home_recipe(&self.content.recipes[entry.recipe.index()])||handed[..at].iter().any(|earlier|earlier.recipe==entry.recipe)) {return Err("handed-down recipes violated".into());}
+         }
+         if self.chests.len()!=self.content.chests.len()||self.chests.iter().any(|chest|chest.opened_by.is_some_and(|finder|finder.index()>=self.players.len())) {return Err("chest state violated".into());}
+-        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=self.chronicle.len()||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
++        if self.batches.iter().any(|batch|batch.owner.index()>=self.players.len()||batch.recipe.index()>=self.content.recipes.len()||batch.at.index()>=self.locations.len()||!(1..=5).contains(&batch.grade)||batch.reach>1000||(batch.cask&&!self.content.recipes[batch.recipe.index()].needs_cask)||batch.vintage.is_some_and(|event|event.index()>=chronicle_len||!self.content.recipes[batch.recipe.index()].ages)) {return Err("batch state violated".into());}
+         self.validate_apprenticeships()
+     }
+diff --git a/crates/sim/src/life/nerve.rs b/crates/sim/src/life/nerve.rs
+index 02ee771a6..c3ea4899b 100644
+--- a/crates/sim/src/life/nerve.rs
++++ b/crates/sim/src/life/nerve.rs
+@@ -602,4 +602,12 @@ mod tests {
+         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)));
+         world.ledger.validate(&world.ledger_holdings()).unwrap();
++        let mut sealed=world.clone();
++        sealed.chronicle.seal(sealed.chronicle.len(), |_| false);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        let a2_model::chronicle::UnsealedChronicleView::Reconstructed(view)=sealed.chronicle.unsealed_view() else {panic!("directly sealed")};
++        let view=crate::world::ValidationChronicle::reconstructed(&sealed.chronicle,view);
++        assert_eq!(literal.validate_nerve(P),Ok(()));
++        assert_eq!(sealed.validate_nerve_with_chronicle(P,&view),literal.validate_nerve(P));
++        assert_eq!(sealed.validate_invariants_batch(),literal.validate_invariants());
+     }
+     #[test]
+@@ -739,12 +747,14 @@ impl World {
+
+ impl World {
+-    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {
++    #[cfg(test)]
++    pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {self.validate_nerve_with_chronicle(id,&crate::world::ValidationChronicle::resident(&self.chronicle))}
++    pub(crate) fn validate_nerve_with_chronicle(&self,id:PlayerId,chronicle:&crate::world::ValidationChronicle<'_>)->Result<(),String> {
+         let player=&self.players[id.index()];let course=&player.nerve.course;
+         if !self.content.nerve.levels.is_empty()&&player.nerve.stress>100 {return Err("stress leaves its 0..100 scale".into());}
+         if course.armed&!31!=0||course.highest>5||course.dungeon_strain_remainder>=60_000||course.marks.len()>self.content.nerve_entries.len()*3||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
+-        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||self.chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
+-        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=self.chronicle.len()||loss.supported.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
++        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
++        if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=chronicle.len()||loss.supported.is_some_and(|event|event.index()>=chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
+         for line in &course.recent {if line.minute>self.time.0||line.cause.is_some_and(|cause|cause.index()>=self.content.stress_causes.len()) {return Err("nerve ledger names an unknown source or future time".into());}}
+-        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=self.chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
++        for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
+         Ok(())
+     }
+diff --git a/crates/sim/src/life/patronage.rs b/crates/sim/src/life/patronage.rs
+index 8219edcfc..27c2f3c44 100644
+--- a/crates/sim/src/life/patronage.rs
++++ b/crates/sim/src/life/patronage.rs
+@@ -205,5 +205,5 @@ impl World {
+     /// than today; the reviews ascend by town and keeper, one a keeper on a board, at towns,
+     /// with stars of 1 to 5 and an event that tells them.
+-    pub(crate) fn validate_patronage(&self) -> Result<(), String> {
++    pub(crate) fn validate_patronage_with_len(&self,chronicle_len:usize)-> Result<(), String> {
+         let state = &self.patronage;
+         let today = self.time.day();
+@@ -212,5 +212,5 @@ impl World {
+         }
+         if state.reviews.windows(2).any(|pair| (pair[0].town, pair[0].keeper) >= (pair[1].town, pair[1].keeper)) || state.reviews.iter().any(|review| review.keeper.index() >= self.players.len() || review.critic.index() >= self.players.len()
+-            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= self.chronicle.len() || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
++            || !(1..=5).contains(&review.stars) || review.day > today || review.event.index() >= chronicle_len || self.content.locations.get(review.town.index()).is_none_or(|place| place.kind != a2_content::LocationKind::Town)) {
+             return Err("a review on a notice board is out of order or names what the world has not".into());
+         }
+diff --git a/crates/sim/src/tests.rs b/crates/sim/src/tests.rs
+index 6356b599b..9c8b21210 100644
+--- a/crates/sim/src/tests.rs
++++ b/crates/sim/src/tests.rs
+@@ -733,6 +733,159 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
+     assert_eq!(restored.standing.commitments.get(0).expect("commitment ID is valid").receipt,Some(receipt));
+     restored.validate_invariants().unwrap();
++    let compare=|label:&str, candidate:&World| {
++        let mut literal=candidate.clone();
++        literal.chronicle.unseal();
++        assert_eq!(candidate.validate_invariants_batch(),literal.validate_invariants(),"{label}");
++    };
++    let mut valid=world.clone();
++    valid.chronicle.seal(valid.chronicle.len(), |_| true);
++    compare("valid sealed",&valid);
++    let mut sparse=world.clone();
++    sparse.chronicle.seal(sparse.chronicle.len(), |_| false);
++    assert_eq!(sparse.validate_invariants_batch(),Ok(()));
++    compare("valid sealed with no resident events",&sparse);
++    let mut retained=valid.clone();
++    retained.chronicle[receipt.index()].actors.clear();
++    compare("retained edit",&retained);
++    let mut shared=retained.clone();
++    shared.chronicle=shared.chronicle.copy();
++    compare("shared retained edit",&shared);
++    let mut bad_cause=world.clone();
++    bad_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
++    bad_cause.chronicle.seal(bad_cause.chronicle.len(), |_| true);
++    let mut bad_event_cause=world.clone();
++    bad_event_cause.chronicle[receipt.index()+1].reasons[0].reference=ReasonRef::Event(later);
++    bad_event_cause.chronicle.seal(bad_event_cause.chronicle.len(), |_| false);
+     world.standing.commitments.get_mut(0).expect("commitment remains mutable").receipt=Some(later);
+     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
++    let mut sealed=world.clone();
++    sealed.chronicle.seal(sealed.chronicle.len(), |_| true);
++    let mut literal=sealed.clone();
++    literal.chronicle.unseal();
++    assert_eq!(literal.validate_invariants(), Err("commitment receipt index disagrees with chronicle".into()));
++    assert_eq!(sealed.validate_invariants_batch(), literal.validate_invariants(), "batch must match literal unseal");
++    compare("invalid cause",&bad_cause);
++    let mut competing=bad_cause.clone();
++    competing.standing.commitments.get_mut(0).unwrap().receipt=Some(later);
++    let mut competing_literal=competing.clone();competing_literal.chronicle.unseal();
++    assert_eq!(competing_literal.validate_invariants(),Err("chronicle commitment cause has no earlier receipt".into()));
++    compare("cause precedes bad receipt",&competing);
++    compare("future event cause",&bad_event_cause);
++    let mut shared_bad=bad_cause.clone();
++    shared_bad.chronicle=shared_bad.chronicle.copy();
++    compare("shared invalid cause",&shared_bad);
++    let mut gap=world.clone();
++    let template=gap.chronicle[0].clone();
++    gap.chronicle=(0..9).map(|id| {let mut event=template.clone();event.id=EventId(if id==3 {5}else{id});event.time=SimTime(id);event}).collect::<Vec<_>>().into();
++    gap.chronicle.seal(3, |_| false);
++    gap.chronicle.seal(6, |_| false);
++    compare("segment gap",&gap);
++}
++
++#[test]
++fn reconstructed_causal_validation_matches_literal_unseal() {
++    let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
++    let template_id=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
++    let template=world.chronicle[template_id.index()].clone();
++    world.chronicle=(0..12).map(|id| {
++        let mut event=template.clone();event.id=EventId(id);event.time=SimTime::ZERO;
++        event.reasons=if id>=5 {vec![Reason {reference:ReasonRef::Event(EventId(if id%2==0 {0}else{4})),weight:1000}]}else{Vec::new()};event
++    }).collect::<Vec<_>>().into();
++    let compare=|label:&str, candidate:&World, expected:Result<(),String>| {
++        assert_eq!(candidate.validate_invariants(),expected,"{label}: ordinary");
++        let mut sealed=candidate.clone();
++        sealed.chronicle.seal(4, |_| false);sealed.chronicle.seal(8, |_| false);sealed.chronicle.seal(12, |_| false);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        assert_eq!(literal.validate_invariants(),expected,"{label}: literal");
++        assert_eq!(sealed.validate_invariants_batch(),expected,"{label}: batch");
++        let mut shared=sealed.clone();shared.chronicle=shared.chronicle.copy();
++        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
++        assert_eq!(shared.validate_invariants_batch(),shared_literal.validate_invariants(),"{label}: shared no-op");
++        assert_eq!(shared.validate_invariants_batch(),shared.validate_invariants(),"{label}: shared ordinary");
++    };
++    compare("alternating segments and equal times",&world,Ok(()));
++    let cause_error=|cause|Err(format!("chronicle `intention-change` event 6 cites cause {cause} without permission or a strictly earlier receipt"));
++    let mut future=world.clone();future.chronicle[6].reasons[0].reference=ReasonRef::Event(EventId(7));
++    compare("future cause",&future,cause_error(7));
++    let mut missing=world.clone();missing.chronicle[6].reasons[0].reference=ReasonRef::Event(EventId(u32::MAX));
++    compare("missing cause",&missing,cause_error(u32::MAX));
++    let mut time=world.clone();time.chronicle[0].time=SimTime(1);
++    compare("later source time",&time,Err("chronicle `intention-change` event 6 cites cause 0 without permission or a strictly earlier receipt".into()));
++    let mut too_many=world.clone();too_many.chronicle[6].reasons=vec![Reason {reference:ReasonRef::Event(EventId(0)),weight:1000};9];
++    compare("cause limit",&too_many,Err("chronicle has more than eight direct causes".into()));
++    let mut identity=future.clone();identity.chronicle[2].id=EventId(99);
++    compare("identity precedes cause",&identity,Err("chronicle identity or actor reference violated".into()));
++    let mut cause_first=future.clone();cause_first.chronicle[9].id=EventId(99);
++    compare("cause precedes identity",&cause_first,cause_error(7));
++}
++
++#[test]
++fn reconstructed_player_references_match_literal_and_shared_validation() {
++    let mut content=persistent_plan_fixture();
++    content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:256});
++    for name in ["near-death","wealth-loss"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:shipped_schema(name),consequences:shipped_consequences(name)});}
++    let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
++    let who=PlayerId(0);let place=LocationId(0);
++    let career=world.record(Receipt::CareerChange {who,career:CareerId(0)},place);
++    let wrong=world.record(Receipt::WrongBeliefUse {user:who,what:crate::FactKey {kind:FactKindId(0),a:0,b:0},actual:1,believed:0},place);
++    let goal=world.record(Receipt::GoalAdopted {seeker:who,goal:GoalKindId(0)},place);
++    let intention=world.record(Receipt::IntentionChange {planner:who,active:1,method:Some(MethodId(0))},place);
++    let harm=world.record(Receipt::MisinformationHarm {victim:who,damage:1},place);
++    let shock=world.record(Receipt::NearDeath {survivor:who,hp_share:1},place);
++    world.career_events[0]=Some(career);world.goal_events[0][0]=Some((GoalKindId(0),goal));
++    world.players[0].mind.goals.push(GoalStatus {kind:GoalKindId(0),origin:GoalOrigin::Career(CareerId(0)),target:0,priority:0,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
++    world.players[0].mind.intention=Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:Default::default(),last_step_at:SimTime::ZERO,assumptions:Default::default(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Default::default()}).into();
++    world.players[0].mind.intention.record_adoption(intention);
++    world.players[0].mind.recent_shock=Some(ShockStatus {event:shock,time:SimTime::ZERO});
++    world.players[0].activity=Some(crate::state::Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime::ZERO,ends:SimTime(30),attribution:crate::state::EpisodeAttribution {known:true,injured:true,harm:Some(harm),wrong_belief_causes:vec![wrong]},expedition:None});
++    let compare=|label:&str,candidate:&World,expected:Result<(),String>| {
++        assert_eq!(candidate.validate_invariants(),expected,"{label}: ordinary");
++        let mut sealed=candidate.clone();
++        sealed.chronicle.seal(2, |_| true);sealed.chronicle.seal(4, |_| true);sealed.chronicle.seal(6, |_| true);
++        let mut literal=sealed.clone();literal.chronicle.unseal();
++        assert_eq!(literal.validate_invariants(),expected,"{label}: literal");
++        assert_eq!(sealed.validate_invariants_batch(),expected,"{label}: batch");
++        let mut shared=sealed.clone();shared.chronicle=shared.chronicle.copy();
++        let mut shared_literal=shared.clone();shared_literal.chronicle.unseal();
++        assert_eq!(shared.validate_invariants_batch(),shared_literal.validate_invariants(),"{label}: shared literal");
++        assert_eq!(shared.validate_invariants_batch(),shared.validate_invariants(),"{label}: shared ordinary");
++    };
++    compare("valid references in three segments",&world,Ok(()));
++    let mut duplicate=world.clone();duplicate.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes.push(wrong);
++    compare("duplicate referenced position",&duplicate,Ok(()));
++    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),EventId(u32::MAX)));
++    compare("missing goal",&invalid,Err("active goal event references violated".into()));
++    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),career));
++    compare("wrong goal kind",&invalid,Err("active goal event references violated".into()));
++    let mut invalid=world.clone();invalid.chronicle[goal.index()].value=1;
++    compare("wrong goal value",&invalid,Err("active goal event references violated".into()));
++    let mut invalid=world.clone();invalid.chronicle[goal.index()].actors=vec![PlayerId(1)];
++    compare("wrong goal actor",&invalid,Err("active goal event references violated".into()));
++    let mut invalid=world.clone();invalid.career_events[0]=Some(goal);
++    compare("wrong career kind",&invalid,Err("player 0 career event does not name their career change".into()));
++    let mut invalid=world.clone();invalid.players[0].mind.intention.record_adoption(goal);
++    compare("wrong intention kind",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",goal.0)));
++    let mut invalid=world.clone();invalid.chronicle[intention.index()].second=Some(1);
++    compare("wrong intention method",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",intention.0)));
++    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes=vec![goal];
++    compare("wrong attribution kind",&invalid,Err("episode attribution violated".into()));
++    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.wrong_belief_causes=vec![wrong;10_000];
++    compare("oversized attribution",&invalid,Err("episode attribution violated".into()));
++    invalid.money_initial+=1;
++    compare("ledger before oversized attribution",&invalid,Err("money conservation violated".into()));
++    let mut invalid=world.clone();invalid.players[0].activity.as_mut().unwrap().attribution.harm=Some(wrong);
++    compare("wrong harm kind",&invalid,Err("episode attribution violated".into()));
++    let mut invalid=world.clone();invalid.chronicle[harm.index()].actors=vec![PlayerId(1)];
++    compare("wrong harm actor",&invalid,Err("episode attribution violated".into()));
++    let mut invalid=world.clone();invalid.players[0].mind.recent_shock.as_mut().unwrap().time=SimTime(1);
++    compare("wrong shock time",&invalid,Err("own shock reference violated".into()));
++    let mut invalid=world.clone();invalid.goal_events[0][0]=Some((GoalKindId(0),career));invalid.career_events[0]=Some(goal);
++    compare("goal before career",&invalid,Err("active goal event references violated".into()));
++    let mut invalid=world.clone();invalid.players[0].mind.intention.record_adoption(goal);invalid.goal_events[0][0]=Some((GoalKindId(0),career));
++    compare("intention before goal",&invalid,Err(format!("player 0 current decision event {} does not match their active intention",goal.0)));
++    let mut invalid=world.clone();invalid.chronicle[wrong.index()].id=EventId(99);invalid.goal_events[0][0]=Some((GoalKindId(0),career));
++    compare("chronicle before player",&invalid,Err("chronicle identity or actor reference violated".into()));
++    let mut invalid=world.clone();invalid.money_initial+=1;invalid.goal_events[0][0]=Some((GoalKindId(0),career));
++    compare("ledger before player",&invalid,Err("money conservation violated".into()));
+ }
+
+diff --git a/crates/sim/src/violence.rs b/crates/sim/src/violence.rs
+index af665cc13..d70fddffc 100644
+--- a/crates/sim/src/violence.rs
++++ b/crates/sim/src/violence.rs
+@@ -289,9 +289,9 @@ impl World {
+
+     pub(crate) fn violence_holds_stress(&self,person:PlayerId)->bool {self.violence.guilt.binary_search(&person).is_ok()}
+-    pub(crate) fn validate_violence(&self)->Result<(),String> {
++    pub(crate) fn validate_violence_with_len(&self,chronicle_len:usize)->Result<(),String> {
+         let mut episodes:Vec<_>=self.violence.fights.iter().map(|fight|fight.episode).collect();episodes.sort();
+         if episodes.windows(2).any(|pair|pair[0]==pair[1]) {return Err("duplicate player violence episode".into());}
+         if self.violence.fights.windows(2).any(|pair|pair[0].fight>=pair[1].fight)||self.violence.guilt.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("player violence history or guilt ordering violated".into());}
+-        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=self.chronicle.len()||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
++        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=chronicle_len||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
+         if let Some(pending)=&self.violence.pending {if pending.battle.pair[0]>=pending.battle.pair[1]||pending.battle.pair.iter().any(|person|person.index()>=self.players.len()||!self.players[person.index()].is_alive())||!self.pending_battle.as_ref().is_some_and(|battle|battle.episode==pending.battle.episode&&battle.party==pending.battle.pair) {return Err("pending player fight is inconsistent".into());}}
+         Ok(())
+diff --git a/crates/sim/src/world.rs b/crates/sim/src/world.rs
+index 417feae4e..92c2e1f7d 100644
+--- a/crates/sim/src/world.rs
++++ b/crates/sim/src/world.rs
+@@ -14,4 +14,37 @@ use crate::rng::{stream,RngTag};
+ pub use crate::state::*;
+
++pub(crate) struct ValidationChronicle<'a> {
++    log: &'a a2_model::chronicle::ChronicleLog,
++    reconstructed: Option<std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>>,
++}
++impl<'a> ValidationChronicle<'a> {
++    pub(crate) fn resident(log: &'a a2_model::chronicle::ChronicleLog) -> Self { Self { log, reconstructed: None } }
++    pub(crate) fn reconstructed(log: &'a a2_model::chronicle::ChronicleLog, view: a2_model::chronicle::ChroniclePositionalView<'a>) -> Self { Self { log, reconstructed: Some(std::cell::RefCell::new(view)) } }
++    pub(crate) fn len(&self) -> usize { self.reconstructed.as_ref().map_or_else(|| self.log.len(), |view| view.borrow().len()) }
++    pub(crate) fn get(&self, index: usize) -> Option<std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> {
++        match &self.reconstructed { Some(view) => view.borrow_mut().get(index).cloned().map(std::borrow::Cow::Owned), None => self.log.get(index).map(std::borrow::Cow::Borrowed) }
++    }
++    fn is_sealed(&self) -> bool { self.reconstructed.is_none() && self.log.is_sealed() }
++    fn first_recent(&self) -> usize { if self.reconstructed.is_some() { 0 } else { self.log.first_recent() } }
++    fn kept_in_order(&self) -> bool { self.reconstructed.is_some() || self.log.kept_in_order() }
++    fn resident_from(&self, from: usize) -> Box<dyn Iterator<Item=std::borrow::Cow<'_, a2_model::state::ChronicleEvent>> + '_> {
++        match &self.reconstructed {
++            Some(_) => Box::new(self.log.held(..).skip(from)),
++            None => Box::new(self.log.resident_from(from).map(std::borrow::Cow::Borrowed)),
++        }
++    }
++}
++
++#[derive(Clone,Copy)]
++struct PlayerEvent {
++    id:EventId, time:SimTime, kind:ChronicleKindId, first_actor:Option<PlayerId>, single_actor:bool,
++    value:i32, second:Option<i32>,
++}
++impl From<&a2_model::state::ChronicleEvent> for PlayerEvent {
++    fn from(event:&a2_model::state::ChronicleEvent)->Self {
++        Self {id:event.id,time:event.time,kind:event.kind,first_actor:event.actors.first().copied(),single_actor:event.actors.len()==1,value:event.value,second:event.second}
++    }
++}
++
+ pub const SAVE_FORMAT:u32=83;
+ /// The chronicle value of a thing changing hands, which says where it went: to someone
+@@ -967,4 +1000,15 @@ impl World {
+     }
+     pub fn validate_invariants(&self)->Result<(),String> {self.validate_invariants_after(&mut ChronicleChecked::default())}
++    /// Validate the result of literal chronicle unsealing without retaining all events.
++    /// Shared and other unseal-noop histories use ordinary validation unchanged.
++    pub fn validate_invariants_batch(&self)->Result<(),String> {
++        match self.chronicle.unsealed_view() {
++            a2_model::chronicle::UnsealedChronicleView::Resident(_) => self.validate_invariants(),
++            a2_model::chronicle::UnsealedChronicleView::Reconstructed(view) => {
++                let chronicle=ValidationChronicle::reconstructed(&self.chronicle,view);
++                self.validate_invariants_from(ChronicleChecked::default(),&chronicle).map(|_| ())
++            }
++        }
++    }
+     /// `validate_invariants` for a caller that validated this world before, with `checked`,
+     /// and has only appended to its chronicle since, as a checkpoint writer following one world
+@@ -973,5 +1017,5 @@ impl World {
+     pub fn validate_invariants_after(&self,checked:&mut ChronicleChecked)->Result<(),String> {
+         let from=std::mem::take(checked);
+-        let reached=self.validate_invariants_from(from)?;
++        let reached=self.validate_invariants_from(from,&ValidationChronicle::resident(&self.chronicle))?;
+         *checked=reached;
+         Ok(())
+@@ -1018,10 +1062,10 @@ impl World {
+         Ok(())
+     }
+-    fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
++    fn validate_invariants_from(&self,checked:ChronicleChecked,chronicle:&ValidationChronicle<'_>)->Result<ChronicleChecked,String> {
+         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
+         self.validate_scene_presence()?;
+         self.validate_romances()?;
+-        self.validate_crime()?;
+-        self.validate_violence()?;
++        self.validate_crime_with_len(chronicle.len())?;
++        self.validate_violence_with_len(chronicle.len())?;
+         for person in &self.players {
+             let grounds=&person.mind.unproductive_training;
+@@ -1030,7 +1074,7 @@ impl World {
+                 return Err("invalid subjective training-ground memory".into());
+             }
+-            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
++            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
+             person.incidents.validate(self.content.incidents.len())?;
+-            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
++            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
+             a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
+             let presumed_limit=usize::from(self.content.tuning.presumed_limit);
+@@ -1045,11 +1089,11 @@ impl World {
+         self.tallies.validate(self.content.bosses.len())?;
+         if self.goal_events.len()!=self.players.len()||self.career_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+-        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
+-        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
++        if self.wedding_events.len()!=self.marriages.len()||self.wedding_events.iter().zip(&self.marriages).any(|(id,bond)|chronicle.get(id.index()).is_none_or(|event|event.id!=*id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Wedding)||event.value!=i32::try_from(bond.id.0).expect("marriage ids fit"))) {return Err("a marriage's wedding event does not name it".into());}
++        if self.raids.iter().any(|raid|raid.muster.is_some_and(|id|chronicle.get(id.index()).is_none_or(|event|event.id!=id||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::RaidFormed)))) {return Err("a raid's muster event does not name its forming".into());}
+         // Only receipts in the preceding prefix can justify a commitment cause.
+         // Keep its earliest time/ID pair so repeated causes do not rescan history,
+         // including when a malformed chronicle has receipts out of time order.
+         let ChronicleChecked {events:from,receipts:mut commitment_receipts,mut ahead}=checked;
+-        if from>self.chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
++        if from>chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
+         // The commitment history only grows: receipts found for commitments it did not yet hold
+         // count from when it does.
+@@ -1061,8 +1105,28 @@ impl World {
+         // Each kind's actor bounds, reckoned once rather than for each of its events.
+         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
+-        let first_recent=self.chronicle.first_recent();
+-        if from==0&&!self.chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
+-        let start=if self.chronicle.is_sealed() {from.max(first_recent)} else {from};
+-        for (index,event) in self.chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
++        let first_recent=chronicle.first_recent();
++        if from==0&&!chronicle.kept_in_order() {return Err("resident sealed chronicle events are out of order".into());}
++        let start=if chronicle.is_sealed() {from.max(first_recent)} else {from};
++        let mut player_events=chronicle.reconstructed.as_ref().map(|_| {
++            let references=||self.players.iter().enumerate().flat_map(|(index,player)| {
++                let attribution=player.activity.as_ref().into_iter().flat_map(|activity|activity.attribution.wrong_belief_causes.iter().copied().take(crate::agent::MAX_DECISION_BELIEF_USES).chain(activity.attribution.harm));
++                player.mind.intention.receipt().into_iter()
++                    .chain(self.goal_events[index].iter().flatten().map(|(_,id)|*id))
++                    .chain(self.career_events[index])
++                    .chain(player.mind.recent_shock.as_ref().map(|shock|shock.event))
++                    .chain(attribution)
++            });
++            let mut entries=Vec::with_capacity(references().count());
++            entries.extend(references().map(|id|(id,None::<PlayerEvent>)));
++            entries.sort_unstable_by_key(|(id,_)|*id);
++            entries.dedup_by_key(|(id,_)|*id);
++            entries
++        });
++        let mut player_event_at=0;
++        let mut cause_index=chronicle.reconstructed.as_ref().map(|_| {
++            assert_eq!(from,0,"reconstructed validation must start at the beginning");
++            Vec::<(EventId,SimTime)>::with_capacity(chronicle.len())
++        });
++        for (index,event) in chronicle.resident_from(from).enumerate().map(|(offset,event)|(start+offset,event)) {
+             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
+             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
+@@ -1076,9 +1140,13 @@ impl World {
+                 ReasonRef::Event(prior)=>{
+                     causes+=1;
+-                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
++                    let valid_source=|| match &cause_index {
++                        Some(entries)=>entries.get(prior.index()).is_some_and(|&(id,time)|id==*prior&&(time,id)<(event.time,event.id)),
++                        None=>chronicle.is_sealed()&&prior.index()<first_recent&&chronicle.get(prior.index()).is_none()||chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)),
++                    };
++                    if !schema.caused||prior.index()>=index||!valid_source() {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                 },
+                 ReasonRef::Commitment(prior)=>{
+                     causes+=1;
+-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
++                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!chronicle.is_sealed()&&!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                 },
+                 _=>{},
+@@ -1092,7 +1160,13 @@ impl World {
+                 }
+             }
++            if let Some(entries)=&mut cause_index {entries.push((event.id,event.time));}
++            if let Some(entries)=&mut player_events && entries.get(player_event_at).is_some_and(|(id,_)|id.index()==index) {
++                entries[player_event_at].1=Some(PlayerEvent::from(event.as_ref()));
++                player_event_at+=1;
++            }
+         }
+-        if !self.chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+-        let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
++        drop(cause_index);
++        if !chronicle.is_sealed()&&self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
++        let checked=ChronicleChecked {events:chronicle.len(),receipts:commitment_receipts,ahead};
+         self.money_conservation()?;
+         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
+@@ -1102,17 +1176,21 @@ impl World {
+         let mut condition_ends:Vec<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
+         condition_ends.sort_unstable();condition_ends.dedup();
++        let player_event=|id:EventId| match &player_events {
++            Some(entries)=>entries[entries.binary_search_by_key(&id,|(position,_)|*position).expect("player reference was collected")].1,
++            None=>chronicle.get(id.index()).as_deref().map(PlayerEvent::from),
++        };
+         for (index,p) in self.players.iter().enumerate() {
+             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
+             if let Some(id)=p.mind.intention.receipt() {
+-                let valid=self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
+-                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
++                let valid=player_event(id).is_some_and(|event|event.id==id&&event.single_actor&&event.first_actor==Some(p.id)&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
++                if !valid||p.mind.intention.as_ref().is_none_or(|intention|player_event(id).expect("validated event").second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
+             }
+             let goals=&self.goal_events[index];
+             if goals.iter().flatten().any(|(goal,id)|{
+-                self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
++                player_event(*id).is_none_or(|event|event.id!=*id||!event.single_actor||event.first_actor!=Some(p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
+                     ||!p.mind.goals.iter().any(|active|active.kind==*goal)
+             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
+                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
+-            if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
++            if self.career_events[index].is_some_and(|id|player_event(id).is_none_or(|event|event.id!=id||event.first_actor!=Some(p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
+             if let Some(activity)=&p.activity {
+                 let nominal=self.live_episodes.iter().find(|continuation|continuation.activity.id==activity.id).map_or(activity,|continuation|&continuation.activity);
+@@ -1128,5 +1206,5 @@ impl World {
+                 if p.is_alive()&&activity.ends<self.time {return Err(format!("living player {} activity {:?} ended at {} before minute {}",p.id.0,activity.action,activity.ends.0,self.time.0));}
+                 let attribution=&activity.attribution;
+-                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
++                if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!player_event(*id).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!player_event(id).is_some_and(|event|event.single_actor&&event.first_actor==Some(p.id)&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
+             }
+             if p.is_alive()!=(p.body.hp>0) {return Err("life and HP disagree".into());}
+@@ -1135,5 +1213,5 @@ impl World {
+             if p.traits.len()!=required_traits.len()||p.base_traits.len()!=required_traits.len()||required_traits.iter().any(|id|!p.traits.contains_key(id)||!p.base_traits.contains_key(id)) {return Err("player trait set incomplete".into());}
+             if p.drift_week.len()>required_traits.len()||p.drift_week.keys().chain(p.trait_drift.keys()).chain(p.pending_drift.keys()).any(|id|!required_traits.contains(id))||p.drift_week_day>self.time.day() {return Err("trait drift history violated".into());}
+-            if let Some(shock)=&p.mind.recent_shock && (!self.chronicle.get(shock.event.index()).is_some_and(|event|event.time==shock.time&&event.actors==vec![p.id]&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
++            if let Some(shock)=&p.mind.recent_shock && (!player_event(shock.event).is_some_and(|event|event.time==shock.time&&event.single_actor&&event.first_actor==Some(p.id)&&matches!(self.content.chronicle_kinds[event.kind.index()].name.as_str(),"near-death"|"wealth-loss"))||shock.time>self.time) {return Err("own shock reference violated".into());}
+             // What a person holds is checked before any limit that is read from it.
+             self.validate_conditions(p,&condition_ends)?;
+@@ -1162,4 +1240,5 @@ impl World {
+             if let Some(id)=p.raid && p.is_alive()&&!self.raids.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("raid membership violated".into());}
+         }
++        drop(player_events);
+         for (index,party) in self.parties.iter().enumerate() {
+             if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
+@@ -1184,10 +1263,10 @@ impl World {
+         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
+         let mut replays=crate::bridge::ReplayKeys::from_fingerprint(self.replay_pack_fingerprint());
+-        self.validate_fights_with(&mut replays)?;
++        self.validate_fights_with_chronicle(&mut replays,chronicle)?;
+         self.validate_boss_carry()?;
+         self.validate_work_with(&mut replays)?;
+-        self.validate_life()?;
++        self.validate_life_with_chronicle(chronicle)?;
+         self.validate_floors()?;
+-        self.validate_expeditions()?;
++        self.validate_expeditions_with_chronicle(chronicle)?;
+         self.validate_dungeon()?;
+         self.validate_fame_history()?;
+diff --git a/crates/story/src/lib.rs b/crates/story/src/lib.rs
+index 768b3a684..5dcaad5ee 100644
+--- a/crates/story/src/lib.rs
++++ b/crates/story/src/lib.rs
+@@ -21,5 +21,5 @@ pub use card::{CardPlan, Guard, OutcomeAt, Part, PlannedWhy, StageWhat};
+ pub use episode::{CardBeat, CardSegs, CardWhy, Facts, Record, Seg, Standing, plain};
+ pub use model::*;
+-pub use recognize::{EventSource, WhyNot, recognise, recognise_source};
++pub use recognize::{EventSource, WhyNot, recognise, recognise_source, recognise_source_deferred_validation};
+
+ /// Why a program was refused, or a chronicle was not one it can read.
+diff --git a/crates/story/src/recognize.rs b/crates/story/src/recognize.rs
+index f5dbf904d..a9c6fb18f 100644
+--- a/crates/story/src/recognize.rs
++++ b/crates/story/src/recognize.rs
+@@ -341,4 +341,8 @@ impl<'a> Index<'a> {
+
+     fn build_with_budget(program: &Program, events: &'a dyn EventSource, budget: usize) -> Result<Self, StoryError> {
++        Self::build_with_policy(program, events, budget, false)
++    }
++
++    fn build_with_policy(program: &Program, events: &'a dyn EventSource, budget: usize, drain_after_error: bool) -> Result<Self, StoryError> {
+         let directory = column_specs(program).count().min(budget / std::mem::size_of::<Column>());
+         let mut columns = Vec::<Column>::with_capacity(directory);
+@@ -367,36 +371,49 @@ impl<'a> Index<'a> {
+         let mut seen = HashMap::with_capacity(events.len());
+         let mut previous = None;
++        let mut first_error = None;
+         for position in 0..events.len() {
+             let event = events.event(position);
+-            let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
+-            let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
+-            let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
+-            if previous.is_some_and(|previous| previous >= (event.time, event.id)) { return Err(wrong("is not in chronicle order".into())); }
+-            if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
+-            for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
+-                match value {
+-                    None if !optional => return Err(wrong(format!("lacks `{name}`, which `{}` requires", schema.name))),
+-                    Some(value) if !fits(value, *value_type) => return Err(wrong(format!("gives `{name}` a value of the wrong type for `{}`", schema.name))),
+-                    _ => {}
++            if first_error.is_some() { continue; }
++            let result = (|| -> Result<(), StoryError> {
++                let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
++                let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
++                let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
++                if previous.is_some_and(|previous| previous >= (event.time, event.id)) { return Err(wrong("is not in chronicle order".into())); }
++                if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
++                for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
++                    match value {
++                        None if !optional => return Err(wrong(format!("lacks `{name}`, which `{}` requires", schema.name))),
++                        Some(value) if !fits(value, *value_type) => return Err(wrong(format!("gives `{name}` a value of the wrong type for `{}`", schema.name))),
++                        _ => {}
++                    }
+                 }
+-            }
+-            if !schema.caused && !event.causes.is_empty() { return Err(wrong(format!("records causes, and `{}` declares none", schema.name))); }
+-            // Only events already seen are earlier, so this is also the check that a cause is.
+-            if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
+-            if seen.insert(event.id, at).is_some() { return Err(wrong("occurs more than once".into())); }
+-            previous = Some((event.time, event.id));
+-            let start = index.causes.len();
+-            index.causes.extend_from_slice(&event.causes);
+-            index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
+-            let row = index.by_kind[usize::from(event.kind.0)].len();
+-            let from = index.columns.partition_point(|column| column.kind < event.kind);
+-            let to = index.columns.partition_point(|column| column.kind <= event.kind);
+-            for column in &mut index.columns[from..to] { column.write(row, &event, events.len(), &mut remaining); }
+-            index.by_kind[usize::from(event.kind.0)].push(at);
+-            for access in &lookups[usize::from(event.kind.0)] {
+-                let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
+-                for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
++                if !schema.caused && !event.causes.is_empty() { return Err(wrong(format!("records causes, and `{}` declares none", schema.name))); }
++                // Only events already seen are earlier, so this is also the check that a cause is.
++                if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
++                match seen.entry(event.id) {
++                    hashbrown::hash_map::Entry::Occupied(_) => return Err(wrong("occurs more than once".into())),
++                    hashbrown::hash_map::Entry::Vacant(entry) => { entry.insert(at); }
++                }
++                previous = Some((event.time, event.id));
++                let start = index.causes.len();
++                index.causes.extend_from_slice(&event.causes);
++                index.metadata.push(EventMeta { id: event.id, time: event.time, kind: event.kind, causes: start..index.causes.len() });
++                let row = index.by_kind[usize::from(event.kind.0)].len();
++                let from = index.columns.partition_point(|column| column.kind < event.kind);
++                let to = index.columns.partition_point(|column| column.kind <= event.kind);
++                for column in &mut index.columns[from..to] { column.write(row, &event, events.len(), &mut remaining); }
++                index.by_kind[usize::from(event.kind.0)].push(at);
++                for access in &lookups[usize::from(event.kind.0)] {
++                    let keys = match read(&event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
++                    for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
++                }
++                Ok(())
++            })();
++            if let Err(error) = result {
++                if !drain_after_error { return Err(error); }
++                first_error = Some(error);
+             }
+         }
++        if let Some(error) = first_error { return Err(error); }
+         index.columns.retain(|column| column.chunks.is_some() || column.groups.is_some());
+         index.ids = seen.into_iter().collect();
+@@ -864,4 +881,16 @@ pub fn recognise_source(program: &Program, events: &dyn EventSource) -> Result<V
+ }
+
++/// Recognises a source while deferring the first event validation error until every
++/// full event has been read once in ordinal order during indexing. After an error,
++/// later full events are still read but are not validated or indexed; a panic while
++/// reading them propagates instead of returning the saved error. On success,
++/// recognition may read `event_fields` as usual, whose default calls `event` again.
++/// Index allocation and earlier indexing can panic before later events are read,
++/// unlike materializing all events before recognition.
++pub fn recognise_source_deferred_validation(program: &Program, events: &dyn EventSource) -> Result<Vec<StoryMatch>, StoryError> {
++    let index = Index::build_with_policy(program, events, PROJECTION_BUDGET, true)?;
++    Ok(recognise_index(program, &index))
++}
++
+ fn recognise_index(program: &Program, index: &Index<'_>) -> Vec<StoryMatch> {
+     let mut matches = Vec::new();
+@@ -932,4 +961,63 @@ mod projection_tests {
+     use crate::tests::{Chronicle, DAY, PERSON, definition, of, pattern, person, stage};
+
++    #[test]
++    fn deferred_validation_drains_full_events_and_preserves_first_error() {
++        use std::cell::RefCell;
++        struct Traced<'a> { events: &'a [Event], calls: RefCell<Vec<(&'static str, usize)>>, panic_at: Option<usize> }
++        impl EventSource for Traced<'_> {
++            fn len(&self) -> usize { self.events.len() }
++            fn event(&self, at: usize) -> Cow<'_, Event> {
++                self.calls.borrow_mut().push(("event", at));
++                if self.panic_at == Some(at) { panic!("conversion {at}"); }
++                Cow::Borrowed(&self.events[at])
++            }
++            fn event_fields(&self, at: usize) -> Cow<'_, Event> {
++                self.calls.borrow_mut().push(("fields", at));
++                Cow::Borrowed(&self.events[at])
++            }
++        }
++        let program = Program::build(definition(vec![pattern("quarrel", vec![stage("event", &["quarrel"], &[("who", &["p"])], &[], &[])], &["p"])])).unwrap();
++        let mut log = Chronicle { program: &program, events: Vec::new() };
++        for at in 0..4 { log.add("quarrel", at, vec![Some(person(at))], &[]); }
++        fn source(events: &[Event], panic_at: Option<usize>) -> Traced<'_> { Traced { events, calls: RefCell::new(Vec::new()), panic_at } }
++        let valid = source(&log.events, None);
++        let expected = recognise(&program, &log.events).unwrap();
++        assert!(!expected.is_empty());
++        assert_eq!(recognise_source_deferred_validation(&program, &valid).unwrap(), expected);
++        let generic_valid = source(&log.events, None);
++        assert_eq!(recognise_source(&program, &generic_valid).unwrap(), expected);
++        assert_eq!(*valid.calls.borrow(), *generic_valid.calls.borrow());
++        let full_calls: Vec<_> = valid.calls.borrow().iter().filter(|(kind, _)| *kind == "event").copied().collect();
++        assert_eq!(full_calls, [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
++
++        for (case, message) in [(0, "unknown chronicle kind"), (1, "not in chronicle order"), (2, "does not give the fields"), (3, "lacks `who`"), (4, "wrong type"), (5, "declares none"), (6, "not an earlier event"), (7, "occurs more than once")] {
++            let mut invalid = log.events.clone();
++            match case {
++                0 => invalid[1].kind = KindId(u16::MAX),
++                1 => invalid[1].time = SimTime(0),
++                2 => invalid[1].values.clear(),
++                3 => invalid[1].values[0] = None,
++                4 => invalid[1].values[0] = Some(Value::Number(1)),
++                5 => invalid[1].causes.push(EventId(0)),
++                6 => { invalid[1].kind = program.kind_id("left").unwrap(); invalid[1].values.push(Some(of(4, 1))); invalid[1].causes.push(EventId(2)); }
++                7 => invalid[1].id = invalid[0].id,
++                _ => unreachable!(),
++            }
++            if case == 1 { invalid[1].id = invalid[0].id; }
++            invalid[2].kind = KindId(u16::MAX);
++            let generic = source(&invalid, None);
++            let first = recognise_source(&program, &generic).unwrap_err();
++            assert!(first.0.contains(message), "{case}: {first}");
++            assert_eq!(*generic.calls.borrow(), [("event", 0), ("event", 1)]);
++            let deferred = source(&invalid, None);
++            assert_eq!(recognise_source_deferred_validation(&program, &deferred), Err(first));
++            assert_eq!(*deferred.calls.borrow(), [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
++            let panicking = source(&invalid, Some(3));
++            let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_source_deferred_validation(&program, &panicking))).unwrap_err();
++            assert_eq!(failure.downcast_ref::<String>().map(String::as_str), Some("conversion 3"));
++            assert_eq!(*panicking.calls.borrow(), [("event", 0), ("event", 1), ("event", 2), ("event", 3)]);
++        }
++    }
++
+     #[test]
+     fn wide_scalar_alias_does_not_cache_a_nested_fact() {
+diff --git a/crates/worldlab/src/main.rs b/crates/worldlab/src/main.rs
+index 77c98df50..72ff09f36 100644
+--- a/crates/worldlab/src/main.rs
++++ b/crates/worldlab/src/main.rs
+@@ -948,4 +948,11 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
+     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
+ }
++fn recognise_held(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
++    let program=story.program()?;
++    #[allow(clippy::disallowed_types)]
++    let start=Instant::now();
++    let recognised=stories::Recognised::of_chronicle(&program,world,&world.content)?;
++    Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
++}
+ #[cfg(feature="authoring")]
+ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
+@@ -1056,5 +1063,8 @@ fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)
+
+ fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
+-    let mut measured=metrics::measure_recognised(&run.world,&run.world.content,&run.recognised);
++    run_metrics_using(run,metrics::measure_recognised(&run.world,&run.world.content,&run.recognised))
++}
++
++fn run_metrics_using(run:&MeasuredRun,mut measured:Metrics)->Result<Metrics> {
+     let elapsed=i64::try_from(run.elapsed_micros)?;
+     measured.values.insert("elapsed_micros".into(),elapsed);
+@@ -1555,15 +1565,16 @@ impl Drop for MeasuringSlot<'_> {
+ }
+ fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
++    let mut measured=a2_analysis::frozen::scoped(|| {
++        let view=run.world.chronicle.unsealed_view();
++        (run.recognised,run.recognition_micros)=recognise_held(release.packs().story(),&run.world)?;
++        let measured=metrics::measure_recognised_with_unsealed_evidence(&run.world,&run.world.content,&run.recognised,view);
++        run_metrics_using(&run,measured)
++    })?;
+     let narration=release.packs().narration();
+-    // A batch row reads the whole chronicle, which the run held sealed.
+-    run.world.chronicle.unseal();
+-    (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
+-    let mut measured=run_metrics(&run)?;
+-    // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
+     let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
+     measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
+     let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
+-    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
++    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants_batch().err()};
+     let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
+     Ok((row,message))
+@@ -1848,4 +1859,37 @@ mod tests {
+     use super::*;
+
++    #[test]
++    fn sealed_batch_reading_matches_the_whole_chronicle() {
++        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Seal {days:2},day_cap:6,output:None,..history_options("sealed-batch-parity")};
++        let release=load_input(&options).unwrap();
++        let mut run=run_with_release_progress(&options,&release,false).unwrap();
++        let sealed=run.world.clone();
++        assert!(sealed.chronicle.is_sealed()&&sealed.chronicle.resident()<sealed.chronicle.len());
++        let mut whole=run.world.clone();whole.chronicle.unseal();
++        assert_eq!(sealed.hash(),whole.hash());
++        assert_eq!(sealed.validate_invariants(),whole.validate_invariants());
++        sealed.validate_invariants().unwrap();
++        let program=release.packs().story().program().unwrap();
++        let original=stories::Recognised::of(&program,&whole,&whole.content).unwrap();
++        let streamed=stories::Recognised::of_chronicle(&program,&sealed,&sealed.content).unwrap();
++        assert_eq!(streamed.matches,original.matches);assert_eq!(streamed.counts,original.counts);
++        let lines=|stories:&stories::Recognised|stories.lines.iter().map(|line|(line.player,line.pattern,line.from,line.to,line.told.clone(),line.evidence.clone(),line.weight)).collect::<Vec<_>>();
++        assert_eq!(lines(&streamed),lines(&original));
++        let expected=metrics::measure_recognised(&whole,&whole.content,&original);
++        let actual=metrics::measure_recognised(&sealed,&sealed.content,&streamed);
++        let differences:Vec<_>=actual.values.keys().chain(expected.values.keys()).collect::<BTreeSet<_>>().into_iter().filter_map(|key| {
++            let (actual,expected)=(actual.values.get(key),expected.values.get(key));(actual!=expected).then_some((key,actual,expected))
++        }).collect();
++        assert!(differences.is_empty(),"{differences:?}");assert_eq!(actual.unavailable,expected.unavailable);
++        let narration=release.packs().narration();
++        assert_eq!(a2_analysis::fights::recollection(&sealed,&sealed.content,narration),a2_analysis::fights::recollection(&whole,&whole.content,narration));
++        run.world=sealed;
++        let (batch,_)=measure_batch_run(run,options.seed,&release).unwrap();
++        assert_eq!(batch.final_hash,a2_sim::world::hex(&whole.hash()));assert_eq!(batch.invariant_error,None);
++        for (name,value) in &expected.values {assert_eq!(batch.metrics.values.get(name),Some(value),"{name}");}
++        assert_eq!(batch.metrics.unavailable,expected.unavailable);
++        assert_eq!(batch.patterns,original.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect::<Vec<_>>());
++    }
++
+     #[test]
+     fn peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak() {
+diff --git a/docs/worldlab.md b/docs/worldlab.md
+index bc0e99eae..29740fcd8 100644
+--- a/docs/worldlab.md
++++ b/docs/worldlab.md
+@@ -573,5 +573,5 @@ kinds that happen more often than once in a hundred days for each person are com
+ leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
+ digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A batch
+-unseals the chronicle after the simulation to measure its metrics and recognise its stories; `world` and `run` leave
++reads sealed segments to measure its metrics and recognise its stories; `world` and `run` leave
+ the stories to `history`, which recognises them on load and keeps `story-log.bin` and `observations.json` bound to its
+ build and the run's final hash.

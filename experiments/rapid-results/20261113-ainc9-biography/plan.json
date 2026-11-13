@@ -503,5 +503,25 @@
       "status": "reviewed prototype not accepted; follow-up bounds collection to the existing per-player cause limit and is under test",
       "other": "no other semantic defect demonstrated in source review"
     }
+  },
+  "combined_sparse": {
+    "patch": "combined-sparse.patch",
+    "patch_sha256": "c0c037b9f1df536599c20d81f0c344dc43d30c5472ad24f6f5bb9c4d69941b0e",
+    "mechanism": "bounded sparse player-reference projection populated during the ordered reconstructed chronicle scan",
+    "memory": "on this target at most 11 entries per player before deduplication, 36 bytes per entry plus allocator overhead; the existing causal index requests 8 bytes per event",
+    "tests": "two reconstructed validation tests passed including a 10000-entry malformed attribution and competing ledger failure; six-day combined batch oracle passed",
+    "review": "independent review confirmed lookup collection and short-circuit bound; other malformed combinations and allocation failure remain untested",
+    "screen": {
+      "workload": "2000 people, 10 floors, 60-day cap, seed 601",
+      "order": [
+        "original-release",
+        "combined-sparse-release",
+        "original-release"
+      ],
+      "decision": "screen only: investigate if candidate CPU exceeds the mean original CPU by more than 1%; five alternating paired runs and a 10k peak remain required for acceptance",
+      "status": "preregistered"
+    },
+    "limitations": "full retained-edit biography parity, other validation lookup costs, 10k peak, and paired runtime gate remain open",
+    "verdict": "unaccepted prototype"
   }
 }
