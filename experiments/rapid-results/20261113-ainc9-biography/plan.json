@@ -539,6 +539,13 @@
       "limits": "one bracketing screen, not five paired runs; candidate phase marker absent so sampled peak is not a measurement-phase comparison"
     },
     "limitations": "full retained-edit biography parity, other validation lookup costs, 10k peak, and paired runtime gate remain open",
-    "verdict": "semantic fixture matched but runtime screen fails; not accepted"
+    "verdict": "semantic fixture matched but runtime screen fails; not accepted",
+    "profile": {
+      "workload": "same 2000-person seed 601 fixture",
+      "sample": "five seconds triggered when resident size crossed 800 MiB, spanning end-of-run metric extraction",
+      "observation": "3081 of 3538 main-thread samples were under measure_recognised_impl; sampled paths included chronicle storage, world snapshot byte counting, social metrics and biography inputs",
+      "limits": "one interval spanning multiple phases; counts are not a whole-run attribution or speed gate; earlier unseal and later validation are outside this interval",
+      "verdict": "trace repeated sealed reads and compare with whole-log path before changing them"
+    }
   }
 }
