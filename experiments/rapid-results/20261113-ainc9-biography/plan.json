@@ -397,7 +397,14 @@
         "tests": "5 story source, 21 retelling, 1 sealed history, 17 chronicle, and 16 story projection tests passed",
         "scope": "extends canonical post-unseal reading through story evidence times and nested event retelling, retaining ordinary and Shared reader modes",
         "limitations": "independent review, complete batch integration, biography parity and runtime gates remain open; event cloning and landmark bypass need performance review",
-        "verdict": "partial tested prototype; not accepted"
+        "verdict": "partial tested prototype; not accepted",
+        "independent_review": {
+          "correctness": "no demonstrated telling-parity defect; malformed duplicate or gapped ID telling remains unverified",
+          "ordinary_scans": "new helper clones events even for ordinary readers that previously borrowed; impact unmeasured",
+          "repeated_decode": "of_chronicle constructs a second eager unsealed view after recognition, decoding every segment again even for empty matches",
+          "landmarks": "canonical death and wedding telling bypass landmarks and may repeatedly scan; workload exposure and impact unmeasured",
+          "status": "returned for correction; no promotion"
+        }
       }
     }
   }
