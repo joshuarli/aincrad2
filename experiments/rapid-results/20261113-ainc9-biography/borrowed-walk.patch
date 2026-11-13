@@ -73,7 +73,7 @@ index e2cf95e52..29930ab1d 100644
 
  [lints]
 diff --git a/crates/model/src/chronicle.rs b/crates/model/src/chronicle.rs
-index c9993afba..8bbf38365 100644
+index c9993afba..b3f84811c 100644
 --- a/crates/model/src/chronicle.rs
 +++ b/crates/model/src/chronicle.rs
 @@ -7,6 +7,7 @@ use std::sync::Arc;
@@ -152,7 +152,7 @@ index c9993afba..8bbf38365 100644
  impl<'a> Iterator for Held<'a> {
      type Item = Cow<'a, ChronicleEvent>;
      fn next(&mut self) -> Option<Cow<'a, ChronicleEvent>> {
-@@ -444,6 +489,120 @@ mod tests {
+@@ -444,6 +489,136 @@ mod tests {
          for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
      }
 
@@ -194,6 +194,22 @@ index c9993afba..8bbf38365 100644
 +    }
 +
 +    #[test]
++    fn borrowed_walk_matches_inclusive_and_exclusive_bounds() {
++        use std::ops::Bound::{Excluded, Included};
++        let mut log = log(8);
++        log.seal(3, |_| false);
++        log.seal(6, |_| false);
++        let expected: Vec<_> = log.held(1..=5).map(Cow::into_owned).collect();
++        let mut actual = Vec::new();
++        log.walk_held(1..=5, |_, event| actual.push(event.clone()));
++        assert_eq!(actual, expected);
++        let expected: Vec<_> = log.held((Excluded(1), Included(5))).map(Cow::into_owned).collect();
++        actual.clear();
++        log.walk_held((Excluded(1), Included(5)), |_, event| actual.push(event.clone()));
++        assert_eq!(actual, expected);
++    }
++
++    #[test]
 +    fn borrowed_walk_preserves_callback_and_damaged_frame_failure_order() {
 +        let mut sealed = log(8);
 +        sealed.seal(4, |_| false);
@@ -225,7 +241,7 @@ index c9993afba..8bbf38365 100644
 +        assert_eq!(allocations[0], allocations[1]);
 +
 +        let mut oversized = event(0, 0);
-+        oversized.reasons.push(Reason { reference: ReasonRef::Consideration { id: a2_base::ids::ConsiderationId(1), name: String::with_capacity(REUSED_SEGMENT_LIMIT) }, weight: 1 });
++        oversized.actors = Vec::with_capacity(REUSED_SEGMENT_LIMIT / std::mem::size_of::<PlayerId>() + 1);
 +        let mut carried = vec![oversized];
 +        assert!(!reusable_segment(&carried));
 +        let mut ordinal = 0;
