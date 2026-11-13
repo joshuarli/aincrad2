@@ -19,28 +19,45 @@ pub fn measure(world: &World, content: &Content) -> Metrics { measure_recognised
 
 /// The low-risk town-stayers result is a population statistic, not an event pattern.
 pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
-    let Some(field)=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id))
-        .min_by_key(|location|(location.level_min,location.id)) else {return Vec::new();};
-    let mut left_town=vec![false;world.players.len()];
-    for event in world.chronicle.held(..) {
-        if event.time.day()>3&&!content.locations[event.location.index()].safe&&event.location!=field.id {
-            for actor in &event.actors {left_town[actor.index()]=true;}
+    let Some(mut stayers)=TownStayers::new(world,content) else {return Vec::new();};
+    for event in world.chronicle.held(..) {stayers.observe(&event,content);}
+    stayers.finish(world,content)
+}
+
+struct TownStayers {
+    field:a2_base::ids::LocationId,
+    left_town:Vec<bool>,
+}
+
+impl TownStayers {
+    fn new(world:&World,content:&Content)->Option<Self> {
+        let field=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id))
+            .min_by_key(|location|(location.level_min,location.id))?.id;
+        Some(Self {field,left_town:vec![false;world.players.len()]})
+    }
+
+    fn observe(&mut self,event:&a2_sim::ChronicleEvent,content:&Content) {
+        if event.time.day()>3&&!content.locations[event.location.index()].safe&&event.location!=self.field {
+            for actor in &event.actors {self.left_town[actor.index()]=true;}
         }
     }
-    let stayers:Vec<_>=world.players.iter().filter(|player|{
-        let survived_day_three=match player.life {
-            a2_sim::state::Life::Alive=>world.time.day()>3,
-            a2_sim::state::Life::Dead {at,..}=>at.day()>3,
-        };
-        survived_day_three&&(content.locations[player.body.location.index()].safe||player.body.location==field.id)
-            &&!left_town[player.id.index()]
-    }).map(|player|player.id).collect();
-    if stayers.len()<5 {return Vec::new();}
-    let Some(boldness)=content.runtime.trait_kind(TraitName::Boldness) else {return Vec::new();};
-    let risk=|player:PlayerId|u64::from(world.players[player.index()].traits[&boldness].get());
-    let group_sum:u64=stayers.iter().copied().map(risk).sum();
-    let population_sum:u64=world.players.iter().map(|player|risk(player.id)).sum();
-    if group_sum*(world.players.len() as u64)<population_sum*(stayers.len() as u64) {stayers} else {Vec::new()}
+
+    fn finish(self,world:&World,content:&Content)->Vec<PlayerId> {
+        let stayers:Vec<_>=world.players.iter().filter(|player|{
+            let survived_day_three=match player.life {
+                a2_sim::state::Life::Alive=>world.time.day()>3,
+                a2_sim::state::Life::Dead {at,..}=>at.day()>3,
+            };
+            survived_day_three&&(content.locations[player.body.location.index()].safe||player.body.location==self.field)
+                &&!self.left_town[player.id.index()]
+        }).map(|player|player.id).collect();
+        if stayers.len()<5 {return Vec::new();}
+        let Some(boldness)=content.runtime.trait_kind(TraitName::Boldness) else {return Vec::new();};
+        let risk=|player:PlayerId|u64::from(world.players[player.index()].traits[&boldness].get());
+        let group_sum:u64=stayers.iter().copied().map(risk).sum();
+        let population_sum:u64=world.players.iter().map(|player|risk(player.id)).sum();
+        if group_sum*(world.players.len() as u64)<population_sum*(stayers.len() as u64) {stayers} else {Vec::new()}
+    }
 }
 
 // Whole-population progression and present residents answer different questions:
@@ -83,8 +100,10 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
     let mut keys_taken=BTreeMap::new();let (mut keys_total,mut keys_order,mut found_again)=(0i64,0i64,0i64);
     let mut nerve_events=NerveEvents::new(world,content);
+    let mut town_stayers=TownStayers::new(world,content);
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
+        if let Some(stayers)=&mut town_stayers {stayers.observe(&event,content);}
         event_counts[event.kind.index()]+=1;
         let name=content.chronicle_kinds[event.kind.index()].name.as_str();
         if matches!(name,"moment-found"|"moment-echo") {
@@ -291,7 +310,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
     making(world,content,values);
     for (storylet,count) in &recognised.counts {values.insert(format!("story.{storylet}"),*count as i64);}
-    values.insert("town_stayers".into(),low_risk_town_stayers(world,content).len() as i64);
+    values.insert("town_stayers".into(),town_stayers.map_or(0,|stayers|stayers.finish(world,content).len()) as i64);
     let friendships:BTreeSet<_>=world.players.iter().flat_map(|player|player.relations.iter().filter(|edge|edge.friend).map(move |edge|if player.id<edge.to {(player.id,edge.to)}else{(edge.to,player.id)})).collect();
     values.insert("friendships".into(),friendships.len() as i64);
     values.insert("failed_boss_attempts".into(),*values.get("events.boss-retreat").unwrap_or(&0));
@@ -1339,6 +1358,55 @@ mod tests {
         assert_eq!(social["social.trajectory.recovered_response_minutes"],10);
         assert_eq!(whole.values["water.hidden.found"],1);
         assert_eq!(whole.values["water.hidden.sold"],1);
+    }
+
+    #[test]
+    fn town_stayers_match_measurement_across_whole_and_sealed_histories() {
+        use a2_base::ids::EventId;
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=10;content.population.cast=false;
+        let mut fields:Vec<_>=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id)).map(|location|(location.level_min,location.id)).collect();
+        fields.sort();
+        let field=fields[0].1;
+        let other=content.locations.iter().find(|location|!location.safe&&location.kind!=LocationKind::Field).unwrap().id;
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        world.time=a2_base::SimTime(8*1440);
+        let boldness=content.runtime.trait_kind(TraitName::Boldness).unwrap();
+        for (index,player) in world.players.iter_mut().enumerate() {
+            player.traits.insert(boldness,if index<6 {a2_base::Permille::ZERO} else {a2_base::Permille::ONE});
+            player.body.location=content.population.start;
+        }
+        world.players[0].body.location=field;
+        world.players[5].life=a2_sim::Life::Dead {at:a2_base::SimTime(4*1440),event:EventId(0)};
+        world.players[8].life=a2_sim::Life::Dead {at:a2_base::SimTime(3*1440),event:EventId(0)};
+        world.players[9].body.location=other;
+        let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="travel-arrived").unwrap().id;
+        for (id,day,location,actors) in [(0,3,other,vec![0]),(1,4,field,vec![0]),(2,4,other,vec![6,6,7]),(3,6,content.population.start,vec![2])] {
+            world.chronicle.push(a2_sim::ChronicleEvent {id:EventId(id),time:a2_base::SimTime(day*1440),kind,actors:actors.into_iter().map(PlayerId).collect(),location,reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
+        }
+        let check=|world:&World,content:&Content,expected:&[PlayerId]| {
+            let standalone=low_risk_town_stayers(world,content);
+            assert_eq!(standalone,expected);
+            let measured=measure(world,content);
+            assert_eq!(measured.values["town_stayers"],standalone.len() as i64);
+            measured
+        };
+        let expected:Vec<_>=(0..6).map(PlayerId).collect();
+        let whole=check(&world,&content,&expected);
+        world.chronicle.seal(2,|event|event.id==EventId(1));
+        world.chronicle.seal(3,|_|false);
+        let sealed=check(&world,&content,&expected);
+        assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
+        content.retired.push(a2_content::RetiredId::Location(field));content.retired.sort();
+        let retired=check(&world,&content,&expected[1..]);
+        world.chronicle.unseal();
+        let retired_whole=check(&world,&content,&expected[1..]);
+        assert_eq!(retired.values,retired_whole.values);assert_eq!(retired.unavailable,retired_whole.unavailable);
+        for location in &mut content.locations {if location.kind==LocationKind::Field {location.kind=LocationKind::Village;}}
+        let no_field=check(&world,&content,&[]);
+        world.chronicle.seal(3,|_|false);
+        let no_field_sealed=check(&world,&content,&[]);
+        assert_eq!(no_field.values,no_field_sealed.values);assert_eq!(no_field.unavailable,no_field_sealed.unavailable);
     }
 
     #[test]
