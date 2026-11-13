@@ -369,5 +369,14 @@
     "limitations": "16 files changed; full suite, independent review, end-to-end batch parity, memory and runtime remain unverified; cargo check reported dead-code warnings in retained wrappers",
     "verdict": "prototype only; not accepted",
     "review": "no demonstrated literal-unseal mismatch in source review; unused validator wrappers, competing failures, nested shared cases and cross-segment causes remain to be addressed or verified"
+  },
+  "combined_parity": {
+    "patch": "combined-parity.patch",
+    "patch_sha256": "d48495b041b2bd3ea3cc28173cc97fac8f9a879219c03c39246e6f2e02a5f1e7",
+    "scope": "combine the batch switch, shared-aware canonical story source and explicit batch invariant validator",
+    "validation_scan": "stream held events rather than clone every ordinal; random cause lookups use a separate decoded-segment cache",
+    "tests": "focused receipt, fight, wake, outing and whole-versus-sealed batch tests passed; 51 story tests passed on identical recognition code in its lane",
+    "limitations": "retained-edit parity for metrics and narration, nested shared story cases, competing failures, two-segment peak, integration review and runtime gates remain unverified; public model/story/simulation APIs are added",
+    "verdict": "partial integration prototype; not accepted"
   }
 }
