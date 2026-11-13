@@ -18,7 +18,7 @@ index c9993afba..5aa9070db 100644
 +    retained_checked: bool,
 +    retained_cursor: Option<(usize, usize)>,
  }
- 
+
 -impl ChronicleReader<'_> {
 +impl<'a> ChronicleReader<'a> {
 +    fn retained(&mut self, index: usize) -> Option<&'a ChronicleEvent> {
@@ -48,7 +48,7 @@ index c9993afba..5aa9070db 100644
 @@ -444,6 +464,60 @@ mod tests {
          for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
      }
- 
+
 +    fn compare_reader_with_resident(log: &ChronicleLog, indices: &[usize]) {
 +        let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
 +        let mut reader = log.reader();
