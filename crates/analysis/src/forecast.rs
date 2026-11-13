@@ -68,7 +68,7 @@ pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> {
     let Some(proposed) = content.runtime.chronicle(ChronicleName::CommitmentProposed) else { return rows.into_values().collect(); };
     let mut asked = vec![false; world.standing.commitments.len()];
     for message in &world.standing.messages {asked[message.commitment.index()] = true;}
-    for event in world.chronicle.iter().filter(|event| event.kind == proposed) {
+    for event in world.chronicle.held(..).filter(|event| event.kind == proposed) {
         let Some(promise) = event.commitment.filter(|promise| asked.get(promise.index()).copied().unwrap_or(false)) else { continue; };
         let commitment = &world.standing.commitments.get(promise.index()).expect("commitment ID is valid");
         let row = rows.get_mut(&(commitment.proposal.class(), event.second.map(band_of))).expect("every class and band has a row");
@@ -150,6 +150,9 @@ mod tests {
         assert_eq!(rows.iter().map(|row| row.proposals).sum::<u32>(), 5);
         let mut values = BTreeMap::new();
         measure(&world, &content, &mut values);
+        world.chronicle.seal(2, |_| false);world.chronicle.seal(4, |_| false);
+        assert_eq!(forecast_rows(&world, &content), rows);
+        let mut sealed = BTreeMap::new();measure(&world, &content, &mut sealed);assert_eq!(sealed, values);
         assert_eq!((values["forecast.practical.600-799.proposals"], values["forecast.practical.600-799.accepted"], values["forecast.practical.800-1000.accepted"]), (1, 0, 1));
         assert_eq!((values["forecast.social.0-199.proposals"], values["forecast.command.none.proposals"]), (2, 0));
     }
