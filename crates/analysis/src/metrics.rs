@@ -101,8 +101,10 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut keys_taken=BTreeMap::new();let (mut keys_total,mut keys_order,mut found_again)=(0i64,0i64,0i64);
     let mut nerve_events=NerveEvents::new(world,content);
     let mut town_stayers=TownStayers::new(world,content);
+    let mut significance=(!content.pastimes.is_empty()).then(||crate::history::SignificanceScores::new(world,content));
     let count_impressions=!content.impressions.is_empty()&&world.players.iter().any(|player|player.is_alive());
     for (position,event) in world.chronicle.held(..).enumerate() {
+        if let Some(scores)=&mut significance {scores.observe(&event,content);}
         if let Some(stayers)=&mut town_stayers {stayers.observe(&event,content);}
         event_counts[event.kind.index()]+=1;
         let name=content.chronicle_kinds[event.kind.index()].name.as_str();
@@ -570,7 +572,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     values.insert("home.places".into(),content.dwellings.len() as i64);
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
-    leisure(world,content,values,recognised);
+    leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()));
     nerve(world,values,nerve_events);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
@@ -836,7 +838,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
 /// their days people with one began shaken, against people without; which pastime each
 /// person favours and how many different sets of pastimes are returned to; who holds a
 /// way of life; and in how many life stories one is told.
-fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised) {
+fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised,scores:&[i64]) {
     if content.pastimes.is_empty() {return;}
     for pastime in &content.pastimes {values.insert(format!("leisure.favourite.{}",pastime.name),0);values.insert(format!("leisure.returned_to.{}",pastime.name),0);}
     for rule in &content.lifestyles {values.insert(format!("leisure.lifestyle.{}",content.traits[rule.earns.index()].name),0);}
@@ -873,7 +875,7 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
     let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
-    let lives=crate::biography::BiographyIndex::with(world,content,&crate::history::significance_scores(world,content),&recognised.lines,&[]);
+    let lives=crate::biography::BiographyIndex::with(world,content,scores,&recognised.lines,&[]);
     let (mut told,mut told_of)=(0i64,0i64);
     let mut chronicle_reader=world.chronicle.reader();
     let earned_at:Vec<_>=(0..world.chronicle.len()).map(|position|chronicle_reader.get(position).map(|event|Some(event.kind)==earned)).collect();
@@ -1295,9 +1297,17 @@ mod tests {
         }
         world.time=a2_base::SimTime(25*1440);
         let whole=measure(&world,&content);
+        let reference=|world:&World,measured:&Metrics| {
+            let mut values=measured.values.clone();
+            values.retain(|name,_|!name.starts_with("leisure."));
+            leisure(world,&content,&mut values,&Recognised::default(),&crate::history::significance_scores(world,&content));
+            assert_eq!(measured.values,values);
+        };
+        reference(&world,&whole);
         assert!(whole.values["leisure.biographies_with_lifestyle_permille"]>0);
         world.chronicle.seal(4,|event|event.id==EventId(1));world.chronicle.seal(21,|_|false);
         let sealed=measure(&world,&content);
+        reference(&world,&sealed);
         assert_eq!(sealed.values["leisure.biographies_with_lifestyle_permille"],whole.values["leisure.biographies_with_lifestyle_permille"]);
         assert_eq!(sealed.values,whole.values);assert_eq!(sealed.unavailable,whole.unavailable);
         let values=whole.values;
