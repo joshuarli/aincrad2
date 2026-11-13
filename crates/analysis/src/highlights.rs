@@ -7,7 +7,7 @@
 //! about the same object has already been told to an earlier life. Everything here is whole
 //! numbers over recorded events and an authored pack: the same chronicle always chooses the
 //! same lines.
-use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,ExpeditionId,LocationId,NerveEntryId,PlayerId,StressCauseId}};
+use a2_base::{SimTime,calibration::highlights as weigh,ids::{ChronicleKindId,EventId,ExpeditionId,LocationId,NerveEntryId,PlayerId,StressCauseId}};
 use a2_content::{Content,runtime::ChronicleName};
 use a2_sim::state::ChronicleEvent;
 use std::collections::BTreeSet;
@@ -186,6 +186,18 @@ pub fn felt_near<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,anchor:
     found.into_iter().min_by_key(|(felt,time,there)|(!*there,felt.rank(),*time,felt.event())).map(|(felt,..)|felt)
 }
 
+#[derive(Clone,Copy)]
+pub(crate) struct FeelingAnchor {pub(crate) time:SimTime,pub(crate) location:LocationId,pub(crate) expedition:Option<ExpeditionId>,pub(crate) kind:Option<ChronicleKindId>}
+impl FeelingAnchor {
+    pub(crate) fn at(position:usize,event:Option<&ChronicleEvent>)->Self {
+        match event.filter(|event|event.id.index()==position) {
+            Some(event)=>Self::from_event(event),
+            None=>Self {time:SimTime(0),location:LocationId(0),expedition:None,kind:None},
+        }
+    }
+    fn from_event(event:&ChronicleEvent)->Self {Self {time:event.time,location:event.location,expedition:event.expedition,kind:Some(event.kind)}}
+}
+
 struct FeelingPosition {id:EventId,time:SimTime,before:i32}
 struct FeelingEvent {felt:Felt,time:SimTime,location:LocationId,expedition:Option<ExpeditionId>,value:i32}
 struct PersonFeelings {positions:Vec<FeelingPosition>,feelings:Vec<FeelingEvent>,last:i32,last_time:Option<SimTime>,in_time_order:bool}
@@ -224,12 +236,12 @@ impl FeelingIndex {
         let own=&self.people[person.index()];
         felt_with_before(content,person,event,||Self::before(&own.positions,own.in_time_order,own.last,event.id,event.time))
     }
-    pub(crate) fn felt_near(&self,person:PlayerId,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
+    pub(crate) fn felt_near(&self,person:PlayerId,id:EventId,anchor:&FeelingAnchor,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
         let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
         let own=&self.people[person.index()];
         let feelings=&own.feelings;
         let (start,end)=if own.in_time_order {(feelings.partition_point(|feeling|feeling.time.0<from),feelings.partition_point(|feeling|feeling.time.0<=to))} else {(0,feelings.len())};
-        feelings[start..end].iter().filter(|feeling|feeling.felt.event()!=anchor.id&&(from..=to).contains(&feeling.time.0)&&sayable(&feeling.felt)).min_by_key(|feeling| {
+        feelings[start..end].iter().filter(|feeling|feeling.felt.event()!=id&&(from..=to).contains(&feeling.time.0)&&sayable(&feeling.felt)).min_by_key(|feeling| {
             let there=feeling.location==anchor.location||feeling.expedition.is_some()&&feeling.expedition==anchor.expedition;
             (!there,feeling.felt.rank(),feeling.time,feeling.felt.event())
         }).map(|feeling|feeling.felt)
@@ -331,12 +343,12 @@ mod tests {
                     assert_eq!(index.felt_of(&content,person,event),felt_of(&content,person,&own,event),"felt_of {person:?} {event:?}");
                     for excluded in [None,Some(StressCauseId(1)),Some(StressCauseId(2))] {
                         let sayable=|felt:&Felt|excluded.is_none()||felt.cause()!=excluded;
-                        assert_eq!(index.felt_near(person,event,sayable),felt_near(&content,person,&own,event,sayable),"felt_near {person:?} {event:?} {excluded:?}");
+                        assert_eq!(index.felt_near(person,event.id,&FeelingAnchor::from_event(event),sayable),felt_near(&content,person,&own,event,sayable),"felt_near {person:?} {event:?} {excluded:?}");
                     }
                     let calls=std::cell::RefCell::new(Vec::new());
                     let expected=felt_near(&content,person,&own,event,|felt|{calls.borrow_mut().push(felt.event());true});
                     let expected_calls=calls.replace(Vec::new());
-                    assert_eq!(index.felt_near(person,event,|felt|{calls.borrow_mut().push(felt.event());true}),expected);
+                    assert_eq!(index.felt_near(person,event.id,&FeelingAnchor::from_event(event),|felt|{calls.borrow_mut().push(felt.event());true}),expected);
                     assert_eq!(*calls.borrow(),expected_calls);
                 }
             }
@@ -355,6 +367,33 @@ mod tests {
         events[2].id=events[1].id;
         let repeated:a2_model::chronicle::ChronicleLog=events.clone().into();
         compare(&events,&repeated);
+    }
+
+    #[test]
+    fn indexed_feelings_preserve_window_place_rank_identity_and_ties() {
+        let (content,_)=world();
+        let entry=i32::from(content.nerve_entries[0].id.0);
+        let mut anchor=at(&content,10,1000,ChronicleName::BossAttempt,&[0],0,None);anchor.expedition=Some(ExpeditionId(3));
+        let relief=at(&content,11,970,ChronicleName::NerveEased,&[0],0,Some(1));
+        let mut later=at(&content,16,1090,ChronicleName::Broke,&[0],entry,Some(2));later.location=LocationId(1);later.expedition=anchor.expedition;
+        let mut tied=later.clone();tied.id=EventId(12);
+        let mut elsewhere=at(&content,13,980,ChronicleName::Broke,&[0],entry,Some(2));elsewhere.location=LocationId(1);
+        let mut before=tied.clone();before.id=EventId(14);before.time=SimTime(969);
+        let mut after=tied.clone();after.id=EventId(15);after.time=SimTime(1091);
+        let events=vec![anchor.clone(),relief,later,tied,elsewhere,before,after];
+        let log:a2_model::chronicle::ChronicleLog=events.clone().into();
+        let index=FeelingIndex::new(&content,1,&log);
+        let own=OwnEvents::new(events.iter());
+        for id in [EventId(10),EventId(12)] {
+            let mut probe=anchor.clone();probe.id=id;
+            for excluded in [None,Some(StressCauseId(2))] {
+                let sayable=|felt:&Felt|excluded.is_none()||felt.cause()!=excluded;
+                assert_eq!(index.felt_near(PlayerId(0),id,&FeelingAnchor::from_event(&probe),sayable),felt_near(&content,PlayerId(0),&own,&probe,sayable));
+            }
+        }
+        assert_eq!(index.felt_near(PlayerId(0),anchor.id,&FeelingAnchor::from_event(&anchor),|_|true).map(Felt::event),Some(EventId(12)));
+        assert_eq!(index.felt_near(PlayerId(0),anchor.id,&FeelingAnchor::from_event(&anchor),|felt|felt.cause()!=Some(StressCauseId(2))).map(Felt::event),Some(EventId(11)));
+        assert_eq!(index.felt_near(PlayerId(0),EventId(12),&FeelingAnchor::from_event(&anchor),|_|true).map(Felt::event),Some(EventId(16)));
     }
 
     #[test]

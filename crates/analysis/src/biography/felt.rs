@@ -15,13 +15,13 @@ impl Context<'_> {
     /// line that is itself a reaction, or a death, has its feeling in its own words.
     pub(super) fn felt_near(&self,player:PlayerId,line:&BiographyLine)->Option<Felt> {
         if line.tally {return None;}
-        let anchor=self.lead(line)?;
-        // A feeling is told beside a line that is not itself a reaction or a death, and only one the pack has words for.
-        if self.is_reaction(&anchor)||self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Death) {return None;}
-        // Mourning the spouse whose death the line tells is the line again, not a feeling beside it.
-        let widowing=(self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed)).then(||anchor.actors.get(1).copied()).flatten();
+        let id=*line.evidence.first()?;
+        let anchor=self.life_context.anchors.get(id.index())?;
+        let kind=anchor.kind?;
+        if self.reaction_kind(kind)||self.content.runtime.chronicle_name(kind)==Some(ChronicleName::Death) {return None;}
+        let widowing=(self.content.runtime.chronicle_name(kind)==Some(ChronicleName::Widowed)).then(||self.life_context.widowed.binary_search_by_key(&id,|(event,_)|*event).ok().map(|at|self.life_context.widowed[at].1)).flatten();
         let sayable=|felt:&Felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
-        self.own.felt_near(player,&anchor,sayable)
+        self.own.felt_near(player,id,anchor,sayable)
     }
     /// The feeling a line is itself, where its lead event is a recorded reaction of the person's: a break or a hold, a
     /// mourning, a heartening. The line says it in its own words, so it has no clause beside it, and the event it rests on is the feeling's.

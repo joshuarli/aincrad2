@@ -280,15 +280,21 @@ impl CandidateFacts {
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 struct PriorMarriage {position:usize,late:PlayerId,at:SimTime,widowed:bool}
-struct LifeContext {attempts:HashMap<(PlayerId,i32),SimTime>,marriages:Vec<Vec<(SimTime,[Option<PriorMarriage>;2])>>,kinds:Vec<Option<ChronicleKindId>>}
+struct LifeContext {attempts:HashMap<(PlayerId,i32),SimTime>,marriages:Vec<Vec<(SimTime,[Option<PriorMarriage>;2])>>,anchors:Vec<highlights::FeelingAnchor>,widowed:Vec<(EventId,PlayerId)>}
 impl LifeContext {
     fn new(world:&World,content:&Content)->Self {
         let mut attempts=HashMap::<(PlayerId,i32),SimTime>::new();
         let mut marriages=vec![Vec::<PriorMarriage>::new();world.players.len()];
-        let mut kinds=Vec::with_capacity(world.chronicle.len());
+        let mut anchors=Vec::with_capacity(world.chronicle.len());
+        let mut widowed=Vec::new();
         let sealed=world.chronicle.is_sealed();
         for (position,event) in world.chronicle.held(..).enumerate() {
-            if !sealed {kinds.push((event.id.index()==position).then_some(event.kind));}
+            if !sealed {
+                anchors.push(highlights::FeelingAnchor::at(position,Some(&event)));
+                if event.id.index()==position&&content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Widowed) {
+                    if let Some(actor)=event.actors.get(1) {widowed.push((event.id,*actor));}
+                }
+            }
             if content.chronicle_kinds[event.kind.index()].name=="boss-attempt" {
                 for actor in named_once(&event) {attempts.entry((actor,event.value)).and_modify(|at|*at=(*at).min(event.time)).or_insert(event.time);}
             }
@@ -304,7 +310,13 @@ impl LifeContext {
         }
         if sealed {
             let mut reader=world.chronicle.reader();
-            kinds.extend((0..world.chronicle.len()).map(|position|reader.get(position).filter(|event|event.id.index()==position).map(|event|event.kind)));
+            for position in 0..world.chronicle.len() {
+                let event=reader.get(position).filter(|event|event.id.index()==position);
+                anchors.push(highlights::FeelingAnchor::at(position,event));
+                if let Some(event)=event.filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Widowed)) {
+                    if let Some(actor)=event.actors.get(1) {widowed.push((event.id,*actor));}
+                }
+            }
         }
         let marriages=marriages.into_iter().map(|mut events| {
             events.sort_unstable_by_key(|event|event.at);
@@ -316,7 +328,7 @@ impl LifeContext {
                 (event.at,best)
             }).collect()
         }).collect();
-        Self {attempts,marriages,kinds}
+        Self {attempts,marriages,anchors,widowed}
     }
     fn attempted_before(&self,player:PlayerId,value:i32,at:SimTime)->bool {
         self.attempts.get(&(player,value)).is_some_and(|first|*first<at)
@@ -360,7 +372,7 @@ impl Context<'_> {
     /// What the telling pack says an event of this kind puts at risk for those it happens to.
     fn stakes(&self,event:&ChronicleEvent)->u16 {self.kind_stakes(event.kind)}
     fn kind_stakes(&self,kind:ChronicleKindId)->u16 {self.world.telling.words.stakes.get(kind.index()).copied().unwrap_or(0)}
-    fn event_kind(&self,id:EventId)->Option<ChronicleKindId> {self.life_context.kinds.get(id.index()).copied().flatten()}
+    fn event_kind(&self,id:EventId)->Option<ChronicleKindId> {self.life_context.anchors.get(id.index()).and_then(|anchor|anchor.kind)}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
     /// Whether the pack has words for a kind of line: a pack that has none does not tell it.
     fn has(&self,name:&str)->bool {self.templates.contains_key(name)}
@@ -2735,4 +2747,70 @@ mod tests {
         assert!(felt(2).ends_with("Around then their nerve eased, with the dark."),"{}",felt(2));
         assert!(felt(4).ends_with("Around then their nerve eased, with the dark."),"{}",felt(4));
     }
+    #[test]
+    fn feeling_anchors_match_event_oracle_and_avoid_sealed_random_reads() {
+        let (content,mut whole)=fixture();
+        let cause=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
+        let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
+        let mut broke=recorded(&content,3,5010,"broke",&[0],i32::from(entry.id.0));broke.second=Some(i32::from(cause.id.0));broke.location=LocationId(1);
+        let mut eased=recorded(&content,4,5020,"nerve-eased",&[0],0);eased.second=Some(i32::from(cause.id.0));
+        whole.chronicle=vec![recorded(&content,0,5000,"widowed",&[0,1],0),recorded(&content,1,5001,"grief",&[0,1],0),
+            recorded(&content,2,5002,"grief",&[0,2],0),broke,eased,recorded(&content,5,5000,"near-death",&[0],10),
+            recorded(&content,6,5000,"death",&[2],0),recorded(&content,12,5000,"near-death",&[0],10)].into();
+        whole.time=SimTime(6000);
+        let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(8,|_|false);
+        let mut shifted=whole.clone();
+        for (event,id) in shifted.chronicle.iter_mut().zip([0,2,1,3,4,5,6,12]) {event.id=EventId(id);}
+        let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(3,|_|false);shifted_sealed.chronicle.seal(8,|_|false);
+        let mut shifted_kept=shifted.clone();shifted_kept.chronicle.seal(3,|event|event.id==EventId(1));shifted_kept.chronicle.seal(8,|_|false);
+        let mut offset=whole.clone();
+        for (event,id) in offset.chronicle.iter_mut().zip([2,1,0,3,4,5,6,12]) {event.id=EventId(id);}
+        offset.chronicle.seal(3,|_|false);offset.chronicle.seal(8,|_|false);
+        let run=|source:&World| {
+            let histories=vec![Vec::new();source.players.len()];
+            let recall=vec![BTreeSet::new();source.players.len()];
+            let cognition=HashMap::new();
+            let context=Context {life_context:LifeContext::new(source,&content),nerve:nerve::NerveIndex::read(source,&content),promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates:source.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect(),events:&histories,recall:&recall,own:highlights::FeelingIndex::new(&content,source.players.len(),&source.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(source),clears:crate::floors::clears(source,&content),ledgers:work::Ledgers::read(source,&content),outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
+            let events:Vec<_>=source.chronicle.held(..).map(|event|event.into_owned()).collect();
+            let person=PlayerId(0);
+            let own=highlights::OwnEvents::new(events.iter().filter(|event|event.actors.contains(&person)));
+            let mut results=Vec::new();
+            for id in [0,1,2,3,4,5,6,7,12,u32::MAX] {
+                let line=BiographyLine {from:SimTime(5000),to:SimTime(5000),text:"A moment.".into(),mentions:Vec::new(),evidence:vec![EventId(id)],tally:false,felt:None};
+                let expected=context.lead(&line).and_then(|anchor| {
+                    if context.is_reaction(&anchor)||content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Death) {return None;}
+                    let widowing=(content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed)).then(||anchor.actors.get(1).copied()).flatten();
+                    highlights::felt_near(&content,person,&own,&anchor,|felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|context.has(&format!("felt-cause-{}",content.stress_causes[cause.index()].name))))
+                });
+                assert_eq!(context.felt_near(person,&line),expected,"anchor {id}");
+                let mut tally=line.clone();tally.tally=true;assert_eq!(context.felt_near(person,&tally),None);
+                let candidate=Candidate {line:Telling {line:line.clone(),kind:"fixture",values:Vec::new(),repeat:String::new(),count:1},theme:Theme::Survival,score:1000,mandatory:false,role:Role::Event};
+                let expected_emotion=context.lead(&line).is_some_and(|event|context.is_reaction(&event)||expected.is_some());
+                let repeats=Repeats::of(&[]);
+                let _borrow=context.reader.borrow();
+                assert_eq!(context.felt_near(person,&line),expected);
+                assert_eq!(context.entry(person,&candidate,&repeats).parts.emotion,if expected_emotion {weigh::EMOTION} else {0});
+                drop(_borrow);
+                results.push((expected,context.felt(person,line,&mut BTreeSet::new(),&mut BTreeSet::new())));
+            }
+            assert_eq!(std::mem::size_of::<highlights::FeelingAnchor>(),20);
+            eprintln!("anchor bytes per position: {}; prior kind bytes: {}; widowed bytes per entry: {}",std::mem::size_of::<highlights::FeelingAnchor>(),std::mem::size_of::<Option<ChronicleKindId>>(),std::mem::size_of::<(EventId,PlayerId)>());
+            results
+        };
+        let expected=run(&whole);
+        assert_eq!(run(&sealed),expected);
+        assert!(matches!(expected[0].0,Some(Felt::Mourned {of:PlayerId(2),event:EventId(2),..})));
+        assert!(matches!(expected[5].0,Some(Felt::Mourned {of:PlayerId(1),event:EventId(1),..})));
+        assert_eq!(expected[6].0,None);
+        assert_eq!(expected[7].0,None);
+        assert_eq!(expected[8].0,None);
+        assert_eq!(run(&shifted_sealed),run(&shifted));
+        let offset_results=run(&offset);
+        assert!(matches!(offset_results[2].0,Some(Felt::Mourned {of:PlayerId(2),event:EventId(0),..})));
+        assert!(LifeContext::new(&shifted,&content).anchors[1].kind.is_none());
+        assert!(LifeContext::new(&shifted_kept,&content).anchors[1].kind.is_some());
+        let retained=run(&shifted_kept);
+        assert!(matches!(retained[0].0,Some(Felt::Mourned {of:PlayerId(2),event:EventId(1),..})));
+    }
+
 }
