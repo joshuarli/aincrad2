@@ -259,7 +259,7 @@ fn owned_event_source_matches_slices_and_checks_in_order() {
     assert_eq!(recognise_source(&program, &source).unwrap(), expected);
     let calls = source.calls.borrow();
     assert_eq!(&calls[..chronicle.events.len()], &[0, 1, 2, 3]);
-    assert!(calls.len() > chronicle.events.len());
+    assert_eq!(calls.len(), chronicle.events.len());
     drop(calls);
 
     for mutate in 0..4 {
@@ -360,7 +360,7 @@ fn field_only_source_preserves_matches_and_validates_full_events_first() {
     assert!(expected.iter().any(|matched| matched.pattern == 1 && matched.completed == EventId(4)));
     assert_eq!(recognise_source(&program, &optimized).unwrap(), expected);
     assert_eq!(*optimized.full.borrow(), (0..chronicle.events.len()).collect::<Vec<_>>());
-    assert!(!optimized.fields.borrow().is_empty());
+    assert!(optimized.fields.borrow().is_empty());
     assert_eq!(reference.full.borrow().len(), optimized.full.borrow().len() + optimized.fields.borrow().len());
     eprintln!("reference full reads: {}; optimized full reads: {}; optimized field reads: {}", reference.full.borrow().len(), optimized.full.borrow().len(), optimized.fields.borrow().len());
 
@@ -410,8 +410,8 @@ fn repeated_candidate_bindings_do_not_reopen_segments() {
     let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0) };
     assert_eq!(recognise_source(&program, &source).unwrap(), expected);
     eprintln!("{} calls, {} segment switches", source.calls.get(), source.switches.get());
-    assert!(source.calls.get() <= 2 * chronicle.events.len(), "{} calls", source.calls.get());
-    assert!(source.switches.get() <= 6, "{} segment switches", source.switches.get());
+    assert_eq!(source.calls.get(), chronicle.events.len());
+    assert_eq!(source.switches.get(), 2);
 }
 
 #[test]
@@ -462,8 +462,8 @@ fn repeated_negative_candidates_across_segments_have_bounded_reads() {
     let source = Segmented { events: &chronicle.events, calls: Cell::new(0), opened: Cell::new(None), switches: Cell::new(0) };
     assert_eq!(recognise_source(&program, &source).unwrap(), expected);
     eprintln!("{} calls, {} segment switches", source.calls.get(), source.switches.get());
-    assert!(source.calls.get() <= 3 * chronicle.events.len(), "{} calls", source.calls.get());
-    assert!(source.switches.get() <= 8, "{} segment switches", source.switches.get());
+    assert_eq!(source.calls.get(), chronicle.events.len());
+    assert_eq!(source.switches.get(), 2);
 }
 
 #[test]

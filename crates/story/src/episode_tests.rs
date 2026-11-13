@@ -89,7 +89,7 @@ fn field_only_source_preserves_folded_and_group_matches() {
     let source = Fields { events: &chronicle.events, full: Cell::new(0), fields: Cell::new(0) };
     assert_eq!(recognise_source(&program, &source).unwrap(), expected);
     assert_eq!(source.full.get(), chronicle.events.len());
-    assert!(source.fields.get() > 0);
+    assert_eq!(source.fields.get(), 0);
 }
 
 fn say(segs: &[Seg]) -> String {
