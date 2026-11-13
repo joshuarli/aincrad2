@@ -497,6 +497,11 @@
     "memory": "36 bytes per collected reference including duplicates plus vector/allocator overhead, and 8 bytes per event for the existing cause index on the measured target",
     "tests": "two reconstructed validation cases and five receipt/fight/wake/incremental checks passed in the lane; malformed reference and competing error cases included",
     "limitations": "independent source review, combined batch integration, runtime screen and 10k memory gate pending; wedding, raid, fight, wake and expedition references still use positional lookup",
-    "verdict": "unaccepted prototype"
+    "verdict": "unaccepted prototype",
+    "review": {
+      "finding": "unbounded malformed wrong_belief_causes were collected before the existing length check, allowing an excessive allocation before the expected error",
+      "status": "reviewed prototype not accepted; follow-up bounds collection to the existing per-player cause limit and is under test",
+      "other": "no other semantic defect demonstrated in source review"
+    }
   }
 }
