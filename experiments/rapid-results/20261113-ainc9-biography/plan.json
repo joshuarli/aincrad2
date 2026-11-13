@@ -247,5 +247,13 @@
     "large_run_and_full_batch_gate_required_for_promotion": true,
     "verdict": "pending",
     "review": "no demonstrated source-level decode or admission-limit defect; full corruption, peak RSS, feature graph and end-to-end performance remain unverified"
+  },
+  "positional_story": {
+    "patch": "positional-story.patch",
+    "patch_sha256": "89acc5c5dc246eddcd1780e187a7febb0d161556745e32d5574166b264613ea1",
+    "tests": "two analysis story-source tests and sixteen model chronicle tests passed; retained-actor and conversion-order assertions failed before the prototype",
+    "remaining_mismatch": "unseal is a no-op for Shared logs; their old story path can see retained edits while this canonical held view sees the original sealed value",
+    "remaining_scope": "telling, metrics, narration, validation and full batch are not adapted; conversion and segment prepasses add unmeasured cost",
+    "verdict": "partial prototype; not accepted"
   }
 }
