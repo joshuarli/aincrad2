@@ -56,7 +56,7 @@ impl ChronicleLog {
     pub fn is_empty(&self) -> bool { self.len() == 0 }
     pub fn reserve_exact(&mut self, additional: usize) { self.recent.reserve_exact(additional); }
     pub fn push(&mut self, event: ChronicleEvent) { self.recent.push(event); }
-    pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None } }
+    pub fn reader(&self) -> ChronicleReader<'_> { ChronicleReader { log: self, opened: None, retained_checked: false, retained_cursor: None } }
     pub fn get(&self, index: usize) -> Option<&ChronicleEvent> {
         match index.checked_sub(self.first_recent) {
             Some(at) => self.recent.get(at),
@@ -283,11 +283,31 @@ impl ChronicleLog {
 pub struct ChronicleReader<'a> {
     log: &'a ChronicleLog,
     opened: Option<(usize, Vec<ChronicleEvent>)>,
+    retained_checked: bool,
+    retained_cursor: Option<(usize, usize)>,
 }
 
-impl ChronicleReader<'_> {
+impl<'a> ChronicleReader<'a> {
+    fn retained(&mut self, index: usize) -> Option<&'a ChronicleEvent> {
+        if !self.retained_checked {
+            self.retained_checked = true;
+            if self.log.kept_in_order() { self.retained_cursor = Some((0, 0)); }
+        }
+        let Some((previous, mut at)) = self.retained_cursor else { return self.log.get(index) };
+        let kept = &self.log.kept;
+        if index >= previous {
+            if kept.get(at).is_some_and(|event| event.id.index() < index) { at += 1; }
+            if kept.get(at).is_some_and(|event| event.id.index() < index) { at = kept.partition_point(|event| event.id.index() < index); }
+        } else {
+            at = kept.partition_point(|event| event.id.index() < index);
+        }
+        self.retained_cursor = Some((index, at));
+        kept.get(at).filter(|event| event.id.index() == index)
+    }
+
     pub fn get(&mut self, index: usize) -> Option<&ChronicleEvent> {
-        if let Some(event) = self.log.get(index) { return Some(event); }
+        let resident = if index < self.log.first_recent && matches!(self.log.past, Past::Sealed(_)) { self.retained(index) } else { self.log.get(index) };
+        if let Some(event) = resident { return Some(event); }
         let mut log = self.log;
         let segment = loop {
             match &log.past {
@@ -442,6 +462,60 @@ mod tests {
         let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
         let mut reader = log.reader();
         for &index in indices { assert_eq!(reader.get(index), held.get(index), "index {index}"); }
+    }
+
+    fn compare_reader_with_resident(log: &ChronicleLog, indices: &[usize]) {
+        let held: Vec<_> = log.held(..).map(Cow::into_owned).collect();
+        let mut reader = log.reader();
+        for &index in indices {
+            assert_eq!(reader.get(index), log.get(index).or_else(|| held.get(index)), "index {index}");
+        }
+    }
+
+    #[test]
+    fn reader_matches_resident_then_held_in_every_access_order() {
+        let mut sealed = log(40);
+        sealed.seal(9, |event| event.id.0 % 3 == 1);
+        sealed.seal(23, |event| event.id.0 % 4 == 0);
+        sealed.seal(32, |event| event.id.0 % 5 == 0);
+        sealed[4].value = 417;
+        sealed[20].value = -20;
+
+        let mut empty_kept = log(40);
+        empty_kept.seal(9, |_| false);
+        empty_kept.seal(32, |_| false);
+        let mut all_kept = log(40);
+        all_kept.seal(9, |_| true);
+        all_kept.seal(32, |_| true);
+        let mut changed_id = sealed.clone();
+        changed_id[4].id = EventId(5);
+        let mut shared_base = sealed.clone();
+        let mut shared = shared_base.copy();
+        shared.push(event(40, 0));
+        let nested = ChronicleLog { first_recent: shared.len(), past: Past::Shared(Arc::new(shared)), recent: vec![event(41, 1)], ..ChronicleLog::default() };
+        let mut unordered = sealed.clone();
+        unordered[4].id = EventId(30);
+        let mut duplicate = sealed.clone();
+        duplicate[4].id = EventId(7);
+
+        let ascending: Vec<_> = (0..=42).chain([usize::MAX]).collect();
+        let descending: Vec<_> = ascending.iter().rev().copied().collect();
+        let repeated = [0, 0, 4, 4, 8, 8, 9, 9, 20, 20, 23, 23, 31, 31, 32, 32, 41, 41, 42, 42, usize::MAX, usize::MAX];
+        let mut state = 19u64;
+        let random: Vec<_> = (0..300).map(|_| { state = state.wrapping_mul(6364136223846793005).wrapping_add(1); (state >> 32) as usize % 45 }).collect();
+        let whole = log(40);
+        for log in [&whole, &sealed, &empty_kept, &all_kept, &changed_id, &nested, &unordered, &duplicate] {
+            for indices in [&ascending[..], &descending, &repeated, &random] { compare_reader_with_resident(log, indices); }
+        }
+    }
+
+    #[test]
+    fn reader_preserves_invalid_frozen_index_panic() {
+        let invalid = ChronicleLog { first_recent: 1, past: Past::Frozen(Vec::new()), ..ChronicleLog::default() };
+        assert!(std::panic::catch_unwind(|| invalid.get(0)).is_err());
+        assert!(std::panic::catch_unwind(|| invalid.reader().get(0).cloned()).is_err());
+        let shared = ChronicleLog { first_recent: 1, past: Past::Shared(Arc::new(invalid)), ..ChronicleLog::default() };
+        assert!(std::panic::catch_unwind(|| shared.reader().get(0).cloned()).is_err());
     }
 
     #[test]
