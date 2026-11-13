@@ -136,12 +136,14 @@ pub fn recognise(program: &Program, world: &World, content: &Content) -> Result<
     a2_story::recognise(program, &typed_events(world, content, program)?)
 }
 
+#[cfg(test)]
 struct ChronicleSource<'a> {
     typist: Typist<'a>,
     causes: crate::history::Causes<'a>,
     reader: std::cell::RefCell<a2_model::chronicle::ChronicleReader<'a>>,
 }
 
+#[cfg(test)]
 impl a2_story::EventSource for ChronicleSource<'_> {
     fn len(&self) -> usize { self.typist.world.chronicle.len() }
     fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
@@ -157,11 +159,75 @@ impl a2_story::EventSource for ChronicleSource<'_> {
     }
 }
 
-/// Recognises the complete chronicle, including sealed events, constructing typed events on demand.
-/// Returns the same validation errors as recognition over the equivalent whole typed chronicle.
+struct CanonicalChronicleSource<'a> {
+    typist: Typist<'a>,
+    causes: crate::history::CanonicalCauses,
+    view: std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>,
+}
+
+impl a2_story::EventSource for CanonicalChronicleSource<'_> {
+    fn len(&self) -> usize { self.view.borrow().len() }
+    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut view = self.view.borrow_mut();
+        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle").clone();
+        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(&mut view, &event) } else { Vec::new() };
+        std::borrow::Cow::Owned(self.typist.typed(&event, causes))
+    }
+    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut view = self.view.borrow_mut();
+        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
+        std::borrow::Cow::Owned(self.typist.typed(event, Vec::new()))
+    }
+}
+
+struct ResidentChronicleSource<'a> {
+    typist: Typist<'a>,
+    causes: crate::history::Causes<'a>,
+    view: std::cell::RefCell<a2_model::chronicle::ChroniclePositionalView<'a>>,
+}
+
+impl a2_story::EventSource for ResidentChronicleSource<'_> {
+    fn len(&self) -> usize { self.view.borrow().len() }
+    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut view = self.view.borrow_mut();
+        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
+        let causes = if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() };
+        std::borrow::Cow::Owned(self.typist.typed(event, causes))
+    }
+    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> {
+        let mut view = self.view.borrow_mut();
+        let event = view.get(ordinal).expect("an event source ordinal is within the chronicle");
+        std::borrow::Cow::Owned(self.typist.typed(event, Vec::new()))
+    }
+}
+
+enum UnsealedStorySource<'a> { Reconstructed(CanonicalChronicleSource<'a>), Resident(ResidentChronicleSource<'a>) }
+impl a2_story::EventSource for UnsealedStorySource<'_> {
+    fn len(&self) -> usize { match self { Self::Reconstructed(source) => source.len(), Self::Resident(source) => source.len() } }
+    fn event(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> { match self { Self::Reconstructed(source) => source.event(ordinal), Self::Resident(source) => source.event(ordinal) } }
+    fn event_fields(&self, ordinal: usize) -> std::borrow::Cow<'_, a2_story::Event> { match self { Self::Reconstructed(source) => source.event_fields(ordinal), Self::Resident(source) => source.event_fields(ordinal) } }
+}
+
+fn unsealed_story_source<'a>(program: &Program, world: &'a World, content: &'a Content) -> Result<UnsealedStorySource<'a>, StoryError> {
+    use a2_model::chronicle::UnsealedChronicleView;
+    let view = world.chronicle.unsealed_view();
+    let typist = Typist::new(world, content, program)?;
+    Ok(match view {
+        UnsealedChronicleView::Reconstructed(mut view) => {
+            let causes = crate::history::CanonicalCauses::new(&mut view);
+            UnsealedStorySource::Reconstructed(CanonicalChronicleSource { typist, causes, view: std::cell::RefCell::new(view) })
+        }
+        UnsealedChronicleView::Resident(view) => UnsealedStorySource::Resident(ResidentChronicleSource { typist, causes: crate::history::Causes::new(world), view: std::cell::RefCell::new(view) }),
+    })
+}
+
+/// Recognises the sequence exposed by literal `unseal(); iter()`, constructing typed events on demand.
+/// Directly sealed logs are reconstructed; shared logs retain their resident sequence and ordinary causes.
+/// Defers validation errors until all events have been converted; conversion panics propagate.
+/// Index allocation or indexing can panic before later conversions, unlike materializing first.
 pub fn recognise_chronicle(program: &Program, world: &World, content: &Content) -> Result<Vec<StoryMatch>, StoryError> {
-    let source = ChronicleSource { typist: Typist::new(world, content, program)?, causes: crate::history::Causes::new(world), reader: std::cell::RefCell::new(world.chronicle.reader()) };
-    a2_story::recognise_source(program, &source)
+    let source = unsealed_story_source(program, world, content)?;
+    a2_story::recognise_source_deferred_validation(program, &source)
 }
 
 /// What a recognised shape says in the life of one of its cast.
@@ -416,6 +482,171 @@ mod source_tests {
     use a2_base::ids::{CommitmentId, LocationId};
     use a2_protocol::{Reason, ReasonRef};
     use a2_story::{BindDef, CastDef, LinkDef, LinkKind, PatternDef, StageDef, ToldDef};
+
+    #[test]
+    fn chronicle_telling_matches_literal_unseal_after_retained_time_edit() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content = a2_cardinal::compile(&root).unwrap();
+        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
+        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
+        let mut later = stage("later");
+        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
+        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, told: vec![ToldDef { of: vec!["p".into()], text: "{p}: {first-day}, {last-day}, {earlier.day}".into(), many: None }], ..PatternDef::default() }];
+        let program = Program::build(definition).unwrap();
+        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
+        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
+        sealed.chronicle = (0..2).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id * 1440), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: if id == 1 { vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }] } else { vec![] }, item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect::<Vec<_>>().into();
+        sealed.chronicle.seal(2, |_| true);
+        sealed.chronicle[0].time = SimTime(7 * 1440);
+        sealed.chronicle[1].time = SimTime(8 * 1440);
+        let mut literal = sealed.clone();
+        literal.chronicle.unseal();
+        let expected = Recognised::of(&program, &literal, &content).unwrap();
+        let actual = Recognised::of_chronicle(&program, &sealed, &content).unwrap();
+        assert_eq!(actual.matches, expected.matches);
+        assert!(!expected.lines.is_empty());
+        let describe = |lines: Vec<StoryLine>| lines.into_iter().map(|line| (line.player, line.pattern, line.from, line.to, line.told, line.evidence, line.weight)).collect::<Vec<_>>();
+        assert_eq!(describe(actual.lines), describe(expected.lines));
+    }
+
+    #[test]
+    fn ordinary_event_value_reads_retained_nested_cause() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content = a2_cardinal::compile(&root).unwrap();
+        content.population.count = 8;
+        let program = Program::build(a2_cardinal::story::compile(&root, &[], &content).unwrap().definition).unwrap();
+        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
+        let event = |id, name: &str, actors: Vec<PlayerId>, value, reasons| ChronicleEvent {
+            id: EventId(id), time: SimTime(100 + id * 10), kind: content.chronicle_kinds.iter().find(|kind| kind.name == name).unwrap().id,
+            actors, location: LocationId(0), reasons, item: None, commitment: None, value, expedition: None, fact: None, second: None,
+        };
+        sealed.chronicle = vec![event(0, "stole", vec![PlayerId(3), PlayerId(1)], 20, vec![]), event(1, "caught-stealing", vec![PlayerId(2), PlayerId(3)], 0, vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }])].into();
+        sealed.chronicle.seal(2, |event| event.id == EventId(0));
+        sealed.chronicle[0].value = 99;
+        let mut literal = sealed.clone();
+        literal.chronicle.unseal();
+        let value = Value::Event(EventId(1));
+        let expected = Teller { program: &program, world: &literal, content: &content }.value(&value);
+        let actual = Teller { program: &program, world: &sealed, content: &content }.value(&value);
+        assert_ne!(actual, expected);
+    }
+
+    #[test]
+    fn retained_edits_and_late_conversion_match_whole_oracle() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content = a2_cardinal::compile(&root).unwrap();
+        let mut definition = a2_cardinal::story::compile(&root, &[], &content).unwrap().definition;
+        let stage = |name: &str| StageDef { name: name.into(), kinds: vec!["death".into()], binds: vec![BindDef { field: "who".into(), variables: vec!["p".into()], whole: false }], ..StageDef::default() };
+        let mut later = stage("later");
+        later.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: "earlier".into(), minutes: 0 });
+        definition.patterns = vec![PatternDef { name: "causal-deaths".into(), stages: vec![stage("earlier"), later], cast: vec![CastDef { variable: "p".into(), as_domain: None }], weight: 500, ..PatternDef::default() }];
+        let program = Program::build(definition).unwrap();
+        let mut sealed = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
+        assert!(sealed.players.len() > 1);
+        let kind = content.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap().id;
+        sealed.chronicle = (0..2).map(|id| ChronicleEvent { id: EventId(id), time: SimTime(id), kind, actors: vec![PlayerId(0)], location: LocationId(0), reasons: if id == 1 { vec![Reason { reference: ReasonRef::Event(EventId(0)), weight: 1 }] } else { vec![] }, item: None, commitment: None, value: 0, expedition: None, fact: None, second: None }).collect::<Vec<_>>().into();
+        sealed.chronicle.seal(2, |event| event.id == EventId(0));
+        sealed.chronicle[0].actors[0] = PlayerId(1);
+
+        let mut whole = sealed.clone();
+        whole.chronicle.unseal();
+        let baseline = recognise(&program, &whole, &content).unwrap();
+        let candidate = recognise_chronicle(&program, &sealed, &content).unwrap();
+        assert_eq!(baseline.len(), 1);
+        assert_eq!(candidate, baseline);
+        let mut shared_raw = sealed.clone();
+        shared_raw.chronicle = shared_raw.chronicle.copy();
+        let mut raw_unsealed = shared_raw.clone();
+        raw_unsealed.chronicle.unseal();
+        assert!(recognise(&program, &raw_unsealed, &content).unwrap().is_empty());
+        assert_eq!(recognise_chronicle(&program, &shared_raw, &content), recognise(&program, &raw_unsealed, &content));
+        let mut malformed = whole.clone();
+        malformed.chronicle[0].time = SimTime(2);
+        malformed.chronicle[1].time = SimTime(1);
+        let mut late = malformed.chronicle[1].clone();
+        late.id = EventId(2);
+        late.time = SimTime(3);
+        late.kind = a2_base::ids::ChronicleKindId(u16::MAX);
+        malformed.chronicle.push(late);
+        let original = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise(&program, &malformed, &content)));
+        let streamed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_chronicle(&program, &malformed, &content)));
+        let panic_text = |failure: Box<dyn std::any::Any + Send>| failure.downcast_ref::<String>().cloned().or_else(|| failure.downcast_ref::<&str>().map(|text| (*text).to_owned())).unwrap();
+        assert_eq!(panic_text(original.unwrap_err()), panic_text(streamed.unwrap_err()));
+
+        let compare = |name: &str, world: &World| {
+            let mut whole = world.clone();
+            whole.chronicle.unseal();
+            let expected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise(&program, &whole, &content)));
+            let actual = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| recognise_chronicle(&program, world, &content)));
+            match (expected, actual) {
+                (Ok(expected), Ok(actual)) => assert_eq!(actual, expected, "{name}"),
+                (Err(expected), Err(actual)) => assert_eq!(panic_text(actual), panic_text(expected), "{name}"),
+                _ => panic!("recognition panics differ: {name}"),
+            }
+            let expected = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| typed_events(&whole, &content, &program)));
+            let actual = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                let source = unsealed_story_source(&program, world, &content)?;
+                Ok::<_, StoryError>((0..a2_story::EventSource::len(&source)).map(|at| a2_story::EventSource::event(&source, at).into_owned()).collect::<Vec<_>>())
+            }));
+            match (expected, actual) {
+                (Ok(expected), Ok(actual)) => assert_eq!(actual, expected, "typed {name}"),
+                (Err(expected), Err(actual)) => assert_eq!(panic_text(actual), panic_text(expected), "typed {name}"),
+                _ => panic!("conversion panics differ: {name}"),
+            }
+        };
+        compare("retained actor", &sealed);
+        let mut retained_time = sealed.clone();
+        retained_time.chronicle[0].time = SimTime(50);
+        compare("retained time", &retained_time);
+        let mut retained_reason = sealed.clone();
+        retained_reason.chronicle[0].reasons = vec![Reason { reference: ReasonRef::Event(EventId(1)), weight: 1 }];
+        compare("retained reason", &retained_reason);
+        let mut retained_id = sealed.clone();
+        retained_id.chronicle[0].id = EventId(7);
+        compare("retained id", &retained_id);
+        compare("malformed with later conversion panic", &malformed);
+        let mut invalid_order = whole.clone();
+        invalid_order.chronicle[0].time = SimTime(2);
+        compare("malformed order", &invalid_order);
+        let mut missing_actor = whole.clone();
+        missing_actor.chronicle[1].actors.clear();
+        compare("missing required actor", &missing_actor);
+        compare("valid whole", &whole);
+        let mut shared = retained_id.clone();
+        shared.chronicle = shared.chronicle.copy();
+        compare("shared sealed base", &shared);
+        for (name, mut world) in [("shared retained actor", sealed.clone()), ("shared retained time", retained_time), ("shared retained reason", retained_reason), ("shared malformed order", invalid_order), ("shared missing actor", missing_actor)] {
+            world.chronicle = world.chronicle.copy();
+            compare(name, &world);
+        }
+        let mut retained_cause = whole.clone();
+        retained_cause.chronicle.seal(2, |_| true);
+        retained_cause.chronicle[1].reasons.clear();
+        retained_cause.chronicle = retained_cause.chronicle.copy();
+        let mut literal = retained_cause.clone();
+        literal.chronicle.unseal();
+        assert!(recognise(&program, &literal, &content).unwrap().is_empty());
+        compare("shared removed retained cause", &retained_cause);
+
+        let mut gap = whole.clone();
+        let template = gap.chronicle[0].clone();
+        gap.chronicle = (0..9).map(|id| { let mut event = template.clone(); event.id = EventId(if id == 3 { 5 } else { id }); event.time = SimTime(id); event }).collect::<Vec<_>>().into();
+        gap.chronicle[1].commitment = Some(CommitmentId(0));
+        gap.chronicle[4].commitment = Some(CommitmentId(0));
+        gap.chronicle[7].reasons = vec![Reason { reference: ReasonRef::Event(EventId(5)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
+        gap.chronicle.seal(3, |_| false);
+        gap.chronicle.seal(6, |_| false);
+        compare("segment gap and cause lookup", &gap);
+        let mut shared_gap = gap.clone();
+        shared_gap.chronicle = shared_gap.chronicle.copy();
+        compare("shared segment gap and cause lookup", &shared_gap);
+        let mut duplicate = whole.clone();
+        duplicate.chronicle = (0..5).map(|id| { let mut event = template.clone(); event.id = EventId(if id == 2 { 1 } else { id }); event.time = SimTime(4 - id); event }).collect::<Vec<_>>().into();
+        duplicate.chronicle[0].commitment = Some(CommitmentId(0));
+        duplicate.chronicle[4].reasons = vec![Reason { reference: ReasonRef::Event(EventId(1)), weight: 1 }, Reason { reference: ReasonRef::Commitment(CommitmentId(0)), weight: 1 }];
+        duplicate.chronicle.seal(3, |_| false);
+        compare("duplicate ids and unordered causes", &duplicate);
+    }
 
     #[test]
     fn chronicle_source_matches_whole_oracle_and_errors() {
