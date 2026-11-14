@@ -354,7 +354,7 @@
     {
       "id": "productive-training",
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
-      "status": "encounter-supply-selection-rejected-parked",
+      "status": "funnel-measured-candidate-selected-not-yet-run",
       "latest_evidence": "experiments/rapid-results/20261113-training-exposure/plan.json",
       "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, screened paired against the original-release-profile bundle at 10,000 people / 35 floors / 150 days: selection-2 (seeds 601 and 603) failed \u2014 candidate one floor behind in both seeds (601: cleared 24 vs 25, mean clear day 22-24 123.7 vs 91.5; 603: cleared 20 vs 21), deaths 2877 vs 2743 and 2764 vs 2723, invariant_error null everywhere. select-4/8, holdouts and adoption were not attempted; parked unmerged, verdict recorded in experiments/rapid-results/20261113-encounter-supply/plan.json",
       "classification": "coordination-and-training",
@@ -390,14 +390,17 @@
           "this session: paired 10k/35f/150d screens show frontier raids announced constantly but essentially never mustered (seed 601 candidate: floor 21 announced 37 mustered 1, floor 25 announced 44 mustered 0; control: floor 26 announced 67 mustered 0) with one boss attempt per floor cleared and floor 26 never attempted by either arm",
           "committed evidence agrees: the day-140 boss-call exposure found qualified actors holding reachable correct calls while believing a stale earlier boss (seed 603; seed 606 unexposed) and the party-cause replay found recipients already pending in another party one minute before 11 of 12 PartyFull refusals",
           "rejected levers: raw encounter supply (this session, select-2), knowledge-only call-goal goals (missed the useful effect, conditional-call-goal-missed-effect-correction-deferred), visible pending status (rejected by exposure), material backoff (downstream symptom, explicitly out)",
-          "economy/pricing has no supporting exposure line in the committed record"
+          "economy/pricing has no supporting exposure line in the committed record",
+          "frozen day-150 funnel+traffic autopsy: seed 603 floor 22 boss id 41 (Lakecoil) 34 announced / 0 formed / ask_size 3; seed 606 floor 26 boss id 49 announced 55 / 0 formed; distinct arrivals at the floor-22 muster town 3238 (Coral) yet ~1 sign-up per call, and 17 of 18 applicant-side-valid signup proposals were auto-refused by the accept rule (not here at reply time)"
         ],
         "method": [
-          "frozen day-140 checkpoint, seeds 603 and 606, two-day window with sample every two simulated hours, extended from raid-call-exposure tooling",
-          "count announce -> accept/cancel -> muster -> attempt transitions per boss per floor at floors 22-26; report each seed separately",
-          "only after the conversion drop-off is measured and localized does a mechanism get designed; candidate selection then follows the ordinary frozen-candidate gates (select-2 on 601/603, select-4/8, disjoint holdouts, earlier floors, D249)"
+          "tavern-carry of raid-call facts measured and rejected without a run: locals already learn every call at episode end from the town board (Observed, town-local), remote strangers cannot bind the signup (here-or-friend selector), and remote friends already receive direct tells - yet are auto-refused at reply by the same accept rule the selector exempts",
+          "first mechanism: repair the selector/acceptance asymmetry - caller accepts signup under the here-qualified rule OR from a remote friend (who self-gated on raid-level-ready at bind); strangers unchanged",
+          "if select-2 (601/603) moves, promote exactly as recorded before; a notice-extension arm (raid-notice-minutes 360 -> 1440) is a separate independent lever, untested"
         ],
-        "excluded": "no raw-supply retest, no knowledge-only call-goal retry without new evidence, no pending-join/backoff reimplementation, no economy change without a supporting exposure"
+        "excluded": "no raw-supply retest, no knowledge-only call-goal retry without new evidence, no pending-join/backoff reimplementation, no economy change without a supporting exposure, no tavern-carry of raid calls without new evidence",
+        "measurement_done": "2026-11-13: frozen day-150 funnel+traffic autopsy (result: experiments/rapid-results/20261113-raid-funnel/summary.json)",
+        "first_candidate": "campaign/raid-friends-accepted (branch from main; recruit_fit accepts here-qualified or remote-friend applicants)"
       }
     },
     {
