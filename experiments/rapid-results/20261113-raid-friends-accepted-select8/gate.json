@@ -1,0 +1,39 @@
+{
+  "task": "raid-friends-accepted select-4/8 with paired holdouts",
+  "declared": "2026-11-13, before any holdout run starts",
+  "authority": "owner yea on the 2026-11-13 report, declining nowhere: the report's own named next step ((b) wider predeclared select-4/8 holdout screen) executed under /yea; tuning and control bundles frozen already",
+  "arms": {
+    "candidate": {"branch": "campaign/raid-friends-accepted", "commit": "2573bfc01", "bundle": ".work/tmp/ainc9-bundles/raid-friends-accepted-profile", "worldlab_sha256": "bcd5128869b663b3d2394aefc74737be9f2af8ebdb5bf74fade182307dcde2f0"},
+    "control":   {"bundle": ".work/tmp/ainc9-bundles/original-release-profile", "worldlab_sha256": "55cca8a5e93d4f619e98328262898ef9dbfcad5adecb35434fdd7282bb3af779", "binary": "byte-identical worldlab of frozen original; content tree byte-identical between arms (diff -qr = no differences)"}
+  },
+  "seeds": [601, 603, 605, 606, 607, 608, 609, 610],
+  "reuse": {
+    "601": "existing arms kept: candidate rfa-601-raid-friends-accepted-output, control enc10k-601-original-release-output",
+    "603": "existing arms kept: candidate rfa-603-raid-friends-accepted-output, control enc10k-603-original-release-output",
+    "605,606,607,608,609,610": "both arms run fresh at 10000 players / 35 floors / 150 days / batch --screen under the same harness and guards"
+  },
+  "protocol": {
+    "players": 10000, "floors": 35, "day_cap": 150,
+    "harness": ".work/tmp/rfa-run.sh -> .work/tmp/ainc9-watch.py, two concurrent jobs, 24 GiB owned per job / 80% host RSS / swap-growth / 40 GiB free-disk guards",
+    "save": "no saved runs (--screen only); metrics.json/metrics.csv retained",
+    "invariant_and_hash": "invariants are checked by the run's exit code (nonzero = invalid arm for that seed); hash parity to control is NOT expected (behavior-changing candidate) and is not used"
+  },
+  "metric": {
+    "frontier_floors": "floors 22, 23, 24, 25 cleared by day 150 per seed and arm (floors_cleared is global; per-floor clear_day.floor{N}==null means not cleared in-cap)",
+    "gained_s": "gained = frontier_floors(candidate, seed) - frontier_floors(control, seed)",
+    "total_gained": "sum of gained over the eight seeds",
+    "floor20_regression": "candidate clear_day.floor{1..20} minus control clear_day.floor{1..20}; any >= +5 in a seed is a regression",
+    "deaths": "candidate deaths vs control deaths per seed; D249 collapse detector",
+    "attempts": "frontier boss 22-25 boss-attempt.passed summed over all eight seeds, candidate vs control"
+  },
+  "promote_gate": {
+    "condition_1_total_gain": "total_gained >= +4",
+    "condition_2_small_loss_cap": "gained_s >= -1 for every seed",
+    "condition_3_no_collapse": "deaths >= 2000 in every candidate arm (observed 2718-2766; control 2723-2743) AND deaths <= control + 500 in every seed",
+    "condition_4_floors20": "no floor <= 20 clear day is >= 5 days slower in candidate than control in any seed",
+    "condition_5_attempts": "summed frontier boss-attempt.passed (bosses 41,43,45,47 across all seeds) candidate >= control",
+    "condition_6_exit": "exit code 0 and zero invariant failures for every arm"
+  },
+  "decision_rule": "ALL six conditions must hold to promote. If any fails: the lane is finally parked; no re-runs, no retune, no further screens of this mechanism in this campaign. If all hold: the packet goes back to the owner for merge decision; agents do not merge.",
+  "note": "This gate is written before any 605-610 job starts. It is not to be edited after launch. Any defect found in it that would change a verdict must be recorded in the packet as a named exception with the owner, not silently used."
+}
