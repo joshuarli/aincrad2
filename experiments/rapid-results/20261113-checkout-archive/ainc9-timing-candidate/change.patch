@@ -1,0 +1,204 @@
+diff --git a/crates/analysis/src/biography.rs b/crates/analysis/src/biography.rs
+index 9d4223096..d2229310b 100644
+--- a/crates/analysis/src/biography.rs
++++ b/crates/analysis/src/biography.rs
+@@ -79,7 +79,9 @@ impl BiographyIndex {
+     pub(crate) fn with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],clears:&[crate::floors::Clear])->Self {
+         let shape=history::Causes::new(world).shape();
+         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
++        let started=std::time::Instant::now();
+         let indices=BiographyInputs::read(world,content);
++        eprintln!("AINC9_BIO inputs {}",started.elapsed().as_nanos());
+         Self::build_with_clears(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape,indices,Some(clears))
+     }
+     fn build_with_inputs(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs)->Self {
+@@ -93,6 +95,7 @@ impl BiographyIndex {
+             #[cfg(test)] BiographyRecall::Separate=>notability::previous_top_stakes_events_by_person(world,content,scores),
+         };
+         let causes=history::Causes::over(world,shape);
++        let started=std::time::Instant::now();
+         let (cognition,life_context,promise_outcomes)=match evidence {
+             BiographyEvidence::Shared {life,wanted,goals}=>{
+                 let mut outcomes=wanted.outcomes();
+@@ -101,11 +104,15 @@ impl BiographyIndex {
+             },
+             #[cfg(test)] BiographyEvidence::Separate=>(cognitive_choices(world,content,&causes),LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
+         };
+-        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:match weddings {BiographyWeddings::Shared(weddings)=>couple::Couples::from_weddings(world,content,weddings),#[cfg(test)] BiographyWeddings::Separate=>couple::Couples::new(world,content)},floor,reads:reading_kinds(content),cognition:&cognition};
++        eprintln!("AINC9_BIO cognition {}",started.elapsed().as_nanos());
++        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:{let started=std::time::Instant::now();let value=crate::outings::Outings::new(world,content);eprintln!("AINC9_BIO outings {}",started.elapsed().as_nanos());value},couples:{let started=std::time::Instant::now();let value=match weddings {BiographyWeddings::Shared(weddings)=>couple::Couples::from_weddings(world,content,weddings),#[cfg(test)] BiographyWeddings::Separate=>couple::Couples::new(world,content)};eprintln!("AINC9_BIO couples {}",started.elapsed().as_nanos());value},floor,reads:reading_kinds(content),cognition:&cognition};
++        let started=std::time::Instant::now();
+         let lives=context.candidate_lives(scores,&facts);
++        eprintln!("AINC9_BIO candidates {}",started.elapsed().as_nanos());
+         let repeats=Repeats::of(&lives);
+         let mut used=BTreeMap::<String,i64>::new();
+         let mut players=Vec::with_capacity(lives.len());let mut starts=Vec::with_capacity(lives.len());
++        let started=std::time::Instant::now();
+         for (index,life) in lives.into_iter().enumerate() {
+             let player=PlayerId(u32::try_from(index).expect("player ID fits"));
+             let joined=context.join_caused(context.choose(player,context.merged(life),&repeats,&mut used));
+@@ -121,9 +128,12 @@ impl BiographyIndex {
+             let lines:Vec<BiographyLine>=lines.into_iter().map(|mut line|{if line.felt.is_none() {line.felt=context.own_felt(player,&line);}line}).collect();
+             starts.push(shape::cut(&turns));players.push(lines);
+         }
++        eprintln!("AINC9_BIO selection {}",started.elapsed().as_nanos());
++        let started=std::time::Instant::now();
+         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
+         let closings=world.players.iter().map(|player|context.closing(player.id)).collect();
+         let nerve=world.players.iter().zip(&players).map(|(player,lines)|context.nerve_chapter(player.id,&lines.iter().flat_map(|line|line.evidence.iter().copied()).collect())).collect();
++        eprintln!("AINC9_BIO chapters {}",started.elapsed().as_nanos());
+         Self {players,starts,openings,closings,nerve}
+     }
+     pub fn nerve(&self,player:PlayerId)->&[BiographyLine] {&self.nerve[player.index()]}
+diff --git a/crates/analysis/src/metrics.rs b/crates/analysis/src/metrics.rs
+index 0b20ac97b..2973b59c0 100644
+--- a/crates/analysis/src/metrics.rs
++++ b/crates/analysis/src/metrics.rs
+@@ -456,15 +456,19 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
+             values.insert(format!("beliefs.kind_most.{}",kind.name),living.iter().map(held).max().unwrap_or(0));
+         }
+     }
++    let started=std::time::Instant::now();
+     let chronicle_bytes = a2_sim::world::encoded_len(&world.chronicle) as i64;
++    eprintln!("AINC9_PHASE chronicle_len {}",started.elapsed().as_nanos());
+     values.insert("chronicle_bytes".into(), chronicle_bytes);
++    let started=std::time::Instant::now();
+     let chronicle_storage_bytes = i64::try_from(crate::chronicle_storage::stored_len(world.chronicle.held(..),&content.fingerprint()).expect("chronicle storage encodes")).expect("stored chronicle size fits");
++    eprintln!("AINC9_PHASE storage_len {}",started.elapsed().as_nanos());
+     values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
+     if !world.players.is_empty() && world.time.0 > 0 {
+         values.insert("chronicle_bytes_per_player_day".into(), mul_div_wide(chronicle_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
+         values.insert("chronicle_storage_bytes_per_player_day".into(), mul_div_wide(chronicle_storage_bytes,1440,world.players.len() as i64*i64::from(world.time.0)));
+     }
+-    values.insert("snapshot_bytes".into(), world.snapshot_len() as i64);
++    values.insert("snapshot_bytes".into(), {let started=std::time::Instant::now();let result=world.snapshot_len() as i64;eprintln!("AINC9_PHASE snapshot_len {}",started.elapsed().as_nanos());result});
+     for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
+         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
+     }
+@@ -956,10 +960,12 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recogn
+     let stress:Vec<u32>=world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.nerve.stress)).collect();
+     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
+     // A life story tells of a way of life when one of its lines rests on its being earned.
++    let started=std::time::Instant::now();
+     let lives=match clears {
+         Some(clears)=>crate::biography::BiographyIndex::with_clears(world,content,scores,&recognised.lines,&[],clears),
+         None=>crate::biography::BiographyIndex::with(world,content,scores,&recognised.lines,&[]),
+     };
++    eprintln!("AINC9_PHASE biography {}",started.elapsed().as_nanos());
+     let (mut told,mut told_of)=(0i64,0i64);
+     let earned_at=earned_evidence.finish(world);
+     for player in &world.players {
+diff --git a/crates/worldlab/src/main.rs b/crates/worldlab/src/main.rs
+index 77c98df50..73429726b 100644
+--- a/crates/worldlab/src/main.rs
++++ b/crates/worldlab/src/main.rs
+@@ -947,6 +947,13 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
+     let recognised=stories::Recognised::of(&program,world,&world.content)?;
+     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
+ }
++fn recognise_held(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
++    let program=story.program()?;
++    #[allow(clippy::disallowed_types)]
++    let start=Instant::now();
++    let recognised=stories::Recognised::of_chronicle(&program,world,&world.content)?;
++    Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
++}
+ #[cfg(feature="authoring")]
+ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
+     let release=release_for_content(options,content,battle,story)?;
+@@ -1532,7 +1539,10 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
+         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
+         let run=run_with_release_progress(&per_run,release,false)?;
+         let _slot=measuring.take();
+-        measure_batch_run(run,seed,release)
++        let started=std::time::Instant::now();
++        let result=measure_batch_run(run,seed,release);
++        eprintln!("AINC9_PHASE batch_total {}",started.elapsed().as_nanos());
++        result
+     };
+     // The campaign loop runs each seed alone so its costs are comparable with the lone-seed budget.
+     let results:Vec<_>=if options.profile.as_deref()==Some("exercise") {seeds.iter().map(operation).collect()} else {a2_base::native_parallel::map(seeds,operation)};
+@@ -1554,17 +1564,24 @@ impl Drop for MeasuringSlot<'_> {
+     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
+ }
+ fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
++    eprintln!("AINC9_MEASUREMENT_BEGIN");
++    let mut measured=a2_analysis::frozen::scoped(|| {
++        let started=std::time::Instant::now();
++        (run.recognised,run.recognition_micros)=recognise_held(release.packs().story(),&run.world)?;
++        eprintln!("AINC9_PHASE recognition {}",started.elapsed().as_nanos());
++        let started=std::time::Instant::now();
++        let result=run_metrics(&run);
++        eprintln!("AINC9_PHASE run_metrics {}",started.elapsed().as_nanos());
++        result
++    })?;
+     let narration=release.packs().narration();
+-    // A batch row reads the whole chronicle, which the run held sealed.
+-    run.world.chronicle.unseal();
+-    (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
+-    let mut measured=run_metrics(&run)?;
+-    // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
++    let started=std::time::Instant::now();
+     let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
++    eprintln!("AINC9_PHASE fight_recollection {}",started.elapsed().as_nanos());
+     measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
+     let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
+-    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
++    let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:{let started=std::time::Instant::now();let result=a2_sim::world::hex(&world.hash());eprintln!("AINC9_PHASE final_hash {}",started.elapsed().as_nanos());result},invariant_error:{let started=std::time::Instant::now();let result=world.validate_invariants().err();eprintln!("AINC9_PHASE invariant_validation {}",started.elapsed().as_nanos());result}};
+     let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
+     Ok((row,message))
+ }
+@@ -1847,6 +1864,39 @@ mod test_support;
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn sealed_batch_reading_matches_the_whole_chronicle() {
++        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Seal {days:2},day_cap:6,output:None,..history_options("sealed-batch-parity")};
++        let release=load_input(&options).unwrap();
++        let mut run=run_with_release_progress(&options,&release,false).unwrap();
++        let sealed=run.world.clone();
++        assert!(sealed.chronicle.is_sealed()&&sealed.chronicle.resident()<sealed.chronicle.len());
++        let mut whole=run.world.clone();whole.chronicle.unseal();
++        assert_eq!(sealed.hash(),whole.hash());
++        assert_eq!(sealed.validate_invariants(),whole.validate_invariants());
++        sealed.validate_invariants().unwrap();
++        let program=release.packs().story().program().unwrap();
++        let original=stories::Recognised::of(&program,&whole,&whole.content).unwrap();
++        let streamed=stories::Recognised::of_chronicle(&program,&sealed,&sealed.content).unwrap();
++        assert_eq!(streamed.matches,original.matches);assert_eq!(streamed.counts,original.counts);
++        let lines=|stories:&stories::Recognised|stories.lines.iter().map(|line|(line.player,line.pattern,line.from,line.to,line.told.clone(),line.evidence.clone(),line.weight)).collect::<Vec<_>>();
++        assert_eq!(lines(&streamed),lines(&original));
++        let expected=metrics::measure_recognised(&whole,&whole.content,&original);
++        let actual=metrics::measure_recognised(&sealed,&sealed.content,&streamed);
++        let differences:Vec<_>=actual.values.keys().chain(expected.values.keys()).collect::<BTreeSet<_>>().into_iter().filter_map(|key| {
++            let (actual,expected)=(actual.values.get(key),expected.values.get(key));(actual!=expected).then_some((key,actual,expected))
++        }).collect();
++        assert!(differences.is_empty(),"{differences:?}");assert_eq!(actual.unavailable,expected.unavailable);
++        let narration=release.packs().narration();
++        assert_eq!(a2_analysis::fights::recollection(&sealed,&sealed.content,narration),a2_analysis::fights::recollection(&whole,&whole.content,narration));
++        run.world=sealed;
++        let (batch,_)=measure_batch_run(run,options.seed,&release).unwrap();
++        assert_eq!(batch.final_hash,a2_sim::world::hex(&whole.hash()));assert_eq!(batch.invariant_error,None);
++        for (name,value) in &expected.values {assert_eq!(batch.metrics.values.get(name),Some(value),"{name}");}
++        assert_eq!(batch.metrics.unavailable,expected.unavailable);
++        assert_eq!(batch.patterns,original.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect::<Vec<_>>());
++    }
++
+     #[test]
+     fn peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak() {
+         let mut world=World::new_shared(Arc::new(test_support::content().clone()),Arc::clone(&battle_rules().pack),1);
+diff --git a/docs/worldlab.md b/docs/worldlab.md
+index bc0e99eae..29740fcd8 100644
+--- a/docs/worldlab.md
++++ b/docs/worldlab.md
+@@ -572,7 +572,7 @@ aggregate writing loses completed measurements; there is no partial-result manif
+ kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
+ leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
+ digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A batch
+-unseals the chronicle after the simulation to measure its metrics and recognise its stories; `world` and `run` leave
++reads sealed segments to measure its metrics and recognise its stories; `world` and `run` leave
+ the stories to `history`, which recognises them on load and keeps `story-log.bin` and `observations.json` bound to its
+ build and the run's final hash.
+ 

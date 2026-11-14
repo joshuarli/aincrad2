@@ -1,0 +1,12 @@
+diff --git a/crates/worldlab/src/main.rs b/crates/worldlab/src/main.rs
+index 77c98df50..e63e8b196 100644
+--- a/crates/worldlab/src/main.rs
++++ b/crates/worldlab/src/main.rs
+@@ -1554,6 +1554,7 @@ impl Drop for MeasuringSlot<'_> {
+     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
+ }
+ fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
++    eprintln!("AINC9_MEASUREMENT_BEGIN");
+     let narration=release.packs().narration();
+     // A batch row reads the whole chronicle, which the run held sealed.
+     run.world.chronicle.unseal();

@@ -1,0 +1,220 @@
+{
+  "date": "2026-11-13",
+  "note": "Read-only review of the 17 preserved dirty worktrees finished; unique content preserved here before retirement; everything not preserved was verified byte-identical to main (same relative path) and is recoverable from it",
+  "worktrees": {
+    "ainc9-baseline": {
+      "branch": "HEAD",
+      "tip": "934970d5ff8f73ab14b8b2838e7ba9718c2ac9fe",
+      "patch_sha256": "cbaa730c296009cb52af600bcc8a107bd7c1df991b0512e3b4014025da7fd547",
+      "patch_bytes": 402415,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "ainc9-original": {
+      "branch": "HEAD",
+      "tip": "141e89218d61ae6fa7e5dbfac886d0913da35441",
+      "patch_sha256": "90263eebb547a32108def45df77eceaae4d0f5f247b978d7980b94b712efa1fc",
+      "patch_bytes": 671,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "ainc9-release-candidate": {
+      "branch": "HEAD",
+      "tip": "a7aecfeffb9513a5051ae1aec01a4242c0f3e4ed",
+      "patch_sha256": "85bb479016f768146a82a391b02f0d2fa6b18c6f92dd0d745d1c0b2c03517a1c",
+      "patch_bytes": 372381,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "ainc9-release-original": {
+      "branch": "HEAD",
+      "tip": "141e89218d61ae6fa7e5dbfac886d0913da35441",
+      "patch_sha256": "90263eebb547a32108def45df77eceaae4d0f5f247b978d7980b94b712efa1fc",
+      "patch_bytes": 671,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "ainc9-story-budget": {
+      "branch": "HEAD",
+      "tip": "0f0812ae4fa7460c45905813f804812a33d9bc04",
+      "patch_sha256": "3af21e4a32ab74b03f86b84c77c8b87c4b1fb89e1fda58cd44631025af0d7b2c",
+      "patch_bytes": 402,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "ainc9-timing-candidate": {
+      "branch": "HEAD",
+      "tip": "045d389e1ff733d46b5d27b5ca1771d5eaf229e9",
+      "patch_sha256": "a7b0e289a4727cffce0e61c90aa7ac8a8fb51d71198990f77a4a96ed2906a01d",
+      "patch_bytes": 16608,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "rapid-call-goal": {
+      "branch": "campaign/rapid-call-goal",
+      "tip": "69e5eabca0a7887e55223fb896e63df79d980bb0",
+      "patch_sha256": "bd621751a8b03868fbbd4c6b09e9bccc699a037092e7c0efd963303b26c4f3c7",
+      "patch_bytes": 7418,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "rapid-exact-party": {
+      "branch": "campaign/rapid-exact-party",
+      "tip": "42168144833f1c4424a0b61b7a22147f8ec7d7ff",
+      "patch_sha256": "749682223b840b55b5d35e2c3b998395fd50ac7055660f77124fcc666a66bfc9",
+      "patch_bytes": 1674,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/20261112-exact-party/plan.json",
+          "sha256": "8edc926733916012ca0e06d7c17e036b30c921b5c841ac1bca0cbf9ba2e36d38"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-exercise": {
+      "branch": "campaign/rapid-exercise",
+      "tip": "8d3344509137d4d0062cede4ed267a70ce7edb07",
+      "patch_sha256": "708abc4028fad94c1c09a5b06dab7578a36d4ad60b9cee2555e34a025eb26e18",
+      "patch_bytes": 4272,
+      "untracked": [],
+      "duplicates_on_main": []
+    },
+    "rapid-expedition": {
+      "branch": "campaign/rapid-expedition",
+      "tip": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/expedition/plan.json",
+          "sha256": "e1a2182086a9282c88e0cea2a944cc8a0da6ffce77ae67e23ada17bb163de7c8"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-information": {
+      "branch": "campaign/rapid-information",
+      "tip": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/information/information-exposure.json",
+          "sha256": "743d11b578703d8b6928d44b68c2caf3c33a127ddd5d56faf7c7f1e742e9164f"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-party-cause": {
+      "branch": "campaign/rapid-party-cause",
+      "tip": "7471a3a8e06aeafaa42d2e3f60626f87758b9c98",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/20261112-party-cause/plan.json",
+          "sha256": "a5ee02d8a4b5060faa38944ec06780cd34f0150bf8a37d038c253c9d110fd542"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-party-cause/probe.rs",
+          "sha256": "1536edb29c0396ab39f3c7565401b9604404710323b2f166bb74fd7c6ca21520"
+        }
+      ],
+      "duplicates_on_main": [
+        {
+          "path": "experiments/rapid-results/20261112-party-cause/selected-603.json",
+          "sha256": "240c348f1ff28930d81ff529c54417094d78c573bfb580c919f692310696c37b"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-party-cause/selected-606.json",
+          "sha256": "99a00fbd95228ea4c2480e9414a83468a362d523ff5bd081669a5f23cdddc36c"
+        }
+      ]
+    },
+    "rapid-raid-exposure": {
+      "branch": "campaign/rapid-raid-exposure",
+      "tip": "69e5eabca0a7887e55223fb896e63df79d980bb0",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/20261112-raid-call-exposure/plan.json",
+          "sha256": "6842af0ae83e3c9464b4ac6bc16151957fb9ca0b303d3d9a43b02707bc0be260"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-throughput": {
+      "branch": "campaign/rapid-throughput",
+      "tip": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+      "patch_sha256": "331bcce93af493f913d97b6171cfd1cdc35ca9700c1df74e0fefbb9ce3a6ff46",
+      "patch_bytes": 6780,
+      "untracked": [
+        {
+          "path": "crates/worldlab/src/continuation.rs",
+          "sha256": "adec6279a4591dc819b79b7f93703d18639a83d4d67c8605d301a586451606a3"
+        },
+        {
+          "path": "experiments/rapid-results/throughput/plan.json",
+          "sha256": "f9bb1d304000e53e55220c0702fd332ec5d4dd5c7b65caf6c5b0e333de42db93"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-training": {
+      "branch": "campaign/rapid-training",
+      "tip": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/training/exposure.json",
+          "sha256": "b8db3ee91af4cff880c38a95e2d20fde9470797fc9f8513f4377518b66e25385"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-training-harness": {
+      "branch": "campaign/rapid-training-harness",
+      "tip": "816a2a128763ad5084651c5a6cee2a82f47bdd0c",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/20261112-training-prospective/probe.rs",
+          "sha256": "224ffef16461ecfa6bc3c858ae6aa913b5fb5b75aa39dfba55583f377592d9f5"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-training-prospective/design.md",
+          "sha256": "99c523d5d3d1ea49639c5be506df19dc5e4399c63e4fda121e28cf42462cb5fd"
+        }
+      ],
+      "duplicates_on_main": []
+    },
+    "rapid-training-traces": {
+      "branch": "campaign/rapid-training-traces",
+      "tip": "263784b74127983a751cf18563bbfdd91bb02761",
+      "patch_sha256": null,
+      "patch_bytes": null,
+      "untracked": [
+        {
+          "path": "experiments/rapid-results/20261112-training-decision-trace/Cargo.toml",
+          "sha256": "2f116caeefd65dc08b776310adba0d57b9f3f877cde3ddccf977c8ea1d24caa4"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-training-decision-trace/plan.json",
+          "sha256": "23738506856440cc4e4969e425c0566f3567ca6465c45f8fd98781ba205e54cb"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-training-decision-trace/Cargo.lock",
+          "sha256": "33babb4ba28268e2a067ff78db3df4a9fec2e8dd47d7c3c3302e87e8af0ff1a8"
+        },
+        {
+          "path": "experiments/rapid-results/20261112-training-decision-trace/probe.rs",
+          "sha256": "47376c312b8ef9a4c7f8047e724f5f0f276771881caae6515dea6c7c462ca8a6"
+        }
+      ],
+      "duplicates_on_main": []
+    }
+  }
+}

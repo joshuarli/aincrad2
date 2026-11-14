@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "status": "incomplete-source-not-prepared",
+  "base_revision": "69e5eabca0a7887e55223fb896e63df79d980bb0",
+  "seeds": [603, 606],
+  "checkpoint_day": 140,
+  "continuation_days": 2,
+  "cohort": "Freeze living scouts and brokers at day 140 with level at least the original actual frontier boss ask minus six. Retain subsequent deaths; label initial qualification and subsequent qualification against the original ask.",
+  "observations": "Sample world.observe at the initial boundary and periodically through the continuation. Record held meeting and meeting-location facts with caller, value, confidence and learned time, subjective standing boss, goal and directly observed location/map. Do not infer reachability.",
+  "actual_events": "Record actual frontier-call commitments, signup requests and obligations separately from subjective beliefs, and boss-specific signup, muster and attempt tallies; preserve distinctions between request and acceptance.",
+  "verification": {
+    "initial_and_daily_invariants": "required, unexecuted",
+    "day142_hashes": {"603": "2dc5bca8d3215f3ae598a3afbcb62be83eccc68b2b59ea4229dc19277e954349", "606": "b9886d37431a3623c8f6e4168f1bb84bc24a0363fc1c62922ddf8326d8f5a669"},
+    "checkpoint_state_hashes": {"603": "7c81d382d74d5fd5f1bb7ea67286479ae8e5383a2fabee8175687ab721ef9c9c", "606": "7691e2f025ec48f376464e928fab4e50b3ce9684fe2538e0bb1ea5c0ac640c21"},
+    "saved_pack_fingerprints": {"world": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b", "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"}
+  },
+  "blocker": "Standalone source was not completed in this attempt. Saved checkpoint restoration is implemented in the worldlab binary's private storage module; an example must reuse its checkpoint and history validation without assuming World::restore can decode the checkpoint container. The exact request-to-accepted-signup attribution and finite temporal sampling also remain unverified."
+}

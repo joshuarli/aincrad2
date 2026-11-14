@@ -1,0 +1,40 @@
+{
+  "base": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+  "status": "candidate_unverified",
+  "primary_metric": "two-day structured continuation reports a valid or invalid invariant verdict and a hash at each boundary",
+  "useful_effect": "two daily hashes and the final hash match unchanged time-from replay, with daily deaths and invariant failures visible",
+  "regression_tolerances": {
+    "time_from_behavior": "unchanged",
+    "simulation_state": "unchanged by observation",
+    "invariant_failures": "never reported valid"
+  },
+  "identity": {
+    "checkpoint": "pending",
+    "executable": "pending",
+    "patch": "uncommitted worktree diff; executable not built"
+  },
+  "evidence": [
+    {
+      "source": "crates/worldlab/src/storage.rs:742",
+      "finding": "restore_day_for_timing loads saved release packs and histories, without recorded code identity check"
+    },
+    {
+      "source": "crates/worldlab/src/main.rs:816",
+      "finding": "time-from calls run_until once and prints only final hash and floor falls"
+    },
+    {
+      "source": "crates/worldlab/src/main.rs:986",
+      "finding": "day 100 timing is recorded only if the run reaches day 100 and makes decisions"
+    },
+    {
+      "source": "/Users/josh/d/aincrad2/.work/d246-winddown/exercise-main/exercise-baseline-current.log",
+      "finding": "all three runs clear floor 3 on days 11\u201312; exercise then errors because day 100 decision cost was not measured"
+    }
+  ],
+  "missing_evidence": [
+    "focused tests",
+    "unchanged two-day saved replay",
+    "parent build slot"
+  ],
+  "verdict": "candidate only; no validation or adoption evidence"
+}

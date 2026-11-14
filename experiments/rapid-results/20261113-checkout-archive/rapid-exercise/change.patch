@@ -1,0 +1,59 @@
+diff --git a/crates/worldlab/src/exercise.rs b/crates/worldlab/src/exercise.rs
+index d5695074d..b02786ddd 100644
+--- a/crates/worldlab/src/exercise.rs
++++ b/crates/worldlab/src/exercise.rs
+@@ -153,6 +153,14 @@ mod tests {
+         let profile=profile().unwrap();assert_eq!((profile.day_cap,profile.floors,experiment_seeds(&profile.seeds).unwrap()),(180,3,vec![1,2,42]));let rows=counters(&profile.counters).unwrap();assert!(rows.iter().any(|row|row.name=="renown.deed_holders"&&row.gate));assert!(rows.iter().any(|row|row.name=="whimsy.wanderers_moments_per_week_permille"&&!row.gate));assert!(rows.iter().any(|row|row.name=="groups.three_by_day20"&&row.gate&&!row.rare));assert!(rows.iter().any(|row|row.name=="groups.active"&&!row.gate));
+         let mut options=RunOptions {profile:Some("exercise".into()),..Default::default()};apply_profile(&mut options,false).unwrap();assert_eq!((options.day_cap,options.floors),(180,Some(3)));assert_eq!(options.overlay,[Path::new(PROFILE_PATH).parent().unwrap().join("exercise.kdl")]);
+     }
++    #[test] fn exercise_continues_after_final_clear_without_changing_shipped_tuning() {
++        let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
++        let mut options=RunOptions {content,profile:Some("exercise".into()),..Default::default()};
++        assert_eq!(compile(&options).unwrap().tuning.final_boss_ends_run,1);
++        apply_profile(&mut options,false).unwrap();
++        let exercise=compile(&options).unwrap();
++        assert_eq!((options.day_cap,exercise.floors.len(),exercise.tuning.final_boss_ends_run),(180,3,0));
++    }
+     #[test] fn malformed_counter_configuration_fails_loudly() {
+         let path=std::env::temp_dir().join(format!("a2-counter-config-{}",std::process::id()));
+         for source in ["counter \"events.death\" rare=1","counter \"a\" typo=#true","counter \"a\"; seen \"a\"","unknown \"a\""] {fs::write(&path,source).unwrap();assert!(counters(&path).is_err(),"{source}");}fs::remove_file(path).unwrap();
+diff --git a/docs/PERF.md b/docs/PERF.md
+index e972702ae..de84bf0ea 100644
+--- a/docs/PERF.md
++++ b/docs/PERF.md
+@@ -14,6 +14,8 @@ measures beside their reference, budget and stop line. The values live in
+ command refuses a pack whose population is not 200. Over budget is reported; past the
+ stop line it fails, and a change does not merge until it is back under or the line is
+ moved with its reason written in this file.
++The exercise overlay keeps the society running after the final boss falls; day 100 still
++requires actual decisions and is measured in every seed.
+ 
+ | Measure | What it counts |
+ |---|---|
+diff --git a/docs/TUNING.md b/docs/TUNING.md
+index f1b63c7ca..cf6ffa063 100644
+--- a/docs/TUNING.md
++++ b/docs/TUNING.md
+@@ -178,7 +178,8 @@ three floors, seeds 1, 2 and 42, a 180-day cap (60 for `make probe`), the overla
+ [`experiments/exercise-counters.kdl`](../experiments/exercise-counters.kdl) and the
+ performance budget of [PERF.md](PERF.md). Intended numbers stay in the content tree; eased
+ numbers live only in the overlay, each line saying what it eases, added only when a
+-mechanism did not happen in two of three seeds at its intended number.
++mechanism did not happen in two of three seeds at its intended number. The exercise also
++continues after the final boss falls so its 180-day society and day 100 measurements exist.
+ 
+ **A feature's gate**: focused checks pass; `make exercise` shows the feature happening (each
+ `counter` row positive in at least two of three seeds, one for a row marked `rare=#true`;
+diff --git a/experiments/exercise.kdl b/experiments/exercise.kdl
+index 397eb5e28..d45696a46 100644
+--- a/experiments/exercise.kdl
++++ b/experiments/exercise.kdl
+@@ -1,6 +1,6 @@
+ // Normal stall limits are 120 days on the first floor and 75 thereafter.
+-// Keep society alive through the 180-day exercise cap while its front is stalled.
+-patch tuning { stall-days-first 180; stall-days 180; }
++// Keep society alive through the 180-day exercise cap after a stall or final clear.
++patch tuning { stall-days-first 180; stall-days 180; final-boss-ends-run 0; }
+ 
+ // More opportunities to get acquainted and spend time together in a short run.
+ // Adult identity, separate acceptance for each episode and exclusivity stay fixed.

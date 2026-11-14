@@ -1,0 +1,8 @@
+{
+  "purpose": "Diagnostic-only attribution of PartyFull branches; never production merge",
+  "base_revision": "42168144833f1c4424a0b61b7a22147f8ec7d7ff",
+  "instrumentation": "At each of the three validate_party_invitation PartyFull returns, emit stderr line A2_EXACT_PARTY_FULL <SimTime minutes> <leader id> <member id> <branch> only when leader is in sorted self.traced. Branch values: member_already_grouped, member_pending_elsewhere, leader_party_full.",
+  "coverage": "Reached PartyFull branches only, including calls through invitation and join validation; no record for earlier returns, successful validation, or untraced leaders. Probe sets the sorted cohort and checks indexed failures and day32 endpoint.",
+  "overhead": "One binary search per reached PartyFull branch; traced failures additionally format and write one stderr line. Output volume and stderr I/O may affect wall time.",
+  "controls": "Parent builds and runs existing experiments/rapid-results/20261112-party-cause/probe.rs on the pinned baseline and instrumented simulation with identical pack, seeds, checkpoint and inputs; capture combined output, compare replay hashes and invariant results, and monitor host resources. Verify every prefixed record has a traced leader, valid scalar fields and one of the three branch labels. Preserve baseline and instrumented identities and outputs. No build or simulation performed by worker."
+}
