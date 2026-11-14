@@ -37,5 +37,33 @@
  "saved_runs": {
   "s603": "batches/d246-step3r-saved/s603",
   "s606": "batches/d246-step3r-saved/s606"
+ },
+ "travel_minutes": {
+  "seeds": {
+   "603": {
+    "legs": 3213578,
+    "mean": 8.06,
+    "p50": 8,
+    "p90": 12,
+    "p99": 30,
+    "max": 150,
+    "legs_over_360": 0,
+    "legs_over_1440": 0
+   },
+   "606": {
+    "legs": 3296151,
+    "mean": 7.91,
+    "p50": 6,
+    "p90": 12,
+    "p99": 30,
+    "max": 150,
+    "legs_over_360": 0,
+    "legs_over_1440": 0
+   }
+  },
+  "reading": "single travel legs are minutes (max 150), so multi-leg route length, not per-leg speed, binds 360-minute musters; Late-refusals (25389 on boss41) are about remaining window and co-presence at window.start, not raw speed - notice-extension 360->1440 would not change attend-time co-presence pooling and is excluded as the next arm",
+  "artifacts": {
+   "probe": "probe_travel.rs (also crates/worldlab/examples/probe_travel.rs)"
+  }
  }
 }
