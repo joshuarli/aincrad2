@@ -10,24 +10,69 @@
   "interface": "Lead/worker handoff, not a worldlab matrix/experiment input; no queue runner is implemented. Braced argv fields are templates.",
   "dispatch": {
     "coordinator": "integrator",
-    "fill_autonomously_before_launch": ["lane owner","frozen input identities","minimum useful effect","regression tolerances","cohort and horizon","wall timeout","shared resource slots"],
+    "fill_autonomously_before_launch": [
+      "lane owner",
+      "frozen input identities",
+      "minimum useful effect",
+      "regression tolerances",
+      "cohort and horizon",
+      "wall timeout",
+      "shared resource slots"
+    ],
     "unresolved": "Null values are facts to resolve locally, not requests for user approval. Missing saved artifacts use a fresh screen or one shared diagnostic baseline.",
     "proof": "Verify intended path/content exposure and unchanged control replay before interpreting a saved-state comparison. An unrelated checkpoint hash is not build proof."
   },
   "resume": {
     "recorded_at": "594a1cc66af88eb1e382e6712e3cb03b915670d3",
-    "campaign_host_first_argv": ["codex-campaign-closeout.py","cancel"],
+    "campaign_host_first_argv": [
+      "codex-campaign-closeout.py",
+      "cancel"
+    ],
     "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
     "rule": "Resolve the existing closeout tool on the campaign host, cancel the old winddown, verify retained artifacts and checkout ownership, then dispatch.",
     "cancellation_result": "2026-11-12: command ran; closeout not active",
     "active_wave": "experiments/rapid-results/20261112-resume"
   },
-  "baseline": {"source_commit":"3f9d6ab9383d90b43a8a9e00661b5eca01617242","patch_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","bundle_path":"/Users/josh/d/aincrad2/.work/tmp/rapid-20261112/baseline","binary_sha256":"16724a58f6277b0ab600c0c2802c1a3ceeb54dc20f7f95dac974d677608c54bc","content_manifest_sha256":"b0617c98d9ade25af9e6474b3ceb9606b6c32685e993691bec4a6067713dbfba","effective_pack_fingerprints":{"saved_world":"b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b","saved_battle":"0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"}},
+  "baseline": {
+    "source_commit": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bundle_path": "/Users/josh/d/aincrad2/.work/tmp/rapid-20261112/baseline",
+    "binary_sha256": "16724a58f6277b0ab600c0c2802c1a3ceeb54dc20f7f95dac974d677608c54bc",
+    "content_manifest_sha256": "b0617c98d9ade25af9e6474b3ceb9606b6c32685e993691bec4a6067713dbfba",
+    "effective_pack_fingerprints": {
+      "saved_world": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "saved_battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"
+    }
+  },
   "checkpoints": [
-    {"id":"training-603","seed":"603","day":30,"run_path":"batches/d246-step3r-saved/s603","digest":"a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2"},
-    {"id":"training-606","seed":"606","day":30,"run_path":"batches/d246-step3r-saved/s606","digest":"e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8"},
-    {"id":"frontier-603","seed":"603","day":140,"run_path":"batches/d246-step3r-saved/s603","digest":"cc9278320cbefe2af046e5f3b4ce4fe31d60c6ad108b2b2d9f63ed29cf2be236"},
-    {"id":"frontier-606","seed":"606","day":140,"run_path":"batches/d246-step3r-saved/s606","digest":"1e9d411392ce1e3018b46de2c435a41fd2dbd269c3c7d18664889cf802dc49fd"}
+    {
+      "id": "training-603",
+      "seed": "603",
+      "day": 30,
+      "run_path": "batches/d246-step3r-saved/s603",
+      "digest": "a3df5212fdee03512296abce50ccbe6716025d5446c758f084cde9d6d3278fc2"
+    },
+    {
+      "id": "training-606",
+      "seed": "606",
+      "day": 30,
+      "run_path": "batches/d246-step3r-saved/s606",
+      "digest": "e4164f185dc23992aa4e3060cab22f59fd456d407190bfa9009bddb3b2cb26d8"
+    },
+    {
+      "id": "frontier-603",
+      "seed": "603",
+      "day": 140,
+      "run_path": "batches/d246-step3r-saved/s603",
+      "digest": "cc9278320cbefe2af046e5f3b4ce4fe31d60c6ad108b2b2d9f63ed29cf2be236"
+    },
+    {
+      "id": "frontier-606",
+      "seed": "606",
+      "day": 140,
+      "run_path": "batches/d246-step3r-saved/s606",
+      "digest": "1e9d411392ce1e3018b46de2c435a41fd2dbd269c3c7d18664889cf802dc49fd"
+    }
   ],
   "resources": {
     "coordinator": "integrator",
@@ -44,7 +89,10 @@
     "max_campaign_rss_gib_on_reference_host": 50
   },
   "diagnostic": {
-    "seeds": ["603","606"],
+    "seeds": [
+      "603",
+      "606"
+    ],
     "initial_simulated_days": 2,
     "maximum_simulated_days": 10,
     "extension": "Extend only when the transition needs ten days.",
@@ -58,24 +106,40 @@
     "stages": [
       {
         "id": "select-2",
-        "new_seeds": ["601","603"],
+        "new_seeds": [
+          "601",
+          "603"
+        ],
         "cumulative_pairs": 2
       },
       {
         "id": "select-4",
-        "new_seeds": ["605","606"],
+        "new_seeds": [
+          "605",
+          "606"
+        ],
         "cumulative_pairs": 4
       },
       {
         "id": "select-8",
-        "new_seeds": ["607","608","609","610"],
+        "new_seeds": [
+          "607",
+          "608",
+          "609",
+          "610"
+        ],
         "cumulative_pairs": 8
       }
     ],
     "rule": "Add only new seed jobs; reuse controls/rows only under the complete identity key. Stop weak mechanisms before expanding. These are selection results, not adoption evidence."
   },
   "confirmation": {
-    "seeds": ["1701","1703","1705","1707"],
+    "seeds": [
+      "1701",
+      "1703",
+      "1705",
+      "1707"
+    ],
     "freshness_verified": false,
     "players": 10000,
     "floors": 35,
@@ -86,16 +150,38 @@
     "stage_advancement": "Advance beyond 35 floors only after the full D246 step-3 gate passes; a better champion alone does not pass the stage."
   },
   "earlier_regressions": {
-    "seeds": ["601","603","605","606","607","608","609","610"],
+    "seeds": [
+      "601",
+      "603",
+      "605",
+      "606",
+      "607",
+      "608",
+      "609",
+      "610"
+    ],
     "players": 10000,
     "workloads": [
-      {"floors":10,"day_cap":60},
-      {"floors":20,"day_cap":100}
+      {
+        "floors": 10,
+        "day_cap": 60
+      },
+      {
+        "floors": 20,
+        "day_cap": 100
+      }
     ],
     "when": "Frozen merged candidate before adoption, against matched controls and predeclared tolerances."
   },
   "score": {
-    "native_metrics": ["clear_day.floor<N>","floors_cleared","deaths","invariant_error","elapsed_micros","peak_state_bytes"],
+    "native_metrics": [
+      "clear_day.floor<N>",
+      "floors_cleared",
+      "deaths",
+      "invariant_error",
+      "elapsed_micros",
+      "peak_state_bytes"
+    ],
     "restricted_clear_time": "Within each seed, average floors 20..30 clear days; use 151 for an uncleared floor in a valid 150-day capped run. This is descriptive censored ranking, not observed clear time.",
     "comparison": "Summarize candidate-minus-control within-seed differences and uncertainty; report per-floor completion coverage and local transition effects beside them.",
     "missing": "Never zero an absent metric or score invalid/missing/timeout execution as a nonclear; keep requested denominators.",
@@ -104,20 +190,101 @@
   },
   "commands": {
     "notation": "Resolve all braced values to frozen inputs/fresh output paths; capture stdout, stderr, exit status and identity sidecar.",
-    "time_from": ["{binary}","time-from","{saved_run}","{day}","{days}"],
-    "time_from_optional_tuning": ["--tuning","{frozen_tuning_content}"],
-    "screen_env": {"A2_WORKERS":"{coordinator_granted_slots}"},
-    "screen": ["{binary}","batch","--screen","--content","{frozen_content}","--battle-content","{frozen_content}","--battle-text","{frozen_content}","--players","10000","--floors","{floors}","--day-cap","{day_cap}","--seeds","{comma_seeds}","-o","{fresh_output}"],
-    "compare": ["{baseline_binary}","compare","{baseline_batch}","{candidate_batch}"],
-    "census": ["{matching_binary}","stuck","{saved_run}","--at","{day}"],
-    "trace": ["{matching_binary}","trace","{saved_run}","--player","{player}","--from","{from_time}","--to","{to_time}"]
+    "time_from": [
+      "{binary}",
+      "time-from",
+      "{saved_run}",
+      "{day}",
+      "{days}"
+    ],
+    "time_from_optional_tuning": [
+      "--tuning",
+      "{frozen_tuning_content}"
+    ],
+    "screen_env": {
+      "A2_WORKERS": "{coordinator_granted_slots}"
+    },
+    "screen": [
+      "{binary}",
+      "batch",
+      "--screen",
+      "--content",
+      "{frozen_content}",
+      "--battle-content",
+      "{frozen_content}",
+      "--battle-text",
+      "{frozen_content}",
+      "--players",
+      "10000",
+      "--floors",
+      "{floors}",
+      "--day-cap",
+      "{day_cap}",
+      "--seeds",
+      "{comma_seeds}",
+      "-o",
+      "{fresh_output}"
+    ],
+    "compare": [
+      "{baseline_binary}",
+      "compare",
+      "{baseline_batch}",
+      "{candidate_batch}"
+    ],
+    "census": [
+      "{matching_binary}",
+      "stuck",
+      "{saved_run}",
+      "--at",
+      "{day}"
+    ],
+    "trace": [
+      "{matching_binary}",
+      "trace",
+      "{saved_run}",
+      "--player",
+      "{player}",
+      "--from",
+      "{from_time}",
+      "--to",
+      "{to_time}"
+    ]
   },
   "interaction": {
-    "arms": ["baseline","A","B","A+B"],
+    "arms": [
+      "baseline",
+      "A",
+      "B",
+      "A+B"
+    ],
     "rule": "Only evidenced interactions, on identical seeds/states/windows. Engine variants need separate frozen bundles. Existing matrix is only a small content diagnostic: full saves, no screen/resume, one executable."
   },
   "records": {
-    "required": ["id","lane","owner","hypothesis","classification","status","source_and_patch","binary_content_checkpoint_identity","requested_seeds","cohort_window","primary_metric","useful_effect","regression_tolerances","guardrails","argv_environment","exit_status","valid_invalid_missing_timeout_counts","per_seed_metrics","paired_effect","wall_time_resource_peak","artifact_paths","verdict","next_experiment"],
+    "required": [
+      "id",
+      "lane",
+      "owner",
+      "hypothesis",
+      "classification",
+      "status",
+      "source_and_patch",
+      "binary_content_checkpoint_identity",
+      "requested_seeds",
+      "cohort_window",
+      "primary_metric",
+      "useful_effect",
+      "regression_tolerances",
+      "guardrails",
+      "argv_environment",
+      "exit_status",
+      "valid_invalid_missing_timeout_counts",
+      "per_seed_metrics",
+      "paired_effect",
+      "wall_time_resource_peak",
+      "artifact_paths",
+      "verdict",
+      "next_experiment"
+    ],
     "retain": "Keep compact metrics/logs, identity sidecars and candidate patch/commit; trim bulk snapshots after deciding. Change ROADMAP only when baseline, priority or contract changes."
   },
   "lanes": [
@@ -128,7 +295,10 @@
       "latest_evidence": "experiments/rapid-results/20261112-call-goal/plan.json",
       "classification": "knowledge-and-coordination",
       "hypothesis": "Qualified scouts/brokers miss current-boss recruitment because held boss beliefs stay stale after each fall.",
-      "checkpoints": ["frontier-603","frontier-606"],
+      "checkpoints": [
+        "frontier-603",
+        "frontier-606"
+      ],
       "cohort": "Fix eligible actors at day 140 before outcomes; include original deaths and report newly qualified entrants separately.",
       "experiment": {
         "design": "baseline/A/B/A+B",
@@ -140,7 +310,12 @@
       "useful_effect": null,
       "regression_tolerances": null,
       "wall_timeout_seconds": null,
-      "supporting": ["qualified cohort and deaths","correct boss beliefs","signups/musters/attempts","first clear and next-frontier recruitment"],
+      "supporting": [
+        "qualified cohort and deaths",
+        "correct boss beliefs",
+        "signups/musters/attempts",
+        "first clear and next-frontier recruitment"
+      ],
       "kill": "Only goal/belief counts rise without recruitment, or knowledge requires hidden truth.",
       "promote": "Locally truthful knowledge reaches actual muster/attempt with the declared useful conversion gain; then 35-floor selection."
     },
@@ -151,7 +326,10 @@
       "latest_evidence": "experiments/rapid-results/20261112-expedition-purpose/plan.json",
       "classification": "coordination",
       "hypothesis": "Followers leave during leader travel, meals or treatment, so invitations fail to produce shared exploration.",
-      "checkpoints": ["frontier-603","frontier-606"],
+      "checkpoints": [
+        "frontier-603",
+        "frontier-606"
+      ],
       "cohort": "Eligible ungrouped explorers fixed at day 140; track prospective pairs before outcomes.",
       "experiment": {
         "design": "baseline/A/B/A+B",
@@ -163,7 +341,13 @@
       "useful_effect": null,
       "regression_tolerances": null,
       "wall_timeout_seconds": null,
-      "supporting": ["accepted invites and group departures","productive group episodes","waiting/recovery hours and departure reasons","XP and new qualifiers","deaths/clears"],
+      "supporting": [
+        "accepted invites and group departures",
+        "productive group episodes",
+        "waiting/recovery hours and departure reasons",
+        "XP and new qualifiers",
+        "deaths/clears"
+      ],
       "kill": "More gathering/waiting without productive exploration, or commitment suppresses legitimate recovery exits.",
       "promote": "Real accepted-party-to-productive-journey conversion meets the useful effect without declared waiting/recovery regressions."
     },
@@ -172,10 +356,13 @@
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
       "status": "encounter-supply-selection-rejected-parked",
       "latest_evidence": "experiments/rapid-results/20261113-training-exposure/plan.json",
-  "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, screened paired against the original-release-profile bundle at 10,000 people / 35 floors / 150 days: selection-2 (seeds 601 and 603) failed — candidate one floor behind in both seeds (601: cleared 24 vs 25, mean clear day 22-24 123.7 vs 91.5; 603: cleared 20 vs 21), deaths 2877 vs 2743 and 2764 vs 2723, invariant_error null everywhere. select-4/8, holdouts and adoption were not attempted; parked unmerged, verdict recorded in experiments/rapid-results/20261113-encounter-supply/plan.json",
+      "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, screened paired against the original-release-profile bundle at 10,000 people / 35 floors / 150 days: selection-2 (seeds 601 and 603) failed \u2014 candidate one floor behind in both seeds (601: cleared 24 vs 25, mean clear day 22-24 123.7 vs 91.5; 603: cleared 20 vs 21), deaths 2877 vs 2743 and 2764 vs 2723, invariant_error null everywhere. select-4/8, holdouts and adoption were not attempted; parked unmerged, verdict recorded in experiments/rapid-results/20261113-encounter-supply/plan.json",
       "classification": "coordination-and-training",
       "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
-      "checkpoints": ["training-603","training-606"],
+      "checkpoints": [
+        "training-603",
+        "training-606"
+      ],
       "cohort": "Define eligible fighters prospectively at day 30. Historical 46/53 late-survivor cohorts are separate regression anchors, not representative denominators.",
       "experiment": {
         "design": "baseline/A/B/A+B",
@@ -187,9 +374,31 @@
       "useful_effect": null,
       "regression_tolerances": null,
       "wall_timeout_seconds": null,
-      "supporting": ["productive/empty hunt minutes","repeated same-goal/source hunts","pending-invite waits","XP/levels/new qualifiers","deaths/clears"],
+      "supporting": [
+        "productive/empty hunt minutes",
+        "repeated same-goal/source hunts",
+        "pending-invite waits",
+        "XP/levels/new qualifiers",
+        "deaths/clears"
+      ],
       "kill": "Only refused-action, fare or backoff counts improve without productive training.",
-      "promote": "Useful prospective-cohort training gain under ordinary rules and viable campaign guardrails."
+      "promote": "Useful prospective-cohort training gain under ordinary rules and viable campaign guardrails.",
+      "next_lever": {
+        "decision": "coordinated-frontier assembly: boss raid announce -> travel -> muster conversion at floors 22-26 is the stalled funnel",
+        "decided": "2026-11-13",
+        "why": [
+          "this session: paired 10k/35f/150d screens show frontier raids announced constantly but essentially never mustered (seed 601 candidate: floor 21 announced 37 mustered 1, floor 25 announced 44 mustered 0; control: floor 26 announced 67 mustered 0) with one boss attempt per floor cleared and floor 26 never attempted by either arm",
+          "committed evidence agrees: the day-140 boss-call exposure found qualified actors holding reachable correct calls while believing a stale earlier boss (seed 603; seed 606 unexposed) and the party-cause replay found recipients already pending in another party one minute before 11 of 12 PartyFull refusals",
+          "rejected levers: raw encounter supply (this session, select-2), knowledge-only call-goal goals (missed the useful effect, conditional-call-goal-missed-effect-correction-deferred), visible pending status (rejected by exposure), material backoff (downstream symptom, explicitly out)",
+          "economy/pricing has no supporting exposure line in the committed record"
+        ],
+        "method": [
+          "frozen day-140 checkpoint, seeds 603 and 606, two-day window with sample every two simulated hours, extended from raid-call-exposure tooling",
+          "count announce -> accept/cancel -> muster -> attempt transitions per boss per floor at floors 22-26; report each seed separately",
+          "only after the conversion drop-off is measured and localized does a mechanism get designed; candidate selection then follows the ordinary frozen-candidate gates (select-2 on 601/603, select-4/8, disjoint holdouts, earlier floors, D249)"
+        ],
+        "excluded": "no raw-supply retest, no knowledge-only call-goal retry without new evidence, no pending-join/backoff reimplementation, no economy change without a supporting exposure"
+      }
     },
     {
       "id": "throughput-and-integration",
@@ -214,8 +423,14 @@
           "task": "Reproduce the recorded exercise ending before day 100 with unavailable required decision cost; repair its measurement path or supply a valid equivalent measurement without weakening the performance contract.",
           "limits": "Separate this baseline gate failure from candidate regressions. Exploration continues; resolve the applicable landing check before claiming a green gate."
         },
-        {"id":"shared-controls","task":"Own global slots, validate immutable cache identities and assemble all requested per-seed outcomes."},
-        {"id":"integrate","task":"Combine compatible winners, verify combined exposure, freeze and run disjoint holdouts plus lower-floor regressions."},
+        {
+          "id": "shared-controls",
+          "task": "Own global slots, validate immutable cache identities and assemble all requested per-seed outcomes."
+        },
+        {
+          "id": "integrate",
+          "task": "Combine compatible winners, verify combined exposure, freeze and run disjoint holdouts plus lower-floor regressions."
+        },
         {
           "id": "measured-speed",
           "task": "Optimize only observed experiment overhead/hot paths; hash-preserving speedups use comparable timing and correctness under D253."
