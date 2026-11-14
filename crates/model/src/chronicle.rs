@@ -426,6 +426,11 @@ impl ChronicleViewGuard<'_, '_> {
     pub fn is_empty(&self) -> bool { self.0.is_empty() }
     /// Reads an event at a traversal ordinal, opening its segment if needed.
     pub fn get(&mut self, ordinal: usize) -> Option<&ChronicleEvent> { self.0.get(ordinal) }
+    /// The same event, borrowed for as long as the borrow of the view it comes from.
+    pub fn get_ref<'g>(&'g mut self, ordinal: usize) -> Option<&'g ChronicleEvent> {
+        let inner: &'g mut ChroniclePositionalView<'_> = &mut *self.0;
+        inner.get(ordinal)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

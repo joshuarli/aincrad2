@@ -57,6 +57,8 @@ struct OutingEvidence { judged: Option<Option<Judged>>, purpose: Option<Told>, b
 
 impl<'a> Outings<'a> {
     pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::with_purposes(world,content), evidence: Default::default() } }
+    /// As `new`, reading the chronicle through the batch view when one is at hand.
+    pub(crate) fn with_view(world: &'a World, content: &'a Content, view: &a2_model::chronicle::ChronicleViewCell<'_>) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::with_purposes_view(world,content,view), evidence: Default::default() } }
 
     pub(crate) fn judged_world(&self, id: ExpeditionId) -> Option<Judged> {
         let outing = self.world.expedition(id)?;

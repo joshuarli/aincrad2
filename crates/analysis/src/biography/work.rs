@@ -296,7 +296,7 @@ mod tests {
             for seal in [false,true] {
                 let mut source=world.clone();
                 if seal {source.chronicle.seal(2,|event|event.id==EventId(1));source.chronicle.seal(4,|_|false);}
-                assert_eq!(crate::biography::BiographyInputs::read(&source,&told.content).ledgers,super::Ledgers::read(&source,&told.content));
+                assert_eq!(crate::biography::BiographyInputs::read(&source,&told.content,None).ledgers,super::Ledgers::read(&source,&told.content));
             }
         }
         let whole=super::Ledgers::read(&told.world,&told.content);

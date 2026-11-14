@@ -9,7 +9,10 @@ use a2_sim::World;
 
 /// Adds the climb's measures to `values`, each under `climb.`: per built floor, and per
 /// boss by the number of the floor it stands on (a field boss as `floor<n>.field`).
-pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) { measure_with_view(world,content,values,None) }
+
+/// As `measure`, reading the chronicle through the batch view when one is at hand.
+pub(crate) fn measure_with_view(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>) {
     let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).map(|kind|kind.id);
     let floor_of=|location|content.runtime.floor_of(location);
     let day=|time:a2_base::SimTime|i64::from(time.day());
@@ -31,13 +34,13 @@ pub fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     }
     let called=|event:&a2_sim::state::ChronicleEvent|event.commitment.and_then(|id|world.standing.commitments.get(id.index())).and_then(|commitment|match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None});
     let (death,announced,formed,attempt)=(kind("death"),kind("raid-announced"),kind("raid-formed"),kind("boss-attempt"));
-    for event in world.chronicle.held(..) {
+    crate::walk::for_each_event(world,view,|_,event| {
         if Some(event.kind)==death {let floor=floor_of(event.location);if floor>0 {*values.entry(format!("climb.floor{floor}.deaths")).or_default()+=1;}}
         if Some(event.kind)==announced && let Some(boss)=called(&event) {*values.entry(format!("{}.raids_announced",name(boss))).or_default()+=1;}
         if Some(event.kind)==formed && let Some(boss)=called(&event) {*values.entry(format!("{}.raids_mustered",name(boss))).or_default()+=1;*values.entry(format!("{}.raid_members",name(boss))).or_default()+=i64::from(event.value);}
         // An attempt records which boss as its value.
         if Some(event.kind)==attempt && let Some(boss)=u16::try_from(event.value).ok().map(BossId).filter(|boss|boss.index()<content.bosses.len()) {*values.entry(format!("{}.attempts",name(boss))).or_default()+=1;}
-    }
+    });
     let mut levels:Vec<i64>=world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).collect();
     levels.sort_unstable();
     if !levels.is_empty() {

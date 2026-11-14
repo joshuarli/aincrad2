@@ -46,6 +46,7 @@ pub mod places;
 pub mod stuck;
 pub mod weekly;
 pub mod forecast;
+pub(crate) mod walk;
 
 #[cfg(test)]
 pub(crate) mod test_run;

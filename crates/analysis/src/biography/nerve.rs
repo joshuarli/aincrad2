@@ -127,7 +127,7 @@ mod tests {
             let templates=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
             let recall=vec![BTreeSet::new();world.players.len()];
             let cognition=hashbrown::HashMap::new();
-            let shared=biography::BiographyInputs::read(world,&content);
+            let shared=biography::BiographyInputs::read(world,&content,None);
             let context=Context {life_context:biography::LifeContext::new(world,&content),promise_outcomes:biography::fare::PromiseOutcomes::read(world,&content),world,reader:RefCell::new(world.chronicle.reader()),content:&content,templates,events:&histories,nerve:shared.nerve,recall:&recall,own:highlights::FeelingIndex::new(&content,world.players.len(),&world.chronicle),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,&content),ledgers:biography::work::Ledgers::read(world,&content),outings:crate::outings::Outings::new(world,&content),couples:biography::couple::Couples::new(world,&content),floor:i32::MIN,reads:biography::reading_kinds(&content),cognition:&cognition};
             let mut chapters=Vec::new();
             for player in 0..3 {for told in [BTreeSet::new(),BTreeSet::from([EventId(0)]),BTreeSet::from([EventId(2),EventId(9)])] {

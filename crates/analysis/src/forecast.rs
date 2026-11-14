@@ -58,7 +58,10 @@ pub struct ForecastRow {
 
 /// Every class in every band, in class then band order, `None` first, with the counts as the
 /// chronicle and the promises record them.
-pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> {
+pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> { forecast_rows_with_view(world, content, None) }
+
+/// As `forecast_rows`, reading the chronicle through the batch view when one is at hand.
+pub(crate) fn forecast_rows_with_view(world: &World, content: &Content, view: Option<&a2_model::chronicle::ChronicleViewCell<'_>>) -> Vec<ForecastRow> {
     let mut rows: BTreeMap<(ProposalClass, Option<u8>), ForecastRow> = BTreeMap::new();
     for class in ProposalClass::ALL {
         for band in std::iter::once(None).chain((0..BANDS).map(Some)) {
@@ -68,8 +71,9 @@ pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> {
     let Some(proposed) = content.runtime.chronicle(ChronicleName::CommitmentProposed) else { return rows.into_values().collect(); };
     let mut asked = vec![false; world.standing.commitments.len()];
     for message in &world.standing.messages {asked[message.commitment.index()] = true;}
-    for event in world.chronicle.held(..).filter(|event| event.kind == proposed) {
-        let Some(promise) = event.commitment.filter(|promise| asked.get(promise.index()).copied().unwrap_or(false)) else { continue; };
+    crate::walk::for_each_event(world,view,|_,event| {
+        if event.kind != proposed { return; }
+        let Some(promise) = event.commitment.filter(|promise| asked.get(promise.index()).copied().unwrap_or(false)) else { return; };
         let commitment = &world.standing.commitments.get(promise.index()).expect("commitment ID is valid");
         let row = rows.get_mut(&(commitment.proposal.class(), event.second.map(band_of))).expect("every class and band has a row");
         row.proposals += 1;
@@ -79,14 +83,17 @@ pub fn forecast_rows(world: &World, content: &Content) -> Vec<ForecastRow> {
             CPhase::Expired => row.unanswered += 1,
             CPhase::Open | CPhase::Closed => row.accepted += 1,
         }
-    }
+    });
     rows.into_values().collect()
 }
 
 /// The rows as metric keys, `forecast.<class>.<band>.proposals` and `.accepted`, zero where
 /// nothing was proposed so that a batch reads the same keys in every seed.
-pub fn measure(world: &World, content: &Content, values: &mut BTreeMap<String, i64>) {
-    for row in forecast_rows(world, content) {
+pub fn measure(world: &World, content: &Content, values: &mut BTreeMap<String, i64>) { measure_with_view(world, content, values, None) }
+
+/// As `measure`, reading the chronicle through the batch view when one is at hand.
+pub(crate) fn measure_with_view(world: &World, content: &Content, values: &mut BTreeMap<String, i64>, view: Option<&a2_model::chronicle::ChronicleViewCell<'_>>) {
+    for row in forecast_rows_with_view(world, content, view) {
         let stem = format!("forecast.{}.{}", class_name(row.class), band_name(row.band));
         values.insert(format!("{stem}.proposals"), i64::from(row.proposals));
         values.insert(format!("{stem}.accepted"), i64::from(row.accepted));

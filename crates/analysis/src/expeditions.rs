@@ -71,11 +71,13 @@ pub struct Chronicled {
     purposes:Option<std::collections::BTreeMap<PlayerId,Vec<(SimTime,Option<i32>)>>>,
 }
 impl Chronicled {
-    pub fn of(world:&World)->Self { Self::build(world,None) }
+    pub fn of(world:&World)->Self { Self::build(world,None,None) }
 
-    pub(crate) fn with_purposes(world:&World,content:&Content)->Self { Self::build(world,Some(content)) }
+    pub(crate) fn with_purposes(world:&World,content:&Content)->Self { Self::build(world,Some(content),None) }
 
-    fn build(world:&World,content:Option<&Content>)->Self {
+    pub(crate) fn with_purposes_view(world:&World,content:&Content,view:&a2_model::chronicle::ChronicleViewCell<'_>)->Self { Self::build(world,Some(content),Some(view)) }
+
+    fn build(world:&World,content:Option<&Content>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
         let kind=content.filter(|_|world.expeditions.iter().any(|outing|outing.purpose.is_none() && outing.raid().is_none()))
             .and_then(|content|content.runtime.chronicle(ChronicleName::IntentionChange));
         let mut previous=None;
@@ -85,10 +87,10 @@ impl Chronicled {
         let party_left=runtime.chronicle(ChronicleName::PartyLeft);
         let referenced:std::collections::BTreeSet<u32>=world.expeditions.iter().filter_map(|outing|outing.detail.as_ref()).flat_map(|detail|detail.log.iter()).filter_map(|entry|match entry.what {Logged::Event {event,..}=>Some(event.0),_=>None}).collect();
         let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new(),stayed:Default::default(),evidence:Default::default(),positional:true,purposes:kind.map(|_|Default::default())};
-        for (position,event) in world.chronicle.held(..).enumerate() {
+        crate::walk::for_each_event(world,view,|position,event| {
             count=position+1;
             if let Some(purposes)=found.purposes.as_mut() {
-                if event.id.index()!=position || previous.is_some_and(|time|time>event.time) || world.chronicle.get(position).is_some_and(|resident|!std::ptr::eq(resident,event.as_ref()) && resident!=event.as_ref()) {
+                if event.id.index()!=position || previous.is_some_and(|time|time>event.time) || world.chronicle.get(position).is_some_and(|resident|!std::ptr::eq(resident,event) && resident!=event) {
                     found.purposes=None;
                 } else if Some(event.kind)==kind && let Some(actor)=event.actors.first() {
                     purposes.entry(*actor).or_default().push((event.time,event.second));
@@ -98,7 +100,7 @@ impl Chronicled {
             let position=u32::try_from(position).expect("chronicle fits");
             found.positional &= event.id.0==position;
             let relevant=event.expedition.and_then(|id|world.expedition(id)).is_some_and(|outing|event.time>=outing.started && event.time<=outing.ended.unwrap_or(world.time));
-            if relevant || referenced.contains(&position) {found.evidence.push((position,EventEvidence::from(event.as_ref())));}
+            if relevant || referenced.contains(&position) {found.evidence.push((position,EventEvidence::from(event)));}
             if let Some(expedition)=event.expedition {
                 if found.slots.len()<=expedition.index() {found.slots.resize_with(expedition.index()+1,Vec::new);}
                 found.slots[expedition.index()].push(position);
@@ -109,7 +111,7 @@ impl Chronicled {
             if Some(event.kind)==formed {found.musterings.push(position);}
             else if Some(event.kind)==announced {if let Some(call)=event.commitment {found.calls.entry(call).or_insert(position);}}
             else if Some(event.kind)==left {found.departures.push(position);}
-        }
+        });
         if count!=world.chronicle.len() {found.purposes=None;}
         found
     }
@@ -218,7 +220,10 @@ impl Chronicled {
 }
 
 /// Writes `expedition.*`, `trap.*`, `room.*` and `chance.*`.
-pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTreeMap<String,i64>) {
+pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTreeMap<String,i64>) { measure_with_view(world,content,values,None) }
+
+/// As `measure`, reading the chronicle through the batch view when one is at hand.
+pub(crate) fn measure_with_view(world:&World,content:&Content,values:&mut std::collections::BTreeMap<String,i64>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>) {
     let counts=&world.outings;
     let mut put=|name:String,value:i64|{values.insert(name,value);};
     put("expedition.begun".into(),i64::from(world.expedition_count));
@@ -248,10 +253,10 @@ pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTree
     let chances=[(a2_content::ChanceKind::Stranger,ChronicleName::ChanceStranger),(a2_content::ChanceKind::Collapse,ChronicleName::ChanceCollapse),(a2_content::ChanceKind::Spring,ChronicleName::ChanceSpring),(a2_content::ChanceKind::Cache,ChronicleName::ChanceCache),(a2_content::ChanceKind::Meeting,ChronicleName::ChanceMeeting)];
     let chance_events=chances.map(|(_,name)|content.runtime.chronicle(name));
     let mut chance_counts=[0i64;5];let mut trap_deaths=0i64;
-    for event in world.chronicle.held(..) {
+    crate::walk::for_each_event(world,view,|_,event| {
         if Some(event.kind)==died&&crate::medicine::death_cause(content,event.value)==Some("trap") {trap_deaths+=1;}
         for (kind,count) in chance_events.iter().zip(&mut chance_counts) {if Some(event.kind)==*kind {*count+=1;}}
-    }
+    });
     put("trap.deaths".into(),trap_deaths);
     put("trap.known_by".into(),content.runtime.fact(a2_content::runtime::FactName::TrapSet).map_or(0,|kind|world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==kind)).count() as i64));
     put("room.hidden".into(),content.hidden_rooms.len() as i64);

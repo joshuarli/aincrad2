@@ -7,7 +7,7 @@ use a2_content::Content;
 use a2_sim::World;
 use crate::statistics::percentile;
 
-pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>) {
     let Some(fare)=content.fare.as_ref() else {return;};
     let tallies=||world.players.iter().map(|player|&player.larder.tally);
     let sum=|of:&dyn Fn(&a2_sim::life::Tally)->i64|tallies().map(of).sum::<i64>();
@@ -45,7 +45,7 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
     let mut secrets=0i64;
     let mut promises=Vec::new();
     let mut outcomes=BTreeMap::new();
-    for (position,event) in world.chronicle.held(..).enumerate() {
+    crate::walk::for_each_event(world,view,|position,event| {
         let key=(event.commitment,event.actors.first().copied());
         match content.chronicle_kinds[event.kind.index()].name.as_str() {
             "became-dependent" => {dependent.extend(event.actors.first().copied());}
@@ -58,7 +58,7 @@ pub(crate) fn measure(world:&World,content:&Content,values:&mut BTreeMap<String,
             }
             _ => {}
         }
-    }
+    });
     values.insert("fare.became_dependent_people".into(),dependent.len() as i64);
     values.insert("fare.got_out_people".into(),recovered.len() as i64);
     values.insert("fare.secrets_slipped".into(),secrets);
@@ -115,9 +115,9 @@ mod tests {
         for speaker in [0,0,2] {record("secret-slipped",&[speaker,1],None);}
         for (kind,who) in [("became-dependent",0),("became-dependent",0),("became-dependent",2),("got-out",2)] {record(kind,&[who],None);}
         let mut values=BTreeMap::new();
-        measure(&world,&content,&mut values);
+        measure(&world,&content,&mut values,None);
         world.chronicle.seal(4,|_|false);world.chronicle.seal(12,|_|false);
-        let mut sealed=BTreeMap::new();measure(&world,&content,&mut sealed);assert_eq!(sealed,values);
+        let mut sealed=BTreeMap::new();measure(&world,&content,&mut sealed,None);assert_eq!(sealed,values);
         let read=|name:&str|values.get(name).copied().unwrap_or_else(||panic!("{name} is measured"));
         assert_eq!((read("fare.person_days"),read("fare.fed_days"),read("fare.fed_day_share_permille")),(30,20,666));
         assert_eq!(read("fare.people_fed_most_days_permille"),666,"two of the three who lived a day; exactly half is not most");

@@ -67,42 +67,46 @@ impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
     /// As `new`, with what the story program recognised and what kept fights were read as offered as lines too.
-    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_shape(world,content,scores,stories,promoted,history::Causes::new(world).shape())}
+    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_view(world,content,scores,stories,promoted,None)}
+    /// As `with`, reading the chronicle through the batch view when one is at hand.
+    pub fn with_view(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
+        let shape=Self::cause_shape(world,view);
+        Self::with_shape_floor(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape,view)
+    }
+    fn cause_shape(world:&World,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->std::sync::Arc<history::CauseShape> {match view {Some(cell)=>history::cause_shape_view(world,cell),None=>history::Causes::new(world).shape()}}
+    fn with_shape_floor(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
+        assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
+        let indices=BiographyInputs::read(world,content,view);
+        Self::build_with_clears(world,content,scores,stories,promoted,floor,shape,indices,None,view)
+    }
     /// As `with`, from the shape of the world's cause relation where it has already been read from that same world.
     pub fn with_shape(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],shape:std::sync::Arc<history::CauseShape>)->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape)}
     /// As `with`, choosing the highlights that score at least `floor`.
-    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>)->Self {
+    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>)->Self {Self::with_shape_floor(world,content,scores,stories,promoted,floor,shape,None)}
+    pub(crate) fn with_clears_view(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],clears:&[crate::floors::Clear],view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
+        let shape=Self::cause_shape(world,view);
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
-        let indices=BiographyInputs::read(world,content);
-        Self::build_with_inputs(world,content,scores,stories,promoted,floor,shape,indices)
+        let indices=BiographyInputs::read(world,content,view);
+        Self::build_with_clears(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape,indices,Some(clears),view)
     }
-    pub(crate) fn with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],clears:&[crate::floors::Clear])->Self {
-        let shape=history::Causes::new(world).shape();
-        assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
-        let indices=BiographyInputs::read(world,content);
-        Self::build_with_clears(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape,indices,Some(clears))
-    }
-    fn build_with_inputs(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs)->Self {
-        Self::build_with_clears(world,content,scores,stories,promoted,floor,shape,indices,None)
-    }
-    fn build_with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs,clears:Option<&[crate::floors::Clear]>)->Self {
+    fn build_with_clears(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>,indices:BiographyInputs,clears:Option<&[crate::floors::Clear]>,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
         let BiographyInputs {facts,ledgers,nerve,own,evidence,recall,weddings}=indices;
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let recall=match recall {
             BiographyRecall::Shared(events)=>events.finish(scores),
             #[cfg(test)] BiographyRecall::Separate=>notability::previous_top_stakes_events_by_person(world,content,scores),
         };
-        let causes=history::Causes::over(world,shape);
+        let causes=match view {Some(cell)=>history::Causes::over_view(world,shape,cell),None=>history::Causes::over(world,shape)};
         let (cognition,life_context,promise_outcomes)=match evidence {
             BiographyEvidence::Shared {life,wanted,goals}=>{
                 let mut outcomes=wanted.outcomes();
-                let cognition=cognitive_choices_with_goals(world,content,&causes,goals,|event|outcomes.push(content,event));
+                let cognition=cognitive_choices_with_goals(world,content,&causes,goals,view,|event|outcomes.push(content,event));
                 (cognition,life.finish(world,content),outcomes.finish())
             },
             #[cfg(test)] BiographyEvidence::Separate=>(cognitive_choices(world,content,&causes),LifeContext::new(world,content),fare::PromiseOutcomes::read(world,content)),
         };
-        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:crate::outings::Outings::new(world,content),couples:match weddings {BiographyWeddings::Shared(weddings)=>couple::Couples::from_weddings(world,content,weddings),#[cfg(test)] BiographyWeddings::Separate=>couple::Couples::new(world,content)},floor,reads:reading_kinds(content),cognition:&cognition};
-        let lives=context.candidate_lives(scores,&facts);
+        let context=Context {life_context,nerve,promise_outcomes,world,reader:RefCell::new(world.chronicle.reader()),content,templates,#[cfg(test)] events:&[],recall:&recall,own,stories,promoted,causes,clears:clears.map_or_else(||crate::floors::clears(world,content),<[crate::floors::Clear]>::to_vec),ledgers,outings:match view {Some(cell)=>crate::outings::Outings::with_view(world,content,cell),None=>crate::outings::Outings::new(world,content)},couples:match weddings {BiographyWeddings::Shared(weddings)=>couple::Couples::from_weddings(world,content,weddings),#[cfg(test)] BiographyWeddings::Separate=>couple::Couples::new(world,content)},floor,reads:reading_kinds(content),cognition:&cognition};
+        let lives=context.candidate_lives(view,scores,&facts);
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
         let mut players=Vec::with_capacity(lives.len());let mut starts=Vec::with_capacity(lives.len());
@@ -253,7 +257,7 @@ fn cognitive_choices(world:&World,content:&Content,causes:&history::Causes<'_>)-
 #[cfg(test)]
 fn cognitive_choices_observing(world:&World,content:&Content,causes:&history::Causes<'_>,observe:impl FnMut(&ChronicleEvent))->HashMap<EventId,CognitiveChoice> {
     let goals=original_adopted_goals(world,content);
-    cognitive_choices_with_goals(world,content,causes,goals,observe)
+    cognitive_choices_with_goals(world,content,causes,goals,None,observe)
 }
 type AdoptedGoals=HashMap<usize,(PlayerId,crate::motive::AdoptedGoal)>;
 #[cfg(test)]
@@ -262,28 +266,28 @@ fn original_adopted_goals(world:&World,content:&Content)->AdoptedGoals {
         (content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted)).then(||event.actors.first().map(|actor|(position,(*actor,crate::motive::AdoptedGoal {time:event.time,kind:event.value})))).flatten()
     }).collect()
 }
-fn cognitive_choices_with_goals(world:&World,content:&Content,causes:&history::Causes<'_>,goals:AdoptedGoals,mut observe:impl FnMut(&ChronicleEvent))->HashMap<EventId,CognitiveChoice> {
+fn cognitive_choices_with_goals(world:&World,content:&Content,causes:&history::Causes<'_>,goals:AdoptedGoals,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>,mut observe:impl FnMut(&ChronicleEvent))->HashMap<EventId,CognitiveChoice> {
     let mut choices=HashMap::new();
-    for event in world.chronicle.held(..) {
-        observe(&event);
-        let Some(&actor)=event.actors.first() else {continue;};
-        let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
-        if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {continue;}
+    crate::walk::for_each_event(world,view,|_,event| {
+        observe(event);
+        let Some(&actor)=event.actors.first() else {return;};
+        let Some(name)=content.runtime.chronicle_name(event.kind) else {return;};
+        if !matches!(name,ChronicleName::IntentionChange|ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {return;}
         let Some(goal_id)=causes.chain_ids(event.id).into_iter().rev().filter(|id|*id!=event.id).find(|id| {
             causes.position_of(*id).and_then(|position|goals.get(&position)).is_some_and(|(owner,goal)|*owner==actor&&(name==ChronicleName::IntentionChange||goal.kind==event.value))
-        }) else {continue;};
+        }) else {return;};
         let goal=goals[&causes.position_of(goal_id).expect("a chain event is recorded")].1;
-        if event.time.0.saturating_sub(goal.time.0)<1440 {continue;}
-        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,&event,goal)} else {
+        if event.time.0.saturating_sub(goal.time.0)<1440 {return;}
+        let told=if matches!(name,ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned) {crate::motive::biography_goal_span_line(world,event,goal)} else {
             let fact=event.reasons.iter().filter(|reason|reason.weight>0).filter_map(|reason|match &reason.reference {
                 ReasonRef::Belief(fact)=>Some((reason.weight,a2_sim::state::FactKey::from(fact))),
                 _=>None,
             }).max_by_key(|(weight,_)|*weight).map(|(_,fact)|fact);
-            crate::motive::biography_choice_line(world,&event,goal,fact)
+            crate::motive::biography_choice_line(world,event,goal,fact)
         };
-        let Some(told)=told else {continue;};
+        let Some(told)=told else {return;};
         choices.insert(event.id,CognitiveChoice {goal:goal_id,goal_kind:goal.kind,told});
-    }
+    });
     choices
 }
 /// Everyone an event names, once each.
@@ -329,7 +333,7 @@ enum BiographyRecall {Shared(notability::RecallEvents),#[cfg(test)] Separate}
 enum BiographyWeddings {Shared(Vec<couple::Wedding>),#[cfg(test)] Separate}
 struct BiographyInputs {facts:CandidateFacts,ledgers:work::Ledgers,nerve:nerve::NerveIndex,own:highlights::FeelingIndex,evidence:BiographyEvidence,recall:BiographyRecall,weddings:BiographyWeddings}
 impl BiographyInputs {
-    fn read(world:&World,content:&Content)->Self {
+    fn read(world:&World,content:&Content,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>)->Self {
         let mut facts=CandidateFactsBuilder::new(world.players.len());
         let mut ledgers=work::LedgersBuilder::new(world.players.len());
         let mut nerve=nerve::NerveBuilder::new(world.players.len(),content);
@@ -340,9 +344,9 @@ impl BiographyInputs {
         let mut recall=notability::RecallEvents::new(world.players.len(),world.chronicle.len());
         let mut weddings=Vec::new();
         let mut invalid_kind=None;let mut invalid_named_kind=None;
-        for (position,event) in world.chronicle.held(..).enumerate() {
-            facts.push(content,position,&event);
-            if let Some(wedding)=couple::wedding(content,&event) {weddings.push(wedding);}
+        crate::walk::for_each_event(world,view,|position,event| {
+            facts.push(content,position,event);
+            if let Some(wedding)=couple::wedding(content,event) {weddings.push(wedding);}
             if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GoalAdopted) {
                 if let Some(&actor)=event.actors.first() {goals.insert(position,(actor,crate::motive::AdoptedGoal {time:event.time,kind:event.value}));}
             }
@@ -351,14 +355,14 @@ impl BiographyInputs {
                 if invalid_named_kind.is_none()&&!event.actors.is_empty() {invalid_named_kind=Some(event.kind);}
             }
             if invalid_kind.is_none() {
-                ledgers.push(content,&event);
-                nerve.push(content,position,&event);
-                own.push(content,&world.chronicle,position,&event);
-                life.push(content,position,&event);
-                wanted.push(content,&event);
-                recall.push(world,content,position,&event,notability::RecallActorOrder::FirstSeen);
+                ledgers.push(content,event);
+                nerve.push(content,position,event);
+                own.push(content,&world.chronicle,position,event);
+                life.push(content,position,event);
+                wanted.push(content,event);
+                recall.push(world,content,position,event,notability::RecallActorOrder::FirstSeen);
             }
-        }
+        });
         let facts=facts.finish();
         if let Some(kind)=invalid_named_kind.or(invalid_kind) {let _=&content.chronicle_kinds[kind.index()];}
         Self {facts,ledgers:ledgers.finish(),nerve:nerve.finish(),own:own.finish(content),evidence:BiographyEvidence::Shared {life,wanted,goals},recall:BiographyRecall::Shared(recall),weddings:BiographyWeddings::Shared(weddings)}
@@ -1356,11 +1360,11 @@ impl Context<'_> {
     fn trade_way(&self,player:PlayerId,way:TraitId)->bool {
         self.content.lifestyles.iter().any(|rule|rule.earns==way&&matches!(rule.source,a2_content::LifestyleSource::Pastime(pastime) if self.of_their_trade(player,pastime)))
     }
-    fn candidate_lives(&self,scores:&[i64],facts:&CandidateFacts)->Vec<Vec<Candidate>> {
+    fn candidate_lives(&self,view:Option<&a2_model::chronicle::ChronicleViewCell<'_>>,scores:&[i64],facts:&CandidateFacts)->Vec<Vec<Candidate>> {
         let mut lives:Vec<Vec<Candidate>>=facts.people.iter().enumerate().map(|(index,person)|if person.had_event {self.work_lines(PlayerId(u32::try_from(index).expect("player ID fits")))} else {Vec::new()}).collect();
-        for (position,event) in self.world.chronicle.held(..).enumerate() {
-            if !self.reads[event.kind.index()] {continue;}
-            for player in named_once(&event) {
+        crate::walk::for_each_event(self.world,view,|position,event| {
+            if !self.reads[event.kind.index()] {return;}
+            for player in named_once(event) {
                 let person=&facts.people[player.index()];
                 if person.ended.contains(&event.id) {continue;}
                 if self.kind(&event)=="grief"&&event.actors.first()==Some(&player)&&event.actors.get(1).is_some_and(|dead|person.widowed.contains(dead)) {continue;}
@@ -1377,7 +1381,7 @@ impl Context<'_> {
                     lives[player.index()].push(Candidate {line,theme,score:scores[position]+bonus,mandatory:own_must||callback||!others_death&&(self.must(&event,scores[position])||self.recall[player.index()].contains(&event.id)),role:Role::Event});
                 }
             }
-        }
+        });
         for (index,person) in facts.people.iter().enumerate() {
             if !person.had_event {continue;}
             let player=PlayerId(u32::try_from(index).expect("player ID fits"));
@@ -1516,15 +1520,15 @@ mod tests {
                 if storage==3 {source.chronicle=source.chronicle.copy();}
                 let clears=crate::floors::clears(&source,&content);
                 assert_eq!(clears.iter().find(|clear|clear.boss==boss).unwrap().event,EventId(9));
-                let inputs=BiographyInputs::read(&source,&content);
+                let inputs=BiographyInputs::read(&source,&content,None);
                 let BiographyWeddings::Shared(weddings)=&inputs.weddings else {unreachable!()};
                 assert_eq!(weddings.len(),2,"ids={ids} storage={storage}");
                 assert_eq!(weddings.iter().map(|w|w.4).collect::<Vec<_>>(),vec![7,9]);
                 assert_eq!(couple::Couples::from_weddings(&source,&content,weddings.clone()),couple::Couples::new(&source,&content),"ids={ids} storage={storage}");
                 let scores=vec![1000;source.chronicle.len()];
                 let shape=history::Causes::new(&source).shape();
-                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),inputs);
-                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                let actual=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),inputs,None,None);
+                let expected=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None);
                 for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
                     assert_eq!(actual.lines(player),expected.lines(player),"ids={ids} storage={storage} player={player:?}");
                     assert_eq!(actual.chapters(player),expected.chapters(player));
@@ -1548,7 +1552,7 @@ mod tests {
         for sealed in [false,true] {
             let mut source=world.clone();
             if sealed {source.chronicle.seal(1800,|event|event.id==EventId(50));}
-            let BiographyWeddings::Shared(weddings)=BiographyInputs::read(&source,&content).weddings else {unreachable!()};
+            let BiographyWeddings::Shared(weddings)=BiographyInputs::read(&source,&content,None).weddings else {unreachable!()};
             assert_eq!(weddings,vec![(EventId(50),SimTime(50),PlayerId(0),PlayerId(1),7),(EventId(1500),SimTime(1500),PlayerId(2),PlayerId(3),9)]);
             assert_eq!(couple::Couples::from_weddings(&source,&content,weddings),couple::Couples::new(&source,&content));
         }
@@ -1590,7 +1594,7 @@ mod tests {
                     let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyIndex::build(&source,&content,scores,&[],&[],i32::MIN,shape.clone())));
                     let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         assert_eq!(scores.len(),source.chronicle.len(),"one significance score per chronicle event");
-                        BiographyIndex::build_with_inputs(&source,&content,scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content))
+                        BiographyIndex::build_with_clears(&source,&content,scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None)
                     }));
                     match (actual,expected) {
                         (Ok(actual),Ok(expected))=>for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {assert_eq!(actual.lines(player),expected.lines(player));},
@@ -1646,7 +1650,7 @@ mod tests {
                     source.chronicle.seal(7,|event|storage>=2&&event.id.0%2==0);
                     if storage==3 {source.chronicle=source.chronicle.copy();}
                 }
-                let inputs=BiographyInputs::read(&source,&content);
+                let inputs=BiographyInputs::read(&source,&content,None);
                 let BiographyEvidence::Shared {goals,..}=&inputs.evidence else {unreachable!()};
                 let plain=|map:&AdoptedGoals|map.iter().map(|(&position,&(actor,goal))|(position,(actor,goal.time,goal.kind))).collect::<BTreeMap<_,_>>();
                 assert_eq!(plain(goals),plain(&original_adopted_goals(&source,&content)),"ids={ids} storage={storage}");
@@ -1654,7 +1658,7 @@ mod tests {
                 assert_eq!(plain(goals)[&6],(PlayerId(0),SimTime(1000),i32::from(goal.id.0)));
                 let causes=history::Causes::new(&source);
                 let expected=cognitive_choices(&source,&content,&causes);
-                let actual=cognitive_choices_with_goals(&source,&content,&causes,goals.clone(),|_|{});
+                let actual=cognitive_choices_with_goals(&source,&content,&causes,goals.clone(),None,|_|{});
                 let plain_choices=|map:HashMap<EventId,CognitiveChoice>|map.into_iter().map(|(id,choice)|(id,(choice.goal,choice.goal_kind,choice.told))).collect::<BTreeMap<_,_>>();
                 let expected=plain_choices(expected);assert_eq!(plain_choices(actual),expected,"ids={ids} storage={storage}");
                 assert_eq!(expected.len(),1);
@@ -1663,8 +1667,8 @@ mod tests {
                 assert_eq!(expected[&choice_id].0,goal_id);
                 let scores=vec![1000;source.chronicle.len()];
                 let shape=causes.shape();
-                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),inputs);
-                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                let actual=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),inputs,None,None);
+                let expected=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None);
                 for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
                     assert_eq!(actual.lines(player),expected.lines(player));
                     assert_eq!(actual.chapters(player),expected.chapters(player));
@@ -1698,7 +1702,7 @@ mod tests {
                     let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyIndex::build(&source,&content,scores,&[],&[],i32::MIN,shape.clone())));
                     let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         assert_eq!(scores.len(),source.chronicle.len(),"one significance score per chronicle event");
-                        BiographyIndex::build_with_inputs(&source,&content,scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content))
+                        BiographyIndex::build_with_clears(&source,&content,scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None)
                     }));
                     match (actual,expected) {
                         (Err(actual),Err(expected))=>assert_eq!(message(actual),message(expected),"case={case} storage={storage} length={}",scores.len()),
@@ -2695,7 +2699,7 @@ mod tests {
         for source in [&whole,&sealed,&retained,&shared,&shifted,&shifted_sealed,&shifted_kept] {
             let scores=vec![1000;source.chronicle.len()];
             let shape=history::Causes::new(source).shape();
-            let build=||BiographyIndex::build_with_inputs(source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(source,&content));
+            let build=||BiographyIndex::build_with_clears(source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(source,&content,None),None,None);
             let actual=build();
             READER_CAUSES.with(|reader|reader.set(true));
             let expected=build();
@@ -2790,8 +2794,8 @@ mod tests {
                 if variant==7 {continue;}
                 let scores:Vec<_>=(0..source.chronicle.len()).map(|position|1000+position as i64*19).collect();
                 let shape=history::Causes::new(&source).shape();
-                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content));
-                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                let actual=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content,None),None,None);
+                let expected=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None);
                 for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
                     assert_eq!(actual.lines(player),expected.lines(player));
                     assert_eq!(actual.chapters(player),expected.chapters(player));
@@ -2853,12 +2857,12 @@ mod tests {
                 let cognition=cognitive_choices(source,&content,&causes);
                 let BiographyInputs {facts,ledgers,nerve,own,..}=inputs;
                 let context=Context {life_context:LifeContext::new(source,&content),nerve,promise_outcomes:fare::PromiseOutcomes::read(source,&content),world:source,reader:RefCell::new(source.chronicle.reader()),content:&content,templates,events:&histories,recall:&recall,own,stories:&stories,promoted:&promoted,causes,clears:crate::floors::clears(source,&content),ledgers,outings:crate::outings::Outings::new(source,&content),couples:couple::Couples::new(source,&content),floor:i32::MIN,reads:reading_kinds(&content),cognition:&cognition};
-                let actual=context.candidate_lives(&scores,&facts);
+                let actual=context.candidate_lives(None,&scores,&facts);
                 let expected:Vec<_>=histories.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(index as u32),events)).collect();
                 assert_eq!(actual,expected);
                 actual
             };
-            let shared_inputs=BiographyInputs::read(source,&content);
+            let shared_inputs=BiographyInputs::read(source,&content,None);
             let separate_inputs=BiographyInputs::separate(source,&content);
             for (position,event) in source.chronicle.held(..).enumerate() {
                 let anchor=highlights::FeelingAnchor::at(position,Some(&event));
@@ -2873,8 +2877,8 @@ mod tests {
             assert_eq!(actual,separate);
             assert_eq!(Repeats::of(&actual).0,Repeats::of(&separate).0);
             let shape=history::Causes::new(source).shape();
-            let shared=BiographyIndex::build_with_inputs(source,&content,&scores,&stories,&promoted,i32::MIN,shape.clone(),BiographyInputs::read(source,&content));
-            let separate=BiographyIndex::build_with_inputs(source,&content,&scores,&stories,&promoted,i32::MIN,shape,BiographyInputs::separate(source,&content));
+            let shared=BiographyIndex::build_with_clears(source,&content,&scores,&stories,&promoted,i32::MIN,shape.clone(),BiographyInputs::read(source,&content,None),None,None);
+            let separate=BiographyIndex::build_with_clears(source,&content,&scores,&stories,&promoted,i32::MIN,shape,BiographyInputs::separate(source,&content),None,None);
             for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
                 assert_eq!(shared.lines(player),separate.lines(player));
                 assert_eq!(shared.chapters(player),separate.chapters(player));
@@ -3110,7 +3114,7 @@ mod tests {
         world.chronicle=vec![actorless,named].into();
         let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|s|(*s).to_owned()));
         let separate=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::separate(&world,&content)));
-        let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content)));
+        let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content,None)));
         assert_eq!(message(separate.err().unwrap()),message(shared.err().unwrap()));
     }
 
@@ -3137,21 +3141,21 @@ mod tests {
                 if storage==3 {source.chronicle=source.chronicle.copy();}
                 let reference=notability::previous_top_stakes_events_by_person(&source,&content,&scores);
                 assert_eq!(notability::top_stakes_events_by_person(&source,&content,&scores),reference);
-                let inputs=BiographyInputs::read(&source,&content);
+                let inputs=BiographyInputs::read(&source,&content,None);
                 let BiographyRecall::Shared(recall)=inputs.recall else {unreachable!()};
                 assert_eq!(recall.finish(&scores),reference,"shifted={shifted} storage={storage}");
                 assert!(reference[0].is_empty());
                 assert_eq!(reference[1],BTreeSet::from([if shifted {EventId(35)} else {EventId(34)}]));
                 assert!(reference[2].is_empty());
                 let mut tied=scores.clone();tied[35]=tied[34];
-                let BiographyRecall::Shared(tied_recall)=BiographyInputs::read(&source,&content).recall else {unreachable!()};
+                let BiographyRecall::Shared(tied_recall)=BiographyInputs::read(&source,&content,None).recall else {unreachable!()};
                 let tied_reference=notability::previous_top_stakes_events_by_person(&source,&content,&tied);
                 assert_eq!(notability::top_stakes_events_by_person(&source,&content,&tied),tied_reference);
                 assert_eq!(tied_recall.finish(&tied),tied_reference);
                 assert_eq!(tied_reference[0],if shifted {BTreeSet::from([EventId(34)])} else {BTreeSet::new()});
                 let shape=history::Causes::new(&source).shape();
-                let actual=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content));
-                let expected=BiographyIndex::build_with_inputs(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content));
+                let actual=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(&source,&content,None),None,None);
+                let expected=BiographyIndex::build_with_clears(&source,&content,&scores,&[],&[],i32::MIN,shape,BiographyInputs::separate(&source,&content),None,None);
                 for player in (0..source.players.len()).map(|id|PlayerId(id as u32)) {
                     assert_eq!(actual.lines(player),expected.lines(player));
                     assert_eq!(actual.chapters(player),expected.chapters(player));
@@ -3221,7 +3225,7 @@ mod tests {
             if case==2 {first.kind=ChronicleKindId(u16::MAX);second.id=EventId(0);}
             world.chronicle=vec![first,second].into();
             let separate=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::separate(&world,&content)));
-            let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content)));
+            let shared=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyInputs::read(&world,&content,None)));
             assert_eq!(message(shared.err().unwrap()),message(separate.err().unwrap()),"case {case}");
             let shape=history::Causes::new(&world).shape();
             let error=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||BiographyIndex::build(&world,&content,&[0],&[],&[],i32::MIN,shape)));
@@ -3274,7 +3278,7 @@ mod tests {
             let expected=context.merged(candidates(events.iter().map(oracle).collect()));
             assert_eq!(actual,expected);
             assert!(actual.iter().any(|candidate|candidate.line.count>1));
-            assert_eq!(context.candidate_lives(&[1000;6],&facts).len(),source.players.len());
+            assert_eq!(context.candidate_lives(None,&[1000;6],&facts).len(),source.players.len());
             if source.chronicle.is_sealed() {
                 assert!(source.chronicle.get(0).is_none());
                 let _borrow=context.reader.borrow();

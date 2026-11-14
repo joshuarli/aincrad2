@@ -307,6 +307,19 @@ impl CauseShape {
     }
 }
 
+/// The shape of the cause relation of the chronicle a batch view holds, read through the view.
+pub(crate) fn cause_shape_view<'v,'x>(world:&'v World,cell:&'v a2_model::chronicle::ChronicleViewCell<'x>)->std::sync::Arc<CauseShape> {
+    let mut guard=cell.borrow_mut();
+    let canonical=CanonicalCauses::new(&mut guard);
+    let count=canonical.len;
+    let shape=canonical.shape;
+    drop(guard);
+    if world.chronicle.is_sealed() && (!shape.in_order || count != world.chronicle.len()) {
+        let _ = shape.direct_relation.set(CauseRelation::of(world,false,Some(cell)));
+    }
+    std::sync::Arc::new(shape)
+}
+
 pub(crate) trait PositionalRead {
     fn len(&self) -> usize;
     fn get(&mut self, ordinal: usize) -> Option<&ChronicleEvent>;
@@ -386,19 +399,20 @@ struct CauseRelation {
     keys: Vec<Option<(SimTime, EventId)>>,
 }
 impl CauseRelation {
-    fn of(world: &World, in_order: bool) -> Self {
+    fn push(&mut self, event: &ChronicleEvent, in_order: bool) {
         use a2_protocol::ReasonRef;
+        if !in_order { self.keys.push(Some((event.time, event.id))); }
+        self.references.extend(event.reasons.iter().filter_map(|reason| match reason.reference {
+            ReasonRef::Event(id) => Some(CauseReference::Event(id)),
+            ReasonRef::Commitment(id) => Some(CauseReference::Commitment(id)),
+            _ => None,
+        }));
+        self.offsets.push(self.references.len());
+    }
+    fn of(world: &World, in_order: bool, view: Option<&a2_model::chronicle::ChronicleViewCell<'_>>) -> Self {
         let mut relation = Self { offsets: Vec::with_capacity(world.chronicle.len()+1), references: Vec::new(), keys: Vec::new() };
         relation.offsets.push(0);
-        for event in world.chronicle.held(..) {
-            if !in_order { relation.keys.push(Some((event.time, event.id))); }
-            relation.references.extend(event.reasons.iter().filter_map(|reason| match reason.reference {
-                ReasonRef::Event(id) => Some(CauseReference::Event(id)),
-                ReasonRef::Commitment(id) => Some(CauseReference::Commitment(id)),
-                _ => None,
-            }));
-            relation.offsets.push(relation.references.len());
-        }
+        crate::walk::for_each_event(world, view, |_, event| relation.push(event, in_order));
         relation
     }
 
@@ -428,6 +442,13 @@ impl<'a> Causes<'a> {
 
     /// The causes of the chronicle of `world` from a shape already read from that same chronicle.
     pub fn over(world: &'a World, shape: std::sync::Arc<CauseShape>) -> Self { Self { world, shape, reader: std::cell::RefCell::new(world.chronicle.reader()) } }
+    /// As `over`, with the chronicle read through the batch view once, so the compact cause relation the readers build is built through the view and never by decoding the chronicle again.
+    pub(crate) fn over_view(world: &'a World, shape: std::sync::Arc<CauseShape>, view: &a2_model::chronicle::ChronicleViewCell<'_>) -> Self {
+        if shape.relation.get().is_none() {
+            let _ = shape.relation.set(CauseRelation::of(world, shape.in_order, Some(view)));
+        }
+        Self { world, shape, reader: std::cell::RefCell::new(world.chronicle.reader()) }
+    }
 
     pub fn shape(&self) -> std::sync::Arc<CauseShape> { self.shape.clone() }
 
@@ -496,7 +517,7 @@ impl<'a> Causes<'a> {
     pub(crate) fn direct_ids_at(&self, position: usize) -> Vec<EventId> {
         if position >= self.world.chronicle.len() { return Vec::new(); }
         let positional = self.shape.direct_relation.get();
-        let relation = positional.unwrap_or_else(|| self.shape.relation.get_or_init(|| CauseRelation::of(self.world, self.shape.in_order)));
+        let relation = positional.unwrap_or_else(|| self.shape.relation.get_or_init(|| CauseRelation::of(self.world, self.shape.in_order, None)));
         let key = |at: usize| relation.keys[at].expect("a cause is recorded");
         if (!self.shape.in_order || positional.is_some()) && relation.keys[position].is_none() { return Vec::new(); }
         let own_slot = if self.shape.in_order {
@@ -604,7 +625,7 @@ impl<'a> Causes<'a> {
     /// The identities in a cause chain, including events held in sealed segments, in chronicle order.
     pub fn chain_ids(&self, event: EventId) -> Vec<EventId> {
         if self.position_of(event).is_none() { return Vec::new(); }
-        let relation = self.shape.relation.get_or_init(|| CauseRelation::of(self.world, self.shape.in_order));
+        let relation = self.shape.relation.get_or_init(|| CauseRelation::of(self.world, self.shape.in_order, None));
         let mut pending = vec![event];
         let mut visited = hashbrown::HashSet::new();
         visited.insert(event);
