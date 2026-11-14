@@ -43,7 +43,7 @@ location "Ash Hills" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Ash Hills"
 }
 
@@ -56,7 +56,7 @@ location "Broken Forum" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Broken Forum"
 }
 
@@ -69,7 +69,7 @@ location "Dry Wash" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Dry Wash"
 }
 
@@ -82,7 +82,7 @@ location "Grave Field" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Grave Field"
 }
 
@@ -95,7 +95,7 @@ location "Lower Catacombs" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Lower Catacombs"
 }
 
@@ -109,7 +109,7 @@ location "Sealed Ossuary" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Sealed Ossuary"
 }
 

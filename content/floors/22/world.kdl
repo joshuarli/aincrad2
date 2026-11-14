@@ -10,8 +10,8 @@ location "Stove Boat" {
     level-max 25
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Stove Boat"
 }
 
@@ -23,8 +23,8 @@ location "Barefoot Spit" {
     level-max 25
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Barefoot Spit"
 }
 
@@ -36,8 +36,8 @@ location "Long Look" {
     level-max 25
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Long Look"
 }
 
@@ -49,8 +49,8 @@ location "Splint Bay" {
     level-max 25
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Splint Bay"
 }
 
@@ -62,8 +62,8 @@ location "Spoilt Catch" {
     level-max 25
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Spoilt Catch"
 }
 
@@ -75,8 +75,8 @@ location "Dry Crossing" {
     level-max 25
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dry Crossing"
 }
 

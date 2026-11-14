@@ -10,8 +10,8 @@ location "The Wet Rim" {
     level-max 94
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Wet Rim"
 }
 
@@ -23,8 +23,8 @@ location "The Silver Ground" {
     level-max 94
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Silver Ground"
 }
 

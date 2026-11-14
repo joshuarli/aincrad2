@@ -10,8 +10,8 @@ location "The White Rim" {
     level-max 88
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The White Rim"
 }
 
@@ -23,8 +23,8 @@ location "The Outer Wall" {
     level-max 89
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Outer Wall"
 }
 
@@ -36,8 +36,8 @@ location "The Sand" {
     level-max 89
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Sand"
 }
 
@@ -49,8 +49,8 @@ location "The Cistern Steps" {
     level-max 88
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cistern Steps"
 }
 

@@ -10,8 +10,8 @@ location "The Feed Shingle" {
     level-max 60
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Feed Shingle"
 }
 
@@ -23,8 +23,8 @@ location "The Long Gill" {
     level-max 60
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Gill"
 }
 
@@ -36,8 +36,8 @@ location "The Mine Round" {
     level-max 60
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Mine Round"
 }
 
@@ -49,8 +49,8 @@ location "The Gill Round" {
     level-max 60
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Gill Round"
 }
 
@@ -62,8 +62,8 @@ location "The Cold Tip" {
     level-max 60
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cold Tip"
 }
 

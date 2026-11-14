@@ -10,8 +10,8 @@ location "Tunnel's Mouth" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Tunnel's Mouth"
 }
 
@@ -23,8 +23,8 @@ location "Lower Tunnels" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lower Tunnels"
 }
 
@@ -36,8 +36,8 @@ location "Sunning Slabs" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Sunning Slabs"
 }
 
@@ -49,8 +49,8 @@ location "Dark Ravines" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dark Ravines"
 }
 
@@ -62,8 +62,8 @@ location "Spring Heads" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Spring Heads"
 }
 
@@ -75,8 +75,8 @@ location "Door Reach" {
     level-max 42
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Door Reach"
 }
 

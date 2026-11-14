@@ -10,8 +10,8 @@ location "The Outer Ward" {
     level-max 77
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Outer Ward"
 }
 
@@ -23,8 +23,8 @@ location "The Yew Walk" {
     level-max 77
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Yew Walk"
 }
 
@@ -36,8 +36,8 @@ location "The Lower Court" {
     level-max 77
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Lower Court"
 }
 
@@ -49,8 +49,8 @@ location "The Chapel Yard" {
     level-max 77
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Chapel Yard"
 }
 
@@ -62,8 +62,8 @@ location "The Long Charnel" {
     level-max 77
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Charnel"
 }
 

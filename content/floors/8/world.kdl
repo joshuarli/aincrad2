@@ -43,7 +43,7 @@ location "Canopy Road" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Canopy Road"
 }
 
@@ -56,7 +56,7 @@ location "Bridge Grove" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Bridge Grove"
 }
 
@@ -69,7 +69,7 @@ location "Flooded Roots" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Flooded Roots"
 }
 
@@ -82,7 +82,7 @@ location "Resin Glade" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Resin Glade"
 }
 
@@ -95,7 +95,7 @@ location "Hollow Trunk" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Hollow Trunk"
 }
 
@@ -109,7 +109,7 @@ location "High Nest" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "High Nest"
 }
 

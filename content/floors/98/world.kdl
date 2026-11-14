@@ -25,8 +25,8 @@ location "Outer Way" {
     level-max 100
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Outer Way"
 }
 
@@ -38,8 +38,8 @@ location "Key Yard" {
     level-max 100
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Key Yard"
 }
 
@@ -51,8 +51,8 @@ location "Keeper's Gallery" {
     level-max 100
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Keeper's Gallery"
 }
 
@@ -64,8 +64,8 @@ location "Basking Court" {
     level-max 100
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Basking Court"
 }
 
@@ -77,8 +77,8 @@ location "Goat Lawn" {
     level-max 100
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Goat Lawn"
 }
 
@@ -102,8 +102,8 @@ location "Snake House" {
     level-max 100
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Snake House"
 }
 

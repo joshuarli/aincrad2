@@ -10,8 +10,8 @@ location "The Rakers' Wall" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Rakers' Wall"
 }
 
@@ -23,8 +23,8 @@ location "Lawton's Pans" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lawton's Pans"
 }
 
@@ -36,8 +36,8 @@ location "Anderton's Pans" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Anderton's Pans"
 }
 
@@ -49,8 +49,8 @@ location "Plumley's Reed" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Plumley's Reed"
 }
 
@@ -62,8 +62,8 @@ location "Leftwich's Redheaps" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Leftwich's Redheaps"
 }
 
@@ -75,8 +75,8 @@ location "Dutton's Drift" {
     level-max 20
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dutton's Drift"
 }
 

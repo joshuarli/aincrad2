@@ -10,8 +10,8 @@ location "The Foot Graves" {
     level-max 21
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Foot Graves"
 }
 
@@ -23,8 +23,8 @@ location "The Long Ride" {
     level-max 21
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Ride"
 }
 
@@ -36,8 +36,8 @@ location "Marlow's Fell" {
     level-max 21
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Marlow's Fell"
 }
 
@@ -49,8 +49,8 @@ location "The Hills" {
     level-max 21
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Hills"
 }
 
@@ -63,8 +63,8 @@ location "Lumley's Hall" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lumley's Hall"
 }
 
@@ -77,8 +77,8 @@ location "Pettifer's Room" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pettifer's Room"
 }
 

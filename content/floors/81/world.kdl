@@ -10,8 +10,8 @@ location "The Turf" {
     level-max 91
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Turf"
 }
 
@@ -23,8 +23,8 @@ location "The Foot Shingle" {
     level-max 91
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Foot Shingle"
 }
 

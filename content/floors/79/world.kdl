@@ -10,8 +10,8 @@ location "The Berry Belt" {
     level-max 90
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Berry Belt"
 }
 
@@ -23,8 +23,8 @@ location "The Fern Flats" {
     level-max 90
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Fern Flats"
 }
 
@@ -36,8 +36,8 @@ location "The Old Ground" {
     level-max 90
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Old Ground"
 }
 
@@ -49,8 +49,8 @@ location "The Star Mouths" {
     level-max 90
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Star Mouths"
 }
 

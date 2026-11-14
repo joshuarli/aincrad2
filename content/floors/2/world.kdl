@@ -43,7 +43,7 @@ location "South Pasture" {
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "South Pasture"
 }
 
@@ -56,7 +56,7 @@ location "Windcut Shelf" {
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Windcut Shelf"
 }
 
@@ -69,7 +69,7 @@ location "Redstone Gully" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Redstone Gully"
 }
 
@@ -82,7 +82,7 @@ location "North Table" {
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "North Table"
 }
 
@@ -95,7 +95,7 @@ location "Hornet Cave" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Hornet Cave"
 }
 
@@ -109,7 +109,7 @@ location "Bullbous Den" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Bullbous Den"
 }
 

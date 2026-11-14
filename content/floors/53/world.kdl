@@ -10,8 +10,8 @@ location "The Middens" {
     level-max 62
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Middens"
 }
 
@@ -23,8 +23,8 @@ location "The Flour Flats" {
     level-max 62
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Flour Flats"
 }
 
@@ -36,8 +36,8 @@ location "The Outflow Fan" {
     level-max 62
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Outflow Fan"
 }
 
@@ -49,8 +49,8 @@ location "The Moraine Crest" {
     level-max 62
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Moraine Crest"
 }
 
@@ -62,8 +62,8 @@ location "Store Ramp" {
     level-max 62
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Store Ramp"
 }
 

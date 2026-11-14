@@ -10,8 +10,8 @@ location "Brandt's Parapet" {
     level-max 19
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Brandt's Parapet"
 }
 
@@ -23,8 +23,8 @@ location "Treadwell's Rows" {
     level-max 19
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Treadwell's Rows"
 }
 
@@ -36,8 +36,8 @@ location "Ottley's Press" {
     level-max 19
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Ottley's Press"
 }
 
@@ -49,8 +49,8 @@ location "Swale's Pavement" {
     level-max 19
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Swale's Pavement"
 }
 
@@ -62,8 +62,8 @@ location "Carrick's Hollow" {
     level-max 19
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Carrick's Hollow"
 }
 
@@ -75,8 +75,8 @@ location "The Great Sink" {
     level-max 19
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Great Sink"
 }
 

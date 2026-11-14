@@ -10,8 +10,8 @@ location "The Fern Lip" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Fern Lip"
 }
 
@@ -23,8 +23,8 @@ location "The Groves" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Groves"
 }
 
@@ -36,8 +36,8 @@ location "The Long Ridge" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Ridge"
 }
 
@@ -49,8 +49,8 @@ location "The Long Gully" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Gully"
 }
 
@@ -62,8 +62,8 @@ location "The Stump" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Stump"
 }
 
@@ -75,8 +75,8 @@ location "Old Cuttings" {
     level-max 38
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Old Cuttings"
 }
 

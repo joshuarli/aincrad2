@@ -10,8 +10,8 @@ location "Pier Fields" {
     level-max 73
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pier Fields"
 }
 
@@ -23,8 +23,8 @@ location "Plumber's Valley" {
     level-max 73
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Plumber's Valley"
 }
 
@@ -36,8 +36,8 @@ location "Tank Range" {
     level-max 73
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Tank Range"
 }
 
@@ -49,8 +49,8 @@ location "The Approach" {
     level-max 73
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Approach"
 }
 
@@ -62,8 +62,8 @@ location "The Last Arch" {
     level-max 73
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Arch"
 }
 

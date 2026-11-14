@@ -10,8 +10,8 @@ location "The Fell Edge" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Fell Edge"
 }
 
@@ -23,8 +23,8 @@ location "Closed Ring" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Closed Ring"
 }
 
@@ -36,8 +36,8 @@ location "Third Turn" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Third Turn"
 }
 
@@ -49,8 +49,8 @@ location "Back Drift" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Back Drift"
 }
 
@@ -62,8 +62,8 @@ location "Worn Guard" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Worn Guard"
 }
 
@@ -75,8 +75,8 @@ location "Pole's Length" {
     level-max 35
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pole's Length"
 }
 

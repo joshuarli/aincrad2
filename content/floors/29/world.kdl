@@ -10,8 +10,8 @@ location "Boardwalk's End" {
     level-max 33
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Boardwalk's End"
 }
 
@@ -23,8 +23,8 @@ location "Dropped Pack" {
     level-max 33
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dropped Pack"
 }
 
@@ -36,8 +36,8 @@ location "Picker's Hand" {
     level-max 33
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Picker's Hand"
 }
 
@@ -49,8 +49,8 @@ location "Loud Planks" {
     level-max 33
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Loud Planks"
 }
 
@@ -62,8 +62,8 @@ location "Wide Water" {
     level-max 33
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Wide Water"
 }
 
@@ -75,8 +75,8 @@ location "The Black Pool" {
     level-max 33
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Black Pool"
 }
 

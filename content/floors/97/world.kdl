@@ -10,8 +10,8 @@ location "Statuary Walk" {
     level-max 98
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Statuary Walk"
 }
 
@@ -23,8 +23,8 @@ location "The Middle Court" {
     level-max 99
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Middle Court"
 }
 
@@ -36,8 +36,8 @@ location "The Mausoleum and Vault" {
     level-max 99
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Mausoleum and Vault"
 }
 

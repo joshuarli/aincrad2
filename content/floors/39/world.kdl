@@ -10,8 +10,8 @@ location "The Verge" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Verge"
 }
 
@@ -23,8 +23,8 @@ location "Treeless" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Treeless"
 }
 
@@ -36,8 +36,8 @@ location "Swine Walks" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Swine Walks"
 }
 
@@ -49,8 +49,8 @@ location "Old Kennels" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Old Kennels"
 }
 
@@ -62,8 +62,8 @@ location "Ring Walks" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Ring Walks"
 }
 
@@ -75,8 +75,8 @@ location "The Ring" {
     level-max 45
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ring"
 }
 

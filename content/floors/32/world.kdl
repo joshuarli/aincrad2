@@ -10,8 +10,8 @@ location "Ridgeless" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Ridgeless"
 }
 
@@ -23,8 +23,8 @@ location "The Noon Racks" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Noon Racks"
 }
 
@@ -36,8 +36,8 @@ location "The Long Line" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Line"
 }
 
@@ -49,8 +49,8 @@ location "The Rills" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Rills"
 }
 
@@ -62,8 +62,8 @@ location "The Bridge" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bridge"
 }
 
@@ -75,8 +75,8 @@ location "The Three Limbs" {
     level-max 37
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Three Limbs"
 }
 

@@ -10,8 +10,8 @@ location "Lingard's Beck" {
     level-max 16
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lingard's Beck"
 }
 
@@ -23,8 +23,8 @@ location "Skepper's Rows" {
     level-max 17
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Skepper's Rows"
 }
 
@@ -36,8 +36,8 @@ location "The Stone Row" {
     level-max 17
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Stone Row"
 }
 
@@ -49,8 +49,8 @@ location "Fenwick's Rides" {
     level-max 17
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Fenwick's Rides"
 }
 
@@ -62,8 +62,8 @@ location "Whinney's Brake" {
     level-max 17
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Whinney's Brake"
 }
 
@@ -76,8 +76,8 @@ location "Beesley's Garth" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Beesley's Garth"
 }
 

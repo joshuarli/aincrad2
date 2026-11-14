@@ -10,8 +10,8 @@ location "Havelock's Brow" {
     level-max 11
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Havelock's Brow"
 }
 
@@ -23,8 +23,8 @@ location "Ledgard's Walk" {
     level-max 12
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Ledgard's Walk"
 }
 
@@ -36,8 +36,8 @@ location "Askew's Stones" {
     level-max 12
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Askew's Stones"
 }
 
@@ -49,8 +49,8 @@ location "Gorley's Rounds" {
     level-max 12
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Gorley's Rounds"
 }
 
@@ -62,8 +62,8 @@ location "Dacre's Cut" {
     level-max 12
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dacre's Cut"
 }
 
@@ -76,8 +76,8 @@ location "Wace's Pits" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Wace's Pits"
 }
 

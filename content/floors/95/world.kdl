@@ -37,8 +37,8 @@ location "The Long Range" {
     level-max 98
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Range"
 }
 
@@ -50,8 +50,8 @@ location "The Glass End" {
     level-max 97
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Glass End"
 }
 
@@ -87,8 +87,8 @@ location "The Palm Court" {
     level-max 98
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Palm Court"
 }
 

@@ -10,8 +10,8 @@ location "The Walk" {
     level-max 78
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Walk"
 }
 
@@ -23,8 +23,8 @@ location "Rider's Reach" {
     level-max 78
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Rider's Reach"
 }
 
@@ -36,8 +36,8 @@ location "Armoury Court" {
     level-max 78
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Armoury Court"
 }
 
@@ -49,8 +49,8 @@ location "Hall Court" {
     level-max 78
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Hall Court"
 }
 
@@ -62,8 +62,8 @@ location "Marshal's Hall" {
     level-max 78
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Marshal's Hall"
 }
 

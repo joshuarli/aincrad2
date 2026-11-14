@@ -10,8 +10,8 @@ location "Kite Roof" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Kite Roof"
 }
 
@@ -23,8 +23,8 @@ location "Pepper Row" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pepper Row"
 }
 
@@ -36,8 +36,8 @@ location "Indigo Row" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Indigo Row"
 }
 
@@ -49,8 +49,8 @@ location "Lac Row" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lac Row"
 }
 
@@ -62,8 +62,8 @@ location "The Bund" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bund"
 }
 
@@ -75,8 +75,8 @@ location "Cold Court" {
     level-max 59
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cold Court"
 }
 

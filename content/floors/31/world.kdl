@@ -10,8 +10,8 @@ location "Gravel Fans" {
     level-max 36
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Gravel Fans"
 }
 
@@ -23,8 +23,8 @@ location "The Braids" {
     level-max 36
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Braids"
 }
 
@@ -36,8 +36,8 @@ location "The Thicket" {
     level-max 36
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Thicket"
 }
 
@@ -49,8 +49,8 @@ location "The Flats" {
     level-max 36
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Flats"
 }
 
@@ -62,8 +62,8 @@ location "Old Willows" {
     level-max 36
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Old Willows"
 }
 
@@ -75,8 +75,8 @@ location "Back Channel" {
     level-max 36
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Back Channel"
 }
 

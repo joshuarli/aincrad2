@@ -10,8 +10,8 @@ location "The Last Larch" {
     level-max 30
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Larch"
 }
 
@@ -23,8 +23,8 @@ location "The Larch Belt" {
     level-max 30
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Larch Belt"
 }
 
@@ -36,8 +36,8 @@ location "The Combe" {
     level-max 30
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Combe"
 }
 
@@ -49,8 +49,8 @@ location "The Old Slide" {
     level-max 30
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Old Slide"
 }
 
@@ -62,8 +62,8 @@ location "The Left Shelf" {
     level-max 30
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Left Shelf"
 }
 
@@ -76,8 +76,8 @@ location "Missed Ground" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Missed Ground"
 }
 

@@ -60,7 +60,7 @@ location "Hidden Hollow" {
     level-max 2
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 120
     respawn-per-hour 3
     encounter-table "Hidden Hollow"
     hidden #true

@@ -10,8 +10,8 @@ location "The Tallest Mound" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Tallest Mound"
 }
 
@@ -23,8 +23,8 @@ location "Combed Rings" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Combed Rings"
 }
 
@@ -36,8 +36,8 @@ location "Wedge Rows" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Wedge Rows"
 }
 
@@ -49,8 +49,8 @@ location "The Ridge" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ridge"
 }
 
@@ -62,8 +62,8 @@ location "Long Pools" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Long Pools"
 }
 
@@ -75,8 +75,8 @@ location "The Court" {
     level-max 49
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Court"
 }
 

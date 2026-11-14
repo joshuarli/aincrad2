@@ -10,8 +10,8 @@ location "Tasker's Mills" {
     level-max 18
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Tasker's Mills"
 }
 
@@ -23,8 +23,8 @@ location "Pargeter's Floor" {
     level-max 18
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pargeter's Floor"
 }
 
@@ -36,8 +36,8 @@ location "Bushell's Reach" {
     level-max 18
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Bushell's Reach"
 }
 
@@ -49,8 +49,8 @@ location "Rudge Mill" {
     level-max 18
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Rudge Mill"
 }
 
@@ -63,8 +63,8 @@ location "Garbett's Pits" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Garbett's Pits"
 }
 
@@ -76,8 +76,8 @@ location "The Ground Floor" {
     level-max 18
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ground Floor"
 }
 

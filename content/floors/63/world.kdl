@@ -10,8 +10,8 @@ location "The Drowned Streets" {
     level-max 74
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Drowned Streets"
 }
 
@@ -23,8 +23,8 @@ location "The Long Bridge" {
     level-max 74
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Bridge"
 }
 
@@ -36,8 +36,8 @@ location "Examiner's Row" {
     level-max 74
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Examiner's Row"
 }
 
@@ -49,8 +49,8 @@ location "The Reed Flats" {
     level-max 74
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Reed Flats"
 }
 
@@ -62,8 +62,8 @@ location "The Ropewalk" {
     level-max 74
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ropewalk"
 }
 

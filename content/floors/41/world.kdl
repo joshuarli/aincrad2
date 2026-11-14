@@ -10,8 +10,8 @@ location "The Grass Rim" {
     level-max 48
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Grass Rim"
 }
 
@@ -23,8 +23,8 @@ location "Copper Pasture" {
     level-max 48
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Copper Pasture"
 }
 
@@ -36,8 +36,8 @@ location "Gold Pasture" {
     level-max 48
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Gold Pasture"
 }
 
@@ -49,8 +49,8 @@ location "The Great Wallow" {
     level-max 48
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Great Wallow"
 }
 
@@ -62,8 +62,8 @@ location "The Black" {
     level-max 48
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Black"
 }
 
@@ -76,8 +76,8 @@ location "The Empty Town" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Empty Town"
 }
 

@@ -10,8 +10,8 @@ location "Irlam's Carr" {
     level-max 14
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Irlam's Carr"
 }
 
@@ -23,8 +23,8 @@ location "Carew's Rows" {
     level-max 14
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Carew's Rows"
 }
 
@@ -36,8 +36,8 @@ location "Holcroft's Cuttings" {
     level-max 15
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Holcroft's Cuttings"
 }
 
@@ -49,8 +49,8 @@ location "The Planks" {
     level-max 15
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Planks"
 }
 
@@ -62,8 +62,8 @@ location "Haldane's Eye" {
     level-max 15
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Haldane's Eye"
 }
 
@@ -76,8 +76,8 @@ location "Barton's Hags" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Barton's Hags"
 }
 

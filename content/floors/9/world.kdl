@@ -43,7 +43,7 @@ location "Black Moor" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Black Moor"
 }
 
@@ -56,7 +56,7 @@ location "Basalt Steps" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Basalt Steps"
 }
 
@@ -69,7 +69,7 @@ location "Hound Fields" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Hound Fields"
 }
 
@@ -82,7 +82,7 @@ location "Wyvern Crags" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Wyvern Crags"
 }
 
@@ -95,7 +95,7 @@ location "Old Watch Fort" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Old Watch Fort"
 }
 
@@ -109,7 +109,7 @@ location "Queen's Way" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Queen's Way"
 }
 

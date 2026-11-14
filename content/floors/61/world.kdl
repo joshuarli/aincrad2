@@ -10,8 +10,8 @@ location "Lake Gate Quay" {
     level-max 72
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lake Gate Quay"
 }
 
@@ -23,8 +23,8 @@ location "Cut Quay" {
     level-max 72
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cut Quay"
 }
 
@@ -36,8 +36,8 @@ location "Provost's Walk" {
     level-max 72
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Provost's Walk"
 }
 
@@ -49,8 +49,8 @@ location "Landing Shore" {
     level-max 72
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Landing Shore"
 }
 
@@ -62,8 +62,8 @@ location "Castle Hill" {
     level-max 72
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Castle Hill"
 }
 

@@ -10,8 +10,8 @@ location "Corbet's Gap" {
     level-max 13
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Corbet's Gap"
 }
 
@@ -23,8 +23,8 @@ location "Leat Lane" {
     level-max 13
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Leat Lane"
 }
 
@@ -36,8 +36,8 @@ location "Hayward's Closes" {
     level-max 13
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Hayward's Closes"
 }
 
@@ -49,8 +49,8 @@ location "Quarrie's Orchard" {
     level-max 13
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Quarrie's Orchard"
 }
 
@@ -62,8 +62,8 @@ location "Corbet's Garth" {
     level-max 13
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Corbet's Garth"
 }
 
@@ -76,8 +76,8 @@ location "The Blind Lane" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Blind Lane"
 }
 

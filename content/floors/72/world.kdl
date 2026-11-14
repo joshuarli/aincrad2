@@ -10,8 +10,8 @@ location "The Warm Steps" {
     level-max 85
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Warm Steps"
 }
 
@@ -23,8 +23,8 @@ location "The Old Steps" {
     level-max 85
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Old Steps"
 }
 
@@ -36,8 +36,8 @@ location "The Hill's Foot" {
     level-max 85
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Hill's Foot"
 }
 
@@ -49,8 +49,8 @@ location "The Wash" {
     level-max 85
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Wash"
 }
 

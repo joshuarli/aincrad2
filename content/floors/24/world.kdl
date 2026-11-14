@@ -10,8 +10,8 @@ location "The Outer Bay" {
     level-max 27
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Outer Bay"
 }
 
@@ -23,8 +23,8 @@ location "The Cut Beds" {
     level-max 27
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cut Beds"
 }
 
@@ -36,8 +36,8 @@ location "The Shaken Mat" {
     level-max 27
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Shaken Mat"
 }
 
@@ -49,8 +49,8 @@ location "Burn Foot" {
     level-max 27
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Burn Foot"
 }
 
@@ -63,8 +63,8 @@ location "Sunk Float" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Sunk Float"
 }
 
@@ -77,8 +77,8 @@ location "Flood Boat" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Flood Boat"
 }
 

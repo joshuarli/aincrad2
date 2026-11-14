@@ -10,8 +10,8 @@ location "The Reach" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Reach"
 }
 
@@ -23,8 +23,8 @@ location "Redbell Thicket" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Redbell Thicket"
 }
 
@@ -36,8 +36,8 @@ location "Greypaper" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Greypaper"
 }
 
@@ -49,8 +49,8 @@ location "Gold Slopes" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Gold Slopes"
 }
 
@@ -62,8 +62,8 @@ location "The Tumble" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Tumble"
 }
 
@@ -75,8 +75,8 @@ location "Bare Courses" {
     level-max 51
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Bare Courses"
 }
 

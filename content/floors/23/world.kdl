@@ -10,8 +10,8 @@ location "The Lip" {
     level-max 26
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Lip"
 }
 
@@ -23,8 +23,8 @@ location "The Pool" {
     level-max 26
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Pool"
 }
 
@@ -36,8 +36,8 @@ location "The Stand" {
     level-max 26
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Stand"
 }
 
@@ -49,8 +49,8 @@ location "Cracked Helve" {
     level-max 26
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cracked Helve"
 }
 
@@ -62,8 +62,8 @@ location "The Head" {
     level-max 26
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Head"
 }
 
@@ -76,8 +76,8 @@ location "Firstword" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Firstword"
 }
 

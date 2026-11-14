@@ -43,7 +43,7 @@ location "Sun Quarry" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Sun Quarry"
 }
 
@@ -56,7 +56,7 @@ location "Split Ravine" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Split Ravine"
 }
 
@@ -69,7 +69,7 @@ location "Red Canyon" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Red Canyon"
 }
 
@@ -82,7 +82,7 @@ location "Cliff Road" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Cliff Road"
 }
 
@@ -95,7 +95,7 @@ location "Mason Vault" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Mason Vault"
 }
 
@@ -109,7 +109,7 @@ location "Gale Cleft" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Gale Cleft"
 }
 

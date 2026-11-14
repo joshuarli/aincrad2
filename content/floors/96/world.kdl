@@ -29,7 +29,7 @@ location "The Rack Walk" {
     level-max 98
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
+    spawn-pool 120
     respawn-per-hour 20
     encounter-table "The Rack Walk"
 }

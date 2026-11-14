@@ -10,8 +10,8 @@ location "The Sinker's Line" {
     level-max 83
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Sinker's Line"
 }
 
@@ -23,8 +23,8 @@ location "The Garden Walls" {
     level-max 83
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Garden Walls"
 }
 
@@ -36,8 +36,8 @@ location "The Channel" {
     level-max 83
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Channel"
 }
 
@@ -49,8 +49,8 @@ location "The Orchard Wall" {
     level-max 83
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Orchard Wall"
 }
 
@@ -62,8 +62,8 @@ location "The Mother Well" {
     level-max 83
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Mother Well"
 }
 

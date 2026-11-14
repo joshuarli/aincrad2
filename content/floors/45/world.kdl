@@ -10,8 +10,8 @@ location "The Dyke End" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Dyke End"
 }
 
@@ -23,8 +23,8 @@ location "The Milk Ponds" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Milk Ponds"
 }
 
@@ -36,8 +36,8 @@ location "The Rustwater" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Rustwater"
 }
 
@@ -49,8 +49,8 @@ location "The South Rows" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The South Rows"
 }
 
@@ -62,8 +62,8 @@ location "The Long Dyke" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Long Dyke"
 }
 
@@ -75,8 +75,8 @@ location "Hoarbank" {
     level-max 53
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Hoarbank"
 }
 

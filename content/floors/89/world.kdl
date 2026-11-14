@@ -10,8 +10,8 @@ location "The Last Valley" {
     level-max 94
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Valley"
 }
 
@@ -23,8 +23,8 @@ location "The Net Valley" {
     level-max 94
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Net Valley"
 }
 

@@ -10,8 +10,8 @@ location "The Soft Rim" {
     level-max 69
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Soft Rim"
 }
 
@@ -23,8 +23,8 @@ location "The Netters' Warren" {
     level-max 69
     inn-price 0
     encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Netters' Warren"
 }
 
@@ -36,8 +36,8 @@ location "The Cast Hollows" {
     level-max 69
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cast Hollows"
 }
 
@@ -49,8 +49,8 @@ location "The Beef Flat" {
     level-max 69
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Beef Flat"
 }
 
@@ -62,8 +62,8 @@ location "The Shearers' Ridge" {
     level-max 69
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Shearers' Ridge"
 }
 

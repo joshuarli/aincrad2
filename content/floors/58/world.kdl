@@ -10,8 +10,8 @@ location "Rack Shore" {
     level-max 68
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Rack Shore"
 }
 
@@ -23,8 +23,8 @@ location "The Skerries" {
     level-max 68
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Skerries"
 }
 
@@ -36,8 +36,8 @@ location "Cliff Heath" {
     level-max 68
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cliff Heath"
 }
 
@@ -49,8 +49,8 @@ location "Gull Ledges" {
     level-max 68
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Gull Ledges"
 }
 
@@ -62,8 +62,8 @@ location "The Dark Arm" {
     level-max 68
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Dark Arm"
 }
 

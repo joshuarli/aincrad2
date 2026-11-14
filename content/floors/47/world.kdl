@@ -10,8 +10,8 @@ location "The Meadow Lip" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Meadow Lip"
 }
 
@@ -23,8 +23,8 @@ location "Bluefall" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Bluefall"
 }
 
@@ -36,8 +36,8 @@ location "Daisy Meadows" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Daisy Meadows"
 }
 
@@ -49,8 +49,8 @@ location "Copper Hill" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Copper Hill"
 }
 
@@ -62,8 +62,8 @@ location "The Sample Ground" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Sample Ground"
 }
 
@@ -75,8 +75,8 @@ location "The Bowers" {
     level-max 55
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bowers"
 }
 

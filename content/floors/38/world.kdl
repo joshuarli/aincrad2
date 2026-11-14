@@ -10,8 +10,8 @@ location "The Slipwater" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Slipwater"
 }
 
@@ -23,8 +23,8 @@ location "The Two-Tine" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Two-Tine"
 }
 
@@ -36,8 +36,8 @@ location "Moss Islands" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Moss Islands"
 }
 
@@ -49,8 +49,8 @@ location "Drownwood" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Drownwood"
 }
 
@@ -62,8 +62,8 @@ location "The Five-Tine" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Five-Tine"
 }
 
@@ -75,8 +75,8 @@ location "The Domes" {
     level-max 44
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Domes"
 }
 

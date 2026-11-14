@@ -10,8 +10,8 @@ location "Hall Roof" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Hall Roof"
 }
 
@@ -23,8 +23,8 @@ location "First Glade" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "First Glade"
 }
 
@@ -36,8 +36,8 @@ location "Uncounted Glades" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Uncounted Glades"
 }
 
@@ -49,8 +49,8 @@ location "Cone Stand" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cone Stand"
 }
 
@@ -62,8 +62,8 @@ location "Roe Rims" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Roe Rims"
 }
 
@@ -75,8 +75,8 @@ location "The Last Glade" {
     level-max 41
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Glade"
 }
 

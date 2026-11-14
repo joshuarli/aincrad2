@@ -10,8 +10,8 @@ location "Escott's Stand" {
     level-max 23
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Escott's Stand"
 }
 
@@ -23,8 +23,8 @@ location "Pelham's Mast" {
     level-max 23
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Pelham's Mast"
 }
 
@@ -36,8 +36,8 @@ location "Yardley's Fall" {
     level-max 23
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Yardley's Fall"
 }
 
@@ -49,8 +49,8 @@ location "Tunstall's Grove" {
     level-max 23
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Tunstall's Grove"
 }
 
@@ -63,8 +63,8 @@ location "Orme's Throat" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Orme's Throat"
 }
 
@@ -77,8 +77,8 @@ location "Quilter's Pound" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Quilter's Pound"
 }
 

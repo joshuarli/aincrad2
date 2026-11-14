@@ -10,8 +10,8 @@ location "Cleft Steps" {
     level-max 29
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Cleft Steps"
 }
 
@@ -23,8 +23,8 @@ location "Peat Flat" {
     level-max 29
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Peat Flat"
 }
 
@@ -36,8 +36,8 @@ location "Dyke Gap" {
     level-max 29
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Dyke Gap"
 }
 
@@ -49,8 +49,8 @@ location "The Folds" {
     level-max 29
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Folds"
 }
 
@@ -63,8 +63,8 @@ location "Lamb Cave" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lamb Cave"
 }
 
@@ -77,8 +77,8 @@ location "Needle Drift" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Needle Drift"
 }
 

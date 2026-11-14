@@ -10,8 +10,8 @@ location "The Mowings" {
     level-max 66
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Mowings"
 }
 
@@ -23,8 +23,8 @@ location "Juniper Slopes" {
     level-max 67
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Juniper Slopes"
 }
 
@@ -36,8 +36,8 @@ location "The Alp" {
     level-max 67
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Alp"
 }
 
@@ -49,8 +49,8 @@ location "The Ledges" {
     level-max 67
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ledges"
 }
 
@@ -62,8 +62,8 @@ location "The Sorting Yard" {
     level-max 67
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Sorting Yard"
 }
 

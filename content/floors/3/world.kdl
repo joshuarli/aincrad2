@@ -43,7 +43,7 @@ location "South Mistwood" {
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "South Mistwood"
 }
 
@@ -56,7 +56,7 @@ location "Rootway" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Rootway"
 }
 
@@ -69,7 +69,7 @@ location "Elf Frontier" {
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Elf Frontier"
 }
 
@@ -82,7 +82,7 @@ location "Spider Glade" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Spider Glade"
 }
 
@@ -95,7 +95,7 @@ location "Queen Spider Cave" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Queen Spider Cave"
 }
 
@@ -109,7 +109,7 @@ location "Moonroot Grove" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Moonroot Grove"
 }
 

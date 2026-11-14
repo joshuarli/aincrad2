@@ -10,8 +10,8 @@ location "The Windward Rim" {
     level-max 95
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Windward Rim"
 }
 
@@ -23,8 +23,8 @@ location "The Outer Ring" {
     level-max 95
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Outer Ring"
 }
 
@@ -36,8 +36,8 @@ location "The Ridge Field" {
     level-max 95
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ridge Field"
 }
 
@@ -49,8 +49,8 @@ location "The Clay Wash" {
     level-max 95
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Clay Wash"
 }
 
@@ -62,8 +62,8 @@ location "The Three Ridges" {
     level-max 95
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Three Ridges"
 }
 
@@ -75,8 +75,8 @@ location "The Last Ridge" {
     level-max 95
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Ridge"
 }
 

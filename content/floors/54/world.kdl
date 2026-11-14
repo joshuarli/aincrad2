@@ -10,8 +10,8 @@ location "The Gleanings" {
     level-max 63
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Gleanings"
 }
 
@@ -23,8 +23,8 @@ location "The Blue Wall" {
     level-max 63
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Blue Wall"
 }
 
@@ -36,8 +36,8 @@ location "The Terrace Way" {
     level-max 63
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Terrace Way"
 }
 
@@ -49,8 +49,8 @@ location "The Bank" {
     level-max 63
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bank"
 }
 
@@ -62,8 +62,8 @@ location "The Great Slot" {
     level-max 63
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Great Slot"
 }
 

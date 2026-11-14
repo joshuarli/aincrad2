@@ -10,8 +10,8 @@ location "Seven Pits" {
     level-max 24
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Seven Pits"
 }
 
@@ -23,8 +23,8 @@ location "Flood Meadow" {
     level-max 24
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Flood Meadow"
 }
 
@@ -36,8 +36,8 @@ location "Peeled Row" {
     level-max 24
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Peeled Row"
 }
 
@@ -49,8 +49,8 @@ location "Kilnside" {
     level-max 24
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Kilnside"
 }
 
@@ -62,8 +62,8 @@ location "The Held Water" {
     level-max 24
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Held Water"
 }
 
@@ -76,8 +76,8 @@ location "First Thaw" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "First Thaw"
 }
 

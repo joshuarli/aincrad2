@@ -22,8 +22,8 @@ location "The Red Hall" {
     level-max 101
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Red Hall"
 }
 
@@ -35,8 +35,8 @@ location "The Terrace" {
     level-max 100
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Terrace"
 }
 

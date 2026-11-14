@@ -10,8 +10,8 @@ location "Greenmeads" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Greenmeads"
 }
 
@@ -23,8 +23,8 @@ location "The Sack Road" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Sack Road"
 }
 
@@ -36,8 +36,8 @@ location "Blackfalls" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Blackfalls"
 }
 
@@ -49,8 +49,8 @@ location "The Last Weir" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Last Weir"
 }
 
@@ -62,8 +62,8 @@ location "The Head Weir" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Head Weir"
 }
 
@@ -75,8 +75,8 @@ location "The Hanger" {
     level-max 56
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Hanger"
 }
 

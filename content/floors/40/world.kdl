@@ -10,8 +10,8 @@ location "The Cobbles" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cobbles"
 }
 
@@ -23,8 +23,8 @@ location "The Drumhead" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Drumhead"
 }
 
@@ -36,8 +36,8 @@ location "Goat Ledges" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Goat Ledges"
 }
 
@@ -49,8 +49,8 @@ location "The Rope Gaps" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Rope Gaps"
 }
 
@@ -62,8 +62,8 @@ location "Hoist Landing" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Hoist Landing"
 }
 
@@ -75,8 +75,8 @@ location "Door Ledge" {
     level-max 47
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Door Ledge"
 }
 

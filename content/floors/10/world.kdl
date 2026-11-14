@@ -43,7 +43,7 @@ location "Bamboo Hills" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Bamboo Hills"
 }
 
@@ -56,7 +56,7 @@ location "Stone Terraces" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Stone Terraces"
 }
 
@@ -69,7 +69,7 @@ location "Serpent Road" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Serpent Road"
 }
 
@@ -82,7 +82,7 @@ location "Red Gate Pass" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Red Gate Pass"
 }
 
@@ -95,7 +95,7 @@ location "Ronin Shrine" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Ronin Shrine"
 }
 
@@ -109,7 +109,7 @@ location "Hidden Forge" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Hidden Forge"
 }
 

@@ -25,8 +25,8 @@ location "The Nest Hall" {
     level-max 94
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Nest Hall"
 }
 
@@ -39,8 +39,8 @@ location "The Stone Nests" {
     hidden #true
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Stone Nests"
 }
 

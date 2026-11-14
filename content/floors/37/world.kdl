@@ -10,8 +10,8 @@ location "Lipless" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Lipless"
 }
 
@@ -23,8 +23,8 @@ location "Roost Shelves" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Roost Shelves"
 }
 
@@ -36,8 +36,8 @@ location "Sump Mouth" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Sump Mouth"
 }
 
@@ -49,8 +49,8 @@ location "Coil Ledge" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Coil Ledge"
 }
 
@@ -62,8 +62,8 @@ location "Slab Road" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Slab Road"
 }
 
@@ -75,8 +75,8 @@ location "The Pit Lip" {
     level-max 43
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Pit Lip"
 }
 

@@ -10,8 +10,8 @@ location "The Brown" {
     level-max 92
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Brown"
 }
 
@@ -24,8 +24,8 @@ location "The Bone Hollow" {
     hidden #true
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bone Hollow"
 }
 

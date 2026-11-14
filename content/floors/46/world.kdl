@@ -10,8 +10,8 @@ location "The Spouts" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Spouts"
 }
 
@@ -23,8 +23,8 @@ location "The First Road" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The First Road"
 }
 
@@ -36,8 +36,8 @@ location "The Barn Plazas" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Barn Plazas"
 }
 
@@ -49,8 +49,8 @@ location "The Black Heaps" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Black Heaps"
 }
 
@@ -62,8 +62,8 @@ location "Yellowfall" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Yellowfall"
 }
 
@@ -75,8 +75,8 @@ location "The Tower Road" {
     level-max 54
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Tower Road"
 }
 

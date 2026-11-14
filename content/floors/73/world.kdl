@@ -10,8 +10,8 @@ location "Mouth Flat" {
     level-max 86
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Mouth Flat"
 }
 
@@ -23,8 +23,8 @@ location "Bank Walk" {
     level-max 86
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Bank Walk"
 }
 
@@ -36,8 +36,8 @@ location "Back Creeks" {
     level-max 86
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Back Creeks"
 }
 
@@ -49,8 +49,8 @@ location "Returning Pool" {
     level-max 86
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Returning Pool"
 }
 

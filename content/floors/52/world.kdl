@@ -10,8 +10,8 @@ location "The Headpool" {
     level-max 61
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Headpool"
 }
 
@@ -23,8 +23,8 @@ location "The Red Lip" {
     level-max 61
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Red Lip"
 }
 
@@ -36,8 +36,8 @@ location "The Diggings" {
     level-max 61
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Diggings"
 }
 
@@ -49,8 +49,8 @@ location "The Gorge Pools" {
     level-max 61
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Gorge Pools"
 }
 
@@ -62,8 +62,8 @@ location "The Ford" {
     level-max 61
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Ford"
 }
 

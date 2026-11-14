@@ -10,8 +10,8 @@ location "The Weathering Ground" {
     level-max 100
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Weathering Ground"
 }
 
@@ -23,8 +23,8 @@ location "The Hutch Court" {
     level-max 99
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Hutch Court"
 }
 
@@ -36,8 +36,8 @@ location "The Cote Leads" {
     level-max 99
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cote Leads"
 }
 
@@ -73,8 +73,8 @@ location "The Spout Court" {
     level-max 99
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Spout Court"
 }
 

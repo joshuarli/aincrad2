@@ -10,8 +10,8 @@ location "The Great Avenue" {
     level-max 75
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Great Avenue"
 }
 
@@ -23,8 +23,8 @@ location "Knot-Gardener's Parterre" {
     level-max 75
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Knot-Gardener's Parterre"
 }
 
@@ -36,8 +36,8 @@ location "Head Court" {
     level-max 75
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Head Court"
 }
 
@@ -49,8 +49,8 @@ location "The Statuary" {
     level-max 75
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Statuary"
 }
 
@@ -62,8 +62,8 @@ location "The Maze" {
     level-max 75
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Maze"
 }
 

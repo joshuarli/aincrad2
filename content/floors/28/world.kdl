@@ -10,8 +10,8 @@ location "The Spread" {
     level-max 32
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Spread"
 }
 
@@ -23,8 +23,8 @@ location "The Bends" {
     level-max 32
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bends"
 }
 
@@ -36,8 +36,8 @@ location "The East Grass" {
     level-max 32
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The East Grass"
 }
 
@@ -49,8 +49,8 @@ location "The Shoulder" {
     level-max 32
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Shoulder"
 }
 
@@ -63,8 +63,8 @@ location "Foal Bank" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Foal Bank"
 }
 
@@ -77,8 +77,8 @@ location "Night Camp" {
     hidden #true
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "Night Camp"
 }
 

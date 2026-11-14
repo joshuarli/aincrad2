@@ -10,8 +10,8 @@ location "The Open Hall" {
     level-max 79
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Open Hall"
 }
 
@@ -23,8 +23,8 @@ location "The Bridgeward's Causeway" {
     level-max 79
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Bridgeward's Causeway"
 }
 
@@ -36,8 +36,8 @@ location "The Store Courts" {
     level-max 79
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Store Courts"
 }
 
@@ -49,8 +49,8 @@ location "The Remembrancer's Gallery" {
     level-max 79
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Remembrancer's Gallery"
 }
 
@@ -62,8 +62,8 @@ location "The Cornice Heap" {
     level-max 79
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 60
-    respawn-per-hour 15
+    spawn-pool 120
+    respawn-per-hour 30
     encounter-table "The Cornice Heap"
 }
 

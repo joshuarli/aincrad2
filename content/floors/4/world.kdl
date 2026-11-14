@@ -43,7 +43,7 @@ location "Canal Reach" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Canal Reach"
 }
 
@@ -56,7 +56,7 @@ location "Caldera Lake" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Caldera Lake"
 }
 
@@ -69,7 +69,7 @@ location "Reed Marsh" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Reed Marsh"
 }
 
@@ -82,7 +82,7 @@ location "Drowned Orchard" {
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Drowned Orchard"
 }
 
@@ -95,7 +95,7 @@ location "Crab-Pot Grotto" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Crab-Pot Grotto"
 }
 
@@ -109,7 +109,7 @@ location "Sunken Chapel" {
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
-    respawn-per-hour 15
+    respawn-per-hour 30
     encounter-table "Sunken Chapel"
 }
 
