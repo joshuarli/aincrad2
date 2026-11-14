@@ -1,0 +1,279 @@
+{
+ "seeds": [
+  601,
+  603,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610
+ ],
+ "pairs": {
+  "601": {
+   "control": {
+    "floors_cleared_total": 25,
+    "frontier_cleared": 4,
+    "clear_days_22_25": {
+     "22": 84,
+     "23": 88,
+     "24": 95,
+     "25": 99
+    },
+    "deaths": 2743,
+    "boss_attempt_passed_frontier": 4,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 24,
+    "frontier_cleared": 3,
+    "clear_days_22_25": {
+     "22": 90,
+     "23": 93,
+     "24": 105,
+     "25": null
+    },
+    "deaths": 2766,
+    "boss_attempt_passed_frontier": 3,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "603": {
+   "control": {
+    "floors_cleared_total": 21,
+    "frontier_cleared": 0,
+    "clear_days_22_25": {
+     "22": null,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2723,
+    "boss_attempt_passed_frontier": 0,
+    "boss_muster_passed_22_24": 0,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 24,
+    "frontier_cleared": 3,
+    "clear_days_22_25": {
+     "22": 92,
+     "23": 97,
+     "24": 141,
+     "25": null
+    },
+    "deaths": 2718,
+    "boss_attempt_passed_frontier": 3,
+    "boss_muster_passed_22_24": 5,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "605": {
+   "control": {
+    "floors_cleared_total": 21,
+    "frontier_cleared": 0,
+    "clear_days_22_25": {
+     "22": null,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2728,
+    "boss_attempt_passed_frontier": 0,
+    "boss_muster_passed_22_24": 0,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 21,
+    "frontier_cleared": 0,
+    "clear_days_22_25": {
+     "22": null,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2729,
+    "boss_attempt_passed_frontier": 0,
+    "boss_muster_passed_22_24": 0,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "606": {
+   "control": {
+    "floors_cleared_total": 25,
+    "frontier_cleared": 4,
+    "clear_days_22_25": {
+     "22": 97,
+     "23": 99,
+     "24": 103,
+     "25": 109
+    },
+    "deaths": 2798,
+    "boss_attempt_passed_frontier": 4,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 20,
+    "frontier_cleared": 0,
+    "clear_days_22_25": {
+     "22": null,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2800,
+    "boss_attempt_passed_frontier": 0,
+    "boss_muster_passed_22_24": 0,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "607": {
+   "control": {
+    "floors_cleared_total": 20,
+    "frontier_cleared": 0,
+    "clear_days_22_25": {
+     "22": null,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2828,
+    "boss_attempt_passed_frontier": 0,
+    "boss_muster_passed_22_24": 0,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 22,
+    "frontier_cleared": 1,
+    "clear_days_22_25": {
+     "22": 140,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2734,
+    "boss_attempt_passed_frontier": 1,
+    "boss_muster_passed_22_24": 1,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "608": {
+   "control": {
+    "floors_cleared_total": 22,
+    "frontier_cleared": 1,
+    "clear_days_22_25": {
+     "22": 94,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2802,
+    "boss_attempt_passed_frontier": 3,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 22,
+    "frontier_cleared": 1,
+    "clear_days_22_25": {
+     "22": 131,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2782,
+    "boss_attempt_passed_frontier": 1,
+    "boss_muster_passed_22_24": 1,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "609": {
+   "control": {
+    "floors_cleared_total": 25,
+    "frontier_cleared": 4,
+    "clear_days_22_25": {
+     "22": 92,
+     "23": 96,
+     "24": 101,
+     "25": 107
+    },
+    "deaths": 2714,
+    "boss_attempt_passed_frontier": 4,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 22,
+    "frontier_cleared": 1,
+    "clear_days_22_25": {
+     "22": 93,
+     "23": null,
+     "24": null,
+     "25": null
+    },
+    "deaths": 2734,
+    "boss_attempt_passed_frontier": 1,
+    "boss_muster_passed_22_24": 1,
+    "exit": "0",
+    "invariant_error": null
+   }
+  },
+  "610": {
+   "control": {
+    "floors_cleared_total": 24,
+    "frontier_cleared": 3,
+    "clear_days_22_25": {
+     "22": 88,
+     "23": 92,
+     "24": 98,
+     "25": null
+    },
+    "deaths": 2708,
+    "boss_attempt_passed_frontier": 3,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   },
+   "candidate": {
+    "floors_cleared_total": 24,
+    "frontier_cleared": 3,
+    "clear_days_22_25": {
+     "22": 102,
+     "23": 105,
+     "24": 112,
+     "25": null
+    },
+    "deaths": 2738,
+    "boss_attempt_passed_frontier": 3,
+    "boss_muster_passed_22_24": 3,
+    "exit": "0",
+    "invariant_error": null
+   }
+  }
+ },
+ "summary": {
+  "total_frontier_control": 16,
+  "total_frontier_candidate": 12,
+  "total_gained": -4,
+  "frontier_attempts_control": 18,
+  "frontier_attempts_candidate": 12,
+  "muster_22_24_control": 15,
+  "muster_22_24_candidate": 14
+ }
+}
