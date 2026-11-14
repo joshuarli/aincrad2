@@ -170,8 +170,9 @@
     {
       "id": "productive-training",
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
-      "status": "exposure-cause-identified-encounter-supply",
+      "status": "exposure-cause-identified-encounter-supply-candidate-frozen-awaiting-selection",
       "latest_evidence": "experiments/rapid-results/20261113-training-exposure/plan.json",
+  "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, frozen against the original-release-profile bundle; smoke: seed 601, 200 players, day 3, hash d07e6a3e64024c6d, invariants clean; awaiting paired 35-floor/150-day/10,000-person screens for seeds 601 and 603, then select-4/8 on disjoint holdouts, 10/20-floor regressions and D249 before any adoption",
       "classification": "coordination-and-training",
       "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
       "checkpoints": ["training-603","training-606"],
