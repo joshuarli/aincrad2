@@ -2303,7 +2303,7 @@
   },
   "dirty_checkout_review": {
     "date": "2026-11-13",
-    "scope": "17 preserved dirty worktrees under .work/wt/, inspected read-only (git status, diff --stat, diff content, ancestry vs main); nothing deleted, stashed, edited or committed",
+    "scope": "17 preserved dirty worktrees under .work/wt/ were inspected read-only, then retired 2026-11-13: unique content (differences from main plus unique untracked files) was archived into experiments/rapid-results/20261113-checkout-archive/ with SHA-256 verification, and duplicate content (byte-identical to main) was dropped",
     "classification": [
       {
         "path": ".work/wt/ainc9-baseline",
@@ -2426,10 +2426,17 @@
       }
     ],
     "owner_decision_items": [
-      "rapid-throughput's diagnose-from tooling (crates/worldlab/src/continuation.rs): keep for the closeout audit or retire with the lane",
-      "rapid-exercise's final-boss-ends-run 0 overlay: whether it still informs the parked exercise work",
-      "whether to retire the six AINC-9 prototype checkouts (ainc9-baseline, ainc9-release-candidate, ainc9-timing-candidate, ainc9-story-budget, ainc9-original, ainc9-release-original) after their evidence here is read; all six bases sit on main ancestry and their changes are unaccepted"
+      "rapid-throughput diagnose-from tooling (crates/worldlab/src/continuation.rs): retired; archived at experiments/rapid-results/20261113-checkout-archive/rapid-throughput/",
+      "rapid-exercise final-boss-ends-run 0 overlay: retired; archived at experiments/rapid-results/20261113-checkout-archive/rapid-exercise/",
+      "six AINC-9 prototype checkouts (ainc9-baseline, ainc9-release-candidate, ainc9-timing-candidate, ainc9-story-budget, ainc9-original, ainc9-release-original): retired; archived with SHA-256 manifest; unaccepted as before"
     ],
-    "note": "none of the 17 contain unique evidence absent from main; no checkout was modified; disposition belongs to the owner"
+    "note": "retirement recorded 2026-11-13: archive at experiments/rapid-results/20261113-checkout-archive/manifest.json; all 17 worktrees removed after the archive commit; branches remain on origin; no evidence was deleted without preservation",
+    "retirement": {
+      "date": "2026-11-13",
+      "archive": "experiments/rapid-results/20261113-checkout-archive",
+      "archive_commit": "591a7b4b0",
+      "worktrees_removed": 17,
+      "verified": "archive SHA-256 re-verified before worktree removal"
+    }
   }
 }
