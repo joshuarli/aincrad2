@@ -402,7 +402,7 @@
         "measurement_done": "2026-11-13: frozen day-150 funnel+traffic autopsy (result: experiments/rapid-results/20261113-raid-funnel/summary.json)",
         "first_candidate": "campaign/raid-friends-accepted (branch from main; recruit_fit accepts here-qualified or remote-friend applicants)",
         "screened": "2026-11-13 paired 10k/35f/150d vs original-release-profile (601/603): seed 603 cleared floors 22-24 (+3 over control, musters 316->378, attempts 0->3 on the same floors, floors<=20 faster by 5 and 15 days), seed 601 cleared one floor fewer (24 vs 25, floors 22-24 clear days +6/+5/+10 later, boss47 attempt 1->0). Fails the predeclared both-seeds select-2 gate; parked on campaign/raid-friends-accepted (2573bfc01); evidence experiments/rapid-results/20261113-raid-friends-accepted/plan.json; impl 26 insertions in a2-agent/social.rs recruit_fit.",
-        "owner_decision_needed": "(a) park the mechanism (honest negative, keep), (b) authorize select-4/8 on 605-610 plus 601/603 for variance separation, or (c) widen the arm (any applicant in the notice window, or raid-notice-minutes 360 -> 1440) and rescreen select-2 before promotion"
+        "owner_decision_needed": "settled 2026-11-13 (yea): option (a) parked; (b) select-4/8 after select-2 fail declined as post-hoc bar-lowering; (c) widen-the-accept-rule needs its own predeclared arm and owner scoping; demand-side utility wall (10,386/16,664 utility refusals in boss-qualification) is the open deliberate direction and stays owner-decision-required; no merge without review"
       },
       "status_note": "no promotion; candidate unmerged; no holdouts taken"
     },
