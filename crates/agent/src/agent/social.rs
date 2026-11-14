@@ -337,8 +337,10 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             && matches!(call.state,CommitmentState::Accepted|CommitmentState::Active)
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
             && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
-            .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&player.raid.is_none()&&player.nerve_band<2))
+            .then(||!known_dead(view,message.from)&&match view.here.players.iter().find(|player|player.player==message.from) {
+                Some(player)=>u16::from(player.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&player.raid.is_none()&&player.nerve_band<2,
+                None=>view.relationships.is_friend(message.from),
+            })
     } else {None};
     let mut terms = Vec::new();
     // Only deeds and luck held of the proposer weigh here.
@@ -588,6 +590,28 @@ mod tests {
         let without = keep(&actor, &mut content);
         content.goals[0].complete = "boss-defeated".into();
         assert_eq!(keep(&actor, &mut content), without + priority);
+    }
+
+    #[test]
+    fn an_unseen_friend_joins_an_open_call_and_a_stranger_still_cannot() {
+        let (mut content, mut actor) = raid_planning_fixture();
+        let boss = BossId(0);
+        let applicant = PlayerId(9);
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: actor.me.id, proposal: Proposal::RaidSignup { boss }, state: CommitmentState::Accepted,
+            obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Attend, state: ObligationState::Pending }], offered_items: vec![], window: Some(Window { start: SimTime(60), end: SimTime(360) }), location: Some(actor.me.location) });
+        let friend = |friend: bool| RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0, presumed: Vec::new(), answers: Default::default(), fights: 0, player: applicant, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend, seen: None, dead: false, occupation: None, memories: Vec::new() };
+        actor.relationships.push(friend(true));
+        let proposal = Proposal::RaidSignup { boss };
+        let message = InboxMessage { id: MessageId(0), from: applicant, time: SimTime::ZERO, content: MessageContent::Proposal(proposal.clone()), via: None, appeal: 0 };
+        let score = |actor: &Observation, content: &mut Content| { let held = subjective(actor, content); proposal_score(&Deliberation::new(&held, content), content, &message, &proposal) };
+        assert!(score(&actor, &mut content).accept, "an unseen friend of the caller is a fit for the open call");
+        actor.relationships.clear();
+        assert!(!score(&actor, &mut content).accept, "an unseen stranger is refused, as before");
+        actor.relationships.push(friend(true));
+        actor.here.players.push(PerceivedPlayer { mark: Default::default(), rank: None, spouse: None, gender: a2_base::Gender::Man, age: 20, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), player: applicant, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        assert!(!score(&actor, &mut content).accept, "an under-level friend standing here is refused, as before");
+        actor.here.players.iter_mut().find(|seen| seen.player == applicant).unwrap().level = 8;
+        assert!(score(&actor, &mut content).accept, "a qualified friend standing here remains a fit");
     }
 
     #[test]
