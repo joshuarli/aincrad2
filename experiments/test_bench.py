@@ -105,6 +105,55 @@ print(f"seed {seed}: day {reported_day} {reason} ({row['elapsed_micros'] // 1000
 '''
 
 
+class CgroupMemoryTests(unittest.TestCase):
+    def host(self, paths, entries):
+        def read_text(path):
+            if path == Path("/proc/meminfo"):
+                return "MemTotal: 33554432 kB\nMemAvailable: 31457280 kB\nSwapTotal: 0 kB\nSwapFree: 0 kB\n"
+            value = entries.get(path)
+            if isinstance(value, OSError):
+                raise value
+            if value is None:
+                raise FileNotFoundError(path)
+            return value
+
+        with mock.patch.object(bench, "cgroup_paths", return_value=paths), \
+                mock.patch.object(Path, "read_text", autospec=True, side_effect=read_text):
+            return bench.host()
+
+    def test_missing_root_memory_controls_do_not_hide_ancestor_limit(self):
+        root = bench.CGROUP_ROOT
+        parent, leaf = root / "parent", root / "parent" / "leaf"
+        entries = {leaf / "memory.max": "max", leaf / "memory.current": "0",
+                   parent / "memory.max": str(8 * bench.GIB), parent / "memory.current": str(2 * bench.GIB)}
+        report = self.host([leaf, parent, root], entries)
+        self.assertTrue(report["effective_memory_verified"])
+        self.assertEqual(report["memory_limit_bytes"], 8 * bench.GIB)
+        self.assertEqual(report["memory_available_bytes"], 6 * bench.GIB)
+
+    def test_process_at_unlimited_root_uses_host_memory(self):
+        report = self.host([bench.CGROUP_ROOT], {})
+        self.assertTrue(report["effective_memory_verified"])
+        self.assertEqual(report["memory_limit_bytes"], 32 * bench.GIB)
+        self.assertEqual(report["memory_available_bytes"], 30 * bench.GIB)
+
+    def test_unverified_memory_controls_still_fail_closed(self):
+        root = bench.CGROUP_ROOT
+        parent, leaf = root / "parent", root / "parent" / "leaf"
+        entries = {leaf / "memory.max": "max", leaf / "memory.current": "0"}
+        cases = (
+            ([], {}),
+            ([leaf, parent, root], entries),
+            ([root], {root / "memory.max": PermissionError()}),
+            ([root], {root / "memory.max": str(8 * bench.GIB)}),
+        )
+        for paths, files in cases:
+            with self.subTest(paths=paths, files=files):
+                report = self.host(paths, files)
+                self.assertFalse(report["effective_memory_verified"])
+                self.assertIn("effective cgroup memory (v2 unavailable or unreadable)", report["telemetry_missing"])
+
+
 class BenchBoundaryTests(unittest.TestCase):
     def setUp(self):
         scratch = Path(bench.__file__).resolve().parents[1] / ".work" / "tmp"
