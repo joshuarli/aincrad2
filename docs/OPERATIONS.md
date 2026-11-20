@@ -2,17 +2,34 @@
 
 ## Try the laboratory from a source checkout
 
-Install [rustup](https://rustup.rs), then obtain a checkout and install the pinned toolchain:
+Obtain a checkout and run the bootstrap:
 
 ```sh
 git clone https://github.com/joshuarli/aincrad2.git
 cd aincrad2
-make setup
+scripts/setup-dev
+. "$HOME/.cargo/env"   # only if setup just installed rustup
+make check ci
 ```
 
-Cargo builds use the `kache` rustc wrapper; make sure it is installed and available on
-`PATH`, and set `RUSTC_WRAPPER=kache`. Linux also requires Mold (`ld.mold`) because
-`.cargo/config.toml` passes `-fuse-ld=mold` to `cc`.
+`scripts/setup-dev` is safe to rerun; `make setup` runs it once `make` exists. On Ubuntu it installs these
+packages with `apt-get`, using `sudo` when not root; it refuses other Linux distributions,
+which need the same packages installed by hand:
+
+| Package | Consumer |
+|---|---|
+| `make` | the porcelain in `Makefile` |
+| `build-essential` | `cc`, the linker driver, and the C builds in `zstd-sys` and `blake3` |
+| `mold` | `.cargo/config.toml` passes `-fuse-ld=mold` on Linux |
+| `git`, `ca-certificates`, `curl` | the clone, the rustup installer and crates.io |
+| `python3` | `make run` reads the run's code identity |
+
+On any host it then installs rustup if it is missing, the toolchain pinned in
+`rust-toolchain.toml`, and the crates in `Cargo.lock`.
+
+The `kache` rustc wrapper is optional: with it on `PATH`, set `RUSTC_WRAPPER=kache` to share
+compiled crates across worktrees. Docker and Node are needed only for the Tolbana realm
+below, and PostgreSQL only for it and the ignored `live_recovery` test.
 
 `make run SEED=1 DAYS=90` builds the local iteration tool and writes an offline history
 under a new `runs/run.*` directory; `make history` re-renders the newest run. For CLI
