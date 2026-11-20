@@ -20,6 +20,7 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+CGROUP_ROOT = Path("/sys/fs/cgroup")
 GIB = 1024 ** 3
 TIERS = {"edit": 0, "change": 1, "scenario": 2, "full": 3}
 # These are experiment sizes, not changed balance targets. Costs are estimates until
@@ -224,7 +225,7 @@ def make_plan(args):
 
 
 def cgroup_paths():
-    root = Path("/sys/fs/cgroup")
+    root = CGROUP_ROOT
     try:
         line = next(line for line in Path("/proc/self/cgroup").read_text().splitlines() if line.startswith("0::"))
         local = root / line[3:].lstrip("/")
@@ -233,6 +234,18 @@ def cgroup_paths():
     except (OSError, StopIteration):
         pass
     return []
+
+
+def cgroup_memory_limit(path, name):
+    try:
+        limit = (path / name).read_text().strip()
+    except FileNotFoundError:
+        if path == CGROUP_ROOT:
+            return None
+        raise
+    if limit == "max":
+        return None
+    return int(limit), int((path / "memory.current").read_text())
 
 
 def host():
@@ -248,22 +261,20 @@ def host():
         # effective memory verified when the current v2 hierarchy can be read.
         # Other layouts need a separately verified available-capacity declaration.
         paths = cgroup_paths()
-        try:
-            if not paths:
-                raise ValueError("no visible current v2 hierarchy")
-            (paths[0] / "memory.max").read_text()
-            int((paths[0] / "memory.current").read_text())
-            evidence["effective_memory_verified"] = True
-        except (OSError, ValueError):
-            evidence["telemetry_missing"].append("effective cgroup memory (v2 unavailable or unreadable)")
+        evidence["effective_memory_verified"] = bool(paths)
+        if paths and paths[0] != CGROUP_ROOT:
+            try:
+                int((paths[0] / "memory.current").read_text())
+            except (OSError, ValueError):
+                evidence["effective_memory_verified"] = False
         for path in paths:
             for limit_name in ("memory.max", "memory.high"):
                 try:
-                    limit = (path / limit_name).read_text().strip()
-                    if limit != "max":
-                        current = int((path / "memory.current").read_text())
-                        evidence["memory_limit_bytes"] = min(evidence["memory_limit_bytes"], int(limit))
-                        evidence["memory_available_bytes"] = min(evidence["memory_available_bytes"], max(0, int(limit) - current))
+                    limit = cgroup_memory_limit(path, limit_name)
+                    if limit is not None:
+                        maximum, current = limit
+                        evidence["memory_limit_bytes"] = min(evidence["memory_limit_bytes"], maximum)
+                        evidence["memory_available_bytes"] = min(evidence["memory_available_bytes"], max(0, maximum - current))
                 except (OSError, ValueError):
                     if limit_name == "memory.max":
                         evidence["effective_memory_verified"] = False
@@ -275,6 +286,8 @@ def host():
                 evidence["cgroup_oom_kill"] = max(evidence["cgroup_oom_kill"] or 0, int(events.get("oom_kill", 0)))
             except (OSError, ValueError, ZeroDivisionError):
                 evidence["telemetry_missing"].append(f"cgroup CPU/OOM counters: {path}")
+        if not evidence["effective_memory_verified"]:
+            evidence["telemetry_missing"].append("effective cgroup memory (v2 unavailable or unreadable)")
         for name in ("cpu", "memory", "io"):
             try:
                 evidence[f"{name}_pressure"] = Path(f"/proc/pressure/{name}").read_text().strip()
