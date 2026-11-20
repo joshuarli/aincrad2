@@ -211,7 +211,7 @@ immutable artifact. `make content` writes the packs to `target/content/` (not co
 are in the workspace `Cargo.toml`: `dev` and `release` keep overflow checks on;
 `iteration` (optimized, no LTO, incremental) serves `make run` and `make probe`;
 `iteration-test` adds debug assertions for `make test`. Release builds are for final
-verification and timing. Linux builds link with `cc -fuse-ld=mold`; install Mold
+verification and timing. Linux builds link with `cc -fuse-ld=mold`; install Mold 3 or later
 and make `ld.mold` available. Other targets keep their platform linker.
 
 ## 8. Checklists

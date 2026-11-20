@@ -1,24 +1,50 @@
 #!/usr/bin/env bash
 # Install what `make check`, `make test` and `make ci` need on a fresh host: the system
-# packages, rustup, the toolchain pinned in rust-toolchain.toml and the locked crates.
+# packages, Mold, rustup, the toolchain pinned in rust-toolchain.toml and the locked crates.
 # Safe to rerun. See docs/OPERATIONS.md, "Try the laboratory from a source checkout".
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+
+mold_version=3.0.0
+
+# Ubuntu 24.04 packages Mold 2.30; the build needs 3.0 or later, so install the upstream
+# static release, verified against its published digest.
+install_mold() {
+    if command -v ld.mold >/dev/null 2>&1; then
+        local installed
+        installed=$(ld.mold --version | awk '{print $2}')
+        if test "${installed%%.*}" -ge 3; then return; fi
+    fi
+    local arch digest archive
+    arch=$(uname -m)
+    case "$arch" in
+        x86_64) digest=6c90d4a474c7c0409dfb575be03a5345878ac14fdba18de8b40fa58c60121189 ;;
+        aarch64) digest=52c759d3689babaea4c42af2f31062a74ab83e17ffb5a8090232534c67b70577 ;;
+        *) echo "setup-dev: no Mold $mold_version release digest for $arch" >&2; exit 1 ;;
+    esac
+    archive=$(mktemp)
+    curl --proto '=https' --tlsv1.2 -fsSL -o "$archive" \
+        "https://github.com/rui314/mold/releases/download/v$mold_version/mold-$mold_version-$arch-linux.tar.gz"
+    echo "$digest  $archive" | sha256sum -c --quiet
+    $sudo tar -xzf "$archive" -C /usr/local --strip-components=1 --no-same-owner
+    rm -f "$archive"
+}
 
 case "$(uname -s)" in
     Linux)
         . /etc/os-release
         if test "${ID:-}" != ubuntu; then
             echo "setup-dev: verified on Ubuntu 24.04 only; this host is ${PRETTY_NAME:-unknown}." >&2
-            echo "setup-dev: install the packages listed in docs/DEVELOPMENT.md, then rerun with them present." >&2
+            echo "setup-dev: install the packages and Mold listed in docs/OPERATIONS.md by hand." >&2
             exit 1
         fi
         sudo=""
         if test "$(id -u)" -ne 0; then sudo=sudo; fi
         $sudo apt-get update
         DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl git make mold python3
+            build-essential ca-certificates curl git make python3
+        install_mold
         ;;
     Darwin) ;;
     *)

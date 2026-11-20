@@ -20,10 +20,12 @@ which need the same packages installed by hand:
 |---|---|
 | `make` | the porcelain in `Makefile` |
 | `build-essential` | `cc`, the linker driver, and the C builds in `zstd-sys` and `blake3` |
-| `mold` | `.cargo/config.toml` passes `-fuse-ld=mold` on Linux |
 | `git`, `ca-certificates`, `curl` | the clone, the rustup installer and crates.io |
 | `python3` | `make run` reads the run's code identity |
 
+It then installs Mold 3.0.0 into `/usr/local` from the upstream static release, checked
+against a pinned SHA-256, unless `ld.mold` 3 or later is already on `PATH`: `.cargo/config.toml`
+passes `-fuse-ld=mold` on Linux, the build needs Mold 3 or later, and Ubuntu 24.04 packages 2.30.
 On any host it then installs rustup if it is missing, the toolchain pinned in
 `rust-toolchain.toml`, and the crates in `Cargo.lock`.
 
