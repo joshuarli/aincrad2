@@ -66,6 +66,16 @@ pub enum Runner {
 #[serde(rename_all = "kebab-case")]
 pub enum PythonSuite {
     Acceptance,
+    Bench,
+}
+
+impl PythonSuite {
+    pub fn module(self) -> &'static str {
+        match self {
+            Self::Acceptance => "test_acceptance",
+            Self::Bench => "test_bench",
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]
@@ -268,4 +278,38 @@ fn valid_catalog_path(value: &str) -> bool {
         return false;
     }
     value.strip_suffix('/').unwrap_or(value).split('/').all(|part| !part.is_empty())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gate::{plan, source};
+
+    #[test]
+    fn bench_paths_select_only_the_bounded_python_contract() {
+        let manifest = Manifest::load(&source::workspace_root().unwrap()).unwrap();
+        for path in ["experiments/bench.py", "experiments/test_bench.py"] {
+            let selected = plan::select(&manifest, &plan::Request {
+                paths: vec![path.into()],
+                cases: Vec::new(),
+                components: Vec::new(),
+                tier: Tier::Edit,
+            }).unwrap();
+            assert_eq!(selected.status, plan::PlanStatus::Ready);
+            assert_eq!(selected.selected.iter().map(|entry| entry.gate_id.as_str()).collect::<Vec<_>>(), ["experiments/bench"]);
+            assert!(selected.deferred_gates.is_empty());
+            assert!(selected.module_tests.is_empty());
+        }
+        let gate = manifest.gates.iter().find(|gate| gate.id == "experiments/bench").unwrap();
+        assert_eq!(gate.resource_class, ResourceClass::Small);
+        assert!(gate.change_requires.is_empty());
+        match gate.runner {
+            Runner::PythonTests { suite, timeout_seconds } => {
+                assert_eq!(suite, PythonSuite::Bench);
+                assert_eq!(suite.module(), "test_bench");
+                assert!(timeout_seconds <= 120);
+            }
+            _ => panic!("bench changes must run their isolated Python boundary tests"),
+        }
+    }
 }

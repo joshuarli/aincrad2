@@ -2,39 +2,108 @@
 
 ## Rapid tuning campaign
 
-[D254](../docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel)
-and [TUNING](../docs/TUNING.md) govern the active campaign.
+[D255](../docs/DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents),
+[D254](../docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel) and
+[TUNING](../docs/TUNING.md) govern the active campaign. The integrator chooses mechanisms,
+finite experiment budgets, rejection, promotion and direct commits without owner checkpoints.
 [rapid-tuning.json](rapid-tuning.json) is a versioned work queue for the lead and workers,
-**not** a `worldlab matrix` or `worldlab experiment` input; no new runner is required.
-Fill unresolved identities, owners, useful effects and regression tolerances before dispatch.
-The existing release experiments below remain available for final evidence.
+**not** a `worldlab matrix` or `worldlab experiment` input. Resolve its unfinished identities,
+owners, useful effects and regression tolerances locally before dispatch. Historical Mac paths
+and external `usr` utilities are provenance, not prerequisites on a fresh cloud host.
+
+[`bench.py`](bench.py) is a standard-library wrapper around the existing native
+`worldlab batch --screen` command. It freezes inputs, plans bounded paired work and retains
+each requested seed's evidence across interruption. It neither invents balance scores nor
+promotes candidates. The release experiment engine below remains the stronger saved-state
+and release-identity qualification path.
 
 One coordinator grants simulation slots across all lanes. On the recorded 64-GiB host,
 reserve 24 GiB per 35-floor worker and run at most **two heavy worlds total**;
 eight slots are only for lighter jobs whose measured footprint fits the shared budget.
-Build and inspect in parallel while slots are occupied. Watch total host RAM, swap and
-free disk, retain launched PIDs/process groups, and stop only this campaign's children.
-A per-job timeout is incomplete execution, not a bad simulation outcome.
+These counts do not transfer to a smaller cloud allocation. Account for current use and
+leave 20 percent of effective host/cgroup memory available; measure extraction as well as
+simulation. The paired wrapper takes the existing cross-worktree performance lease and runs
+one world at a time (`A2_WORKERS=1`). Build and inspect in parallel while simulation slots are
+occupied, within the same capacity. A timeout is incomplete execution; early native stalls,
+deaths and final clears are observed outcomes and retain their requested denominator.
+
+### Choose the smallest useful workload
+
+```sh
+make bench-list
+make bench-edit
+```
+
+`bench-list` records names, areas, purposes, estimated reservations and per-slot timeouts.
+`bench-edit` tests the driver boundary in seconds without running a simulation. The same
+checks are registered in the selective test gate as `experiments/bench`. `make bench`,
+`bench-plan` and `bench-check` forward `BENCH_ARGS` to `run`, `plan` and `check` respectively.
+They default to the small Change-tier `smoke`, require explicit frozen arms, and never select
+the full ascent automatically. Unknown names, empty selections and a tier below a selected
+workload are errors. Full is explicitly named and earned under D255's standing authority;
+it does not require another owner request. The complete registry and coverage gaps are in
+[PERF](../docs/PERF.md#benchmark-pyramid-and-entrypoints).
 
 ### Freeze once, reuse matched controls
 
-Build each source candidate in its own worktree, then copy its executable and complete
-content tree to a new absolute bundle directory; never run from mutable build output:
+Build each arm in its own worktree with the same toolchain, profile and features. Resolve
+`A2_BASE_SOURCE`, `A2_CANDIDATE_SOURCE`, `A2_BASE` and `A2_CANDIDATE` to absolute paths;
+the bundle destinations must be new. Run the build in each source worktree:
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-mkdir "$A2_BUNDLE"
-cp target/iteration/worldlab "$A2_BUNDLE/worldlab"
-cp -R content "$A2_BUNDLE/content"
 ```
 
-Keep an `identity.json` beside each frozen bundle and result: source commit plus any
-patch digest, executable SHA-256, a digest of sorted content paths and file SHA-256s,
-overlay order/digests, players, floors, horizon, seed list, options and checkpoint identity
-when applicable. Record command, exit status, logs and result paths. `--screen` itself
-does **not** record all those identities. Reuse a control only when the complete key
-matches; a new accepted baseline invalidates old comparisons. Preserve compact metrics,
-logs and candidate patches after rejection; trim large snapshots after the decision.
+Then, from the integration checkout, freeze the built executables and complete content:
+
+```sh
+python3 -B experiments/bench.py freeze --source-root "$A2_BASE_SOURCE" \
+  --binary "$A2_BASE_SOURCE/target/iteration/worldlab" --content "$A2_BASE_SOURCE/content" \
+  --profile iteration --output "$A2_BASE"
+python3 -B experiments/bench.py freeze --source-root "$A2_CANDIDATE_SOURCE" \
+  --binary "$A2_CANDIDATE_SOURCE/target/iteration/worldlab" --content "$A2_CANDIDATE_SOURCE/content" \
+  --profile iteration --output "$A2_CANDIDATE"
+```
+
+`freeze` records the source commit, dirty patch/untracked-file digest, declared profile,
+executable SHA-256 and sorted content-path/file digests in `identity.json`, and checks the
+copied inputs. Symlinked content is rejected. It cannot prove that an arbitrary executable
+was built from the declared checkout; retain the successful build command, toolchain and
+feature set, and rebuild stale artifacts before freezing. The driver binds all later jobs
+to these exact executable/content digests. Source patches must also be retained as evidence,
+not just their digest. Overlay experiments need a separately materialized complete content
+bundle with overlay order/digests recorded; the wrapper does not apply native overlays.
+
+For a new absolute `A2_OUT`, preview and check the smoke before spending simulation time:
+
+```sh
+python3 -B experiments/bench.py plan --workload smoke \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --output "$A2_OUT"
+python3 -B experiments/bench.py check --workload smoke \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --output "$A2_OUT"
+python3 -B experiments/bench.py run --workload smoke \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --output "$A2_OUT"
+```
+
+`plan` and `run --dry-run` write nothing and print concrete commands, exclusions and the
+selected maximum wall budget. `check` starts no child and creates no output. It validates
+bundles, matching profiles, current memory headroom and the selected disk reservation.
+Linux cgroup v2 is measured when visible. An unreadable or unsupported effective memory
+limit fails admission: independently establish the worker's available capacity from its
+allocation, then declare `--available-memory-gib N`. This is an explicit evidence limit,
+not permission to assume the physical host's RAM belongs to the worker. Runtime samples
+owned process-group RSS and visible memory/swap/OOM counters; missing telemetry stays
+labeled. `--memory-gib` may reduce a reservation only after a representative peak is
+measured. A host that cannot fit a 24-GiB world continues smaller useful work.
+
+Every slot retains the native argv, input identities through the immutable plan, stdout,
+stderr, exit status, wall duration, host observations, sampled RSS and completed metric
+rows. Native completion, requested population/horizon or valid terminal outcome, invariants
+and required metrics must agree. Completion exits zero; it is explicitly **not** balance
+acceptance or speed qualification. Per-pair summaries expose clear days, deaths, work
+counters, terminal reasons and timing/memory ratios. Earlier stalls or a different amount
+of completed work cannot establish a speedup. `peak_state_bytes` is an owned-state bound,
+not whole-process peak RSS; sampled RSS may miss peaks and count shared pages twice.
 
 ### Start with the affected transition
 
@@ -73,23 +142,26 @@ unrelated checkpoint does not disqualify a build.
 
 ### Screen survivors at the scale of the failure
 
-Use the same seeds and arguments for baseline and candidate. A coordinator may grant more
-workers only within the shared limit. For each resolved bundle `A2_ARM`, with its own
-fresh `A2_RESULT`, the first later-floor screen is:
+Use the same seeds and arguments for baseline and candidate. With a new output and a host
+that admits the selected reservation, the first later-floor screen is explicitly named:
 
 ```sh
-A2_WORKERS=1 "$A2_ARM/worldlab" batch --screen --content "$A2_ARM/content" \
-  --battle-content "$A2_ARM/content" --battle-text "$A2_ARM/content" \
-  --players 10000 --floors 35 --day-cap 150 --seeds 601,603 -o "$A2_RESULT"
-"$A2_BASE/worldlab" compare "$A2_BASE_RESULT" "$A2_CANDIDATE_RESULT"
+python3 -B experiments/bench.py plan --tier scenario --workload frontier \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --seeds 601,603 --output "$A2_OUT"
+python3 -B experiments/bench.py check --tier scenario --workload frontier \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --seeds 601,603 --output "$A2_OUT"
+python3 -B experiments/bench.py run --tier scenario --workload frontier \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --seeds 601,603 --output "$A2_OUT"
 ```
 
 Advance through 2, 4 and 8 paired selection seeds, adding only new seed jobs and retaining
-all requested outcomes. Validate identities before assembling cached rows for comparison.
-Screen mode writes aggregate metrics only after the whole batch succeeds; a seed error
-or interruption before that point loses completed rows. Until [AINC-7](../TODO.md) is
-implemented, one seed per output directory bounds that loss; assemble rows only after
-checking identities and accounting for every requested seed, including failures.
+all requested outcomes. For an expansion, use a new output for just the added seeds and
+record both output identities and the full selection denominator in the experiment ledger.
+Resume does not mutate an existing selection or implicitly combine outputs. Native screen
+mode writes aggregate rows only after its whole batch succeeds. The wrapper bounds that
+loss with one seed per child/output, alternates AB/BA order and validates every reused row.
+It mitigates [AINC-7](../TODO.md) for wrapper-driven screens without repairing the native
+multi-seed engine's retention gap. A new accepted baseline invalidates mismatched old controls.
 Predeclare the smallest useful local effect; stop a mechanism that misses it after one
 bounded correction, or switch hypothesis after two inconclusive probes. Invalid evidence
 is repaired, never scored as a loss. Death-floor or ordinary-rule failures prevent adoption;
@@ -97,9 +169,50 @@ a useful causal result can motivate one narrower experiment. Selection never est
 acceptance. Freeze the merged candidate before the disjoint holdouts and earlier-floor
 regression checks in the queue; do not tune against holdouts after seeing their outcomes.
 
+`confirm-frontier --tier scenario` requires exactly four explicit fresh seeds;
+`ascent --tier full` requires exactly twenty. The integrator checks disjointness against
+the campaign's history before launch; the driver does not know every previously exposed
+seed. `earlier-10` and `earlier-20` supply named regression workloads. The 50- and 75-floor
+D246 stages still use the native engine with an explicitly frozen request; no unregistered
+stage is silently skipped or qualified by the 100-floor workload. Repeated timing rounds
+are not extra independent seeds. Keep the existing pace, mortality and reliability gates.
+
+### Checkpoint, inspect and continue
+
+Add `--max-slots N` to checkpoint after a bounded number of new arm/seed executions. Inspect
+or resume with the original workload arguments, seeds, rounds, reservations and output:
+
+```sh
+python3 -B experiments/bench.py status --output "$A2_OUT"
+python3 -B experiments/bench.py run --tier scenario --workload frontier \
+  --baseline "$A2_BASE" --candidate "$A2_CANDIDATE" --seeds 601,603 \
+  --output "$A2_OUT" --resume --max-slots 2
+```
+
+Pending slots and incomplete/corrupt outputs exit nonzero and stay in the requested
+denominator. Completed slots are revalidated and never silently rerun; failed slots are
+preserved while independent pending work can finish. After diagnosing and repairing an
+infrastructure cause, add `--retry-incomplete SLOT --retry-reason "cause and correction"`
+to the same resume command. The original failed attempt is archived and remains listed.
+Retries are not new independent samples and cannot replace successful observed bad outcomes.
+Changed binaries, content, request or driver require a new plan/output. SIGINT, SIGTERM and
+SIGHUP stop only the owned child group and retain incomplete evidence. The native child
+inherits the performance lease, so an uncatchable wrapper kill cannot silently admit an
+overlapping world while that child lives. Each started slot records its PID/process group.
+After such a kill, inspect the surviving process and its actual command/start identity
+before stopping it; a recorded PID alone can have been reused. A killed VM may leave a
+pending record for the next invocation to inspect.
+
+After every verdict, update the queue's resume cursor with the accepted reference, artifact
+identities, rejected hypotheses, pending jobs and exact next command/budget. Preserve compact
+metrics, logs and patches before trimming bulk snapshots. Choose the next useful action
+autonomously after acceptance, rejection, timeout or a 60-minute checkpoint. A checkpoint
+does not restart a terminated cloud agent; it lets the next invocation resume verified work.
+
 For a justified interaction, run baseline, A, B and A+B on identical seeds and windows.
-Use the screen command above for each frozen arm, then compare every arm to the shared
-control. For small content-only diagnostics, the existing matrix shape is:
+Use a separate paired wrapper output for each frozen candidate against the same verified
+control, or retain one-seed native screens with equivalent identities/accounting. For small
+content-only diagnostics, the existing matrix shape is:
 `{"output":"batches/new-2x2","players":200,"floors":3,"day_cap":10,"seeds":[601,603],"jobs":1,"variants":[{"name":"A","overlays":["A.kdl"]},{"name":"B","overlays":["B.kdl"]},{"name":"AB","overlays":["A.kdl","B.kdl"]}]}`.
 Replace overlays and output before passing that separate plan to `worldlab matrix PLAN.json`.
 Matrix saves full runs, has no screen mode or resume, and uses one executable; do not use

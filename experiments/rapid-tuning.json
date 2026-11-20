@@ -2,12 +2,12 @@
   "format": 1,
   "kind": "agent-work-queue",
   "name": "rapid-tuning",
-  "updated": "2026-11-14",
+  "updated": "2026-11-20",
   "status": "active",
-  "policy": "docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel",
+  "policy": "docs/DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents",
   "operations": "experiments/README.md#rapid-tuning-campaign",
-  "purpose": "Target the 35-floor failed transitions with paired short experiments, then confirm one merged candidate.",
-  "interface": "Lead/worker handoff, not a worldlab matrix/experiment input; no queue runner is implemented. Braced argv fields are templates.",
+  "purpose": "Hillclimb the unchanged D207/D246/D249 balance goals unattended; start at the current 35-floor failed transition, confirm better champions, then earn each later scale.",
+  "interface": "Agent-owned work queue and resume cursor, not a worldlab matrix/experiment input or automatic scheduler. experiments/bench.py executes registered bounded screens; the integrator owns hypothesis and promotion decisions.",
   "dispatch": {
     "coordinator": "integrator",
     "fill_autonomously_before_launch": [
@@ -20,18 +20,41 @@
       "shared resource slots"
     ],
     "unresolved": "Null values are facts to resolve locally, not requests for user approval. Missing saved artifacts use a fresh screen or one shared diagnostic baseline.",
-    "proof": "Verify intended path/content exposure and unchanged control replay before interpreting a saved-state comparison. An unrelated checkpoint hash is not build proof."
+    "proof": "Verify intended path/content exposure and unchanged control replay before interpreting a saved-state comparison. An unrelated checkpoint hash is not build proof.",
+    "wave_checkpoint_seconds": 3600,
+    "job_budget_rule": "Declare each job finite wall timeout, selected inputs, CPU/RAM/disk reservation and stop rule before execution. Derive long-screen/qualification timeouts from a current representative seed; wave expiry checkpoints progress and dispatches next work.",
+    "priority": "Fix evidence-invalidating defects first; otherwise investigate the live demand-side raid utility wall. An unrelated parked P2 or known baseline-red budget does not serialize the whole campaign.",
+    "historical_workers": "Recorded worker IDs are prior attribution; assign available owners anew on this host."
   },
   "resume": {
     "recorded_at": "594a1cc66af88eb1e382e6712e3cb03b915670d3",
-    "campaign_host_first_argv": [
+    "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
+    "rule": "Read the current cursor and evidence, verify ownership and artifact identities, then continue. Cancel a prior closeout only on a host where that existing tool is present and active. A fresh cloud host does not depend on usr or old Mac paths; rebuild matched inputs or generate one shared diagnostic baseline.",
+    "cancellation_result": "2026-11-12: command ran; closeout not active",
+    "historical_host_cancel_argv": [
       "codex-campaign-closeout.py",
       "cancel"
     ],
-    "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
-    "rule": "Resolve the existing closeout tool on the campaign host, cancel the old winddown, verify retained artifacts and checkout ownership, then dispatch.",
-    "cancellation_result": "2026-11-12: command ran; closeout not active",
-    "active_wave": "experiments/rapid-results/20261112-resume"
+    "previous_wave": "experiments/rapid-results/20261112-resume",
+    "current": {
+      "phase": "bootstrap",
+      "accepted_revision": null,
+      "accepted_identity_file": null,
+      "long_lived_anchor_identity_file": null,
+      "experiment_id": null,
+      "bench_output": null,
+      "pending_jobs": [],
+      "last_verdict": null,
+      "next_action": "Verify the accepted baseline locally, reproduce the demand-side raid utility exposure, and declare a new ordinary-policy or coordination mechanism with useful effect and guardrails before screening.",
+      "next_command": [
+        "python3",
+        "experiments/bench.py",
+        "list"
+      ],
+      "wall_timeout_seconds": 60,
+      "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
+    },
+    "continuation": "A 60-minute wave, completed pilot, rejected arm or per-experiment timeout causes a recorded decision and next useful action, not campaign winddown. Park only unavailable checks. Checkpoints support the next invocation; they do not restart a terminated cloud agent."
   },
   "baseline": {
     "source_commit": "3f9d6ab9383d90b43a8a9e00661b5eca01617242",
@@ -42,7 +65,8 @@
     "effective_pack_fingerprints": {
       "saved_world": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
       "saved_battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"
-    }
+    },
+    "provenance": "Recorded historical control. Verify or rebuild these exact identities before reuse; an absent bundle_path is not a blocker or permission request. A newly measured local control starts a separate host/artifact track and cannot reuse mismatched old rows."
   },
   "checkpoints": [
     {
@@ -78,15 +102,17 @@
     "coordinator": "integrator",
     "reference_host_ram_gib": 64,
     "heavy_35_floor_reservation_gib": 24,
-    "max_heavy_worlds_total": 2,
-    "max_lighter_worlds_total": 8,
-    "admission": "Use measured peak RSS and free RAM/CPU/disk for the whole host, including other lanes and builds. Eight slots require a lighter measured workload; re-measure larger scales.",
+    "admission": "Use effective CPU affinity/cpuset/quota and the lower host/cgroup RAM limit, current use, measured worker peak including extraction, selected output growth and disk reserve. Reserve at least 20 percent of effective capacity. Count every lane, build and unrelated workload; a reference-host slot count is not a cloud entitlement.",
     "total_ram_fraction_limit": 0.8,
-    "minimum_free_disk_gib": 40,
     "stop_on_swap_growth": true,
     "cancellation": "Track and stop only owned child PIDs/process groups; never kill all worldlab/cargo processes.",
-    "timing": "Concurrent wall time measures queue throughput, not per-seed speed acceptance.",
-    "max_campaign_rss_gib_on_reference_host": 50
+    "timing": "Concurrent wall time is queue throughput, not per-seed speed acceptance. Busy-host paired CPU/scaling ratios or deterministic counters can support their own claims; unsupported absolute timing remains pending.",
+    "max_campaign_rss_gib_on_reference_host": 50,
+    "max_heavy_worlds_total_on_reference_host": 2,
+    "max_lighter_worlds_total_on_reference_host": 8,
+    "minimum_free_disk_gib_on_reference_host": 40,
+    "disk_rule": "Reserve the selected workload expected output plus free-space headroom. Forty GiB is historical large-run host headroom, not a universal threshold for edit checks or screen-only jobs.",
+    "capacity_gap": "If one correctly reserved heavy world cannot fit, record that qualification as unavailable and continue smaller diagnostics, correctness, attribution or memory improvements. A reduced population does not qualify the 10,000-person gate."
   },
   "diagnostic": {
     "seeds": [
@@ -248,7 +274,44 @@
       "{from_time}",
       "--to",
       "{to_time}"
-    ]
+    ],
+    "bench": {
+      "list": [
+        "python3",
+        "experiments/bench.py",
+        "list"
+      ],
+      "freeze": [
+        "python3",
+        "experiments/bench.py",
+        "freeze",
+        "--binary",
+        "{built_binary}",
+        "--content",
+        "{content_tree}",
+        "--output",
+        "{new_bundle}",
+        "--profile",
+        "{build_profile}"
+      ],
+      "frontier_plan": [
+        "python3",
+        "experiments/bench.py",
+        "plan",
+        "--tier",
+        "scenario",
+        "--workload",
+        "frontier",
+        "--baseline",
+        "{baseline_bundle}",
+        "--candidate",
+        "{candidate_bundle}",
+        "--output",
+        "{new_output}"
+      ],
+      "resume_rule": "Use run with the same frozen workload arguments and output plus --resume. Inspect status --output DIR first; validation rejects changed input identities and incomplete/corrupt rows.",
+      "qualification": "confirm-frontier is Scenario with an explicitly reserved fresh seed block. ascent is Full with the explicitly frozen 20 fresh seeds. Completion is evidence for the integrator, not automatic promotion."
+    }
   },
   "interaction": {
     "arms": [
@@ -354,35 +417,34 @@
     {
       "id": "productive-training",
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
-      "status": "friends-accepted-select8-final-park",
-      "latest_evidence": "experiments/rapid-results/20261113-training-exposure/plan.json",
+      "status": "demand-side-raid-utility-ready-for-exposure",
+      "latest_evidence": "experiments/rapid-results/20261113-raid-funnel/summary.json",
       "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, screened paired against the original-release-profile bundle at 10,000 people / 35 floors / 150 days: selection-2 (seeds 601 and 603) failed \u2014 candidate one floor behind in both seeds (601: cleared 24 vs 25, mean clear day 22-24 123.7 vs 91.5; 603: cleared 20 vs 21), deaths 2877 vs 2743 and 2764 vs 2723, invariant_error null everywhere. select-4/8, holdouts and adoption were not attempted; parked unmerged, verdict recorded in experiments/rapid-results/20261113-encounter-supply/plan.json",
       "classification": "coordination-and-training",
-      "hypothesis": "Pending-party contention and repeated empty upgrade hunts waste fighters' training time.",
+      "hypothesis": "Qualified actors decline reachable frontier raids because the ordinary utility comparison favors viable private plans; determine the exposed cause before choosing a policy or coordination change.",
       "checkpoints": [
-        "training-603",
-        "training-606"
+        "frontier-603",
+        "frontier-606"
       ],
-      "cohort": "Define eligible fighters prospectively at day 30. Historical 46/53 late-survivor cohorts are separate regression anchors, not representative denominators.",
+      "cohort": "Fix qualified actors at the frontier checkpoint before outcomes. Compare reachable calls against real bindable alternatives, held intentions, travel deadlines and legitimate recovery needs; report all requested outcomes.",
       "experiment": {
-        "design": "baseline/A/B/A+B",
-        "A": "Truthful visible pending-join status avoids inviting unavailable people.",
-        "B": "Goal-scoped backoff after the actor's own uneventful material hunt, preserving other searches and bounded retry.",
-        "novelty": "Prior single pending/backoff candidates failed 20-floor checks; justify revised scope or a measured interaction before retrying."
+        "design": "baseline/candidate; add an interaction only after independent exposure evidence",
+        "mechanism": "Integrator selects and implements the narrow ordinary-policy or coordination mechanism justified by the utility/refusal trace.",
+        "novelty": "The remote-friend acceptance arm, raw encounter-supply arm and pending/backoff arms remain rejected; this needs a different mechanism and a predeclared effect, not a blind rerun."
       },
-      "primary": "Productive hunt time and XP per invested eligible person-hour, plus entrants approaching the current boss ask.",
+      "primary": "Qualified reachable-call refusal -> actual signup/muster/attempt -> downstream frontier clear.",
       "useful_effect": null,
       "regression_tolerances": null,
       "wall_timeout_seconds": null,
       "supporting": [
-        "productive/empty hunt minutes",
-        "repeated same-goal/source hunts",
-        "pending-invite waits",
-        "XP/levels/new qualifiers",
-        "deaths/clears"
+        "real viable competing plans and held-intention thresholds",
+        "recovery and travel/deadline costs",
+        "qualified signups/musters/attempts",
+        "paired frontier clear coverage and clear times",
+        "deaths and invariants"
       ],
-      "kill": "Only refused-action, fare or backoff counts improve without productive training.",
-      "promote": "Useful prospective-cohort training gain under ordinary rules and viable campaign guardrails.",
+      "kill": "Higher invitation/goal counts without actual musters/attempts and downstream progress, hidden world truth, or suppressed legitimate recovery.",
+      "promote": "Declared conversion and downstream progress improve, required guardrails remain viable, then earn select-4/8 and fresh confirmation; integrator decides without owner review.",
       "next_lever": {
         "decision": "coordinated-frontier assembly: boss raid announce -> travel -> muster conversion at floors 22-26 is the stalled funnel",
         "decided": "2026-11-13",
@@ -394,17 +456,17 @@
           "frozen day-150 funnel+traffic autopsy: seed 603 floor 22 boss id 41 (Lakecoil) 34 announced / 0 formed / ask_size 3; seed 606 floor 26 boss id 49 announced 55 / 0 formed; distinct arrivals at the floor-22 muster town 3238 (Coral) yet ~1 sign-up per call, and 17 of 18 applicant-side-valid signup proposals were auto-refused by the accept rule (not here at reply time)"
         ],
         "method": [
-          "tavern-carry of raid-call facts measured and rejected without a run: locals already learn every call at episode end from the town board (Observed, town-local), remote strangers cannot bind the signup (here-or-friend selector), and remote friends already receive direct tells - yet are auto-refused at reply by the same accept rule the selector exempts",
-          "first mechanism: repair the selector/acceptance asymmetry - caller accepts signup under the here-qualified rule OR from a remote friend (who self-gated on raid-level-ready at bind); strangers unchanged",
-          "if select-2 (601/603) moves, promote exactly as recorded before; a notice-extension arm (raid-notice-minutes 360 -> 1440) is a separate independent lever, untested"
+          "Verify the utility refusal trace and count viable competing actions; repair AINC-10 attribution if it affects this conclusion.",
+          "Choose a bounded mechanism from exposed policy, commitment or deadline costs while preserving subjective knowledge and emergency recovery.",
+          "Prove exposure on paired diagnostics; expand only when the declared actual-muster/attempt and downstream effect earns it."
         ],
         "excluded": "no raw-supply retest, no knowledge-only call-goal retry without new evidence, no pending-join/backoff reimplementation, no economy change without a supporting exposure, no tavern-carry of raid calls without new evidence",
         "measurement_done": "2026-11-13: frozen day-150 funnel+traffic autopsy (result: experiments/rapid-results/20261113-raid-funnel/summary.json)",
         "first_candidate": "campaign/raid-friends-accepted (branch from main; recruit_fit accepts here-qualified or remote-friend applicants)",
         "screened": "select-2 (601/603) 2026-11-13: mixed. select-4/8 paired screen vs original-release (601,603,605..610), gate predeclared in experiments/rapid-results/20261113-raid-friends-accepted-select8/gate.json: frontier floors 22-25 total candidate 12 vs control 16; 606/609 -4/-3; floors<=20 slower by >=5 on 608 and 610; attempts 12 vs 18. Four of six gate conditions fail. PARKED permanently in this campaign; no retune/rerun/retest. Evidence: packet.md / packet.json beside gate.json.",
-        "owner_decision_needed": "settled 2026-11-13 (yea): friend-accept arm parked permanently. Demand-side utility wall (10,386/16,664 utility refusals in boss-qualification) is the open deliberate direction and remains owner-decision-required; any broader accept rule would be an exploratory arm needing its own predeclared gate and explicit owner scope."
+        "authority": "D255 (2026-11-20): investigate the recorded 10,386/16,664 demand-side utility refusals autonomously. The failed friend-accept arm stays rejected. A new ordinary-rule mechanism gets its own predeclared gate; no owner scope or merge review is required."
       },
-      "status_note": "no promotion; candidate unmerged; no holdouts taken"
+      "status_note": "Ready for a new exposure/decision; previous candidates remain unmerged and unpromoted. No new simulation result is claimed."
     },
     {
       "id": "throughput-and-integration",
@@ -427,11 +489,11 @@
           "id": "existing-exercise-measurement",
           "status": "measurement-restored-all-six-budgets-and-separation-counter-fail",
           "task": "Reproduce the recorded exercise ending before day 100 with unavailable required decision cost; repair its measurement path or supply a valid equivalent measurement without weakening the performance contract.",
-          "limits": "Separate this baseline gate failure from candidate regressions. Exploration continues; resolve the applicable landing check before claiming a green gate."
+          "limits": "Known absolute baseline failures remain red repair obligations. Exploration and independently useful local landings may continue with applicable correctness and predeclared paired nonregression; do not move budgets or claim a green full gate."
         },
         {
           "id": "shared-controls",
-          "task": "Own global slots, validate immutable cache identities and assemble all requested per-seed outcomes."
+          "task": "Own global slots and frozen identities. Use the registered bench runner for serial per-seed screens with validated resume; retain failed and unfinished requested jobs."
         },
         {
           "id": "integrate",
@@ -454,5 +516,41 @@
       "question": "Can scoped preparation improve exploration-to-frontier conversion while preserving encounter semantics and D249?",
       "prohibition": "Do not retry universal Explore=Hunt plus gate unchanged: its 644/693 deaths missed the approximately 800 minimum at 20 floors."
     }
-  ]
+  ],
+  "method": "docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel",
+  "authority": {
+    "owner_instruction_date": "2026-11-20",
+    "decision_maker": "integrator",
+    "routine_owner_approval_required": false,
+    "delegated": [
+      "hypotheses and mechanism design",
+      "implementation and balance changes within the stated contracts",
+      "experiment order and finite resource budgets",
+      "predeclared useful effects and regression tolerances",
+      "independent agent review",
+      "reject or promote qualified candidates",
+      "direct commits and pushes",
+      "next experiment after each verdict"
+    ],
+    "standing_authorized_workloads": [
+      "focused correctness and exposure",
+      "paired diagnostics",
+      "select-2/select-4/select-8",
+      "four fresh confirmation holdouts",
+      "earlier-10/earlier-20 regressions",
+      "D246 stage checks",
+      "final fresh 18-of-20 reliability",
+      "required integration checks"
+    ],
+    "unchanged_contracts": [
+      "D207 pace curve and day 760 +/- 30",
+      "D246 staged 10/20/35/50/75/100-floor gates",
+      "D249 mortality minimum",
+      "determinism and invariants",
+      "truthful subjective views and ordinary controller rules",
+      "existing performance budgets and explicit unresolved failures"
+    ],
+    "broad_runs": "Choose the named workload explicitly, declare its finite budget and verify prerequisites. No recurring owner permission and no automatic Full fallback.",
+    "promotion": "Qualified improvement and fresh confirmation, not selection alone. Known baseline-red absolute budgets stay red; applicable paired nonregression may permit a useful local landing without claiming full qualification."
+  }
 }

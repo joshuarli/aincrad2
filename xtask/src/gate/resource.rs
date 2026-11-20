@@ -66,9 +66,9 @@ fn shared_repository_root(root: &Path) -> Result<PathBuf, String> {
         return Err(format!("unexpected shared git directory: {}", common.display()));
     }
     let workspace = common.parent().ok_or("shared git directory has no workspace parent")?;
-    if !root.starts_with(workspace) {
-        return Err("shared git workspace is not a parent of the active workspace".into());
-    }
+    // Git's common directory is shared by linked worktrees even when they are siblings
+    // of the main checkout. A filesystem ancestry check would prevent those lanes from
+    // taking the shared lease, despite Git having resolved their common repository.
     Ok(workspace.to_path_buf())
 }
 
@@ -97,15 +97,33 @@ mod tests {
     fn performance_lease_excludes_a_second_owner_and_releases_on_drop() {
         let common = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join(".work/tmp");
         fs::create_dir_all(&common).unwrap();
-        let root = common.join(format!("gate-lock-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
-        fs::create_dir(&root).unwrap();
-        let output = Command::new("git").args(["init", "--quiet"]).current_dir(&root).output().unwrap();
-        assert!(output.status.success());
-        let first = ResourceLease::acquire(&root, Duration::ZERO).unwrap();
-        let second = ResourceLease::acquire(&root, Duration::ZERO);
-        assert!(matches!(second, Err(error) if error.starts_with("DEFERRED:")));
-        drop(first);
-        assert!(ResourceLease::acquire(&root, Duration::ZERO).is_ok());
-        fs::remove_dir_all(root).unwrap();
+        let fixture = common.join(format!("gate-lock-{}-{}", std::process::id(), SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+        let root = fixture.join("main");
+        let sibling = fixture.join("lane");
+        fs::create_dir_all(&root).unwrap();
+        let result = std::panic::catch_unwind(|| {
+            let output = Command::new("git").args(["init", "--quiet"]).current_dir(&root).output().unwrap();
+            assert!(output.status.success());
+            let output = Command::new("git")
+                .args(["-c", "user.name=Gate Test", "-c", "user.email=gate-test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "--allow-empty", "-m", "fixture"])
+                .current_dir(&root).output().unwrap();
+            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+            let output = Command::new("git").args(["worktree", "add", "--quiet", "--detach"])
+                .arg(&sibling).arg("HEAD").current_dir(&root).output().unwrap();
+            assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+
+            let first = ResourceLease::acquire(&root, Duration::ZERO).unwrap();
+            let second = ResourceLease::acquire(&root, Duration::ZERO);
+            assert!(matches!(second, Err(error) if error.starts_with("DEFERRED:")));
+            let competing_lane = ResourceLease::acquire(&sibling, Duration::ZERO);
+            assert!(matches!(competing_lane, Err(error) if error.starts_with("DEFERRED:")));
+            drop(first);
+            let lane = ResourceLease::acquire(&sibling, Duration::ZERO).unwrap();
+            assert!(matches!(ResourceLease::acquire(&root, Duration::ZERO), Err(error) if error.starts_with("DEFERRED:")));
+            drop(lane);
+            assert!(ResourceLease::acquire(&root, Duration::ZERO).is_ok());
+        });
+        fs::remove_dir_all(fixture).unwrap();
+        if let Err(error) = result { std::panic::resume_unwind(error); }
     }
 }

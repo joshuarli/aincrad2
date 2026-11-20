@@ -517,6 +517,26 @@
       }
     },
     {
+      "id": "experiments/bench",
+      "components": [
+        "bench"
+      ],
+      "owner": "experiments/bench.py and its isolated boundary tests",
+      "paths": [
+        "experiments/bench.py",
+        "experiments/test_bench.py"
+      ],
+      "tier": "edit",
+      "impact": "benchmark-evidence",
+      "resource_class": "small",
+      "change_requires": [],
+      "runner": {
+        "kind": "python-tests",
+        "suite": "bench",
+        "timeout_seconds": 120
+      }
+    },
+    {
       "id": "release/identity",
       "components": [
         "release"
@@ -837,12 +857,52 @@
             "execute_timeout_seconds": 30
           },
           {
+            "id": "xtask/bench-contract-selection",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::catalog::tests::bench_paths_select_only_the_bounded_python_contract",
+            "fixture": "real catalogue and changed benchmark driver or test path",
+            "oracle": "benchmark edits select their isolated Python contract without launching simulation workloads",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/module-test-completeness",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::module_tests_cannot_pass_with_ignored_or_unfinished_cases",
+            "fixture": "native test output with ignored, unfinished and passing selected module cases",
+            "oracle": "one passing module test cannot hide required work that was ignored or unfinished",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/shared-performance-lease",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::resource::tests::performance_lease_excludes_a_second_owner_and_releases_on_drop",
+            "fixture": "temporary Git repository and sibling worktree sharing one performance lease",
+            "oracle": "main and sibling worktrees exclude a second owner and both can acquire a released lease",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
             "id": "xtask/worldlab-pack-identity-rejection",
             "package": "xtask",
             "target": "bin:xtask",
             "selector": "gate::execute::worldlab_bench_tests::worldlab_bench_rejects_invalid_compiled_pack_identity",
             "fixture": "synthetic work row with malformed compiled content fingerprint",
             "oracle": "pack identity is required and validated before work evidence passes",
+            "prepare_timeout_seconds": 180,
+            "execute_timeout_seconds": 30
+          },
+          {
+            "id": "xtask/worldlab-completed-work",
+            "package": "xtask",
+            "target": "bin:xtask",
+            "selector": "gate::execute::worldlab_bench_tests::worldlab_bench_rejects_incomplete_work_and_conflicting_availability",
+            "fixture": "bench rows with zero decisions, incomplete observed day or population and conflicting availability",
+            "oracle": "requested work and available metrics cannot conceal missing completed work",
             "prepare_timeout_seconds": 180,
             "execute_timeout_seconds": 30
           },

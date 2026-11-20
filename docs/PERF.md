@@ -1,9 +1,152 @@
 # Performance
 
-The budget that keeps the development loop fast, the build and allocator choices, and
-the design for the day one large run is what is slow. Timings are machine measurements,
-not portable promises; compare user CPU and instruction counts, and read wall time only
-from a quiet host.
+The budgets, workload identities and measurement rules below keep the development loop
+useful. Timings describe the measured host; they are not portable promises. Record the
+effective CPU quota and memory limit as well as the machine model. A container's host-wide
+core and RAM counts are not its available allocation.
+
+## Cloud measurement policy
+
+The balance campaign has standing authority to run the relevant named workloads under
+[AGENTS.md](../AGENTS.md) and [TUNING](TUNING.md). A broad workload still needs an explicit
+selection, frozen inputs and a finite cost ceiling; it is never an automatic fallback
+from a failed cheap check. The agent chooses that selection without another owner review.
+
+Run baseline and candidate on the same host, with the same profile, inputs, worker count
+and cache regime. Keep their executables and content immutable during the comparison.
+Build and fixture preparation are separate costs. Count successful completed work before
+interpreting a faster result, and keep crashes, timeouts and missing outputs in the
+requested-run accounting.
+
+On a busy cloud host, continue deterministic correctness, paired balance effects,
+allocation/work counters and applicable storage or memory checks. For a relative speed
+claim, use a predeclared bounded sequence of interleaved baseline/candidate runs, report
+the paired CPU or elapsed ratios, spread and host conditions, and retain inconclusive
+results. A concurrent campaign's total wall time measures experiment throughput, not
+per-seed latency. Absolute latency and tail claims require conditions that can establish
+them; defer only those claims, then continue the next useful campaign task. Never divide
+timings by load average, discard candidate-caused OOM or pressure as host noise, or retry
+until a favorable result appears.
+
+Memory evidence must name its scope. The owned-state allocation bound excludes chronicle
+backing, allocator overhead and temporary allocations. Sampled process-tree RSS can miss
+short peaks and double-count shared pages. Neither proves a whole-workload peak. Use a
+fresh delegated cgroup peak when available, identify its cache/kernel charges, and leave
+the strict peak claim unmeasured when the host cannot supply it. Preserve the existing
+absolute budgets and an accepted long-lived anchor alongside the immediate comparison.
+
+## Benchmark pyramid and entrypoints
+
+[`experiments/bench.py`](../experiments/bench.py) gives the campaign a bounded native
+screen runner. Its catalogue separates driver contracts, a small real workload, named
+balance scenarios and a comprehensive ascent. The workload names below are the stable
+selectors; `list` prints their current parameters, estimated reservations and prerequisites.
+
+| Tier and workload | Question and work | Seeds per arm; per-slot timeout; RAM reservation |
+|---|---|---|
+| Edit: `make bench-edit` | Do selection, immutable inputs, accounting, cleanup and resume preserve their contracts? Standard-library tests use disposable fixtures and bounded child processes | No simulation; the catalogue allows 120 s for the suite |
+| Change: `smoke` | Does a fresh world finish a real native screen with valid metrics and invariants? 6 people, 1 floor, cap 2 days | Seeds 1 and 2; 120 s; 1 GiB |
+| Scenario: `frontier` | Does the proposed mechanism improve the failing frontier? 10,000 people, 35 floors, cap 150 days | Seeds 601 and 603 initially; 3,600 s; 24 GiB |
+| Scenario: `earlier-10`, `earlier-20` | Does the candidate preserve earlier-stage behavior? 10,000 people, respectively 10/20 floors and 60/100-day caps | Eight selection seeds each; 3,600 s; 24 GiB |
+| Scenario: `confirm-frontier` | Does the frozen candidate retain its effect on fresh holdouts? 10,000 people, 35 floors, cap 240 days | Exactly four explicitly supplied fresh seeds; 5,400 s; 24 GiB |
+| Full: `ascent` | Supply 10,000-person, 100-floor, 790-day fresh-seed ascent evidence | Exactly twenty explicitly supplied fresh seeds; 7,200 s; initial 24 GiB reservation, remeasure at this scale |
+
+Each seed has a baseline and candidate slot. One round of `frontier` therefore requests
+four executions; `plan` prints the exact commands, every excluded workload and the sum
+of slot timeouts. These are finite estimated ceilings, not measured costs or balance
+targets. After the first useful run, record build/preparation separately from execution
+and update the next budget from observed cost. Repeated rounds are repeated measurements
+of the same seeds; they do not create independent balance trials. Confirmation freshness
+is the integrator's check against experiment history, not a property inferred from the
+seed number. The day-240 confirmation cap does not move the roughly day-200 floor-35
+target. A completed ascent screen still needs D249 and the other qualification evidence
+specified in [TUNING](TUNING.md).
+
+The driver requires Python 3.11+, Git and a Unix host. `list` and the Edit fixtures need
+no simulation build. `plan`, `check` and `run` require two matching-profile frozen bundles;
+only building those binaries needs the pinned Rust toolchain and the selected native
+build dependencies. Build each arm in its recorded checkout, then use `freeze` to copy
+its executable and complete content tree into a new bundle. Record whether the build is
+`iteration`, `release` or instrumented. The driver verifies executable/content digests
+and records commit/patch identity; the integrator must establish that the executable was
+actually built from that recorded checkout. It cannot reconstruct that relationship
+from a caller-supplied executable.
+
+```sh
+make bench-list
+make bench-edit
+
+# After building the candidate in this checkout; freeze the accepted baseline likewise.
+python3 -B experiments/bench.py freeze --binary target/iteration/worldlab \
+  --profile iteration --output .work/frozen/candidate
+
+make bench-plan BENCH_ARGS='--workload smoke --baseline .work/frozen/baseline --candidate .work/frozen/candidate --output .work/bench/smoke-01'
+make bench-check BENCH_ARGS='--workload smoke --baseline .work/frozen/baseline --candidate .work/frozen/candidate --output .work/bench/smoke-01'
+make bench BENCH_ARGS='--workload smoke --baseline .work/frozen/baseline --candidate .work/frozen/candidate --output .work/bench/smoke-01'
+python3 -B experiments/bench.py status --output .work/bench/smoke-01
+```
+
+`plan` and `run --dry-run` print the selection without running, compiling or writing
+results. `check` validates the selected identities and capacity without starting a world.
+Use repeated `--workload NAME` for a bounded set; `--area` filters that selection.
+Scenario requires its name and `--tier scenario`; Full requires its name and `--tier full`.
+Raising the tier does not add workloads. With no workload selector, the default is the
+small `smoke`, and missing bundles produce an explicit error. No operation silently
+builds a binary, invokes all tests, adds all balance scenarios or escalates a failed run.
+
+Execution interleaves the two arms in AB/BA order, runs one seed per process with
+`A2_WORKERS=1`, and takes the repository's shared performance lease across worktrees.
+The world inherits that lease and each slot records its PID/process group, so killing the
+wrapper without cleanup cannot release admission while its native world is still running.
+The driver checks memory capacity and the declared free-disk reserve before every slot,
+then monitors its own process group, timeout, memory headroom, swap, OOM counters and
+disk while running. The default screen-only disk reserve is 1 GiB; set a measured larger
+reservation when the selected output needs it. The 24 GiB worker reservation comes from
+the campaign's large-world evidence; do not lower it solely to fit a cloud container.
+Missing capacity leaves that selected workload pending while smaller useful work
+continues. It is not a failed balance trial. If effective host/cgroup capacity is unreadable,
+including Linux without usable cgroup-v2 accounting, preflight requires an independently
+verified `--available-memory-gib` declaration. Host-wide RAM alone cannot establish a
+container's allocation. With that fallback, runtime monitoring retains visible host
+memory and the owned process group's sampled RSS; it cannot enforce an unreadable
+cgroup limit or claim its peak.
+
+Per-slot logs, native metrics, identity and result records stay under the chosen output.
+The driver counts every requested slot and records incomplete work. A bounded
+`--max-slots N` run checkpoints after that many new executions. Resume with the same
+selection, budgets and output plus `--resume`: completed artifacts are revalidated and
+not replayed. A changed selection or bundle requires a new experiment output. An
+explicit `--retry-incomplete SLOT --retry-reason 'cause and correction'` with `--resume`
+archives the original attempt and diagnosis. It does not erase a failure or turn a retry
+into a fresh seed. Completed slots cannot be retried. `status` revalidates saved outputs
+without launching work.
+
+The summary reports paired deaths, clear days, completed days/decisions, simulation time,
+wall time and owned-state bounds. Its `complete` state means every requested execution
+produced validated evidence. The agent still applies the predeclared useful effect,
+earlier-stage controls, D249 and fresh confirmation before promotion. Native screen
+completion may mean the cap, all deaths, the final selected floor or a native `Stalled`
+outcome. Each remains in the requested-seed accounting. Pair summaries preserve both
+termination reasons and flag `timing_comparable` only when the reasons and basic work
+counters match; review more detailed work before making a performance claim. A world
+that stops earlier is not automatically a speed improvement.
+
+### Coverage and measurement limits
+
+This applies usr's bench-pyramid to the campaign and runner boundary. It does not supply
+an isolated benchmark for every hot function. Existing exact Rust tests and
+`worldlab/work-signals` remain available: the latter is an explicitly named, instrumented
+100-person, one-day Scenario for deterministic work and allocation signals. Its elapsed
+time is diagnostic. No production speed or broad balance claim follows from Edit tests,
+`smoke`, synthetic fixture timings, or the gate runner's own duration.
+
+The native screen has invariant and metrics checks, but omits full replay, saved snapshots
+and several evaluation gates. Release-speed, encoded storage, complete memory peak,
+full replay and final reliability remain named qualification work under [TUNING](TUNING.md).
+Pairwise ratios preserve observations; review work equivalence, spread and host conditions
+before treating them as performance evidence. Missing CPU attribution, strict process
+peak or timing isolation remains explicit. The driver does not load-normalize results,
+declare a candidate balanced, or replace the existing absolute budgets.
 
 ## The exercise budget
 
@@ -12,8 +155,10 @@ floors, seeds 1, 2 and 42, 180 days, built with the `iteration` profile) and pri
 measures beside their reference, budget and stop line. The values live in
 [`experiments/exercise-profile.kdl`](../experiments/exercise-profile.kdl), not here. The
 command refuses a pack whose population is not 200. Over budget is reported; past the
-stop line it fails, and a change does not merge until it is back under or the line is
-moved with its reason written in this file.
+stop line it fails. A new regression blocks adoption. When the accepted baseline already
+fails a stop line, an independently useful candidate may advance under D255's paired
+nonregression rule while that absolute gate stays red; it does not qualify the whole
+project. Agents may not move a stop line or rename the workload to turn red evidence green.
 The exercise overlay keeps the society running after the final boss falls; day 100 still
 requires actual decisions and is measured in every seed.
 
@@ -68,15 +213,18 @@ resident size is the chronicle and propagation history, which the running world 
 the whole run (a checkpoint takes them out only to encode the body, then puts them back). One event is
 112 bytes inline plus a heap block for actors and each cause, about 220 bytes. Before D204 a run
 recorded 8.6M events, 97 percent of the `fact-learned` ones being first-hand reads of reputation
-tallies (`Deed` and `GuildDeed`); now it records 1.5M. A `--metrics-only` worker needs about 1.8 GiB at
-its peak and a full `batch` worker about 3.4 GiB; size workers from those figures and the host's free
-memory. `--metrics-only` produced the same chronicle, inputs and 8,127 of 8,131 metrics (the four others
-are wall-clock timings) in 113 s against 290 s, so use it for candidate screens and keep the full batch
-for confirmation. What remains is the history itself: one copy in the run, a second in the evaluation's
+tallies (`Deed` and `GuildDeed`); now it records 1.5M. A `--metrics-only` worker needed about 1.8 GiB at
+its peak and a full `batch` worker about 3.4 GiB in this historical 500-person workload.
+These figures do not size a 10,000-person worker; use the active campaign's measured
+reservation and the host/container's remaining capacity. `--metrics-only` produced the
+same chronicle, inputs and 8,127 of 8,131 metrics (the four others are wall-clock timings)
+in 113 s against 290 s. Current candidate screens use `--screen`: `--metrics-only` still
+writes full run artifacts and daily snapshots. Keep saved runs for named diagnostic or
+qualification needs. What remains is the history itself: one copy in the run, a second in the evaluation's
 loaded run, a third in its replay. Keeping it out of memory (a smaller event, fewer events, or paged
 storage read back on demand) is the change that removes it.
 
-`batch --screen` saves nothing, so it has no checkpoint restores and no floor replays: on the same
+`batch --screen` saves compact metrics instead of snapshots, so it has no checkpoint restores or floor replays: on the same
 seed it simulates to 0.64 GiB, story recognition takes it to 0.9 GiB, and the metrics add little now
 that `snapshot_bytes` and `chronicle_bytes` are counted without building the bytes and `World::hash`
 is fed the serialised world in chunks (each had held a whole copy, about 300 MB together). Its peak is
@@ -161,7 +309,10 @@ cause index is built once per tab and shared; and nothing computes `world.truth`
 
 The render's time gate is 1.1 times the pristine-binary figures: cold render CPU,
 page bytes and peak resident size at 30 and 90 days, read with `scripts/visual/vis page`,
-on a quiet host (`perf-gate-ready` exits 0 before and after). A render
+under conditions that support the comparison. The reference host used the external
+`perf-gate-ready` helper before and after; that helper is not a cloud prerequisite.
+Record equivalent host and workload observations, apply the cloud measurement policy
+above, and leave an unestablished timing claim pending while other checks continue. A render
 with the run's derived caches dropped is the cold one, and the first render by any new build is
 cold. Where a render's time goes is printed by `crates/worldlab/examples/report-timings.rs`
 (`report-timings RUN`: the render without loading or writing); it reads the run's own telling
@@ -212,8 +363,9 @@ Read-side tools may use `hashbrown` for lookup-only indexes (rule in
 
 ## One large world
 
-The qualification target is one world of 1,000 people on ten floors over 180 days, where
-a single run rather than a batch is slow.
+The single-world performance qualification workload is 1,000 people on ten floors over
+180 days, where a single run rather than a batch is slow. This diagnoses scaling; the
+balance campaign's 10,000-person targets and stage checks still apply.
 
 **Known.**
 
@@ -274,10 +426,16 @@ build the tabs, replay the decisions the page links to, render every tab. The re
 is the exercise profile at 60 days (`worldlab world --profile exercise --seed 3 --day-cap 60
 --players 200 -o RUN`, 4.6 million chronicle events, two floors cleared). The budget is 8 GB
 maximum resident size for the cold first render of a build with kept decisions; a warm
-render is far under it. Wall time on a loaded host means nothing, and the output HTML must
+render is far under it. Busy-host wall time is observational: retain paired work, CPU
+and host evidence before making a speed claim. The output HTML must
 be byte-identical before and after a change that is not meant to alter it (`cmp`).
 
 ### Method
+
+The recorded command below uses macOS `time -l`. On Linux, use the corresponding GNU
+`time -v` process high-water mark or an isolated cgroup measurement, naming what it counts;
+do not silently compare different memory scopes. Missing platform-specific tooling does
+not block unrelated campaign work.
 
 `/usr/bin/time -l worldlab history RUN --assets crates/worldlab/src/report --telling content
 --story content -o OUT.html`, once with `--no-decisions`, and `worldlab prose RUN --telling

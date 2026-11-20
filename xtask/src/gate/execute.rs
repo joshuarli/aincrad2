@@ -633,6 +633,17 @@ fn parse_worldlab_bench(bytes: &[u8], players: u16, day_cap: u32) -> Result<Work
     if row.metrics.values.get("elapsed_micros") != Some(&row_elapsed) {
         return Err("worldlab elapsed metric disagrees with the bench row".into());
     }
+    if row.metrics.unavailable.iter().any(|name| row.metrics.values.contains_key(name)) {
+        return Err("worldlab bench reports a metric as both available and unavailable".into());
+    }
+    if row.metrics.values.get("players") != Some(&i64::from(players))
+        || row.metrics.values.get("day") != Some(&i64::from(day_cap))
+    {
+        return Err("worldlab bench did not complete the requested population and day boundary".into());
+    }
+    if required_work_metric(&row.metrics.values, "decision_count")? == 0 {
+        return Err("worldlab bench completed no decisions".into());
+    }
     for key in [
         "decision_count",
         "peak_allocation_bound_bytes",
@@ -992,11 +1003,7 @@ fn execute_module_case(root: &Path, module: &ModuleTest, run_dir: &RunDirectory,
     record.counts = counts;
     record.expected_cases = counts.started;
     record.memory = record::memory_evidence(&record.processes);
-    record.verdict = match run_verdict {
-        CaseVerdict::Pass if counts.failed > 0 || counts.unmatched > 0 => CaseVerdict::Incomplete,
-        CaseVerdict::Pass if counts.passed == 0 => CaseVerdict::NoTests,
-        other => other,
-    };
+    record.verdict = module_test_verdict(run_verdict, counts);
     record.reason = match record.verdict {
         CaseVerdict::Pass => None,
         CaseVerdict::NoTests => Some(format!("no module tests: filter {} ran no passing test in {package} (started {}, ignored {})", module.filter, counts.started, counts.ignored)),
@@ -1008,16 +1015,22 @@ fn execute_module_case(root: &Path, module: &ModuleTest, run_dir: &RunDirectory,
     Ok(record)
 }
 
+fn module_test_verdict(run_verdict: CaseVerdict, counts: TestCounts) -> CaseVerdict {
+    match run_verdict {
+        CaseVerdict::Pass if counts.failed > 0 || counts.unmatched > 0 || counts.ignored > 0 => CaseVerdict::Incomplete,
+        CaseVerdict::Pass if counts.passed == 0 => CaseVerdict::NoTests,
+        other => other,
+    }
+}
+
 fn execute_python_tests(root: &Path, gate: &Gate, suite: PythonSuite, timeout_seconds: u64, run_dir: &RunDirectory, temp_dir: &Path, cancellation: &CancellationFlag) -> Result<CaseRecord, String> {
-    let module = match suite {
-        PythonSuite::Acceptance => "test_acceptance",
-    };
+    let module = suite.module();
     let mut record = CaseRecord {
         id: format!("{}/unittest", gate.id),
         gate_id: gate.id.clone(),
         verdict: CaseVerdict::Incomplete,
-        fixture: "experiments/test_acceptance.py".into(),
-        oracle: "all Python acceptance tests complete and pass without skips".into(),
+        fixture: format!("experiments/{module}.py"),
+        oracle: "all selected Python boundary tests complete and pass without skips".into(),
         scenario: None,
         seed_selection: Vec::new(),
         actor_selection: Vec::new(),
@@ -1080,9 +1093,9 @@ fn execute_python_tests(root: &Path, gate: &Gate, suite: PythonSuite, timeout_se
     };
     if record.verdict != CaseVerdict::Pass {
         record.reason = Some(if counts.failed > 0 {
-            "Python acceptance tests failed".into()
+            "Python boundary tests failed".into()
         } else if counts.ignored > 0 {
-            "Python acceptance tests were skipped".into()
+            "Python boundary tests were skipped".into()
         } else if counts.started == 0 {
             "Python unittest reported no tests".into()
         } else {
@@ -1504,6 +1517,8 @@ mod worldlab_bench_tests {
             "memory_audit": true,
             "metrics": {
                 "values": {
+                    "players": 1,
+                    "day": 1,
                     "decision_count": 3,
                     "elapsed_micros": 400,
                     "peak_allocation_bound_bytes": 1024,
@@ -1565,6 +1580,39 @@ mod worldlab_bench_tests {
         invalid_pack[0]["content_pack_fingerprint"] = Value::String("missing".into());
         let error = parse_worldlab_bench(&serde_json::to_vec(&invalid_pack).unwrap(), 1, 1).unwrap_err();
         assert!(error.contains("invalid executable, pack, or final-world digest"));
+    }
+
+    #[test]
+    fn worldlab_bench_rejects_incomplete_work_and_conflicting_availability() {
+        for (metric, invalid, expected) in [
+            ("players", 2, "requested population and day boundary"),
+            ("day", 0, "requested population and day boundary"),
+            ("decision_count", 0, "completed no decisions"),
+        ] {
+            let mut row = bench_row();
+            row[0]["metrics"]["values"][metric] = json!(invalid);
+            let error = parse_worldlab_bench(&serde_json::to_vec(&row).unwrap(), 1, 1).unwrap_err();
+            assert!(error.contains(expected), "{metric}: {error}");
+        }
+        let mut row = bench_row();
+        row[0]["metrics"]["unavailable"] = json!(["snapshot_bytes"]);
+        let error = parse_worldlab_bench(&serde_json::to_vec(&row).unwrap(), 1, 1).unwrap_err();
+        assert!(error.contains("both available and unavailable"));
+    }
+
+    #[test]
+    fn module_tests_cannot_pass_with_ignored_or_unfinished_cases() {
+        use super::{CaseVerdict, module_test_verdict, process};
+        for output in [
+            "running 2 tests\ntest a ... ok\ntest b ... ignored\n",
+            "running 2 tests\ntest a ... ok\n",
+        ] {
+            assert_eq!(module_test_verdict(CaseVerdict::Pass, process::parse_filtered_run(output)), CaseVerdict::Incomplete);
+        }
+        let passed = process::parse_filtered_run("running 1 test\ntest a ... ok\n");
+        assert_eq!(module_test_verdict(CaseVerdict::Pass, passed), CaseVerdict::Pass);
+        assert_eq!(module_test_verdict(CaseVerdict::Cancelled, passed), CaseVerdict::Cancelled);
+        assert_eq!(module_test_verdict(CaseVerdict::Pass, process::parse_filtered_run("running 0 tests\n")), CaseVerdict::NoTests);
     }
 
     #[test]

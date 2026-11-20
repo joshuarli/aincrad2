@@ -2264,6 +2264,8 @@ next (ROADMAP, "Now: tune at 10,000 people"), with the ten-floor screen rerun fo
 single seed of 10,000 people over a hundred floors clears the last on day 760 ± 30 with about 4,000 dead (D207), or
 when what remains is an owner decision: D207's pace, the death budget, or easier battles. *Reversed by* an owner
 decision.
+The per-edit ten-floor screen is superseded by D254, and the stop for routine owner decisions by
+D255. The stage sequence and game targets remain binding.
 
 ### D247 — A clearly better weapon is bought in passing
 
@@ -2370,3 +2372,49 @@ mechanism. The rejected global alert/gate combination remains rejected for missi
 lane remains active beside tuning, prioritizing reduced wall time per informative experiment; no new
 generic scheduler is required. Stop only campaign-owned jobs when the shared allocation is exhausted.
 *Reversed by* an owner decision; an exhausted experimental wave alone does not end the campaign.
+
+### D255 — Delegate the balance campaign to cloud agents
+
+Owner instruction, 2026-11-20; class: campaign execution. Cloud agents must hillclimb the stated
+balance goals unattended, with full autonomy over campaign decisions and direct commits. One
+integrator chooses hypotheses, gameplay and implementation changes within the existing contracts,
+experiment order, finite resource budgets, independent agent review, rejection, promotion and the
+next action. Accepted changes may be committed and pushed directly. The demand-side raid utility
+investigation and other evidence-supported mechanisms do not wait for owner scope or review.
+This supersedes earlier campaign-specific owner checkpoints, mandatory use of the old host's
+closeout tool and the requirement to finish every unrelated P2 before balance work can continue.
+
+D207's curve and day 760 ± 30, D246's staged scale gates, D249's mortality minimum, the fresh
+18-of-20 reliability test, ordinary game rules, subjective information and determinism remain the
+goals. Agents may change how they reach them, not redefine success. An aggregate score cannot hide
+a failed guardrail. Selection evidence never becomes confirmation merely because a worker stops.
+Confirm a frozen improvement on disjoint seeds and the relevant earlier-stage regressions before
+promoting it; a better champion need not solve the whole active stage. Preserve the previous
+accepted reference and long-lived anchor so repeated small changes cannot hide cumulative drift.
+
+D254's targeted diagnostics, 2/4/8-seed screens, four fresh holdouts, earlier-stage checks, D246
+stages, final reliability and the required integration tests are standing-authorized when their
+prerequisites and declared budgets hold. Full remains an explicit named workload, never a fallback
+from a small edit; generic skills' repeated-manual-permission wording does not require another
+owner request here. Apply `usr`'s bench-pyramid, test-pyramid and test-audit through the repository's
+existing entrypoints: bounded selection, preflight, truthful completion accounting, independent
+oracles and targeted fault injection. A global mutation-score campaign is not a balance objective.
+
+An existing absolute performance failure remains red, with its budget and repair obligation intact.
+A useful local improvement can land with applicable correctness and paired nonregression against
+the accepted baseline; it cannot add a regression or claim full qualification. On a busy shared
+host, use valid paired CPU/scaling ratios or deterministic counters for claims they establish;
+keep unsupported absolute latency claims pending and continue other work. Size CPU/RAM admission
+from the effective host and cgroup allocation, and disk from the selected workload; the 64-GiB Mac's
+limits and saved paths are historical evidence, not cloud prerequisites.
+
+Each experiment has a finite timeout and resource reservation. A 60-minute wave ends in a decision
+and durable checkpoint, not campaign winddown. Preserve identities, every requested outcome,
+rejected mechanisms and the next concrete command before changing the accepted state. Interrupted
+or incomplete jobs never promote a candidate; a new invocation resumes validated completed work.
+Rejected arms remain rejected, but new evidence may justify a different predeclared mechanism
+without asking the owner. Exhaustion, unavailable hardware or one blocked metric parks only the
+affected work while useful local work continues. Stop when the goals are met, the owner stops the
+campaign, or every remaining useful action needs unavailable access/capacity; record the exact
+gap and resumption command. Checkpointing does not itself relaunch a terminated cloud agent.
+*Reversed by* a later owner instruction; this decision changes execution authority, not balance targets.

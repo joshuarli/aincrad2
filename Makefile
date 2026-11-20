@@ -1,4 +1,4 @@
-# aincrad2 — developer porcelain. Anything with real logic lives in `cargo xtask`.
+# aincrad2 — developer porcelain. Logic lives in `cargo xtask` or its owning script.
 # `make help` lists targets.
 
 SHELL := bash
@@ -9,11 +9,13 @@ MAKEFLAGS += --no-print-directory
 SEED ?= 1
 DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
+BENCH_ARGS ?=
 
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
         mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build \
         mvp-claim mvp-join mvp-restart mvp-two-client mvp-shots mvp-purchase
+.PHONY: bench bench-list bench-check bench-plan bench-edit
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -27,6 +29,23 @@ aincradbench-setup: ## Build and provision the local Harbor benchmark environmen
 
 gateway-release: ## Build the release gateway within its binary size limit
 	@tools/sdk-server/build-gateway-release.sh
+
+# Bounded native screens. D255 authorizes explicitly selected campaign workloads;
+# the default is the small smoke, never the full ascent or all tests.
+bench-list: ## List benchmark workloads, tiers, estimated costs and requirements
+	python3 -B experiments/bench.py list
+
+bench-plan: ## Print selected commands without writing or running (BENCH_ARGS=...)
+	python3 -B experiments/bench.py plan $(BENCH_ARGS)
+
+bench-check: ## Check only the selected frozen inputs and cloud capacity (BENCH_ARGS=...)
+	python3 -B experiments/bench.py check $(BENCH_ARGS)
+
+bench: ## Run selected paired screens, retaining per-seed results (BENCH_ARGS=...)
+	python3 -B experiments/bench.py run $(BENCH_ARGS)
+
+bench-edit: ## Check benchmark selection, evidence, interruption and resume contracts
+	python3 -B -m unittest discover -s experiments -p test_bench.py
 
 # ── quality ───────────────────────────────────────────────────────────────────
 check: lint ## Everything static: the determinism bans

@@ -103,13 +103,30 @@ edit.
 
 ### Active 10,000-person campaign
 
-[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) governs the current tuning
-loop; [ROADMAP](ROADMAP.md#now-tune-at-10000-people) owns its active bottleneck, lanes and
+[D255](DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents) gives the integrator
+standing authority to execute and land the campaign without owner checkpoints;
+[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) governs its experimental method.
+[ROADMAP](ROADMAP.md#now-tune-at-10000-people) owns the active bottleneck, lanes and
 promotion gates. The exercise profile and older progression stages below remain their own
 contracts, not prerequisites for every tuning probe. D207's pace, D249's mortality floor,
 determinism, subjective views, content validation and existing speed budgets still bind.
 The D253 speed lane runs beside tuning; a hash-preserving speedup needs its measurement and
 correctness evidence, not a new balance campaign.
+
+The integrator selects mechanisms, parameters, useful-effect thresholds, bounded costs and
+tradeoffs before seeing outcomes, and obtains independent agent review when needed. Rank
+eligible candidates by progress toward the active D207/D246 pace target; preserve the
+already-passed stages and every hard guardrail. When balance improvements are equivalent
+within the declared uncertainty, prefer lower measured experiment cost and memory, then the
+simpler mechanism. More deaths are not a reward: D249 is a minimum and functioning-front
+and ordinary-rule requirements still apply. Changing a game target is not an experiment.
+
+An absolute performance gate already red on the accepted baseline remains red and keeps a
+named repair item. A useful candidate may land with applicable correctness and paired
+nonregression against that baseline; it cannot introduce a new regression or claim complete
+qualification. Fix evidence-invalidating defects before relying on the affected metric.
+Do not block all balance work behind an unrelated parked P2, or require every local
+improvement to solve all existing absolute failures at once.
 
 1. **Declare one causal question.** Before execution, record the baseline and candidate,
    first failed transition, cohort, window, primary metric, smallest useful effect,
@@ -141,6 +158,23 @@ correctness evidence, not a new balance campaign.
    specific reason; after two inconclusive probes switch hypotheses. Do not stop the whole
    campaign because one lane is exhausted.
 
+Every experiment declares a finite wall timeout, required jobs, memory/disk reservation and
+stop rule before launch. Exposure and short diagnostic waves target a decision within 60
+wall minutes; this is a checkpoint, not an instruction to end the agent. Larger selection,
+confirmation and D246 jobs receive finite budgets derived from a current representative
+seed. Record and repair timeouts as incomplete execution, never unsuccessful clears. The
+named qualification and required integration workloads are authorized by D255 when earned;
+keep them explicit instead of escalating every probe to Full. A completed pilot, rejected
+arm or budget limit selects the next useful experiment without asking the owner.
+
+Use `python3 experiments/bench.py list`, `freeze`, `check`, `plan`, `run` and `status` for the
+registered bounded screens ([experiments](../experiments/README.md#rapid-tuning-campaign)).
+The runner's completed-work status is not a promotion decision. The integrator inspects
+paired effects, all requested outcomes and the required guardrails, confirms an eligible
+winner on fresh seeds, commits accepted work and updates the accepted baseline. Historical
+failed arms remain rejected; a newly supported, materially different mechanism gets a new
+plan and new confirmation evidence.
+
 Freeze executable and engine identities, effective pack fingerprints, source commit/patch,
 seed, population, floors, starting checkpoint, horizon and all options. Reuse a control only
 when this entire identity matches, and verify an unchanged saved-state replay before using
@@ -169,6 +203,19 @@ explicit. Preserve the patch and reproducible inputs with the compact evidence b
 trimming bulk output. Update ROADMAP only when its active state or contract changes; do not
 append a documentation section or commit for every attempted probe.
 
+Before yielding or at each verdict, update the queue's resume cursor with the accepted
+revision and identities, experiment/phase, completed output directory, pending jobs,
+rejection reason, next concrete command and finite budget. Retain evidence before changing
+the champion. On a fresh cloud host, verify or rebuild artifacts from their source and
+content identities; absence of the old Mac's saved paths or `usr` closeout tool does not
+block the campaign. For interrupted registered screens, use `run --output DIR --resume`;
+only validated completed jobs are reusable. Smaller runs on a memory-constrained host are
+diagnostics, not 10,000-person qualification. Record the capacity gap and continue useful
+work. A resume cursor cannot keep a terminated cloud session alive; it supplies the next
+invocation with exact work. The `resume.current` object in `experiments/rapid-tuning.json`
+owns that cursor; its bootstrap command is harmless and its unresolved identities are facts
+to verify locally, not questions for the owner.
+
 ### Feature exercises and other progression stages
 
 **The exercise profile** ([`experiments/exercise-profile.kdl`](../experiments/exercise-profile.kdl);
@@ -184,7 +231,11 @@ continues after the final boss falls so its 180-day society and day 100 measurem
 **A feature's gate**: focused checks pass; `make exercise` shows the feature happening (each
 `counter` row positive in at least two of three seeds, one for a row marked `rare=#true`;
 `seen` rows decide nothing; a measure past its budget stop line fails the command); and the
-owner reads one history (`make run SEED=1`) in which the new part reads clearly.
+owner reads one history (`make run SEED=1`) in which the new part reads clearly. During the
+D255 unattended balance campaign an independent agent may perform that local behavior
+review, using concrete histories and the stated criteria, without an owner checkpoint.
+Do not label an agent review as human biography qualification or use it to supply a missing
+measurement.
 
 **A balance judgment** uses the shipped pack without an easing overlay; a profile or overlay
 run is a labeled diagnostic variant. `worldlab health` labels a run canonical when it has
