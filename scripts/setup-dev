@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Install what `make check`, `make test` and `make ci` need on a fresh host: the system
+# packages, rustup, the toolchain pinned in rust-toolchain.toml and the locked crates.
+# Safe to rerun. See docs/OPERATIONS.md, "Try the laboratory from a source checkout".
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+case "$(uname -s)" in
+    Linux)
+        . /etc/os-release
+        if test "${ID:-}" != ubuntu; then
+            echo "setup-dev: verified on Ubuntu 24.04 only; this host is ${PRETTY_NAME:-unknown}." >&2
+            echo "setup-dev: install the packages listed in docs/DEVELOPMENT.md, then rerun with them present." >&2
+            exit 1
+        fi
+        sudo=""
+        if test "$(id -u)" -ne 0; then sudo=sudo; fi
+        $sudo apt-get update
+        DEBIAN_FRONTEND=noninteractive $sudo apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git mold python3
+        ;;
+    Darwin) ;;
+    *)
+        echo "setup-dev: unsupported OS $(uname -s)" >&2
+        exit 1
+        ;;
+esac
+
+if ! command -v rustup >/dev/null 2>&1; then
+    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+    . "$HOME/.cargo/env"
+    echo "setup-dev: installed rustup; run '. \"\$HOME/.cargo/env\"' or open a new shell before make." >&2
+fi
+
+rustup toolchain install
+cargo fetch --locked
+

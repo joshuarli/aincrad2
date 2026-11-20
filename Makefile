@@ -19,8 +19,8 @@ help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 # ── setup ─────────────────────────────────────────────────────────────────────
-setup: ## Install the pinned Rust toolchain
-	rustup show active-toolchain   # installs the toolchain pinned in rust-toolchain.toml
+setup: ## Install system packages, rustup, the pinned Rust toolchain and locked crates
+	scripts/setup-dev
 
 aincradbench-setup: ## Build and provision the local Harbor benchmark environment
 	@tools/sdk-server/aincradbench-setup.sh
