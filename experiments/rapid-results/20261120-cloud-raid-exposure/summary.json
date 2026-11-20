@@ -1,0 +1,39 @@
+{
+  "id": "cloud-raid-exposure",
+  "classification": "floor-1 diagnostic only; not a representative frontier control or selection screen",
+  "branch_base": "18457ffa537436f21648d42e2c680096e97cf053",
+  "source_commit": "109861914a5656a11f930103a23dcea0a0a0599f",
+  "identity_note": "The source-to-base diff is limited to experiments/bench.py and experiments/test_bench.py. The probe uses the frozen pre-merge iteration bundle, not the historical frontier control.",
+  "executable_blake3": "d70de430de6f869f1009143e64360553c4bc62b55ee0a65ab4a7882499817a91",
+  "world_fingerprint": "f1df270e5f3f96bba24eff7f27a0638d136437a65c3a990a23dfcf9a55c8e60f",
+  "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "artifact_root": "/home/ubuntu/aincrad2-campaign",
+  "commands": {
+    "focused_tests": "CARGO_BUILD_JOBS=2 A2_WORKERS=1 cargo test --locked --profile iteration -p a2-agent raid",
+    "screen_from_frozen_bundle": "A2_WORKERS=1 ./worldlab batch --screen --players 300 --floors 35 --day-cap 2 --seeds 601,603 -o /home/ubuntu/aincrad2-campaign/raid-exposure-fresh-2d",
+    "saved_from_frozen_bundle": "A2_WORKERS=1 ./worldlab world --no-history --progress --players 300 --floors 35 --day-cap 2 --seed $seed -o /home/ubuntu/aincrad2-campaign/raid-exposure-saved-$seed",
+    "join_from_checkout": "A2_WORKERS=1 target/iteration/examples/raid_funnel /home/ubuntu/aincrad2-campaign/raid-exposure-saved-$seed 2",
+    "continuation_from_frozen_bundle": "A2_WORKERS=1 ./worldlab diagnose-from /home/ubuntu/aincrad2-campaign/raid-exposure-saved-$seed 1 1"
+  },
+  "validity": {
+    "focused_tests_passed": 41,
+    "fresh_screen_and_saved_final_hashes_match_within_each_seed": true,
+    "screen_invariants_and_day_1_to_2_diagnostics_passed": true,
+    "screen_wall_seconds_including_metrics": 7.74,
+    "screen_peak_rss_kib_including_metrics": 208044,
+    "caveat": "Continuation hashes are boundary hashes, not the fresh screen's finalization hashes. No claim of continuation-to-screen endpoint parity is made."
+  },
+  "boss": {"id": 0, "floor": 1, "name": "Illfang the Kobold Lord", "ask_size": 3},
+  "columns": ["seed", "announced", "signup_requests_passed", "acceptances_passed", "acceptance_refusals", "muster_checks", "musters", "attempts", "clears", "utility_gate_vetoes", "deaths"],
+  "rows": [
+    [601, 7, 62, 34, 0, 4, 3, 1, 0, 2673, 3],
+    [603, 5, 53, 26, 1, 3, 1, 1, 1, 2750, 0]
+  ],
+  "resolved_musters": {
+    "601": {"commitments": [1071, 1096, 1097], "too_few_signed": 1, "too_few_present": 0, "busy_signers": 7, "attempt_event": 36275, "clear_event": null},
+    "603": {"commitments": [1146], "too_few_signed": 1, "too_few_present": 1, "busy_signers": 11, "attempt_event": 37222, "clear_event": 37279}
+  },
+  "join_limit": "Calls and formations join by commitment ID. The shipped example aggregates attempts and clears by boss, not commitment. The chronicle matches the lone attempt in each seed to the formed roster and the seed 603 clear to that attempt. Passed signup requests and acceptances are boss-level tallies, not per-call proposal joins. All five calls not checked by the day-2 boundary had future windows; two were already closed after seed 603 cleared.",
+  "verdict": "No evidence for a frontier policy change yet. Floor 1 exposes signing and muster, but organizer refusals are rare here and both seeds attempt the boss despite thousands of generic utility vetoes. Do not conflate those vetoes with viable private plans beating reachable raid signups. No candidate, selection run, promotion or stage movement.",
+  "next": "Reconcile the capped release measurement, then seek an identity-compatible late-frontier checkpoint or admit one shared provisional baseline. Trace exact gated terms separately from rank and binding, with real callable offers, contact, competing bindable steps, held intentions and recovery. The historical frontier acceptance gap is not reproduced by this diagnostic."
+}
