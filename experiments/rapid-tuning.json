@@ -37,7 +37,7 @@
     ],
     "previous_wave": "experiments/rapid-results/20261112-resume",
     "current": {
-      "phase": "cloud-exposure",
+      "phase": "cloud-frontier-checkpoint",
       "accepted_revision": null,
       "accepted_identity_file": null,
       "long_lived_anchor_identity_file": null,
@@ -45,20 +45,20 @@
       "bench_output": "/home/ubuntu/aincrad2-campaign/raid-exposure-fresh-2d",
       "pending_jobs": [
         {
-          "id": "frontier-release-601",
-          "output": "/home/ubuntu/aincrad2-campaign/frontier-release-601",
+          "id": "frontier-release-saved-603",
+          "output": "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603",
           "identity_file": "/home/ubuntu/aincrad2-campaign/main-release-109861914/identity.json",
           "workers": 1,
           "memory_max_bytes": 23622320128,
-          "wall_timeout_seconds": 7200
+          "wall_timeout_seconds": 14400
         }
       ],
-      "last_verdict": "The capped 4500-second iteration pilot timed out without metrics. The separate floor-1 exposure completed and did not reproduce the historical frontier refusal gap. No lower reservation or policy candidate is qualified.",
-      "next_action": "Reconcile the release pilot result with time.txt and cgroup telemetry before declaring any lower reservation. Continue the raid utility/binding investigation on an identity-compatible late-frontier checkpoint, or one admitted shared provisional baseline.",
+      "last_verdict": "The release seed 601 150-day screen completed with metrics and a 19,092,864 KiB GNU time peak RSS. Reserve 22 GiB for one matched release worker on this VM only, with ongoing admission and hard caps. See experiments/rapid-results/20261120-cloud-raid-exposure/native-capacity.json.",
+      "next_action": "Verify seed 603 saved-run identity and metrics-inclusive memory receipt, then check which retained day has floor 22 standing before the validated raid continuation. No checkpoint, mechanism or selection qualified yet.",
       "next_command": [
         "jq",
         ".",
-        "/home/ubuntu/aincrad2-campaign/frontier-release-601/result.json"
+        "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/result.json"
       ],
       "wall_timeout_seconds": 60,
       "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
