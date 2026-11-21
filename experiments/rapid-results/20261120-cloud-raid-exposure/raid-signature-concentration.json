@@ -1,5 +1,5 @@
 {
-  "status": "saved-diagnostic-joined-awaiting-reply-attribution",
+  "status": "diagnostic-complete-no-successor-evidenced",
   "previous_selection": "local-board-signup-plan.json",
   "question": "Did seed 601 distribute signatures across overlapping calls, fail to recruit an attainable roster, or lose otherwise viable members at the deadline?",
   "initial_evidence": "The rejected arm recorded 34 too-few-signed and zero too-few-present floor-22 musters in seed 601. All 34 failed calls had enough authored-level living players globally by roster-could-form; only 25 unsigned eligible caller-location observations were counted across them. These aggregates do not establish which players were available, knew about the same call, or could attend before the deadline.",
@@ -283,5 +283,78 @@
     "duties [player, terminal_status, terminal_minutes]",
     "formed_roster"
   ],
-  "finding": "The seven failed calls with the same 11/2033 two-person roster all lacked a third signature; across all 35 calls, 21 had only the organizer, 13 had exactly one signer and one formed with two. All 11 accepted duties that were Met on nonforming calls still lacked a third. None of the six overlapping pairs had signatures on both calls. Not one failed call had nominal quorum, so simple redistribution among concurrent calls and retaining already-signed no-shows cannot explain the repeated failures. Seed 603 instead got two distinct three-person rosters with no overlapping signup windows. A request read without an attributable retained refusal or duty is not evidence of a missed deadline."
+  "finding": "The seven failed calls with the same 11/2033 two-person roster all lacked a third signature; across all 35 calls, 21 had only the organizer, 13 had exactly one signer and one formed with two. All 11 accepted duties that were Met on nonforming calls still lacked a third. None of the six overlapping pairs had signatures on both calls. Not one failed call had nominal quorum, so simple redistribution among concurrent calls and retaining already-signed no-shows cannot explain the repeated failures. Seed 603 instead got two distinct three-person rosters with no overlapping signup windows. A request read without an attributable retained refusal or duty is not evidence of a missed deadline.",
+  "reply_replay": {
+    "path": "/home/ubuntu/aincrad2-campaign/raid-signature-reports/s601-rejected-arm-reciprocal-replies.json",
+    "sha256": "c40f24637a173ab8813311e8afa678a5948c1c3106cd37eac704542c5124eacc",
+    "command": [
+      "/home/ubuntu/aincrad2-campaign/raid-signature-archived-arm-funnel",
+      "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-rejected-arm/batch/s601",
+      "--trace-calls",
+      "21",
+      "118",
+      "1379555",
+      "1390131",
+      "1400232",
+      "1410019",
+      "1456887",
+      "1484289",
+      "1519819",
+      "1537956"
+    ],
+    "binary_sha256": "ff9422a3a43b108646fdebdd040df7eb452722c8642cb0f6e4e5132686f24b5c",
+    "workers": 1,
+    "memory_max_bytes": 23622320128,
+    "peak_rss_kib": 9032004,
+    "cgroup_peak_bytes": 9737576448,
+    "wall_seconds": 1119.0110943317413,
+    "seed": "601",
+    "start_minute": 117351,
+    "start_hash": "02fd53146a2b6d7585d9c107d5ed31cb72af81905831b157fa496e4f1c1436a9",
+    "end_day": 118,
+    "end_hash": "5a5d636a4626a2cdda800fa9ffd62c42b6d266ae1e336589fcc67f748abe2c14",
+    "proposal_threshold": 400,
+    "columns": [
+      "call",
+      "applicant",
+      "organizer",
+      "request_minute",
+      "reply_minute",
+      "accepted",
+      "resolver_failure",
+      "organizer_eligibility",
+      "utility"
+    ],
+    "rows": [
+      [1379555,1984,2033,150180,150180,false,null,{"under-level":{"observed":5,"required":25}},210],
+      [1379555,11,2033,150300,150510,true,null,"eligible",846],
+      [1390131,2033,11,151200,151200,true,null,"eligible",760],
+      [1400232,11,2033,152164,152164,true,null,"eligible",1451],
+      [1410019,2033,11,153210,153210,true,null,"eligible",1782],
+      [1410019,2582,11,153780,153780,false,null,{"under-level":{"observed":5,"required":25}},950],
+      [1456887,2033,11,158490,158490,true,null,"eligible",3213],
+      [1484289,2033,11,160920,160980,true,null,"eligible",3740],
+      [1484289,4957,11,161590,161590,false,null,"not-present",850],
+      [1519819,2033,11,164880,164880,true,null,"eligible",4175],
+      [1537956,11,2033,166650,166740,true,null,"eligible",4405],
+      [1537956,8725,2033,167105,167220,true,null,"eligible",1363],
+      [1537956,9045,2033,167310,167310,false,null,"not-present",268]
+    ],
+    "finding": "All seven reciprocal partners signed. Three third applicants in those calls were refused at request minute, two at observed level 5 against level 25 and one not present with utility 850. Four calls had no other applicant. The formed call added a different eligible signer, 8725; it did not need absent applicant 9045. No recorded resolver reply failure explains the repeated stalls."
+  },
+  "contact_cross_check": {
+    "columns": ["arm", "call", "applicant", "reply_minute", "reply_location", "applicant_chronicle_at_reply"],
+    "rows": [
+      ["601-rejected", 1484289, 4957, 161590, 253, ["TravelArrived", 34]],
+      ["603-control", 1536943, 6522, 164190, 253, ["HuntEpisode", 97]],
+      ["603-control", 1569119, 6522, 166982, 253, ["HuntEpisode", 96]]
+    ],
+    "603_history_peak_rss_kib": 12406016,
+    "finding": "Applicant 4957 was convalescing at the meeting town before the request and had a travel arrival elsewhere in the reply minute. That is consistent with leaving before the organizer observed them, but the applicant turn and a stay-put counterfactual were not replayed. On both 603 control calls, the same high-utility applicant was already hunting at a different location in the reply minute. Holding an applicant who is about to depart a local conversation does not account for either 603 refusal."
+  },
+  "decision": {
+    "screen": "not started",
+    "reason": "The repeated 601 failures were short an additional distinct qualified applicant, not an extra acceptance from either reciprocal partner. A rank/level mismatch exists in archived local-board code, but none of the replayed refusals establishes that it displaced a qualified local opener. A departure fix might help one late 601 call; the 603 controls do not exhibit that same failure. Neither change is supported as a two-seed successor by these data.",
+    "next_evidence": "Before designing another policy, measure whether there was a reachable qualified third actor during failed calls, and if so whether that actor lacked the notice, could not reach or contact the caller, or declined to bind the signup. Use a narrow read-only control replay, not a second selection of the archived arm."
+  }
 }
