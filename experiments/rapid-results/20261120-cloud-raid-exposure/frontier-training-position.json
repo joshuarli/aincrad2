@@ -1,5 +1,5 @@
 {
-  "status": "predeclared",
+  "status": "diagnostic-pending",
   "seed603_call_trace": {
     "call": 1497714,
     "boss": 41,
@@ -10,7 +10,7 @@
     "muster_minute": 160291,
     "only_request": {"player": 11, "minute": 159580, "signed": true},
     "outcome": "two no-shows; no muster",
-    "source_commit": "48123429c",
+    "source_commit": "1134922a7a4938df3b046072eb97fc95f2557153",
     "start_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
     "verified_day133_hash": "75ba8f18e77d27a9e6008e7e5f2a600ecf656b5eb3a6a5525d55cfd8c304e63b",
     "native_decision_observations": 29,
@@ -24,6 +24,7 @@
   },
   "hypothesis": "On Clear Boss training plans, prefer a reachable, safe hunting ground on the believed standing floor boss's floor over equal-XP-share ground elsewhere. This moves more near-qualified challengers up while they train, without paying less XP per qualifying win or inventing a route, prospect or notice. The trace did not prove existing training choices caused this specific call to fail.",
   "scope": "Only boss-goal best-training-zone binding; ordinary training, affordability, risk, recovery, authored level and roster size, consent, attendance, raid actions and resolvers unchanged.",
+  "focused_check": {"command":["cargo","test","--locked","--release","-p","a2-agent","--lib"],"passed":511,"failed":0},
   "selection": {
     "seeds": [601,603], "players": 10000, "floors": 35, "day_cap": 150,
     "workers": 1, "memory_gib": 22, "host_headroom_percent": 20, "disk_gib": 10, "slot_timeout_seconds": 7200,

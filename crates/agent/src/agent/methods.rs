@@ -111,7 +111,9 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
             let minutes = verb.min_minutes.max(1);
             let bound = match content.runtime.verb_name(verb.id).expect("registered method verb") {
                 VerbName::Travel => {
-                    let to = location()?;
+                    let to = if selector == Some(Selector::BestTrainingZone) && content.runtime.goal_name(goal.kind) == Some(GoalName::ClearBoss) {
+                        view.binding_option(boss_training_zone(view, content), Diagnostic::NoNeed)?
+                    } else { location()? };
                     view.binding_option(route(view,content,to),if view.here.barred.iter().any(|barred|barred.to==to) {Diagnostic::RouteBarred}else{Diagnostic::UnknownRoute})?;
                     BoundStep::Action(Action::Travel { to })
                 },
@@ -1298,6 +1300,36 @@ mod tests {
         assert_eq!(training_zone(&Deliberation::new(&subjective(&actor,&mut content), &content), &content), None);
         assert_eq!(hunting_zone(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, false), Some(LocationId(1)));
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::NeedsNewTrainingZone, None), 1000);
+    }
+
+    #[test]
+    fn boss_training_prefers_its_floor_only_among_usable_equal_share_ground() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let floor = |number, locations| a2_content::FloorDef {number, locations, monsters: Vec::new(), boss: None, items: Vec::new(), vendors: Vec::new(), quests: Vec::new()};
+        content.floors = vec![floor(1, vec![LocationId(0), LocationId(1)]), floor(2, vec![LocationId(2)])];
+        content.tuning.xp_danger = vec![(-3, 0), (-1, 120), (0, 200), (1, 300)];
+        actor.beliefs[0].value = 8;
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 10, fee: 0 }, RouteStatus { to: LocationId(2), minutes: 30, fee: 0 }];
+        let step = StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-training-zone".into()), argument: None, until: None };
+        let bound = |actor: &Observation, content: &mut Content, name: &str, at| {
+            content.goals[0].name = name.into();
+            let scene = subjective(actor, content);
+            let goal = GoalStatus { kind: GoalKindId(0), origin: GoalOrigin::Career(CareerId(0)), target: 0, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: Vec::new(), created: SimTime(0) };
+            assert_eq!(bind_step(&Deliberation::new(&scene, content), content, &goal, &step, &crate::agent::fixtures::runtime_step(&step), 0),
+                Some(vec![BoundStep::Action(Action::Travel { to: LocationId(at) })]));
+        };
+        bound(&actor, &mut content, "clear-boss", 2);
+        bound(&actor, &mut content, "level-up", 1);
+        actor.beliefs[1].value = 7;
+        bound(&actor, &mut content, "clear-boss", 1);
+        actor.beliefs[1].value = 99;
+        bound(&actor, &mut content, "clear-boss", 1);
+        actor.beliefs[1].value = 8;
+        actor.here.routes[1].fee = u32::MAX;
+        bound(&actor, &mut content, "clear-boss", 1);
+        actor.here.routes[1].fee = 0;
+        actor.mind.unproductive_training.push(UnproductiveTrainingStatus { location: LocationId(2), day: actor.time.day });
+        bound(&actor, &mut content, "clear-boss", 1);
     }
 
     #[test]

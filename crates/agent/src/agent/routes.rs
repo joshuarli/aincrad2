@@ -285,16 +285,24 @@ pub(super) fn training_share(view: &Deliberation, content: &Content, location: L
 }
 
 pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
-    *view.training_zone.get_or_init(|| {
-        view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
-            .filter_map(|location| {
-                if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
-                    .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
-                let share = training_share(view, content, location.id)?;
-                if share == 0 || risk(view, content, location.id) > 0 { return None; }
-                route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), minutes, location.id))
-            }).min().map(|(_, _, location)| location)
-    })
+    *view.training_zone.get_or_init(|| training_zone_toward(view, content, None))
+}
+
+pub(super) fn boss_training_zone(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    let Some(boss) = standing_boss(view, content).filter(|boss| !boss.field) else { return training_zone(view, content); };
+    training_zone_toward(view, content, Some(content.runtime.floor_of(boss.location)))
+}
+
+fn training_zone_toward(view: &Deliberation, content: &Content, floor: Option<u8>) -> Option<LocationId> {
+    view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
+        .filter_map(|location| {
+            if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
+                .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
+            let share = training_share(view, content, location.id)?;
+            if share == 0 || risk(view, content, location.id) > 0 { return None; }
+            let away = floor.is_some_and(|floor| content.runtime.floor_of(location.id) != floor);
+            route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), away, minutes, location.id))
+        }).min().map(|(_, _, _, location)| location)
 }
 
 /// The furthest a person's search for ground to train on got before every known place failed it.
