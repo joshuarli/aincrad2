@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use a2_base::ids::{BossId, CommitmentId, PlayerId};
 use a2_base::time::{MINUTES_PER_DAY, SimTime};
-use a2_content::runtime::ChronicleName;
+use a2_content::runtime::{ChronicleName, CommitmentName};
 use a2_protocol::{Act, Proposal};
 use a2_sim::World;
 use a2_sim::state::{BreakReason, CPhase, OStatus};
@@ -35,6 +35,7 @@ struct Formed {
     minute: u32,
     boss: BossId,
     size: usize,
+    members: Vec<PlayerId>,
 }
 
 fn boss_of_commitment(world: &World, cache: &mut BTreeMap<u32, Option<BossId>>, id: CommitmentId) -> Option<BossId> {
@@ -145,7 +146,10 @@ fn main() -> Result<()> {
     let mut cleared: Vec<(u32, BossId)> = Vec::new();
     let mut left: BTreeMap<u32, usize> = BTreeMap::new();
     let mut refusals = BTreeMap::new();
+    let mut duty_minutes = BTreeMap::new();
     let mut cache: BTreeMap<u32, Option<BossId>> = BTreeMap::new();
+    let grace = content.runtime.commitment(CommitmentName::RaidSignUp)
+        .map(|kind| u32::from(content.commitment_kinds[kind].grace_minutes));
 
     for event in world.chronicle.held(..) {
         let Some(name) = content.runtime.chronicle_name(event.kind) else { continue };
@@ -170,7 +174,7 @@ fn main() -> Result<()> {
             ChronicleName::RaidFormed => {
                 let Some(commitment) = event.commitment else { continue };
                 let Some(boss) = boss_of_commitment(&world, &mut cache, commitment) else { continue };
-                formed.push(Formed { id: commitment.0, minute: event.time.0, boss, size: usize::try_from(event.value).unwrap_or(0) });
+                formed.push(Formed { id: commitment.0, minute: event.time.0, boss, size: usize::try_from(event.value).unwrap_or(0), members: event.actors.iter().copied().collect() });
             }
             ChronicleName::BossAttempt => {
                 let Ok(boss) = u16::try_from(event.value) else { continue };
@@ -188,6 +192,13 @@ fn main() -> Result<()> {
                 let (Some(call), [_, applicant, ..]) = (event.commitment, event.actors.as_slice()) else { continue };
                 if boss_of_commitment(&world, &mut cache, call).is_some() {
                     refusals.insert((call, *applicant), event.time.0);
+                }
+            }
+            ChronicleName::CommitmentKept | ChronicleName::CommitmentBroken
+            | ChronicleName::CommitmentWithdrawn | ChronicleName::CommitmentVoid => {
+                let (Some(call), Some(player)) = (event.commitment, event.actors.first()) else { continue };
+                if cache.get(&call.0).is_some_and(Option::is_some) {
+                    duty_minutes.entry((call, *player)).or_insert_with(Vec::new).push(event.time.0);
                 }
             }
             ChronicleName::TravelArrived => {
@@ -210,6 +221,10 @@ fn main() -> Result<()> {
         let entry = floors.entry(floor).or_insert_with(|| new_row(&row.boss));
         entry["announced"] = json!(entry["announced"].as_u64().unwrap_or(0) + 1);
         let call = world.standing.commitments.get(row.id as usize);
+        let duties: Vec<_> = call.iter().flat_map(|call| call.obligations.iter().map(|duty| {
+            json!({"player": duty.who, "status": format!("{:?}", duty.status),
+                "terminal_minutes": duty_minutes.get(&(call.id, duty.who))})
+        })).collect();
         let signup_requests: Vec<_> = requests.remove(&CommitmentId(row.id)).unwrap_or_default().into_iter().map(|message| {
             json!({
                 "applicant": message.from,
@@ -223,12 +238,16 @@ fn main() -> Result<()> {
             "commitment": row.id,
             "minute": row.minute,
             "start": row.start.as_ref().map(|window| window.0),
+            "end": call.as_ref().map(|call| call.window.end.0),
+            "scheduled_muster": call.as_ref().zip(grace).map(|(call, grace)| call.window.start.plus_minutes(grace).min(call.window.end).0),
+            "location": call.as_ref().and_then(|call| call.location),
             "phase": row.phase.as_ref().map(|phase| format!("{:?}", phase)),
             "organizer": call.as_ref().map(|call|call.created_by),
             "obligations": row.signed,
             "met": row.met,
             "noshow": row.noshow,
             "pending": row.pending,
+            "duties": duties,
             "signup_requests": signup_requests,
         }));
     }
@@ -236,7 +255,7 @@ fn main() -> Result<()> {
         let floor = floor_of(&row.boss).unwrap_or(0);
         let entry = floors.entry(floor).or_insert_with(|| new_row(&row.boss));
         entry["formed"] = json!(entry["formed"].as_u64().unwrap_or(0) + 1);
-        entry["calls"].as_array_mut().unwrap().push(json!({"formed": {"commitment": row.id, "minute": row.minute, "size": row.size}}));
+        entry["calls"].as_array_mut().unwrap().push(json!({"formed": {"commitment": row.id, "minute": row.minute, "size": row.size, "members": row.members}}));
     }
     for (_, boss) in &attempts {
         let floor = floor_of(boss).unwrap_or(0);
@@ -277,6 +296,8 @@ fn main() -> Result<()> {
     let traffic: Vec<Value> = wanted.iter().map(|(id, (name, floor))| json!({"location": name, "floor": floor, "distinct_arrivals": visitors.get(id).map(|set| set.len()).unwrap_or(0)})).collect();
     let report = json!({
         "day": day,
+        "seed": world.seed.to_string(),
+        "hash": a2_sim::world::hex(&world.hash()),
         "time": world.time.0,
         "run": args.get(1),
         "traffic": traffic,
