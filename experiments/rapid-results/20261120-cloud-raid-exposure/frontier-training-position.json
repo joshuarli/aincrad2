@@ -1,5 +1,5 @@
 {
-  "status": "diagnostic-pending",
+  "status": "select2-running",
   "seed603_call_trace": {
     "call": 1497714,
     "boss": 41,
@@ -25,6 +25,16 @@
   "hypothesis": "On Clear Boss training plans, prefer a reachable, safe hunting ground on the believed standing floor boss's floor over equal-XP-share ground elsewhere. This moves more near-qualified challengers up while they train, without paying less XP per qualifying win or inventing a route, prospect or notice. The trace did not prove existing training choices caused this specific call to fail.",
   "scope": "Only boss-goal best-training-zone binding; ordinary training, affordability, risk, recovery, authored level and roster size, consent, attendance, raid actions and resolvers unchanged.",
   "focused_check": {"command":["cargo","test","--locked","--release","-p","a2-agent","--lib"],"passed":511,"failed":0},
+  "diagnostic": {
+    "output": "/home/ubuntu/aincrad2-campaign/frontier-training-position-diagnostics",
+    "result": "All four continuations validated; candidate and control were hash-identical each day on 601 and 603. This checks compatibility, not native exposure or improvement.",
+    "slots": [
+      {"seed":601,"arm":"control","start_day":81,"peak_rss_kib":7336008,"cgroup_peak_bytes":8452493312},
+      {"seed":601,"arm":"candidate","start_day":81,"peak_rss_kib":7348692,"cgroup_peak_bytes":7543992320},
+      {"seed":603,"arm":"control","start_day":133,"peak_rss_kib":10294428,"cgroup_peak_bytes":10566066176},
+      {"seed":603,"arm":"candidate","start_day":133,"peak_rss_kib":10293228,"cgroup_peak_bytes":10567528448}
+    ]
+  },
   "selection": {
     "seeds": [601,603], "players": 10000, "floors": 35, "day_cap": 150,
     "workers": 1, "memory_gib": 22, "host_headroom_percent": 20, "disk_gib": 10, "slot_timeout_seconds": 7200,
