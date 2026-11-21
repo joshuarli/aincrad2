@@ -214,6 +214,57 @@ pub fn trace_view(view: &AgentView<'_>, content: &Content) -> DecisionTrace {
     }
 }
 
+#[derive(Serialize)]
+pub struct RaidReviewProbe {
+    pub selected_call_boss: Option<BossId>,
+    pub reachable: Option<ReachableRaidCall>,
+    pub first_gate_vetoes: Vec<(MethodId, ConsiderationId)>,
+    pub viable_methods: Vec<CandidateScore>,
+    pub retention: Option<RetentionScore>,
+    pub held_intention: Option<IntentionStatus>,
+    pub turn_in_sampled_view: Turn,
+}
+
+#[derive(Serialize)]
+pub struct ReachableRaidCall {
+    pub organizer: PlayerId,
+    pub location: LocationId,
+    pub minutes_to_start: u32,
+    pub travel_minutes: u32,
+    pub visible: bool,
+    pub friend: bool,
+}
+
+pub fn raid_review_probe(observation: &Observation, content: &Content, boss: BossId) -> RaidReviewProbe {
+    let view = AgentView::from_observation(observation);
+    let deliberation = Deliberation::new(&view, content);
+    let reachable = joinable_raid_meeting(&deliberation, content, boss).map(|(organizer, location)| {
+        let meeting = belief(&deliberation, content, FactName::RaidMeeting, u32::from(boss.0), organizer.0)
+            .expect("the selected call has a held start");
+        let start = u32::try_from(meeting.value).expect("the selected call has a valid start");
+        ReachableRaidCall {
+            organizer, location, minutes_to_start: start - now(&view).0,
+            travel_minutes: travel_minutes_view(&view, content, location).expect("the selected call is reachable"),
+            visible: view.here.players.iter().any(|player| player.player == organizer),
+            friend: view.relationships.is_friend(organizer),
+        }
+    });
+    let first_gate_vetoes = view.mind.goals.iter().filter(|goal| {
+        !content.is_retired(goal.kind) && content.runtime.goal_name(goal.kind) == Some(GoalName::ClearBoss)
+    }).flat_map(|goal| content.goals[goal.kind.index()].methods.iter().copied()).filter(|&id| !content.is_retired(id))
+        .filter_map(|id| content.methods[id.index()].considerations.iter()
+            .find(|term| weigh(&deliberation, content, term).refusal.is_some())
+            .map(|term| (id, term.consideration))).collect();
+    let trace = trace_view(&view, content);
+    RaidReviewProbe {
+        selected_call_boss: joinable_raid(&deliberation, content).map(|(id, _, _)| id),
+        reachable, first_gate_vetoes,
+        viable_methods: trace.methods.into_iter().filter(|method| method.allowed).collect(),
+        retention: trace.retention, held_intention: view.mind.intention.clone(),
+        turn_in_sampled_view: decide_view(&view, content),
+    }
+}
+
 /// Daily strategy changes are distinct from wake-level plan progress and recovery.
 pub fn review_view(view: &AgentView<'_>, content: &Content) -> MindStatus {
     review_with_cause_view(view, content).0

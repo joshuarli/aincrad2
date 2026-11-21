@@ -42,6 +42,7 @@ use craft::*;
 pub use craft::{missing_material, kept_for, materials_for, recipe_cost};
 pub use routes::{travel_minutes_view,boss_navigation_facts_view};
 pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
+pub use careers::raid_review_probe;
 pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
 pub use routes::{willing_to_party_view,can_announce_raid,standing_boss};

@@ -6,7 +6,8 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
-use a2_base::ids::{BossId, CommitmentId};
+use a2_base::ids::{BossId, CommitmentId, PlayerId};
+use a2_base::time::{MINUTES_PER_DAY, SimTime};
 use a2_content::runtime::ChronicleName;
 use a2_protocol::Proposal;
 use a2_sim::World;
@@ -46,11 +47,34 @@ fn boss_of_commitment(world: &World, cache: &mut BTreeMap<u32, Option<BossId>>, 
     answer
 }
 
+fn trace_player(root: &Path, day: u32, player: PlayerId, minute: SimTime) -> Result<()> {
+    let next = day.checked_add(1).and_then(|d| d.checked_mul(MINUTES_PER_DAY)).ok_or("trace day overflows")?;
+    if !(next - MINUTES_PER_DAY..next).contains(&minute.0) { return Err("trace minute is outside DAY".into()); }
+    let expected = storage::restore_day_for_timing(root, day + 1)?.hash();
+    let mut world = storage::restore_day_for_timing(root, day)?;
+    if world.barrier_enabled() || player.index() >= world.players.len() { return Err("trace needs a valid player in a serial run".into()); }
+    world.validate_invariants()?;
+    world.trace_player = Some(player);
+    world.run_until(SimTime(next));
+    world.validate_invariants()?;
+    if world.hash() != expected { return Err("trace does not reproduce the saved next day".into()); }
+    let rows: Vec<_> = world.traces.iter().filter(|record| record.time == minute).map(|record| json!({
+        "scoring": record.trace, "turn": record.turn, "report": record.report,
+    })).collect();
+    println!("{}", json!({"day": day, "minute": minute, "player": player, "validated_next_day": true,
+        "next_day_hash": a2_sim::world::hex(&expected), "proposal_threshold": world.content.tuning.proposal_threshold, "rows": rows}));
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
-    if args.len() != 3 { return Err("usage: raid_funnel RUN_DIR DAY".into()); }
+    if !matches!(args.len(), 3 | 6) { return Err("usage: raid_funnel RUN_DIR DAY [--trace-player PLAYER MINUTE]".into()); }
     let root = Path::new(&args[1]);
     let day: u32 = args[2].parse().map_err(|_| "day must be a number")?;
+    if args.len() == 6 {
+        if args[3] != "--trace-player" { return Err("expected --trace-player PLAYER MINUTE".into()); }
+        return trace_player(root, day, PlayerId(args[4].parse()?), SimTime(args[5].parse()?));
+    }
     let world = storage::restore_day_for_timing(root, day)?;
     world.validate_invariants()?;
     let content = &world.content;
@@ -71,6 +95,7 @@ fn main() -> Result<()> {
     let mut attempts: Vec<(u32, BossId)> = Vec::new();
     let mut cleared: Vec<(u32, BossId)> = Vec::new();
     let mut left: BTreeMap<u32, usize> = BTreeMap::new();
+    let mut refusals = BTreeMap::new();
     let mut cache: BTreeMap<u32, Option<BossId>> = BTreeMap::new();
 
     for event in world.chronicle.held(..) {
@@ -110,6 +135,12 @@ fn main() -> Result<()> {
                 let Some(commitment) = event.commitment else { continue };
                 *left.entry(commitment.0).or_default() += 1;
             }
+            ChronicleName::CommitmentRefused => {
+                let (Some(call), [_, applicant, ..]) = (event.commitment, event.actors.as_slice()) else { continue };
+                if boss_of_commitment(&world, &mut cache, call).is_some() {
+                    refusals.insert((call, *applicant), event.time.0);
+                }
+            }
             ChronicleName::TravelArrived => {
                 if let Some(actor) = event.actors.first() {
                     if wanted.contains_key(&event.location.0) { visitors.entry(event.location.0).or_default().insert(actor.0); }
@@ -120,19 +151,36 @@ fn main() -> Result<()> {
     }
 
     let mut floors: BTreeMap<u8, Value> = BTreeMap::new();
+    let mut requests = BTreeMap::<_, Vec<_>>::new();
+    for message in &world.standing.messages {
+        if cache.get(&message.commitment.0).is_none_or(Option::is_none) { continue; }
+        requests.entry(message.commitment).or_default().push(message);
+    }
     for row in &announced {
         let floor = floor_of(&row.boss).unwrap_or(0);
         let entry = floors.entry(floor).or_insert_with(|| new_row(&row.boss));
         entry["announced"] = json!(entry["announced"].as_u64().unwrap_or(0) + 1);
+        let call = world.standing.commitments.get(row.id as usize);
+        let signup_requests: Vec<_> = requests.remove(&CommitmentId(row.id)).unwrap_or_default().into_iter().map(|message| {
+            json!({
+                "applicant": message.from,
+                "minute": message.created.0,
+                "refused_at": refusals.get(&(message.commitment, message.from)),
+                "signed": call.as_ref().is_some_and(|call| call.obligations.iter().any(|o| o.who == message.from)),
+                "read": message.read,
+            })
+        }).collect();
         entry["calls"].as_array_mut().unwrap().push(json!({
             "commitment": row.id,
             "minute": row.minute,
             "start": row.start.as_ref().map(|window| window.0),
             "phase": row.phase.as_ref().map(|phase| format!("{:?}", phase)),
+            "organizer": call.as_ref().map(|call|call.created_by),
             "obligations": row.signed,
             "met": row.met,
             "noshow": row.noshow,
             "pending": row.pending,
+            "signup_requests": signup_requests,
         }));
     }
     for row in &formed {
