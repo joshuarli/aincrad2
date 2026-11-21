@@ -1,0 +1,121 @@
+{
+  "id": "local-board-signup",
+  "status": "selection-rejected",
+  "base": "17326ad8c",
+  "exposure": {
+    "reply_replay": "raid-call-replay-603.json",
+    "local_examples": [
+      {"minute": 201600, "player": 2925, "level": 27, "believed_boss": 20},
+      {"minute": 202260, "player": 7793, "level": 25, "believed_boss": 20}
+    ],
+    "verdict": "Neither zero-signature call had an eligible applicant in the organizer's view. Four requests were severely underlevel; the same unseen applicant sent the two high-utility requests. Lowering utility cannot rescue these calls. In the late two-day sample at least two level-qualified scouts/brokers held local boss-41 calls yet did not see the settled organizer and had stale standing-boss beliefs. This points to local matching, not weakening an organizer's eligibility or consent. Repeated samples are not independent actors, and the audit has not shown a candidate muster."
+  },
+  "hypothesis": "A participant who already knows a local upcoming raid notice can look for its organizer in local attention and make the ordinary in-person signup offer if personally qualified for the called boss. The offer is not restricted to the Frontliner career or to the actor's current standing-boss goal. A known fallen boss, unknown room, trust, recovery, proposal, reply, attendance and combat rules retain their roles.",
+  "distinction": "A bounded local conversation from information already held; no new information transmission, calls, goals, remote acceptance, wake rule, altered signatory level, relaxed consent or muster rules. A dated notice never reveals an absent organizer.",
+  "inputs": {
+    "profile": "release",
+    "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+    "baseline_binary_sha256": "75236b10e839e3606154ce72cf6e29a327628ca9261161c6f153fedabf84ed04",
+    "candidate_binary_sha256": "f44e4f292618b907cff1d2d9bfac73530ce06491ac1b1f7408cada7a45eccb13",
+    "candidate_patch_sha256": "b8f9162925b575773f355d5047e12507cfa61e870262b9de9975bfb95597eb51",
+    "candidate_archive": {"branch": "devin/1795243695-local-board-signup-rejected", "commit": "5b178cffae6b43c027a26f687ac9452cecec8ef3", "merge": false}
+  },
+  "diagnostics": {
+    "fresh_two_day_columns": ["seed", "arm", "signup_requests", "musters", "attempts", "clears", "deaths"],
+    "fresh_two_day_300_players_floor_1": [
+      [601, "baseline", 57, 0, 0, 0, 0],
+      [601, "candidate", 116, 1, 1, 1, 0],
+      [603, "baseline", 53, 1, 1, 1, 1],
+      [603, "candidate", 142, 2, 1, 0, 2]
+    ],
+    "late_seed_603_day_140_to_142": {
+      "checkpoint_hash": "7c81d382d74d5fd5f1bb7ea67286479ae8e5383a2fabee8175687ab721ef9c9c",
+      "baseline": {"passed_signup_requests": 0, "musters": 0, "attempts": 0, "deaths": 47, "valid": true, "peak_rss_kib": 10319864, "cgroup_peak_bytes": 10651222016},
+      "candidate": {"passed_signup_requests": 2, "musters": 0, "attempts": 0, "deaths": 37, "valid": true, "peak_rss_kib": 10323316, "cgroup_peak_bytes": 10652057600},
+      "interpretation": "The control reproduces both stored daily hashes; the candidate adds actual signup requests on floor 22 but does not demonstrate signatures, muster or an attempt in this window. The fresh two-seed exposure established that the change can reach muster; it is not frontier selection evidence."
+    }
+  },
+  "native_slots": [
+    {
+      "id": "frontier-r1-s601-baseline",
+      "day": 150,
+      "clears": 25,
+      "deaths": 2743,
+      "invariant_error": null,
+      "floor22": {"clear_day": 84, "calls": 5, "requests": 5, "accepted": 4, "musters": 1, "attempts": 1, "invalid_params_signup_refusals": 5, "too_few_signed": 3},
+      "final_hash": "4c87cc0ca99fc88ff61f6181ebc8cce201e1a018a29faba50da121e156dc9d8e",
+      "metrics_sha256": "4cf1bf6c745b417e844c2fb7fe5e3c4cb53b46a2e1f2676723dcfc59f339e831",
+      "peak_rss_including_metrics_kib": 19054408,
+      "cgroup_peak_bytes": 20067323904,
+      "min_host_available_bytes": 11823755264,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3874.9086842536926
+    },
+    {
+      "id": "frontier-r1-s601-candidate",
+      "day": 150,
+      "clears": 22,
+      "deaths": 2854,
+      "invariant_error": null,
+      "floor22": {"clear_day": 117, "calls": 35, "requests": 43, "accepted": 15, "musters": 1, "attempts": 1, "invalid_params_signup_refusals": 47, "too_few_signed": 34},
+      "max_clear_day_delay_floors_1_to_20": 2,
+      "final_hash": "2e0c5a76becb4c843ce6abca6ac68abf586728117ec44a54b0fae543a88dd94e",
+      "metrics_sha256": "4d3b0d0407d784d6b58f83c665e57830c3e64bed8d0201ca4fc6f625338fdd9f",
+      "peak_rss_including_metrics_kib": 18605956,
+      "cgroup_peak_bytes": 19561054208,
+      "min_host_available_bytes": 12271005696,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3891.1102328300476
+    },
+    {
+      "id": "frontier-r1-s603-candidate",
+      "day": 150,
+      "clears": 25,
+      "deaths": 2807,
+      "invariant_error": null,
+      "floor22": {"clear_day": 107, "calls": 5, "requests": 13, "accepted": 7, "musters": 2, "attempts": 1, "invalid_params_signup_refusals": 18, "too_few_signed": 3},
+      "max_clear_day_delay_floors_1_to_20": 1,
+      "final_hash": "28865a6504858d12a32b4e657d3f1aa4fefc3f724d839919d9e513e2c15bd51d",
+      "metrics_sha256": "b094fda78d77240fe2a9243467f9bb0ccd4908e6882f5fa38a4f8431b73338e4",
+      "peak_rss_including_metrics_kib": 18521940,
+      "cgroup_peak_bytes": 19565789184,
+      "min_host_available_bytes": 12268118016,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3777.139159679413
+    },
+    {
+      "id": "frontier-r1-s603-baseline",
+      "day": 150,
+      "clears": 21,
+      "deaths": 2723,
+      "invariant_error": null,
+      "floor22": {"clear_day": null, "calls": 34, "requests": 18, "accepted": 1, "musters": 0, "attempts": 0, "invalid_params_signup_refusals": 3, "too_few_signed": 33},
+      "final_hash": "bfea5ac1c1d6273d83b39270511c7deefd093cf23faf0f33dbd0255e4a471fa7",
+      "metrics_sha256": "e1d2598b7ca777ae94b23bb8093a04b59f70a6be40d623625fe2db60d327a200",
+      "peak_rss_including_metrics_kib": 18380052,
+      "cgroup_peak_bytes": 19381669888,
+      "min_host_available_bytes": 12443590656,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3966.385793685913
+    }
+  ],
+  "verdict": "Reject. Seed 603 meets the local useful effect (+6 accepted signups, +2 musters, +1 attempt, floor 22 clear on day 107 vs uncleared); the pair gains one net floor. Seed 601 breaches the declared single-seed loss guardrail (22 vs 25, limit minus one). Its floor-22 clear is delayed 33 days even with more acceptances, and too-few-signed musters rise from 3 to 34. Early clear-day and mortality bounds hold, and all four inputs complete without invariant errors, OOM kills or swap growth. Do not expand select-4/8, confirm, or adopt.",
+  "followup": "Prefer a per-call signature-concentration diagnostic on seed 601 over broadening local signup. The screen aggregates establish the loss stage, not whether overlapping calls, repeat requests, or different eligible rosters caused it. An identity-compatible saved seed 601 near floor 21 is not retained. No further native jobs have been authorized by the rejected arm.",
+  "selection": {
+    "seeds": ["601", "603"],
+    "players": 10000,
+    "floors": 35,
+    "day_cap": 150,
+    "one_slot": true,
+    "workers": 1,
+    "memory_max_bytes": 23622320128,
+    "timeout_seconds_per_slot": 7200,
+    "minimum_useful_effect": "On seed 603's floor 22, at least +2 actual accepted signups and at least +1 actual muster and attempt versus control. Across the pair, at least +1 net floor cleared by cap and no seed loses more than one floor.",
+    "regressions": "Both arms complete with valid metrics, no invariant error/crash/overflow; no paired floor 1–20 delay of 5 days or more; every candidate has at least 2,000 deaths and no more than its control +500. No forced recovery exit or subjective violation.",
+    "stop": "Do not expand to select-4/8 if the useful effect or any guardrail misses. Extra offers or refused requests are not useful effect. If it passes, expand to the recorded 4/8-seed stages then verify against unused confirmation seeds and paired 10/20-floor regressions before adoption."
+  }
+}

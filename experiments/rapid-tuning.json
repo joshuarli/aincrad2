@@ -37,21 +37,17 @@
     ],
     "previous_wave": "experiments/rapid-results/20261112-resume",
     "current": {
-      "phase": "cloud-frontier-reply-attribution",
+      "phase": "cloud-local-board-signup-rejected",
       "accepted_revision": null,
       "accepted_identity_file": null,
       "long_lived_anchor_identity_file": null,
-      "experiment_id": "cloud-raid-exposure",
-      "bench_output": "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603",
+      "experiment_id": "local-board-signup",
+      "bench_output": "/home/ubuntu/aincrad2-campaign/raid-reply-native-select2",
       "pending_jobs": [],
-      "last_verdict": "Seed 603 floor-22 calls had 18 requests, one acceptance and zero musters. The day 140–142 continuation matched both daily hashes but observed zero new signup requests. The only reply replayed at its actual wake was below threshold on a call with too few total applicants. No mechanism or selection qualified. See experiments/rapid-results/20261120-cloud-raid-exposure/late-frontier-603.json.",
-      "next_action": "Inspect the exact request clocks of floor-22 calls with three applicants and zero signatures. Audit their live reply terms and local eligibility from the retained floor-21 checkpoint (minute 157490); the ordinary full-run trace loader hit the 22 GiB cap, so use a bounded single-world restore rather than rerunning that loader. Do not launch native selection unless at least one distinct mechanism has evidence beyond changed refusal counts.",
-      "next_command": [
-        "jq",
-        ".floors[\"22\"].calls[] | select(.commitment == 1536943 or .commitment == 1569119)",
-        "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603/funnel-organizer.json"
-      ],
-      "wall_timeout_seconds": 60,
+      "last_verdict": "Local-board signup is rejected: seed 603 gets two floor-22 musters, one attempt and a clear where control gets none, but seed 601 loses three floors by day 150 (allowed loss one). All native slots are complete. See experiments/rapid-results/20261120-cloud-raid-exposure/local-board-signup-plan.json.",
+      "next_action": "Do not screen this arm again. Decide whether to pursue concentration of eligible signatures on one call; first obtain a matched seed-601 floor-21 checkpoint and compare exact request, acceptance and attendance windows. A new saved diagnostic and its disk/time budget must be declared before launch.",
+      "next_command": null,
+      "wall_timeout_seconds": null,
       "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
     },
     "continuation": "A 60-minute wave, completed pilot, rejected arm or per-experiment timeout causes a recorded decision and next useful action, not campaign winddown. Park only unavailable checks. Checkpoints support the next invocation; they do not restart a terminated cloud agent."
