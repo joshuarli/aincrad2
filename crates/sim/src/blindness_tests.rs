@@ -413,10 +413,8 @@ fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
     });
 }
 
-/// A raid call is posted where its company musters: whoever stands there reads it, and whoever is
-/// elsewhere has no way to know of it.
 #[test]
-fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
+fn raid_board_is_read_at_the_muster_but_not_at_a_non_hub() {
     use a2_content::runtime::FactName;
     let (reader,stranger)=(PlayerId(2),PlayerId(3));
     let mut world=town_world();
@@ -436,6 +434,66 @@ fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
     assert_eq!(held(&world,reader,FactName::RaidMeetingLocation),Some(i32::from(town.0)));
     assert_eq!(held(&world,stranger,FactName::RaidMeeting),None);
     assert_eq!(held(&world,stranger,FactName::RaidMeetingLocation),None);
+}
+
+#[test]
+fn raid_board_at_the_previous_gate_posts_live_floor_boss_calls() {
+    use a2_content::runtime::FactName;
+    let mut world=town_world();
+    let (caller,lower,far,later)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));
+    let gate=|floor|world.content.floor_hub(floor).unwrap();
+    let (far_hub,lower_hub,muster)=(gate(1),gate(2),gate(3));
+    let floor=world.content.floors.iter().position(|floor|floor.number==3).unwrap();
+    let boss=world.content.floors[floor].boss.unwrap();
+    world.floors[floor].opened=Some(crate::state::Opening {at:world.time,by:Some(caller)});
+    world.floors[floor-1].opened=Some(crate::state::Opening {at:world.time,by:Some(caller)});
+    world.players[caller.index()].body.location=muster;
+    world.players[lower.index()].body.location=lower_hub;
+    world.players[far.index()].body.location=far_hub;
+    world.players[later.index()].body.location=lower_hub;
+    let window=a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)};
+    world.announce_raid(caller,boss,muster,window.clone()).unwrap();
+    let held=|world:&World,person,name|world.knowledge_of(person,&crate::FactKey {
+        kind:world.content.runtime.fact(name).unwrap(),a:u32::from(boss.0),b:caller.0
+    }).map(|belief|belief.value);
+    assert_eq!(held(&world,lower,FactName::RaidMeeting),None);
+    world.read_raid_board(lower);
+    world.read_raid_board(far);
+    assert_eq!(held(&world,lower,FactName::RaidMeeting),Some(600));
+    assert_eq!(held(&world,lower,FactName::RaidMeetingLocation),Some(i32::from(muster.0)));
+    assert_eq!(held(&world,far,FactName::RaidMeeting),None);
+    world.time=window.start;
+    world.read_raid_board(later);
+    assert_eq!(held(&world,later,FactName::RaidMeeting),None);
+}
+
+#[test]
+fn raid_board_does_not_mirror_field_boss_calls_or_meetings_away_from_the_gate() {
+    use a2_content::runtime::FactName;
+    for field in [false,true] {
+        let mut world=town_world();
+        let (caller,lower,local)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        let floor=world.content.floors.iter().position(|floor|floor.number==3).unwrap();
+        let hub=world.content.floor_hub(3).unwrap();
+        let boss=if field {world.content.bosses.iter().find(|boss|boss.field&&world.content.runtime.floor_of(boss.location)==3).unwrap().id}
+            else {world.content.floors[floor].boss.unwrap()};
+        let muster=if field {hub} else {
+            let at=world.content.floors[floor].locations.iter().copied().find(|&at|at!=hub).unwrap();
+            std::sync::Arc::make_mut(&mut world.content).locations[at.index()].safe=true;
+            at
+        };
+        world.floors[floor].opened=Some(crate::state::Opening {at:world.time,by:Some(caller)});
+        world.floors[floor-1].opened=Some(crate::state::Opening {at:world.time,by:Some(caller)});
+        world.players[caller.index()].body.location=muster;
+        world.players[lower.index()].body.location=world.content.floor_hub(2).unwrap();
+        world.players[local.index()].body.location=muster;
+        world.announce_raid(caller,boss,muster,a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)}).unwrap();
+        world.read_raid_board(lower);
+        world.read_raid_board(local);
+        let key=crate::FactKey {kind:world.content.runtime.fact(FactName::RaidMeetingLocation).unwrap(),a:u32::from(boss.0),b:caller.0};
+        assert!(world.knowledge_of(lower,&key).is_none());
+        assert_eq!(world.knowledge_of(local,&key).map(|held|held.value),Some(i32::from(muster.0)));
+    }
 }
 
 #[test]

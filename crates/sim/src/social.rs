@@ -790,12 +790,17 @@ impl World {
 
     pub(crate) fn read_raid_board(&mut self,player:PlayerId) {
         let location=self.players[player.index()].body.location;
+        let next_floor=self.content.runtime.floor_of(location).checked_add(1).filter(|floor|
+            self.content.floor_hub(floor-1)==Some(location));
         let mut posted:Vec<(BossId,PlayerId)>=Vec::new();let mut first_call_of:BTreeMap<(BossId,PlayerId),(a2_base::SimTime,Option<LocationId>)>=BTreeMap::new();
         self.live_commitments.refresh_raid_calls(&self.standing.commitments);
         for call in self.live_commitments.raid_calls(&self.standing.commitments).filter(|call|call.phase==CPhase::Open) {
             let Proposal::RaidSignup {boss}=call.proposal else {continue;};
             first_call_of.entry((boss,call.created_by)).or_insert((call.window.start,call.location));
-            if call.location==Some(location) {posted.push((boss,call.created_by));}
+            let across_gate=call.window.start>self.time&&!self.content.bosses[boss.index()].field&&next_floor.is_some_and(|floor|
+                self.content.floors.iter().any(|built|built.number==floor&&built.boss==Some(boss))
+                && call.location.is_some_and(|at|self.content.hub_travel_fee(location,at).is_some()));
+            if call.location==Some(location)||across_gate {posted.push((boss,call.created_by));}
         }
         if posted.is_empty() {return;}
         let kinds=[FactName::RaidMeeting,FactName::RaidMeetingLocation].map(|name|self.content.runtime.fact(name).expect("raid fact kind exists"));
