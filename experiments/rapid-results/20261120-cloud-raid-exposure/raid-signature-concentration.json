@@ -1,0 +1,25 @@
+{
+  "status": "saved-diagnostic-running",
+  "previous_selection": "local-board-signup-plan.json",
+  "question": "Did seed 601 distribute signatures across overlapping calls, fail to recruit an attainable roster, or lose otherwise viable members at the deadline?",
+  "initial_evidence": "The rejected arm recorded 34 too-few-signed and zero too-few-present floor-22 musters in seed 601. All 34 failed calls had enough authored-level living players globally by roster-could-form; only 25 unsigned eligible caller-location observations were counted across them. These aggregates do not establish which players were available, knew about the same call, or could attend before the deadline.",
+  "saved_slots": [
+    {
+      "id": "raid-signatures-s601-baseline",
+      "binary_sha256": "75236b10e839e3606154ce72cf6e29a327628ca9261161c6f153fedabf84ed04",
+      "metrics_sha256": "7af7495ff48fa03b324815ae8ceb326a276a0c6d5e876a916a64655ebd229820",
+      "final_hash": "8bcdc3ce6fdb660f842900e10dc4946e9b87d437fa7450cb41508d3c6d9ababf",
+      "floor21": {"minute": 115733, "hash": "b0f1216482cc3b7f833660ec216c72d1fbb7e9a19e68c77e216c4d39548cf19b", "checkpoint": "b45f2a215f5ad2fa11425bd90b94640e55a8476b82871151b749cbfcadd67150"},
+      "day": 90,
+      "invariant_error": null,
+      "floor22": {"clear_day": 84, "calls": 5, "requests": 5, "accepted": 4, "musters": 1, "attempts": 1, "too_few_signed": 3},
+      "peak_rss_including_metrics_kib": 12562604,
+      "cgroup_peak_bytes": 22009331712,
+      "min_host_available_bytes": 18724405248,
+      "lowest_free_disk_bytes": 89818226688,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 2793.501455307007
+    }
+  ]
+}
