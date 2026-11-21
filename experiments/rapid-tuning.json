@@ -37,16 +37,16 @@
     ],
     "previous_wave": "experiments/rapid-results/20261112-resume",
     "current": {
-      "phase": "cloud-raid-signature-concentration-diagnostic",
+      "phase": "cloud-raid-repeated-roster-reply-attribution",
       "accepted_revision": null,
       "accepted_identity_file": null,
       "long_lived_anchor_identity_file": null,
       "experiment_id": "raid-signature-concentration-diagnostic",
       "bench_output": "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline",
-      "pending_jobs": ["raid-signatures-s601-rejected-arm", "raid-signatures-s603-rejected-arm", "raid-signature-reports"],
+      "pending_jobs": ["raid-signatures-s601-reciprocal-call-replay"],
       "last_verdict": "Local-board signup is rejected: seed 603 gets two floor-22 musters, one attempt and a clear where control gets none, but seed 601 loses three floors by day 150 (allowed loss one). All native slots are complete. See experiments/rapid-results/20261120-cloud-raid-exposure/local-board-signup-plan.json.",
-      "next_action": "Save the matched seed-601 baseline through day 90 and the archived arm through days 119 and 109 on seeds 601 and 603. Keep day zero, floor/final checkpoints and narrow daily windows for continuation. Reserve 22 GiB RAM, 20% host headroom, and 20 GiB free disk in addition to the 40 GiB saved-run estimate for each slot. Run one native job at a time. Compare per-call signatures and attendance; the previous --screen outputs have no chronicle. This is diagnosis, not another selection of the rejected arm.",
-      "next_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-signature-saved-queue.py"],
+      "next_action": "Replay the seven repeated two-person calls plus the formed control on the archived seed-601 arm. Compare exact local eligibility, utility and reply failures for rejected third applicants. Select no successor from signature counts alone.",
+      "next_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-signature-replay.py"],
       "report_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-signature-reports.py"],
       "report_wall_timeout_seconds_per_slot": 1800,
       "evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/raid-signature-concentration.json",
@@ -64,7 +64,7 @@
           "argv": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "603", "--timeout-seconds", "7200", "--bundle", "/home/ubuntu/aincrad2-campaign/raid-reply-local-board-release", "--output", "/home/ubuntu/aincrad2-campaign/raid-signatures-s603-rejected-arm", "--days", "109", "--retain-from", "99"]
         }
       ],
-      "wall_timeout_seconds": 7200,
+      "wall_timeout_seconds": 2400,
       "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
     },
     "continuation": "A 60-minute wave, completed pilot, rejected arm or per-experiment timeout causes a recorded decision and next useful action, not campaign winddown. Park only unavailable checks. Checkpoints support the next invocation; they do not restart a terminated cloud agent."

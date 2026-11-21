@@ -1,5 +1,5 @@
 {
-  "status": "saved-diagnostic-running",
+  "status": "saved-diagnostic-joined-awaiting-reply-attribution",
   "previous_selection": "local-board-signup-plan.json",
   "question": "Did seed 601 distribute signatures across overlapping calls, fail to recruit an attainable roster, or lose otherwise viable members at the deadline?",
   "initial_evidence": "The rejected arm recorded 34 too-few-signed and zero too-few-present floor-22 musters in seed 601. All 34 failed calls had enough authored-level living players globally by roster-could-form; only 25 unsigned eligible caller-location observations were counted across them. These aggregates do not establish which players were available, knew about the same call, or could attend before the deadline.",
@@ -9,17 +9,279 @@
       "binary_sha256": "75236b10e839e3606154ce72cf6e29a327628ca9261161c6f153fedabf84ed04",
       "metrics_sha256": "7af7495ff48fa03b324815ae8ceb326a276a0c6d5e876a916a64655ebd229820",
       "final_hash": "8bcdc3ce6fdb660f842900e10dc4946e9b87d437fa7450cb41508d3c6d9ababf",
-      "floor21": {"minute": 115733, "hash": "b0f1216482cc3b7f833660ec216c72d1fbb7e9a19e68c77e216c4d39548cf19b", "checkpoint": "b45f2a215f5ad2fa11425bd90b94640e55a8476b82871151b749cbfcadd67150"},
+      "floor21": {
+        "minute": 115733,
+        "hash": "b0f1216482cc3b7f833660ec216c72d1fbb7e9a19e68c77e216c4d39548cf19b",
+        "checkpoint": "b45f2a215f5ad2fa11425bd90b94640e55a8476b82871151b749cbfcadd67150"
+      },
       "day": 90,
       "invariant_error": null,
-      "floor22": {"clear_day": 84, "calls": 5, "requests": 5, "accepted": 4, "musters": 1, "attempts": 1, "too_few_signed": 3},
+      "floor22": {
+        "clear_day": 84,
+        "calls": 5,
+        "requests": 5,
+        "accepted": 4,
+        "musters": 1,
+        "attempts": 1,
+        "too_few_signed": 3,
+        "too_few_present": 0,
+        "explicit_refusals": 1
+      },
       "peak_rss_including_metrics_kib": 12562604,
       "cgroup_peak_bytes": 22009331712,
       "min_host_available_bytes": 18724405248,
       "lowest_free_disk_bytes": 89818226688,
       "oom_kills": 0,
       "swap_growth_bytes": 0,
-      "wall_seconds": 2793.501455307007
+      "wall_seconds": 2793.501455307007,
+      "join": {
+        "path": "/home/ubuntu/aincrad2-campaign/raid-signature-reports/s601-baseline-join.json",
+        "sha256": "1e0fe5ed71b8a699c0aaf0ed1a99cfc927efde7ab00cd5353b875618b53e0f73",
+        "checkpoint_hash": "50172e57e9c208ec1f31b9e276f8b5800e5c2ca5ae69423e55fd784f86eabfbd",
+        "peak_rss_kib": 7414864,
+        "obligations_including_organizer": {
+          "1": 2,
+          "2": 2,
+          "3": 1
+        },
+        "failed_call_signer_outcomes": {
+          "Met": 2
+        },
+        "overlapping_signup_window_pairs": [
+          [
+            1113683,
+            1115836
+          ]
+        ],
+        "overlapping_pairs_with_both_calls_signed": [],
+        "unattributed_requests": 0
+      },
+      "replay": {
+        "checkpoint_hash": "7d602ed4e43bb84d97b050d02ff3964f838e00cb068fa93e94cf9a8494590e11",
+        "days": [
+          [
+            84,
+            "b3efff8f5217f587eaeaa4650b80d37f2e8728aa2a43028b22766c8b4ae1f262"
+          ],
+          [
+            85,
+            "e858a33a6689f30bd43bab8fa8daa0656d29988e150e4c1af3fb378d6ab21f81"
+          ]
+        ],
+        "peak_rss_kib": 7344252
+      },
+      "calls": [
+        [1105741,2,117483,118203,118263,[[2,"Met",[118263]],[11,"Met",[118263]]],[]],
+        [1113683,1803,118260,118980,119040,[[1803,"Met",[119040]],[2,"Met",[119040]]],[]],
+        [1115836,11,118593,119283,119343,[[11,"Met",[119343]]],[]],
+        [1123068,2,119283,120003,120063,[[2,"Met",[120063]],[1803,"Met",[120063]],[11,"Met",[120063]]],[2,11,1803]],
+        [1131403,5399,120134,120854,120914,[[5399,"Void",[120363]]],[]]
+      ]
+    },
+    {
+      "id": "raid-signatures-s601-rejected-arm",
+      "binary_sha256": "f44e4f292618b907cff1d2d9bfac73530ce06491ac1b1f7408cada7a45eccb13",
+      "metrics_sha256": "1a8f6b01f32f2206ba915916e509a2bc859eb6f1db0e398d631152becc34d9c0",
+      "final_hash": "b46dc09650e99b3054fb4dead49684b1349cc8410ee42d42a5d53ada1c6b7c8e",
+      "floor21": {
+        "minute": 117351,
+        "hash": "02fd53146a2b6d7585d9c107d5ed31cb72af81905831b157fa496e4f1c1436a9",
+        "checkpoint": "12e0a3f29da7957b68a9e2606258156bfb724707e67baa4fb2137e026fd2a578"
+      },
+      "day": 119,
+      "invariant_error": null,
+      "floor22": {
+        "clear_day": 117,
+        "calls": 35,
+        "requests": 43,
+        "accepted": 15,
+        "musters": 1,
+        "attempts": 1,
+        "too_few_signed": 34,
+        "too_few_present": 0,
+        "explicit_refusals": 23
+      },
+      "peak_rss_including_metrics_kib": 15058300,
+      "cgroup_peak_bytes": 23622320128,
+      "min_host_available_bytes": 15966674944,
+      "lowest_free_disk_bytes": 81312636928,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3731.403771162033,
+      "join": {
+        "path": "/home/ubuntu/aincrad2-campaign/raid-signature-reports/s601-rejected-arm-join.json",
+        "sha256": "fb711fa773639d57647236d475c1e1751f4597a73e896fb1fce3d94a78df6c1b",
+        "checkpoint_hash": "c5dd05e15275292708bcb3a9df24a15ce978be5dee35b1f05d6e67c98eb2e633",
+        "peak_rss_kib": 9054844,
+        "obligations_including_organizer": {
+          "1": 21,
+          "2": 13,
+          "3": 1
+        },
+        "failed_call_signer_outcomes": {
+          "Met": 11,
+          "Broken(NoShow)": 1,
+          "Withdrawn": 1
+        },
+        "overlapping_signup_window_pairs": [
+          [
+            1357274,
+            1358059
+          ],
+          [
+            1357274,
+            1358170
+          ],
+          [
+            1358059,
+            1358170
+          ],
+          [
+            1367312,
+            1367912
+          ],
+          [
+            1410019,
+            1410024
+          ],
+          [
+            1511562,
+            1511961
+          ]
+        ],
+        "overlapping_pairs_with_both_calls_signed": [],
+        "unattributed_requests": 5
+      },
+      "replay": {
+        "checkpoint_hash": "557bae6e82ebefdeb60d9f04131de31f44efe0b86177f60ff88110a011c70e35",
+        "days": [
+          [
+            116,
+            "0e95350cc4c891ed931eedd0647d577ea80084820c025d1308bd132a131bd448"
+          ],
+          [
+            117,
+            "0fa3e2a7a1ead47a57e8d4880733019571861685494586b7623ebb2178273af2"
+          ]
+        ],
+        "peak_rss_kib": 9020824
+      },
+      "calls": [
+        [1098727,3032,120604,121324,121384,[[3032,"Broken(NoShow)",[121384]]],[]],
+        [1108433,3032,121714,122434,122494,[[3032,"Met",[122494]]],[]],
+        [1119387,3032,122824,123514,123574,[[3032,"Met",[123574]]],[]],
+        [1126875,8645,123601,124321,124381,[[8645,"Broken(NoShow)",[124381]],[3032,"Met",[124381]]],[]],
+        [1136490,3032,124681,125401,125461,[[3032,"Met",[125461]]],[]],
+        [1146882,3032,125791,126481,126541,[[3032,"Broken(NoShow)",[126541]]],[]],
+        [1305995,2033,142300,143020,143080,[[2033,"Broken(NoShow)",[143080]]],[]],
+        [1320296,2033,143855,144575,144635,[[2033,"Broken(NoShow)",[144635]]],[]],
+        [1338961,2033,145860,146580,146640,[[2033,"Met",[146640]]],[]],
+        [1349461,2033,146970,147660,147720,[[2033,"Met",[147720]],[5659,"Broken(NoShow)",[147720]]],[]],
+        [1357274,9516,147835,148555,148615,[[9516,"Met",[148615]],[5659,"Met",[148615]]],[]],
+        [1358059,2033,147930,148650,148710,[[2033,"Met",[148710]]],[]],
+        [1358170,11,147950,148670,148730,[[11,"Met",[148730]]],[]],
+        [1367312,5659,148945,149635,149695,[[5659,"Broken(NoShow)",[149695]],[11,"Met",[149695]]],[]],
+        [1367912,2033,149010,149730,149790,[[2033,"Met",[149790]]],[]],
+        [1379555,2033,150090,150810,150870,[[2033,"Met",[150870]],[11,"Met",[150870]]],[]],
+        [1390131,11,151050,151740,151800,[[11,"Met",[151800]],[2033,"Met",[151800]]],[]],
+        [1400232,2033,152130,152820,152880,[[2033,"Met",[152880]],[11,"Met",[152880]]],[]],
+        [1410019,11,153210,153900,153960,[[11,"Met",[153960]],[2033,"Met",[153960]]],[]],
+        [1410024,2033,153210,153900,153960,[[2033,"Met",[153960]]],[]],
+        [1420887,2033,154260,154980,155040,[[2033,"Met",[155040]]],[]],
+        [1431055,8725,155297,155987,156047,[[8725,"Met",[156047]],[2033,"Met",[156047]]],[]],
+        [1440541,2033,156347,157067,157127,[[2033,"Met",[157127]],[8725,"Withdrawn",[157010]]],[]],
+        [1450455,2033,157410,158100,158160,[[2033,"Met",[158160]]],[]],
+        [1456887,11,158100,158820,158880,[[11,"Met",[158880]],[2033,"Met",[158880]]],[]],
+        [1466781,2033,159180,159900,159960,[[2033,"Met",[159960]]],[]],
+        [1475403,2033,160015,160735,160795,[[2033,"Met",[160795]]],[]],
+        [1484289,11,160880,161600,161660,[[11,"Met",[161660]],[2033,"Met",[161660]]],[]],
+        [1493211,11,161850,162540,162600,[[11,"Met",[162600]]],[]],
+        [1502107,11,162745,163435,163495,[[11,"Met",[163495]]],[]],
+        [1511562,2033,163800,164520,164580,[[2033,"Met",[164580]]],[]],
+        [1511961,11,163825,164515,164575,[[11,"Met",[164575]]],[]],
+        [1519819,11,164700,165420,165480,[[11,"Met",[165480]],[2033,"Met",[165480]]],[]],
+        [1528592,11,165600,166320,166380,[[11,"Met",[166380]]],[]],
+        [1537956,2033,166650,167370,167430,[[2033,"Met",[167430]],[11,"Met",[167430]],[8725,"Met",[167430]]],[11,2033,8725]]
+      ]
+    },
+    {
+      "id": "raid-signatures-s603-rejected-arm",
+      "binary_sha256": "f44e4f292618b907cff1d2d9bfac73530ce06491ac1b1f7408cada7a45eccb13",
+      "metrics_sha256": "9120cfdf1fe25cc2b55ed79209dd0b475fe0e39c4d74b40d38394b56e652ad47",
+      "final_hash": "529964e686416c7c721d42d4319b954e01c19c57466673df1b94dce61c9ae6b7",
+      "floor21": {
+        "minute": 142136,
+        "hash": "cb791710845268ceac50044ac93253fb1b9c15b9bd7b7e3c3c0a41d6f71eca46",
+        "checkpoint": "831cc6e604ce2aba9717b1c0f89cfecb2a33dc90e87e8ef68e4d1e08442225a8"
+      },
+      "day": 109,
+      "invariant_error": null,
+      "floor22": {
+        "clear_day": 107,
+        "calls": 5,
+        "requests": 13,
+        "accepted": 7,
+        "musters": 2,
+        "attempts": 1,
+        "too_few_signed": 3,
+        "too_few_present": 0,
+        "explicit_refusals": 5
+      },
+      "peak_rss_including_metrics_kib": 14259536,
+      "cgroup_peak_bytes": 23622320128,
+      "min_host_available_bytes": 17021886464,
+      "lowest_free_disk_bytes": 71695032320,
+      "oom_kills": 0,
+      "swap_growth_bytes": 0,
+      "wall_seconds": 3411.0583448410034,
+      "join": {
+        "path": "/home/ubuntu/aincrad2-campaign/raid-signature-reports/s603-rejected-arm-join.json",
+        "sha256": "aecc5029eb799c4dc60dea90d95d34777ead21828e955781690a97b8b29d91d2",
+        "checkpoint_hash": "39596662110778fc9a0c14b4c5a08b3c41b0ab81d5a7361bab200a3ce30a70f1",
+        "peak_rss_kib": 8470380,
+        "obligations_including_organizer": {
+          "2": 3,
+          "3": 2
+        },
+        "failed_call_signer_outcomes": {
+          "Broken(NoShow)": 1,
+          "Met": 2
+        },
+        "overlapping_signup_window_pairs": [],
+        "overlapping_pairs_with_both_calls_signed": [],
+        "unattributed_requests": 1
+      },
+      "replay": {
+        "checkpoint_hash": "d6c4f7a95f757654bccf552a03876b790d7cb0ea82400ab0d8e26d250cde6e67",
+        "days": [
+          [
+            106,
+            "5f874c8189ea9bbee1f0cd2e65592fdd52505091bd6c5546911b73eee1691d3e"
+          ],
+          [
+            107,
+            "d9e5fd847c778b5b9bbee95787743912bf15eb9967e2555d4059c0050ec03b51"
+          ]
+        ],
+        "peak_rss_kib": 8455496
+      },
+      "calls": [
+        [1349499,3813,145586,146306,146366,[[3813,"Met",[146366]],[2,"Broken(NoShow)",[146366]]],[]],
+        [1359275,2941,146604,147324,147384,[[2941,"Met",[147384]],[3813,"Met",[147384]],[2,"Met",[147384]]],[2,2941,3813]],
+        [1394591,7677,150210,150930,150990,[[7677,"Met",[150990]],[2,"Met",[150990]]],[]],
+        [1401583,3813,150930,151650,151710,[[3813,"Met",[151710]],[2,"Met",[151710]]],[]],
+        [1411361,2,152010,152730,152790,[[2,"Met",[152790]],[3813,"Met",[152790]],[7677,"Met",[152790]]],[2,3813,7677]]
+      ]
     }
-  ]
+  ],
+  "call_columns": [
+    "commitment",
+    "organizer",
+    "announced_minute",
+    "signup_deadline",
+    "scheduled_muster_minute",
+    "duties [player, terminal_status, terminal_minutes]",
+    "formed_roster"
+  ],
+  "finding": "The seven failed calls with the same 11/2033 two-person roster all lacked a third signature; across all 35 calls, 21 had only the organizer, 13 had exactly one signer and one formed with two. All 11 accepted duties that were Met on nonforming calls still lacked a third. None of the six overlapping pairs had signatures on both calls. Not one failed call had nominal quorum, so simple redistribution among concurrent calls and retaining already-signed no-shows cannot explain the repeated failures. Seed 603 instead got two distinct three-person rosters with no overlapping signup windows. A request read without an attributable retained refusal or duty is not evidence of a missed deadline."
 }
