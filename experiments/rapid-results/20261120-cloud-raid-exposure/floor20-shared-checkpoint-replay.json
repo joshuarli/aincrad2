@@ -1,0 +1,79 @@
+{
+  "status": "shared-checkpoint-replay-complete-native-causality-unverified",
+  "question": "Can previous-gate posting applied at floor 19 reproduce the seed 601 floor-20 pace regression?",
+  "command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-floor20-replay.py"],
+  "artifacts": "/home/ubuntu/aincrad2-campaign/raid-floor20-replay",
+  "shared_checkpoint": {
+    "run": "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline/batch/s601",
+    "seed": 601,
+    "players": 10000,
+    "floor": 19,
+    "minute": 100705,
+    "world_hash": "b76aba58e1212a62d97c5af8e46219416cd2a465f72ff5dd51d8195ce77af576"
+  },
+  "paired_result": {
+    "end_minute": 115105,
+    "both_end_hash": "72ae3b903e91a0bf50cfbd8373eddb75aecfd59706e5226825b2dd6f34825a73",
+    "both_day75_hash": "c4a39e5e158509d1d354eb82909471cb9c385041f8462af281f2975c7dd520b2",
+    "control_reproduced_saved_day75": true,
+    "floor_boss_funnel_both": {"calls": 8, "signup_requests_passed": 19, "commitments_accepted": 5, "musters": 1, "attempts": 1, "clear_minute": 106990},
+    "floor_boss_first_attempt_roster_both": [1769, 2060, 3670],
+    "field_boss_funnel_both": {"calls": 6, "signup_requests_passed": 36, "commitments_accepted": 11, "musters": 1, "attempts": 1, "clear_minute": 102476},
+    "floor_boss_meeting_fact_events_both": 2532,
+    "floor_boss_meeting_fact_events_at_floor19_hub_both": 0
+  },
+  "resources": {
+    "workers_per_slot": 1,
+    "serial": true,
+    "memory_cap_bytes": 23622320128,
+    "control": {
+      "source_revision": "48123429c",
+      "report_sha256": "4a63791da4c618275ade1437e8852a13ee0599bc8c9d88b5bf33f91cbe8a871e",
+      "binary_sha256": "bf40049402f10088d97c731065e21bb0a9b3a622bdf47e516f3292b54ef45805",
+      "peak_rss_kib_including_reporting": 8638904,
+      "cgroup_peak_bytes": 9958490112,
+      "lowest_host_available_bytes": 22471208960,
+      "lowest_free_disk_bytes": 68083900416,
+      "wall_seconds": 327.6305527687073
+    },
+    "candidate": {
+      "source_revision": "0935770a9",
+      "report_sha256": "4b5ebac53a743747d06f2ac1868a85411666ac8006d8122e0c312f40d3d70d1a",
+      "binary_sha256": "3e5fee39236960fededdd0d2e12c617145d181e577d67ef3d60ec4975d1f16b4",
+      "peak_rss_kib_including_reporting": 8404780,
+      "cgroup_peak_bytes": 8615993344,
+      "lowest_host_available_bytes": 22930751488,
+      "lowest_free_disk_bytes": 68083466240,
+      "wall_seconds": 301.5483229160309
+    },
+    "both": {"invariants_valid": true, "peak_swap_bytes": 0, "cgroup_oom": 0, "cgroup_oom_kill": 0, "host_oom_kill_delta": 0}
+  },
+  "interpretation": "Starting the candidate from the control's floor-19 state produced no change through floor 20. This tests a late switch, not a matched pair of native histories: earlier clear days already differed in select-2 (floor 3 day 9 versus 8, floor 5 day 15 versus 16). Zero floor-19-hub meeting fact events do not prove that the board callback was never called. The replay does not localize the native divergence or support a narrower publication rule.",
+  "native_followup": {
+    "saved_candidate_run": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "601", "--timeout-seconds", "4500", "--bundle", "/home/ubuntu/aincrad2-campaign/previous-gate-raid-board-release", "--output", "/home/ubuntu/aincrad2-campaign/previous-gate-s601-floor20-saved", "--days", "81", "--retain-from", "80"],
+    "candidate_replay": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-floor20-replay.py", "candidate-native"],
+    "candidate_replay_timeout_seconds": 1800,
+    "saved_run_result": {
+      "floor_19_minute": 100380,
+      "floor_19_hash": "60494991353630f56f325a293f20a69d19c4767b33d526dab8851b8e5f2fc954",
+      "floor_20_clear_minute": 114940,
+      "floor_20_clear_day": 80,
+      "field_boss_clear_day": 72,
+      "metrics_sha256": "69b80df014078c59d5354fdce8eba6d9051c2cc18294dea1efbe743abb835297",
+      "peak_rss_kib_including_metric_extraction": 11455316,
+      "cgroup_peak_bytes": 17156218880,
+      "lowest_host_available_bytes": 19524423680,
+      "lowest_free_disk_bytes": 59955765248,
+      "wall_seconds": 2333.1076657772064,
+      "peak_swap_bytes": 0,
+      "cgroup_oom": 0,
+      "cgroup_oom_kill": 0,
+      "host_oom_kill_delta": 0
+    },
+    "candidate_history_checks": [
+      {"mode": "candidate-native", "failure": "replay did not reproduce saved daily checkpoint", "rss_kib": 7835608, "cgroup_peak_bytes": 8045170688, "wall_seconds": 327.6302695274353},
+      {"mode": "candidate-saved", "failure": "saved native endpoint does not match metadata", "rss_kib": 13508432, "cgroup_peak_bytes": 13847945216, "wall_seconds": 46.32626008987427}
+    ],
+    "verdict": "The archived screen executable reproduced the native clear day in a fresh saved run. Its floor-19 state already differs from control. Neither attempt produced a validated candidate call-level report, so the native divergence is not causally localized. Do not tighten or reinstate notice publication on this evidence; proceed with roster coordination at three."
+  }
+}
