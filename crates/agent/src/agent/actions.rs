@@ -212,6 +212,35 @@ fn collect_offers(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,recover
         if optional >= usize::from(content.agent_scoring.storylet_offer_limit) { break; }
         acts.push(offer.act.clone());
     }
+    if recovery.is_none() {
+        local_notice_signup(view, content, acts);
+    }
+}
+
+fn local_notice_signup(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) {
+    if acts.len() >= MAX_ACTS_PER_TURN || view.me.raid.is_some() || view.me.nerve.level >= 4
+        || !content.locations[view.me.location.index()].safe || view.here.players.is_empty()
+        || acts.iter().any(|act| matches!(act, Act::AnnounceRaid { .. } | Act::Propose { proposal: Proposal::RaidSignup { .. }, .. })) { return; }
+    let (Some(meetings), Some(places)) = (fact_kind(content, FactName::RaidMeeting), fact_kind(content, FactName::RaidMeetingLocation)) else { return; };
+    let threshold = content.tuning.assumption_confidence;
+    let candidate = view.beliefs.of_kind(meetings).filter_map(|notice| {
+        if notice.confidence.get() < threshold { return None; }
+        let start = u32::try_from(notice.value).ok()?;
+        if start <= now(view).0 { return None; }
+        let to = PlayerId(notice.fact.b);
+        let boss = BossId(u16::try_from(notice.fact.a).ok()?);
+        let def = content.bosses.get(boss.index())?;
+        if to == view.me.id || !view.here.players.iter().any(|person| person.player == to)
+            || known_dead(view, to) || believes_fallen(view, content, boss)
+            || !knows_location(view, content, def.location)
+            || u16::from(view.me.level) < level_asked_of(view, content, def)
+            || view.relationships.with(to).map_or(0, |edge| i32::from(edge.trust)) + name_standing(view, content, to) < 0 { return None; }
+        let place = view.beliefs.of(&FactRef { kind: places, a: notice.fact.a, b: to.0 })?;
+        if place.confidence.get() < threshold || place.value != i32::from(view.me.location.0) { return None; }
+        let act = Act::Propose { to, proposal: Proposal::RaidSignup { boss }, via: None };
+        offer_respects_resources(view, content, &act, acts).then_some(((start, boss, to), act))
+    }).min_by_key(|(rank, _)| *rank);
+    if let Some((_, act)) = candidate { acts.push(act); }
 }
 
 /// What an authored verb of fixed length takes.
@@ -1562,6 +1591,27 @@ mod tests {
             collect_offers(&Deliberation::new(&held, &content), &content, &mut acts, None);
             assert_eq!(acts.len(), expected);
         }
+    }
+
+    #[test]
+    fn local_notice_signup_needs_a_qualified_actor_and_a_visible_organizer() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let mut room = zone_belief(2, 1);
+        room.fact.kind = FactKindId(0);
+        actor.beliefs.push(room);
+        let offers = |actor: &Observation, content: &mut Content, recovery| {
+            let held = subjective(actor, content);
+            let mut acts = Vec::new();
+            collect_offers(&Deliberation::new(&held, content), content, &mut acts, recovery);
+            acts
+        };
+        assert_eq!(offers(&actor, &mut content, None), [Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: None }]);
+        assert!(offers(&actor, &mut content, Some(&Action::Rest { hours: 1 })).is_empty());
+        actor.me.level = 7;
+        assert!(offers(&actor, &mut content, None).is_empty());
+        actor.me.level = 8;
+        actor.here.players.clear();
+        assert!(offers(&actor, &mut content, None).is_empty());
     }
 
     #[test]

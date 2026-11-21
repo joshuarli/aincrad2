@@ -123,14 +123,36 @@ impl World {
             let message=&self.standing.messages[id.index()];
             if !message.read {required.push(message.from);}
         }
-        required.sort_unstable();required.dedup();
         let travelling=matches!(observer.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}));
+        required.sort_unstable();required.dedup();
         let (mut attended_ids,strangers)=if travelling {self.company_met_on_the_road(observer,&required)} else {self.company_settled_here(observer,&required)};
         let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
         let company=i32::try_from(attended_ids.len()+strangers.len()).expect("local company fits");
         let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
         let drawn=drawn_positions(strangers.len(),quota,||crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day())));
         attended_ids.extend(drawn.into_iter().map(|position|strangers.nth(position)));attended_ids.sort_unstable();attended_ids
+    }
+
+    fn local_notice_organizer(&self, observer: &Player, settled: &[PlayerId]) -> Option<PlayerId> {
+        let at = observer.body.location;
+        if observer.raid.is_some() || !self.content.locations[at.index()].safe { return None; }
+        let kind = self.content.runtime.fact(FactName::RaidMeeting)?;
+        let places = self.content.runtime.fact(FactName::RaidMeetingLocation)?;
+        let beliefs = &observer.beliefs;
+        let start = beliefs.partition_point(|notice| notice.key.kind < kind);
+        if beliefs.get(start)?.key.kind != kind { return None; }
+        let recall = i64::from(self.retrieval_share(observer.id).get());
+        let threshold = i64::from(self.content.tuning.assumption_confidence);
+        let recalled = |belief: &Belief| a2_base::fixed::mul_div(i64::from(belief.confidence.get()), recall, 1000) >= threshold;
+        beliefs[start..].iter().take_while(|notice| notice.key.kind == kind).filter_map(|notice| {
+            let start = u32::try_from(notice.value).ok()?;
+            let to = PlayerId(notice.key.b);
+            let boss = self.content.bosses.get(usize::try_from(notice.key.a).ok()?)?;
+            if start <= self.time.0 || !recalled(notice) || to == observer.id
+                || u16::from(observer.body.level) < boss.raid_min_level || settled.binary_search(&to).is_err() { return None; }
+            let place = beliefs.binary_search_by_key(&FactKey { kind: places, ..notice.key }, |belief| belief.key).ok()?;
+            (beliefs[place].value == i32::from(at.0) && recalled(&beliefs[place])).then_some((start, boss.id, to))
+        }).min().map(|(_, _, to)| to)
     }
     /// A travelling observer's company: anyone alive at their location who is not on the road, or who travels with them.
     fn company_met_on_the_road(&self,observer:&Player,required:&[PlayerId])->(Vec<PlayerId>,Strangers<'_>) {
@@ -150,6 +172,7 @@ impl World {
         let settled=self.settled_at(observer.body.location);
         let present=|id:&PlayerId|*id!=observer.id&&settled.binary_search(id).is_ok();
         let mut attended_ids:Vec<PlayerId>=required.iter().copied().filter(present).collect();
+        attended_ids.extend(self.local_notice_organizer(observer, &settled));
         if let Some(member)=observer.group {
             attended_ids.extend(self.groups[member.group.index()].members.iter().copied().filter(|id|present(id)&&self.players[id.index()].group.is_some_and(|other|other.group==member.group)));
         }

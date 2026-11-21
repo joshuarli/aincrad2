@@ -439,6 +439,29 @@ fn a_call_is_read_by_whoever_stands_where_it_musters_and_by_nobody_else() {
 }
 
 #[test]
+fn a_held_local_raid_notice_draws_attention_only_to_a_settled_organizer() {
+    use a2_content::runtime::CurveName;
+    let mut world = town_world();
+    let (organizer, reader) = (PlayerId(0), PlayerId(2));
+    let at = world.players[organizer.index()].body.location;
+    let boss = world.content.bosses[0].id;
+    for person in &mut world.players { person.body.level = 30; }
+    let attention = world.content.runtime.curve(CurveName::LocalAttentionStrangers).unwrap();
+    std::sync::Arc::make_mut(&mut world.content).curves[attention.index()].curve =
+        a2_base::fixed::Curve::new(&[(0, 0), (10, 0)]).unwrap();
+    world.announce_raid(organizer, boss, at, a2_protocol::Window { start: a2_base::SimTime(600), end: a2_base::SimTime(900) }).unwrap();
+    assert!(!world.attended_players(&world.players[reader.index()]).contains(&organizer));
+    world.read_raid_board(reader);
+    assert!(world.attended_players(&world.players[reader.index()]).contains(&organizer));
+    let away = world.content.locations.iter().find(|place| place.id != at).unwrap().id;
+    world.players[organizer.index()].body.location = away;
+    assert!(!world.attended_players(&world.players[reader.index()]).contains(&organizer));
+    world.players[organizer.index()].body.location = at;
+    world.time = a2_base::SimTime(600);
+    assert!(!world.attended_players(&world.players[reader.index()]).contains(&organizer));
+}
+
+#[test]
 fn a_call_is_read_when_an_episode_ends_where_it_musters() {
     use a2_content::runtime::FactName;
     let reader=PlayerId(2);
