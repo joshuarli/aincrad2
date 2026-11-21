@@ -1,0 +1,35 @@
+{
+  "id": "previous-gate-raid-board",
+  "status": "predeclared",
+  "base": "de2d8336032dffefc13efb8f79770e2ec75bd33c",
+  "control_census": [
+    {"seed": 601, "sha256": "c749c0bf6c394b88051554c97042896304df25c1361571131147f4b89a3b377a", "endpoint_day": 85, "endpoint_hash": "e858a33a6689f30bd43bab8fa8daa0656d29988e150e4c1af3fb378d6ab21f81", "open_samples": 103, "closed_samples": 16, "rss_kib": 8654980, "cgroup_peak_bytes": 8866594816, "wall_seconds": 209.21329402923584},
+    {"seed": 603, "sha256": "87da4ad5c9255254614b4d67aa2f135e10c69c7cacaaef75c5630543ea5970b1", "endpoint_day": 133, "endpoint_hash": "75ba8f18e77d27a9e6008e7e5f2a600ecf656b5eb3a6a5525d55cfd8c304e63b", "open_samples": 70, "closed_samples": 0, "rss_kib": 12863136, "cgroup_peak_bytes": 13527158784, "wall_seconds": 875.8098711967468}
+  ],
+  "census_call_columns": ["seed", "call", "distinct reachable non-signers", "at muster town", "held notice", "mutually contactable with notice", "signed later"],
+  "census_calls": [
+    [601, 1105741, 5, [11,1803,5399], [11,1803,5399], [11,1803], [11]],
+    [601, 1113683, 5, [2,11,5060,5399], [2,11,5060,5399], [2], [2]],
+    [601, 1115836, 6, [2,1803,5399], [2,1803,5399], [2,1803], []],
+    [601, 1123068, 4, [11,5399], [11,5399], [11], [11,1803]],
+    [601, 1131403, 2, [], [], [], []],
+    [603, 1497714, 5, [11,3118,7685,9312], [11,3118,7685,9312], [11], [11]],
+    [603, 1536943, 5, [], [], [], []],
+    [603, 1569119, 4, [1268], [1268], [], []]
+  ],
+  "diagnostic_limits": "30-minute samples are not independent or exhaustive. Route feasibility is a subjective route and time after the current episode, not consent, a guaranteed departure or attendance. The actor probe is a sampled view, not a real scheduled decision. Caller-side visibility is only observed at each sample; prospective arrivals must still find the organizer. Seed 601 exposes mixed contact and plan bottlenecks, while both targeted zero-signature seed-603 calls lacked qualified notice-holders at the town with mutual contact.",
+  "hypothesis": "The largest actionable loss on the seed-603 target calls is notice delivery to qualified actors able to travel, not the absence of qualified people. During call 1536943 players 930/3118 were sampled at the prior floor hub (Pitchfall, floor 21), and during call 1569119 players 11/3118/5348 were sampled there. None knew the current call; their held routes reached Coral, floor 22, via an affordable gate. Visiting or completing an episode at the lower gate can expose the same current call early enough for ordinary plans to travel and request signup.",
+  "mechanism": "Mirror a live standard floor-boss call to the public board at the immediately preceding floor's gate hub only when both ends are gate hubs. Keep original local posting and the original meeting town. Do not change contact, minimum level, consent, recovery, muster size, or combat rules. Do not mirror field boss calls or add remote signup. Unlike the rejected same-floor board, this targets actors seen one floor below the muster; unlike the rejected local signup, this adds no action or attention priority.",
+  "selection": {
+    "seeds": [601,603],
+    "size": {"players": 10000, "floors": 35, "days": 150},
+    "mode": "batch --screen",
+    "workers": 1,
+    "memory_max_gib": 22,
+    "timeout_seconds_per_slot": 7200,
+    "guards": "Seed 603 gains at least two floor-22 acceptances and at least one muster and one attempt. Across both seeds net floors by day 150 increases at least one, with no seed losing more than one. Neither seed delays any floor 1–20 by five days or more. Candidate deaths at least 2000 and at most control+500 per seed; no invariant errors, crashes, overflows, forced recovery exits, subjective view violations, OOM, swap growth or headroom/disk violations.",
+    "control": "/home/ubuntu/aincrad2-campaign/raid-reply-native-select2",
+    "candidate": "/home/ubuntu/aincrad2-campaign/previous-gate-raid-board-release",
+    "next_command": ["python3","-B","/home/ubuntu/aincrad2-campaign/previous-gate-raid-screen.py"]
+  }
+}
