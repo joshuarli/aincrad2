@@ -9,7 +9,7 @@ use std::path::Path;
 use a2_base::ids::{BossId, CommitmentId, PlayerId};
 use a2_base::time::{MINUTES_PER_DAY, SimTime};
 use a2_content::runtime::ChronicleName;
-use a2_protocol::Proposal;
+use a2_protocol::{Act, Proposal};
 use a2_sim::World;
 use a2_sim::state::{BreakReason, CPhase, OStatus};
 use a2_worldlab::{storage, Result};
@@ -66,8 +66,57 @@ fn trace_player(root: &Path, day: u32, player: PlayerId, minute: SimTime) -> Res
     Ok(())
 }
 
+fn trace_calls(root: &Path, floor: u8, end_day: u32, calls: &[CommitmentId]) -> Result<()> {
+    let (expected, organizers) = {
+        let saved = storage::restore_day_for_timing(root, end_day)?;
+        let mut organizers = Vec::new();
+        for call in calls {
+            let held = saved.standing.commitments.get(call.index()).ok_or("call missing from endpoint")?;
+            if !matches!(held.proposal, Proposal::RaidSignup { .. }) { return Err("commitment is not a raid call".into()); }
+            organizers.push(held.created_by);
+        }
+        organizers.sort_unstable();
+        organizers.dedup();
+        (saved.hash(), organizers)
+    };
+    let meta: storage::RunMeta = serde_json::from_reader(std::fs::File::open(root.join("meta.json"))?)?;
+    let start = meta.floors.iter().find(|row| row.floor == floor).ok_or("floor missing from saved run")?;
+    let mut world = storage::restore_floor_for_timing(root, floor)?;
+    if world.barrier_enabled() || world.time.0 != start.minute || a2_sim::world::hex(&world.hash()) != start.hash {
+        return Err("starting checkpoint does not match recorded serial floor clear".into());
+    }
+    world.validate_invariants()?;
+    let end = SimTime(end_day.checked_mul(MINUTES_PER_DAY).ok_or("trace end overflows")?);
+    if end <= world.time { return Err("trace end must follow the starting clear".into()); }
+    world.traced = organizers;
+    world.run_until(end);
+    world.validate_invariants()?;
+    if world.hash() != expected { return Err("trace does not reproduce the saved endpoint".into()); }
+    let mut rows = Vec::new();
+    for record in &world.traces {
+        for (index, act) in record.turn.acts.iter().enumerate() {
+            let Act::Reply { message, accept } = act else { continue };
+            let request = &world.standing.messages[message.index()];
+            if !calls.contains(&request.commitment) { continue; }
+            let score = record.trace.proposals.iter().find(|score| score.message == *message).ok_or("reply is missing its proposal score")?;
+            let failure = record.report.act_failures.iter().find(|(at, _)| usize::from(*at) == index);
+            rows.push(json!({"call": request.commitment, "applicant": request.from, "organizer": record.player,
+                "request_minute": request.created, "reply_minute": record.time, "accept": accept, "failure": failure, "score": score}));
+        }
+    }
+    println!("{}", serde_json::to_string_pretty(&json!({"seed": world.seed.to_string(), "start_minute": start.minute,
+        "start_hash": start.hash, "end_day": end_day, "end_hash": a2_sim::world::hex(&expected),
+        "proposal_threshold": world.content.tuning.proposal_threshold, "replies": rows}))?);
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args().collect();
+    if let [_, root, flag, floor, end, calls @ ..] = args.as_slice()
+        && flag == "--trace-calls" && !calls.is_empty() {
+        let calls = calls.iter().map(|call| call.parse().map(CommitmentId)).collect::<std::result::Result<Vec<_>, _>>()?;
+        return trace_calls(Path::new(root), floor.parse()?, end.parse()?, &calls);
+    }
     if !matches!(args.len(), 3 | 6) { return Err("usage: raid_funnel RUN_DIR DAY [--trace-player PLAYER MINUTE]".into()); }
     let root = Path::new(&args[1]);
     let day: u32 = args[2].parse().map_err(|_| "day must be a number")?;

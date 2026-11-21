@@ -1,0 +1,27 @@
+{
+  "seed": 603,
+  "floor": 22,
+  "organizer": 8051,
+  "args": ["--trace-calls", "21", "133", "1536943", "1569119", "1497714"],
+  "checkpoint_floor": 21,
+  "checkpoint_minute": 157490,
+  "checkpoint_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+  "verified_endpoint_day": 133,
+  "verified_endpoint_hash": "75ba8f18e77d27a9e6008e7e5f2a600ecf656b5eb3a6a5525d55cfd8c304e63b",
+  "report_sha256": "fa54758f1500b20999085d840171492beed93800992adde03f394180c8d95ed1",
+  "peak_rss_including_report_kib": 10268716,
+  "cgroup_peak_bytes": 10785030144,
+  "wall_seconds": 992.1390388011932,
+  "threshold": 400,
+  "reply_columns": ["call", "applicant", "request_minute", "reply_minute", "organizer_fit", "utility", "accepted"],
+  "replies": [
+    [1497714, 11, 159580, 159931, "eligible", 1143, true],
+    [1536943, 115, 163680, 163680, "under-level:4/25", 257, false],
+    [1536943, 8506, 164100, 164100, "under-level:6/25", 187, false],
+    [1536943, 6522, 164190, 164190, "not-present", 1861, false],
+    [1569119, 6522, 166982, 166982, "not-present", 1097, false],
+    [1569119, 1219, 167350, 167350, "under-level:11/25", 87, false],
+    [1569119, 115, 167460, 167460, "under-level:4/25", 237, false]
+  ],
+  "verdict": "Both three-applicant calls have zero eligible requests. The four underlevel requests also failed utility but still could not sign if the threshold were lowered. The two requests that beat the threshold both lacked local presence at the reply. No target reply failed utility alone. The earlier accepted request is a positive control; this does not prove the same causes for the other calls."
+}

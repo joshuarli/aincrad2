@@ -740,13 +740,21 @@ pub fn following_snapshot(run: &SavedRun, time: SimTime) -> Result<Option<World>
 /// release packs and histories, for timing what follows it. The run's code identity is not
 /// checked, so the world may go on differently from the recorded run; nothing is saved.
 pub fn restore_day_for_timing(root:&Path,day:u32)->Result<World> {
+    restore_for_timing(root, &root.join(format!("snapshots/d{day:03}.bin")))
+}
+
+/// Restores a floor checkpoint without loading the final world alongside it.
+pub fn restore_floor_for_timing(root:&Path,floor:u8)->Result<World> {
+    restore_for_timing(root, &floor_path(root, floor))
+}
+
+fn restore_for_timing(root:&Path,path:&Path)->Result<World> {
     let release=a2_release::inspect(&root.join("release"))?;
     let packs=release.packs();
     let (content,battle)=(packs.content().as_ref().clone(),packs.battle().as_ref().clone());
     let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
     let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
-    let path=root.join(format!("snapshots/d{day:03}.bin"));
-    let world=restore_snapshot_from(&content,&battle,&path,Prefix::Borrowed(&chronicle,None),PropagationPrefix::Borrowed(&propagation,None))?;
+    let world=restore_snapshot_from(&content,&battle,path,Prefix::Borrowed(&chronicle,None),PropagationPrefix::Borrowed(&propagation,None))?;
     Ok(world.told_in(packs.telling().clone()))
 }
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {

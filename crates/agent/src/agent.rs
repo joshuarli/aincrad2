@@ -92,6 +92,20 @@ pub struct ProposalScore {
     pub utility: i32,
     pub accept: bool,
     pub terms: Vec<Reason>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub raid_recruit_fit: Option<RaidRecruitFit>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RaidRecruitFit {
+    NoActiveCall,
+    KnownDead,
+    NotPresent,
+    UnderLevel { observed: u16, required: u16 },
+    AlreadyInRaid,
+    NerveGone,
+    Eligible,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

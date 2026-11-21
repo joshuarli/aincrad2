@@ -332,14 +332,23 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
     // A caller has already committed to the trip. An applicant to that live call
     // adds a recruit, rather than asking the caller to take on another trip.
-    let recruit_fit=if let Proposal::RaidSignup {boss}=proposal {
-        view.commitments.iter().any(|call|call.proposer==view.me.id&&call.recipient==view.me.id&&call.proposal==*proposal
+    let raid_recruit_fit=if let Proposal::RaidSignup {boss}=proposal {
+        let active_call=view.commitments.iter().any(|call|call.proposer==view.me.id&&call.recipient==view.me.id&&call.proposal==*proposal
             && matches!(call.state,CommitmentState::Accepted|CommitmentState::Active)
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
-            && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
-            .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&player.raid.is_none()&&player.nerve_band<2))
+            && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending));
+        Some(if !active_call {RaidRecruitFit::NoActiveCall}
+            else if known_dead(view,message.from) {RaidRecruitFit::KnownDead}
+            else if let Some(player)=view.here.players.iter().find(|player|player.player==message.from) {
+                let observed=u16::from(player.level);
+                let required=super::routes::level_asked_of(view,content,&content.bosses[boss.index()]);
+                if observed<required {RaidRecruitFit::UnderLevel {observed,required}}
+                else if player.raid.is_some() {RaidRecruitFit::AlreadyInRaid}
+                else if player.nerve_band>=2 {RaidRecruitFit::NerveGone}
+                else {RaidRecruitFit::Eligible}
+            } else {RaidRecruitFit::NotPresent})
     } else {None};
+    let recruit_fit=raid_recruit_fit.and_then(|fit| (fit!=RaidRecruitFit::NoActiveCall).then_some(fit==RaidRecruitFit::Eligible));
     let mut terms = Vec::new();
     // Only deeds and luck held of the proposer weigh here.
     let (deed,luck)=(content.runtime.fact(FactName::Deed),content.runtime.fact(FactName::Luck));
@@ -446,7 +455,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     };
     let relationship_fits = !romance::shared(proposal) || romance::proposal_allowed(view,content,message.from,proposal)
         && life::outweighs(view,content,utility + life::ease_urge(view,content,false),&Action::Wait {minutes:romance::minutes(content,proposal).expect("shared relationship proposal")});
-    (ProposalScore {message:message.id,utility,accept:consent&&recruit_fit!=Some(false)&&relationship_fits&&utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
+    (ProposalScore {message:message.id,utility,accept:consent&&recruit_fit!=Some(false)&&relationship_fits&&utility>=i32::from(content.tuning.proposal_threshold),terms,raid_recruit_fit},without_memory)
 }
 
 // Social regard cannot turn already usable navigation into new information.
@@ -815,13 +824,16 @@ mod tests {
             obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(120),end:SimTime(360)}),location:Some(actor.me.location)});
         actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::RaidSignup {boss:BossId(0)}),via:None,appeal:0}];
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a qualified applicant supports the caller's existing raid rather than asking the caller to join another raid");
+        assert_eq!(trace(&actor,&content).proposals[0].raid_recruit_fit,Some(RaidRecruitFit::Eligible));
         actor.here.players[0].level=7;
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}));
+        assert_eq!(trace(&actor,&content).proposals[0].raid_recruit_fit,Some(RaidRecruitFit::UnderLevel {observed:7,required:8}));
         actor.here.players[0].level=8;actor.here.players[0].raid=Some(RaidId(1));
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}));
         actor.here.players[0].raid=None;
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),trust:-900,affinity:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:None});
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"the live-call role does not bypass distrust");
+        assert_eq!(trace(&actor,&content).proposals[0].raid_recruit_fit,Some(RaidRecruitFit::Eligible));
         actor.relationships.clear();actor.commitments.clear();
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"without an own live call the ordinary invitation score remains");
     }
@@ -840,6 +852,7 @@ mod tests {
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a shaken applicant still has the nerve for the raid");
         actor.here.players[0].nerve_band=2;
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"an applicant whose nerve has gone is refused");
+        assert_eq!(trace(&actor,&content).proposals[0].raid_recruit_fit,Some(RaidRecruitFit::NerveGone));
     }
 
     #[test]
