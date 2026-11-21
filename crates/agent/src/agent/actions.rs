@@ -996,6 +996,43 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
     }
 }
 
+fn relay_short_raid(view: &Deliberation, content: &Content, turn: &mut Turn) {
+    if view.me.raid.is_some() || !matches!(turn.action, Action::Wait { .. }) || turn.acts.len() >= MAX_ACTS_PER_TURN { return; }
+    let relay = view.commitments.iter().filter_map(|call| {
+        let Proposal::RaidSignup { boss } = call.proposal else { return None; };
+        let def = &content.bosses[boss.index()];
+        let organizer = call.proposer;
+        let window = call.window.as_ref()?;
+        if def.field || def.raid_min_size != 3 || organizer == view.me.id
+            || !matches!(call.state, CommitmentState::Accepted | CommitmentState::Active)
+            || call.location != Some(view.me.location) || now(view) >= window.start
+            || !view.here.players.iter().any(|player| player.player == organizer)
+            || turn.acts.iter().any(|act| matches!(act, Act::Withdraw { commitment } if *commitment == call.id)) { return None; }
+        let signed = |player| call.obligations.iter().any(|duty| duty.player == player
+            && duty.duty == ObligationDuty::Attend && duty.state == ObligationState::Pending);
+        if !signed(view.me.id) || !signed(organizer) || super::roster::signed(view, call) != 0 { return None; }
+        let knows = |name, value| belief(view, content, name, u32::from(boss.0), organizer.0)
+            .filter(|held| i64::from(held.value) == value && held.confidence.get() >= content.tuning.assumption_confidence)
+            .map(|held| held.fact);
+        let facts = [knows(FactName::RaidMeeting, i64::from(window.start.0))?,
+            knows(FactName::RaidMeetingLocation, i64::from(view.me.location.0))?];
+        let required = level_asked_of(view, content, def);
+        let prospect = view.here.players.iter().filter(|player| {
+            let to = player.player;
+            !signed(to) && u16::from(player.level) >= required && player.raid.is_none()
+                && player.nerve_band < 2 && !known_dead(view, to)
+                && !facts.iter().all(|fact| super::presumes_viewer_fact(view, content, to, fact))
+                && !turn.acts.iter().any(|act| matches!(act, Act::Tell { to: recipient, facts: assertions, .. }
+                    if *recipient == to && facts.iter().all(|fact| assertions.iter().any(|assertion| assertion.fact == *fact))))
+        }).min_by_key(|player| (std::cmp::Reverse(player.level), player.player))?;
+        Some((call.id, prospect.player, facts))
+    }).min_by_key(|(id, _, _)| *id);
+    if let Some((_, to, facts)) = relay {
+        turn.acts.push(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion { cite_source: true, fact, value: None }).collect(),
+            incidents: Vec::new(), via: None });
+    }
+}
+
 /// Planned acts have priority over inbox replies and optional offers on every return path.
 pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
@@ -1094,6 +1131,7 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
+    relay_short_raid(view, content, &mut turn);
     // The reading asks again where the plan leads and where the frontier lies. It considers nothing
     // on the person's behalf, so none of its asking is counted as a candidate weighed.
     let used = if capture { view.uncounted(|| belief_uses(view, content, &turn.action)) } else { Vec::new() };
@@ -1790,6 +1828,63 @@ mod tests {
             let prefix=Act::SetPolicy {policy:actor.me.policy.clone()};let mut acts=vec![prefix.clone()];let held=subjective(&actor,&mut content);
             recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
             assert_eq!(acts,vec![prefix],"invalid meeting {invalid} must supply no local or remote recruitment facts");
+        }
+    }
+
+    fn one_short_raid() -> (Content, Observation) {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        content.bosses[0].raid_min_size = 3;
+        let organizer = PlayerId(1);
+        for (id, level) in [(3, 8), (4, 9), (5, 9), (6, 7)] {
+            let mut prospect = actor.here.players[0].clone();
+            prospect.player = PlayerId(id);
+            prospect.level = level;
+            actor.here.players.push(prospect);
+        }
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: organizer, recipient: organizer,
+            proposal: Proposal::RaidSignup { boss: BossId(0) }, state: CommitmentState::Active,
+            obligations: [organizer, actor.me.id].into_iter().map(|player| ObligationStatus {
+                player, duty: ObligationDuty::Attend, state: ObligationState::Pending }).collect(),
+            offered_items: Vec::new(), window: Some(Window { start: SimTime(120), end: SimTime(360) }), location: Some(actor.me.location) });
+        (content, actor)
+    }
+
+    #[test]
+    fn a_signer_relays_one_short_roster_notice_without_changing_wait() {
+        let (mut content, actor) = one_short_raid();
+        let wait = Action::Wait { minutes: 30 };
+        let prefix = Act::SetPolicy { policy: actor.me.policy.clone() };
+        let held = subjective(&actor, &mut content);
+        let turn = finish_decision(&Deliberation::new(&held, &content), &content, vec![prefix.clone()], wait.clone(), false, true).0;
+        assert_eq!(turn.action, wait);
+        assert_eq!(turn.acts[0], prefix);
+        assert!(matches!(turn.acts.as_slice(), [_, Act::Tell { to: PlayerId(4), facts, incidents, via: None }]
+            if incidents.is_empty() && facts.iter().map(|a| (a.fact.kind, a.fact.a, a.fact.b, a.value, a.cite_source)).collect::<Vec<_>>()
+                == vec![(FactKindId(3), 0, 1, None, true), (FactKindId(4), 0, 1, None, true)]));
+    }
+
+    #[test]
+    fn a_one_short_roster_relay_needs_a_live_local_pair_a_prospect_and_spare_budget() {
+        for invalid in ["absent organizer", "one signer", "three signers", "stale notice", "late", "under level", "full turn", "leaving", "withdrawing"] {
+            let (mut content, mut actor) = one_short_raid();
+            let mut turn = Turn { acts: Vec::new(), action: Action::Wait { minutes: 30 } };
+            match invalid {
+                "absent organizer" => { actor.here.players.remove(0); }
+                "one signer" => { actor.commitments[0].obligations.remove(0); }
+                "three signers" => actor.commitments[0].obligations.push(ObligationStatus { player: PlayerId(3),
+                    duty: ObligationDuty::Attend, state: ObligationState::Pending }),
+                "stale notice" => actor.beliefs.iter_mut().find(|held| held.fact.kind == FactKindId(3)).unwrap().value = 90,
+                "late" => { actor.time.day = 1; actor.time.minute_of_day = 0; }
+                "under level" => actor.here.players.iter_mut().skip(1).for_each(|player| player.level = 7),
+                "full turn" => turn.acts.resize(MAX_ACTS_PER_TURN, Act::SetPolicy { policy: actor.me.policy.clone() }),
+                "leaving" => turn.action = Action::Travel { to: LocationId(1) },
+                "withdrawing" => turn.acts.push(Act::Withdraw { commitment: CommitmentId(0) }),
+                _ => unreachable!(),
+            }
+            let original = turn.acts.clone();
+            let held = subjective(&actor, &mut content);
+            relay_short_raid(&Deliberation::new(&held, &content), &content, &mut turn);
+            assert_eq!(turn.acts, original, "{invalid}");
         }
     }
 
