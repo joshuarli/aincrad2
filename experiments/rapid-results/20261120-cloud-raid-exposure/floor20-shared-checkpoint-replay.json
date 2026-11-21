@@ -1,5 +1,5 @@
 {
-  "status": "shared-checkpoint-replay-complete-native-history-pending",
+  "status": "shared-checkpoint-replay-complete-native-causality-unverified",
   "question": "Can previous-gate posting applied at floor 19 reproduce the seed 601 floor-20 pace regression?",
   "command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-floor20-replay.py"],
   "artifacts": "/home/ubuntu/aincrad2-campaign/raid-floor20-replay",
@@ -49,10 +49,31 @@
     "both": {"invariants_valid": true, "peak_swap_bytes": 0, "cgroup_oom": 0, "cgroup_oom_kill": 0, "host_oom_kill_delta": 0}
   },
   "interpretation": "Starting the candidate from the control's floor-19 state produced no change through floor 20. This tests a late switch, not a matched pair of native histories: earlier clear days already differed in select-2 (floor 3 day 9 versus 8, floor 5 day 15 versus 16). Zero floor-19-hub meeting fact events do not prove that the board callback was never called. The replay does not localize the native divergence or support a narrower publication rule.",
-  "next": {
+  "native_followup": {
     "saved_candidate_run": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "601", "--timeout-seconds", "4500", "--bundle", "/home/ubuntu/aincrad2-campaign/previous-gate-raid-board-release", "--output", "/home/ubuntu/aincrad2-campaign/previous-gate-s601-floor20-saved", "--days", "81", "--retain-from", "80"],
     "candidate_replay": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-floor20-replay.py", "candidate-native"],
     "candidate_replay_timeout_seconds": 1800,
-    "rule": "Validate the rejected arm's own state and floor-20 timing before interpreting the native histories. Do not treat the shared-state replay as native selection evidence. Absent evidence for a narrower publication rule, investigate signed-roster coordination at the authored muster size of three."
+    "saved_run_result": {
+      "floor_19_minute": 100380,
+      "floor_19_hash": "60494991353630f56f325a293f20a69d19c4767b33d526dab8851b8e5f2fc954",
+      "floor_20_clear_minute": 114940,
+      "floor_20_clear_day": 80,
+      "field_boss_clear_day": 72,
+      "metrics_sha256": "69b80df014078c59d5354fdce8eba6d9051c2cc18294dea1efbe743abb835297",
+      "peak_rss_kib_including_metric_extraction": 11455316,
+      "cgroup_peak_bytes": 17156218880,
+      "lowest_host_available_bytes": 19524423680,
+      "lowest_free_disk_bytes": 59955765248,
+      "wall_seconds": 2333.1076657772064,
+      "peak_swap_bytes": 0,
+      "cgroup_oom": 0,
+      "cgroup_oom_kill": 0,
+      "host_oom_kill_delta": 0
+    },
+    "candidate_history_checks": [
+      {"mode": "candidate-native", "failure": "replay did not reproduce saved daily checkpoint", "rss_kib": 7835608, "cgroup_peak_bytes": 8045170688, "wall_seconds": 327.6302695274353},
+      {"mode": "candidate-saved", "failure": "saved native endpoint does not match metadata", "rss_kib": 13508432, "cgroup_peak_bytes": 13847945216, "wall_seconds": 46.32626008987427}
+    ],
+    "verdict": "The archived screen executable reproduced the native clear day in a fresh saved run. Its floor-19 state already differs from control. Neither attempt produced a validated candidate call-level report, so the native divergence is not causally localized. Do not tighten or reinstate notice publication on this evidence; proceed with roster coordination at three."
   }
 }

@@ -1,6 +1,6 @@
 {
   "id": "one-short-roster-relay",
-  "status": "predeclared",
+  "status": "select2-running",
   "baseline": "b460c8861",
   "evidence": {
     "shared_checkpoint_replay": "floor20-shared-checkpoint-replay.json",
@@ -13,6 +13,22 @@
   "checks": {
     "focused": "Show an eligible known pair passes one correctly attributed Tell on an existing waiting turn, without mutating the timed action; no relay for a stranger lacking eligibility, an absent organizer, a full or incomplete pair, a stale notice, a passed signup start, or without spare act budget.",
     "diagnostic": "Two paired two-day continuations, one worker, from retained seed 601 and 603 frontier checkpoint states. Report actual notices/funnel and invariants, and explicitly note whether a live one-short call was reached. Diagnostics are not selection."
+  },
+  "implementation": "b905257cb",
+  "focused_result": {"agent_tests_passed": 512, "failed": 0},
+  "diagnostic_result": {
+    "output": "/home/ubuntu/aincrad2-campaign/one-short-roster-diagnostics",
+    "command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],
+    "both_arms_valid": true,
+    "same_daily_hashes_within_each_seed": true,
+    "limit": "The paired states did not diverge. These reports confirm no new musters or attempts and do not demonstrate that a relay-eligible turn was reached.",
+    "columns": ["seed", "arm", "checkpoint_day", "daily_signup_requests", "endpoint_musters", "endpoint_attempts", "report_sha256", "peak_rss_kib_including_reporting", "cgroup_peak_bytes", "wall_seconds"],
+    "rows": [
+      [601, "control", 81, [3, 3], 0, 0, "3dddb1753a3be1cf1bc9bb221b4367d1656af3de87cf5943315e7b9cee96c722", 7330156, 7896809472, 87.80075287818909],
+      [601, "candidate", 81, [3, 3], 0, 0, "95bee7217e1f215d7dd40c908ff1d1c6153b8960fc8b651c65c48204d2c6c8f1", 7346764, 7543234560, 84.94247579574585],
+      [603, "control", 133, [1, 0], 0, 0, "4c9a9f5536431227999eb639de36265de3d9059a97b471021f061ed84343bc49", 10293428, 11075870720, 112.81954503059387],
+      [603, "candidate", 133, [1, 0], 0, 0, "41581e72b18ebacda4c19a04793204b2717277fe224c6885e354e4ba3d54e1d1", 10294484, 10570960896, 112.79693961143494]
+    ]
   },
   "selection": {
     "mode": "batch --screen",
