@@ -37,21 +37,37 @@
     ],
     "previous_wave": "experiments/rapid-results/20261112-resume",
     "current": {
-      "phase": "cloud-frontier-reply-attribution",
+      "phase": "cloud-previous-gate-raid-board-rejected",
       "accepted_revision": null,
       "accepted_identity_file": null,
       "long_lived_anchor_identity_file": null,
-      "experiment_id": "cloud-raid-exposure",
-      "bench_output": "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603",
+      "experiment_id": "previous-gate-raid-board",
+      "bench_output": "/home/ubuntu/aincrad2-campaign/previous-gate-raid-select2",
+      "completed_jobs": ["previous-gate-raid-board-focused", "previous-gate-raid-board-two-day-diagnostic", "previous-gate-raid-board-select2-s601", "previous-gate-raid-board-select2-s603"],
       "pending_jobs": [],
-      "last_verdict": "Seed 603 floor-22 calls had 18 requests, one acceptance and zero musters. The day 140–142 continuation matched both daily hashes but observed zero new signup requests. The only reply replayed at its actual wake was below threshold on a call with too few total applicants. No mechanism or selection qualified. See experiments/rapid-results/20261120-cloud-raid-exposure/late-frontier-603.json.",
-      "next_action": "Inspect the exact request clocks of floor-22 calls with three applicants and zero signatures. Audit their live reply terms and local eligibility from the retained floor-21 checkpoint (minute 157490); the ordinary full-run trace loader hit the 22 GiB cap, so use a bounded single-world restore rather than rerunning that loader. Do not launch native selection unless at least one distinct mechanism has evidence beyond changed refusal counts.",
-      "next_command": [
-        "jq",
-        ".floors[\"22\"].calls[] | select(.commitment == 1536943 or .commitment == 1569119)",
-        "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603/funnel-organizer.json"
+      "last_verdict": "Previous-gate publication rejected at native select-2: -3 net floors, seed 601 lost two floors and delayed floor 20 by five days, and seed 603 gained no floor-22 acceptance, muster or attempt.",
+      "next_action": "No promotion or wider selection. Await a direction decision: isolate the candidate's earlier-floor regression with a matched replay, or leave notice publication and investigate roster coordination without relaxing the minimum roster.",
+      "next_command": null,
+      "completed_select2_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/previous-gate-raid-screen.py"],
+      "completed_reply_replay_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-signature-replay.py"],
+      "report_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-signature-reports.py"],
+      "report_wall_timeout_seconds_per_slot": 1800,
+      "evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/previous-gate-raid-board.json",
+      "saved_diagnostic_jobs": [
+        {
+          "output": "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline",
+          "argv": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "601", "--timeout-seconds", "7200", "--bundle", "/home/ubuntu/aincrad2-campaign/raid-reply-control-release", "--output", "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline", "--days", "90", "--retain-from", "75"]
+        },
+        {
+          "output": "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-rejected-arm",
+          "argv": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "601", "--timeout-seconds", "7200", "--bundle", "/home/ubuntu/aincrad2-campaign/raid-reply-local-board-release", "--output", "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-rejected-arm", "--days", "119", "--retain-from", "114"]
+        },
+        {
+          "output": "/home/ubuntu/aincrad2-campaign/raid-signatures-s603-rejected-arm",
+          "argv": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/frontier-pilot.py", "--profile", "release-saved", "--seed", "603", "--timeout-seconds", "7200", "--bundle", "/home/ubuntu/aincrad2-campaign/raid-reply-local-board-release", "--output", "/home/ubuntu/aincrad2-campaign/raid-signatures-s603-rejected-arm", "--days", "109", "--retain-from", "99"]
+        }
       ],
-      "wall_timeout_seconds": 60,
+      "wall_timeout_seconds": 2400,
       "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
     },
     "continuation": "A 60-minute wave, completed pilot, rejected arm or per-experiment timeout causes a recorded decision and next useful action, not campaign winddown. Park only unavailable checks. Checkpoints support the next invocation; they do not restart a terminated cloud agent."
