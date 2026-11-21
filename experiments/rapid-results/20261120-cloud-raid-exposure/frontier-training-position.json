@@ -1,0 +1,35 @@
+{
+  "status": "predeclared",
+  "seed603_call_trace": {
+    "call": 1497714,
+    "boss": 41,
+    "organizer": 8051,
+    "signer": 11,
+    "authored_level": 25,
+    "open_minute": 159571,
+    "muster_minute": 160291,
+    "only_request": {"player": 11, "minute": 159580, "signed": true},
+    "outcome": "two no-shows; no muster",
+    "source_commit": "48123429c",
+    "start_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+    "verified_day133_hash": "75ba8f18e77d27a9e6008e7e5f2a600ecf656b5eb3a6a5525d55cfd8c304e63b",
+    "native_decision_observations": 29,
+    "signed_third_party_decisions": [[160200,1268],[160202,3118],[160232,3118],[160286,7685]],
+    "signed_third_party_decisions_with_applicant_view_of_caller_or_friendship": 0,
+    "refutation": "Three qualified third-party decisions after signing took place at the muster town and had the notice (3118 twice and 7685 once). None saw or was friends with the caller, who was in RestToHeal in all three. Being in town with a notice did not yield a usable decision window.",
+    "coverage": "Exact pre-dispatch observations of native decision-queue heads at authored level or higher plus both principals; not a counterfactual for new wakes, friendships or rescheduling.",
+    "artifact": "/home/ubuntu/aincrad2-campaign/raid-contact-window/s603-call1497714.json",
+    "artifact_sha256": "ac6a8e8d2227028023f15bffde5c97993f8d18dccdd7a9760aa1bc579ba8393a",
+    "resources": {"workers":1,"timeout_seconds":2400,"wall_seconds":748.9505081176758,"memory_max_bytes":23622320128,"peak_rss_kib":12868392,"observed_cgroup_peak_bytes":14890635264}
+  },
+  "hypothesis": "On Clear Boss training plans, prefer a reachable, safe hunting ground on the believed standing floor boss's floor over equal-XP-share ground elsewhere. This moves more near-qualified challengers up while they train, without paying less XP per qualifying win or inventing a route, prospect or notice. The trace did not prove existing training choices caused this specific call to fail.",
+  "scope": "Only boss-goal best-training-zone binding; ordinary training, affordability, risk, recovery, authored level and roster size, consent, attendance, raid actions and resolvers unchanged.",
+  "selection": {
+    "seeds": [601,603], "players": 10000, "floors": 35, "day_cap": 150,
+    "workers": 1, "memory_gib": 22, "host_headroom_percent": 20, "disk_gib": 10, "slot_timeout_seconds": 7200,
+    "useful_effect": "603 gains at least two floor-22 acceptances and records at least one muster and attempt; at least one net floor gained across the pair.",
+    "regression_guards": "No seed loses more than one floor; every floor 1–20 clears less than five days later than its control; deaths at least 2000 and at most control + 500 per seed; preserve deterministic subjective ordinary rules and resource/invariant guards.",
+    "focused_exposure": "Known on-floor equal-share training wins over nearer off-floor training only for the boss goal, and cannot win when unsafe, unreachable, unproductive or lower-yield.",
+    "diagnostics": "Serial paired two-day validated continuations from saved native floor-22 checkpoints for seeds 601 and 603."
+  }
+}
