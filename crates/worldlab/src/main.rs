@@ -99,7 +99,7 @@ Commands:
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
   sdk-session-verify <ARCHIVE>
   summary <RUN>
-  diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Emit a validated daily continuation as JSON
+  diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated daily continuation as JSON
   time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning taking only the tuning and curves of the pack at DIR; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -202,7 +202,7 @@ enum Cmd {
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     TimeFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf> },
-    DiagnoseFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf> },
+    DiagnoseFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf>, raid_trace:bool },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -310,6 +310,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let mut census=false;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;let mut tuning_from=None::<PathBuf>;
+    let mut raid_trace=false;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -320,6 +321,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
             Long("tuning") if name=="time-from"||name=="diagnose-from"=>tuning_from=Some(path(&mut parser)?),
+            Long("raid-trace") if name=="diagnose-from"=>raid_trace=true,
             Long("battle-content") if runs=>{source_flags.push("--battle-content");options.battle_content=path(&mut parser)?;},
             Long("battle-text") if runs=>{source_flags.push("--battle-text");options.battle_text=path(&mut parser)?;},
             Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
@@ -426,7 +428,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             }
         }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
-        "diagnose-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::DiagnoseFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from}}
+        "diagnose-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::DiagnoseFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace}}
         "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::TimeFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -634,7 +636,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::TimeFrom { run,day,days,tuning } => time_from(&run,day,days,tuning.as_deref())?,
-        Cmd::DiagnoseFrom { run,day,days,tuning } => continuation::run(&run,day,days,tuning.as_deref())?,
+        Cmd::DiagnoseFrom { run,day,days,tuning,raid_trace } => continuation::run(&run,day,days,tuning.as_deref(),raid_trace)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};

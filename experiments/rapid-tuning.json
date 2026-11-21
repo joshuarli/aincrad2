@@ -37,19 +37,19 @@
     ],
     "previous_wave": "experiments/rapid-results/20261112-resume",
     "current": {
-      "phase": "bootstrap",
+      "phase": "cloud-frontier-reply-attribution",
       "accepted_revision": null,
       "accepted_identity_file": null,
       "long_lived_anchor_identity_file": null,
-      "experiment_id": null,
-      "bench_output": null,
+      "experiment_id": "cloud-raid-exposure",
+      "bench_output": "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603",
       "pending_jobs": [],
-      "last_verdict": null,
-      "next_action": "Verify the accepted baseline locally, reproduce the demand-side raid utility exposure, and declare a new ordinary-policy or coordination mechanism with useful effect and guardrails before screening.",
+      "last_verdict": "Seed 603 floor-22 calls had 18 requests, one acceptance and zero musters. The day 140–142 continuation matched both daily hashes but observed zero new signup requests. The only reply replayed at its actual wake was below threshold on a call with too few total applicants. No mechanism or selection qualified. See experiments/rapid-results/20261120-cloud-raid-exposure/late-frontier-603.json.",
+      "next_action": "Inspect the exact request clocks of floor-22 calls with three applicants and zero signatures. Audit their live reply terms and local eligibility from the retained floor-21 checkpoint (minute 157490); the ordinary full-run trace loader hit the 22 GiB cap, so use a bounded single-world restore rather than rerunning that loader. Do not launch native selection unless at least one distinct mechanism has evidence beyond changed refusal counts.",
       "next_command": [
-        "python3",
-        "experiments/bench.py",
-        "list"
+        "jq",
+        ".floors[\"22\"].calls[] | select(.commitment == 1536943 or .commitment == 1569119)",
+        "/home/ubuntu/aincrad2-campaign/frontier-diagnose-603/funnel-organizer.json"
       ],
       "wall_timeout_seconds": 60,
       "update_rule": "Resolve null identities and command/budget locally before launch; after every verdict or interruption persist the exact next command and budget, completed output identity, pending jobs, rejected mechanism and accepted state. Never infer promotion from the latest checkout or an interrupted run."
@@ -417,8 +417,8 @@
     {
       "id": "productive-training",
       "owner": "integrator; exposure usrw_c7b956c7-ebe0-4aa3-aeac-966daf0a1847",
-      "status": "demand-side-raid-utility-ready-for-exposure",
-      "latest_evidence": "experiments/rapid-results/20261113-raid-funnel/summary.json",
+      "status": "early-cloud-exposure-complete-frontier-attribution-pending",
+      "latest_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/summary.json",
       "frozen_candidate": "branch campaign/encounter-supply-spawn, commit 846b0d537: every floor spawn-pool 60 -> 120 and respawn-per-hour 15 -> 30 (918 content value changes, 99 floors), content-only, screened paired against the original-release-profile bundle at 10,000 people / 35 floors / 150 days: selection-2 (seeds 601 and 603) failed \u2014 candidate one floor behind in both seeds (601: cleared 24 vs 25, mean clear day 22-24 123.7 vs 91.5; 603: cleared 20 vs 21), deaths 2877 vs 2743 and 2764 vs 2723, invariant_error null everywhere. select-4/8, holdouts and adoption were not attempted; parked unmerged, verdict recorded in experiments/rapid-results/20261113-encounter-supply/plan.json",
       "classification": "coordination-and-training",
       "hypothesis": "Qualified actors decline reachable frontier raids because the ordinary utility comparison favors viable private plans; determine the exposed cause before choosing a policy or coordination change.",
@@ -466,7 +466,7 @@
         "screened": "select-2 (601/603) 2026-11-13: mixed. select-4/8 paired screen vs original-release (601,603,605..610), gate predeclared in experiments/rapid-results/20261113-raid-friends-accepted-select8/gate.json: frontier floors 22-25 total candidate 12 vs control 16; 606/609 -4/-3; floors<=20 slower by >=5 on 608 and 610; attempts 12 vs 18. Four of six gate conditions fail. PARKED permanently in this campaign; no retune/rerun/retest. Evidence: packet.md / packet.json beside gate.json.",
         "authority": "D255 (2026-11-20): investigate the recorded 10,386/16,664 demand-side utility refusals autonomously. The failed friend-accept arm stays rejected. A new ordinary-rule mechanism gets its own predeclared gate; no owner scope or merge review is required."
       },
-      "status_note": "Ready for a new exposure/decision; previous candidates remain unmerged and unpromoted. No new simulation result is claimed."
+      "status_note": "Cloud seeds 601/603 exposed the floor-1 funnel, not the late frontier. Generic utility gates did not establish the proposed comparison against viable private plans. Repeat attribution only with representative exposure; previous candidates remain unmerged and unpromoted."
     },
     {
       "id": "throughput-and-integration",

@@ -1733,6 +1733,10 @@ mod tests {
         assert_eq!(travel.action,Action::Travel {to:LocationId(0)},"a reachable announced meeting does not require contact before traveling");
         assert!(!travel.acts.iter().any(|act|matches!(act,Act::Propose {proposal:Proposal::RaidSignup {..},..})));
         let scene=subjective(&actor,&mut content);let viewed=Deliberation::new(&scene,&content);
+        let probe=raid_review_probe(&actor,&content,BossId(0));
+        let call=probe.reachable.expect("the call is reachable");
+        assert_eq!((call.travel_minutes,call.minutes_to_start,call.visible,call.friend),(20,120,false,false));
+        assert_eq!(probe.turn_in_sampled_view,travel);
         let step=&content.methods[1].steps[1];
         assert!(bind_step(&viewed,&content,&actor.mind.goals[0],step,&runtime_step(step),0).is_none(),"signing still requires a conversation channel");
         actor.me.location=LocationId(0);actor.here.location=LocationId(0);

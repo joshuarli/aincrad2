@@ -1,0 +1,36 @@
+{
+  "id": "cloud-35-floor-native-capacity",
+  "source_commit": "109861914a5656a11f930103a23dcea0a0a0599f",
+  "release_binary_sha256": "698e2a6b24eb73185224c7cab32296186b66870ce6366cf96f859a514d3776e2",
+  "release_content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+  "workers": 1,
+  "memory_max_bytes": 23622320128,
+  "swap_max_bytes": 0,
+  "release_control": {
+    "command": "A2_WORKERS=1 ./worldlab batch --screen --content content --battle-content content --battle-text content --players 10000 --floors 35 --day-cap 150 --seeds 601 -o /home/ubuntu/aincrad2-campaign/frontier-release-601/batch",
+    "artifact_root": "/home/ubuntu/aincrad2-campaign/frontier-release-601",
+    "timeout_seconds": 7200,
+    "wall_seconds": 4590.596957206726,
+    "status": "complete",
+    "includes_metric_extraction": true,
+    "gnu_time_peak_rss_kib": 19092864,
+    "observed_worldlab_vmhwm_kib": 19093328,
+    "observed_cgroup_peak_bytes": 20038795264,
+    "min_host_available_bytes": 11869327360,
+    "oom_kills": 0,
+    "swap_growth_bytes": 0,
+    "metric_sha256": "e426ce80548dba916d2e808642e7863da18c90d4114c204ca15bda6c1b51cbb2",
+    "final_hash": "4c87cc0ca99fc88ff61f6181ebc8cce201e1a018a29faba50da121e156dc9d8e",
+    "day": 150,
+    "floors_cleared": 25,
+    "deaths": 2743,
+    "invariant_error": null
+  },
+  "iteration_capacity_attempt": {
+    "artifact_root": "/home/ubuntu/aincrad2-campaign/frontier-capacity-601",
+    "timeout_seconds": 4500,
+    "status": "incomplete",
+    "includes_metric_extraction": false
+  },
+  "decision": "Provisionally reserve 22 GiB for one matched native release worker on this VM. The release screen, including extraction, stayed under the hard cap and preserved the required 20% host reserve; the original 24 GiB default remains unchanged elsewhere. Keep admission checks and hard caps on every new seed, diagnostic, saved run and candidate. This measurement is not a balance or saved-run qualification."
+}
