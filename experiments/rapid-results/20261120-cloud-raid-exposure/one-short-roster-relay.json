@@ -1,6 +1,6 @@
 {
   "id": "one-short-roster-relay",
-  "status": "select2-running",
+  "status": "select2-rejected",
   "baseline": "b460c8861",
   "evidence": {
     "shared_checkpoint_replay": "floor20-shared-checkpoint-replay.json",
@@ -40,5 +40,27 @@
     "memory_max_gib": 22,
     "timeout_seconds_per_slot": 7200,
     "guards": "Seed 603 gains at least two floor-22 acceptances and at least one muster and one attempt. Net floors by day 150 increases at least one with no seed losing more than one. Neither seed delays any floor 1–20 by five days or more. Candidate deaths at least 2000 and at most control+500 per seed. Preserve determinism and truthful subjective views; no invariant errors, crashes, overflows, forced recovery exits, OOM, swap growth, or headroom/disk breaches. Record complete resource receipts including metric extraction. Matching build controls are required."
+  },
+  "select2_result": {
+    "command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py"],
+    "output": "/home/ubuntu/aincrad2-campaign/one-short-roster-select2",
+    "plan_sha256": "9fe6b19145d776fe755b2a2a28c62ed2f4c86c4e32cc9c9466d779b3d69d01ea",
+    "summary_sha256": "a830c6d2622c3792cfe60cd04782b7248f52493182423e9ce7020727c8dfba1b",
+    "paired_rows_equal_within_seed": true,
+    "columns": ["seed", "floors", "deaths", "floor20_clear_day", "floor22_clear_day", "floor22_acceptances", "floor22_musters", "floor22_attempts", "final_world_hash"],
+    "rows": [
+      [601, 25, 2743, 75, 84, 4, 1, 1, "4c87cc0ca99fc88ff61f6181ebc8cce201e1a018a29faba50da121e156dc9d8e"],
+      [603, 21, 2723, 92, null, 1, 0, 0, "bfea5ac1c1d6273d83b39270511c7deefd093cf23faf0f33dbd0255e4a471fa7"]
+    ],
+    "resource_columns": ["slot", "metrics_sha256", "peak_rss_kib_including_metric_extraction", "cgroup_peak_bytes", "lowest_host_available_bytes", "lowest_free_disk_bytes", "wall_seconds", "outcome"],
+    "resources": [
+      ["frontier-r1-s601-baseline", "1842e6d61e6763adfabfceb3ed913e6b78b9abf08fc4aae54fe1cb1e22f0bdd9", 18915816, 19923730432, 11590377472, 59796729856, 3883.160859823227, "Stalled"],
+      ["frontier-r1-s601-candidate", "5ec1d97a905d0a1a7836b283f15af6926f00b803d362036c36ef454923eb957d", 19060128, 20078850048, 11537666048, 59780300800, 3842.997994184494, "Stalled"],
+      ["frontier-r1-s603-candidate", "6b9f7921e1ba4168445ed62d0a3114fe0c836745ad559c477845c40b4ebbc176", 18513152, 19469516800, 12247826432, 59764051968, 3729.8660871982574, "Stalled"],
+      ["frontier-r1-s603-baseline", "d3a6c640b0f53d71b54974e4ca900a811ef0681c678291efe40550fb511d8f77", 18490292, 19446624256, 12055711744, 59731251200, 3702.913162469864, "Stalled"]
+    ],
+    "all_slots": {"complete": true, "includes_metric_extraction": true, "cgroup_oom": 0, "cgroup_oom_kill": 0, "host_oom_kill_delta": 0, "peak_swap_bytes": 0, "minimum_host_headroom_fraction": 0.2, "disk_reserve_bytes": 10737418240},
+    "failed_guards": ["Seed 603 gained no acceptances, muster, or attempt.", "Net floor gain was zero; at least one was required."],
+    "verdict": "Reject: no measured effect on either seed, with identical per-seed final world hashes. These endpoints do not show whether the policy had no eligible turns or whether its tells yielded no durable change. No wider screen or promotion."
   }
 }
