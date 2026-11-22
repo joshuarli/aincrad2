@@ -706,7 +706,9 @@ pub(super) fn raid_attendance<'a>(view: &'a AgentView<'_>, boss: BossId) -> Opti
 /// Whether the observer holds that a boss has fallen. Nobody holds that one stands: of a
 /// boss nothing has been heard of, the belief is that it does.
 pub(crate) fn believes_fallen(view: &AgentView<'_>, content: &Content, boss: BossId) -> bool {
-    belief(view, content, FactName::BossFallen, u32::from(boss.0), 0).is_some_and(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence)
+    let holds_fall = |id: BossId| belief(view, content, FactName::BossFallen, u32::from(id.0), 0)
+        .is_some_and(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence);
+    holds_fall(boss) || content.runtime.field_fall_witnesses(boss).iter().copied().any(holds_fall)
 }
 
 /// The boss a person's climb stands before: the first, in the order a front meets them,
@@ -894,6 +896,54 @@ mod tests {
         let mut content=pack();let template=content.locations[1].clone();
         for raw in 3..count {content.locations.push(LocationDef {id:LocationId(raw),name:format!("place-{raw}"),..template.clone()});}
         content
+    }
+
+    #[test]
+    fn credible_lord_clear_implies_only_required_field_falls() {
+        let mut content = route_graph_content(6);
+        let boss = |id, location, field| BossDef {
+            id: BossId(id), name: format!("boss-{id}"), location: LocationId(location),
+            phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100,
+            xp: 0, col: 0, field, raid_min_level: 0, raid_min_size: 1,
+        };
+        content.bosses = vec![boss(0, 1, true), boss(1, 2, true), boss(2, 3, false), boss(3, 5, false)];
+        let floor = |number, ids: &[u16], lord| FloorDef {
+            number, locations: ids.iter().copied().map(LocationId).collect(),
+            boss: Some(BossId(lord)), monsters: vec![], items: vec![], vendors: vec![], quests: vec![],
+        };
+        content.floors = vec![floor(1, &[0, 1, 2, 3, 4], 2), floor(2, &[5], 3)];
+        let way = |id, from, to, opens, hidden| EdgeDef {
+            id: EdgeId(id), from: LocationId(from), to: LocationId(to), minutes: 20,
+            encounter_rate: 0, difficulty: 0, opens, hidden,
+        };
+        content.edges = vec![
+            way(0, 0, 1, Opens::Always, false),
+            way(1, 1, 2, Opens::Fallen(BossId(0)), false),
+            way(2, 2, 3, Opens::Fallen(BossId(1)), false),
+            way(3, 2, 4, Opens::Always, true),
+            way(4, 4, 3, Opens::Always, false),
+            way(5, 0, 5, Opens::Fallen(BossId(2)), false),
+        ];
+        let fallen = FactKindId(3);
+        content.facts.push(FactKindDef {
+            id: fallen, name: "boss-fallen".into(), args: vec![FactType::Boss], value: FactType::Bool,
+            secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, price: 0,
+            lie_allowed: false, truth: None, track: false, floor: 0, cap: 16,
+        });
+        let clear = |id, confidence| BeliefStatus {
+            fact: FactRef {kind: fallen, a: id, b: 0}, value: 1, confidence, retained_confidence: confidence,
+            ..zone_belief(0, 0)
+        };
+        let mut actor = view();
+        actor.beliefs = vec![clear(3, Permille::new(499))];
+        let held = subjective(&actor, &mut content);
+        assert_eq!(standing_boss(&held, &content).map(|boss| boss.id), Some(BossId(0)));
+        actor.beliefs = vec![clear(3, Permille::new(500))];
+        let held = subjective(&actor, &mut content);
+        assert!(believes_fallen(&held, &content, BossId(0)));
+        assert!(!believes_fallen(&held, &content, BossId(2)));
+        assert_eq!(standing_boss(&held, &content).map(|boss| boss.id), Some(BossId(1)));
+        assert!(belief(&held, &content, FactName::BossFallen, 0, 0).is_none());
     }
 
     fn graph_ways(edges:&[(u16,u16,u32,u32)])->Vec<KnownWay> {
