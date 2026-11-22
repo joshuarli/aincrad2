@@ -3,7 +3,7 @@ use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, 
 use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, LocationId, PlayerId}};
 use a2_content::{Content, runtime::{ChronicleName, FactName}};
 use a2_protocol::{Act, Action, CommitmentState, Observation, ObligationDuty, ObligationState, Proposal, Turn, Window};
-use a2_sim::{agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{CPhase, OStatus}, world::hex};
+use a2_sim::{agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{BreakReason, CPhase, OStatus}, world::hex};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -293,9 +293,17 @@ fn temporal(call: &Call, rows: &[Row], turns: &[Turn], content: &Content) -> Val
     json!({"id":call.id,"boss":call.boss,"caller":call.caller,"meeting":call.meeting,"authored_minimum":required,
         "classification":classification,"formed":call.formed,"attempt":call.attempt,
         "observed_signers":signed_count,"observed_attendees":met,"actual_muster":call.muster,
+        "signing_shortfall":required.saturating_sub(signed_count),
+        "observed_attendance_failure":observed_attendance_failure(call),
         "sampled_attendance_bound_at_start":bound,"conditional_classification":conditional,
         "people":people,"requests":call.requests,
         "missing":if classification=="uncertain" {Some("Complete wakes, notice delivery, consent, and activity intervals through muster; sampled nonexposure cannot rule out an eligible turn.")} else {None}})
+}
+
+fn observed_attendance_failure(call: &Call) -> Option<&'static str> {
+    (call.formed.is_none() && call.muster.is_some() &&
+        call.duties.iter().any(|(_, status)| *status == OStatus::Broken(BreakReason::NoShow)))
+        .then_some("accepted-but-can't-attend-together")
 }
 
 fn sampled_failure(people: &BTreeMap<PlayerId, Person>, bound: &AttendanceBound, required: usize) -> Option<&'static str> {
@@ -454,6 +462,16 @@ mod tests {
         assert_eq!(observed_outcome(&call, 3, 2), "uncertain");
         call.muster.as_mut().unwrap().1[2].0 = PlayerId(2);
         assert_eq!(observed_outcome(&call, 3, 2), "accepted-but-can't-attend-together");
+    }
+
+    #[test]
+    fn a_no_show_is_reported_even_when_filling_the_roster_was_also_a_problem() {
+        let mut call = call();
+        call.duties = vec![(PlayerId(0), OStatus::Met), (PlayerId(1), OStatus::Broken(BreakReason::NoShow))];
+        assert_eq!(observed_attendance_failure(&call), None);
+        call.muster = Some((SimTime(60), vec![(PlayerId(0), None), (PlayerId(1), Some("busy".into()))]));
+        assert_eq!(observed_outcome(&call, 3, 1), "uncertain");
+        assert_eq!(observed_attendance_failure(&call), Some("accepted-but-can't-attend-together"));
     }
 
     #[test]
