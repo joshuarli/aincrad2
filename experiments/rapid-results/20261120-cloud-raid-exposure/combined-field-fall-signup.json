@@ -1,0 +1,67 @@
+{
+  "question": "Can a combined field-fall deduction and qualified non-Frontliner signup expose a path to larger frontier rosters where either mechanism alone did not?",
+  "source_main": "24e2cf5b3824917f6c4cbe8831df75bd7495b7a3",
+  "predeclaration": "acfe95ff2",
+  "candidate": {
+    "branch": "devin/1795372227-combined-field-fall-signup",
+    "commit": "21121430d00e2996677ec6763bde04395e4eaa05",
+    "combined_from": ["6d6ec98e9", "315445239"],
+    "binary_sha256": "a140743804c7cb25de79279ead7ec538fab025d854f6f1a94bf18b58f0bc857b",
+    "neither_standalone_arm_reopened": true
+  },
+  "organizer": {
+    "parity": true,
+    "basis": "Source inspection: social::proposal_score_and_without_memory tests observed level, raid status, nerve and ordinary consent, not occupation. World::reply inserts the same pending BePresent obligation on acceptance. World observation projects all duties on the organizer's held commitment as Attend, with no occupation filter. roster::signed deduplicates pending signers and excludes the observer and caller; roster::seen and roster::kept_by use that count. Unsigned observers' standing_with fallback uses visible company, level, raid status and known death, not occupation. World::form_raid uses the same settled, alive, free and ungrouped attendance rules.",
+    "limitation": "No new signup was selected, so the replay did not exercise a new reply or attendance. Identical counting does not imply identical goals, decisions or attendance."
+  },
+  "evaluator": {
+    "mode": "Historical replay, not fresh control; rows in overlapping corpora are counted each time.",
+    "regenerated_mode": "Conditional regeneration of new qualified non-Frontliner signup offers on frozen post-review views, before cooldown. Other recorded opportunities are held fixed; any already-existing exact turn change also contributes to this mode. New proposals are not resolved.",
+    "evaluator_executable": "cca9447238e488670b51081008bca804645bd7370ee05e5a12b32d62d37ab1fb",
+    "local_artifact": "policy-lab/combined-arm-evaluate.json",
+    "local_artifact_sha256": "f73c5bcccbdfbf118b5627dd19f51b5a7ffb617ce9e120985611e2793e2f629a",
+    "columns": ["seed", "corpus", "rows", "exact_changed", "review_changed", "regenerated_changed"],
+    "corpora": [
+      [601, "s601-20", 716, 5, 18, 5],
+      [601, "s601-21", 451, 2, 11, 2],
+      [601, "s601-22", 687, 10, 16, 10],
+      [601, "s601-22-early", 548, 1, 5, 1],
+      [601, "s601-22-late", 378, 9, 11, 9],
+      [601, "s601-22-focus", 171, 0, 0, 0],
+      [601, "model-s601-21-control", 582, 2, 11, 2],
+      [601, "model-s601-22-control", 768, 7, 17, 7],
+      [601, "dense", 231, 0, 0, 0],
+      [603, "late-supply-s603", 314, 0, 0, 0],
+      [603, "s603-22", 44, 0, 0, 0],
+      [603, "s603-22-open", 441, 1, 7, 1],
+      [603, "s603-22-muster-focus", 51, 0, 0, 0],
+      [603, "s603-22-muster-matched", 46, 0, 0, 0],
+      [603, "s603-22-muster-aligned", 41, 0, 0, 0],
+      [603, "neutrality-main.on", 42, 0, 0, 0],
+      [603, "dense", 419, 0, 0, 0]
+    ],
+    "totals": {
+      "601": {"rows": 4532, "exact_changed": 36, "review_changed": 89, "regenerated_changed": 36},
+      "603": {"rows": 1398, "exact_changed": 1, "review_changed": 7, "regenerated_changed": 1},
+      "all": {"rows": 5930, "exact_changed": 37, "review_changed": 96, "regenerated_changed": 37}
+    },
+    "new_signup_requests_in_every_corpus": {"exact": 0, "review": 0, "regenerated": 0},
+    "603_exposure": "The one exact change is player 6497 at minute 159620 (a guild boss aim, with timed travel unchanged); review retains that change and alters six travel turns. Neither is a signup effect. The 314 late wakes and 419 dense wakes do not change in any mode.",
+    "regenerated_offer_wakes": [
+      {"seed": 603, "player": 1268, "call": 1527029, "minute": 162780, "selected": false},
+      {"seed": 603, "player": 1268, "call": 1527029, "minute": 162810, "selected": false}
+    ],
+    "one_attendee_calls": {
+      "601": [1115836],
+      "603": [1516359, 1527029, 1547234, 1558284, 1569119, 1578557, 1589224, 1599841, 1608983, 1639472, 1649381, 1659529, 1676500],
+      "result": "Each retained call had one observed signer and one actual attendee, with authored minimum three. No new request or supported route to three signatures and attendees was observed. Even accepting both offers would add at most one distinct signer."
+    }
+  },
+  "native": {
+    "status": "admitted by the explicit nonzero-603-turn rule, not yet run",
+    "useful_effect": "603 clears floor 22 within the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
+    "earlier_floor_bound": "At most one floor lost per seed by day 150.",
+    "resources": "One heavy job with A2_WORKERS=1, 22 GiB cap, zero swap, metric-inclusive peak RSS.",
+    "next": "Freeze a clean current-main control, run matched ~15-day continuations from retained floor-20/21 checkpoints, and only run the day-150 check if the useful-effect gate passes."
+  }
+}
