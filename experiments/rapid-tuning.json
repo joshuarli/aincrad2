@@ -70,6 +70,7 @@
       "frontier_attention_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-attention.json",
       "frontier_supply_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-supply.json",
       "late_position_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/late-frontier-position.json",
+      "standing_boss_and_enrollment_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/standing-boss-and-enrollment.json",
       "known_caller_attention": {
         "status": "not-admitted-at-necessary-contact-and-attendance-gate",
         "mechanism": "Give one existing stranger slot to a physically settled caller at the remembered hub when the eligible prospect already truthfully recalls the same caller's upcoming meeting and is settled there. Replace, do not expand, the stranger quota; never displace required peers. Do not add meeting facts, bypass travel, or change signup, consent or recovery.",
@@ -91,8 +92,9 @@
         "native_useful_effect": "An additional qualified arrival before cutoff and a third accepted signer with a floor-22 muster and same-raid attempt; at most one floor lost per seed by day 150, preserving pace, mortality, determinism and invariants. Only after evaluator admission, freeze fresh main and run a paired 601/603 diagnostic serially with one worker, 22 GiB and zero swap; include metrics in peak RSS."
       },
       "late_position_verdict": "One clean-main bounded 603 capture sampled all 11 qualified off-floor and 21 near-qualified players. All observed below-floor wakes held a usable floor-22 route and had visited Coral, but lower-floor exploration plans and retained older standing-boss targets dominated. The distinct safe frontier discovery probe had one conditional legal first step and no overlapping recruitment evidence. No candidate promoted or native diagnostic queued.",
-      "next_action": "Use retained 603 Lakecoil call windows to check whether any off-floor qualified actor with an already-usable route also has a sampled subjectively relevant decision before enrollment. Keep location, recruitment and attendance separate and do not queue a native diagnostic without an admitted mechanism.",
-      "next_command": ["jq", "-c", ".calls[] | select(.boss == 41) | [.id, .opened, .meeting, .requests, .muster]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603.eval.json"],
+      "standing_boss_verdict": "All 246 earlier-target wakes lacked the old field-boss fall while holding every higher floor-lord clear through 21. The selector is first unconfirmed in authored floor order and the Coral gate reveals a floor lord, not those field bosses. No missed truthful update was observed. Lakecoil signup selection already searches past an earlier standing boss. The retained enrollment sample does not support a new ascent enrollment or a new attendee; no change or native diagnostic is queued.",
+      "next_action": "Match retained floor-22 daily population snapshots to enrollment intervals of the one-attendee 603 calls to identify whether two distinct additional qualified people were even available before cutoff. Keep midnight snapshots separate from unsupported within-window reachability and do not queue a native diagnostic without an admitted mechanism.",
+      "next_command": ["jq", "-c", ".daily[] | select(.day >= 110 and .day <= 124 and .frontier == 22) | [.minute, [.people[] | select(.[1] >= 25)]]", "/home/ubuntu/aincrad2-campaign/policy-lab/supply-s603.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],
