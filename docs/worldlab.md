@@ -53,23 +53,40 @@ failure accounting.
 
 `worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...]` replays a saved native
 checkpoint and exports bounded samples of actual agent decisions. Times are absolute simulation
-minutes. Capture does not modify the run. The corpus names the source executable, the capture
+minutes, with at most three simulated days of observations per capture. Capture does not modify the run. The corpus names the source executable, the capture
 executable, the source packs, and both ends of the replay. Where the end coincides with a
 retained daily snapshot, a different replay hash fails capture.
 Use `--players` to sample only known callers, signers, and prospects across floors;
 otherwise capture spreads a capped sample over the target floor and its neighbors.
 
-`worldlab policy-eval CORPUS RUN/release [--tuning VARIANT-RELEASE]` applies the production
+`worldlab policy-eval CORPUS RUN/release [--tuning VARIANT-RELEASE | --notice local|previous-gate]` applies the production
 agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
-For a tuning arm, only the tuning and curves can differ. Changes to how notices are delivered or
-observations are built cannot create exposure in a frozen input. Replay does not predict new
+For a tuning arm, only the tuning and curves can differ. `--notice` runs a separate conditional
+comparison: at eligible sampled locations, assume the player read the live posting and recalled
+its time and place at that wake. Regenerate potential signup offers using the production storylet
+matcher; a newly visible offer is conditional on cooldown. It adds neither known routes nor
+nearby people. This can evaluate a candidate opportunity but not predict which players actually
+read it or how additional attention would change their perceived company. Replay does not predict new
 wake times, consent, or the resulting trajectory. A route that fits the meeting is a necessary
 condition, not proof of a muster. The attendance bound intersects sampled intervals
 at the advertised start and separates observed consent and scheduled stays from
 hypothetical ones. Resolver assessments use the actual muster minute, including grace.
+Each sampled wake records the perceived contact, level ask, recovery, signed duty,
+known travel time and earliest arrival. A potential recruit must pass the checks on
+the same pre-meeting wake; one wake's contact does not combine with another's route
+or availability. A qualifying recruit window still does not establish consent.
 Treat unsupported cases as uncertain; collect a better
 diagnostic window rather than starting a native screen without demonstrated exposure and a
 plausible local effect.
+
+`worldlab policy-model MANIFEST` estimates the two-day transition to a newly formed raid
+that attempts the target floor boss. The manifest is a JSON array of objects with `arm`, `corpus`
+and `source_release`. Each capture needs sampled decisions before the horizon and a verified
+saved endpoint after it. The preceding observations supply the roster state; the subsequent
+resolver events supply the outcome. Holdouts remove whole arms, not individual wakes.
+Overlapping windows from the same arm and seed are rejected. Output includes sample counts,
+smoothed estimates, and holdout scores; an empty training bucket abstains. This is an exploratory
+rate, not evidence of attendance feasibility or grounds on its own to start a native diagnostic.
 
 `worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the `GameSession` the native service uses, in virtual
 simulation time. A strict scenario has `format: 1`, a canonical unsigned decimal-string `seed` (`"42"`), `horizon` (minute and

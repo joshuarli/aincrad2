@@ -469,6 +469,11 @@ pub(crate) fn offers_view(view: &AgentView<'_>, content: &Content, seed: u64) ->
     match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true,None)
 }
 
+pub fn raid_signup_offers_before_cooldown(observation: &a2_protocol::Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
+    let storylets = content.storylets.iter().filter(|storylet| storylet.offer == Some(OfferKind::RaidSignup));
+    match_storylets(&AgentView::from_observation(observation), content, seed, storylets, None, &|_| true, None)
+}
+
 /// Validation repeats only the claimed offer's matching against the current view.
 pub(crate) fn offers_for_storylet_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
     match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true,None)
