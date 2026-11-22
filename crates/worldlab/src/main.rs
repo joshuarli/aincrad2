@@ -102,7 +102,7 @@ Commands:
   summary <RUN>
   diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated daily continuation as JSON
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
-  policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate]
+  policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
   policy-model --control MAIN-BUNDLE <MANIFEST>
   policy-co-location --historical <RUN>  Inspect retained day and floor checkpoints without replaying
   policy-supply --historical <RUN>  Bound daily level supply and inspect retained floor/activity snapshots

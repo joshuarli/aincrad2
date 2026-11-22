@@ -67,6 +67,10 @@ if a shard exceeds 768 decisions. This is an explicit checkpoint replay, not a m
 the seed's saved executable need not be the capture executable. The final shard is bounded by resolution or
 the time limit; a missing success line means the preceding shards are only partial evidence.
 
+`policy-eval --historical CORPUS RUN/release --position` adds the actor's held standing boss,
+recovery predicate, exploration targets, and usable routes, prior visits and risk to known places on
+the corpus's floor. It does not introduce an ascent option or simulate a subsequent wake.
+
 `worldlab policy-eval --control MAIN-BUNDLE CORPUS RUN/release [--tuning VARIANT-RELEASE | --notice local|previous-gate]` applies the production
 agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
 Run from the campaign Git checkout with an updated `origin/main` ref. Create `MAIN-BUNDLE`

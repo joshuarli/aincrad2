@@ -469,7 +469,7 @@ pub(super) fn boss_frontier(view: &Deliberation, content: &Content) -> Option<Lo
         .or_else(|| frontier_among(view, content, on_floor))
 }
 
-fn frontier_among(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool) -> Option<LocationId> {
+pub(super) fn frontier_among(view: &Deliberation, content: &Content, within: impl Fn(LocationId) -> bool) -> Option<LocationId> {
         let visited = |id| view.map.been(id);
         let explored = |id| view.me.explored_locations.contains(&id);
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.kind != a2_content::LocationKind::Boss && within(l.id))
@@ -1091,6 +1091,30 @@ mod tests {
         actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[3],None);
         actor.map.ways.clear();actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
         let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content).dense(content.locations.len())[1],None,"zero minutes cannot invent a same-floor teleport");
+    }
+
+    #[test]
+    fn position_probe_distinguishes_a_seen_unvisited_gate_from_an_unaffordable_route() {
+        let mut content = pack();
+        content.tuning.gate_fee = 5;
+        content.locations.push(LocationDef {id:LocationId(3),name:"upper hub".into(),..content.locations[0].clone()});
+        let floor = |number,locations| FloorDef {number,locations,boss:None,monsters:vec![],items:vec![],vendors:vec![],quests:vec![]};
+        content.floors = vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)])];
+        let mut actor = view();
+        actor.here.routes = vec![RouteStatus {to:LocationId(3),minutes:0,fee:5}];
+        actor.me.col = 4;
+        subjective(&actor,&mut content);
+        let probe = position_probe(&actor,&content,2);
+        assert_eq!(probe.known_floor_places.len(),1);
+        assert!(!probe.known_floor_places[0].visited);
+        assert_eq!(probe.known_floor_places[0].route,None);
+        assert_eq!(probe.floor_exploration_target,None);
+        actor.me.col = 5;
+        let probe = position_probe(&actor,&content,2);
+        assert_eq!(probe.known_floor_places[0].route,Some((LocationId(3),0)));
+        assert_eq!(probe.floor_exploration_target,Some(LocationId(3)));
+        actor.here.routes.clear();
+        assert!(position_probe(&actor,&content,2).known_floor_places.is_empty());
     }
 
     #[test]

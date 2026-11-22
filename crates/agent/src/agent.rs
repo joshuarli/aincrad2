@@ -331,6 +331,42 @@ pub use routes::TrainingBarrier;
 pub fn unreachable_training_zone(view:&Observation,content:&Content)->Option<LocationId> {let view=AgentView::from_observation(view);routes::unreachable_training_zone(&Deliberation::new(&view,content),content)}
 pub fn training_barrier(view:&Observation,content:&Content)->TrainingBarrier {let view=AgentView::from_observation(view);routes::training_barrier(&Deliberation::new(&view,content),content)}
 pub fn travel_minutes(view: &Observation, content: &Content, target: LocationId) -> Option<u32> { travel_minutes_view(&AgentView::from_observation(view),content,target) }
+
+#[derive(Serialize)]
+pub struct PositionProbe {
+    pub held_boss: Option<(BossId, u8, u16)>,
+    pub recovery_due: bool,
+    pub exploration_target: Option<LocationId>,
+    pub boss_scouting_target: Option<LocationId>,
+    pub floor_exploration_target: Option<LocationId>,
+    pub known_floor_places: Vec<PositionPlace>,
+}
+
+#[derive(Serialize)]
+pub struct PositionPlace {
+    pub id: LocationId,
+    pub visited: bool,
+    pub route: Option<(LocationId, u32)>,
+    pub risk: i32,
+    pub information_gain: i32,
+}
+
+pub fn position_probe(view: &Observation, content: &Content, floor: u8) -> PositionProbe {
+    let view = AgentView::from_observation(view);
+    let view = Deliberation::new(&view, content);
+    let on_floor = |id| content.runtime.floor_of(id) == floor;
+    PositionProbe {
+        held_boss: standing_boss(&view, content).map(|boss| (boss.id, content.runtime.floor_of(boss.location), level_asked_of(&view, content, boss))),
+        recovery_due: needs_recovery(&view, content),
+        exploration_target: frontier(&view, content),
+        boss_scouting_target: boss_frontier(&view, content),
+        floor_exploration_target: routes::frontier_among(&view, content, on_floor),
+        known_floor_places: view.known_locations(content).iter().copied().filter(|&id| on_floor(id) && !content.is_retired(id))
+            .map(|id| PositionPlace {id, visited:view.map.been(id), route:route(&view, content, id),
+                risk:risk(&view, content, id), information_gain:information_gain(&view, content, id)}).collect(),
+    }
+}
+
 pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -> Vec<Reason> { career_reasons_view(&AgentView::from_observation(view),content,career) }
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> { goal_reasons_view(&AgentView::from_observation(view),content,goal) }
 pub fn reply_evidence(view:&Observation,content:&Content,message:MessageId)->(Vec<Reason>,Vec<Reason>) { reply_evidence_view(&AgentView::from_observation(view),content,message) }

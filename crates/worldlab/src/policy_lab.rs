@@ -45,16 +45,18 @@ pub fn cli(args: &[OsString]) -> Result<()> {
         },
         (Some("policy-capture-frontier"), [run, floor, out]) if control.is_none() =>
             capture_frontier(Path::new(run), floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
-        (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, control.as_ref()),
+        (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, false, control.as_ref()),
+        (Some("policy-eval"), [corpus, release, flag]) if flag == "--position" =>
+            evaluate(Path::new(corpus), Path::new(release), None, None, true, control.as_ref()),
         (Some("policy-eval"), [corpus, release, flag, tuning]) if flag == "--tuning" =>
-            evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning)), None, control.as_ref()),
+            evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning)), None, false, control.as_ref()),
         (Some("policy-eval"), [corpus, release, flag, placement]) if flag == "--notice" => {
             let placement = match placement.to_str() {
                 Some("local") => NoticePlacement::Local,
                 Some("previous-gate") => NoticePlacement::PreviousGate,
                 _ => return Err("expected --notice local or previous-gate".into()),
             };
-            evaluate(Path::new(corpus), Path::new(release), None, Some(placement), control.as_ref())
+            evaluate(Path::new(corpus), Path::new(release), None, Some(placement), false, control.as_ref())
         }
         (Some("policy-model"), [manifest]) => model::run(Path::new(manifest), control.as_ref().ok_or("policy-model requires a main control")?),
         (Some("policy-co-location"), [run]) if control.is_none() => co_location::run(Path::new(run)),
@@ -584,7 +586,7 @@ fn load_corpus(corpus: &Path, release: &a2_release::InspectedRelease) -> Result<
     Ok(corpus)
 }
 
-fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Option<NoticePlacement>, control: Option<&MainControl>) -> Result<()> {
+fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Option<NoticePlacement>, position: bool, control: Option<&MainControl>) -> Result<()> {
     let release = a2_release::inspect(release)?;
     let corpus = load_corpus(corpus, &release)?;
     if let Some(control) = control {
@@ -610,7 +612,8 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
         }
         let turn = agent::decide(view, &content);
         let mut reviewed = view.clone();
-        reviewed.mind = agent::review(&row.input.before_review, &content);
+        let (mind, review_cause) = agent::review_with_cause(&row.input.before_review, &content);
+        reviewed.mind = mind;
         let reviewed_turn = agent::decide(&reviewed, &content);
         let trace = agent::trace(view, &content);
         if let Some((mut overlay, exposure)) = placement.and_then(|p| p.overlay(view, row.input.minute, &corpus.calls, &content)) {
@@ -634,11 +637,21 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
         let calls: Vec<_> = corpus.calls.iter().filter(|call| matching(&row.input, &content, call)).map(|call| call.id).collect();
         people.insert(view.me.id);
         affected_calls.extend(calls.iter().copied());
-        decisions.push(json!({"player":view.me.id,"minute":row.input.minute,"calls":calls,
+        let mut decision = json!({"player":view.me.id,"minute":row.input.minute,"calls":calls,
             "changed":changed,"change":changed.then_some((&row.input.chosen,&turn)),
             "after_review_change":reviewed_changed.then_some(&reviewed_turn),
             "crossed":crossed(&row.baseline,&trace),
-            "clear_boss_blockers":agent::clear_boss_method_blockers(view,&content)}));
+            "clear_boss_blockers":agent::clear_boss_method_blockers(view,&content)});
+        if position {
+            let floor_of = |location| content.runtime.floor_of(location);
+            decision["position"] = json!({"probe":agent::position_probe(view,&content,corpus.floor),
+                "location_floor":floor_of(view.me.location),
+                "travel_floor":match turn.action {Action::Travel {to} => Some(floor_of(to)), _ => None},
+                "review_cause":review_cause,
+                "reviewed_method":reviewed.mind.intention.as_ref().map(|i| i.method),
+                "hub":content.floor_hub(corpus.floor)});
+        }
+        decisions.push(decision);
         evaluations.push(turn);
     }
     let calls: Vec<_> = corpus.calls.iter().map(|call| temporal(call, &corpus.rows, &evaluations, &content)).collect();

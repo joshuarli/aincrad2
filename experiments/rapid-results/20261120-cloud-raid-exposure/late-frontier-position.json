@@ -1,0 +1,354 @@
+{
+  "scope": "One new bounded historical capture on clean main, seed 603 day 141 to day 142 inclusive. Archived seed 601 comparison only. Counts are wakes, not population frequencies; flags overlap. A planned destination, chosen turn and resolver receipts are kept distinct.",
+  "capture": {
+    "seed": 603,
+    "floor": 22,
+    "from": 203040,
+    "until": 204480,
+    "checkpoint": "12998fdbbe66ead97669cc8e0228326a1a342199c755a092c83c89a1fb0caff2",
+    "endpoint": "2dc5bca8d3215f3ae598a3afbcb62be83eccc68b2b59ea4229dc19277e954349",
+    "verified_saved_endpoint": true,
+    "source_executable": "149a28955a08a9a2e887ee76ed078929225af83320e834a379bca2590a501cc0",
+    "capture_executable": "eed7feb814affef95368b720b225577445b48ad9a3f4a4b1234288ad6290e854",
+    "source_content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+    "source_battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+    "distinct_people": 32,
+    "changes": 0,
+    "changes_after_review_with_frozen_perception": 0
+  },
+  "shortlist": {
+    "0": [
+      11,
+      1752,
+      2181,
+      2389,
+      3279,
+      5111,
+      6158,
+      6172,
+      8116,
+      9503,
+      9871
+    ],
+    "1": [
+      2586,
+      3328,
+      4565,
+      5341,
+      7606,
+      8472,
+      9048
+    ],
+    "2": [
+      46,
+      1131,
+      2397,
+      2688,
+      2827,
+      3150,
+      5359,
+      7526,
+      9819
+    ],
+    "3": [
+      1317,
+      1919,
+      2217,
+      4669,
+      5037,
+      5546,
+      6206,
+      6940,
+      7532,
+      7607,
+      8702,
+      9026,
+      9897
+    ]
+  },
+  "selected": [
+    11,
+    46,
+    1131,
+    1317,
+    1752,
+    2181,
+    2217,
+    2389,
+    2397,
+    2586,
+    2688,
+    2827,
+    3150,
+    3279,
+    3328,
+    4565,
+    4669,
+    5111,
+    5341,
+    5359,
+    5546,
+    6158,
+    6172,
+    6206,
+    7606,
+    8116,
+    8472,
+    9026,
+    9048,
+    9503,
+    9871,
+    9897
+  ],
+  "not_sampled": [
+    1919,
+    5037,
+    6940,
+    7526,
+    7532,
+    7607,
+    8702,
+    9819
+  ],
+  "sampling": "All 11 qualified off-floor, then deterministic hash rank within each near band and round-robin up to the existing 32-person cap: 7/7/7 near. All selected actors woke; neither 768 total nor 128 per-person cap bound.",
+  "wake_totals": {
+    "all": 314,
+    "below_floor22": 304,
+    "on_floor22": 10
+  },
+  "floor22_gate_counts_below_floor": {
+    "has_no_known_floor22_place": 0,
+    "no_usable_route_to_any_known_floor22_place": 0,
+    "unvisited_coral_gate": 0,
+    "all_reachable_new_places_fail_risk": 0,
+    "level_below_25": 135,
+    "held_lower_floor_explore_frontier_destination": 219,
+    "held_lower_destination_and_observed_travel_or_explore": 110,
+    "actual_travel_step_to_floor22": 1
+  },
+  "overlapping_wake_flags_below_floor": {
+    "follower-wait": 3,
+    "held-gear-prep": 16,
+    "intention-retained": 225,
+    "no-clear-boss-goal": 262,
+    "not-holding-lakecoil-as-standing-target": 246,
+    "observed-treatment-or-rest": 79,
+    "on-floor-or-taking-a-known-route-hop": 41,
+    "recovery-predicate": 120,
+    "selector-favors-another-place": 272
+  },
+  "overlapping_actor_counts_below_floor": {
+    "follower-wait": 1,
+    "held-gear-prep": 1,
+    "intention-retained": 28,
+    "no-clear-boss-goal": 30,
+    "not-holding-lakecoil-as-standing-target": 28,
+    "observed-treatment-or-rest": 24,
+    "on-floor-or-taking-a-known-route-hop": 18,
+    "recovery-predicate": 24,
+    "selector-favors-another-place": 31
+  },
+  "actor_row_columns": [
+    "player",
+    "wakes",
+    "observed_levels",
+    "observed_floors",
+    "held_boss_id_floor_level_ask",
+    "held_methods_by_wake",
+    "overlapping_flags"
+  ],
+  "actors_603": [
+    [11, 21, [28], [5, 6], [[41, 22, 25]], {"47": 21}, {"follower-wait": 3, "intention-retained": 19, "observed-treatment-or-rest": 3, "on-floor-or-taking-a-known-route-hop": 5, "recovery-predicate": 5, "selector-favors-another-place": 21}],
+    [46, 3, [23], [20], [[22, 12, 12]], {"24": 3}, {"intention-retained": 3, "no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "recovery-predicate": 3, "selector-favors-another-place": 3}],
+    [1131, 3, [23], [20], [[22, 12, 12]], {"24": 3}, {"intention-retained": 3, "no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "selector-favors-another-place": 3}],
+    [1317, 3, [22], [20], [[20, 11, 11]], {"24": 3}, {"no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "selector-favors-another-place": 3}],
+    [1752, 8, [26], [12], [[22, 12, 12]], {"24": 8}, {"intention-retained": 7, "no-clear-boss-goal": 8, "not-holding-lakecoil-as-standing-target": 8, "observed-treatment-or-rest": 4, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 7, "selector-favors-another-place": 8}],
+    [2181, 6, [27], [11], [[22, 12, 12]], {"24": 3, "32": 3}, {"intention-retained": 4, "no-clear-boss-goal": 6, "not-holding-lakecoil-as-standing-target": 6, "observed-treatment-or-rest": 4, "recovery-predicate": 6, "selector-favors-another-place": 6}],
+    [2217, 8, [22], [1, 19], [[22, 12, 12]], {"24": 3, "32": 5}, {"intention-retained": 5, "no-clear-boss-goal": 8, "not-holding-lakecoil-as-standing-target": 8, "observed-treatment-or-rest": 2, "recovery-predicate": 3, "selector-favors-another-place": 8}],
+    [2389, 21, [28], [4, 18, 21], [[42, 22, 24]], {"46": 16, "47": 5}, {"held-gear-prep": 16, "intention-retained": 15, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 2, "recovery-predicate": 4, "selector-favors-another-place": 21}],
+    [2397, 5, [23], [20], [[20, 11, 11]], {"24": 5}, {"intention-retained": 3, "no-clear-boss-goal": 5, "not-holding-lakecoil-as-standing-target": 5, "observed-treatment-or-rest": 1, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 3, "selector-favors-another-place": 5}],
+    [2586, 3, [24], [1, 20, 21], [[20, 11, 11]], {"24": 3}, {"intention-retained": 2, "no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "selector-favors-another-place": 3}],
+    [2688, 18, [23], [1], [[20, 11, 11]], {"39": 18}, {"intention-retained": 14, "no-clear-boss-goal": 18, "not-holding-lakecoil-as-standing-target": 18, "observed-treatment-or-rest": 3, "on-floor-or-taking-a-known-route-hop": 3, "recovery-predicate": 4, "selector-favors-another-place": 18}],
+    [2827, 1, [23], [21], [[20, 11, 11]], {"24": 1}, {"intention-retained": 1, "no-clear-boss-goal": 1, "not-holding-lakecoil-as-standing-target": 1, "selector-favors-another-place": 1}],
+    [3150, 12, [23, 24, 25], [20, 21], [[20, 11, 11]], {"24": 12}, {"intention-retained": 11, "no-clear-boss-goal": 12, "not-holding-lakecoil-as-standing-target": 12, "observed-treatment-or-rest": 3, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 4, "selector-favors-another-place": 12}],
+    [3279, 12, [26], [16, 17], [[22, 12, 12]], {"24": 12}, {"intention-retained": 10, "no-clear-boss-goal": 12, "not-holding-lakecoil-as-standing-target": 12, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 8, "selector-favors-another-place": 8}],
+    [3328, 21, [25, 26], [1, 21, 22], [[22, 12, 12]], {"24": 21}, {"intention-retained": 15, "no-clear-boss-goal": 21, "not-holding-lakecoil-as-standing-target": 21, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 13, "recovery-predicate": 11, "selector-favors-another-place": 9}],
+    [4565, 7, [24, 25], [21], [[22, 12, 12]], {"24": 6, "27": 1}, {"no-clear-boss-goal": 7, "not-holding-lakecoil-as-standing-target": 7, "selector-favors-another-place": 7}],
+    [4669, 3, [22], [20], [[20, 11, 11]], {"24": 3}, {"intention-retained": 2, "no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "observed-treatment-or-rest": 1, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 3, "selector-favors-another-place": 3}],
+    [5111, 19, [27], [2, 3, 18], [[20, 11, 11]], {"24": 19}, {"intention-retained": 14, "no-clear-boss-goal": 19, "not-holding-lakecoil-as-standing-target": 19, "observed-treatment-or-rest": 2, "on-floor-or-taking-a-known-route-hop": 2, "recovery-predicate": 3, "selector-favors-another-place": 19}],
+    [5341, 3, [24], [21], [[20, 11, 11]], {"24": 3}, {"no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "observed-treatment-or-rest": 1, "recovery-predicate": 1}],
+    [5359, 1, [23], [21], [[20, 11, 11]], {"24": 1}, {"intention-retained": 1, "no-clear-boss-goal": 1, "not-holding-lakecoil-as-standing-target": 1, "selector-favors-another-place": 1}],
+    [5546, 20, [23], [1, 19], [[20, 11, 11]], {"24": 20}, {"intention-retained": 13, "no-clear-boss-goal": 20, "not-holding-lakecoil-as-standing-target": 20, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 3, "recovery-predicate": 6, "selector-favors-another-place": 20}],
+    [6158, 5, [27], [11], [[20, 11, 11]], {"24": 5}, {"intention-retained": 5, "no-clear-boss-goal": 5, "not-holding-lakecoil-as-standing-target": 5, "observed-treatment-or-rest": 3, "recovery-predicate": 5, "selector-favors-another-place": 5}],
+    [6172, 12, [27], [1, 16, 17], [[20, 11, 11]], {"24": 12}, {"intention-retained": 10, "no-clear-boss-goal": 12, "not-holding-lakecoil-as-standing-target": 12, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 8, "selector-favors-another-place": 7}],
+    [6206, 19, [22], [1, 18, 19], [[20, 11, 11]], {"24": 19}, {"intention-retained": 17, "no-clear-boss-goal": 19, "not-holding-lakecoil-as-standing-target": 19, "observed-treatment-or-rest": 3, "on-floor-or-taking-a-known-route-hop": 5, "recovery-predicate": 3, "selector-favors-another-place": 19}],
+    [7606, 7, [24], [20], [[20, 11, 11]], {"24": 7}, {"intention-retained": 7, "no-clear-boss-goal": 7, "not-holding-lakecoil-as-standing-target": 7, "observed-treatment-or-rest": 3, "recovery-predicate": 5, "selector-favors-another-place": 7}],
+    [8116, 12, [26], [21], [[20, 11, 11]], {"24": 12}, {"intention-retained": 11, "no-clear-boss-goal": 12, "not-holding-lakecoil-as-standing-target": 12, "observed-treatment-or-rest": 6, "on-floor-or-taking-a-known-route-hop": 3, "recovery-predicate": 10, "selector-favors-another-place": 4}],
+    [8472, 16, [24, 25, 26], [1, 21], [[22, 12, 12]], {"24": 16}, {"intention-retained": 14, "no-clear-boss-goal": 16, "not-holding-lakecoil-as-standing-target": 16, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 3, "recovery-predicate": 8, "selector-favors-another-place": 9}],
+    [9026, 23, [22], [1, 6, 8, 9, 20], [[20, 11, 11]], {"24": 20, "32": 3}, {"intention-retained": 14, "no-clear-boss-goal": 23, "not-holding-lakecoil-as-standing-target": 23, "observed-treatment-or-rest": 5, "on-floor-or-taking-a-known-route-hop": 3, "recovery-predicate": 5, "selector-favors-another-place": 23}],
+    [9048, 3, [24], [21], [[20, 11, 11]], {"24": 3}, {"no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "selector-favors-another-place": 3}],
+    [9503, 9, [27], [9, 12], [[41, 22, 25]], {"24": 6, "none": 3}, {"intention-retained": 5, "no-clear-boss-goal": 9, "observed-treatment-or-rest": 2, "on-floor-or-taking-a-known-route-hop": 1, "recovery-predicate": 4, "selector-favors-another-place": 9}],
+    [9871, 7, [27], [13], [[41, 22, 25]], {"24": 7}, {"intention-retained": 6, "no-clear-boss-goal": 7, "observed-treatment-or-rest": 4, "on-floor-or-taking-a-known-route-hop": 2, "recovery-predicate": 7, "selector-favors-another-place": 7}],
+    [9897, 3, [22], [20], [[20, 11, 11]], {"24": 3}, {"intention-retained": 3, "no-clear-boss-goal": 3, "not-holding-lakecoil-as-standing-target": 3, "observed-treatment-or-rest": 1, "selector-favors-another-place": 3}]
+  ],
+  "comparison_601": {
+    "day83_qualified_off_floor": [
+      1769,
+      9120
+    ],
+    "day83_near_by_band": [
+      [],
+      [],
+      [
+        1387
+      ]
+    ],
+    "source_artifacts": [
+      "s601-22.corpus.json",
+      "s601-22-early.corpus.json"
+    ],
+    "coverage": "Nineteen historical wakes during floor 22: 9120 has 16 on floor 21, including five after day 83 opened; 1769 has three earlier on floor 22, none at the later off-floor position. 1387 has no suitable pre-clear captured wake. No new comparative capture.",
+    "rows": [
+      [
+        1387,
+        0,
+        [],
+        [],
+        [],
+        {},
+        {}
+      ],
+      [
+        1769,
+        3,
+        [
+          25
+        ],
+        [
+          22
+        ],
+        [
+          [
+            42,
+            22,
+            24
+          ]
+        ],
+        {
+          "29": 1,
+          "11": 1,
+          "42": 1
+        },
+        {
+          "no-clear-boss-goal": 2,
+          "on-floor-or-taking-a-known-route-hop": 3,
+          "selector-favors-another-place": 3
+        }
+      ],
+      [
+        9120,
+        16,
+        [
+          23,
+          25,
+          26
+        ],
+        [
+          21
+        ],
+        [
+          [
+            40,
+            21,
+            23
+          ]
+        ],
+        {
+          "28": 16
+        },
+        {
+          "hub-not-visited": 16,
+          "intention-retained": 12,
+          "not-holding-lakecoil-as-standing-target": 16,
+          "observed-treatment-or-rest": 8,
+          "on-floor-or-taking-a-known-route-hop": 2,
+          "recovery-predicate": 3,
+          "selector-favors-another-place": 5
+        }
+      ]
+    ],
+    "comparability": "9120 knew usable ways to floor 22 (including Coral during some wakes), but had not visited Coral, still scored against the floor-21 boss, and chose eight treatments. The three earlier 1769 turns do not explain later positioning. The cohort and coverage differ; no comparative prevalence estimate."
+  },
+  "causal_verdict": {
+    "verified": "The general Discover method uses frontier-target; frontier_among filters danger, information and usable routes, then prefers unexplored, nearer ground before the visit/danger/ID tie-breakers, not the highest opened floor. Off-floor actors repeatedly held the lower-target plan; travel or exploration co-occurred in 110 wakes but is not attributed to that plan in every case. The corpus disproves missing floor-22 knowledge, gate visits or usable routes as the common explanation. At 203700, 9503 changed from no intention to explore-frontier at utility 3497, bound lower location 136 and took a successful first step to 133 despite having a visible open gate to Coral.",
+    "limits": "Holding an earlier boss is distinct from not knowing a higher floor exists. No Clear Boss goal or retained intent does not establish an alternative floor-22 plan would have won if added. The recovery predicate may coexist with other authored preemptions (120 wakes; 79 observed rest/treatment). The 16 gear-preparation wakes belong to one actor; gear was not a transit requirement. Second-order safety, occupation, recruitment and unseen later turns are unresolved."
+  },
+  "predeclared_candidate": {
+    "id": "safe_frontier_discovery",
+    "evaluated": "Exact baseline with an observation-only necessary bound for a changed legal first step; no gameplay variant.",
+    "gate_funnel": {
+      "off_floor_qualified_correct_held_boss": 37,
+      "also_explore_frontier_bound_elsewhere": 13,
+      "fresh_explore_binding": 2,
+      "nonrecovering_fresh_binding_with_different_safe_known_hop": 1,
+      "matched_floor22_call_windows": 0
+    },
+    "conditional_wakes": [
+      [
+        9503,
+        203700,
+        {
+          "travel": {
+            "to": 133
+          }
+        },
+        [
+          136
+        ],
+        [
+          {
+            "id": 254,
+            "information_gain": 1000,
+            "risk": -1000,
+            "route": [
+              253,
+              55
+            ],
+            "visited": false
+          },
+          {
+            "id": 255,
+            "information_gain": 1000,
+            "risk": -1000,
+            "route": [
+              253,
+              150
+            ],
+            "visited": false
+          }
+        ]
+      ]
+    ],
+    "verdict": "One conditional first step toward floor 22. No target signup call observed in the late corpus; last matching dense Lakecoil meeting predates it. Cannot establish ordinary enrollment, acceptance or two other attendees. No earlier-floor candidate effect inferred, no candidate implemented, no fresh freeze or native paired diagnostic."
+  },
+  "resource_receipts": {
+    "capture": {
+      "wall": "2:04.26",
+      "peak_rss_kib": 10351952,
+      "exit": 0
+    },
+    "position_replay": {
+      "wall": "0:02.25",
+      "peak_rss_kib": 300276,
+      "exit": 0
+    },
+    "source_commit": "4a155e33926ff9206eeaacbf0b796e9205dfd856",
+    "executable_sha256": "cfc95dfce2faf31f104d636e206c1b08138f6f918fd54ca252dd65e4cdd613a4",
+    "workers": 1,
+    "memory_max_bytes": 23622320128,
+    "swap_max_bytes": 0,
+    "host_peak_swap_used_kib": 0,
+    "host_min_available_ram_kib": 16451588,
+    "host_min_available_disk_kib": 24538848
+  }
+}
