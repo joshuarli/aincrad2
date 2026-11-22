@@ -1,0 +1,85 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from frontier_model import FEATURES
+from frontier_prospective import MODELS, features, freeze, predict, validate
+from frontier_prospective_run import Campaign
+
+
+class FrontierProspectiveTests(unittest.TestCase):
+    def test_native_prefix_and_paired_replay_only_use_the_prefix_window(self):
+        window = dict(seed=601, floor=22, **{"from": 1}, until=721,
+                      checkpoint="exact", endpoint="control-end", capture_executable="control")
+        original = dict(minute=20, player=1, changed=False, after_review_change=None)
+        control = window | dict(changes=0, decisions=[original])
+        trial = window | dict(changes=1, decisions=[original | dict(
+            changed=True, change=[{"acts": []}, {"acts": [
+                "noop", {"propose": {"proposal": {"raid-signup": {"boss": 22}}}}]}],
+            after_review_change={"action": "wait"})])
+        base = dict(boss=22, floor_count=2, qualified_injured=0,
+                    qualified_by_career={"frontliner": 1, "scout": 1}, occupation_census=[],
+                    tallies=dict(signup=1, muster=6, failed_muster=9))
+        end = base | dict(floor_count=3, qualified_by_career={"frontliner": 2, "scout": 1},
+                          tallies=dict(signup=2, muster=6, failed_muster=11))
+        prefix = window | dict(initial=base, final=end, matched_attempt=False, endpoint="candidate-end")
+        row = features(prefix, control, trial)
+        self.assertEqual(row["checkpoint_features"]["qualified_frontliners"], 1)
+        self.assertEqual(row["features"]["qualified_frontliners"], 2)
+        self.assertEqual(row["features"]["prefix_failed_musters"], 2)
+        self.assertEqual(row["features"]["signup_delta_share"], 1)
+        self.assertEqual(row["features"]["exact_change_share"], 1)
+        self.assertEqual(row["features"]["review_change_share"], 1)
+        with self.assertRaisesRegex(ValueError, "different windows"):
+            features(prefix | {"until": 2881}, control, trial)
+
+    def test_frozen_predictions_reject_labels_and_score_direction(self):
+        empty = dict.fromkeys(MODELS["prefix_replay"], 0)
+        common = dict(checkpoint_features=dict.fromkeys(FEATURES, 0), prefix_observed=False)
+        train = [common | dict(id=f"train-{i}", arm="control", seed=601, observed=bool(i),
+                               features=empty | {"prefix_musters": i}) for i in range(2)]
+        model = freeze(train)
+        control = common | dict(id="test-control", pair="test", arm="control", seed=603, features=empty)
+        candidate = control | dict(id="test-combined", arm="combined", features=empty | {"prefix_musters": 1})
+        with self.assertRaisesRegex(ValueError, "native label"):
+            predict(model, [candidate | {"observed": True}])
+        forecasts = predict(model, [control, candidate])
+        labels = {"test-control": {"observed": False}, "test-combined": {"observed": True}}
+        result = validate(forecasts, labels)
+        self.assertEqual(result["checkpoint"]["all"]["prediction_ties"], 1)
+        self.assertEqual(result["prefix"]["all"]["direction_accuracy"], 1)
+        self.assertEqual(result["prefix_replay"]["held_seed"]["all"]["auc"], 1)
+        labels["test-combined"]["observed"] = False
+        result = validate(forecasts, labels)["prefix"]["all"]
+        self.assertEqual(result["label_ties"], 1)
+        self.assertIsNone(result["direction_accuracy"])
+        self.assertIsNone(result["all"]["auc"])
+
+    def test_campaign_writes_frozen_forecasts_before_asking_for_holdout_labels(self):
+        class CampaignStub(Campaign):
+            def sample(self, pair):
+                return [dict(id=f"{pair['id']}-{arm}", pair=pair["id"], arm=arm, seed=pair["seed"],
+                             features=dict.fromkeys(MODELS["prefix_replay"], 0),
+                             checkpoint_features=dict.fromkeys(FEATURES, 0), prefix_observed=False,
+                             prefix_seconds=1, replay_seconds=1, feature_seconds=.01)
+                        for arm in self.arms(pair)]
+
+            def labels(self, pair, rows, forecast_path=None):
+                if pair["id"] == "held":
+                    forecasts = json.loads(forecast_path.read_bytes())
+                    test.assertTrue((self.out / "frozen.json").is_file())
+                    test.assertEqual({p["id"] for p in forecasts["predictions"]}, {r["id"] for r in rows})
+                return {r["id"]: dict(observed=r["arm"] != "control", seconds=10) for r in rows}
+
+        test = self
+        with TemporaryDirectory() as out:
+            campaign = CampaignStub.__new__(CampaignStub)
+            campaign.out = Path(out)
+            campaign.plan = dict(training=[dict(id="training", seed=601, candidates=["board"])],
+                                 holdout=[dict(id="held", seed=603, candidates=["combined"])])
+            campaign.run()
+            summary = json.loads((campaign.out / "summary.json").read_bytes())
+            self.assertEqual(summary["native_two_day_seconds"], 20)
+            self.assertEqual(summary["metrics"]["checkpoint"]["all"]["discordant"], 1)
+            self.assertGreater(summary["end_to_end_ratio"], 1)

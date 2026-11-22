@@ -137,7 +137,8 @@
         "evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-transition-model.json",
         "result": "36 retained two-day windows, eight positive windows from four distinct attempts. Full-model Brier/AUC: whole arm .126/.935, whole seed .121/.907; nonoverlap whole-seed .141/.784. Scores are out-of-group but retrospective and based on only two seeds.",
         "speed_scope": "1.13 microseconds to score already available features, 0.33 seconds to refit and validate, 363 seconds to extract five retained trajectories. No measured rebalance-iteration speedup.",
-        "next_test": "Predeclare a matched two-day run matrix across checkpoint phases and held-out seeds, plus mechanism-sensitive pre-outcome features, before using any model ranks to advance or reject candidates."
+        "prospective_plan": "rapid-results/20261120-cloud-raid-exposure/frontier-prospective-plan.json",
+        "next_test": "After the corrected native run releases the heavy-job slot, use the 12-hour candidate-specific prefix and exact/frozen-review evaluator deltas to forecast two-day outcomes. Train with seed 601 control and local-board; freeze predictions before labeling seed 603 and the held-out archived settings. Compare checkpoint, prefix, and prefix-plus-replay Brier/AUC/calibration, direction on discordant pairs, and cost including both prefixes, replay and metrics. The retained matrix is not a fresh-seed test."
       },
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",

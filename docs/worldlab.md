@@ -59,6 +59,14 @@ retained daily snapshot, a different replay hash fails capture.
 Use `--players` to sample only known callers, signers, and prospects across floors;
 otherwise capture spreads a capped sample over the target floor and its neighbors.
 
+`policy-prefix --historical` and `policy-transition --historical` take the same six
+arguments without `--players`. Start at the exact checkpoint minute on its current
+frontier. A prefix ends after at most 720 minutes; a transition ends at exactly
+2,880 minutes. They validate the resulting world, emit start/end frontier state
+and boss counters, and write a capped decision corpus for replay. Neither
+requires the resulting state to match a historical outcome: the executable may
+carry a different policy from the one that made the checkpoint.
+
 `worldlab policy-capture-frontier --historical RUN FLOOR NEW-OUTPUT-DIR` starts at the retained
 preceding floor clear. It writes six-hour JSON corpora through the frontier clear or 15 simulated days,
 whichever comes first. Each shard captures all native decision wakes on the frontier at the authored level

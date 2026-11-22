@@ -1,0 +1,22 @@
+{
+  "scope": "Removed bulk checkpoints from five completed historical saves and four stale Cargo targets. Saved releases, histories, metadata, metrics, logs, immutable bundles, source worktrees and the active build targets were not removed.",
+  "github_evidence_revision": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f",
+  "available_bytes_before": 20820000768,
+  "available_bytes_after": 65232785408,
+  "fresh_save_admission_bytes": 64424509440,
+  "snapshot_roots_relative_to_campaign": [
+    {"run":"raid-signatures-s601-baseline/batch/s601","removed":34,"allocated_bytes":7505719296,"kept":["d000.bin","d079.bin","d082.bin","final.bin","floor-19.bin","floor-20.bin","floor-21.bin"],"evidence":"frontier-co-location.json"},
+    {"run":"raid-signatures-s601-rejected-arm/batch/s601","removed":27,"allocated_bytes":5429342208,"kept":["d115.bin","final.bin","floor-19.bin"],"evidence":"frontier-transition-model.json"},
+    {"run":"raid-signatures-s603-rejected-arm/batch/s603","removed":33,"allocated_bytes":7012544512,"kept":["d105.bin","final.bin"],"evidence":"frontier-co-location.json"},
+    {"run":"frontier-release-saved-603/batch/s603","removed":22,"allocated_bytes":4309221376,"kept":["d000.bin","d134.bin","final.bin","floor-19.bin","floor-20.bin","floor-21.bin"],"evidence":"late-frontier-603.json"},
+    {"run":"previous-gate-s601-floor20-saved/batch/s601","removed":22,"allocated_bytes":3809837056,"kept":["final.bin","floor-19.bin"],"evidence":"floor20-shared-checkpoint-replay.json"}
+  ],
+  "cargo_targets_relative_to_home": [
+    {"path":"aincrad2-campaign/source-main-release/target","allocated_bytes":2840424448,"evidence":"native-capacity.json"},
+    {"path":"repos/aincrad2/.work/target-raid-hub-approach","allocated_bytes":8473153536,"evidence":"raid-hub-approach.json"},
+    {"path":"repos/aincrad2/.work/target-raid-capture-neutrality-main","allocated_bytes":3683045376,"evidence":"frontier-policy-lab.json"},
+    {"path":"repos/aincrad2/.work/wt/raid-roster-coordination/target","allocated_bytes":1349509120,"evidence":"frontier-policy-lab.json"}
+  ],
+  "full_receipt": "aincrad2-campaign/policy-lab/frontier-disk-reclaim.json",
+  "full_receipt_sha256": "dd4d6dfc30ef5d5a470678206340dfad4a0ec8a68dba1670e080747cd5ac7ee9"
+}

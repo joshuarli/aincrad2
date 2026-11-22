@@ -25,6 +25,23 @@ const MAX_MINUTES: u32 = 4320;
 const MAX_ROWS: usize = 768;
 const MAX_BYTES: u64 = 1024 * 1024 * 1024;
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum CaptureKind {
+    Corpus,
+    Prefix,
+    Transition,
+}
+
+impl CaptureKind {
+    fn allows_span(self, minutes: u32) -> bool {
+        match self {
+            Self::Corpus => (1..=MAX_MINUTES).contains(&minutes),
+            Self::Prefix => (1..=720).contains(&minutes),
+            Self::Transition => minutes == 2880,
+        }
+    }
+}
+
 pub fn cli(args: &[OsString]) -> Result<()> {
     if args.len() == 1 && args[0] == "policy-identity" {
         println!("{}", storage::code_identity()?);
@@ -41,8 +58,13 @@ pub fn cli(args: &[OsString]) -> Result<()> {
         (Some("policy-capture"), [run, start, from, until, floor, out, options @ ..]) => {
             capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
-                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref())
+                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref(), CaptureKind::Corpus)
         },
+        (Some(kind @ ("policy-prefix" | "policy-transition")), [run, start, from, until, floor, out]) if control.is_none() =>
+            capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
+                from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
+                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), BTreeSet::new(), None,
+                if kind == "policy-prefix" { CaptureKind::Prefix } else { CaptureKind::Transition }),
         (Some("policy-capture-frontier"), [run, floor, out]) if control.is_none() =>
             capture_frontier(Path::new(run), floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
         (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, false, control.as_ref()),
@@ -163,9 +185,9 @@ struct Call {
     muster: Option<(SimTime, Vec<(PlayerId, Option<String>)>)>,
 }
 
-fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>, control: Option<&MainControl>) -> Result<()> {
-    if until.checked_sub(from).is_none_or(|minutes| minutes == 0 || minutes > MAX_MINUTES) {
-        return Err(format!("policy corpus observation span must be 1–{MAX_MINUTES} minutes").into());
+fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>, control: Option<&MainControl>, kind: CaptureKind) -> Result<()> {
+    if until.checked_sub(from).is_none_or(|minutes| !kind.allows_span(minutes)) {
+        return Err(format!("expected 1–{MAX_MINUTES} minutes for capture, 1–720 for prefix, or exactly 2880 for transition").into());
     }
     let meta: RunMeta = serde_json::from_reader(BufReader::new(fs::File::open(run.join("meta.json"))?))?;
     let capture_executable = storage::code_identity()?;
@@ -173,8 +195,8 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         control.require_capture(&capture_executable)?;
         control.require_saved(&meta.code)?;
     }
-    let (kind, number) = checkpoint.split_once(':').ok_or("expected day:N or floor:N")?;
-    let mut world = match kind {
+    let (checkpoint_kind, number) = checkpoint.split_once(':').ok_or("expected day:N or floor:N")?;
+    let mut world = match checkpoint_kind {
         "day" => storage::restore_day_for_timing(run, number.parse()?)?,
         "floor" => storage::restore_floor_for_timing(run, number.parse()?)?,
         _ => return Err("expected day:N or floor:N".into()),
@@ -185,24 +207,35 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         return Err("checkpoint identity, input-free replay, or capture lead-in does not match".into());
     }
     let checkpoint_hash = hex(&world.hash());
-    if kind == "floor" && !meta.floors.iter().any(|f| f.floor.to_string() == number && f.minute == world.time.0 && f.hash == checkpoint_hash) {
+    if checkpoint_kind == "floor" && !meta.floors.iter().any(|f| f.floor.to_string() == number && f.minute == world.time.0 && f.hash == checkpoint_hash) {
         return Err("floor checkpoint does not match archived hash".into());
     }
-    let authored = world.content.floors.iter().find(|f| f.number == floor).and_then(|f| f.boss).ok_or("floor has no authored boss")?;
+    let definition = world.content.floors.iter().find(|f| f.number == floor).ok_or("unknown floor")?;
+    let authored = definition.boss.ok_or("floor has no authored boss")?;
+    let model_window = kind != CaptureKind::Corpus;
+    if model_window && (from != world.time.0 ||
+        world.content.floors.iter().find_map(|f| f.boss.filter(|boss| world.bosses[boss.index()].fallen.is_none())) != Some(authored)) {
+        return Err("model windows require the checkpoint's current frontier and no lead-in".into());
+    }
+    let initial = model_window.then(|| forecast_snapshot(&world, definition, authored));
     let cap = MAX_ROWS;
     let per_player = 128;
     let min_level = u8::try_from(world.content.bosses[authored.index()].raid_min_level)?.saturating_sub(2);
     let chronicle_start = world.chronicle.len();
     if focus_players.iter().any(|p| p.index() >= world.players.len()) { return Err("focused player outside saved population".into()); }
     let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player, focus_players.clone())?;
-    if world.time.0 != until || observed.decisions.is_empty() { return Err("capture did not reach its boundary with any decisions".into()); }
+    if world.time.0 != until || (!model_window && observed.decisions.is_empty()) { return Err("capture did not reach its boundary with any decisions".into()); }
     world.validate_invariants()?;
     let endpoint = hex(&world.hash());
     let (calls, rows) = captured_window(&world, observed, chronicle_start, from, floor)?;
     let content = hex(&world.content_fp);
     let battle = hex(&world.battle_fp);
+    let final_state = model_window.then(|| {
+        let definition = world.content.floors.iter().find(|f| f.number == floor).expect("captured floor");
+        forecast_snapshot(&world, definition, authored)
+    });
     drop(world);
-    let verified_saved_endpoint = if until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
+    let verified_saved_endpoint = if !model_window && until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
         run.join(format!("snapshots/d{:03}.bin", until / a2_base::time::MINUTES_PER_DAY)).is_file() {
         let expected = storage::restore_day_for_timing(run, until / a2_base::time::MINUTES_PER_DAY)?.hash();
         if hex(&expected) != endpoint { return Err("capture did not reproduce archived endpoint".into()); }
@@ -213,9 +246,38 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
         floor, cap, per_player, focus_players, calls, rows };
     write_corpus(out, &corpus)?;
-    println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
-        corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
+    if let (Some(initial), Some(final_state)) = (initial, final_state) {
+        println!("{}", json!({"seed":corpus.seed,"floor":floor,"from":from,"until":until,
+            "initial":initial,"final":final_state,"checkpoint":corpus.checkpoint,"endpoint":corpus.endpoint,
+            "capture_executable":corpus.capture_executable,"content":corpus.content,"battle":corpus.battle,
+            "rows":corpus.rows.len(),"matched_attempt":corpus.calls.iter().any(|call| call.boss == authored && call.formed.is_some() && call.attempt.is_some())}));
+    } else {
+        println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
+            corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
+    }
     Ok(())
+}
+
+fn forecast_snapshot(world: &World, floor: &a2_content::FloorDef, boss: BossId) -> serde_json::Value {
+    use a2_sim::instrumentation::Stage;
+    let mut row = co_location::floor_row(world, floor, boss);
+    let passed = |stage| world.tallies.boss(boss, stage).passed;
+    row["tallies"] = json!({"signup":passed(Stage::BossSignup),
+        "muster":passed(Stage::BossMuster),"attempt":passed(Stage::BossAttempt),
+        "wins":passed(Stage::BossWin),"failed_attempt":world.tallies.boss(boss, Stage::BossWin).attempts - passed(Stage::BossWin),
+        "failed_muster":world.tallies.boss(boss, Stage::BossMuster).attempts - passed(Stage::BossMuster)});
+    row["cleared_minute"] = json!(world.bosses[boss.index()].fallen.map(|(at, _)| at.0));
+    row
+}
+
+#[test]
+fn model_capture_windows_cannot_read_past_their_declared_horizon() {
+    assert!(!CaptureKind::Prefix.allows_span(0));
+    assert!(CaptureKind::Prefix.allows_span(720));
+    assert!(!CaptureKind::Prefix.allows_span(721));
+    assert!(!CaptureKind::Transition.allows_span(720));
+    assert!(CaptureKind::Transition.allows_span(2880));
+    assert!(!CaptureKind::Transition.allows_span(2881));
 }
 
 fn captured_window(world: &World, observed: a2_sim::decision_corpus::ReplayInputs, chronicle_start: usize, from: u32, floor: u8) -> Result<(Vec<Call>, Vec<Row>)> {

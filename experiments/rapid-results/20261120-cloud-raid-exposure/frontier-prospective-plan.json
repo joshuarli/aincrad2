@@ -1,0 +1,40 @@
+{
+  "design": "Initial retained-checkpoint validation; local-board is a distinct archived training arm. Field-fall, qualified-signup, and combined are each held entirely out. Seed 601 trains, seed 603 is held out. Upsampling known transition neighborhoods is restricted to training. Retained checkpoint selection is not fresh-seed validation.",
+  "forecast_horizon_minutes": 2880,
+  "prefix_minutes": 720,
+  "label": "Same original frontier floor lord, linked muster/formation and attempt within the window, not necessarily a win. Record unsuccessful musters, lost attempts, and clear minute separately.",
+  "measurement": "Serial capped native windows (one worker, 22 GiB, zero swap), comparing checkpoint features, prefix features, and prefix plus frozen-observation evaluator deltas. End-to-end cost includes both arms' prefix and replay for each pair, against the same pair's two-day continuations.",
+  "training": [
+    {"id":"train-601-f20-start","seed":601,"run":"raid-signatures-s601-baseline/batch/s601","checkpoint":"floor:19","minute":100705,"floor":20,"candidates":["local-board"]},
+    {"id":"train-601-f21-start","seed":601,"run":"raid-signatures-s601-baseline/batch/s601","checkpoint":"floor:20","minute":106990,"floor":21,"candidates":["local-board"]},
+    {"id":"train-601-f21-day79","seed":601,"run":"raid-signatures-s601-baseline/batch/s601","checkpoint":"day:79","minute":113760,"floor":21,"candidates":["local-board"]},
+    {"id":"train-601-f22-day82","seed":601,"run":"raid-signatures-s601-baseline/batch/s601","checkpoint":"day:82","minute":118080,"floor":22,"candidates":["local-board"]},
+    {"id":"train-601-board-f22-day115","seed":601,"run":"raid-signatures-s601-rejected-arm/batch/s601","checkpoint":"day:115","minute":165600,"floor":22,"candidates":["local-board"]}
+  ],
+  "holdout": [
+    {"id":"test-601-board-f20-start","seed":601,"run":"raid-signatures-s601-rejected-arm/batch/s601","checkpoint":"floor:19","minute":103510,"floor":20,"candidates":["combined"]},
+    {"id":"test-603-f20-start","seed":603,"run":"frontier-release-saved-603/batch/s603","checkpoint":"floor:19","minute":108838,"floor":20,"candidates":["combined"]},
+    {"id":"test-603-f21-start","seed":603,"run":"frontier-release-saved-603/batch/s603","checkpoint":"floor:20","minute":132640,"floor":21,"candidates":["combined"]},
+    {"id":"test-603-f22-day134","seed":603,"run":"frontier-release-saved-603/batch/s603","checkpoint":"day:134","minute":192960,"floor":22,"candidates":["combined","local-board","field-fall","qualified-signup"]},
+    {"id":"test-603-board-f22-day105","seed":603,"run":"raid-signatures-s603-rejected-arm/batch/s603","checkpoint":"day:105","minute":151200,"floor":22,"candidates":["combined","local-board"]}
+  ],
+  "retrospective_nonclear_attempt": {
+    "run": "frontier-release-saved-603/batch/s603",
+    "seed": 603,
+    "floor": 20,
+    "muster_minute": 119794,
+    "attempt_minute": 120224,
+    "attempt_event": 18339405,
+    "clear_minute": 132640,
+    "status": "Known non-clearing attempt. No retained checkpoint from minute 117344 through 119793 can capture both events in a two-day window. Retain this case as historical failure evidence, not a scored prospective forecast."
+  },
+  "fresh_seed_holdout": {
+    "seed": 60941,
+    "checkpoint": "day:80",
+    "minute": 115200,
+    "candidate": "combined",
+    "capture": "Run the clean control only through day 80 in the full 35-floor campaign. Recheck the 40 GiB saved-run allowance plus 20 GiB reserve and use the existing one-worker 22 GiB zero-swap pilot. Admit the exact day-80 snapshot only if its frontier is floor 20–22. Do not advance the bootstrap into the forecast window, or substitute a seed or later checkpoint if it misses the floor range. Freeze predictions for both arms before their two-day labels.",
+    "disk_evidence": "frontier-disk-reclaim.json"
+  },
+  "pending": "Standalone field-fall and qualified-signup require separate isolated rebuilds with the measurement CLI. No candidate-ranking claim in this first tranche; if there are no discordant pairs, direction accuracy is undefined."
+}

@@ -49,7 +49,7 @@ fn occupation_census(world: &World, floor: &FloorDef) -> Vec<Value> {
     }).collect()
 }
 
-fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
+pub(super) fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
     let content = &world.content;
     let asked = content.bosses[boss.index()].raid_min_level;
     let eligible: Vec<_> = world.players.iter().filter(|p| p.is_alive() && u16::from(p.body.level) >= asked).collect();

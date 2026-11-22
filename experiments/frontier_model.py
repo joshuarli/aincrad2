@@ -24,14 +24,6 @@ def windows(arm, census):
             continue
         for floor in point["floors"]:
             number = floor["floor"]
-            if floor["floor_count"] != sum(floor["qualified_by_career"].values()):
-                raise ValueError("frontier occupation counts do not reconcile")
-            frontliners = floor["qualified_by_career"].get("frontliner", 0)
-            calls = [c for c in floor["occupation_census"] if c["boss"] == floor["boss"]]
-            prospects = {p["player"] for c in calls for p in c["qualified_prospects"]
-                         if not p["signed"] and not p["grouped"] and p["held_meeting"] and p["contact"]}
-            signed = max((sum(p["signed"] for p in c["qualified_prospects"])
-                          for c in calls), default=0)
             musters, attempts = (sorted(e["minute"] for e in events if e["floor"] == number
                                         and e["stage"] == stage and start < e["minute"] <= end)
                                  for stage in ("muster", "attempt"))
@@ -39,17 +31,30 @@ def windows(arm, census):
             yield dict(arm=arm, seed=census["seed"], floor=number, minute=start, until=end,
                        checkpoint=point["checkpoint"], saved_executable=census["saved_executable"],
                        qualified_by_career=floor["qualified_by_career"],
-                       features=dict(zip(FEATURES, (frontliners, floor["floor_count"] - frontliners,
-                                                    floor["qualified_injured"] / max(1, floor["floor_count"]),
-                                                    len(prospects), len(calls), signed), strict=True)),
+                       features=frontier_features(floor),
                        musters=musters, attempts=attempts,
                        observed=bool(musters and attempts and musters[0] <= attempts[-1]),
                        clear_after_minutes=clear - start if clear is not None and start < clear <= end else None)
 
 
+def frontier_features(floor):
+    if floor["floor_count"] != sum(floor["qualified_by_career"].values()):
+        raise ValueError("frontier occupation counts do not reconcile")
+    frontliners = floor["qualified_by_career"].get("frontliner", 0)
+    calls = [c for c in floor["occupation_census"] if c["boss"] == floor["boss"]]
+    prospects = {p["player"] for c in calls for p in c["qualified_prospects"]
+                 if not p["signed"] and not p["grouped"] and p["held_meeting"] and p["contact"]}
+    signed = max((sum(p["signed"] for p in c["qualified_prospects"])
+                  for c in calls), default=0)
+    return dict(zip(FEATURES, (frontliners, floor["floor_count"] - frontliners,
+                              floor["qualified_injured"] / max(1, floor["floor_count"]),
+                              len(prospects), len(calls), signed), strict=True))
+
+
 def design(row, names):
-    return [1.0] + [row["features"][name] if name == "injured_share"
-                    else math.log1p(row["features"][name]) for name in names]
+    values = row["features"]
+    return [1.0] + [values[name] if name == "injured_share"
+                    else math.copysign(math.log1p(abs(values[name])), values[name]) for name in names]
 
 
 def probability(weights, x):
