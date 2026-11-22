@@ -93,8 +93,16 @@
       },
       "late_position_verdict": "One clean-main bounded 603 capture sampled all 11 qualified off-floor and 21 near-qualified players. All observed below-floor wakes held a usable floor-22 route and had visited Coral, but lower-floor exploration plans and retained older standing-boss targets dominated. The distinct safe frontier discovery probe had one conditional legal first step and no overlapping recruitment evidence. No candidate promoted or native diagnostic queued.",
       "standing_boss_verdict": "All 246 earlier-target wakes lacked the old field-boss fall while holding every higher floor-lord clear through 21. The selector is first unconfirmed in authored floor order and the Coral gate reveals a floor lord, not those field bosses. No missed truthful update was observed. Lakecoil signup selection already searches past an earlier standing boss. The retained enrollment sample does not support a new ascent enrollment or a new attendee; no change or native diagnostic is queued.",
-      "next_action": "Match retained floor-22 daily population snapshots to enrollment intervals of the one-attendee 603 calls to identify whether two distinct additional qualified people were even available before cutoff. Keep midnight snapshots separate from unsupported within-window reachability and do not queue a native diagnostic without an admitted mechanism.",
-      "next_command": ["jq", "-c", ".daily[] | select(.day >= 110 and .day <= 124 and .frontier == 22) | [.minute, [.people[] | select(.[1] >= 25)]]", "/home/ubuntu/aincrad2-campaign/policy-lab/supply-s603.json"],
+      "optional_field_boss_calibration": {
+        "evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/optional-field-boss-calibration.json",
+        "mechanism": "When an actor believes a higher floor lord has fallen, standing_boss would skip optional field bosses strictly below that lord's floor. Floor lords and progression-required bosses remain unchanged.",
+        "native_useful_effect": "Seed 603 clears floor 22 within the window, or gains at least two floor-22 musters or at least two floor-22 attempts versus its paired control.",
+        "earlier_floor_bound": "At most one floor lost per seed by day 150.",
+        "native_plan": "Fresh bound main control and candidate; paired seeds 601 and 603 from the archived floor-20/21 checkpoints for about 15 simulated days, one job and worker at a time, 22 GiB with zero swap, peak RSS including metrics. If useful effect passes, proceed to the day-150 regression check.",
+        "status": "not applicable: every field boss in the 35-floor campaign pack is required to reach its own floor lord. No candidate or native run."
+      },
+      "next_action": "Trace the four informed, organizer-visible wakes of 1268 and 7685 in call 1527029, the only sampled one-attendee window with two additional qualified players at Coral. Distinguish recovery priority, signup gates, and plan scoring; do not assume organizer consent or attendance.",
+      "next_command": ["jq", "-c", ".rows[].input | select(.minute == 162641 or .minute == 162686 or .minute == 162780 or .minute == 162810) | select(.before_decide.self.id == 1268 or .before_decide.self.id == 7685) | [.minute, .before_decide.self.id, .chosen.action]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603/162530.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],

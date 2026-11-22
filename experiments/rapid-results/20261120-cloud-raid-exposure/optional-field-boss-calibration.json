@@ -1,0 +1,49 @@
+{
+  "source": "1c12013f9",
+  "content": {
+    "players": 10000,
+    "floors": 35,
+    "content_pack_sha256": "782d4d5c38a9d0981d53ebe0c129888e4c66825363d8375472e385f1f4929c23",
+    "method": "Compile current content as the 35-floor campaign release and check its pack digest against both retained releases. Starting at the authored population start, repeatedly follow nonretired, undirected edges. Allow each Reached gate if any place on its floor is reachable and each Fallen gate if its boss room is reachable, except for the one tested field boss, whose gates never open. Allow hidden ways, waive all fees and fights, and allow all other reachable bosses to fall. Verify every lord room is reachable with no exclusion, then record the first lord room that becomes unreachable when excluding each field boss in turn.",
+    "progression_required_count": 34,
+    "optional_count": 0,
+    "required_floor_range": [2, 35],
+    "first_blocked_lord": "For every field boss the first unreachable lord was the lord of its own floor. In particular excluding The Old Tup or The Deepsett Badger blocks Gorley's Reeve or The Hall Hob respectively. Those entrances are authored in content/floors/11/labyrinth.kdl and content/floors/12/labyrinth.kdl and compiled to Fallen barriers in crates/cardinal/src/lib.rs; crates/sim/src/floors.rs boss_fell opens the next floor on the lord's fall."
+  },
+  "exposure": {
+    "status": "no applicable candidate",
+    "late_exact_baseline_wakes": 314,
+    "late_earlier_target_wakes": 246,
+    "eligible_skips_in_late_and_floor20_21_comparables": 0,
+    "possible_turn_changes_by_direction": {"ascent": 0, "frontier_exploration": 0, "other": 0},
+    "reason": "Zero is a content result, not a measured candidate replay. The required-boss exception protects every field boss in these observations and in the entire pack; floor lords also keep their behavior. No production patch, regression test for a new behavior, candidate replay, control freeze, native diagnostic, or day-150 run."
+  },
+  "one_attendee_supply": {
+    "cutoff": "opened <= midnight < meeting.start; count living level-25-or-higher players, excluding recorded mustering duties. Nominal supply does not show freedom from an activity, subjective knowledge, affordable travel, consent, or future attendance.",
+    "call_source": "frontier-dense-s{seed}.eval.json",
+    "snapshot_source": "supply-s{seed}.json",
+    "call_counts": {"601": 1, "603": 13},
+    "with_enrollment_midnight": {"601": 0, "603": 7},
+    "without_enrollment_midnight": {"601": [1115836], "603": [1516359, 1547234, 1558284, 1589224, 1599841, 1659529]},
+    "snapshot_columns": ["call", "day", "extra_qualified_worldwide", "extra_qualified_floor22", "extra_qualified_coral"],
+    "s603_snapshots": [
+      [1527029, 113, 4, 2, 2],
+      [1569119, 116, 4, 1, 1],
+      [1578557, 117, 4, 0, 0],
+      [1608983, 119, 4, 1, 0],
+      [1639472, 121, 5, 0, 0],
+      [1649381, 122, 4, 0, 0],
+      [1676500, 124, 3, 0, 0]
+    ],
+    "only_two_local": {
+      "call": 1527029,
+      "minute": 162720,
+      "cutoff": 163201,
+      "extras": [[1268, 26, "recovery"], [7685, 27, "private-work-or-leisure"]],
+      "informed_visible_prospect_wake_columns": ["player", "minute", "chosen_action"],
+      "informed_visible_prospect_wakes": [[7685, 162641, "treat"], [7685, 162686, "relax"], [1268, 162780, "make"], [1268, 162810, "travel"]],
+      "verdict": "Both were at Coral at midnight. Each had action opportunities at Coral before cutoff with current meeting facts and the organizer visible from the prospect's view. This disconfirms lack of qualified local bodies or total lack of contact in this call. The organizer's sampled wakes show neither prospect. Player 7685's later informed wakes at 162806 and 162836 did not perceive the organizer or have friend contact. No requests were recorded. An informed prospect-side action opportunity is not proof the signup method passed all gates, that the organizer would accept, or that both would attend."
+    },
+    "verdict": "All seven sampled 603 call midnights had two extra qualified players worldwide, but only one had two extras on floor 22. Both prospects could act from Coral and see the organizer at different captured wakes before that cutoff; no window establishes two additional available signers. The other seven call windows are unobserved at midnight, not zeros."
+  }
+}
