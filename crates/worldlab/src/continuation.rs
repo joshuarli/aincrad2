@@ -3,6 +3,14 @@ use a2_base::ids::BossId;
 use a2_content::runtime::{FactName, GoalName};
 use a2_sim::instrumentation::Stage;
 
+const DAY: u32 = a2_base::time::MINUTES_PER_DAY;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Checkpoint {
+    Day(u32),
+    Floor(u8),
+}
+
 fn raid_sample(world:&World,boss:BossId,cohort:&[PlayerId])->serde_json::Value {
     let content=&world.content;
     let goal=content.runtime.goal(GoalName::ClearBoss);
@@ -68,24 +76,28 @@ fn sample(world:&World)->(usize,usize,u64,u64,u64) {
      world.players.iter().map(|p|u64::from(p.body.level)).sum())
 }
 
-fn advance(world:&mut World,day:u32,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)->Result<(Vec<serde_json::Value>,bool)> {
-    let end=day.checked_add(days).and_then(|d|d.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the diagnostic days exceed simulation time")?;
+fn window_end(start:u32,days:u32)->Result<u32> {
     if days==0 {return Err("DAYS must be positive".into());}
+    days.checked_mul(DAY).and_then(|duration|start.checked_add(duration)).ok_or_else(||"the diagnostic days exceed simulation time".into())
+}
+
+fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)->Result<(Vec<serde_json::Value>,bool)> {
+    let start=world.time.0;
+    let end=window_end(start,days)?;
     let mut rows=Vec::new();let mut previous=sample(world);let mut valid=true;
-    for boundary in day+1..=end/a2_base::time::MINUTES_PER_DAY {
+    for limit in (start+DAY..=end).step_by(DAY as usize) {
         if let Some(observe)=observe.as_mut() {
-            let limit=boundary*a2_base::time::MINUTES_PER_DAY;
             for minute in (world.time.0+a2_base::time::MINUTES_PER_HOUR..limit).step_by(a2_base::time::MINUTES_PER_HOUR as usize) {
                 world.run_until(SimTime(minute));
                 if world.time.0!=minute {break;}
                 observe(world);
             }
         }
-        world.run_until(SimTime(boundary*a2_base::time::MINUTES_PER_DAY));
+        world.run_until(SimTime(limit));
         let now=sample(world);let error=world.validate_invariants().err();
-        let complete=world.time.0==boundary*a2_base::time::MINUTES_PER_DAY;
+        let complete=world.time.0==limit;
         valid=error.is_none()&&complete;
-        rows.push(serde_json::json!({"day":boundary,"minute":world.time.0,"hash":a2_sim::world::hex(&world.hash()),"invariant_error":error,"valid":valid,
+        rows.push(serde_json::json!({"day":limit/DAY,"minute":world.time.0,"hash":a2_sim::world::hex(&world.hash()),"invariant_error":error,"valid":valid,
             "deaths":now.0.checked_sub(previous.0).ok_or("death count decreased")?,"total_deaths":now.0,
             "new_explored_locations":now.1.saturating_sub(previous.1),"passed_signup_requests":now.2.checked_sub(previous.2).ok_or("signup count decreased")?,"ascent_arrivals":now.3.checked_sub(previous.3).ok_or("arrival count decreased")?,"level_sum_change":i128::from(now.4)-i128::from(previous.4)}));
         previous=now;if !valid {break;}
@@ -94,14 +106,31 @@ fn advance(world:&mut World,day:u32,days:u32,mut observe:Option<&mut dyn FnMut(&
     Ok((rows,valid))
 }
 
-pub(super) fn run(root:&Path,day:u32,days:u32,tuning:Option<&Path>,raid_trace:bool)->Result<()> {
-    if days==0 {return Err("DAYS must be positive".into());}
+pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>,raid_trace:bool)->Result<()> {
+    window_end(0,days)?;
     if raid_trace&&days>2 {return Err("--raid-trace supports at most two days".into());}
-    day.checked_add(days).and_then(|d|d.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the diagnostic days exceed simulation time")?;
-    let mut world=storage::restore_day_for_timing(root,day)?;
-    let expected=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("checkpoint day exceeds simulation time")?;
-    if world.time.0!=expected {return Err("checkpoint is not at the requested day boundary".into());}
+    let mut world=match checkpoint {
+        Checkpoint::Day(day)=>{
+            let expected=day.checked_mul(DAY).ok_or("the diagnostic days exceed simulation time")?;
+            window_end(expected,days)?;
+            let world=storage::restore_day_for_timing(root,day)?;
+            if world.time.0!=expected {return Err("checkpoint is not at the requested day boundary".into());}
+            world
+        }
+        Checkpoint::Floor(floor)=>storage::restore_floor_for_timing(root,floor)?,
+    };
+    let checkpoint_minute=world.time.0;
+    let end=window_end(checkpoint_minute,days)?;
     let checkpoint_hash=a2_sim::world::hex(&world.hash());
+    if let Checkpoint::Floor(floor)=checkpoint {
+        let meta=storage::retained_meta(root)?;
+        if world.seed!=meta.seed || a2_sim::world::hex(&world.content_fp)!=meta.content_fingerprint ||
+            a2_sim::world::hex(&world.battle_fp)!=meta.battle_fingerprint ||
+            !storage::read_inputs(&root.join("inputs.log"))?.is_empty() ||
+            !meta.floors.iter().any(|entry|entry.floor==floor&&entry.minute==checkpoint_minute&&entry.hash==checkpoint_hash) {
+            return Err("floor diagnostic requires a matching input-free retained floor checkpoint".into());
+        }
+    }
     let initial_error=world.validate_invariants().err();
     let boss=if initial_error.is_none() {world.content.runtime.boss_order().iter().copied().find(|boss|world.bosses[boss.index()].fallen.is_none()
         &&world.content.floors.iter().any(|floor|floor.boss==Some(*boss)))} else {None};
@@ -120,14 +149,20 @@ pub(super) fn run(root:&Path,day:u32,days:u32,tuning:Option<&Path>,raid_trace:bo
             let raid_cohort:Vec<_>=world.players.iter().filter(|p|p.is_alive()&&u16::from(p.body.level)>=ask.saturating_sub(2)).map(|p|p.id).collect();
             let mut observe=|world:&World|raid_samples.push(raid_sample(world,boss,&raid_cohort));
             observe(&world);
-            advance(&mut world,day,days,Some(&mut observe))?
-        } else {advance(&mut world,day,days,None)?}
+            advance(&mut world,days,Some(&mut observe))?
+        } else {advance(&mut world,days,None)?}
     } else {(Vec::new(),false)};
-    let mut report=serde_json::json!({"format":1,"command":"diagnose-from","run":root,"checkpoint_day":day,"checkpoint_hash":checkpoint_hash,"seed":world.seed.to_string(),
+    let clears:Vec<_>=world.content.floors.iter().filter_map(|floor|{
+        let (at,_)=world.bosses[floor.boss?.index()].fallen?;
+        Some((floor.number,at.0))
+    }).collect();
+    let mut report=serde_json::json!({"format":1,"command":"diagnose-from","run":root,"checkpoint_day":checkpoint_minute/DAY,
+        "checkpoint_floor":match checkpoint {Checkpoint::Floor(floor)=>Some(floor),Checkpoint::Day(_)=>None},
+        "checkpoint_minute":checkpoint_minute,"requested_end_minute":end,"checkpoint_hash":checkpoint_hash,"seed":world.seed.to_string(),
         "executable_blake3":storage::code_identity()?,"content_fingerprint":content_fingerprint,"battle_fingerprint":a2_sim::world::hex(&world.battle_fp),"tuning":tuning,
         "cohort_rule":"living scouts and brokers within six levels of the checkpoint frontier ask; fixed before continuation, including later deaths",
         "initial_frontier":initial_frontier,"final_frontier":if valid {boss.map(|boss|frontier_exposure(&world,boss,&cohort))} else {None},
-        "initial_invariant_error":initial_error,"post_tuning_invariant_error":tuning_error,"days":rows,"valid":valid});
+        "initial_invariant_error":initial_error,"post_tuning_invariant_error":tuning_error,"days":rows,"floor_clears":clears,"valid":valid});
     if raid_trace {
         report["raid_trace"]=serde_json::json!({"boss":boss,"interval_minutes":a2_base::time::MINUTES_PER_HOUR,
             "cohort_rule":"living players within two levels of the checkpoint ask; trace currently qualified actors who have the goal or hold meeting beliefs",
@@ -148,33 +183,47 @@ mod tests {
     fn diagnostic_continuation_matches_unchanged_replay_and_reports_failure() {
         let mut direct=world();let mut observed=direct.clone();
         direct.run_until(SimTime(2*a2_base::time::MINUTES_PER_DAY));
-        let (rows,valid)=advance(&mut observed,0,2,None).unwrap();
+        let (rows,valid)=advance(&mut observed,2,None).unwrap();
         assert!(valid);assert_eq!(rows.len(),2);assert_eq!(rows[1]["hash"],a2_sim::world::hex(&direct.hash()));
         let mut sampled=world();let mut minutes=Vec::new();
-        let (sampled_rows,valid)=advance(&mut sampled,0,2,Some(&mut |world|minutes.push(world.time.0))).unwrap();
+        let (sampled_rows,valid)=advance(&mut sampled,2,Some(&mut |world|minutes.push(world.time.0))).unwrap();
         assert!(valid);assert_eq!(minutes,(1..=48).map(|hour|hour*60).collect::<Vec<_>>());
         assert_eq!(sampled_rows,rows);
         let mut invalid=world();invalid.money_initial=invalid.money_initial.saturating_add(1);
-        let (rows,valid)=advance(&mut invalid,0,1,None).unwrap();assert!(!valid);assert_eq!(rows[0]["valid"],false);assert!(!rows[0]["invariant_error"].is_null());
+        let (rows,valid)=advance(&mut invalid,1,None).unwrap();assert!(!valid);assert_eq!(rows[0]["valid"],false);assert!(!rows[0]["invariant_error"].is_null());
     }
     #[test]
     fn diagnostic_reports_existing_deaths_without_counting_them_again() {
         let mut world=world();let before=sample(&world);
         world.players[0].life=a2_sim::state::Life::Dead {at:SimTime(1),event:EventId(0)};
         assert_eq!(sample(&world).0-before.0,1);
-        let (rows,_)=advance(&mut world,0,1,None).unwrap();
+        let (rows,_)=advance(&mut world,1,None).unwrap();
         assert_eq!(rows[0]["deaths"],0);assert!(rows[0]["total_deaths"].as_u64().unwrap()>=1);
     }
     #[test]
     fn diagnostic_rejects_invalid_windows_before_loading() {
         for (day,days) in [(0,0),(u32::MAX,1),(0,u32::MAX)] {
-            let error=run(Path::new("missing-run"),day,days,None,false).unwrap_err().to_string();
+            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,None,false).unwrap_err().to_string();
             assert!(error.contains("DAYS")||error.contains("exceed simulation time"),"{error}");
         }
     }
     #[test]
     fn diagnostic_command_preserves_positional_and_tuning_inputs() {
-        let Parsed::Command(Cmd::DiagnoseFrom {run,day,days,tuning,raid_trace})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
-        assert_eq!((run,day,days,tuning,raid_trace),(PathBuf::from("saved"),140,2,Some(PathBuf::from("candidate")),true));
+        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,tuning,raid_trace})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        assert_eq!((run,checkpoint,days,tuning,raid_trace),(PathBuf::from("saved"),Checkpoint::Day(140),2,Some(PathBuf::from("candidate")),true));
+    }
+    #[test]
+    fn diagnostic_floor_window_preserves_the_checkpoint_minute_offset() {
+        let Parsed::Command(Cmd::DiagnoseFrom {checkpoint,days,..})=parse(["diagnose-from","saved","floor:21","2"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        assert_eq!(checkpoint,Checkpoint::Floor(21));
+        let mut observed=world();
+        observed.run_until(SimTime(25));
+        let mut direct=observed.clone();
+        direct.run_until(SimTime(25+2*DAY));
+        let (rows,valid)=advance(&mut observed,days,None).unwrap();
+        assert!(valid);
+        assert_eq!(rows[0]["minute"],25+DAY);
+        assert_eq!(rows[1]["minute"],25+2*DAY);
+        assert_eq!(rows[1]["hash"],a2_sim::world::hex(&direct.hash()));
     }
 }
