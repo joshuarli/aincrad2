@@ -56,6 +56,27 @@ class FrontierProspectiveTests(unittest.TestCase):
         self.assertIsNone(result["direction_accuracy"])
         self.assertIsNone(result["all"]["auc"])
 
+    def test_sample_shares_checkpoint_features_despite_arm_specific_contact(self):
+        window = dict(seed=603, floor=22, **{"from": 1}, until=721,
+                      checkpoint="same", content="pack", battle="battle")
+        start = dict(boss=22, floor_count=1, qualified_injured=0, qualified_by_career={"scout": 1},
+                     tallies=dict(signup=0, muster=0, failed_muster=0))
+
+        class CampaignStub(Campaign):
+            def run_window(self, pair, arm, prefix):
+                prospect = dict(player=17, signed=False, grouped=False, held_meeting=True, contact=arm != "control")
+                state = start | dict(occupation_census=[dict(boss=22, qualified_prospects=[prospect])])
+                return dict(row=window | dict(initial=state, final=state, matched_attempt=False),
+                            seconds=1, peak_rss_kib=1, report_sha256="sha")
+
+            def replay(self, pair, arm, baseline):
+                return window | dict(endpoint="control-end", capture_executable="control", changes=0, decisions=[]), 1
+
+        campaign = CampaignStub.__new__(CampaignStub)
+        control, candidate = campaign.sample(dict(id="held", seed=603, candidates=["local-board"]))
+        self.assertEqual(control["checkpoint_features"], candidate["checkpoint_features"])
+        self.assertNotEqual(control["features"], candidate["features"])
+
     def test_campaign_writes_frozen_forecasts_before_asking_for_holdout_labels(self):
         class CampaignStub(Campaign):
             def sample(self, pair):

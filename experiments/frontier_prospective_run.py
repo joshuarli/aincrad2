@@ -111,10 +111,12 @@ class Campaign:
             result = baseline if arm == "control" else self.run_window(pair, arm, True)
             replay, seconds = (reference, reference_seconds) if arm == "control" else self.replay(pair, arm, baseline)
             row = result["row"]
-            if any(row[key] != baseline["row"][key] for key in ("checkpoint", "content", "battle", "initial")):
+            if any(row[key] != baseline["row"][key] for key in ("checkpoint", "content", "battle")):
                 raise ValueError("paired native prefixes did not start with the same packs and state")
             started = time.perf_counter()
             feature_row = features(row, reference, replay)
+            if selected:
+                feature_row["checkpoint_features"] = selected[0]["checkpoint_features"]
             selected.append(dict(id=f"{pair['id']}-{arm}", pair=pair["id"], arm=arm, seed=pair["seed"],
                                  checkpoint=row["checkpoint"], prefix_seconds=result["seconds"],
                                  replay_seconds=seconds, feature_seconds=time.perf_counter() - started,
