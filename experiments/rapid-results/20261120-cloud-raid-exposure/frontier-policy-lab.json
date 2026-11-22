@@ -94,6 +94,84 @@
     },
     "gate_verdict":"No ranked candidate. The board overlays and threshold probe change no sampled turn; the historical relay adds tells but no evidenced new signup or joint availability. Sparse held-arm forecasts cannot replace a feasible observed path. No paired native diagnostic launched."
   },
+  "request_visibility": {
+    "seed_601": {
+      "call": 1105741,
+      "message": 1100029,
+      "minute": 117488,
+      "meeting_start": 118203,
+      "organizer": 2,
+      "applicant": 1803,
+      "ordered_observations": [
+        "1803 was idle at location 10 and successfully sent the storylet signup to friend 2, who was waiting at location 253.",
+        "The message ended the organizer's solo wait and queued a same-minute wake. The applicant's turn then started zero-minute Travel to 253, queuing its completion after that wake.",
+        "Before the travel-completion wake ran, the organizer had the unread request and required 1803 for attention. The applicant was still traveling at location 10, absent from the settled company at 253. The reply refused at utility 4111 against threshold 400.",
+        "After the travel-completion wake, 1803 was at 253 and perceived the organizer. A second signup attempt in the same minute failed InvalidParams because the call already had a request from 1803."
+      ],
+      "classification": "Intended locality at reply time: not a crowd quota, missing delivery, stale observation, or presence omission. Same minute is not the same scheduler state.",
+      "probe": {
+        "artifact": "asymmetric-probe.corpus.json",
+        "boundary_log": "asymmetric-probe.capture.log",
+        "minutes": [117475, 118080],
+        "focus": [2, 11, 1803, 5399],
+        "decisions": 26,
+        "verified_saved_endpoint": true,
+        "capture_wall": "1:32.61",
+        "capture_peak_kib": 7275656
+      }
+    },
+    "seed_603": {
+      "call": 1497714,
+      "meeting": [160291, 160651],
+      "matched_capture": {
+        "artifact": "s603-22-muster-matched.corpus.json",
+        "binary": "overlay.worldlab",
+        "capture_executable": "fab1e222d0f8ccce1ed5409d119cae757875c964bad5f41a43082b0c99d01f7d",
+        "minutes": [159550, 160651],
+        "focus": [11, 8051, 3118, 7685, 9312],
+        "decisions": 46,
+        "verified_saved_endpoint": false,
+        "capture_wall": "1:54.93",
+        "capture_peak_kib": 10108372
+      },
+      "nonmatching_gate_captures": [
+        {"artifact":"s603-22-muster-focus.corpus.json","until":160651,"decisions":51,"calls":0,"capture_wall":"2:03.75","capture_peak_kib":10080340},
+        {"artifact":"s603-22-muster-aligned.corpus.json","until":160440,"decisions":41,"calls":0,"capture_wall":"2:04.43","capture_peak_kib":10077404}
+      ],
+      "capture_limit": "The current gate binary diverged from the earlier opening capture under the same checkpoint and aligned end minute. The older opening binary reproduced the call and muster through the requested meeting end; neither endpoint is an archived snapshot. The reason for the cross-build divergence is unverified.",
+      "only_request": {"player":11,"minute":159580,"accepted":true},
+      "signers": [8051, 11],
+      "signer_actions": "Both started six hours of RestToHeal at the hub at 160291 and were busy at resolver minute 160351.",
+      "prospect_columns": ["player","matching_wakes_through_muster","timely_level_and_proposal_eligible_wakes","of_those_heard","of_those_contact","signup_turns"],
+      "prospects": [[3118,14,6,5,0,0],[7685,11,3,3,0,0],[9312,2,2,2,0,0]],
+      "prospect_limit": "All three had wakes at the hub without recognizing the caller. None requested this call; this is applicant-side contact failure on sampled wakes, not organizer-side blindness to a delivered request. Wakes do not prove simultaneous physical company between decisions."
+    },
+    "census": {
+      "artifact": "request-visibility-audit.json",
+      "scope": "Retained policy corpora for both seeds, deduped by saved executable, seed and commitment. Failed-to-form calls were assessed, expired or voided; incomplete calls and a dissolved formation are kept separate. Requests use archived message creation. Replies are successful applied acts joined by organizer, boss, applicant and creation minute; a missing reply row does not establish absence. The local-board arm is separate from the control.",
+      "row_columns": ["seed","arm","failed_to_form_call_ids","calls_with_two_duty_holders","requests","applied_replies_observed","applied_refusals_without_applicant_in_view","confirmed_present_but_unperceived"],
+      "rows": [
+        [601,"control",[960511,960956,962242,974106,1052224,1062139,1062141,1071399,1086538,1091636,1105741,1113683,1115836,1131403],8,24,7,2,0],
+        [601,"local-board",[1511562,1511961,1519819,1528592],1,2,0,0,0],
+        [603,"control",[1497714],1,1,1,0,0],
+        [603,"local-board",[1336575,1349499,1394591,1401583],3,8,4,2,0]
+      ],
+      "floor_22_totals": {"failed_to_form_calls":14,"calls_with_two_duty_holders":7,"requests":16,"applied_replies_observed":8,"applied_refusals_without_applicant_in_view":3,"confirmed_present_but_unperceived":0},
+      "unperceived_refusals": [
+        {"seed":601,"floor":21,"call":1086538,"applicant":1803,"sent":115428,"replied":115440,"utility":930,"evidence":"Sent from the hub on the turn starting Travel to 247, with recorded completion scheduled at 115443; no co-presence established at reply."},
+        {"seed":601,"floor":22,"call":1105741,"applicant":1803,"sent":117488,"replied":117488,"utility":4111,"evidence":"Confirmed on the road from 10 at reply, before arrival at 253 in that same minute."},
+        {"seed":603,"floor":22,"call":1349499,"applicant":1074,"sent":145770,"replied":145946,"utility":276,"evidence":"Sent from the hub and planned to wait. Uninterrupted presence and recruit eligibility at the delayed reply are unverified; the baseline score was below 400 and could change with observed recruit fit."},
+        {"seed":603,"floor":22,"call":1349499,"applicant":7677,"sent":146180,"replied":146180,"utility":3265,"evidence":"Sent from 232 on a turn starting Hunt there; organizer replied from 253 in the same minute."}
+      ],
+      "excluded_no_attempt": [
+        {"seed":601,"call":979933,"reason":"not resolved in capture"},
+        {"seed":603,"call":1508471,"reason":"meeting beyond focused replay"},
+        {"seed":603,"call":1359275,"reason":"formed with three attendees and dissolved before an observed attempt; not a third-signature failure"}
+      ],
+      "limit": "Zero confirmed co-present omissions is a lower bound, not an incidence estimate for unsampled replies. One delayed, unperceived reply remains unresolved at the reply-time presence boundary."
+    },
+    "gate_verdict": "No confirmed co-present requester was excluded by attention. A new waiting or re-request policy would change consent timing, not repair perception. No candidate demonstrated an additional signature; no paired native diagnostic was admitted."
+  },
   "resource_comparison": {
     "optimized_build_wall":"4:20.31",
     "optimized_build_peak_kib":1693944,
