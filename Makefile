@@ -210,8 +210,11 @@ history: ## Re-render the newest run (or RUN=dir) from the report's files on dis
 ci: ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites
 	cargo xtask ci $(if $(FULL),--full,)
 
-clean: clean-runs ## Remove build outputs
-	cargo clean
+clean: ## Remove this checkout's Cargo build outputs
+	@if test -L ./target || { test -e ./target && ! test -d ./target; }; then \
+	  printf '%s\n' 'make clean: ./target must be a local build directory' >&2; exit 1; \
+	fi
+	rm -rf -- ./target
 
 clean-runs: ## Remove generated simulation runs and batches
 	rm -rf runs batches
