@@ -378,6 +378,13 @@ pub fn raid_policy_conditions(view: &Observation, content: &Content, boss: BossI
         level_asked_of(&view, content, &content.bosses[boss.index()]))
 }
 
+pub fn raid_signup_ready_view(view: &AgentView<'_>, content: &Content, boss: BossId, caller: PlayerId) -> bool {
+    view.me.raid.is_none() && view.me.nerve.level < 4 &&
+        u16::from(view.me.level) >= level_asked_of(view, content, &content.bosses[boss.index()]) &&
+        can_propose(view, content, caller, &Proposal::RaidSignup { boss }) &&
+        !needs_recovery(&Deliberation::new(view, content), content)
+}
+
 pub fn clear_boss_method_blockers(view: &Observation, content: &Content) -> Vec<(MethodId, &'static str, Option<ConsiderationId>)> {
     let view = AgentView::from_observation(view);
     let view = Deliberation::new(&view, content);
