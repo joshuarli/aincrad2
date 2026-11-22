@@ -51,7 +51,7 @@ machine-readable `evidence.json`. They work in the source-free consumer build
 example](../experiments/README.md) describe fresh confirmation seeds, explicit gates and complete
 failure accounting.
 
-`worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...]` replays a saved native
+`worldlab policy-capture --control MAIN-BUNDLE RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...]` replays a saved native
 checkpoint and exports bounded samples of actual agent decisions. Times are absolute simulation
 minutes, with at most three simulated days of observations per capture. Capture does not modify the run. The corpus names the source executable, the capture
 executable, the source packs, and both ends of the replay. Where the end coincides with a
@@ -59,8 +59,12 @@ retained daily snapshot, a different replay hash fails capture.
 Use `--players` to sample only known callers, signers, and prospects across floors;
 otherwise capture spreads a capped sample over the target floor and its neighbors.
 
-`worldlab policy-eval CORPUS RUN/release [--tuning VARIANT-RELEASE | --notice local|previous-gate]` applies the production
+`worldlab policy-eval --control MAIN-BUNDLE CORPUS RUN/release [--tuning VARIANT-RELEASE | --notice local|previous-gate]` applies the production
 agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
+Run from the campaign Git checkout with an updated `origin/main` ref. Create `MAIN-BUNDLE`
+with `experiments/bench.py freeze-main`; the saved run and corpus capture must both use that exact
+executable. Explicit `--historical` can replace `--control MAIN-BUNDLE` for inspection of old
+runs and corpora; it does not certify them as controls.
 For a tuning arm, only the tuning and curves can differ. `--notice` runs a separate conditional
 comparison: at eligible sampled locations, assume the player read the live posting and recalled
 its time and place at that wake. Regenerate potential signup offers using the production storylet
@@ -79,9 +83,10 @@ Treat unsupported cases as uncertain; collect a better
 diagnostic window rather than starting a native screen without demonstrated exposure and a
 plausible local effect.
 
-`worldlab policy-model MANIFEST` estimates the two-day transition to a newly formed raid
+`worldlab policy-model --control MAIN-BUNDLE MANIFEST` estimates the two-day transition to a newly formed raid
 that attempts the target floor boss. The manifest is a JSON array of objects with `arm`, `corpus`
-and `source_release`. Each capture needs sampled decisions before the horizon and a verified
+and `source_release`, including at least one `control` window using the verified main executable.
+Each capture needs sampled decisions before the horizon and a verified
 saved endpoint after it. The preceding observations supply the roster state; the subsequent
 resolver events supply the outcome. Holdouts remove whole arms, not individual wakes.
 Overlapping windows from the same arm and seed are rejected. Output includes sample counts,

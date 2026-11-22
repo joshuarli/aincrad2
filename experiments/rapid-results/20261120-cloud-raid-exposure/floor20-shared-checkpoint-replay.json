@@ -1,5 +1,6 @@
 {
   "status": "shared-checkpoint-replay-complete-native-causality-unverified",
+  "control_reuse": "Clean-control recheck needed before causal reuse: this off-main diagnostic helper is not the select-2 baseline. See control-provenance.json.",
   "question": "Can previous-gate posting applied at floor 19 reproduce the seed 601 floor-20 pace regression?",
   "command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/raid-floor20-replay.py"],
   "artifacts": "/home/ubuntu/aincrad2-campaign/raid-floor20-replay",

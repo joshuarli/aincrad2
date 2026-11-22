@@ -1,4 +1,4 @@
-use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, BufWriter, Write}, path::Path};
+use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, BufWriter, Write}, path::Path, process::Command};
 
 use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, LocationId, PlayerId}};
 use a2_content::{Content, runtime::{ChronicleName, FactName}};
@@ -22,24 +22,76 @@ const MAX_ROWS: usize = 768;
 const MAX_BYTES: u64 = 1024 * 1024 * 1024;
 
 pub fn cli(args: &[OsString]) -> Result<()> {
-    match args {
-        [cmd, run, start, from, until, floor, out, options @ ..] if cmd == "policy-capture" =>
+    if args.len() == 1 && args[0] == "policy-identity" {
+        println!("{}", storage::code_identity()?);
+        return Ok(());
+    }
+    let (command, control, args) = match args {
+        [command, flag, bundle, args @ ..] if flag == "--control" =>
+            (command, Some(MainControl::load(Path::new(bundle))?), args),
+        [command, flag, args @ ..] if flag == "--historical" && command != "policy-model" =>
+            (command, None, args),
+        _ => return Err("policy commands require --control MAIN-BUNDLE or --historical (not a control)".into()),
+    };
+    match (command.to_str(), args) {
+        (Some("policy-capture"), [run, start, from, until, floor, out, options @ ..]) => {
             capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
-                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?),
-        [cmd, corpus, release] if cmd == "policy-eval" => evaluate(Path::new(corpus), Path::new(release), None, None),
-        [cmd, corpus, release, flag, tuning] if cmd == "policy-eval" && flag == "--tuning" =>
-            evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning)), None),
-        [cmd, corpus, release, flag, placement] if cmd == "policy-eval" && flag == "--notice" => {
+                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref())
+        },
+        (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, control.as_ref()),
+        (Some("policy-eval"), [corpus, release, flag, tuning]) if flag == "--tuning" =>
+            evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning)), None, control.as_ref()),
+        (Some("policy-eval"), [corpus, release, flag, placement]) if flag == "--notice" => {
             let placement = match placement.to_str() {
                 Some("local") => NoticePlacement::Local,
                 Some("previous-gate") => NoticePlacement::PreviousGate,
                 _ => return Err("expected --notice local or previous-gate".into()),
             };
-            evaluate(Path::new(corpus), Path::new(release), None, Some(placement))
+            evaluate(Path::new(corpus), Path::new(release), None, Some(placement), control.as_ref())
         }
-        [cmd, manifest] if cmd == "policy-model" => model::run(Path::new(manifest)),
-        _ => Err("usage: worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...] | policy-eval CORPUS SOURCE-RELEASE [--tuning VARIANT-RELEASE | --notice local|previous-gate] | policy-model MANIFEST".into()),
+        (Some("policy-model"), [manifest]) => model::run(Path::new(manifest), control.as_ref().ok_or("policy-model requires a main control")?),
+        _ => Err("invalid policy command arguments; see worldlab help".into()),
+    }
+}
+
+#[derive(Deserialize)]
+struct MainControl {
+    source_commit: String,
+    source_binding: String,
+    dirty: bool,
+    executable_blake3: String,
+}
+
+impl MainControl {
+    fn load(bundle: &Path) -> Result<Self> {
+        let control: Self = serde_json::from_reader(BufReader::new(fs::File::open(bundle.join("identity.json"))?))?;
+        let main = Command::new("git").args(["rev-parse", "--verify", "refs/remotes/origin/main"]).output()?;
+        if !main.status.success() { return Err("cannot resolve origin/main; run from the campaign checkout".into()); }
+        control.require_main(std::str::from_utf8(&main.stdout)?.trim())?;
+        control.require_capture(&hex(blake3::hash(&fs::read(bundle.join("worldlab"))?).as_bytes()))?;
+        Ok(control)
+    }
+
+    fn require_main(&self, main: &str) -> Result<()> {
+        if self.source_binding != "isolated-main-build" || self.dirty || self.source_commit != main {
+            return Err("control requires a clean origin/main build made by bench.py freeze-main".into());
+        }
+        Ok(())
+    }
+
+    fn require_capture(&self, executable: &str) -> Result<()> {
+        if self.executable_blake3 != executable {
+            return Err("capture executable does not match frozen origin/main control".into());
+        }
+        Ok(())
+    }
+
+    fn require_saved(&self, executable: &str) -> Result<()> {
+        if self.executable_blake3 != executable {
+            return Err("saved executable does not match frozen origin/main control".into());
+        }
+        Ok(())
     }
 }
 
@@ -101,11 +153,16 @@ struct Call {
     muster: Option<(SimTime, Vec<(PlayerId, Option<String>)>)>,
 }
 
-pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>) -> Result<()> {
+fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>, control: Option<&MainControl>) -> Result<()> {
     if until.checked_sub(from).is_none_or(|minutes| minutes == 0 || minutes > MAX_MINUTES) {
         return Err(format!("policy corpus observation span must be 1–{MAX_MINUTES} minutes").into());
     }
     let meta: RunMeta = serde_json::from_reader(BufReader::new(fs::File::open(run.join("meta.json"))?))?;
+    let capture_executable = storage::code_identity()?;
+    if let Some(control) = control {
+        control.require_capture(&capture_executable)?;
+        control.require_saved(&meta.code)?;
+    }
     let (kind, number) = checkpoint.split_once(':').ok_or("expected day:N or floor:N")?;
     let mut world = match kind {
         "day" => storage::restore_day_for_timing(run, number.parse()?)?,
@@ -181,7 +238,7 @@ pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, o
         true
     } else { false };
     let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
-        saved_executable: meta.code, capture_executable: storage::code_identity()?, content, battle,
+        saved_executable: meta.code, capture_executable, content, battle,
         checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
         floor, cap, per_player, focus_players, calls, rows };
     let file = fs::OpenOptions::new().write(true).create_new(true).open(out)?;
@@ -444,9 +501,13 @@ fn load_corpus(corpus: &Path, release: &a2_release::InspectedRelease) -> Result<
     Ok(corpus)
 }
 
-fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Option<NoticePlacement>) -> Result<()> {
+fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Option<NoticePlacement>, control: Option<&MainControl>) -> Result<()> {
     let release = a2_release::inspect(release)?;
     let corpus = load_corpus(corpus, &release)?;
+    if let Some(control) = control {
+        control.require_capture(&corpus.capture_executable)?;
+        control.require_saved(&corpus.saved_executable)?;
+    }
     let mut content = release.packs().content().as_ref().clone();
     if let Some(tuning) = tuning {
         let variant = a2_release::inspect(tuning)?;
@@ -505,6 +566,7 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
         "from":corpus.from,"until":corpus.until,"row_cap":corpus.cap,"per_player_cap":corpus.per_player,
         "focus_players":corpus.focus_players,
         "capture_executable":corpus.capture_executable,"evaluator_executable":storage::code_identity()?,
+        "control_source":control.map(|control| &control.source_commit),
         "candidate_pack":hex(&content.fingerprint()),"ladder":ladder,"distinct_people":people.len(),"distinct_calls_exposed":affected_calls.len(),
         "changes":changes,"changes_after_review_with_frozen_perception":after_review_changes,
         "exact":"Production decide and trace on the recorded post-review observation only",
@@ -521,6 +583,22 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn control_rejects_a_non_main_source_or_another_capture_executable() {
+        let mut control = MainControl { source_commit: "main".into(), source_binding: "isolated-main-build".into(),
+            dirty: false, executable_blake3: "expected".into() };
+        assert!(control.require_main("main").is_ok());
+        assert!(control.require_capture("expected").is_ok());
+        assert!(control.require_capture("candidate").is_err());
+        assert!(control.require_saved("candidate").is_err());
+        assert!(control.require_main("other-revision").is_err());
+        control.dirty = true;
+        assert!(control.require_main("main").is_err());
+        control.dirty = false;
+        control.source_binding = "recorded source".into();
+        assert!(control.require_main("main").is_err());
+    }
 
     fn call() -> Call {
         Call { id: CommitmentId(1), boss: BossId(0), caller: PlayerId(0), location: LocationId(0), opened: SimTime(1),

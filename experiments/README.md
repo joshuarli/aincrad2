@@ -48,17 +48,17 @@ it does not require another owner request. The complete registry and coverage ga
 
 Build each arm in its own worktree with the same toolchain, profile and features. Resolve
 `A2_BASE_SOURCE`, `A2_CANDIDATE_SOURCE`, `A2_BASE` and `A2_CANDIDATE` to absolute paths;
-the bundle destinations must be new. Run the build in each source worktree:
+the bundle destinations must be new. Fetch origin first. Build the candidate in its source worktree:
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
 ```
 
-Then, from the integration checkout, freeze the built executables and complete content:
+Then, from the integration checkout, build and freeze a clean checkout of `origin/main`
+in an isolated Cargo target directory, and freeze the built candidate:
 
 ```sh
-python3 -B experiments/bench.py freeze --source-root "$A2_BASE_SOURCE" \
-  --binary "$A2_BASE_SOURCE/target/iteration/worldlab" --content "$A2_BASE_SOURCE/content" \
+python3 -B experiments/bench.py freeze-main --source-root "$A2_BASE_SOURCE" \
   --profile iteration --output "$A2_BASE"
 python3 -B experiments/bench.py freeze --source-root "$A2_CANDIDATE_SOURCE" \
   --binary "$A2_CANDIDATE_SOURCE/target/iteration/worldlab" --content "$A2_CANDIDATE_SOURCE/content" \
@@ -67,7 +67,10 @@ python3 -B experiments/bench.py freeze --source-root "$A2_CANDIDATE_SOURCE" \
 
 `freeze` records the source commit, dirty patch/untracked-file digest, declared profile,
 executable SHA-256 and sorted content-path/file digests in `identity.json`, and checks the
-copied inputs. Symlinked content is rejected. It cannot prove that an arbitrary executable
+copied inputs. Balance plans and runs reject a control not built by `freeze-main` against
+the current `origin/main` ref. Standalone diagnostics should run
+`python3 -B experiments/bench.py check-control "$A2_BASE"` before using the bundle.
+Symlinked content is rejected. Plain `freeze` cannot prove that an arbitrary executable
 was built from the declared checkout; retain the successful build command, toolchain and
 feature set, and rebuild stale artifacts before freezing. The driver binds all later jobs
 to these exact executable/content digests. Source patches must also be retained as evidence,

@@ -101,9 +101,9 @@ Commands:
   sdk-session-verify <ARCHIVE>
   summary <RUN>
   diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated daily continuation as JSON
-  policy-capture <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
-  policy-eval <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate]
-  policy-model <MANIFEST>
+  policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
+  policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate]
+  policy-model --control MAIN-BUNDLE <MANIFEST>
   time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning taking only the tuning and curves of the pack at DIR; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -570,7 +570,7 @@ fn main() -> ExitCode {
     match args.first().and_then(|argument|argument.to_str()) {
         Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
-        Some("policy-capture" | "policy-eval" | "policy-model")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        Some("policy-capture" | "policy-eval" | "policy-model" | "policy-identity")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         _=>{},
     }
     match parse(args) {

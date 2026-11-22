@@ -1,5 +1,7 @@
 {
   "status": "bounded replay validated; no candidate promoted",
+  "control_provenance": "control-provenance.json; clean-control recheck needed for gate model and overlays before reuse, not for the historical native rejections",
+  "third_signature_contact_audit": "third-signature-contact.json; no sampled truthful path to a third signature",
   "artifact_directory": "/home/ubuntu/aincrad2-campaign/policy-lab",
   "fixtures": [
     {"name":"s601-20","minutes":[102720,104400],"decisions":716,"calls":5,"verified_saved_endpoint":false,"capture_wall":"1:44.10","capture_peak_kib":7232292},

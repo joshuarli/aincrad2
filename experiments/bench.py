@@ -17,6 +17,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,7 +96,34 @@ def git(*args, cwd=ROOT):
     return subprocess.check_output(["git", *args], cwd=cwd, stderr=subprocess.PIPE)
 
 
-def freeze(args):
+def main_revision():
+    return git("rev-parse", "--verify", "refs/remotes/origin/main").decode().strip()
+
+
+def freeze_main(args):
+    source = args.source_root.resolve(strict=True)
+    revision = main_revision()
+    if (git("rev-parse", "HEAD", cwd=source).decode().strip() != revision
+            or git("status", "--porcelain", "--untracked-files=all", cwd=source)):
+        raise ValueError("control source must be a clean checkout of origin/main")
+    scratch = ROOT / ".work" / "tmp"
+    scratch.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="main-control-", dir=scratch) as target:
+        subprocess.run(["cargo", "build", "--locked", "--profile", args.profile,
+                        "--target-dir", target, "-p", "a2-worldlab"], cwd=source, check=True)
+        binary = Path(target) / args.profile / "worldlab"
+        executable = subprocess.check_output([binary, "policy-identity"], text=True).strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", executable):
+            raise ValueError("invalid control executable digest")
+        if (main_revision() != revision or git("rev-parse", "HEAD", cwd=source).decode().strip() != revision
+                or git("status", "--porcelain", "--untracked-files=all", cwd=source)):
+            raise ValueError("main or its checkout changed during control build")
+        bundle_args = argparse.Namespace(binary=binary, source_root=source, content=source / "content",
+                                         profile=args.profile, output=args.output)
+        freeze(bundle_args, control=(revision, executable))
+
+
+def freeze(args, control=None):
     source = args.source_root.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
     content = args.content.resolve(strict=True)
@@ -114,6 +142,11 @@ def freeze(args):
                     dirty=bool(patch or untracked_files), profile=args.profile,
                     binary_sha256=sha(binary), content_sha256=tree_digest(content),
                     source_binding="recorded source; caller must build this executable from this checkout before freezing")
+    if control is not None:
+        main, executable = control
+        if revision != main or identity["dirty"]:
+            raise ValueError("control source changed before freezing")
+        identity.update(source_binding="isolated-main-build", executable_blake3=executable)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.mkdir()
     # An interrupted copy lacks identity.json and cannot be admitted by check/run.
@@ -140,6 +173,14 @@ def bundle(path):
     if sha(binary) != identity["binary_sha256"] or tree_digest(path / "content") != identity["content_sha256"]:
         raise ValueError(f"{path}: frozen executable/content changed")
     return dict(identity, path=str(path))
+
+
+def check_control(identity):
+    if (identity.get("source_binding") != "isolated-main-build" or identity.get("dirty") is not False
+            or not re.fullmatch(r"[0-9a-f]{64}", identity.get("executable_blake3", ""))
+            or identity["source_commit"] != main_revision()):
+        raise ValueError("control requires a clean origin/main build made by bench.py freeze-main")
+    return identity
 
 
 def seeds(text):
@@ -185,6 +226,8 @@ def make_plan(args):
     if args.baseline is None or args.candidate is None:
         raise ValueError("paired screens require --baseline and --candidate frozen bundles")
     arms = {"baseline": bundle(args.baseline), "candidate": bundle(args.candidate)}
+    if any(item["area"] == "balance" for item in workloads):
+        check_control(arms["baseline"])
     if arms["baseline"]["profile"] != arms["candidate"]["profile"]:
         raise ValueError("baseline and candidate profiles must match")
     if args.rounds < 1 or args.rounds > 20:
@@ -625,6 +668,8 @@ def run(plan, args):
                     continue
             before = preflight(plan, args.available_memory_gib)
             # Inputs cannot drift between accepted measurements on a busy shared checkout.
+            if WORKLOADS[job["workload"]]["area"] == "balance":
+                check_control(plan["arms"]["baseline"])
             if any(bundle(Path(arm["path"])) != arm for arm in plan["arms"].values()):
                 raise ValueError("frozen bundle identity changed")
             record = execute(job, root / job["id"], before, plan["disk_reserve_bytes"], lease_fd)
@@ -665,6 +710,11 @@ def main(argv=None):
     freeze_parser.add_argument("--source-root", type=Path, default=ROOT)
     freeze_parser.add_argument("--profile", choices=("iteration", "release", "instrumented"), required=True)
     freeze_parser.add_argument("--output", type=Path, required=True)
+    control_parser = commands.add_parser("freeze-main", help="build and freeze a clean origin/main control")
+    control_parser.add_argument("--source-root", type=Path, default=ROOT)
+    control_parser.add_argument("--profile", choices=("iteration", "release"), required=True)
+    control_parser.add_argument("--output", type=Path, required=True)
+    commands.add_parser("check-control", help="verify current main and the frozen control hashes").add_argument("bundle", type=Path)
     status_parser = commands.add_parser("status", help="revalidate saved outputs without running anything")
     status_parser.add_argument("--output", type=Path, required=True)
     for name in ("plan", "check", "run"):
@@ -695,6 +745,12 @@ def main(argv=None):
             return 0
         if args.command == "freeze":
             freeze(args)
+            return 0
+        if args.command == "freeze-main":
+            freeze_main(args)
+            return 0
+        if args.command == "check-control":
+            print(json.dumps(check_control(bundle(args.bundle)), indent=2))
             return 0
         if args.command == "status":
             plan = stored_plan(args.output)

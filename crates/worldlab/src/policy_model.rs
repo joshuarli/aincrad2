@@ -5,7 +5,7 @@ use a2_content::Content;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use super::{Call, Corpus, contact, knows_call, load_corpus, signed};
+use super::{Call, Corpus, MainControl, contact, knows_call, load_corpus, signed};
 use crate::Result;
 
 const HORIZON: u32 = 2 * MINUTES_PER_DAY;
@@ -102,7 +102,7 @@ fn fit(windows: &[Window], holdout: Option<&str>) -> BTreeMap<Frontier, Counts> 
     rates
 }
 
-pub(super) fn run(path: &Path) -> Result<()> {
+pub(super) fn run(path: &Path, control: &MainControl) -> Result<()> {
     let inputs: Vec<Input> = serde_json::from_reader(BufReader::new(File::open(path)?))?;
     if inputs.is_empty() || inputs.len() > 64 { return Err("expected 1–64 bounded forecast windows".into()); }
     let mut windows = Vec::new();
@@ -111,6 +111,10 @@ pub(super) fn run(path: &Path) -> Result<()> {
     for input in inputs {
         let release = a2_release::inspect(&input.source_release)?;
         let corpus = load_corpus(&input.corpus, &release)?;
+        if input.arm == "control" {
+            control.require_capture(&corpus.capture_executable)?;
+            control.require_saved(&corpus.saved_executable)?;
+        }
         let identity = (&corpus.saved_executable, &corpus.content, &corpus.battle);
         if identities.insert((identity.0.clone(), identity.1.clone(), identity.2.clone()), input.arm.clone())
             .is_some_and(|previous| previous != input.arm) {
@@ -119,6 +123,7 @@ pub(super) fn run(path: &Path) -> Result<()> {
         arms.insert(input.arm.clone());
         windows.push(summarize(input.arm, &corpus, release.packs().content())?);
     }
+    if !arms.contains("control") { return Err("policy model requires a verified control arm".into()); }
     for (i, a) in windows.iter().enumerate() {
         if windows[..i].iter().any(|b| a.arm == b.arm && a.seed == b.seed && a.from < b.until && b.from < a.until) {
             return Err("overlapping windows from the same seed and arm would count evidence twice".into());

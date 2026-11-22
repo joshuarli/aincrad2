@@ -217,6 +217,21 @@ class BenchBoundaryTests(unittest.TestCase):
     def calls(self):
         return [json.loads(line) for line in self.invocations.read_text().splitlines()] if self.invocations.exists() else []
 
+    def test_balance_plan_rejects_a_plain_frozen_bundle_as_control(self):
+        command = self.arguments("plan", self.root / "unbound")
+        command[2] = "frontier"
+        status, _, error = self.invoke(command + ["--tier", "scenario"])
+        self.assertEqual(status, 2)
+        self.assertIn("control requires a clean origin/main build", error)
+
+    def test_control_rejects_a_different_main_revision(self):
+        frozen = dict(source_commit="previous", source_binding="isolated-main-build",
+                      executable_blake3="0" * 64, dirty=False)
+        with mock.patch.object(bench, "main_revision", return_value="current"):
+            with self.assertRaisesRegex(ValueError, "control requires a clean origin/main build"):
+                bench.check_control(frozen)
+            self.assertEqual(bench.check_control(dict(frozen, source_commit="current"))["source_commit"], "current")
+
     def test_native_pairs_checkpoint_and_resume_without_repeating_completed_work(self):
         output = self.root / "paired"
         command = self.arguments("run", output)
