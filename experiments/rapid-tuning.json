@@ -116,7 +116,17 @@
         "earlier_floor_bound": "At most one floor lost per seed by day 150; preserve existing mortality, replay and invariants.",
         "native_plan": "Only after evaluator admission, freeze then-current main; serial paired 601/603 from the retained floor-20/21 checkpoints for about 15 simulated days, one job and worker, 22 GiB, zero swap, peak RSS including metric extraction. Proceed to day 150 only after the useful-effect gate."
       },
-      "next_action": "Separate signup offer availability from request selection on retained informed, contactable non-frontliner wakes. The occupation-only storylet arm exposed two offers for one person, zero requests, and no supported third signer or attendee; it stays archived. Do not revive the broad Clear Boss career expansion or queue native work on this evidence.",
+      "combined_field_fall_qualified_signup": {
+        "status": "predeclared before implementation and replay",
+        "mechanism": "Combine 6d6ec98e9 (derived field-fall beliefs) and 315445239 (qualified non-Frontliner signup). Neither standalone arm is reopened. The interaction could expose a live frontier call once the actor both deduces required earlier field clears and may use the existing signup storylet.",
+        "prior_evidence": "603 had 21 occupation-blocked qualified prospect-call pairs out of 31; 601 had none. The occupation-only arm still evaluated The Old Tup for Scouts 7685 and 5348, and its two offers to Scout 1268 were not selected.",
+        "exposure_plan": "Replay all 5,930 historical rows in exact, review-rerun and conditional regenerated-signup modes, including 603 late, 601 floors 20–22 and 14 one-attendee calls. Count new requests and distinguish consent and attendance from opportunity exposure.",
+        "native_admission": "Run even on weak exposure unless 603 has both zero changed turns and zero new signup requests. Report earlier-floor and unrelated exposure separately.",
+        "native_useful_effect": "603 clears floor 22 in the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
+        "earlier_floor_bound": "At most one floor lost per seed by day 150.",
+        "native_plan": "On admission, freeze fresh clean current main and the separate candidate; paired seeds 601 and 603 from retained floor-20/21 checkpoints for about 15 simulated days, one heavy job and worker, 22 GiB, zero swap, peak RSS including metrics. Proceed to day-150 only after the useful-effect gate."
+      },
+      "next_action": "Combine the two archived source patches on a new branch and replay the 5,930 historical rows; use the combined arm's explicit native admission rule.",
       "next_command": ["jq", "-c", ".rows[].input | select(.minute == 162641 or .minute == 162686 or .minute == 162780 or .minute == 162810) | select(.before_decide.self.id == 1268 or .before_decide.self.id == 7685) | [.minute, .before_decide.self.id, .before_decide.mind.career, .before_decide.mind.goals, .chosen.action]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603/162530.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
