@@ -605,6 +605,7 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
     let mut decisions = Vec::new();
     let mut evaluations = Vec::new();
     let mut notice_turns = Vec::new();
+    let mut occupation_turns = Vec::new();
     for row in &corpus.rows {
         let view = &row.input.before_decide;
         if view.protocol != corpus.protocol || view.me.id != row.input.before_review.me.id {
@@ -616,6 +617,23 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
         reviewed.mind = mind;
         let reviewed_turn = agent::decide(&reviewed, &content);
         let trace = agent::trace(view, &content);
+        if view.mind.career != content.runtime.career(a2_content::runtime::CareerName::Frontliner) {
+            let mut candidate = view.clone();
+            let generated = a2_sim::storylet::raid_signup_offers_before_cooldown(view, &content, corpus.seed);
+            let new: Vec<_> = generated.into_iter().filter(|offer| !view.opportunities.iter()
+                .any(|prior| prior.storylet == offer.storylet && prior.act == offer.act && prior.cast == offer.cast)).collect();
+            if !new.is_empty() {
+                candidate.opportunities.extend(new.iter().cloned());
+                candidate.opportunities.sort_by(|left, right| left.storylet.cmp(&right.storylet).then_with(|| left.cast.cmp(&right.cast)));
+                let next = agent::decide(&candidate, &content);
+                let live_requests: Vec<_> = corpus.calls.iter().filter(|call|
+                    call.opened <= row.input.minute && row.input.minute < call.meeting.start &&
+                    knows_call(view, &content, call) && joins(&next, call) && !joins(&turn, call))
+                    .map(|call| call.id).collect();
+                occupation_turns.push(json!({"player":view.me.id,"minute":row.input.minute,"offers":new,
+                    "changed":next != turn,"turn":(next != turn).then_some(next),"live_new_requests":live_requests}));
+            }
+        }
         if let Some((mut overlay, exposure)) = placement.and_then(|p| p.overlay(view, row.input.minute, &corpus.calls, &content)) {
             notice::refresh_signup_offers(&mut overlay, view, &content, corpus.seed);
             let next = agent::decide(&overlay, &content);
@@ -671,6 +689,7 @@ fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>, placement: Opt
         "notice_trial":placement.map(|placement| json!({"placement":placement,"verdict":"conditional",
             "assumptions":"The relevant posting remains live and is read at this sampled wake, the actor recalls both published facts, and newly generated signup offers pass cooldown. Mind, routes, company and other opportunities stay frozen. No resolver outcome is replayed.",
             "turns":notice_turns})),
+        "occupation_trial":{"assumptions":"New signup offers are generated from the original post-review view, before cooldown. All other opportunities and perception are held fixed. New requests are not resolved.", "turns":occupation_turns},
         "decisions":decisions,"calls":calls}))?;
     println!();
     Ok(())

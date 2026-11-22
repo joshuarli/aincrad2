@@ -420,6 +420,9 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
             let (Ok(start),Ok(raw))=(u32::try_from(meeting.value),u16::try_from(place.value)) else {return None;};let at=LocationId(raw);
             if at.index()>=content.locations.len()||content.is_retired(at)||time.0>=start
                 ||crate::agent::travel_minutes_view(view,content,at).is_none_or(|minutes|minutes>start-time.0) {return None;}
+            if content.runtime.storylet(storylet.id).requires.contains(&Predicate::OccupationFrontliner)
+                && !occupation(view, content, view.me.id, CareerName::Frontliner)
+                && !crate::agent::raid_signup_ready_view(view, content, boss, to) { return None; }
             Proposal::RaidSignup { boss }
         },
         OfferKind::AnnounceRaid | OfferKind::ShareFacts | OfferKind::WarnFriend => unreachable!("handled before target proposals"),
@@ -497,7 +500,10 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
     let offer_facts: [OnceCell<OfferFacts>; 3] = std::array::from_fn(|_| OnceCell::new());
     for storylet in storylets.filter(|storylet| !content.is_retired(storylet.id)) {
         let runtime = content.runtime.storylet(storylet.id);
-        if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index,diagnostics)) { continue; }
+        if !runtime.requires.iter().all(|&name| {
+            (storylet.offer == Some(OfferKind::RaidSignup) && name == Predicate::OccupationFrontliner)
+                || predicate(view, content, name, view.me.id, &index,diagnostics)
+        }) { continue; }
         let mut allowed = true;
         for term in &storylet.considerations {
             let consideration = &content.considerations[term.consideration.index()];
@@ -811,6 +817,42 @@ mod tests {
         assert_eq!(answered(&view), None, "the way known gets there after it has gathered");
         view.here.routes[0].minutes = 120;
         assert_eq!(answered(&view), Some(Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: Some(StoryletId(0)) }));
+    }
+
+    #[test]
+    fn a_qualified_non_frontliner_can_answer_an_announced_raid() {
+        let (mut content, mut view) = fixture();
+        content.tuning.emergency_hp = 200;
+        content.tuning.emergency_fatigue = 900;
+        content.locations.push(a2_content::LocationDef { id: LocationId(0), name: "muster".into(), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
+        content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(0), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0, field: false, raid_min_level: 8, raid_min_size: 3 });
+        for (id, name, value) in [(1, "raid-meeting", FactType::Time), (2, "raid-meeting-location", FactType::Location)] {
+            let mut definition = content.facts[0].clone();
+            definition.id = FactKindId(id);
+            definition.name = name.into();
+            definition.args = vec![FactType::Boss, FactType::Player];
+            definition.value = value;
+            content.facts.push(definition);
+        }
+        content.storylets[0].offer = Some(OfferKind::RaidSignup);
+        content.storylets[0].requires = vec!["occupation-frontliner".into(), "knows-boss".into()];
+        content.storylets[0].roles[0].selector = "known-raid-organizer".into();
+        content.resolve_runtime().unwrap();
+        let subject = view.beliefs[0].clone();
+        view.beliefs[0].fact.a = 0;
+        let start = i32::try_from(now(&AgentView::from_observation(&view)).0 + 120).unwrap();
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 1 }, value: start, ..subject.clone() });
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 1 }, value: i32::from(view.me.location.0), ..subject });
+        view.me.level = 7;
+        assert!(offers(&view, &content, 42).is_empty());
+        view.me.level = 8;
+        assert!(matches!(offers(&view, &content, 42).as_slice(), [Opportunity { act: Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, .. }, .. }]));
+        let hp = view.me.hp;
+        view.me.hp = 1;
+        assert!(offers(&view, &content, 42).is_empty());
+        view.me.hp = hp;
+        view.beliefs.pop();
+        assert!(offers(&view, &content, 42).is_empty());
     }
 
     #[test]
