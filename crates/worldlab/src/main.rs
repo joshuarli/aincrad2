@@ -101,7 +101,7 @@ Commands:
   sdk-session-verify <ARCHIVE>
   summary <RUN>
   diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated daily continuation as JSON
-  policy-capture <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
+  policy-capture <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
   policy-eval <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE>]
   time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning taking only the tuning and curves of the pack at DIR; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]

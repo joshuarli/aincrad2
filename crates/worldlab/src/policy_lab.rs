@@ -12,18 +12,31 @@ use crate::{Result, storage::{self, RunMeta}};
 const FORMAT: u32 = 1;
 const MAX_MINUTES: u32 = 2880;
 const MAX_ROWS: usize = 768;
-const MAX_BYTES: u64 = 256 * 1024 * 1024;
+const MAX_BYTES: u64 = 1024 * 1024 * 1024;
 
 pub fn cli(args: &[OsString]) -> Result<()> {
     match args {
-        [cmd, run, start, from, until, floor, out] if cmd == "policy-capture" =>
+        [cmd, run, start, from, until, floor, out, options @ ..] if cmd == "policy-capture" =>
             capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
-                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
+                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?),
         [cmd, corpus, release] if cmd == "policy-eval" => evaluate(Path::new(corpus), Path::new(release), None),
         [cmd, corpus, release, flag, tuning] if cmd == "policy-eval" && flag == "--tuning" =>
             evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning))),
-        _ => Err("usage: worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT | policy-eval CORPUS SOURCE-RELEASE [--tuning VARIANT-RELEASE]".into()),
+        _ => Err("usage: worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...] | policy-eval CORPUS SOURCE-RELEASE [--tuning VARIANT-RELEASE]".into()),
+    }
+}
+
+fn focus_players(args: &[OsString]) -> Result<BTreeSet<PlayerId>> {
+    match args {
+        [] => Ok(BTreeSet::new()),
+        [flag, players] if flag == "--players" => {
+            let players: BTreeSet<_> = players.to_str().ok_or("invalid player IDs")?.split(',')
+                .map(|id| id.parse().map(PlayerId)).collect::<std::result::Result<_, _>>()?;
+            if players.len() > 32 { return Err("policy capture can focus on at most 32 players".into()); }
+            Ok(players)
+        }
+        _ => Err("policy capture accepts only --players ID,ID,... after OUTPUT".into()),
     }
 }
 
@@ -44,6 +57,8 @@ struct Corpus {
     floor: u8,
     cap: usize,
     per_player: usize,
+    #[serde(default)]
+    focus_players: BTreeSet<PlayerId>,
     calls: Vec<Call>,
     rows: Vec<Row>,
 }
@@ -70,7 +85,7 @@ struct Call {
     muster: Option<(SimTime, Vec<(PlayerId, Option<String>)>)>,
 }
 
-pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path) -> Result<()> {
+pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>) -> Result<()> {
     if until.checked_sub(from).is_none_or(|minutes| minutes == 0 || minutes > MAX_MINUTES) {
         return Err("policy corpus observation span must be 1–2880 minutes".into());
     }
@@ -95,7 +110,8 @@ pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, o
     let per_player = 128;
     let min_level = u8::try_from(world.content.bosses[authored.index()].raid_min_level)?.saturating_sub(2);
     let chronicle_start = world.chronicle.len();
-    let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player)?;
+    if focus_players.iter().any(|p| p.index() >= world.players.len()) { return Err("focused player outside saved population".into()); }
+    let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player, focus_players.clone())?;
     let mut candidate_calls: BTreeSet<_> = observed.open_calls.into_iter().collect();
     let rows = observed.decisions.into_iter().map(|input| -> Result<Row> {
             if agent::decide(&input.before_decide, &world.content) != input.chosen {
@@ -151,7 +167,7 @@ pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, o
     let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
         saved_executable: meta.code, capture_executable: storage::code_identity()?, content, battle,
         checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
-        floor, cap, per_player, calls, rows };
+        floor, cap, per_player, focus_players, calls, rows };
     let file = fs::OpenOptions::new().write(true).create_new(true).open(out)?;
     let mut writer = BufWriter::new(file);
     serde_json::to_writer(&mut writer, &corpus)?;
@@ -193,13 +209,47 @@ struct Person {
     signed: bool,
     recovering: bool,
     subjective_roster: i32,
-    earliest_arrival: Option<SimTime>,
-    confirmed_stay: bool,
-    on_time_without_notice: bool,
+    windows: Vec<AttendanceWindow>,
 }
 
 fn arrival(free: SimTime, travel: Option<u32>) -> Option<SimTime> {
     free.0.checked_add(travel?).map(SimTime)
+}
+
+#[derive(Clone, Copy, Serialize)]
+struct AttendanceWindow {
+    ready: SimTime,
+    available_until: SimTime,
+    informed: bool,
+    consent: bool,
+    observed: bool,
+}
+
+#[derive(Debug, PartialEq, Eq, Serialize)]
+struct AttendanceBound {
+    possible: usize,
+    informed: usize,
+    signed: usize,
+    observed: usize,
+}
+
+fn attendance_bound(people: &BTreeMap<PlayerId, Person>, at: SimTime) -> AttendanceBound {
+    let mut bound = AttendanceBound { possible: 0, informed: 0, signed: 0, observed: 0 };
+    for person in people.values() {
+        let mut covering = person.windows.iter().filter(|w| w.ready <= at && at < w.available_until).peekable();
+        if covering.peek().is_none() { continue; }
+        bound.possible += 1;
+        let (mut informed, mut signed, mut observed) = (false, false, false);
+        for w in covering {
+            informed |= w.informed;
+            signed |= w.consent;
+            observed |= w.observed;
+        }
+        bound.informed += usize::from(informed);
+        bound.signed += usize::from(signed);
+        bound.observed += usize::from(observed);
+    }
+    bound
 }
 
 fn temporal(call: &Call, rows: &[Row], turns: &[Turn], content: &Content) -> Value {
@@ -211,45 +261,47 @@ fn temporal(call: &Call, rows: &[Row], turns: &[Turn], content: &Content) -> Val
         let view = &row.before_decide;
         let (recovering, can_propose, roster, asked) = agent::raid_policy_conditions(view, content, call.boss, call.caller);
         let signed = signed(view, call);
-        if !signed && u16::from(view.me.level) < asked { continue; }
         let person = people.entry(view.me.id).or_default();
-        let heard = knows_call(view, content, call) || signed;
+        let heard = knows_call(view, content, call) || signed || view.me.id == call.caller;
         person.heard |= heard;
         person.recovering |= recovering;
         person.signed |= signed;
         person.subjective_roster = person.subjective_roster.max(roster);
         let contact = contact(view, call);
         person.contact |= contact;
-        person.signup_allowed |= heard && contact && can_propose;
+        let eligible = !recovering && view.me.raid.is_none() && u16::from(view.me.level) >= asked;
+        person.signup_allowed |= eligible && heard && contact && can_propose;
         person.signup_turn |= heard && joins(turn, call);
-        let at = arrival(row.minute, agent::travel_minutes(view, content, call.location));
-        if view.me.raid.is_none() && !recovering {
-            if let Some(at) = at {
-                if heard {
-                    person.earliest_arrival = Some(person.earliest_arrival.map_or(at, |old| old.min(at)));
-                } else {
-                    person.on_time_without_notice |= at <= call.meeting.start;
-                }
-            }
+        if !recovering && view.me.raid.is_none() && (signed || eligible) &&
+            let Some(ready) = arrival(row.minute, agent::travel_minutes(view, content, call.location)) &&
+            let Some(available_until) = call.meeting.start.0.checked_add(1).map(SimTime) {
+            person.windows.push(AttendanceWindow { ready, available_until, informed: heard, consent: signed, observed: false });
         }
-        person.confirmed_stay |= signed && view.me.location == call.location && view.me.raid.is_none() &&
-            row.applied.action_failure.is_none() && row.next_free.is_some_and(|end| end > call.meeting.start) &&
+        if signed && view.me.location == call.location && view.me.raid.is_none() &&
+            row.applied.action_failure.is_none() &&
             matches!(row.chosen.action, Action::Wait { .. } | Action::HangOut { .. }) &&
-            !row.chosen.acts.iter().any(|act| matches!(act, Act::Withdraw { commitment } if *commitment == call.id));
+            !row.chosen.acts.iter().any(|act| matches!(act, Act::Withdraw { commitment } if *commitment == call.id)) &&
+            let Some(available_until) = row.next_free {
+            person.windows.push(AttendanceWindow { ready: row.minute, available_until, informed: true, consent: true, observed: true });
+        }
     }
     let met = call.duties.iter().filter(|(_, status)| *status == OStatus::Met).map(|(id, _)| *id).collect::<BTreeSet<_>>().len();
     let signed_count = call.duties.iter().map(|(id, _)| *id).collect::<BTreeSet<_>>().len();
-    let confirmed = people.values().filter(|p| p.confirmed_stay).count();
-    let late = people.values().filter(|p| p.earliest_arrival.is_some_and(|at| at > call.meeting.start)).count();
-    let unseen = people.values().filter(|p| !p.heard && p.on_time_without_notice).count();
+    let bound = attendance_bound(&people, call.meeting.start);
     let classification = observed_outcome(call, required, met);
+    let conditional = (classification == "uncertain").then(|| sampled_failure(&people, &bound, required)).flatten();
     json!({"id":call.id,"boss":call.boss,"caller":call.caller,"meeting":call.meeting,"authored_minimum":required,
         "classification":classification,"formed":call.formed,"attempt":call.attempt,
         "observed_signers":signed_count,"observed_attendees":met,"actual_muster":call.muster,
-        "sampled_wait_intervals_covering_meeting":confirmed,
-        "sampled_failures":{"heard-but-can't-arrive":late,"feasible-but-can't-perceive":unseen},
+        "sampled_attendance_bound_at_start":bound,"conditional_classification":conditional,
         "people":people,"requests":call.requests,
         "missing":if classification=="uncertain" {Some("Complete wakes, notice delivery, consent, and activity intervals through muster; sampled nonexposure cannot rule out an eligible turn.")} else {None}})
+}
+
+fn sampled_failure(people: &BTreeMap<PlayerId, Person>, bound: &AttendanceBound, required: usize) -> Option<&'static str> {
+    if bound.informed >= required { return None; }
+    if bound.possible >= required { return Some("feasible-but-can't-perceive"); }
+    (people.values().filter(|p| p.windows.iter().any(|w| w.informed)).count() >= required).then_some("heard-but-can't-arrive")
 }
 
 fn observed_outcome(call: &Call, required: usize, met: usize) -> &'static str {
@@ -288,7 +340,7 @@ fn crossed(before: &DecisionTrace, after: &DecisionTrace) -> Value {
 
 pub fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>) -> Result<()> {
     let file = fs::File::open(corpus)?;
-    if file.metadata()?.len() > MAX_BYTES { return Err("policy corpus exceeds 256 MiB".into()); }
+    if file.metadata()?.len() > MAX_BYTES { return Err("policy corpus exceeds 1 GiB".into()); }
     let corpus: Corpus = serde_json::from_reader(BufReader::new(file))?;
     if corpus.format != FORMAT || corpus.protocol != a2_protocol::PROTOCOL_VERSION || corpus.rows.len() > MAX_ROWS {
         return Err("unsupported policy corpus format, protocol, or row count".into());
@@ -349,11 +401,12 @@ pub fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>) -> Result<
         "checkpoint":corpus.checkpoint,"endpoint":corpus.endpoint,"verified_saved_endpoint":corpus.verified_saved_endpoint,
         "source_executable":corpus.saved_executable,"source_content":corpus.content,"source_battle":corpus.battle,
         "from":corpus.from,"until":corpus.until,"row_cap":corpus.cap,"per_player_cap":corpus.per_player,
+        "focus_players":corpus.focus_players,
         "capture_executable":corpus.capture_executable,"evaluator_executable":storage::code_identity()?,
         "candidate_pack":hex(&content.fingerprint()),"ladder":ladder,"distinct_people":people.len(),"distinct_calls_exposed":affected_calls.len(),
         "changes":changes,"changes_after_review_with_frozen_perception":after_review_changes,
         "exact":"Production decide and trace on the recorded post-review observation only",
-        "conditional":"Review uses recorded pre-review inputs and keeps derived opportunities frozen; attendance holds the sampled routes and schedules fixed",
+        "conditional":"Review keeps derived opportunities frozen. Attendance at the advertised start uses sampled known routes and assumes candidate stays and consent where not recorded. Observed wait intervals are scheduled, not proof against interruption; actual muster is separate.",
         "unresolved":"Changed observations, new wakes, new contact or consent, later trajectory and anything absent from the bounded capture",
         "decisions":decisions,"calls":calls}))?;
     println!();
@@ -375,6 +428,23 @@ mod tests {
         assert_eq!(arrival(SimTime(40), None), None);
         assert_eq!(arrival(SimTime(40), Some(20)), Some(SimTime(60)));
         assert_eq!(arrival(SimTime(u32::MAX), Some(1)), None);
+    }
+
+    #[test]
+    fn attendance_intersects_intervals_at_the_meeting_and_counts_distinct_people() {
+        let window = AttendanceWindow { ready: SimTime(40), available_until: SimTime(80), informed: true, consent: true, observed: true };
+        let third = AttendanceWindow { informed: false, consent: false, observed: false, ..window };
+        let mut people = BTreeMap::from([
+            (PlayerId(1), Person { windows: vec![window, window], ..Person::default() }),
+            (PlayerId(2), Person { windows: vec![window], ..Person::default() }),
+            (PlayerId(3), Person { windows: vec![third], ..Person::default() }),
+        ]);
+        let bound = attendance_bound(&people, SimTime(60));
+        assert_eq!(bound, AttendanceBound { possible: 3, informed: 2, signed: 2, observed: 2 });
+        assert_eq!(sampled_failure(&people, &bound, 3), Some("feasible-but-can't-perceive"));
+        people.get_mut(&PlayerId(3)).unwrap().windows[0] = AttendanceWindow { ready: SimTime(61), informed: true, ..third };
+        assert_eq!(sampled_failure(&people, &attendance_bound(&people, SimTime(60)), 3), Some("heard-but-can't-arrive"));
+        assert_eq!(attendance_bound(&people, SimTime(80)).possible, 0);
     }
 
     #[test]

@@ -1,4 +1,4 @@
-use std::{cell::RefCell, collections::BTreeMap};
+use std::{cell::RefCell, collections::{BTreeMap, BTreeSet}};
 
 use a2_base::{SimTime, ids::{CommitmentId, EventId, PlayerId}};
 use a2_protocol::{Observation, Proposal, Turn, TurnReport};
@@ -31,6 +31,7 @@ struct Capture {
     cap: usize,
     per_player: usize,
     per_hour: usize,
+    focus: BTreeSet<PlayerId>,
     hours: BTreeMap<u32, usize>,
     counts: BTreeMap<PlayerId, usize>,
     observed: ReplayInputs,
@@ -46,7 +47,7 @@ impl Drop for ClearCapture {
     fn drop(&mut self) { ACTIVE.with(|active| { active.borrow_mut().take(); }); }
 }
 
-pub fn capture(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_level: u8, cap: usize, per_player: usize) -> Result<ReplayInputs, &'static str> {
+pub fn capture(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_level: u8, cap: usize, per_player: usize, focus: BTreeSet<PlayerId>) -> Result<ReplayInputs, &'static str> {
     if world.barrier_enabled() || world.pending_decision().is_some() { return Err("decision capture requires a native serial world"); }
     if world.time > from || from >= until || cap == 0 || per_player == 0 { return Err("invalid capture bounds"); }
     ACTIVE.with(|active| {
@@ -57,7 +58,7 @@ pub fn capture(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_
             let Proposal::RaidSignup { boss } = call.proposal else { return None; };
             (world.content.runtime.floor_of(world.content.bosses[boss.index()].location)==floor).then_some(call.id)
         }).collect();
-        *active = Some(Capture { floor, min_level, from, cap, per_player, per_hour: cap.div_ceil(buckets), hours: BTreeMap::new(),
+        *active = Some(Capture { floor, min_level, from, cap, per_player, per_hour: cap.div_ceil(buckets), focus, hours: BTreeMap::new(),
             counts: BTreeMap::new(), observed: ReplayInputs {open_calls, ..ReplayInputs::default()} });
         Ok(())
     })?;
@@ -72,10 +73,11 @@ pub(crate) fn watching(world: &World, player: PlayerId) -> bool {
     ACTIVE.with(|active| active.borrow().as_ref().is_some_and(|capture| {
         let person = &world.players[player.index()];
         if world.time < capture.from || capture.observed.decisions.len() >= capture.cap { return false; }
+        if capture.counts.get(&player).copied().unwrap_or(0) >= capture.per_player { return false; }
+        if !capture.focus.is_empty() { return capture.focus.contains(&player); }
         let hour = (world.time.0 - capture.from.0) / 60;
         let floor = world.content.runtime.floor_of(person.body.location);
         capture.hours.get(&hour).copied().unwrap_or(0) < capture.per_hour &&
-            capture.counts.get(&player).copied().unwrap_or(0) < capture.per_player &&
             (floor == capture.floor || (floor.abs_diff(capture.floor) <= 1 && person.body.level >= capture.min_level))
     }))
 }

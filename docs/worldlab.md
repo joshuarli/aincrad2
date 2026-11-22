@@ -51,18 +51,23 @@ machine-readable `evidence.json`. They work in the source-free consumer build
 example](../experiments/README.md) describe fresh confirmation seeds, explicit gates and complete
 failure accounting.
 
-`worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT` replays a saved native
+`worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT [--players ID,ID,...]` replays a saved native
 checkpoint and exports bounded samples of actual agent decisions. Times are absolute simulation
 minutes. Capture does not modify the run. The corpus names the source executable, the capture
 executable, the source packs, and both ends of the replay. Where the end coincides with a
 retained daily snapshot, a different replay hash fails capture.
+Use `--players` to sample only known callers, signers, and prospects across floors;
+otherwise capture spreads a capped sample over the target floor and its neighbors.
 
 `worldlab policy-eval CORPUS RUN/release [--tuning VARIANT-RELEASE]` applies the production
 agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
 For a tuning arm, only the tuning and curves can differ. Changes to how notices are delivered or
 observations are built cannot create exposure in a frozen input. Replay does not predict new
 wake times, consent, or the resulting trajectory. A route that fits the meeting is a necessary
-condition, not proof of a muster. Treat unsupported cases as uncertain; collect a better
+condition, not proof of a muster. The attendance bound intersects sampled intervals
+at the advertised start and separates observed consent and scheduled stays from
+hypothetical ones. Resolver assessments use the actual muster minute, including grace.
+Treat unsupported cases as uncertain; collect a better
 diagnostic window rather than starting a native screen without demonstrated exposure and a
 plausible local effect.
 
