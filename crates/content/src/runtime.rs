@@ -1,7 +1,7 @@
 //! Pack-local runtime references, resolved and checked before execution.
 use a2_base::ids::*;
 pub use a2_base::Condition;
-use crate::{ChronicleDomain, ChronicleFieldSlot, ChronicleValueType, Content};
+use crate::{ChronicleDomain, ChronicleFieldSlot, ChronicleValueType, Content, Opens};
 
 macro_rules! names {
     ($kind:ident { $($variant:ident => $name:literal),* $(,)? }) => {
@@ -840,6 +840,7 @@ pub struct RuntimeRefs {
     /// The bosses in the order a front meets them: by the floor they stand on, one that
     /// bars a way before the one whose fall completes the floor, then by id.
     boss_order: Vec<BossId>,
+    field_fall_witnesses: Vec<Vec<BossId>>,
 }
 impl Default for RuntimeRefs {
     fn default() -> Self { Self {
@@ -859,7 +860,7 @@ impl Default for RuntimeRefs {
         career_ids: [None; CareerName::ALL.len()], career_names: Vec::new(),
         verb_ids: [None; VerbName::ALL.len()], verb_names: Vec::new(),
         commitment_ids: [None; CommitmentName::ALL.len()], scale_ids: [None; ScaleName::ALL.len()], rel_memories: Vec::new(), memory_classes: Vec::new(),
-        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), fields_top: None, fields_table: 0, floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, vendors_at: None, vendor_table: 0, boss_order: Vec::new(),
+        inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), fields_top: None, fields_table: 0, floor_hubs: None, edges_at: None, edge_table: 0, dwellings_at: None, dwelling_table: 0, vendors_at: None, vendor_table: 0, boss_order: Vec::new(), field_fall_witnesses: Vec::new(),
     } }
 }
 /// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
@@ -906,6 +907,8 @@ impl RuntimeRefs {
         bytes += backing(self.storylets.capacity(), core::mem::size_of::<RuntimeStorylet>());
         if let Some(tops)=&self.fields_top {bytes += backing(tops.capacity(), core::mem::size_of::<u16>());}
         bytes += backing(self.location_floors.capacity(), 1) + backing(self.boss_order.capacity(), core::mem::size_of::<BossId>());
+        bytes += backing(self.field_fall_witnesses.capacity(), core::mem::size_of::<Vec<BossId>>());
+        for lords in &self.field_fall_witnesses { bytes += backing(lords.capacity(), core::mem::size_of::<BossId>()); }
         if let Some(hubs)=&self.floor_hubs {bytes += backing(hubs.capacity(), core::mem::size_of::<Option<LocationId>>());}
         if let Some(ways)=&self.edges_at {
             bytes += backing(ways.capacity(), core::mem::size_of::<Vec<a2_base::ids::EdgeId>>());
@@ -1201,7 +1204,82 @@ impl RuntimeRefs {
     /// Progression order includes only bosses on built floors. Floorless fixtures
     /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
+
+    /// Floor lords whose rooms cannot be reached before this field boss falls.
+    pub fn field_fall_witnesses(&self, boss: BossId) -> &[BossId] {
+        self.field_fall_witnesses.get(boss.index()).map_or(&[], Vec::as_slice)
+    }
 }
+
+fn field_fall_witnesses(content: &Content, runtime: &RuntimeRefs) -> Vec<Vec<BossId>> {
+    let mut witnesses = vec![Vec::new(); content.bosses.len()];
+    let lords: Vec<_> = content.floors.iter().filter_map(|floor| floor.boss)
+        .filter_map(|id| content.bosses.get(id.index()))
+        .filter(|boss| !boss.field && !content.is_retired(boss.id)).collect();
+    let fields: Vec<_> = runtime.boss_order().iter().copied()
+        .filter(|id| content.bosses[id.index()].field).collect();
+    if lords.is_empty() || fields.is_empty() { return witnesses; }
+
+    let ways: Vec<_> = content.edges.iter().filter(|edge| !content.is_retired(edge.id))
+        .filter_map(|edge| {
+            let from = runtime.floor_of(edge.from);
+            let to = runtime.floor_of(edge.to);
+            if from == 0 || to == 0 { return None; }
+            let hub_gate = edge.minutes == 0 && content.tuning.gate_fee != 0 && from != to
+                && runtime.floor_hub(from) == Some(edge.from) && runtime.floor_hub(to) == Some(edge.to);
+            Some((edge, hub_gate, from, to))
+        }).collect();
+    // Give every other boss and every discoverable route the benefit of the doubt:
+    // a lord is a witness only if even this reachability search cannot get to it.
+    let reachable = |blocked: Option<BossId>| {
+        let mut places = vec![false; content.locations.len()];
+        if let Some(start) = places.get_mut(content.population.start.index()) { *start = true; }
+        let floor_count = usize::from(u8::MAX) + 1;
+        loop {
+            let mut reached = vec![false; floor_count];
+            for (at, &seen) in places.iter().enumerate() {
+                if seen { reached[usize::from(runtime.location_floors[at])] = true; }
+            }
+            let fallable: Vec<_> = content.bosses.iter().map(|boss| {
+                Some(boss.id) != blocked && places.get(boss.location.index()) == Some(&true)
+            }).collect();
+            let can_fall = |boss: BossId| fallable.get(boss.index()) == Some(&true);
+            let mut opened = reached.clone();
+            for floors in content.floors.windows(2) {
+                if floors[0].boss.is_some_and(can_fall) { opened[usize::from(floors[1].number)] = true; }
+            }
+            let mut changed = false;
+            for (edge, hub_gate, from, to) in &ways {
+                let allowed = if *hub_gate {
+                    opened[usize::from(*from)] && opened[usize::from(*to)]
+                } else {
+                    match edge.opens {
+                        Opens::Always => true,
+                        Opens::Fallen(boss) => can_fall(boss),
+                        Opens::Reached(floor) => reached[usize::from(floor)],
+                    }
+                };
+                if !allowed { continue; }
+                let (a, b) = (edge.from.index(), edge.to.index());
+                if places[a] != places[b] {
+                    places[a] = true;
+                    places[b] = true;
+                    changed = true;
+                }
+            }
+            if !changed { return places; }
+        }
+    };
+    let baseline = reachable(None);
+    for field in fields {
+        let without = reachable(Some(field));
+        witnesses[field.index()].extend(lords.iter().filter(|lord| {
+            baseline.get(lord.location.index()) == Some(&true) && without.get(lord.location.index()) == Some(&false)
+        }).map(|lord| lord.id));
+    }
+    witnesses
+}
+
 impl Content {
     // Each caller has its own time and location tuple. Their types must agree
     // with the resolver before any authored pack can be used by controllers.
@@ -1437,6 +1515,7 @@ impl Content {
         let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
+        runtime.field_fall_witnesses = field_fall_witnesses(self, &runtime);
         for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }
         for consideration in &self.considerations { runtime.inputs.push(function!(Input, &consideration.input)); }
         for goal in &self.goals {
