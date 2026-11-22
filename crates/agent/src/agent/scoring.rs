@@ -1,5 +1,6 @@
 //! Authored considerations and trait policy inputs.
 use super::*;
+use a2_content::ConsiderationDef;
 
 pub(super) fn ratio(value: u32, maximum: u32) -> i32 {
     i32::try_from(mul_div(i64::from(value), 1000, i64::from(maximum.max(1)))).expect("status fraction fits")
@@ -118,9 +119,31 @@ pub(super) fn utility(view: &Deliberation, content: &Content, refs: &[WeightedCo
     evaluate_scores(view, content, refs, base, |_, _| {})
 }
 
+fn raid_approach_multiplier(consideration: &ConsiderationDef, input: Input) -> i32 {
+    if input == Input::RaidLevelReady && consideration.name == "ready-for-a-call" { 4 } else { 1 }
+}
+
+fn promising_raid_approach(view: &Deliberation, content: &Content) -> bool {
+    let Some((boss, organizer, hub)) = joinable_raid(view, content) else { return false; };
+    if hub == view.me.location || view.here.players.iter().any(|player| player.player == organizer) ||
+        view.relationships.is_friend(organizer) || needs_recovery(view, content) {
+        return false;
+    }
+    let now = now(view);
+    let Some(seen) = view.relationships.with(organizer).and_then(|edge| edge.seen) else { return false; };
+    if seen.at != hub || seen.time > now ||
+        seen.time.plus_minutes(u32::from(content.tuning.max_episode_minutes)) < now {
+        return false;
+    }
+    let Some(start) = belief(view, content, FactName::RaidMeeting, u32::from(boss.0), organizer.0)
+        .and_then(|meeting| u32::try_from(meeting.value).ok()) else { return false; };
+    route(view, content, hub).is_some_and(|(_, minutes)| minutes < start - now.0)
+}
+
 pub(super) fn contribution_ceiling(content:&Content,consideration:ConsiderationId)->i32 {
     let c=&content.considerations[consideration.index()];
-    content.curves[c.curve.index()].curve.points().iter().map(|&(_,shaped)|i32::try_from(mul_div(i64::from(c.weight),i64::from(shaped),1000)).expect("utility contribution fits")).max().expect("a curve has points")
+    let ceiling = content.curves[c.curve.index()].curve.points().iter().map(|&(_,shaped)|i32::try_from(mul_div(i64::from(c.weight),i64::from(shaped),1000)).expect("utility contribution fits")).max().expect("a curve has points");
+    ceiling.max(ceiling * raid_approach_multiplier(c, content.runtime.input(c.id)))
 }
 
 pub(super) fn utility_ceiling(content:&Content,refs:&[WeightedConsideration],base:i32)->i32 {
@@ -131,9 +154,14 @@ pub(super) struct Weighed {pub(super) contribution:i32,pub(super) refusal:Option
 
 pub(super) fn weigh(view:&Deliberation,content:&Content,reference:&WeightedConsideration)->Weighed {
     let c=&content.considerations[reference.consideration.index()];
-    let value=input(view,content,content.runtime.input(c.id),c.argument.as_ref());
+    let kind = content.runtime.input(c.id);
+    let value=input(view,content,kind,c.argument.as_ref());
     let shaped=content.curves[c.curve.index()].curve.eval(value);
     let contribution=i32::try_from(mul_div(i64::from(c.weight),i64::from(shaped),1000)).expect("utility contribution fits");
+    let multiplier = raid_approach_multiplier(c, kind);
+    let contribution = if contribution > 0 && multiplier > 1 && promising_raid_approach(view, content) {
+        contribution * multiplier
+    } else { contribution };
     use crate::instrumentation::Reason as R;
     let refusal=(reference.gate&&shaped==0).then(||match content.runtime.input(c.id) {
         Input::RaidLevelReady=>R::UnderLevel,
@@ -169,6 +197,38 @@ pub(super) fn top_reasons(mut terms: Vec<Reason>) -> Vec<Reason> {
 mod tests {
     use super::*;
     use crate::agent::fixtures::{decide,subjective,pack,view};
+
+    #[test]
+    fn raid_approach_values_a_recent_hub_sighting_without_assuming_contact() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let c = &mut content.considerations[0];
+        c.name = "ready-for-a-call".into();
+        c.input = "raid-level-ready".into();
+        c.weight = 600;
+        let caller = actor.here.players.remove(0);
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus {to:LocationId(0),minutes:20,fee:0}];
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,
+            fights:0,player:caller.player,affinity:0,trust:0,respect:0,familiarity:Permille::ONE,
+            friend:false,memories:vec![],presumed:vec![],answers:Default::default(),dead:false,occupation:None,
+            seen:Some(Sighting {at:LocationId(0),time:SimTime::ZERO})});
+        let c = WeightedConsideration {consideration:ConsiderationId(0),gate:false};
+        let score = |actor: &Observation, content: &mut Content| {
+            let held = subjective(actor, content);
+            weigh(&Deliberation::new(&held, content), content, &c).contribution
+        };
+        assert_eq!(score(&actor, &mut content), 2400);
+        assert_eq!(contribution_ceiling(&content, c.consideration), 2400);
+        actor.time.minute_of_day = T0_MINUTE_OF_DAY + 100;
+        assert_eq!(score(&actor, &mut content), 600);
+        actor.time.minute_of_day = T0_MINUTE_OF_DAY;
+        actor.here.players.push(caller);
+        assert_eq!(score(&actor, &mut content), 600);
+        actor.here.players.clear();
+        actor.relationships[0].seen = None;
+        assert_eq!(score(&actor, &mut content), 600);
+    }
 
     fn boss_scout_fixture() -> (Content, Observation) {
         use a2_content::{BossDef, ConsiderationDef, GoalDef, MethodDef};
