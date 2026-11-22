@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from frontier_model import FEATURES
 from frontier_horizon import ZERO, costs, fit_model, require_locked_rows
@@ -30,6 +31,30 @@ class FrontierProspectiveTests(unittest.TestCase):
         (result,) = costs([control, trial], labels, 0, [dict(id="same", candidates=["board"])])
         self.assertEqual(result["estimate_seconds"], 10)
         self.assertEqual(result["ratio"], 4)
+
+    def test_checkpoint_probe_uses_path_and_same_minute(self):
+        with TemporaryDirectory() as directory, patch("frontier_prospective_run.bench.host", return_value={"swap_used_bytes": 0}):
+            campaign = Campaign.__new__(Campaign)
+            campaign.out = campaign.root = Path(directory)
+            campaign.prefix_minutes = 0
+            campaign.checkpoint_probe = dict(path=str(campaign.root / "probe"), binary_sha256="sha", blake3="code")
+
+            def measure(name, binary, _day, _trace, trace_argv):
+                self.assertEqual(binary, campaign.root / "probe")
+                self.assertEqual(trace_argv[0], "policy-checkpoint")
+                self.assertEqual(trace_argv[4:6], ["120", "120"])
+                receipt = dict(complete_reporting=True, command=[str(binary), *trace_argv], binary_sha256="sha",
+                               workers=1, memory_max_bytes=22 * 1024**3, observed_cgroup_peak_bytes=1,
+                               peak_rss_kib=1, wall_seconds=1)
+                row = dict(capture_executable="code", seed=601, floor=20, until=120, **{"from": 120},
+                           endpoint="same", checkpoint="same", initial={}, final={})
+                (campaign.out / f"{name}.memory-receipt.json").write_text(json.dumps(receipt))
+                (campaign.out / f"{name}.json").write_text(json.dumps(row))
+
+            campaign.measure = measure
+            result = campaign.run_window(dict(id="pair", seed=601, floor=20, minute=120,
+                                              run="run", checkpoint="day:0"), "control", True)
+            self.assertEqual(result["row"]["endpoint"], "same")
 
     def test_native_prefix_and_paired_replay_only_use_the_prefix_window(self):
         window = dict(seed=601, floor=22, **{"from": 1}, until=721,

@@ -52,7 +52,7 @@ class Campaign:
 
     def run_window(self, pair, arm, prefix, forecast_path=None):
         probe = prefix and self.prefix_minutes == 0
-        binary = self.checkpoint_probe["path"] if probe else self.binaries[arm]
+        binary = Path(self.checkpoint_probe["path"]) if probe else self.binaries[arm]
         name = f"{pair['id']}-{arm}-{'prefix' if prefix else 'label'}"
         print(name, flush=True)
         corpus = self.out / f"{name}.corpus.json"
