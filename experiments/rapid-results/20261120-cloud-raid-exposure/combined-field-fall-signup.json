@@ -58,13 +58,31 @@
     }
   },
   "native": {
-    "status": "rejected: no useful effect in the paired 15-day diagnostic",
+    "status": "invalidated: the original 15-day candidate executable did not apply the policy",
     "useful_effect": "603 clears floor 22 within the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
     "earlier_floor_bound": "At most one floor lost per seed by day 150.",
-    "day150_status": "Not run because the short useful-effect gate failed. The day-150 bound was not measured.",
-    "useful_effect_result": {"603_floor22_clear": false, "603_added_formations": 0, "603_added_attempts": 0},
+    "day150_status": "Not run; no valid short-window verdict yet. The day-150 bound was not measured.",
+    "useful_effect_result": null,
     "control": {"source": "8ce9fd3b4a7a1de122c5d15e67e08f7c1ffb20f6", "executable_blake3": "a2808e69a79cb611b06d94b021ba3a687b33b5a7fe80ac2168b6aa8ae5d57c48", "source_binding": "isolated-main-build"},
     "archive": {"branch": "devin/1795372227-combined-field-fall-signup", "source": "a7d7bd54ad6ca6f2bfb2f53e08f62afd3efc122e", "executable_blake3": "7cdbecf2850d05179f7018726c63a9807549e71ea094e0423bb2aad219838c93"},
+    "identity_audit": {
+      "original_control_sha256": "0476ae0e7867cd81008103a197c7ca6cf584879f157645a327f5cc9757dcfce6",
+      "original_candidate_sha256": "958a2bad93276ca6eed140428d6bc735187ab3d21e96e2350aa79202b3c2e615",
+      "finding": "The frozen files match the receipt SHA-256 and report BLAKE3 identities. Distinct digests alone did not prove the gameplay patch was present. The original candidate lacks the raid_signup_ready_view and RuntimeRefs::field_fall_witnesses linker symbols present in the earlier working evaluator. The original native candidate exactly replays s601-21 with zero changes where the working candidate changed two. The freeze recorded the checkout source but did not establish executable-to-source binding.",
+      "exact_601_provenance": "36 was the sum across overlapping historical 601 corpora, not the floor-20 corpus. Its five exact changes (minutes 103320–104280) precede the diagnostic start at 106990. The two s601-21 exact changes (115189, 116530) do fall inside the native window and make a positive executable probe.",
+      "rerun_admission": "Passed: built each executable in an empty isolated Cargo target directory. The actual frozen candidate replays two known 601 exact changes (5060 at 115189, 9120 at 116530) and regenerates two known 603 signup offers (1268 at 162780 and 162810); the frozen control does neither.",
+      "verified_control": {
+        "source": "c0be023cb221bf10b9fe1d88ec1c57e6bfdcb7d5",
+        "sha256": "6f11cd6543a32039dcaf123553cb64ba3a8865637eed6ff81742203c170ddc90",
+        "blake3": "987581e210bb35c4ed31a49fc86cfba16b9b287828b6efb8217b8d265f02819e"
+      },
+      "verified_candidate": {
+        "source": "a7d7bd54ad6ca6f2bfb2f53e08f62afd3efc122e",
+        "sha256": "9ca391c8c111b508373b3104edf6d066a89574d8d66999a56526a3b3241a1704",
+        "blake3": "d056984f7a89dee15ae8618ad09c20ef009a4696d3042cfa91be47f9269f3811"
+      },
+      "verified_preflight": "policy-lab/combined-floor-verified-native/smoke.json"
+    },
     "profile": "iteration",
     "content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
     "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
@@ -72,6 +90,7 @@
     "resources": {"heavy_jobs": 1, "workers": 1, "memory_max_bytes": 23622320128, "memory_swap_max_bytes": 0, "peak_rss_includes_metric_extraction_and_json_serialization": true},
     "local_summary": "policy-lab/combined-floor-native/summary.json",
     "local_summary_sha256": "1eed63f58e47b253b10693c6d13f724f88f24627df0f60d9fc6f55ab0d6a6cec",
+    "original_pairs_note": "The pairs below preserve the invalidated measurements for audit; neither candidate row contains the candidate policy.",
     "pairs": {
       "603": {
         "saved_run": "frontier-release-saved-603/batch/s603",
