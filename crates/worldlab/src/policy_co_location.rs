@@ -54,10 +54,18 @@ fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
     let asked = content.bosses[boss.index()].raid_min_level;
     let eligible: Vec<_> = world.players.iter().filter(|p| p.is_alive() && u16::from(p.body.level) >= asked).collect();
     let mut counts = BTreeMap::<LocationId, [usize; 2]>::new();
+    let mut qualified_by_career = BTreeMap::<_, usize>::new();
+    let mut injured = 0;
     for p in &eligible {
         let count = counts.entry(p.body.location).or_default();
         count[0] += 1;
         count[1] += usize::from(settled(p));
+        if content.runtime.floor_of(p.body.location) == floor.number {
+            let career = p.mind.career.and_then(|id| content.careers.get(id.index()))
+                .map_or("unassigned", |career| career.name.as_str());
+            *qualified_by_career.entry(career).or_default() += 1;
+            injured += usize::from(p.fighting.injuries.iter().any(|injury| injury.mends.is_none_or(|until| until > world.time)));
+        }
     }
     let hubs: Vec<_> = floor.locations.iter().filter_map(|&id| {
         let location = &content.locations[id.index()];
@@ -86,6 +94,7 @@ fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
     json!({"floor":floor.number,"boss":boss,"level_asked":asked,
         "floor_count":floor.locations.iter().map(|id| counts.get(id).map_or(0, |n| n[0])).sum::<usize>(),
         "floor_settled":floor.locations.iter().map(|id| counts.get(id).map_or(0, |n| n[1])).sum::<usize>(),
+        "qualified_by_career":qualified_by_career,"qualified_injured":injured,
         "world_count":eligible.len(),"hubs":hubs,"co_present_people":co_present.len(),"mutual_people":mutual.len(),"calls":calls,
         "occupation_census":occupation_census(world,floor)})
 }
@@ -114,6 +123,7 @@ pub(super) fn run(root: &Path) -> Result<()> {
     let final_path = root.join("snapshots/final.bin");
     let paths: Vec<_> = checkpoints.iter().map(|(_, path, _)| path.clone()).chain([final_path.clone()]).collect();
     let mut events = Vec::new();
+    let mut final_minute = None;
     let mut index = 0;
     let snapshots = storage::read_retained_checkpoints(root, &paths, |path, world| {
         if world.seed != meta.seed || world.players.len() != meta.players as usize ||
@@ -123,6 +133,7 @@ pub(super) fn run(root: &Path) -> Result<()> {
         }
         if path == final_path {
             if a2_sim::world::hex(&world.hash()) != meta.final_hash { return Err("retained final world hash differs".into()); }
+            final_minute = Some(world.time.0);
             events = outcomes(world);
             return Ok(None);
         }
@@ -131,7 +142,10 @@ pub(super) fn run(root: &Path) -> Result<()> {
         if world.time.0 != *minute { return Err("retained checkpoint time differs".into()); }
         Ok(Some(snapshot(label, world)))
     })?;
+    let clears: BTreeMap<_, _> = meta.floors.iter().filter(|f| (20..=22).contains(&f.floor))
+        .map(|f| (f.floor, f.minute)).collect();
     println!("{}", json!({"seed":meta.seed,"saved_executable":meta.code,"final_hash":meta.final_hash,
+        "final_minute":final_minute,"floor_clears":clears,
         "scope":"retained instants only; hub counts are [level eligible at body location, settled eligible]; mutual is physical presence and both same-instant observation company lists, not an observed mutual wake",
         "snapshots":snapshots.into_iter().flatten().collect::<Vec<_>>(),"events":events}));
     Ok(())
@@ -181,6 +195,8 @@ mod tests {
             obligations:Vec::new(), phase:CPhase::Open, via:None});
         let before = floor_row(&world, &floor, boss);
         assert_eq!(before["floor_count"], 3);
+        assert_eq!(before["qualified_by_career"], json!({"unassigned": 3}));
+        assert_eq!(before["qualified_injured"], 0);
         assert_eq!(before["calls"][0]["present"], json!([1]));
         assert_eq!(before["calls"][0]["mutual"], json!([1]));
         let qualified = before["occupation_census"][0]["qualified_prospects"].as_array().unwrap();

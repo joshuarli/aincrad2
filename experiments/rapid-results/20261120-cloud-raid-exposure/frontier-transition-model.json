@@ -1,0 +1,84 @@
+{
+  "status": "Promising for comparing retained frontier states; not validated for ranking gameplay candidates or replacing native diagnostics.",
+  "scope": {
+    "frontier_floors": [20, 21, 22],
+    "seeds": [601, 603],
+    "horizon_minutes": 2880,
+    "labels": "After each retained checkpoint with 2 complete days of follow-up: target floor-lord muster and subsequent attempt, plus minutes to floor clear if any. The Chronicle receipts match the same floor lord, not necessarily the same raid.",
+    "features": "Qualified frontliners, other qualified players, active injury share, informed and contactable unsigned prospects, live floor-lord calls and largest signed roster, measured at the forecast checkpoint. Floor presence uses body location; it does not prove attendance.",
+    "fit": "Penalized logistic equation on log1p counts and raw injury share. No seed or mechanism identifier is a feature. Evaluate entire held arms and seeds, with rank comparisons only between observations predicted by the same fold.",
+    "native_validation": "Labels are realized native outcomes from five retained trajectories, not replay predictions. No new short-window continuations were needed to observe these labels. These runs are historical, not new matched intervention tests."
+  },
+  "sample": {
+    "windows": 36,
+    "positive_windows": 8,
+    "distinct_positive_attempts": 4,
+    "positive_windows_with_clear": 8,
+    "windows_with_muster_but_no_ordered_attempt": 2,
+    "windows_with_live_call_at_start": 13,
+    "windows_with_informed_contactable_prospect_at_start": 8,
+    "positive_windows_without_live_call_at_start": 1,
+    "arm_seed_floor_columns": ["arm", "seed", "floor", "windows", "positive"],
+    "arm_seed_floor_rows": [
+      ["historical-control", 601, 20, 1, 0],
+      ["historical-control", 601, 21, 7, 2],
+      ["historical-control", 601, 22, 4, 2],
+      ["historical-control", 603, 20, 1, 0],
+      ["historical-control", 603, 21, 1, 0],
+      ["historical-control", 603, 22, 4, 0],
+      ["local-board", 601, 20, 1, 0],
+      ["local-board", 601, 21, 1, 0],
+      ["local-board", 601, 22, 4, 2],
+      ["local-board", 603, 20, 1, 0],
+      ["local-board", 603, 21, 1, 0],
+      ["local-board", 603, 22, 9, 2],
+      ["previous-gate", 601, 20, 1, 0]
+    ]
+  },
+  "holdouts": {
+    "columns": ["model", "arm_brier", "arm_auc", "seed_brier", "seed_auc"],
+    "all_windows": [
+      ["base-rate", 0.173093, 0.5, 0.199874, 0.5],
+      ["qualified-supply-and-injury", 0.165276, 0.768519, 0.168522, 0.703704],
+      ["full-frontier", 0.125570, 0.935185, 0.121083, 0.907407]
+    ],
+    "nonoverlap": {
+      "method": "Retain the earliest window per arm/seed, then the earliest next window starting at or after its end; refit from scratch.",
+      "windows": 23,
+      "positives": 4,
+      "scores": [
+        ["base-rate", 0.144062, 0.5, 0.160712, 0.5],
+        ["full-frontier", 0.116076, 0.916667, 0.141005, 0.783784]
+      ]
+    },
+    "calibration_limits": "Held-out local-board: six predictions in the 20–40% bin averaged 28.6%, with four positives (66.7%). Held-out seed 603: five predictions in that bin averaged 33.0%, with zero positives. Each group is small, and overlapping windows can repeat the same event. The held-out previous-gate arm has one negative window and no rank score.",
+    "earlier_checkpoint_model": "Archived three-bucket model scored only 3/5 windows on arm holdout, with Brier 0.291667 among scored predictions. This is context from a different sample, not a head-to-head accuracy comparison."
+  },
+  "cost": {
+    "data_extraction_wall_seconds": 363.245,
+    "data_extraction_max_peak_rss_kib": 10289668,
+    "refit_and_validation_wall_seconds": 0.33,
+    "mean_forecast_microseconds_given_features": 1.13,
+    "reference_native_window_seconds_per_arm": [569.87, 666.36],
+    "comparison_scope": "Censuses ran serially under 22 GiB and zero swap. Inference excludes acquiring the features. The native reference is time spent per arm, not validation of the originally mislabeled candidate. No end-to-end rebalance speedup is claimed.",
+    "admission_retry": "The initial queue refused the next read with native diagnostic memory admission failed while the focused test build still held RAM. Resumed after the build exited and reused the first valid census."
+  },
+  "artifacts": {
+    "fit": "policy-lab/retained-frontier-model/fit.json",
+    "fit_sha256": "161ee1f0595fa3ebc85901f87a5483aef637156c3fb8db2381120d234034c3d7",
+    "nonoverlap": "policy-lab/retained-frontier-model/nonoverlap.json",
+    "nonoverlap_sha256": "d453714699a70b7fad1983093a514b2459ebc5dbd93017df4e802c0b4bafe298",
+    "manifest": "policy-lab/retained-frontier-model/manifest.json",
+    "censuses_and_resource_receipts": "policy-lab/retained-frontier-model/",
+    "command": "python3 -B experiments/frontier_model.py PATH/manifest.json",
+    "saved_executable_blake3_by_census": {
+      "control-601": "ab4857ba75292eda927903d6874f2e4153aaf3048cef1e3e27294d067a6e01a3",
+      "control-603": "149a28955a08a9a2e887ee76ed078929225af83320e834a379bca2590a501cc0",
+      "board-601": "7d299722ce1f8aad34f5997d5060319dca5525ec5ca6b15075ca90523f3e637e",
+      "board-603": "7d299722ce1f8aad34f5997d5060319dca5525ec5ca6b15075ca90523f3e637e",
+      "gate-601": "a572e08b29fc591978acec2769c93e6c15ca514854d443fc1c7863ab47aec99f"
+    }
+  },
+  "verdict": "Use only to prioritize which frontier states to examine, not to predict mechanism effects. Identical checkpoint features give identical forecasts for every binary, even when native candidate outcomes differ. Whole-arm holdout here tests transfer across realized state distributions, not ranking changes from the same starting state. All observed positive transitions cleared; this does not establish accuracy for forming a raid that attempts and fails.",
+  "next_action": "Hold out genuinely fresh seeds and collect prospectively labeled two-day pairs from identical checkpoints, sampling sparse and active rosters and missing failed-attempt transitions. Feature projections must depend on the mechanism (for example, opportunity exposure or changes in ready roster), measured before observing native outcomes. Validate paired rank and calibration against native deltas before using the model to reject or promote an arm."
+}
