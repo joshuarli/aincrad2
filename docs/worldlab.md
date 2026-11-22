@@ -1473,6 +1473,12 @@ contract; use a fresh batch to evaluate early terminal outcomes. As with `time-f
 is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
 adoption decisions.
 
+`worldlab diagnose-from RUN floor:N DAYS` verifies the retained floor checkpoint against
+the saved run and uses its exact minute as the start. Each reported boundary is 1,440
+minutes after the previous one, even if the floor was cleared between day boundaries.
+The diagnostic does not stop when another floor clears. The report identifies the start
+and requested end minutes and lists floor clear minutes.
+
 The initial frontier also fixes a cohort of living scouts and brokers no more than six
 levels below its ask, including those above it. Initial and final rows retain those same
 player IDs, including later deaths,

@@ -100,7 +100,7 @@ Commands:
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
   sdk-session-verify <ARCHIVE>
   summary <RUN>
-  diagnose-from <RUN> <DAY> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated daily continuation as JSON
+  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated continuation as JSON
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
   policy-model --control MAIN-BUNDLE <MANIFEST>
@@ -209,7 +209,7 @@ enum Cmd {
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     TimeFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf> },
-    DiagnoseFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf>, raid_trace:bool },
+    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, tuning:Option<PathBuf>, raid_trace:bool },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -435,7 +435,10 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             }
         }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
-        "diagnose-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::DiagnoseFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace}}
+        "diagnose-from"=>{let [run,start,days]=positionals(values,["RUN","DAY|floor:N","DAYS"])?;
+            let checkpoint=if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
+                else {continuation::Checkpoint::Day(number(&start,"DAY")?)};
+            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace}}
         "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::TimeFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -644,7 +647,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::TimeFrom { run,day,days,tuning } => time_from(&run,day,days,tuning.as_deref())?,
-        Cmd::DiagnoseFrom { run,day,days,tuning,raid_trace } => continuation::run(&run,day,days,tuning.as_deref(),raid_trace)?,
+        Cmd::DiagnoseFrom { run,checkpoint,days,tuning,raid_trace } => continuation::run(&run,checkpoint,days,tuning.as_deref(),raid_trace)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};
