@@ -537,6 +537,15 @@ impl World {
         self.end_presence();
         work
     }
+    pub fn audit_until(&mut self,until:SimTime,mut observe:impl FnMut(&Self)) {
+        self.begin_presence();
+        loop {
+            observe(self);
+            if self.advance_bounded_within(until,1,None).0==0 {break;}
+        }
+        observe(self);
+        self.end_presence();
+    }
     fn advance_bounded_within(&mut self,until:SimTime,budget:u32,stop_after_fallen:Option<usize>)->(u32,bool) {
         if self.barrier_enabled() { return self.advance_barrier(until,budget,stop_after_fallen); }
         let mut work=0u32;let mut stopped=false;
