@@ -1,11 +1,11 @@
 use std::{collections::{BTreeMap, BTreeSet}, fs::File, io::BufReader, path::{Path, PathBuf}};
 
-use a2_base::{SimTime, time::MINUTES_PER_DAY};
+use a2_base::{SimTime, ids::BossId, time::MINUTES_PER_DAY};
 use a2_content::Content;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
-use super::{Corpus, contact, knows_call, load_corpus, signed};
+use super::{Call, Corpus, contact, knows_call, load_corpus, signed};
 use crate::Result;
 
 const HORIZON: u32 = 2 * MINUTES_PER_DAY;
@@ -37,14 +37,25 @@ struct Window {
     observed_muster_and_attempt: bool,
 }
 
+fn target_calls(calls: &[Call], boss: BossId) -> impl Iterator<Item = &Call> + Clone {
+    calls.iter().filter(move |call| call.boss == boss)
+}
+
+fn attempted_since<'a>(mut calls: impl Iterator<Item = &'a Call>, as_of: SimTime) -> bool {
+    calls.any(|call| call.formed.is_some() && call.attempt.is_some() &&
+        call.muster.as_ref().is_some_and(|(at, _)| *at >= as_of))
+}
+
 fn summarize(arm: String, corpus: &Corpus, content: &Content) -> Result<Window> {
     let as_of = SimTime(corpus.until.0.checked_sub(HORIZON).ok_or("forecast needs two full days")?);
     if !corpus.verified_saved_endpoint || as_of <= corpus.from ||
         !corpus.rows.iter().any(|r| r.input.minute < as_of) {
         return Err("forecast needs sampled decisions before a two-day horizon and a verified saved endpoint".into());
     }
+    let boss = content.floors.iter().find(|f| f.number == corpus.floor).and_then(|f| f.boss).ok_or("floor has no authored boss")?;
+    let calls = target_calls(&corpus.calls, boss);
     let mut state = Frontier::NoSampledSupport;
-    for call in corpus.calls.iter().filter(|c| c.opened < as_of && c.meeting.start >= as_of) {
+    for call in calls.clone().filter(|c| c.opened < as_of && c.meeting.start >= as_of) {
         let mut signers = BTreeSet::new();
         let mut prospects = BTreeSet::new();
         for r in corpus.rows.iter().filter(|r| call.opened <= r.input.minute && r.input.minute < as_of) {
@@ -64,8 +75,7 @@ fn summarize(arm: String, corpus: &Corpus, content: &Content) -> Result<Window> 
             state = state.max(Frontier::PartialRoster);
         }
     }
-    let observed_muster_and_attempt = corpus.calls.iter().any(|call| call.formed.is_some() &&
-        call.attempt.is_some() && call.muster.as_ref().is_some_and(|(at, _)| *at >= as_of));
+    let observed_muster_and_attempt = attempted_since(calls, as_of);
     Ok(Window { arm, seed: corpus.seed, floor: corpus.floor, from: corpus.from, as_of,
         until: corpus.until, state, observed_muster_and_attempt })
 }
@@ -138,6 +148,19 @@ pub(super) fn run(path: &Path) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::ids::{CommitmentId, EventId, LocationId, PlayerId};
+    use a2_protocol::Window as MeetingWindow;
+
+    #[test]
+    fn a_field_boss_attempt_does_not_count_toward_the_floor_boss_transition() {
+        let mut call = Call { id: CommitmentId(0), boss: BossId(1), caller: PlayerId(0), location: LocationId(0),
+            opened: SimTime(1), meeting: MeetingWindow { start: SimTime(60), end: SimTime(120) },
+            duties: vec![], requests: vec![], formed: Some(EventId(1)), active_at_end: Some(false),
+            attempt: Some(EventId(2)), muster: Some((SimTime(60), vec![])) };
+        assert!(!attempted_since(target_calls(std::slice::from_ref(&call), BossId(0)), SimTime(60)));
+        call.boss = BossId(0);
+        assert!(attempted_since(target_calls(std::slice::from_ref(&call), BossId(0)), SimTime(60)));
+    }
 
     #[test]
     fn holding_out_an_arm_removes_all_of_its_outcomes_and_preserves_abstention() {
