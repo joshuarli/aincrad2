@@ -138,7 +138,7 @@
         {"artifact":"s603-22-muster-focus.corpus.json","until":160651,"decisions":51,"calls":0,"capture_wall":"2:03.75","capture_peak_kib":10080340},
         {"artifact":"s603-22-muster-aligned.corpus.json","until":160440,"decisions":41,"calls":0,"capture_wall":"2:04.43","capture_peak_kib":10077404}
       ],
-      "capture_limit": "The current gate binary diverged from the earlier opening capture under the same checkpoint and aligned end minute. The older opening binary reproduced the call and muster through the requested meeting end; neither endpoint is an archived snapshot. The reason for the cross-build divergence is unverified.",
+      "capture_limit": "The archived gate binary carried the rejected local-board patch and is not a main control. Clean main reproduced the call and muster at the aligned boundary. Neither focused replay ended at an archived daily snapshot.",
       "only_request": {"player":11,"minute":159580,"accepted":true},
       "signers": [8051, 11],
       "signer_actions": "Both started six hours of RestToHeal at the hub at 160291 and were busy at resolver minute 160351.",
@@ -171,6 +171,54 @@
       "limit": "Zero confirmed co-present omissions is a lower bound, not an incidence estimate for unsampled replies. One delayed, unperceived reply remains unresolved at the reply-time presence boundary."
     },
     "gate_verdict": "No confirmed co-present requester was excluded by attention. A new waiting or re-request policy would change consent timing, not repair perception. No candidate demonstrated an additional signature; no paired native diagnostic was admitted."
+  },
+  "capture_neutrality": {
+    "seed": 603,
+    "saved_run": "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603",
+    "checkpoint": "floor:21",
+    "checkpoint_minute": 157490,
+    "checkpoint_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+    "endpoint_minute": 160440,
+    "method": "Restore the same saved floor-21 snapshot and embedded release with no tuning override or external input. On detached source revisions, a scratch time-from branch calls restore_floor_for_timing, run_until and validate_invariants without installing a capture; the pre-hook revision uses main's floor-path restore helper. Use rebuilt iteration binaries, one worker, 22 GiB MemoryMax, zero swap. For capture on, use policy-capture from 159550 with focus 11,8051,3118,7685,9312.",
+    "replay_columns": ["artifact_stem","source","capture","end_hash","wall","peak_kib"],
+    "replays": [
+      ["neutrality-pre.off","8e86ba4f1","off","93cbadbda772b790e8330917550514f83f8fe659bda62032a3159e4a53278f06","1:56.32",10083116],
+      ["neutrality-main.off","93ba59e94","off","93cbadbda772b790e8330917550514f83f8fe659bda62032a3159e4a53278f06","1:52.31",10054064],
+      ["neutrality-main.on","93ba59e94","on","93cbadbda772b790e8330917550514f83f8fe659bda62032a3159e4a53278f06","1:53.30",10084904],
+      ["neutrality-board.off","93ba59e94 plus production diff of 5b178cffa","off","9e88dfc6ea1c99fbf731831677342cd52eca59f6465b370c51900cb82609db8a","1:52.56",10062632]
+    ],
+    "build_wall": {"pre":"7:01.17","isolated_main":"7:00.77","main_plus_board":"1:31.84"},
+    "verdict": "No hook divergence on this replay: the pre-hook and current-main capture-off worlds and the current-main capture-on world agree. Adding only the archived 5b178cffa local-board agent and observation patch to main, with capture off, reproduces the divergent gate capture hash exactly.",
+    "build_identity": "The divergent gate.worldlab contains both local_notice_organizer and local_notice_signup symbols from 5b178cffa, which is not an ancestor of main. Clean main reproduces call 1497714; the divergent artifact does not. A separate shared-target pre-to-main build reused old workspace libraries and failed on unresolved evaluator imports; the isolated main build succeeded. The precise historical build/cache operation that introduced the candidate code is not recorded.",
+    "reuse_limit": "Do not label gate.worldlab captures as main controls. Check each historical model and overlay fixture by capture executable before using it to rank policy; retaining a saved endpoint alone does not identify the executable that generated the observations."
+  },
+  "recovery_muster": {
+    "seed603_call": 1497714,
+    "focused_artifacts": ["neutrality-main.on.corpus.json","neutrality-main.on.eval.json"],
+    "replay": "42 captures, 42 exact production turns, no replay mismatches; the control capture has one call and reproduces the capture-off endpoint, not an archived daily checkpoint.",
+    "signup": "8051 acquired the organizer duty by announcing at 159571, 11 proposed at 159580, and 8051 accepted at 159931 (message 1485588). Both initially chose recovery on the announcement/request turn. At 159940, 11's view shows both pending attend duties.",
+    "signer_columns": ["player","earlier_bed_rest_start","earlier_bed_rest_scheduled_end","new_bed_rest_start","new_bed_rest_scheduled_end","hp","hp_max","fatigue","stress","remaining_serious_sprain_mends"],
+    "signers": [
+      [8051,159961,160291,160291,160651,8800,8800,0,0,162854],
+      [11,159970,160291,160291,160651,44000,44000,0,0,165244]
+    ],
+    "mechanism": "Both post-review views contain active pending attend duties and a mending severity-2 nonpermanent injury; neither actor is in a nerve break or HP/fatigue emergency at open. The prior bed episodes were clipped at the meeting start by the resolver's known-route leave-by rule. At open, decide_internal's authored serious-injury recovery path returns before due obligations are weighed. No future leave-by clip applies to this now-open promise, so both fresh RestToHeal episodes schedule through 160651. The resolver runs at the authored 60-minute grace boundary (160351), where both are co-located but busy. This is an authored recovery priority, not a missing commitment, settling bypass or a same-minute muster race.",
+    "census": {
+      "scope": "Retained captures of both seeds, including earlier floors and historical local-board. Deduplicate overlapping captures by seed, floor, commitment, call-open minute and location; count one pending duty per resolver participant. Denominators are the observed sample, not native-run rates.",
+      "columns": ["seed","floor","distinct_calls","calls_with_muster_receipt","resolver_duties","attended","busy","busy_with_covering_bed_episode","busy_cause_uncertain"],
+      "rows": [[601,20,5,1,2,0,2,0,2],[601,21,7,5,13,10,3,2,1],[601,22,11,9,16,16,0,0,0],[603,22,9,7,17,14,3,3,0]],
+      "covered_columns": ["seed","call","player","start","scheduled_end","muster","capture"],
+      "covered": [
+        [601,1052224,2,112523,112883,112583,"model-s601-21-control"],
+        [601,1052224,7017,112523,112883,112583,"model-s601-21-control"],
+        [603,1349499,2,146340,146700,146366,"s603-local-board"],
+        [603,1497714,8051,160291,160651,160351,"neutrality-main.on"],
+        [603,1497714,11,160291,160651,160351,"neutrality-main.on"]
+      ],
+      "unresolved_busy": [[601,974106,2784],[601,974106,5490],[601,1078271,5399]],
+      "limit": "Resolver receipts record Busy, not the exact action. Covering applied RestToHeal intervals corroborate the rest explanation; outside focused replay an uncaptured interruption remains possible. Four covering rests began exactly at meeting open. Three Busy duties lack a covering recovery decision. No resolver-recorded late, another-floor, dead or already-grouped refusal in this sample. Ten calls lack a muster receipt and are not counted as attendee or no-show observations."
+    },
+    "gate_verdict": "No rule justified: replacing mending-injury recovery conflicts with the authored priority. Even both signers attending would leave the focal call at two of three and clean main's evaluator finds no sampled third recruit window. A later muster alone does not establish missing consent or a feasible joint roster. No gameplay change or paired native diagnostic."
   },
   "resource_comparison": {
     "optimized_build_wall":"4:20.31",
