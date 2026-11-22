@@ -13,6 +13,8 @@ use crate::{Result, storage::{self, RunMeta}};
 mod notice;
 #[path = "policy_model.rs"]
 mod model;
+#[path = "policy_co_location.rs"]
+mod co_location;
 
 use notice::NoticePlacement;
 
@@ -51,6 +53,7 @@ pub fn cli(args: &[OsString]) -> Result<()> {
             evaluate(Path::new(corpus), Path::new(release), None, Some(placement), control.as_ref())
         }
         (Some("policy-model"), [manifest]) => model::run(Path::new(manifest), control.as_ref().ok_or("policy-model requires a main control")?),
+        (Some("policy-co-location"), [run]) if control.is_none() => co_location::run(Path::new(run)),
         _ => Err("invalid policy command arguments; see worldlab help".into()),
     }
 }

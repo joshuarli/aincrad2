@@ -83,6 +83,11 @@ Treat unsupported cases as uncertain; collect a better
 diagnostic window rather than starting a native screen without demonstrated exposure and a
 plausible local effect.
 
+`worldlab policy-co-location --historical RUN` reads retained day and floor checkpoints without advancing them.
+It counts level-eligible floor and hub populations, settled company during open signup, and reciprocal company
+in the production observations at that exact checkpoint. These are point samples, not whole-day coverage or
+evidence that both people woke there. Successful formation and attempt receipts come from the saved chronicle.
+
 `worldlab policy-model --control MAIN-BUNDLE MANIFEST` estimates the two-day transition to a newly formed raid
 that attempts the target floor boss. The manifest is a JSON array of objects with `arm`, `corpus`
 and `source_release`, including at least one `control` window using the verified main executable.

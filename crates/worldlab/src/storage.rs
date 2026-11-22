@@ -591,6 +591,23 @@ pub fn finish_after_histories(root: &Path, meta: &RunMeta, world: &mut World, ch
         .map_err(Into::into)
 }
 
+pub fn retained_meta(root:&Path)->Result<RunMeta> {
+    Ok(read_archived_meta(root)?.run)
+}
+
+pub fn read_retained_checkpoints<R>(root:&Path,paths:&[PathBuf],mut read:impl FnMut(&Path,&World)->Result<R>)->Result<Vec<R>> {
+    let release=a2_release::inspect(&root.join("release"))?;
+    let packs=release.packs();
+    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&packs.content().fingerprint())?);
+    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    let digests=HistoryDigests::default();
+    paths.iter().map(|path| {
+        let world=restore_snapshot_sharing(packs.content(),packs.battle(),path,&chronicle,&propagation,&digests)?
+            .told_in(packs.telling().clone());
+        read(path,&world)
+    }).collect()
+}
+
 pub fn load(root: &Path) -> Result<SavedRun> {
     let archived=read_archived_meta(root)?;let meta=archived.run;let binding=archived.release;
     binding.execution.validate(&meta.code)?;
