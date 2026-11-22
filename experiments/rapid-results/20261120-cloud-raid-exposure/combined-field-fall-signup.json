@@ -58,11 +58,104 @@
     }
   },
   "native": {
-    "status": "invalidated: the original 15-day candidate executable did not apply the policy",
+    "status": "rejected in the verified rerun: no useful frontier effect in seed 603",
     "useful_effect": "603 clears floor 22 within the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
     "earlier_floor_bound": "At most one floor lost per seed by day 150.",
-    "day150_status": "Not run; no valid short-window verdict yet. The day-150 bound was not measured.",
-    "useful_effect_result": null,
+    "day150_status": "Not run because the verified short-window gate failed. The day-150 bound was not measured.",
+    "useful_effect_result": false,
+    "verified_rerun": {
+      "local_summary": "policy-lab/combined-floor-verified-native/summary.json",
+      "local_summary_sha256": "fbaa0dcad034847ffa6adfe76d0521dfb6f3a30b0e4d0a63af0e59e40c8c2bcb",
+      "invocation": "python3 /home/ubuntu/aincrad2-campaign/policy-lab/combined-floor-diagnostic.py --verified",
+      "useful_effect_pass": false,
+      "floor22_clear_603": false,
+      "added_floor22_formations_603": 0,
+      "added_floor22_attempts_603": 0,
+      "pairs": {
+        "601": {
+          "checkpoint_minute": 106990,
+          "checkpoint_hash": "54e9d61013d7b76260aba3e853bcadf6705e77f43d8584682cca3f2bd4a5f5cf",
+          "end_minute": 128590,
+          "frontier_at_start": 21,
+          "matching_daily_hashes": 0,
+          "days": 15,
+          "first_divergence_day": 1,
+          "initial_believed_target_changes_on_sampled_actors": 0,
+          "control": {
+            "end_hash": "f9cb190591ae1a8d30bbb4938e2029eae4f88f8013cd50c076a5170b3e35adf5",
+            "report_sha256": "73e3fb71c0a03a032a3407ebbea69c38ac93da9371a111820f460e8e3e47d905",
+            "highest_floor_cleared": 23,
+            "clears_during_window": {
+              "21": 115733,
+              "22": 120363,
+              "23": 126265
+            },
+            "frontier_passed_musters": 2,
+            "frontier_attempts": 1,
+            "frontier_passed_signup_requests": 14,
+            "deaths": 305,
+            "peak_rss_kib": 7369084,
+            "observed_cgroup_peak_bytes": 8900263936,
+            "wall_seconds": 605.7057907581329,
+            "valid": true
+          },
+          "candidate": {
+            "end_hash": "27bbde29f0e00f55abec13cd372da124f6465253b57aac8e213441cabd978ea3",
+            "report_sha256": "73a9cd56fb8712c515b188ccb11739ef8b8887ebda4c3842bd2f92567864e258",
+            "highest_floor_cleared": 21,
+            "clears_during_window": {
+              "21": 115745
+            },
+            "frontier_passed_musters": 1,
+            "frontier_attempts": 1,
+            "frontier_passed_signup_requests": 5,
+            "deaths": 173,
+            "peak_rss_kib": 7372452,
+            "observed_cgroup_peak_bytes": 7819280384,
+            "wall_seconds": 653.8178832530975,
+            "valid": true
+          }
+        },
+        "603": {
+          "checkpoint_minute": 157490,
+          "checkpoint_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+          "end_minute": 179090,
+          "frontier_at_start": 22,
+          "matching_daily_hashes": 0,
+          "days": 15,
+          "first_divergence_day": 1,
+          "initial_believed_target_changes_on_sampled_actors": 37,
+          "control": {
+            "end_hash": "355c39f06fd0b0b13e9af7401810453bc8fb1c84c0956f9d3384dd89ae944e79",
+            "report_sha256": "70856700b73df1e32bee33abf6b6623fc63ba999ac122dd2c679947a2f31c1f6",
+            "highest_floor_cleared": 21,
+            "clears_during_window": {},
+            "frontier_passed_musters": 0,
+            "frontier_attempts": 0,
+            "frontier_passed_signup_requests": 13,
+            "deaths": 266,
+            "peak_rss_kib": 10101152,
+            "observed_cgroup_peak_bytes": 10577973248,
+            "wall_seconds": 672.747633934021,
+            "valid": true
+          },
+          "candidate": {
+            "end_hash": "82e103a5b11b6abd575c5557d1b6de58821f1d9d13aafd2dc1f8c4cc43cb3578",
+            "report_sha256": "998b8e76d3b2bba36ec20d914f8fc0d38c31114903e4085d32c8e5531034947c",
+            "highest_floor_cleared": 21,
+            "clears_during_window": {},
+            "frontier_passed_musters": 0,
+            "frontier_attempts": 0,
+            "frontier_passed_signup_requests": 13,
+            "deaths": 193,
+            "peak_rss_kib": 10118716,
+            "observed_cgroup_peak_bytes": 10386436096,
+            "wall_seconds": 703.78830742836,
+            "valid": true
+          }
+        }
+      }
+    },
     "control": {"source": "8ce9fd3b4a7a1de122c5d15e67e08f7c1ffb20f6", "executable_blake3": "a2808e69a79cb611b06d94b021ba3a687b33b5a7fe80ac2168b6aa8ae5d57c48", "source_binding": "isolated-main-build"},
     "archive": {"branch": "devin/1795372227-combined-field-fall-signup", "source": "a7d7bd54ad6ca6f2bfb2f53e08f62afd3efc122e", "executable_blake3": "7cdbecf2850d05179f7018726c63a9807549e71ea094e0423bb2aad219838c93"},
     "identity_audit": {
@@ -90,7 +183,7 @@
     "resources": {"heavy_jobs": 1, "workers": 1, "memory_max_bytes": 23622320128, "memory_swap_max_bytes": 0, "peak_rss_includes_metric_extraction_and_json_serialization": true},
     "local_summary": "policy-lab/combined-floor-native/summary.json",
     "local_summary_sha256": "1eed63f58e47b253b10693c6d13f724f88f24627df0f60d9fc6f55ab0d6a6cec",
-    "original_pairs_note": "The pairs below preserve the invalidated measurements for audit; neither candidate row contains the candidate policy.",
+    "original_pairs_note": "The pairs below preserve the invalidated measurements for audit; neither candidate row contains the candidate policy. The original control, archive and local_summary fields also refer to that invalidated run. Use identity_audit and verified_rerun for the valid measurement.",
     "pairs": {
       "603": {
         "saved_run": "frontier-release-saved-603/batch/s603",

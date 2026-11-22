@@ -117,7 +117,7 @@
         "native_plan": "Only after evaluator admission, freeze then-current main; serial paired 601/603 from the retained floor-20/21 checkpoints for about 15 simulated days, one job and worker, 22 GiB, zero swap, peak RSS including metric extraction. Proceed to day 150 only after the useful-effect gate."
       },
       "combined_field_fall_qualified_signup": {
-        "status": "archived on its own branch; original native rejection invalidated by the executable audit",
+        "status": "rejected in the verified native rerun; remains archived on its own branch",
         "mechanism": "Combine 6d6ec98e9 (derived field-fall beliefs) and 315445239 (qualified non-Frontliner signup). Neither standalone arm is reopened. The interaction could expose a live frontier call once the actor both deduces required earlier field clears and may use the existing signup storylet.",
         "prior_evidence": "603 had 21 occupation-blocked qualified prospect-call pairs out of 31; 601 had none. The occupation-only arm still evaluated The Old Tup for Scouts 7685 and 5348, and its two offers to Scout 1268 were not selected.",
         "exposure_plan": "Replay all 5,930 historical rows in exact, review-rerun and conditional regenerated-signup modes, including 603 late, 601 floors 20–22 and 14 one-attendee calls. Count new requests and distinguish consent and attendance from opportunity exposure.",
@@ -128,10 +128,10 @@
         "candidate": "devin/1795372227-combined-field-fall-signup at a7d7bd54a (evaluator source 21121430d)",
         "evidence": "rapid-results/20261120-cloud-raid-exposure/combined-field-fall-signup.json",
         "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout.",
-        "native_result": "The original control and candidate used distinct files, but the original candidate lacks both policy symbols and replayed a known changed corpus with zero exact differences. The matching hashes do not measure the candidate. Rebuild and positively fingerprint both executables before rerunning the original paired windows; day 150 remains gated."
+        "native_result": "Isolated, behaviorally fingerprinted executables diverged on all 15 daily hashes in each pair. Seed 603 had no floor-22 clear, formations or attempts in either arm (13 requests each). Seed 601 candidate cleared only floor 21 versus floors 21–23 in the control. The 603 useful-effect gate failed; day 150 was not run and its bound is untested."
       },
-      "next_action": "Finish the already-running corrected serial native diagnostic. Spend the next model budget on prospective matched two-day checkpoint labels and mechanism-dependent feature projections; do not screen new gameplay mechanisms or use the retrospective model to rank them yet.",
-      "next_command": ["tail", "-n", "8", "/home/ubuntu/aincrad2-campaign/policy-lab/combined-floor-verified-native.progress"],
+      "next_action": "Continue the serial prospective queue with matched two-day checkpoint labels, candidate-specific prefixes and replay features. Attempt the predeclared fresh holdout under resource admission. Do not screen new gameplay mechanisms or use the retrospective model to rank them yet.",
+      "next_command": ["tail", "-n", "8", "/home/ubuntu/aincrad2-campaign/policy-lab/prospective-frontier-queue.log"],
       "frontier_transition_model": {
         "status": "state triage only; candidate-effect ranking not validated",
         "evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-transition-model.json",
