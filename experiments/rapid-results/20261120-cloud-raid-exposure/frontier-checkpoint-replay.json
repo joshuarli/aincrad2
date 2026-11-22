@@ -1,0 +1,138 @@
+{
+  "status": "state-triage only; neither discordant candidate comparison was resolved",
+  "plan": "frontier-horizon-plan.json",
+  "locked_holdout": "frontier-prospective-validation.json",
+  "prefix_minutes": 0,
+  "source": "One scheduler-free checkpoint probe (up to 64 frozen subjective observations), shared across arms; both replays and analysis charged per candidate decision.",
+  "limit": "Same previously exposed holdout, not new prospective evidence. The policy replay does not regenerate candidate observation changes, and scarcity of direction labels remains binding.",
+  "training_rows": 10,
+  "holdout_rows": 16,
+  "summary_sha256": "e05c244236b38a92081a2db30e17fc7b405590ca27132f51f334f8d58bed896e",
+  "forecasts_sha256": "e86cc7abc6b0815296d6a5be6fc11c864bd0bbfa44453ceba9bef9f310d7c7e0",
+  "frozen_sha256": "332fbd0312359b55cf7080fcd7a23b494434512d81ddf75e8fc8c69fc4750b7e",
+  "probe": {
+    "source_commit": "54a918d3d8fabb9a88d6efaf3d986b4ad491f010",
+    "binary_sha256": "4251741e9670651cdd0fb2cb3ff75880d4c5a91a481db0aa2ba4fe723086cfed",
+    "blake3": "665b85d7b9a4dca1684fd4e262cffdc4fbda60451e83c1f2c3830292c87432e1"
+  },
+  "mean_estimate_seconds": 47.74589901381405,
+  "mean_native_seconds": 206.50032722949982,
+  "speedup": 4.324985632164015,
+  "metrics": {
+    "all": {
+      "all": {
+        "auc": 0.9107142857142857,
+        "brier": 0.16748467725537916,
+        "brier_total": 2.6797548360860666,
+        "calibration": [
+          {"bin":0,"mean":0.16358415003925547,"n":2,"observed":0},
+          {"bin":1,"mean":0.3190529903228072,"n":9,"observed":0},
+          {"bin":3,"mean":0.6333729277238844,"n":3,"observed":0.3333333333333333},
+          {"bin":4,"mean":0.8371456674603303,"n":2,"observed":0.5}
+        ],
+        "events": 2,
+        "n": 16,
+        "rank_pairs": 28,
+        "rank_wins": 25.5
+      },
+      "correct": 0,
+      "direction_accuracy": 0,
+      "discordant": 2,
+      "label_ties": 8,
+      "prediction_ties": 2
+    },
+    "held_arm": {
+      "all": {
+        "auc": null,
+        "brier": 0.21030381021777597,
+        "brier_total": 1.6824304817422078,
+        "calibration": [
+          {"bin":0,"mean":0.16358415003925547,"n":1,"observed":0},
+          {"bin":1,"mean":0.3252567719148928,"n":5,"observed":0},
+          {"bin":3,"mean":0.6333729277238844,"n":1,"observed":0},
+          {"bin":4,"mean":0.8371456674603303,"n":1,"observed":0}
+        ],
+        "events": 0,
+        "n": 8,
+        "rank_pairs": 0,
+        "rank_wins": 0
+      },
+      "correct": 0,
+      "direction_accuracy": 0,
+      "discordant": 1,
+      "label_ties": 7,
+      "prediction_ties": 1
+    },
+    "held_seed": {
+      "all": {
+        "auc": 0.8958333333333334,
+        "brier": 0.18758823484270964,
+        "brier_total": 2.626235287797935,
+        "calibration": [
+          {"bin":1,"mean":0.3190529903228072,"n":9,"observed":0},
+          {"bin":3,"mean":0.6333729277238844,"n":3,"observed":0.3333333333333333},
+          {"bin":4,"mean":0.8371456674603303,"n":2,"observed":0.5}
+        ],
+        "events": 2,
+        "n": 14,
+        "rank_pairs": 24,
+        "rank_wins": 21.5
+      },
+      "correct": 0,
+      "direction_accuracy": 0,
+      "discordant": 2,
+      "label_ties": 7,
+      "prediction_ties": 2
+    }
+  },
+  "paired_costs": [
+    {"arm":"combined","estimate_seconds":39.66510472918162,"native_seconds":176.42756867408752,"pair":"test-601-board-f20-start","ratio":4.447928976329911},
+    {"arm":"combined","estimate_seconds":51.56642981644836,"native_seconds":204.50284624099731,"pair":"test-603-f20-start","ratio":3.965813552905037},
+    {"arm":"combined","estimate_seconds":41.55693578583305,"native_seconds":197.4756464958191,"pair":"test-603-f21-start","ratio":4.751929918835341},
+    {"arm":"combined","estimate_seconds":53.70510202489095,"native_seconds":234.58390259742737,"pair":"test-603-f22-day134","ratio":4.368000315662815},
+    {"arm":"local-board","estimate_seconds":53.701014468912035,"native_seconds":230.547354221344,"pair":"test-603-f22-day134","ratio":4.293165715794992},
+    {"arm":"field-fall","estimate_seconds":53.745031956903404,"native_seconds":230.5284514427185,"pair":"test-603-f22-day134","ratio":4.289297876454379},
+    {"arm":"qualified-signup","estimate_seconds":53.69906838587485,"native_seconds":227.55433249473572,"pair":"test-603-f22-day134","ratio":4.237584362908468},
+    {"arm":"combined","estimate_seconds":46.572165873250924,"native_seconds":196.46916031837463,"pair":"test-603-board-f22-day105","ratio":4.218596164350136},
+    {"arm":"local-board","estimate_seconds":46.55737269620295,"native_seconds":195.46257901191711,"pair":"test-603-board-f22-day105","ratio":4.198316350180524},
+    {"arm":"combined","estimate_seconds":36.690764400642365,"native_seconds":171.4514307975769,"pair":"test-fresh-60941-115200","ratio":4.672877046807321}
+  ],
+  "forecasts": [
+    {"id":"test-601-board-f20-start-control","probability":0.16358415003925547},
+    {"id":"test-601-board-f20-start-combined","probability":0.16358415003925547},
+    {"id":"test-603-f20-start-control","probability":0.21546786649869326},
+    {"id":"test-603-f20-start-combined","probability":0.21546786649869326},
+    {"id":"test-603-f21-start-control","probability":0.26754357434478265},
+    {"id":"test-603-f21-start-combined","probability":0.26754357434478265},
+    {"id":"test-603-f22-day134-control","probability":0.38109080624366265},
+    {"id":"test-603-f22-day134-combined","probability":0.38109080624366265},
+    {"id":"test-603-f22-day134-local-board","probability":0.38109080624366265},
+    {"id":"test-603-f22-day134-field-fall","probability":0.38109080624366265},
+    {"id":"test-603-f22-day134-qualified-signup","probability":0.38109080624366265},
+    {"id":"test-603-board-f22-day105-control","probability":0.6333729277238844},
+    {"id":"test-603-board-f22-day105-combined","probability":0.6333729277238844},
+    {"id":"test-603-board-f22-day105-local-board","probability":0.6333729277238844},
+    {"id":"test-fresh-60941-115200-control","probability":0.8371456674603303},
+    {"id":"test-fresh-60941-115200-combined","probability":0.8371456674603303}
+  ],
+  "fresh_expansion_progress": {
+    "seed": 60951,
+    "checkpoint": "day:80",
+    "minute": 115200,
+    "floor": 20,
+    "role": "training",
+    "save_wall_seconds": 2746.593581676483,
+    "save_peak_rss_kib": 11221984,
+    "save_cgroup_peak_bytes": 12894142464,
+    "receipt_sha256": "2ed976243dd543338e116ae50fa0c533dc21b33a93de61b79bba43cd2ef75c08"
+  },
+  "disk_trim": {
+    "prior_evidence_revision": "35f03229ed7ec5c3bd05962df0ab6e0e301e6457",
+    "removed": "26 label-only decision corpora; no checkpoints, prefix corpora, or label reports/receipts removed",
+    "removed_bytes": 9483456839,
+    "available_bytes_before": 38727573504,
+    "available_bytes_after": 48211165184,
+    "full_receipt": "aincrad2-campaign/policy-lab/frontier-horizon/trim-decided-label-corpora.json",
+    "full_receipt_sha256": "e0c0c5572e70eb52dbbaf033fc03157043a412849ae1a73c28367e04dd043e50"
+  }
+}
