@@ -1807,6 +1807,7 @@ impl World {
             let refusal=if !player.is_alive() {Some(Diagnostic::Dead)}else if player.body.location!=at {Some(if self.content.runtime.floor_of(player.body.location)!=self.content.runtime.floor_of(at) {Diagnostic::AnotherFloor}else{Diagnostic::Late})}
                 else if player.romance.episode.is_some()||player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..})) {Some(Diagnostic::Busy)}else if player.raid.is_some() {Some(Diagnostic::AlreadyGrouped)}else{None};
             self.tallies.note(Stage::BossArrival,Some(boss),refusal.map_or(Ok(()),Err));
+            crate::decision_corpus::muster(self.time,id,o.who,refusal);
             if refusal==Some(Diagnostic::Dead) {self.terminal_obligation(id,i,OStatus::Void);}
             else if refusal.is_some() {self.terminal_obligation(id,i,OStatus::Broken(BreakReason::NoShow));}
             else {present.push(o.who);self.terminal_obligation(id,i,OStatus::Met);}

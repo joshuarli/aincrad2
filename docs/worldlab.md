@@ -51,6 +51,21 @@ machine-readable `evidence.json`. They work in the source-free consumer build
 example](../experiments/README.md) describe fresh confirmation seeds, explicit gates and complete
 failure accounting.
 
+`worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT` replays a saved native
+checkpoint and exports bounded samples of actual agent decisions. Times are absolute simulation
+minutes. Capture does not modify the run. The corpus names the source executable, the capture
+executable, the source packs, and both ends of the replay. Where the end coincides with a
+retained daily snapshot, a different replay hash fails capture.
+
+`worldlab policy-eval CORPUS RUN/release [--tuning VARIANT-RELEASE]` applies the production
+agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
+For a tuning arm, only the tuning and curves can differ. Changes to how notices are delivered or
+observations are built cannot create exposure in a frozen input. Replay does not predict new
+wake times, consent, or the resulting trajectory. A route that fits the meeting is a necessary
+condition, not proof of a muster. Treat unsupported cases as uncertain; collect a better
+diagnostic window rather than starting a native screen without demonstrated exposure and a
+plausible local effect.
+
 `worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the `GameSession` the native service uses, in virtual
 simulation time. A strict scenario has `format: 1`, a canonical unsigned decimal-string `seed` (`"42"`), `horizon` (minute and
 subminute milliseconds), a positive `work_budget` and an explicit `inputs` array of normalized authoritative inputs with

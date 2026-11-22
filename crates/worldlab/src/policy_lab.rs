@@ -1,0 +1,398 @@
+use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, BufWriter, Write}, path::Path};
+
+use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, LocationId, PlayerId}};
+use a2_content::{Content, runtime::{ChronicleName, FactName}};
+use a2_protocol::{Act, Action, CommitmentState, Observation, ObligationDuty, ObligationState, Proposal, Turn, Window};
+use a2_sim::{agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{CPhase, OStatus}, world::hex};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+use crate::{Result, storage::{self, RunMeta}};
+
+const FORMAT: u32 = 1;
+const MAX_MINUTES: u32 = 2880;
+const MAX_ROWS: usize = 768;
+const MAX_BYTES: u64 = 256 * 1024 * 1024;
+
+pub fn cli(args: &[OsString]) -> Result<()> {
+    match args {
+        [cmd, run, start, from, until, floor, out] if cmd == "policy-capture" =>
+            capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
+                from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
+                floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
+        [cmd, corpus, release] if cmd == "policy-eval" => evaluate(Path::new(corpus), Path::new(release), None),
+        [cmd, corpus, release, flag, tuning] if cmd == "policy-eval" && flag == "--tuning" =>
+            evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning))),
+        _ => Err("usage: worldlab policy-capture RUN day:N|floor:N FROM UNTIL FLOOR OUTPUT | policy-eval CORPUS SOURCE-RELEASE [--tuning VARIANT-RELEASE]".into()),
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct Corpus {
+    format: u32,
+    protocol: u32,
+    seed: u64,
+    saved_executable: String,
+    capture_executable: String,
+    content: String,
+    battle: String,
+    checkpoint: String,
+    endpoint: String,
+    verified_saved_endpoint: bool,
+    from: SimTime,
+    until: SimTime,
+    floor: u8,
+    cap: usize,
+    per_player: usize,
+    calls: Vec<Call>,
+    rows: Vec<Row>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Row {
+    input: DecisionInput,
+    baseline: DecisionTrace,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Call {
+    id: CommitmentId,
+    boss: BossId,
+    caller: PlayerId,
+    location: LocationId,
+    opened: SimTime,
+    meeting: Window,
+    duties: Vec<(PlayerId, OStatus)>,
+    requests: Vec<(PlayerId, SimTime)>,
+    formed: Option<EventId>,
+    active_at_end: Option<bool>,
+    attempt: Option<EventId>,
+    muster: Option<(SimTime, Vec<(PlayerId, Option<String>)>)>,
+}
+
+pub fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path) -> Result<()> {
+    if until.checked_sub(from).is_none_or(|minutes| minutes == 0 || minutes > MAX_MINUTES) {
+        return Err("policy corpus observation span must be 1–2880 minutes".into());
+    }
+    let meta: RunMeta = serde_json::from_reader(BufReader::new(fs::File::open(run.join("meta.json"))?))?;
+    let (kind, number) = checkpoint.split_once(':').ok_or("expected day:N or floor:N")?;
+    let mut world = match kind {
+        "day" => storage::restore_day_for_timing(run, number.parse()?)?,
+        "floor" => storage::restore_floor_for_timing(run, number.parse()?)?,
+        _ => return Err("expected day:N or floor:N".into()),
+    };
+    if world.seed != meta.seed || hex(&world.content_fp) != meta.content_fingerprint ||
+        hex(&world.battle_fp) != meta.battle_fingerprint || !storage::read_inputs(&run.join("inputs.log"))?.is_empty() ||
+        world.time.0 > from || from - world.time.0 > MAX_MINUTES {
+        return Err("checkpoint identity, input-free replay, or capture lead-in does not match".into());
+    }
+    let checkpoint_hash = hex(&world.hash());
+    if kind == "floor" && !meta.floors.iter().any(|f| f.floor.to_string() == number && f.minute == world.time.0 && f.hash == checkpoint_hash) {
+        return Err("floor checkpoint does not match archived hash".into());
+    }
+    let authored = world.content.floors.iter().find(|f| f.number == floor).and_then(|f| f.boss).ok_or("floor has no authored boss")?;
+    let cap = MAX_ROWS;
+    let per_player = 128;
+    let min_level = u8::try_from(world.content.bosses[authored.index()].raid_min_level)?.saturating_sub(2);
+    let chronicle_start = world.chronicle.len();
+    let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player)?;
+    let mut candidate_calls: BTreeSet<_> = observed.open_calls.into_iter().collect();
+    let rows = observed.decisions.into_iter().map(|input| -> Result<Row> {
+            if agent::decide(&input.before_decide, &world.content) != input.chosen {
+                return Err(format!("owned view does not replay player {} at {}", input.before_decide.me.id.0, input.minute.0).into());
+            }
+            let baseline = agent::trace(&input.before_decide, &world.content);
+            Ok(Row { input, baseline })
+        }).collect::<Result<Vec<_>>>()?;
+    if world.time.0 != until || rows.is_empty() { return Err("capture did not reach its boundary with any decisions".into()); }
+    world.validate_invariants()?;
+    let endpoint = hex(&world.hash());
+    let mut formed = BTreeMap::new();
+    for event in world.chronicle.resident_from(chronicle_start) {
+        let Some(id) = event.commitment else { continue; };
+        match world.content.runtime.chronicle_name(event.kind) {
+            Some(ChronicleName::RaidAnnounced) => { candidate_calls.insert(id); }
+            Some(ChronicleName::RaidFormed) => { formed.insert(id, event.id); }
+            _ => {}
+        }
+    }
+    let mut requests = BTreeMap::<_, Vec<_>>::new();
+    for message in &world.standing.messages {
+        if candidate_calls.contains(&message.commitment) {
+            requests.entry(message.commitment).or_default().push((message.from, message.created));
+        }
+    }
+    let mut calls = Vec::new();
+    for id in candidate_calls {
+        let c = world.standing.commitments.get(id.index()).ok_or("archived call absent from replay")?;
+        let Proposal::RaidSignup { boss } = c.proposal else { continue; };
+        if c.window.end.0 < from || c.created.0 > until || world.content.runtime.floor_of(world.content.bosses[boss.index()].location) != floor ||
+            c.phase == CPhase::Proposed { continue; }
+        let Some(location) = c.location else { continue; };
+        let formed = formed.get(&c.id).copied();
+        let attempt = formed.and_then(|id| observed.attempts.get(&id).copied());
+        let active_at_end = formed.and_then(|id| world.raids.iter().find(|raid| raid.muster == Some(id))).map(|raid| raid.active);
+        let muster = observed.muster.get(&c.id).map(|(at, people)|
+            (*at, people.iter().map(|(player, reason)| (*player, reason.map(str::to_owned))).collect()));
+        calls.push(Call { id: c.id, boss, caller: c.created_by, location, opened: c.created, meeting: c.window.clone(),
+            duties: c.obligations.iter().map(|duty| (duty.who, duty.status.clone())).collect(),
+            requests: requests.remove(&id).unwrap_or_default(), formed, active_at_end, attempt, muster });
+    }
+    calls.sort_by_key(|call| call.id);
+    let content = hex(&world.content_fp);
+    let battle = hex(&world.battle_fp);
+    drop(world);
+    let verified_saved_endpoint = if until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
+        run.join(format!("snapshots/d{:03}.bin", until / a2_base::time::MINUTES_PER_DAY)).is_file() {
+        let expected = storage::restore_day_for_timing(run, until / a2_base::time::MINUTES_PER_DAY)?.hash();
+        if hex(&expected) != endpoint { return Err("capture did not reproduce archived endpoint".into()); }
+        true
+    } else { false };
+    let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
+        saved_executable: meta.code, capture_executable: storage::code_identity()?, content, battle,
+        checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
+        floor, cap, per_player, calls, rows };
+    let file = fs::OpenOptions::new().write(true).create_new(true).open(out)?;
+    let mut writer = BufWriter::new(file);
+    serde_json::to_writer(&mut writer, &corpus)?;
+    writer.flush()?;
+    println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
+        corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
+    Ok(())
+}
+
+fn knows_call(view: &Observation, content: &Content, call: &Call) -> bool {
+    let held = |name, value| content.runtime.fact(name).is_some_and(|kind| view.beliefs.iter().any(|b|
+        b.fact.kind == kind && b.fact.a == u32::from(call.boss.0) && b.fact.b == call.caller.0 &&
+        i64::from(b.value) == value && b.confidence.get() >= content.tuning.assumption_confidence));
+    held(FactName::RaidMeeting, i64::from(call.meeting.start.0)) &&
+        held(FactName::RaidMeetingLocation, i64::from(call.location.0))
+}
+
+fn signed(view: &Observation, call: &Call) -> bool {
+    view.commitments.iter().any(|c| c.id == call.id && matches!(c.state, CommitmentState::Accepted | CommitmentState::Active) &&
+        c.obligations.iter().any(|o| o.player == view.me.id && o.duty == ObligationDuty::Attend && o.state == ObligationState::Pending))
+}
+
+fn contact(view: &Observation, call: &Call) -> bool {
+    view.here.players.iter().any(|p| p.player == call.caller) ||
+        view.relationships.iter().any(|r| r.player == call.caller && r.friend && !r.dead)
+}
+
+fn joins(turn: &Turn, call: &Call) -> bool {
+    turn.acts.iter().any(|act| matches!(act, Act::Propose { to, proposal: Proposal::RaidSignup { boss }, .. }
+        if *to == call.caller && *boss == call.boss))
+}
+
+#[derive(Default, Serialize)]
+struct Person {
+    heard: bool,
+    contact: bool,
+    signup_allowed: bool,
+    signup_turn: bool,
+    signed: bool,
+    recovering: bool,
+    subjective_roster: i32,
+    earliest_arrival: Option<SimTime>,
+    confirmed_stay: bool,
+    on_time_without_notice: bool,
+}
+
+fn arrival(free: SimTime, travel: Option<u32>) -> Option<SimTime> {
+    free.0.checked_add(travel?).map(SimTime)
+}
+
+fn temporal(call: &Call, rows: &[Row], turns: &[Turn], content: &Content) -> Value {
+    let required = usize::from(content.bosses[call.boss.index()].raid_min_size);
+    let mut people = BTreeMap::<PlayerId, Person>::new();
+    for (row, turn) in rows.iter().zip(turns) {
+        let row = &row.input;
+        if !matching(row, content, call) { continue; }
+        let view = &row.before_decide;
+        let (recovering, can_propose, roster, asked) = agent::raid_policy_conditions(view, content, call.boss, call.caller);
+        let signed = signed(view, call);
+        if !signed && u16::from(view.me.level) < asked { continue; }
+        let person = people.entry(view.me.id).or_default();
+        let heard = knows_call(view, content, call) || signed;
+        person.heard |= heard;
+        person.recovering |= recovering;
+        person.signed |= signed;
+        person.subjective_roster = person.subjective_roster.max(roster);
+        let contact = contact(view, call);
+        person.contact |= contact;
+        person.signup_allowed |= heard && contact && can_propose;
+        person.signup_turn |= heard && joins(turn, call);
+        let at = arrival(row.minute, agent::travel_minutes(view, content, call.location));
+        if view.me.raid.is_none() && !recovering {
+            if let Some(at) = at {
+                if heard {
+                    person.earliest_arrival = Some(person.earliest_arrival.map_or(at, |old| old.min(at)));
+                } else {
+                    person.on_time_without_notice |= at <= call.meeting.start;
+                }
+            }
+        }
+        person.confirmed_stay |= signed && view.me.location == call.location && view.me.raid.is_none() &&
+            row.applied.action_failure.is_none() && row.next_free.is_some_and(|end| end > call.meeting.start) &&
+            matches!(row.chosen.action, Action::Wait { .. } | Action::HangOut { .. }) &&
+            !row.chosen.acts.iter().any(|act| matches!(act, Act::Withdraw { commitment } if *commitment == call.id));
+    }
+    let met = call.duties.iter().filter(|(_, status)| *status == OStatus::Met).map(|(id, _)| *id).collect::<BTreeSet<_>>().len();
+    let signed_count = call.duties.iter().map(|(id, _)| *id).collect::<BTreeSet<_>>().len();
+    let confirmed = people.values().filter(|p| p.confirmed_stay).count();
+    let late = people.values().filter(|p| p.earliest_arrival.is_some_and(|at| at > call.meeting.start)).count();
+    let unseen = people.values().filter(|p| !p.heard && p.on_time_without_notice).count();
+    let classification = observed_outcome(call, required, met);
+    json!({"id":call.id,"boss":call.boss,"caller":call.caller,"meeting":call.meeting,"authored_minimum":required,
+        "classification":classification,"formed":call.formed,"attempt":call.attempt,
+        "observed_signers":signed_count,"observed_attendees":met,"actual_muster":call.muster,
+        "sampled_wait_intervals_covering_meeting":confirmed,
+        "sampled_failures":{"heard-but-can't-arrive":late,"feasible-but-can't-perceive":unseen},
+        "people":people,"requests":call.requests,
+        "missing":if classification=="uncertain" {Some("Complete wakes, notice delivery, consent, and activity intervals through muster; sampled nonexposure cannot rule out an eligible turn.")} else {None}})
+}
+
+fn observed_outcome(call: &Call, required: usize, met: usize) -> &'static str {
+    if call.attempt.is_some() { "attempted" }
+    else if call.formed.is_some() && call.active_at_end == Some(false) { "dissolved-before-attempt" }
+    else if call.formed.is_some() { "mustered" }
+    else if call.muster.as_ref().is_some_and(|(_, assessed)| assessed.iter().map(|(player, _)| *player).collect::<BTreeSet<_>>().len() >= required && met < required) {
+        "accepted-but-can't-attend-together"
+    } else { "uncertain" }
+}
+
+fn matching(row: &DecisionInput, content: &Content, call: &Call) -> bool {
+    let view = &row.before_decide;
+    call.opened <= row.minute && row.minute <= call.meeting.start &&
+        (view.me.id == call.caller || signed(view, call) || knows_call(view, content, call) ||
+            view.me.location == call.location || call.requests.iter().any(|(p, _)| *p == view.me.id))
+}
+
+fn crossed(before: &DecisionTrace, after: &DecisionTrace) -> Value {
+    let methods: Vec<_> = before.methods.iter().filter_map(|old| {
+        let new = after.methods.iter().find(|m| (m.id, m.goal) == (old.id, old.goal))?;
+        (old.allowed != new.allowed).then_some((old.id, old.goal, old.allowed, new.allowed))
+    }).collect();
+    let proposals: Vec<_> = before.proposals.iter().filter_map(|old| {
+        let new = after.proposals.iter().find(|m| m.message == old.message)?;
+        (old.accept != new.accept).then_some((old.message, old.utility, new.utility, old.accept, new.accept))
+    }).collect();
+    let best = |trace: &DecisionTrace| trace.methods.iter().find(|m| m.allowed).map(|m| (m.id, m.goal, m.utility));
+    let (old, new) = (best(before), best(after));
+    let placement = |method: Option<(u16, Option<u8>, i32)>| method.map(|(id, goal, _)| (id, goal));
+    let retained = (before.retention.as_ref().map(|r| r.retained), after.retention.as_ref().map(|r| r.retained));
+    json!({"method_gate_or_binding":methods,"proposal_acceptance":proposals,
+        "top_bindable_changed":if placement(old)!=placement(new) {Some((old,new))} else {None},
+        "retention_changed":(retained.0!=retained.1).then_some(retained)})
+}
+
+pub fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>) -> Result<()> {
+    let file = fs::File::open(corpus)?;
+    if file.metadata()?.len() > MAX_BYTES { return Err("policy corpus exceeds 256 MiB".into()); }
+    let corpus: Corpus = serde_json::from_reader(BufReader::new(file))?;
+    if corpus.format != FORMAT || corpus.protocol != a2_protocol::PROTOCOL_VERSION || corpus.rows.len() > MAX_ROWS {
+        return Err("unsupported policy corpus format, protocol, or row count".into());
+    }
+    let release = a2_release::inspect(release)?;
+    let mut content = release.packs().content().as_ref().clone();
+    if hex(&content.fingerprint()) != corpus.content || hex(&release.packs().battle().fingerprint()) != corpus.battle {
+        return Err("policy corpus and source pack fingerprints differ; supply its source release".into());
+    }
+    if let Some(tuning) = tuning {
+        let variant = a2_release::inspect(tuning)?;
+        let variant = variant.packs().content();
+        if content.curves.iter().map(|c| &c.name).ne(variant.curves.iter().map(|c| &c.name)) {
+            return Err("tuning variant changes curve identities".into());
+        }
+        let mut compatible = variant.as_ref().clone();
+        compatible.curves.clone_from(&content.curves);
+        compatible.tuning = content.tuning.clone();
+        if compatible.fingerprint() != content.fingerprint() {
+            return Err("tuning variant changes more than tuning and curves; capture compatible observations separately".into());
+        }
+        content.tuning = variant.tuning.clone();
+        content.curves.clone_from(&variant.curves);
+    }
+    let mut people = BTreeSet::new();
+    let mut affected_calls = BTreeSet::new();
+    let mut changes = 0;
+    let mut after_review_changes = 0;
+    let mut decisions = Vec::new();
+    let mut evaluations = Vec::new();
+    for row in &corpus.rows {
+        let view = &row.input.before_decide;
+        if view.protocol != corpus.protocol || view.me.id != row.input.before_review.me.id {
+            return Err("invalid decision identity".into());
+        }
+        let turn = agent::decide(view, &content);
+        let mut reviewed = view.clone();
+        reviewed.mind = agent::review(&row.input.before_review, &content);
+        let reviewed_turn = agent::decide(&reviewed, &content);
+        let trace = agent::trace(view, &content);
+        let changed = turn != row.input.chosen;
+        let reviewed_changed = reviewed_turn != row.input.chosen;
+        changes += usize::from(changed);
+        after_review_changes += usize::from(reviewed_changed);
+        let calls: Vec<_> = corpus.calls.iter().filter(|call| matching(&row.input, &content, call)).map(|call| call.id).collect();
+        people.insert(view.me.id);
+        affected_calls.extend(calls.iter().copied());
+        decisions.push(json!({"player":view.me.id,"minute":row.input.minute,"calls":calls,
+            "changed":changed,"change":changed.then_some((&row.input.chosen,&turn)),
+            "after_review_change":reviewed_changed.then_some(&reviewed_turn),
+            "crossed":crossed(&row.baseline,&trace),
+            "clear_boss_blockers":agent::clear_boss_method_blockers(view,&content)}));
+        evaluations.push(turn);
+    }
+    let calls: Vec<_> = corpus.calls.iter().map(|call| temporal(call, &corpus.rows, &evaluations, &content)).collect();
+    let ladder = a2_content::ladder::rung(corpus.floor).map(|r| json!({"floor":r.floor,"lord_level":r.lord_level,"field_boss_level":r.field_boss_level,"inn_bed_col":r.bed_price}));
+    serde_json::to_writer(std::io::stdout().lock(), &json!({"format":FORMAT,"seed":corpus.seed,"floor":corpus.floor,
+        "checkpoint":corpus.checkpoint,"endpoint":corpus.endpoint,"verified_saved_endpoint":corpus.verified_saved_endpoint,
+        "source_executable":corpus.saved_executable,"source_content":corpus.content,"source_battle":corpus.battle,
+        "from":corpus.from,"until":corpus.until,"row_cap":corpus.cap,"per_player_cap":corpus.per_player,
+        "capture_executable":corpus.capture_executable,"evaluator_executable":storage::code_identity()?,
+        "candidate_pack":hex(&content.fingerprint()),"ladder":ladder,"distinct_people":people.len(),"distinct_calls_exposed":affected_calls.len(),
+        "changes":changes,"changes_after_review_with_frozen_perception":after_review_changes,
+        "exact":"Production decide and trace on the recorded post-review observation only",
+        "conditional":"Review uses recorded pre-review inputs and keeps derived opportunities frozen; attendance holds the sampled routes and schedules fixed",
+        "unresolved":"Changed observations, new wakes, new contact or consent, later trajectory and anything absent from the bounded capture",
+        "decisions":decisions,"calls":calls}))?;
+    println!();
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn call() -> Call {
+        Call { id: CommitmentId(1), boss: BossId(0), caller: PlayerId(0), location: LocationId(0), opened: SimTime(1),
+            meeting: Window { start: SimTime(60), end: SimTime(120) }, duties: vec![], requests: vec![],
+            formed: None, active_at_end: None, attempt: None, muster: None }
+    }
+
+    #[test]
+    fn arrival_bound_requires_a_known_route() {
+        assert_eq!(arrival(SimTime(40), None), None);
+        assert_eq!(arrival(SimTime(40), Some(20)), Some(SimTime(60)));
+        assert_eq!(arrival(SimTime(u32::MAX), Some(1)), None);
+    }
+
+    #[test]
+    fn failed_muster_needs_distinct_pending_signers() {
+        let mut call = call();
+        call.muster = Some((SimTime(65), vec![(PlayerId(0), None), (PlayerId(1), None), (PlayerId(1), Some("busy".into()))]));
+        assert_eq!(observed_outcome(&call, 3, 2), "uncertain");
+        call.muster.as_mut().unwrap().1[2].0 = PlayerId(2);
+        assert_eq!(observed_outcome(&call, 3, 2), "accepted-but-can't-attend-together");
+    }
+
+    #[test]
+    fn dissolution_is_only_before_attempt_when_no_attempt_was_recorded() {
+        let mut call = call();
+        call.formed = Some(EventId(2));
+        call.active_at_end = Some(false);
+        assert_eq!(observed_outcome(&call, 3, 3), "dissolved-before-attempt");
+        call.attempt = Some(EventId(3));
+        assert_eq!(observed_outcome(&call, 3, 3), "attempted");
+    }
+}

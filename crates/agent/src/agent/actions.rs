@@ -55,6 +55,11 @@ pub(super) fn planned_combat_recovery_needed(view: &Deliberation, content: &Cont
 
 pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool { health_emergency(view, content) }
 
+pub(super) fn needs_recovery(view: &Deliberation, content: &Content) -> bool {
+    health_emergency(view, content) || combat_recovery_needed(view, content)
+        || serious_injury_mending(view) && !scouting_the_boss_way(view, content)
+}
+
 // A break constrains legal work before health, promises or leisure can choose it.
 // Collapse prevents walking even when an overlapping wandering course remains active.
 pub(super) fn mandatory_nerve_response(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
@@ -1413,7 +1418,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         acts.push(Act::SetSkillSlot { slot, skill });
     }
     equip_owned_weapon(view, content, &mut acts);
-    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content) || serious_injury_mending(view) && !scouting_the_boss_way(view, content)
+    let needs_rest = needs_recovery(view, content)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
     // Recovery takes the episode, while meals and carried remedies still happen in passing.
     let passing_upkeep = needs_rest || view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some();

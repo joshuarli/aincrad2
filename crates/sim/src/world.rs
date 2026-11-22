@@ -682,12 +682,14 @@ impl World {
             // What a decision records from here on is its own doing: the review's changes, its acts and its episode.
             let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
             let mut diagnostics=self.decision_scratch.take();
-            let (turn,uses,trace,bindable)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
+            let watching=crate::decision_corpus::watching(self,player);
+            let (turn,uses,trace,bindable,observed)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
             let mut projection=self.observe_projection(player,Default::default());
             let mut view=self.borrow_frozen_projection(player,&projection,held);
+            let before_review=watching.then(||crate::decision_corpus::materialize(&view));
             let old_career=view.mind.career;
             let old_intention=view.mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
@@ -757,11 +759,12 @@ impl World {
             let previous_intention=held.intention.recorded();
             let mut view=self.borrow_frozen_projection(player,&projection,held.into_status());
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
+            let observed=before_review.map(|before|(before,crate::decision_corpus::materialize(&view)));
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
             let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(&view,&self.content))}else{false};
             self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
-            (turn,uses,trace,bindable)
+            (turn,uses,trace,bindable,observed)
             });
             self.tallies.merge(&mut diagnostics);
             self.decision_scratch.put(diagnostics);
@@ -772,6 +775,7 @@ impl World {
             }).collect()} else {Vec::new()};
             self.tuning_decision_made(player,bindable);
             let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            if let Some(views)=observed {crate::decision_corpus::record(self,views,&turn,&report);}
             self.count_turn_report(player,&report);
             if report.action_failure.is_none(){self.capture_or_defer_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {

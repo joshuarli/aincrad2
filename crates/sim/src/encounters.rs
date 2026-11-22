@@ -722,6 +722,7 @@ impl World {
                 let boss=meeting.boss.map(|boss|{
                     let prepared=self.boss_preparation(boss,&members);
                     let attempt=self.record_with_decision(crate::receipt::Receipt::BossAttempt {raiders:members.iter().copied().collect(),boss},episode.destination,episode.leader);
+                    crate::decision_corpus::attempt(episode.raid.and_then(|raid|self.raids[raid.index()].muster),attempt);
                     BossContinuation {boss,leader:episode.leader,raid:episode.raid,prepared,attempt}
                 });
                 if meeting.depletes_pool {self.locations[episode.destination.index()].pool-=1;}

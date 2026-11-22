@@ -174,6 +174,7 @@ impl World {
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
         let attempt=self.record_with_decision(Receipt::BossAttempt {raiders:members.iter().copied().collect(),boss:boss.id},location,id);
+        crate::decision_corpus::attempt(raid.and_then(|raid|self.raids[raid.index()].muster),attempt);
         let fight=FightId(self.fight_count);
         let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0,Some(attempt));
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever

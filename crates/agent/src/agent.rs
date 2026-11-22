@@ -335,6 +335,27 @@ pub fn career_reasons(view: &Observation, content: &Content, career: CareerId) -
 pub fn goal_reasons(view: &Observation, content: &Content, goal: &GoalStatus) -> Vec<Reason> { goal_reasons_view(&AgentView::from_observation(view),content,goal) }
 pub fn reply_evidence(view:&Observation,content:&Content,message:MessageId)->(Vec<Reason>,Vec<Reason>) { reply_evidence_view(&AgentView::from_observation(view),content,message) }
 pub fn trace(view: &Observation, content: &Content) -> DecisionTrace { trace_view(&AgentView::from_observation(view),content) }
+pub fn raid_policy_conditions(view: &Observation, content: &Content, boss: BossId, caller: PlayerId) -> (bool, bool, i32, u16) {
+    let view = AgentView::from_observation(view);
+    let deliberation = Deliberation::new(&view, content);
+    (needs_recovery(&deliberation, content), can_propose(&view, content, caller, &Proposal::RaidSignup { boss }), roster::seen(&deliberation, content),
+        level_asked_of(&view, content, &content.bosses[boss.index()]))
+}
+
+pub fn clear_boss_method_blockers(view: &Observation, content: &Content) -> Vec<(MethodId, &'static str, Option<ConsiderationId>)> {
+    let view = AgentView::from_observation(view);
+    let view = Deliberation::new(&view, content);
+    view.mind.goals.iter().filter(|goal| content.runtime.goal_name(goal.kind) == Some(GoalName::ClearBoss))
+        .flat_map(|goal| content.goals[goal.kind.index()].methods.iter().copied().map(move |method| (goal, method)))
+        .filter(|(_, method)| !content.is_retired(*method))
+        .filter_map(|(goal, id)| {
+            let method = &content.methods[id.index()];
+            if let Some((gate, reason)) = method.considerations.iter().find_map(|term| weigh(&view, content, term).refusal.map(|reason| (term.consideration, reason))) {
+                return Some((id, reason.name(), Some(gate)));
+            }
+            bind_method(&view, content, goal, id, 0).is_none().then(|| (id, view.binding_refusal.get().unwrap_or(crate::instrumentation::Reason::NoEligibleMethod).name(), None))
+        }).collect()
+}
 pub fn review(view: &Observation, content: &Content) -> MindStatus { review_view(&AgentView::from_observation(view),content) }
 pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, ReviewCause) { review_with_cause_view(&AgentView::from_observation(view),content) }
 pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) { review_with_transitions_view(&AgentView::from_observation(view),content) }

@@ -27,6 +27,7 @@ pub mod memory;
 pub mod cognition_metrics;
 pub mod instrumentation;
 pub mod tuning_trace;
+pub mod decision_corpus;
 pub mod lifecycle;
 pub mod guilds;
 mod guild_admin;
