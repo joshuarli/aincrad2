@@ -69,13 +69,14 @@
       "frontier_co_location_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-co-location.json",
       "frontier_attention_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-attention.json",
       "known_caller_attention": {
-        "status": "predeclared-exposure-probe-only",
+        "status": "not-admitted-at-necessary-contact-and-attendance-gate",
         "mechanism": "Give one existing stranger slot to a physically settled caller at the remembered hub when the eligible prospect already truthfully recalls the same caller's upcoming meeting and is settled there. Replace, do not expand, the stranger quota; never displace required peers. Do not add meeting facts, bypass travel, or change signup, consent or recovery.",
         "evaluator_gate": "Require an observed, informed, eligible and available prospect wake at the hub with the settled caller omitted, an ordinary signup act on replay with the narrowly substituted truthful perception, and a supported organizer reply/attendance interval including two other attendees. Distinguish exact production rows from conditional overlays and unknown order or physical presence. Check earlier-floor comparables before admission.",
         "native_useful_effect": "At least one additional third signature with a floor-22 muster and same-raid attempt, at most one floor lost in either seed by day 150, and no pace, mortality, determinism or invariant regression. Freeze clean current main only following evaluator admission."
       },
-      "next_action": "Run the clean-main bounded seed-603 replay from retained floor 21, with one worker and a 22 GiB zero-swap cap. Inspect exact wakes and resources before admitting any mechanic. Attempt 601 only after 603 and if budget permits.",
-      "next_command": ["worldlab", "policy-capture-frontier", "--historical", "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603", "22", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603"],
+      "dense_capture_verdict": "Both bounded captures and exact replay complete. Seed 603 did not clear floor 22 in 15 days; seed 601 cleared it and matched the retained endpoint hash. Known-caller attention did not clear the necessary gate. No gameplay candidate, fresh control freeze or paired native diagnostic queued.",
+      "next_action": "Using the completed dense corpus, separate thin roster windows from known contact and attendance failures across seed 603's repeated one-attendee Lakecoil calls and compare with the successful 601 call. Do not reopen the prior arms or queue native until a distinct mechanism clears the evaluator gate.",
+      "next_command": ["python3", "-m", "json.tool", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603.eval.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],
