@@ -426,5 +426,8 @@ crates/worldlab/src/report -o runs/refN/h.html`.
 ### Worktree builds
 
 Keep Cargo targets local to each worktree; a shared `CARGO_TARGET_DIR` makes builds interfere.
+`make clean` removes local Cargo output. Use `make clean-runs` separately to
+remove simulation runs and batches.
+
 `make clean-incremental` removes incremental caches while keeping built binaries. Run
 `cargo clean --profile iteration-test` to remove the iteration test artifacts.
