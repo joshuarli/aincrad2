@@ -1,6 +1,6 @@
 use std::{cell::RefCell, collections::{BTreeMap, BTreeSet}};
 
-use a2_base::{SimTime, ids::{CommitmentId, EventId, PlayerId}};
+use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, PlayerId}};
 use a2_protocol::{Observation, Proposal, Turn, TurnReport};
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +31,8 @@ struct Capture {
     cap: usize,
     per_player: usize,
     per_hour: usize,
+    dense: Option<BossId>,
+    overflow: bool,
     focus: BTreeSet<PlayerId>,
     hours: BTreeMap<u32, usize>,
     counts: BTreeMap<PlayerId, usize>,
@@ -48,6 +50,16 @@ impl Drop for ClearCapture {
 }
 
 pub fn capture(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_level: u8, cap: usize, per_player: usize, focus: BTreeSet<PlayerId>) -> Result<ReplayInputs, &'static str> {
+    capture_window(world, from, until, floor, min_level, cap, per_player, focus, None)
+}
+
+pub fn capture_frontier(world: &mut World, until: SimTime, boss: BossId, cap: usize) -> Result<ReplayInputs, &'static str> {
+    let floor = world.content.runtime.floor_of(world.content.bosses[boss.index()].location);
+    let min_level = u8::try_from(world.content.bosses[boss.index()].raid_min_level).map_err(|_| "invalid frontier level")?;
+    capture_window(world, world.time, until, floor, min_level, cap, cap, BTreeSet::new(), Some(boss))
+}
+
+fn capture_window(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_level: u8, cap: usize, per_player: usize, focus: BTreeSet<PlayerId>, dense: Option<BossId>) -> Result<ReplayInputs, &'static str> {
     if world.barrier_enabled() || world.pending_decision().is_some() { return Err("decision capture requires a native serial world"); }
     if world.time > from || from >= until || cap == 0 || per_player == 0 { return Err("invalid capture bounds"); }
     ACTIVE.with(|active| {
@@ -58,20 +70,32 @@ pub fn capture(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_
             let Proposal::RaidSignup { boss } = call.proposal else { return None; };
             (world.content.runtime.floor_of(world.content.bosses[boss.index()].location)==floor).then_some(call.id)
         }).collect();
-        *active = Some(Capture { floor, min_level, from, cap, per_player, per_hour: cap.div_ceil(buckets), focus, hours: BTreeMap::new(),
+        *active = Some(Capture { floor, min_level, from, cap, per_player, per_hour: cap.div_ceil(buckets), dense, overflow: false, focus, hours: BTreeMap::new(),
             counts: BTreeMap::new(), observed: ReplayInputs {open_calls, ..ReplayInputs::default()} });
         Ok(())
     })?;
     let clear = ClearCapture;
-    world.run_until(until);
-    let results = ACTIVE.with(|active| active.borrow_mut().take().expect("capture active").observed);
+    if dense.is_some() { world.run_until_floor_falls(until); } else { world.run_until(until); }
+    let results = ACTIVE.with(|active| active.borrow_mut().take().expect("capture active"));
     drop(clear);
-    Ok(results)
+    if results.overflow { return Err("dense capture row limit exceeded; reduce the window"); }
+    Ok(results.observed)
 }
 
 pub(crate) fn watching(world: &World, player: PlayerId) -> bool {
-    ACTIVE.with(|active| active.borrow().as_ref().is_some_and(|capture| {
+    ACTIVE.with(|active| active.borrow_mut().as_mut().is_some_and(|capture| {
         let person = &world.players[player.index()];
+        if let Some(boss) = capture.dense {
+            let selected = (person.body.level >= capture.min_level && world.content.runtime.floor_of(person.body.location) == capture.floor) ||
+                person.standing.commitments.iter().any(|id| {
+                world.standing.commitments.is_pending(id.index()) == Some(true) &&
+                    world.standing.commitments.get(id.index()).is_some_and(|c|
+                        c.created_by == player && c.proposal == (Proposal::RaidSignup { boss }) &&
+                        c.phase == crate::state::CPhase::Open && world.time < c.window.end)
+            });
+            if selected && capture.observed.decisions.len() == capture.cap { capture.overflow = true; }
+            return selected && !capture.overflow;
+        }
         if world.time < capture.from || capture.observed.decisions.len() >= capture.cap { return false; }
         if capture.counts.get(&player).copied().unwrap_or(0) >= capture.per_player { return false; }
         if !capture.focus.is_empty() { return capture.focus.contains(&player); }

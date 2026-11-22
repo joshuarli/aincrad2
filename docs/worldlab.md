@@ -59,6 +59,14 @@ retained daily snapshot, a different replay hash fails capture.
 Use `--players` to sample only known callers, signers, and prospects across floors;
 otherwise capture spreads a capped sample over the target floor and its neighbors.
 
+`worldlab policy-capture-frontier --historical RUN FLOOR NEW-OUTPUT-DIR` starts at the retained
+preceding floor clear. It writes six-hour JSON corpora through the frontier clear or 15 simulated days,
+whichever comes first. Each shard captures all native decision wakes on the frontier at the authored level
+minimum or above, plus wakes of organizers of live calls for its boss. It fails rather than silently sampling
+if a shard exceeds 768 decisions. This is an explicit checkpoint replay, not a matched current-main control:
+the seed's saved executable need not be the capture executable. The final shard is bounded by resolution or
+the time limit; a missing success line means the preceding shards are only partial evidence.
+
 `worldlab policy-eval --control MAIN-BUNDLE CORPUS RUN/release [--tuning VARIANT-RELEASE | --notice local|previous-gate]` applies the production
 agent to the frozen inputs; build the command with a code arm to test changes to the agent itself.
 Run from the campaign Git checkout with an updated `origin/main` ref. Create `MAIN-BUNDLE`

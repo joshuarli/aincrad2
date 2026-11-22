@@ -3,7 +3,7 @@ use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, 
 use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, LocationId, PlayerId}};
 use a2_content::{Content, runtime::{ChronicleName, FactName}};
 use a2_protocol::{Act, Action, CommitmentState, Observation, ObligationDuty, ObligationState, Proposal, Turn, Window};
-use a2_sim::{agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{BreakReason, CPhase, OStatus}, world::hex};
+use a2_sim::{World, agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{BreakReason, CPhase, OStatus}, world::hex};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -41,6 +41,8 @@ pub fn cli(args: &[OsString]) -> Result<()> {
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
                 floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref())
         },
+        (Some("policy-capture-frontier"), [run, floor, out]) if control.is_none() =>
+            capture_frontier(Path::new(run), floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
         (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, control.as_ref()),
         (Some("policy-eval"), [corpus, release, flag, tuning]) if flag == "--tuning" =>
             evaluate(Path::new(corpus), Path::new(release), Some(Path::new(tuning)), None, control.as_ref()),
@@ -188,6 +190,31 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
     let chronicle_start = world.chronicle.len();
     if focus_players.iter().any(|p| p.index() >= world.players.len()) { return Err("focused player outside saved population".into()); }
     let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player, focus_players.clone())?;
+    if world.time.0 != until || observed.decisions.is_empty() { return Err("capture did not reach its boundary with any decisions".into()); }
+    world.validate_invariants()?;
+    let endpoint = hex(&world.hash());
+    let (calls, rows) = captured_window(&world, observed, chronicle_start, from, floor)?;
+    let content = hex(&world.content_fp);
+    let battle = hex(&world.battle_fp);
+    drop(world);
+    let verified_saved_endpoint = if until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
+        run.join(format!("snapshots/d{:03}.bin", until / a2_base::time::MINUTES_PER_DAY)).is_file() {
+        let expected = storage::restore_day_for_timing(run, until / a2_base::time::MINUTES_PER_DAY)?.hash();
+        if hex(&expected) != endpoint { return Err("capture did not reproduce archived endpoint".into()); }
+        true
+    } else { false };
+    let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
+        saved_executable: meta.code, capture_executable, content, battle,
+        checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
+        floor, cap, per_player, focus_players, calls, rows };
+    write_corpus(out, &corpus)?;
+    println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
+        corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
+    Ok(())
+}
+
+fn captured_window(world: &World, observed: a2_sim::decision_corpus::ReplayInputs, chronicle_start: usize, from: u32, floor: u8) -> Result<(Vec<Call>, Vec<Row>)> {
+    let until = world.time.0;
     let mut candidate_calls: BTreeSet<_> = observed.open_calls.into_iter().collect();
     let rows = observed.decisions.into_iter().map(|input| -> Result<Row> {
             if agent::decide(&input.before_decide, &world.content) != input.chosen {
@@ -196,9 +223,6 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
             let baseline = agent::trace(&input.before_decide, &world.content);
             Ok(Row { input, baseline })
         }).collect::<Result<Vec<_>>>()?;
-    if world.time.0 != until || rows.is_empty() { return Err("capture did not reach its boundary with any decisions".into()); }
-    world.validate_invariants()?;
-    let endpoint = hex(&world.hash());
     let mut formed = BTreeMap::new();
     for event in world.chronicle.resident_from(chronicle_start) {
         let Some(id) = event.commitment else { continue; };
@@ -209,7 +233,7 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         }
     }
     let mut requests = BTreeMap::<_, Vec<_>>::new();
-    for message in &world.standing.messages {
+    for message in world.standing.messages.iter().filter(|_| !candidate_calls.is_empty()) {
         if candidate_calls.contains(&message.commitment) {
             requests.entry(message.commitment).or_default().push((message.from, message.created));
         }
@@ -231,26 +255,79 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
             requests: requests.remove(&id).unwrap_or_default(), formed, active_at_end, attempt, muster });
     }
     calls.sort_by_key(|call| call.id);
-    let content = hex(&world.content_fp);
-    let battle = hex(&world.battle_fp);
-    drop(world);
-    let verified_saved_endpoint = if until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
-        run.join(format!("snapshots/d{:03}.bin", until / a2_base::time::MINUTES_PER_DAY)).is_file() {
-        let expected = storage::restore_day_for_timing(run, until / a2_base::time::MINUTES_PER_DAY)?.hash();
-        if hex(&expected) != endpoint { return Err("capture did not reproduce archived endpoint".into()); }
-        true
-    } else { false };
-    let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
-        saved_executable: meta.code, capture_executable, content, battle,
-        checkpoint: checkpoint_hash, endpoint, verified_saved_endpoint, from: SimTime(from), until: SimTime(until),
-        floor, cap, per_player, focus_players, calls, rows };
+    Ok((calls, rows))
+}
+
+fn capture_frontier(run: &Path, floor: u8, out: &Path) -> Result<()> {
+    const STEP: u32 = 360;
+    const DAYS: u32 = 15;
+    let previous = floor.checked_sub(1).ok_or("invalid frontier floor")?;
+    let meta = storage::retained_meta(run)?;
+    let mut world = storage::restore_floor_for_timing(run, previous)?;
+    let capture_executable = storage::code_identity()?;
+    let mut checkpoint = hex(&world.hash());
+    if world.seed != meta.seed || world.players.len() != meta.players as usize ||
+        hex(&world.content_fp) != meta.content_fingerprint || hex(&world.battle_fp) != meta.battle_fingerprint ||
+        !storage::read_inputs(&run.join("inputs.log"))?.is_empty() ||
+        !meta.floors.iter().any(|f| f.floor == previous && f.minute == world.time.0 && f.hash == checkpoint) {
+        return Err("frontier capture requires a matching input-free retained floor checkpoint".into());
+    }
+    let (target, boss) = world.content.floors.iter().filter_map(|f| f.boss.map(|boss| (f.number, boss)))
+        .find(|&(_, boss)| world.bosses[boss.index()].fallen.is_none()).ok_or("no uncleared floor boss")?;
+    if floor != target { return Err("requested floor is not the checkpoint frontier".into()); }
+    let end = world.time.0.checked_add(DAYS * a2_base::time::MINUTES_PER_DAY).ok_or("frontier capture time overflow")?;
+    fs::create_dir(out)?;
+    let (mut total, mut shards) = (0, 0);
+    while world.time.0 < end && world.bosses[boss.index()].fallen.is_none() && world.ended.is_none() {
+        let from = world.time;
+        let chronicle_start = world.chronicle.len();
+        let observed = a2_sim::decision_corpus::capture_frontier(&mut world, SimTime(end.min(from.0 + STEP)), boss, MAX_ROWS)?;
+        world.validate_invariants()?;
+        let (calls, rows) = captured_window(&world, observed, chronicle_start, from.0, floor)?;
+        let endpoint = hex(&world.hash());
+        let corpus = Corpus { format: FORMAT, protocol: a2_protocol::PROTOCOL_VERSION, seed: meta.seed,
+            saved_executable: meta.code.clone(), capture_executable: capture_executable.clone(),
+            content: hex(&world.content_fp), battle: hex(&world.battle_fp), checkpoint,
+            endpoint: endpoint.clone(), verified_saved_endpoint: false, from, until: world.time,
+            floor, cap: MAX_ROWS, per_player: MAX_ROWS, focus_players: BTreeSet::new(), calls, rows };
+        write_corpus(&out.join(format!("{:06}.json", from.0)), &corpus)?;
+        total += corpus.rows.len();
+        shards += 1;
+        checkpoint = endpoint;
+    }
+    println!("seed {} floor {}: {total} decisions in {shards} shards; end minute {}; floor fell: {}; endpoint: {checkpoint}",
+        meta.seed, floor, world.time.0, world.bosses[boss.index()].fallen.is_some());
+    Ok(())
+}
+
+fn write_corpus(out: &Path, corpus: &Corpus) -> Result<()> {
     let file = fs::OpenOptions::new().write(true).create_new(true).open(out)?;
     let mut writer = BufWriter::new(file);
-    serde_json::to_writer(&mut writer, &corpus)?;
+    serde_json::to_writer(&mut writer, corpus)?;
     writer.flush()?;
-    println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
-        corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
     Ok(())
+}
+
+#[cfg(test)]
+#[test]
+fn dense_frontier_capture_preserves_world_and_refuses_to_sample() {
+    let mut content = crate::test_support::content().clone();
+    content.population.count = 4;
+    let boss = content.floors[0].boss.unwrap();
+    let level = u8::try_from(content.bosses[boss.index()].raid_min_level).unwrap();
+    let battle = a2_battle::BattlePack::default();
+    let mut control = World::new(&content, &battle, 1);
+    for player in &mut control.players { player.body.level = level; }
+    let mut captured = control.clone();
+    let mut insufficient = control.clone();
+    let until = SimTime(1);
+    control.run_until_floor_falls(until);
+    let rows = a2_sim::decision_corpus::capture_frontier(&mut captured, until, boss, MAX_ROWS).unwrap().decisions;
+    assert!(rows.len() > 1);
+    assert_eq!(captured.hash(), control.hash());
+    assert_eq!(a2_sim::decision_corpus::capture_frontier(&mut insufficient, until, boss, 1).err(),
+        Some("dense capture row limit exceeded; reduce the window"));
+    assert_eq!(insufficient.hash(), control.hash());
 }
 
 fn knows_call(view: &Observation, content: &Content, call: &Call) -> bool {

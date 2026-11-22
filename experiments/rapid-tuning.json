@@ -67,8 +67,15 @@
         "native_budget": {"seeds": [601, 603], "workers": 1, "memory_max_bytes": 23622320128, "swap_max_bytes": 0, "peak_rss_includes_metrics": true}
       },
       "frontier_co_location_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-co-location.json",
-      "next_action": "No native work is queued. An additional geometry mechanism needs a retained production wake with a truthful, timely, non-recovery recruiting and consent opportunity. Separate lever estimates need source-bound data with independent variation in frontier supply and usable contact, including the missing earlier-floor windows. Do not resimulate missing days just to fill the table, reuse the contaminated model fit, or reopen rejected arms. Freeze the then-current origin/main only for an evaluator-admitted arm.",
-      "next_command": null,
+      "frontier_attention_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-attention.json",
+      "known_caller_attention": {
+        "status": "predeclared-exposure-probe-only",
+        "mechanism": "Give one existing stranger slot to a physically settled caller at the remembered hub when the eligible prospect already truthfully recalls the same caller's upcoming meeting and is settled there. Replace, do not expand, the stranger quota; never displace required peers. Do not add meeting facts, bypass travel, or change signup, consent or recovery.",
+        "evaluator_gate": "Require an observed, informed, eligible and available prospect wake at the hub with the settled caller omitted, an ordinary signup act on replay with the narrowly substituted truthful perception, and a supported organizer reply/attendance interval including two other attendees. Distinguish exact production rows from conditional overlays and unknown order or physical presence. Check earlier-floor comparables before admission.",
+        "native_useful_effect": "At least one additional third signature with a floor-22 muster and same-raid attempt, at most one floor lost in either seed by day 150, and no pace, mortality, determinism or invariant regression. Freeze clean current main only following evaluator admission."
+      },
+      "next_action": "Run the clean-main bounded seed-603 replay from retained floor 21, with one worker and a 22 GiB zero-swap cap. Inspect exact wakes and resources before admitting any mechanic. Attempt 601 only after 603 and if budget permits.",
+      "next_command": ["worldlab", "policy-capture-frontier", "--historical", "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603", "22", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],
