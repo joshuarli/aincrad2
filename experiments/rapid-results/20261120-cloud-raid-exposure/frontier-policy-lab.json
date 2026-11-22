@@ -37,6 +37,39 @@
     "peak_kib":453444,
     "verdict":"No effect on this fixture; uncertain outside it. Not promoted and not a candidate-wide rejection."
   },
+  "evaluator_gate": {
+    "artifact_prefix": "gate.",
+    "added_fixtures": [
+      {"name":"s601-22-early","minutes":[117000,118440],"decisions":548,"capture_wall":"1:07.59","capture_peak_kib":7337388},
+      {"name":"s601-22-late","minutes":[120720,121680],"decisions":378,"capture_wall":"1:20.55","capture_peak_kib":7343440},
+      {"name":"s603-22-open","minutes":[159550,160440],"decisions":441,"capture_wall":"1:55.42","capture_peak_kib":10104936}
+    ],
+    "temporal": {
+      "bound": "At each sampled decision wake, apply the known-route travel time, level ask, perceived contact, recovery, grouping, and proposal gate together. Signature, recorded proposal and scheduled stay are distinct evidence. Per-player wakes and actual resolver assessments are in gate.local.<fixture>.eval.json.",
+      "s601": [
+        {"call":1105741,"signers":2,"attendees":2,"classification":"uncertain","supported_bottleneck":"The third signature did not materialize. Player 1803 requested at 117488; both players were at the meeting hub, but the organizer's active-call reply did not perceive 1803 and rejected the request with utility 4111. Player 5399 could arrive at 118180 for 118203 and perceived contact, but made no signup at that wake. Neither bound supplies an accepted third duty.","reply_message":1100029},
+        {"call":1113683,"signers":2,"attendees":2,"classification":"uncertain","supported_bottleneck":"No sampled additional recruit passed all same-wake checks. The signers both attended; the missing third signature was not a no-show."},
+        {"call":1115836,"signers":1,"attendees":1,"classification":"uncertain","supported_bottleneck":"Only the organizer signed and attended. No signup request or additional same-wake recruit passed all checks."},
+        {"call":1131403,"signers":1,"attendees":0,"classification":"void before muster; third-player feasibility uncertain","supported_bottleneck":"The saved join records the organizer duty void at 120363, before the 120854 advertised start. This call did not form and subsequently dissolve."}
+      ],
+      "s603": {
+        "call":1497714,"meeting_start":160291,"muster":160351,
+        "observed_classification":"accepted-but-cannot-attend-together",
+        "third_player_classification":"uncertain",
+        "signers_busy":[8051,11],
+        "candidate_columns":["player","free_at","travel_minutes","earliest_arrival","knows_call","perceives_contact","level","level_asked","signed"],
+        "sampled_timely_wakes":[[3118,159571,0,159571,false,false,27,25,false],[7685,159721,0,159721,true,false,25,25,false],[9312,159725,0,159725,true,false,26,25,false]],
+        "limit":"The three listed wakes pass known-route arrival and level but lack perceived contact; no sampled third recruit passes the combined checks. Both actual signers were busy at muster. Neither observation excludes an uncaptured contact or a different future activity."
+      }
+    },
+    "notice_overlays": {
+      "fixtures":["s601-22-early","s601-22","s601-22-late","s603-22-open"],
+      "columns":["placement","exposed_wake_rows","distinct_exposed_wakes_by_seed_player_minute","distinct_exposed_calls","changed_turns","new_signups"],
+      "results":[["local",129,85,6,0,0],["previous-gate",11,11,5,0,0]],
+      "verdict":"Conditional: assuming the added facts were read and recalled and a new signup offer passes cooldown, neither overlay changes a sampled turn. No claim about unobserved wakes, organizer response, or a full board mechanism's effects."
+    },
+    "gate_verdict":"No ranked candidate yet. The board overlays and threshold probe change no sampled turn; the historical relay adds tells but no evidenced new signup or joint availability. No paired native diagnostic authorized by this evidence."
+  },
   "resource_comparison": {
     "optimized_build_wall":"4:20.31",
     "optimized_build_peak_kib":1693944,
