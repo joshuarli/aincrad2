@@ -99,6 +99,9 @@ plausible local effect.
 It counts level-eligible floor and hub populations, settled company during open signup, and reciprocal company
 in the production observations at that exact checkpoint. These are point samples, not whole-day coverage or
 evidence that both people woke there. Successful formation and attempt receipts come from the saved chronicle.
+Each frontier row's `occupation_census` lists qualified prospects other than the caller for each open
+field-boss or floor-lord call. Career, active signup goal access, held meeting facts, and contact come from the
+prospect's observation; physical floor, level, and travel state are checkpoint measurements.
 
 `worldlab policy-supply --historical RUN` reads the retained tuning trace and checkpoints without advancing
 the simulation. Daily counts use the floor-22 boss's authored level gate and include the three levels below

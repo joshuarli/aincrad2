@@ -108,14 +108,15 @@
         "call_trace": "All four call 1527029 prospects' wakes passed contact, level and general proposal checks. Both held Scout goals without join-raid; occupation-frontliner excluded the storylet before scoring. Mandatory rest was false on all four; urgent wound treatment preempted one episode."
       },
       "occupation_signup_probe": {
-        "status": "predeclared; census and historical evaluator pending; no native run queued",
+        "status": "not admitted; archived on devin/1795371738-qualified-raid-signup; no native run queued",
+        "evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/occupation-signup.json",
         "mechanism": "Open the existing join-announced-raid storylet to non-frontliners who meet the offered boss's subjective level ask and pass the ordinary proposal, applicable-boss, call belief, contact, route and timing checks. Keep frontliner matching, ordinary offer priority, recovery, consent, attendance, and muster unchanged. No new goal, no organization permission, no new information, and no retired field-fall patch.",
         "evaluator_gate": "Replay 603's 314 late wakes, 601's floor 20–22 corpora, and available one-attendee call windows. Count exact turn changes separately from changes after regenerating signup opportunities with the captured view and no unobserved cooldown. Require at least one live 603 call with new signup turns and a supported path to three signers and three available attendees; requests are not consent or attendance.",
         "native_useful_effect": "Seed 603 clears floor 22 during the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus control.",
         "earlier_floor_bound": "At most one floor lost per seed by day 150; preserve existing mortality, replay and invariants.",
         "native_plan": "Only after evaluator admission, freeze then-current main; serial paired 601/603 from the retained floor-20/21 checkpoints for about 15 simulated days, one job and worker, 22 GiB, zero swap, peak RSS including metric extraction. Proceed to day 150 only after the useful-effect gate."
       },
-      "next_action": "Finish the qualified occupation census on the 601/603 retained floor-20–22 enrollments, keeping checkpoint and captured knowledge/contact denominators separate, then evaluator-gate the signup-storylet-only probe. Do not revive the rejected broad Clear Boss career expansion.",
+      "next_action": "Separate signup offer availability from request selection on retained informed, contactable non-frontliner wakes. The occupation-only storylet arm exposed two offers for one person, zero requests, and no supported third signer or attendee; it stays archived. Do not revive the broad Clear Boss career expansion or queue native work on this evidence.",
       "next_command": ["jq", "-c", ".rows[].input | select(.minute == 162641 or .minute == 162686 or .minute == 162780 or .minute == 162810) | select(.before_decide.self.id == 1268 or .before_decide.self.id == 7685) | [.minute, .before_decide.self.id, .before_decide.mind.career, .before_decide.mind.goals, .chosen.action]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603/162530.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",

@@ -1,0 +1,90 @@
+{
+  "source_main": "2277651d35e2682858563366e00606b91cffba36",
+  "predeclaration": "ff91800da",
+  "question": "Do qualified non-frontliners at the frontier encounter a live call that neither authored signup lane offers them?",
+  "design": {
+    "status": "Current storylet and goal access are intentionally authored, not a defect. No reviewed design contract forbids non-frontliners from joining a raid.",
+    "quotes": {
+      "docs/agents.md §4": "A career is the agent's own chosen strategy for surviving and mattering in the death game, not a role the content assigns.",
+      "docs/STORYLETS.md": "| `join-announced-raid` | `occupation-frontliner`, `knows-boss` | `known-raid-organizer`, trustworthy | propose a raid sign-up, window two days |",
+      "docs/knowledge-and-social.md": "A signup needs sufficiently confident time and location facts for the same organizer, a conversation channel to them, and a held route arriving before the start (equally early calls prefer the lower location ID, then the lower organizer ID).",
+      "docs/BALANCE.md": "of 201 calls, one mustered and none reached the room, and signup candidates refused mostly on an unknown meeting and then utility.",
+      "docs/DECISIONS.md D230": "Keeping a raid sign-up now also counts the priority of the person's boss-defeat goal.",
+      "docs/ROADMAP.md": "Two qualified scouts stand at the open call but their careers do not offer Clear Boss; adding that goal to scouts was rejected above."
+    },
+    "authored_content": "`join-raid` serves only Clear Boss. Scout has Discover and Sell Knowledge. The signup-storylet trial does not add a goal, alter organizing, override the existing known-boss target, or retry the rejected career expansion."
+  },
+  "census": {
+    "scope": "Alive players at the current frontier's body location meeting each boss's authored minimum level during sampled pre-muster enrollment. Excludes that call's organizer. Includes field bosses. Occupation-blocked means neither Frontliner nor holder of an active goal offering join-raid; opportunity access is not consent, readiness, or attendance. Matching held call facts and prospect-side perceived or friend contact must coexist at the same observation. Zero sampled enrollment rows do not mean no calls ran.",
+    "columns": ["seed", "floor", "qualified_distinct_people", "frontliner_distinct_people", "occupation_blocked_distinct_people", "blocked_informed_contact_distinct_people", "qualified_prospect_call_pairs", "frontliner_pairs", "blocked_pairs", "blocked_informed_contact_pairs", "qualified_pair_observations", "frontliner_pair_observations", "blocked_pair_observations", "blocked_informed_contact_pair_observations"],
+    "capture_rows": [
+      [601, 20, 18, 18, 0, 0, 39, 39, 0, 0, 101, 101, 0, 0],
+      [601, 21, 8, 8, 0, 0, 38, 38, 0, 0, 204, 204, 0, 0],
+      [601, 22, 7, 7, 0, 0, 25, 25, 0, 0, 167, 167, 0, 0],
+      [603, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [603, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [603, 22, 7, 3, 4, 3, 31, 10, 21, 3, 187, 68, 119, 5]
+    ],
+    "checkpoint_rows": [
+      [601, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [601, 21, 13, 13, 0, 0, 41, 41, 0, 0, 41, 41, 0, 0],
+      [601, 22, 5, 5, 0, 0, 10, 10, 0, 0, 10, 10, 0, 0],
+      [603, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [603, 21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      [603, 22, 4, 0, 4, 1, 4, 0, 4, 1, 4, 0, 4, 1]
+    ],
+    "checkpoint_coverage_columns": ["seed", "floor", "points", "points_with_open_calls", "distinct_open_calls"],
+    "checkpoint_coverage": [[601, 20, 1, 0, 0], [601, 21, 7, 4, 6], [601, 22, 4, 3, 3], [603, 20, 1, 0, 0], [603, 21, 1, 0, 0], [603, 22, 6, 3, 3]],
+    "capture_documents": {"601": 22, "603": 67},
+    "capture_coverage": "Production capture wakes from 73 dense shards plus retained named saved-run corpora, de-duplicated by minute and identical before/after-review observations and chosen turn. Floor enrollment is bounded by saved clear minutes. Capture samples are not population counts and cannot be added to checkpoint counts. No non-frontliner had join method goal access in the measured rows.",
+    "blocked_informed_contact_columns": ["source", "seed", "floor", "call", "player", "minute", "level"],
+    "blocked_informed_contact": [
+      ["wake", 603, 22, 1527029, 7685, 162641, 27],
+      ["wake", 603, 22, 1527029, 7685, 162686, 27],
+      ["wake", 603, 22, 1527029, 1268, 162780, 26],
+      ["wake", 603, 22, 1527029, 1268, 162810, 26],
+      ["wake", 603, 22, 1618972, 5348, 172110, 26],
+      ["checkpoint", 603, 22, 1896937, 6748, 201600, null]
+    ],
+    "checkpoints": {
+      "method": "worldlab policy-co-location --historical RUN, serial, A2_WORKERS=1, 22 GiB virtual-memory cap, zero swap; no world advancement.",
+      "601": {"run": "raid-signatures-s601-baseline/batch/s601", "wall_time": "1:06.17", "peak_rss_kib": 7445180, "exit": 0},
+      "603": {"run": "frontier-release-saved-603/batch/s603", "wall_time": "1:41.11", "peak_rss_kib": 10220024, "exit": 0}
+    },
+    "local_artifact_root": "/home/ubuntu/aincrad2-campaign/policy-lab",
+    "local_artifacts": ["occupation-capture-census.json", "occupation-checkpoint-summary.json", "occupation-checkpoints.s601.json", "occupation-checkpoints.s603.json"]
+  },
+  "evaluator": {
+    "status": "not admitted",
+    "archive_branch": "devin/1795371738-qualified-raid-signup",
+    "archive_commit": "315445239be725ab5ea8acb7841e3aa2b2c8bb0e",
+    "evaluator_executable": "f99d265928b3dd3c70e9321c76a6be805f64662f83a211d27ed6868b754e21cc",
+    "mechanism": "Broaden the existing join-announced-raid matcher to a non-frontliner with sufficient subjective level, no active raid or mandatory recovery, and a legal proposal. Retain the known-boss target, trustworthy contact role, held place/time and timely route, storylet weight, cooldown, consent, and muster rules. No career, goal, training, earlier boss inference, or publication changes.",
+    "exposure": "Exact means decision on the recorded opportunities; review with frozen perception and opportunities was also unchanged. Conditional means regenerate only newly eligible signup offers without cooldown on the frozen post-review view, then run the normal decision. Signatures, availability, and later observations are not resolved.",
+    "totals": {"rows_including_overlaps": 5930, "exact_changed": 0, "frozen_review_changed": 0, "conditional_new_offers": 2, "conditional_changed": 0, "conditional_new_request_wakes": 0, "additional_signatures_supported": 0, "additional_attendees_supported": 0},
+    "corpus_columns": ["corpus", "rows", "new_offers", "changed_turns", "new_signup_requests"],
+    "corpora": {
+      "601": [
+        ["s601-20", 716, 0, 0, 0], ["s601-21", 451, 0, 0, 0], ["s601-22", 687, 0, 0, 0],
+        ["s601-22-early", 548, 0, 0, 0], ["s601-22-late", 378, 0, 0, 0], ["s601-22-focus", 171, 0, 0, 0],
+        ["model-s601-21-control", 582, 0, 0, 0], ["model-s601-22-control", 768, 0, 0, 0],
+        ["13 dense shards", 231, 0, 0, 0]
+      ],
+      "603": [
+        ["late-supply-s603", 314, 0, 0, 0], ["s603-22", 44, 0, 0, 0], ["s603-22-open", 441, 0, 0, 0],
+        ["s603-22-muster-focus", 51, 0, 0, 0], ["s603-22-muster-matched", 46, 0, 0, 0],
+        ["s603-22-muster-aligned", 41, 0, 0, 0], ["neutrality-main.on", 42, 0, 0, 0],
+        ["60 dense shards", 419, 2, 0, 0]
+      ]
+    },
+    "one_attendee_calls": {
+      "601": [1115836],
+      "603": [1516359, 1527029, 1547234, 1558284, 1569119, 1578557, 1589224, 1599841, 1608983, 1639472, 1649381, 1659529, 1676500],
+      "result": "Each had one observed signature and one actual attendee. None reached three signatures or attendees; no replay supplied a new signup request. Call 1527029's two new offers were for the same Scout, player 1268 (162780 and 162810), so even one counterfactual acceptance and attendance would only bring that call to two."
+    },
+    "other_informed_contacts": "Player 7685 at call 1527029 and player 5348 at call 1618972 held The Old Tup as their standing boss, not Lakecoil. The existing known-raid-organizer selector keys to the standing boss and did not expose their Lakecoil call in this candidate. The in-window checkpoint for player 6748 is not a recorded decision.",
+    "receipt": {"wall_time": "0:38.88", "peak_rss_kib": 419156, "exit": 0},
+    "local_artifact": "/home/ubuntu/aincrad2-campaign/policy-lab/occupation-arm-evaluate.json"
+  },
+  "native": {"status": "not run; evaluator did not support a third signup or attendee", "control_frozen": false, "day_150_checked": false}
+}

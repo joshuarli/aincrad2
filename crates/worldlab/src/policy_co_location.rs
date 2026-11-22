@@ -2,7 +2,7 @@ use std::{collections::{BTreeMap, BTreeSet}, fs, path::Path};
 
 use a2_base::ids::{BossId, LocationId, PlayerId};
 use a2_base::time::MINUTES_PER_DAY;
-use a2_content::{FloorDef, runtime::ChronicleName};
+use a2_content::{FloorDef, runtime::{CareerName, ChronicleName}};
 use a2_protocol::{Action, Proposal};
 use a2_sim::{World, state::{CPhase, Player}};
 use serde_json::{Value, json};
@@ -17,6 +17,36 @@ fn company<'a>(organizer: &Player, eligible: &'a [&Player]) -> impl Iterator<Ite
     let at = organizer.body.location;
     let (present, caller) = (settled(organizer), organizer.id);
     eligible.iter().copied().filter(move |p| present && p.id != caller && p.body.location == at && settled(p))
+}
+
+fn occupation_census(world: &World, floor: &FloorDef) -> Vec<Value> {
+    let content = &world.content;
+    let frontliner = content.runtime.career(CareerName::Frontliner);
+    let join = content.methods.iter().find(|method| method.name == "join-raid" && !content.is_retired(method.id)).map(|method| method.id);
+    let mut views = BTreeMap::new();
+    world.standing.commitments.iter().filter_map(|call| {
+        let Proposal::RaidSignup { boss } = call.proposal else { return None; };
+        if call.phase != CPhase::Open || call.created > world.time || world.time >= call.window.start ||
+            content.runtime.floor_of(content.bosses[boss.index()].location) != floor.number { return None; }
+        let entry = super::Call {
+            id: call.id, boss, caller: call.created_by, location: call.location?,
+            opened: call.created, meeting: call.window.clone(), duties: Vec::new(), requests: Vec::new(),
+            formed: None, active_at_end: None, attempt: None, muster: None,
+        };
+        let ask = content.bosses[boss.index()].raid_min_level;
+        let players = world.players.iter().filter(|player| player.id != entry.caller && player.is_alive() &&
+            content.runtime.floor_of(player.body.location) == floor.number && u16::from(player.body.level) >= ask)
+            .map(|player| {
+                let view = views.entry(player.id).or_insert_with(|| world.observe(player.id));
+                let method = join.is_some_and(|id| view.mind.goals.iter().any(|goal|
+                    !content.is_retired(goal.kind) && content.goals[goal.kind.index()].methods.contains(&id)));
+                json!({"player":player.id,"career":view.mind.career,
+                    "frontliner":frontliner.is_some() && view.mind.career == frontliner,"join_method_goal":method,
+                    "held_meeting":super::knows_call(view,content,&entry),"contact":super::contact(view,&entry),
+                    "signed":super::signed(view,&entry),"settled":settled(player),"grouped":view.me.raid.is_some()})
+            }).collect::<Vec<_>>();
+        Some(json!({"call":call.id,"boss":boss,"caller":call.created_by,"ask":ask,"qualified_prospects":players}))
+    }).collect()
 }
 
 fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
@@ -56,7 +86,8 @@ fn floor_row(world: &World, floor: &FloorDef, boss: BossId) -> Value {
     json!({"floor":floor.number,"boss":boss,"level_asked":asked,
         "floor_count":floor.locations.iter().map(|id| counts.get(id).map_or(0, |n| n[0])).sum::<usize>(),
         "floor_settled":floor.locations.iter().map(|id| counts.get(id).map_or(0, |n| n[1])).sum::<usize>(),
-        "world_count":eligible.len(),"hubs":hubs,"co_present_people":co_present.len(),"mutual_people":mutual.len(),"calls":calls})
+        "world_count":eligible.len(),"hubs":hubs,"co_present_people":co_present.len(),"mutual_people":mutual.len(),"calls":calls,
+        "occupation_census":occupation_census(world,floor)})
 }
 
 fn snapshot(label: &str, world: &World) -> Value {
@@ -152,7 +183,11 @@ mod tests {
         assert_eq!(before["floor_count"], 3);
         assert_eq!(before["calls"][0]["present"], json!([1]));
         assert_eq!(before["calls"][0]["mutual"], json!([1]));
+        let qualified = before["occupation_census"][0]["qualified_prospects"].as_array().unwrap();
+        assert_eq!(qualified.iter().map(|row| row["player"].as_u64().unwrap()).collect::<Vec<_>>(), [1,3]);
+        assert!(qualified.iter().all(|row| row["frontliner"] == false && row["join_method_goal"] == false));
         world.time = SimTime(120);
         assert_eq!(floor_row(&world, &floor, boss)["calls"], json!([]));
+        assert_eq!(floor_row(&world, &floor, boss)["occupation_census"], json!([]));
     }
 }
