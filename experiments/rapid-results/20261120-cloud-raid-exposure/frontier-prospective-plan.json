@@ -33,7 +33,8 @@
     "checkpoint": "day:80",
     "minute": 115200,
     "candidate": "combined",
-    "capture": "Run the clean control only through day 80 in the full 35-floor campaign. Recheck the 40 GiB saved-run allowance plus 20 GiB reserve and use the existing one-worker 22 GiB zero-swap pilot. Admit the exact day-80 snapshot only if its frontier is floor 20–22. Do not advance the bootstrap into the forecast window, or substitute a seed or later checkpoint if it misses the floor range. Freeze predictions for both arms before their two-day labels.",
+    "capture": "Run the clean control through day 80 in the full 35-floor campaign. If the day-80 frontier is outside floors 20–22, select the nearest retained eligible day or floor checkpoint in the same save using progression metadata only. If none exists, attempt the predeclared backup seed subject to the same 40 GiB allowance plus 20 GiB reserve and one-worker 22 GiB zero-swap limits. Freeze both arms' forecasts before their label continuations; record any overlap between the chosen window and the existing bootstrap control history, which is not a wholly unexposed fresh window.",
+    "fallback_seed": {"seed":60942,"checkpoint":"day:100"},
     "disk_evidence": "frontier-disk-reclaim.json"
   },
   "pending": "Standalone field-fall and qualified-signup require separate isolated rebuilds with the measurement CLI. No candidate-ranking claim in this first tranche; if there are no discordant pairs, direction accuracy is undefined."
