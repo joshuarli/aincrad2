@@ -58,10 +58,54 @@
     }
   },
   "native": {
-    "status": "admitted by the explicit nonzero-603-turn rule, not yet run",
+    "status": "rejected: no useful effect in the paired 15-day diagnostic",
     "useful_effect": "603 clears floor 22 within the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
     "earlier_floor_bound": "At most one floor lost per seed by day 150.",
-    "resources": "One heavy job with A2_WORKERS=1, 22 GiB cap, zero swap, metric-inclusive peak RSS.",
-    "next": "Freeze a clean current-main control, run matched ~15-day continuations from retained floor-20/21 checkpoints, and only run the day-150 check if the useful-effect gate passes."
+    "day150_status": "Not run because the short useful-effect gate failed. The day-150 bound was not measured.",
+    "useful_effect_result": {"603_floor22_clear": false, "603_added_formations": 0, "603_added_attempts": 0},
+    "control": {"source": "8ce9fd3b4a7a1de122c5d15e67e08f7c1ffb20f6", "executable_blake3": "a2808e69a79cb611b06d94b021ba3a687b33b5a7fe80ac2168b6aa8ae5d57c48", "source_binding": "isolated-main-build"},
+    "archive": {"branch": "devin/1795372227-combined-field-fall-signup", "source": "a7d7bd54ad6ca6f2bfb2f53e08f62afd3efc122e", "executable_blake3": "7cdbecf2850d05179f7018726c63a9807549e71ea094e0423bb2aad219838c93"},
+    "profile": "iteration",
+    "content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+    "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+    "command": "A2_WORKERS=1 worldlab diagnose-from RUN floor:N 15",
+    "resources": {"heavy_jobs": 1, "workers": 1, "memory_max_bytes": 23622320128, "memory_swap_max_bytes": 0, "peak_rss_includes_metric_extraction_and_json_serialization": true},
+    "local_summary": "policy-lab/combined-floor-native/summary.json",
+    "local_summary_sha256": "1eed63f58e47b253b10693c6d13f724f88f24627df0f60d9fc6f55ab0d6a6cec",
+    "pairs": {
+      "603": {
+        "saved_run": "frontier-release-saved-603/batch/s603",
+        "checkpoint_floor": 21,
+        "checkpoint_minute": 157490,
+        "checkpoint_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+        "end_minute": 179090,
+        "end_hash_both_arms": "355c39f06fd0b0b13e9af7401810453bc8fb1c84c0956f9d3384dd89ae944e79",
+        "identical_valid_daily_rows": 15,
+        "control_matched_retained_dense_endpoint": true,
+        "highest_cleared_floor_both_arms": 21,
+        "new_floor_clears_both_arms": {},
+        "starting_frontier_both_arms": {"floor": 22, "passed_signup_requests": 13, "formed_musters": 0, "attempts": 0},
+        "passed_signup_requests_worldwide_both_arms": 16,
+        "deaths_both_arms": 266,
+        "control": {"wall_clock": "11:06.36", "peak_rss_kib": 10109676, "observed_cgroup_peak_bytes": 10394333184, "report_sha256": "4987c1c5c2874100cfe3580544993965cba1c3153eb0a220269b0db5f7a2a5fe"},
+        "candidate": {"wall_clock": "10:49.60", "peak_rss_kib": 10118608, "observed_cgroup_peak_bytes": 10582319104, "report_sha256": "2cb2b4bdccd72d3566be7a402d7a5a9f71b3030382cede99517dd5a739bc3ebc"}
+      },
+      "601": {
+        "saved_run": "raid-signatures-s601-baseline/batch/s601",
+        "checkpoint_floor": 20,
+        "checkpoint_minute": 106990,
+        "checkpoint_hash": "54e9d61013d7b76260aba3e853bcadf6705e77f43d8584682cca3f2bd4a5f5cf",
+        "end_minute": 128590,
+        "end_hash_both_arms": "f9cb190591ae1a8d30bbb4938e2029eae4f88f8013cd50c076a5170b3e35adf5",
+        "identical_valid_daily_rows": 15,
+        "highest_cleared_floor_both_arms": 23,
+        "new_floor_clears_both_arms": {"21": 115733, "22": 120363, "23": 126265},
+        "starting_frontier_both_arms": {"floor": 21, "passed_signup_requests": 14, "formed_musters": 2, "attempts": 1},
+        "passed_signup_requests_worldwide_both_arms": 73,
+        "deaths_both_arms": 305,
+        "control": {"wall_clock": "9:52.40", "peak_rss_kib": 7364916, "observed_cgroup_peak_bytes": 8889761792, "report_sha256": "6dfcf79b5645fa8a7fbf1938c83ec3807a6ab6f6426058e50f6e897ca1e9b7ff"},
+        "candidate": {"wall_clock": "9:29.87", "peak_rss_kib": 7369848, "observed_cgroup_peak_bytes": 7803183104, "report_sha256": "70e1f9fb2fc3582f39e01a61b43f18ebce246e263ec6290ff942934e26352cf6"}
+      }
+    }
   }
 }

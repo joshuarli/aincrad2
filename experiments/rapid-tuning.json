@@ -117,7 +117,7 @@
         "native_plan": "Only after evaluator admission, freeze then-current main; serial paired 601/603 from the retained floor-20/21 checkpoints for about 15 simulated days, one job and worker, 22 GiB, zero swap, peak RSS including metric extraction. Proceed to day 150 only after the useful-effect gate."
       },
       "combined_field_fall_qualified_signup": {
-        "status": "native diagnostic admitted by nonzero 603 turns; not yet run",
+        "status": "rejected and archived: no useful effect in the paired 15-day diagnostic",
         "mechanism": "Combine 6d6ec98e9 (derived field-fall beliefs) and 315445239 (qualified non-Frontliner signup). Neither standalone arm is reopened. The interaction could expose a live frontier call once the actor both deduces required earlier field clears and may use the existing signup storylet.",
         "prior_evidence": "603 had 21 occupation-blocked qualified prospect-call pairs out of 31; 601 had none. The occupation-only arm still evaluated The Old Tup for Scouts 7685 and 5348, and its two offers to Scout 1268 were not selected.",
         "exposure_plan": "Replay all 5,930 historical rows in exact, review-rerun and conditional regenerated-signup modes, including 603 late, 601 floors 20–22 and 14 one-attendee calls. Count new requests and distinguish consent and attendance from opportunity exposure.",
@@ -125,12 +125,13 @@
         "native_useful_effect": "603 clears floor 22 in the paired window, or gains at least two floor-22 formations or at least two floor-22 attempts versus its paired control.",
         "earlier_floor_bound": "At most one floor lost per seed by day 150.",
         "native_plan": "Freeze fresh clean current main and the separate candidate; paired seeds 601 and 603 from retained floor-20/21 checkpoints for about 15 simulated days, one heavy job and worker, 22 GiB, zero swap, peak RSS including metrics. Proceed to day-150 only after the useful-effect gate.",
-        "candidate": "devin/1795372227-combined-field-fall-signup at 21121430d",
+        "candidate": "devin/1795372227-combined-field-fall-signup at a7d7bd54a (evaluator source 21121430d)",
         "evidence": "rapid-results/20261120-cloud-raid-exposure/combined-field-fall-signup.json",
-        "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout."
+        "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout.",
+        "native_result": "Both arms matched all 15 daily hashes in each seed. Starting from exact floor 21 in 603, neither cleared floor 22 or gained a formation or attempt. Starting from exact floor 20 in 601, both cleared floors 21–23 at matching minutes. Peak metric-inclusive RSS was 10,118,608 KiB. The failed useful-effect gate leaves day 150 untested."
       },
-      "next_action": "Freeze fresh clean main and run the combined arm's paired floor-20/21 diagnostic under the 22 GiB cap. Nonzero 603 turn exposure authorizes the run despite zero new signup requests. Keep both standalone arms archived.",
-      "next_command": ["python3", "-B", "experiments/bench.py", "freeze-main", "--source-root", ".", "--profile", "iteration", "--output", "/home/ubuntu/aincrad2-campaign/policy-lab/combined-arm-control"],
+      "next_action": "Keep the combined and both standalone arms archived; do not queue day 150 for this rejection. Before testing another distinct recruitment mechanism, compare the sole 603 exact changed turn's historical provenance with the fixed-window native control.",
+      "next_command": ["jq", "-c", "{source_executable,capture_executable,checkpoint,exact_changes:[.decisions[]|select(.changed)]}", "/home/ubuntu/aincrad2-campaign/policy-lab/combined-arm.603-open.turns.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],
