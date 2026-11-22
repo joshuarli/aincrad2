@@ -105,6 +105,7 @@ Commands:
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate]
   policy-model --control MAIN-BUNDLE <MANIFEST>
   policy-co-location --historical <RUN>  Inspect retained day and floor checkpoints without replaying
+  policy-supply --historical <RUN>  Bound daily level supply and inspect retained floor/activity snapshots
   policy-capture-frontier --historical <RUN> <FLOOR> <NEW-OUTPUT-DIR>
   time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning taking only the tuning and curves of the pack at DIR; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
   stuck <RUN> [--at <DAY>]
@@ -572,7 +573,7 @@ fn main() -> ExitCode {
     match args.first().and_then(|argument|argument.to_str()) {
         Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
-        Some("policy-capture" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        Some("policy-capture" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         _=>{},
     }
     match parse(args) {

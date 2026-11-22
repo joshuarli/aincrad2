@@ -15,6 +15,8 @@ mod notice;
 mod model;
 #[path = "policy_co_location.rs"]
 mod co_location;
+#[path = "policy_supply.rs"]
+mod supply;
 
 use notice::NoticePlacement;
 
@@ -56,6 +58,7 @@ pub fn cli(args: &[OsString]) -> Result<()> {
         }
         (Some("policy-model"), [manifest]) => model::run(Path::new(manifest), control.as_ref().ok_or("policy-model requires a main control")?),
         (Some("policy-co-location"), [run]) if control.is_none() => co_location::run(Path::new(run)),
+        (Some("policy-supply"), [run]) if control.is_none() => supply::run(Path::new(run)),
         _ => Err("invalid policy command arguments; see worldlab help".into()),
     }
 }

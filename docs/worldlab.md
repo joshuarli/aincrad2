@@ -96,6 +96,12 @@ It counts level-eligible floor and hub populations, settled company during open 
 in the production observations at that exact checkpoint. These are point samples, not whole-day coverage or
 evidence that both people woke there. Successful formation and attempt receipts come from the saved chronicle.
 
+`worldlab policy-supply --historical RUN` reads the retained tuning trace and checkpoints without advancing
+the simulation. Daily counts use the floor-22 boss's authored level gate and include the three levels below
+it. XP, deaths and travel arrivals give worldwide and on-frontier supply at midnight. A timed episode must
+cover midnight to give an activity; a travel episode distinguishes origin from destination. Checkpoint points
+add current injuries and held plans.
+
 `worldlab policy-model --control MAIN-BUNDLE MANIFEST` estimates the two-day transition to a newly formed raid
 that attempts the target floor boss. The manifest is a JSON array of objects with `arm`, `corpus`
 and `source_release`, including at least one `control` window using the verified main executable.

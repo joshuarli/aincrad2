@@ -10,13 +10,13 @@ const FORMAT:u32=2;
 const FILE:&str="tuning.bin";
 
 #[derive(Clone,Debug,Serialize,Deserialize)]
-struct InitialPlayer {
-    player:PlayerId,alive:bool,level:u8,location:LocationId,proficiency:Vec<(SkillId,u16)>,
+pub(super) struct InitialPlayer {
+    player:PlayerId,alive:bool,pub(super) level:u8,pub(super) location:LocationId,proficiency:Vec<(SkillId,u16)>,
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
-struct Header {
-    format:u32,seed:u64,code:String,content:[u8;32],battle:[u8;32],initial_minute:u32,
-    initial_hash:[u8;32],players:Vec<InitialPlayer>,
+pub(super) struct Header {
+    format:u32,seed:u64,code:String,content:[u8;32],battle:[u8;32],pub(super) initial_minute:u32,
+    initial_hash:[u8;32],pub(super) players:Vec<InitialPlayer>,
 }
 #[derive(Debug,Serialize,Deserialize)]
 enum Frame {
@@ -91,36 +91,43 @@ fn event_minute(event:&TuningEvent)->u32 {
     event.time().0
 }
 pub(super) fn read(saved:&SavedRun)->Result<Option<Evidence>> {
-    let path=saved.root.join(FILE);if !path.exists() {return Ok(None);}
+    let mut events=Vec::new();
+    Ok(read_samples(&saved.root,&saved.meta,&saved.world,|sample|events.extend(sample))?
+        .map(|(header,progression)|Evidence {header,events,progression}))
+}
+
+pub(super) fn read_samples(root:&Path,meta:&storage::RunMeta,world:&World,mut sample_events:impl FnMut(Vec<TuningEvent>))->Result<Option<(Header,Value)>> {
+    let path=root.join(FILE);if !path.exists() {return Ok(None);}
     let mut file=File::open(&path)?;
     let Some(Frame::Header(header))=frame(&mut file)? else {return Err("tuning evidence has no header".into());};
-    if !matches!(header.format,1|2)||header.seed!=saved.meta.seed||header.code!=saved.meta.code||header.content!=saved.world.content_fp||header.battle!=saved.world.battle_fp||header.players.len()!=saved.world.players.len() {
+    if !matches!(header.format,1|2)||header.seed!=meta.seed||header.code!=meta.code||header.content!=world.content_fp||header.battle!=world.battle_fp||header.players.len()!=world.players.len() {
         return Err("tuning evidence identity differs from saved run".into());
     }
     for (index,player) in header.players.iter().enumerate() {
-        if player.player.index()!=index||player.level==0||player.location.index()>=saved.content.locations.len()||player.proficiency.len()!=saved.content.skills.len()||player.proficiency.iter().enumerate().any(|(index,(skill,points))|skill.index()!=index||*points>1000) {
+        if player.player.index()!=index||player.level==0||player.location.index()>=world.content.locations.len()||player.proficiency.len()!=world.content.skills.len()||player.proficiency.iter().enumerate().any(|(index,(skill,points))|skill.index()!=index||*points>1000) {
             return Err("invalid initial tuning actor state".into());
         }
     }
-    let mut events=Vec::new();let mut through=header.initial_minute;let mut final_record=None;
+    let mut count=0u64;let mut through=header.initial_minute;let mut final_record=None;
     while let Some(record)=frame(&mut file)? {
         if final_record.is_some() {return Err("tuning evidence continues after its final record".into());}
         match record {
             Frame::Header(_)=>return Err("duplicate tuning header".into()),
             Frame::Sample {from_minute,through_minute,events:sample}=>{
-                if from_minute!=through||through_minute<from_minute||through_minute>saved.world.time.0||sample.iter().any(|event|{let minute=event_minute(event);minute<from_minute||minute>through_minute}) {
+                if from_minute!=through||through_minute<from_minute||through_minute>world.time.0||sample.iter().any(|event|{let minute=event_minute(event);minute<from_minute||minute>through_minute}) {
                     return Err("tuning evidence has a gap or invalid event clock".into());
                 }
-                events.extend(sample);through=through_minute;
+                count=count.checked_add(u64::try_from(sample.len())?).ok_or("tuning event count overflow")?;
+                sample_events(sample);through=through_minute;
             },
             Frame::Final {minute,final_hash,event_count,progression}=>{
-                if minute!=through||minute!=saved.world.time.0||final_hash!=saved.world.hash()||event_count!=u64::try_from(events.len())? {return Err("tuning final record differs from saved outcome".into());}
+                if minute!=through||minute!=world.time.0||final_hash!=world.hash()||event_count!=count {return Err("tuning final record differs from saved outcome".into());}
                 final_record=Some(serde_json::from_str(&progression)?);
             },
         }
     }
     let progression=final_record.ok_or("tuning evidence has no completed final record")?;
-    Ok(Some(Evidence {header,events,progression}))
+    Ok(Some((header,progression)))
 }
 
 #[derive(Default)]
