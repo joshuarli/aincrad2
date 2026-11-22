@@ -101,8 +101,14 @@
         "native_plan": "Fresh bound main control and candidate; paired seeds 601 and 603 from the archived floor-20/21 checkpoints for about 15 simulated days, one job and worker at a time, 22 GiB with zero swap, peak RSS including metrics. If useful effect passes, proceed to the day-150 regression check.",
         "status": "not applicable: every field boss in the 35-floor campaign pack is required to reach its own floor lord. No candidate or native run."
       },
-      "next_action": "Trace the four informed, organizer-visible wakes of 1268 and 7685 in call 1527029, the only sampled one-attendee window with two additional qualified players at Coral. Distinguish recovery priority, signup gates, and plan scoring; do not assume organizer consent or attendance.",
-      "next_command": ["jq", "-c", ".rows[].input | select(.minute == 162641 or .minute == 162686 or .minute == 162780 or .minute == 162810) | select(.before_decide.self.id == 1268 or .before_decide.self.id == 7685) | [.minute, .before_decide.self.id, .chosen.action]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603/162530.json"],
+      "field_fall_inference": {
+        "evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/field-fall-inference.json",
+        "archive": "devin/1795371093-field-fall-inference@6d6ec98e9",
+        "status": "not admitted: 246 below-frontier boss targets corrected, zero late turn changes, and no new ascent or frontier exploration in floor-20/21 comparables. No native run.",
+        "call_trace": "All four call 1527029 prospects' wakes passed contact, level and general proposal checks. Both held Scout goals without join-raid; occupation-frontliner excluded the storylet before scoring. Mandatory rest was false on all four; urgent wound treatment preempted one episode."
+      },
+      "next_action": "Census qualified frontliners and non-frontliners during retained 601/603 floor-20–22 enrollment windows, with separate checkpoint and captured knowledge/contact denominators. Read the occupation design before predeclaring a distinct signup-only arm; do not revive the rejected broad Clear Boss career expansion. No native run queued.",
+      "next_command": ["jq", "-c", ".rows[].input | select(.minute == 162641 or .minute == 162686 or .minute == 162780 or .minute == 162810) | select(.before_decide.self.id == 1268 or .before_decide.self.id == 7685) | [.minute, .before_decide.self.id, .before_decide.mind.career, .before_decide.mind.goals, .chosen.action]", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-dense-s603/162530.json"],
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
       "roster_relay_diagnostic_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/one-short-roster-screen.py", "--diagnose"],

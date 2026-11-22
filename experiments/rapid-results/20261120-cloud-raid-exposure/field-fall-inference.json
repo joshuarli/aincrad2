@@ -1,0 +1,52 @@
+{
+  "source": "a21ab7e9c309050b8fb6b9a0154b318cfed68753",
+  "archive_commit": "6d6ec98e9",
+  "archive_branch": "devin/1795371093-field-fall-inference",
+  "mechanism": "At boss-fall belief reads only, a sufficiently confident floor-lord fall implies the field-boss falls without which the content graph cannot reach that lord. Inferred facts are neither saved nor shared.",
+  "mode": "Historical exact decision replay and conditional review with frozen perception; no simulation continuation.",
+  "corpora": [
+    {
+      "seed": 603, "floor": 22, "corpus": "late-supply-s603.corpus.json", "wakes": 314,
+      "baseline_exact_changes": 0, "baseline_review_changes": 0,
+      "candidate_exact_changes": 0, "candidate_review_changes": 0,
+      "below_frontier_target_corrections": {"Causeway Otter": 185, "Lakecoil": 71},
+      "all_target_changes": 256
+    },
+    {
+      "seed": 601, "floor": 20, "corpus": "s601-20.corpus.json", "wakes": 716,
+      "baseline_exact_changes": 0, "baseline_review_changes": 0,
+      "candidate_exact_changes": 5, "candidate_review_changes": 18,
+      "review_directions": {"lower_floor": 13, "instant_acts_only": 5, "ascent": 0, "new_frontier_exploration": 0},
+      "note": "One instant change sets a chart aim for an already-selected floor-20 route; the timed travel remains the same."
+    },
+    {
+      "seed": 601, "floor": 21, "corpus": "s601-21.corpus.json", "wakes": 451,
+      "baseline_exact_changes": 0, "baseline_review_changes": 0,
+      "candidate_exact_changes": 2, "candidate_review_changes": 11,
+      "review_directions": {"lower_floor": 4, "return_to_visited_same_floor_hub": 1, "healing_rest": 3, "instant_acts_only": 3, "ascent": 0, "new_frontier_exploration": 0},
+      "note": "Both exact changes suppress a floor-20 field-boss announcement while preserving the rest episode."
+    }
+  ],
+  "verdict": "Archived: no added ascent or frontier exploration in the exposure check. No fresh control or native diagnostic; useful effect and day-150 bound remain untested.",
+  "call_trace": {
+    "seed": 603, "call": 1527029, "organizer": 8051, "meeting_start": 163201,
+    "capture": "frontier-dense-s603/162530.json",
+    "exact_wakes": 11, "review_matches": 11,
+    "all_four": {
+      "career": "scout", "goals": ["discover", "sell-knowledge"],
+      "level_asked": 25, "knows_live_call": true, "can_contact_organizer": true, "can_propose": true,
+      "travel_minutes": 0, "mandatory_rest": false,
+      "method_gate": "join-raid is not offered by either active goal",
+      "storylet_gate": "join-announced-raid requires occupation-frontliner before offer scoring",
+      "signup_utility": null,
+      "retained_method": "explore-frontier",
+      "retained_utility_terms": {"goal_priority": 1000, "information_gain": 700, "acceptable_risk": 900}
+    },
+    "wakes": [
+      {"player": 7685, "minute": 162641, "level": 27, "curiosity": 651, "utility": 3251, "action": "town treatment took precedence for an open, underdressed hand wound"},
+      {"player": 7685, "minute": 162686, "level": 27, "curiosity": 651, "utility": 3251, "action": "evening leisure"},
+      {"player": 1268, "minute": 162780, "level": 26, "curiosity": 905, "utility": 3505, "action": "crafting"},
+      {"player": 1268, "minute": 162810, "level": 26, "curiosity": 905, "utility": 3505, "action": "travel; also proposed a meal to organizer 8051"}
+    ]
+  }
+}
