@@ -62,7 +62,7 @@ def probability(weights, x):
     return 1 / (1 + math.exp(-score))
 
 
-def fit(rows, names):
+def fit(rows, names, *, penalty=1):
     """Fixed L2 penalty and a Jeffreys-smoothed prior; no tuning on holdouts."""
     prior = (sum(r["observed"] for r in rows) + .5) / (len(rows) + 1)
     weights = [math.log(prior / (1 - prior))] + [0.0] * len(names)
@@ -70,9 +70,9 @@ def fit(rows, names):
         return weights
     data = [(design(r, names), r["observed"]) for r in rows]
     # Upper bound on the Hessian norm of the penalized logistic loss.
-    step = 1 / (1 + .25 * sum(sum(v*v for v in x) for x, _ in data))
+    step = 1 / (penalty + .25 * sum(sum(v*v for v in x) for x, _ in data))
     for _ in range(1200):
-        grad = [weights[0] - math.log(prior / (1 - prior))] + weights[1:]
+        grad = [penalty * (weights[0] - math.log(prior / (1 - prior)))] + [penalty * w for w in weights[1:]]
         for x, actual in data:
             error = probability(weights, x) - actual
             for i, value in enumerate(x):

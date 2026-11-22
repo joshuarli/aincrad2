@@ -79,7 +79,7 @@ def predict(frozen, rows):
     return predictions
 
 
-def validate(predictions, labels):
+def validate(predictions, labels, models=MODELS):
     pairs = {}
     for p in predictions:
         label = labels[p["id"]]
@@ -87,7 +87,7 @@ def validate(predictions, labels):
     if any(sum(p["arm"] == "control" for p in rows) != 1 or len(rows) < 2 for rows in pairs.values()):
         raise ValueError("prospective comparison needs one control and at least one candidate")
     output = {}
-    for model in MODELS:
+    for model in models:
         folds = {}
         for axis in ("all", "held_seed", "held_arm"):
             chosen = [p | {"observed": labels[p["id"]]["observed"]} for p in predictions

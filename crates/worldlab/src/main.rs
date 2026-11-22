@@ -103,6 +103,7 @@ Commands:
   diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated continuation as JSON
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
   policy-prefix --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
+  policy-checkpoint --historical <RUN> <day:N|floor:N> <MINUTE> <MINUTE> <FLOOR> <OUTPUT>
   policy-transition --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
   policy-model --control MAIN-BUNDLE <MANIFEST>
@@ -578,7 +579,7 @@ fn main() -> ExitCode {
     match args.first().and_then(|argument|argument.to_str()) {
         Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
-        Some("policy-capture" | "policy-prefix" | "policy-transition" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         _=>{},
     }
     match parse(args) {

@@ -4,11 +4,33 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from frontier_model import FEATURES
+from frontier_horizon import ZERO, costs, fit_model, require_locked_rows
 from frontier_prospective import MODELS, features, freeze, predict, validate
 from frontier_prospective_run import Campaign
 
 
 class FrontierProspectiveTests(unittest.TestCase):
+    def test_locked_horizon_preserves_checkpoints_and_excludes_native_prefix_inputs_at_zero(self):
+        rows = [dict(id=f"train-{i}", checkpoint=str(i), seed=601, arm="control",
+                     observed=bool(i), prefix_observed=False, features=dict.fromkeys(ZERO, i))
+                for i in range(2)]
+        require_locked_rows(rows, list(reversed(rows)))
+        with self.assertRaisesRegex(ValueError, "published checkpoint"):
+            require_locked_rows(rows, [rows[0], rows[1] | dict(checkpoint="different")])
+        frozen = fit_model(rows, 0)
+        self.assertEqual(frozen["fits"]["checkpoint_replay"]["features"], ZERO)
+        self.assertNotIn("prefix_signups", ZERO)
+        self.assertEqual(frozen["seeds"], [601])
+
+    def test_pair_cost_accounts_for_single_checkpoint_probe_and_both_replays(self):
+        control = dict(id="control", pair="same", arm="control", prefix_seconds=8,
+                       replay_seconds=1, feature_seconds=0)
+        trial = control | dict(id="board", arm="board", prefix_seconds=0)
+        labels = {row["id"]: {"seconds": 20} for row in (control, trial)}
+        (result,) = costs([control, trial], labels, 0, [dict(id="same", candidates=["board"])])
+        self.assertEqual(result["estimate_seconds"], 10)
+        self.assertEqual(result["ratio"], 4)
+
     def test_native_prefix_and_paired_replay_only_use_the_prefix_window(self):
         window = dict(seed=601, floor=22, **{"from": 1}, until=721,
                       checkpoint="exact", endpoint="control-end", capture_executable="control")

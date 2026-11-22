@@ -67,6 +67,12 @@ and boss counters, and write a capped decision corpus for replay. Neither
 requires the resulting state to match a historical outcome: the executable may
 carry a different policy from the one that made the checkpoint.
 
+`policy-checkpoint --historical` takes the same arguments with equal minutes. It
+probes up to 64 qualifying actors in player order, frontier first then adjacent
+floors. It freezes their subjective observations and computes hypothetical turns
+without advancing the scheduler or applying turns. Replay compares policies on
+these fixed inputs; it does not measure future wakes or changes to observation generation.
+
 `worldlab policy-capture-frontier --historical RUN FLOOR NEW-OUTPUT-DIR` starts at the retained
 preceding floor clear. It writes six-hour JSON corpora through the frontier clear or 15 simulated days,
 whichever comes first. Each shard captures all native decision wakes on the frontier at the authored level

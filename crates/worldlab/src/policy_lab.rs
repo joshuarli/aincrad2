@@ -2,7 +2,7 @@ use std::{collections::{BTreeMap, BTreeSet}, ffi::OsString, fs, io::{BufReader, 
 
 use a2_base::{SimTime, ids::{BossId, CommitmentId, EventId, LocationId, PlayerId}};
 use a2_content::{Content, runtime::{ChronicleName, FactName}};
-use a2_protocol::{Act, Action, CommitmentState, Observation, ObligationDuty, ObligationState, Proposal, Turn, Window};
+use a2_protocol::{Act, Action, CommitmentState, Observation, ObligationDuty, ObligationState, Proposal, Turn, TurnReport, Window};
 use a2_sim::{World, agent::{self, DecisionTrace}, decision_corpus::DecisionInput, state::{BreakReason, CPhase, OStatus}, world::hex};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -28,6 +28,7 @@ const MAX_BYTES: u64 = 1024 * 1024 * 1024;
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum CaptureKind {
     Corpus,
+    Checkpoint,
     Prefix,
     Transition,
 }
@@ -36,6 +37,7 @@ impl CaptureKind {
     fn allows_span(self, minutes: u32) -> bool {
         match self {
             Self::Corpus => (1..=MAX_MINUTES).contains(&minutes),
+            Self::Checkpoint => minutes == 0,
             Self::Prefix => (1..=720).contains(&minutes),
             Self::Transition => minutes == 2880,
         }
@@ -60,11 +62,15 @@ pub fn cli(args: &[OsString]) -> Result<()> {
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
                 floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref(), CaptureKind::Corpus)
         },
-        (Some(kind @ ("policy-prefix" | "policy-transition")), [run, start, from, until, floor, out]) if control.is_none() =>
+        (Some(kind @ ("policy-checkpoint" | "policy-prefix" | "policy-transition")), [run, start, from, until, floor, out]) if control.is_none() =>
             capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
                 floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), BTreeSet::new(), None,
-                if kind == "policy-prefix" { CaptureKind::Prefix } else { CaptureKind::Transition }),
+                match kind {
+                    "policy-checkpoint" => CaptureKind::Checkpoint,
+                    "policy-prefix" => CaptureKind::Prefix,
+                    _ => CaptureKind::Transition,
+                }),
         (Some("policy-capture-frontier"), [run, floor, out]) if control.is_none() =>
             capture_frontier(Path::new(run), floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
         (Some("policy-eval"), [corpus, release]) => evaluate(Path::new(corpus), Path::new(release), None, None, false, control.as_ref()),
@@ -187,7 +193,7 @@ struct Call {
 
 fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: &Path, focus_players: BTreeSet<PlayerId>, control: Option<&MainControl>, kind: CaptureKind) -> Result<()> {
     if until.checked_sub(from).is_none_or(|minutes| !kind.allows_span(minutes)) {
-        return Err(format!("expected 1–{MAX_MINUTES} minutes for capture, 1–720 for prefix, or exactly 2880 for transition").into());
+        return Err(format!("expected 1–{MAX_MINUTES} minutes for capture, 0 for checkpoint, 1–720 for prefix, or exactly 2880 for transition").into());
     }
     let meta: RunMeta = serde_json::from_reader(BufReader::new(fs::File::open(run.join("meta.json"))?))?;
     let capture_executable = storage::code_identity()?;
@@ -218,15 +224,21 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         return Err("model windows require the checkpoint's current frontier and no lead-in".into());
     }
     let initial = model_window.then(|| forecast_snapshot(&world, definition, authored));
-    let cap = MAX_ROWS;
-    let per_player = 128;
+    let (cap, per_player) = if kind == CaptureKind::Checkpoint { (64, 1) } else { (MAX_ROWS, 128) };
     let min_level = u8::try_from(world.content.bosses[authored.index()].raid_min_level)?.saturating_sub(2);
     let chronicle_start = world.chronicle.len();
     if focus_players.iter().any(|p| p.index() >= world.players.len()) { return Err("focused player outside saved population".into()); }
-    let observed = a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player, focus_players.clone())?;
+    let observed = if kind == CaptureKind::Checkpoint {
+        checkpoint_inputs(&world, floor, min_level, cap)
+    } else {
+        a2_sim::decision_corpus::capture(&mut world, SimTime(from), SimTime(until), floor, min_level, cap, per_player, focus_players.clone())?
+    };
     if world.time.0 != until || (!model_window && observed.decisions.is_empty()) { return Err("capture did not reach its boundary with any decisions".into()); }
     world.validate_invariants()?;
     let endpoint = hex(&world.hash());
+    if kind == CaptureKind::Checkpoint && endpoint != checkpoint_hash {
+        return Err("read-only checkpoint probe changed the world".into());
+    }
     let (calls, rows) = captured_window(&world, observed, chronicle_start, from, floor)?;
     let content = hex(&world.content_fp);
     let battle = hex(&world.battle_fp);
@@ -258,6 +270,24 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
     Ok(())
 }
 
+fn checkpoint_inputs(world: &World, floor: u8, min_level: u8, cap: usize) -> a2_sim::decision_corpus::ReplayInputs {
+    let people_on = |distance| world.players.iter().filter(move |person| {
+        person.is_alive() && person.body.level >= min_level &&
+            world.content.runtime.floor_of(person.body.location).abs_diff(floor) == distance
+    });
+    let decisions = people_on(0).chain(people_on(1)).take(cap).map(|person| {
+        let before_review = world.observe(person.id);
+        let mut before_decide = before_review.clone();
+        before_decide.mind = agent::review(&before_review, &world.content);
+        let chosen = agent::decide(&before_decide, &world.content);
+        DecisionInput {
+            minute: world.time, before_review, before_decide, chosen,
+            applied: TurnReport { act_failures: Vec::new(), action_failure: None }, next_free: None,
+        }
+    }).collect();
+    a2_sim::decision_corpus::ReplayInputs { decisions, ..Default::default() }
+}
+
 fn forecast_snapshot(world: &World, floor: &a2_content::FloorDef, boss: BossId) -> serde_json::Value {
     use a2_sim::instrumentation::Stage;
     let mut row = co_location::floor_row(world, floor, boss);
@@ -272,6 +302,8 @@ fn forecast_snapshot(world: &World, floor: &a2_content::FloorDef, boss: BossId) 
 
 #[test]
 fn model_capture_windows_cannot_read_past_their_declared_horizon() {
+    assert!(CaptureKind::Checkpoint.allows_span(0));
+    assert!(!CaptureKind::Checkpoint.allows_span(1));
     assert!(!CaptureKind::Prefix.allows_span(0));
     assert!(CaptureKind::Prefix.allows_span(720));
     assert!(!CaptureKind::Prefix.allows_span(721));

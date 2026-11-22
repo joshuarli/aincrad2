@@ -14,6 +14,7 @@
     "checkpoint": "Use day 80 if its frontier is 20–22, otherwise use the nearest retained eligible checkpoint from that seed without consulting its subsequent outcomes. Record control bootstrap overlap and do not present an overlapping control as unexposed.",
     "arms": ["control", "local-board", "field-fall", "qualified-signup", "combined"],
     "native_limits": "One heavy job and worker; hard 22 GiB cap and zero swap. Day-80 saves with early daily pruning may admit up to 10 GiB per seed plus 20 GiB reserve, based on the measured 5.6 GiB seed-60941 save. Stop if the per-run allocation or reserve is crossed.",
+    "model": "Predeclared 4-hour prefix model: fixed L2 penalty 8 and six features (qualified Frontliners, injured share, informed contactable prospects, largest signed roster, prefix signups and musters). Fit on original training and the new training seeds only, and compare with the training-only conditional base rate.",
     "validation": "The locked seed contributes no training data or model choices. Freeze forecasts before starting its two-day label continuations."
   }
 }

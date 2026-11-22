@@ -24,6 +24,9 @@ def put_once(path, value):
 
 
 class Campaign:
+    prefix_minutes = PREFIX_MINUTES
+    checkpoint_probe = None
+
     def __init__(self, args):
         self.out = args.output.resolve()
         self.out.mkdir(exist_ok=True, parents=True)
@@ -48,7 +51,8 @@ class Campaign:
                      "frontier_model.py", "frontier_prospective.py", "frontier_prospective_run.py")}))
 
     def run_window(self, pair, arm, prefix, forecast_path=None):
-        binary = self.binaries[arm]
+        probe = prefix and self.prefix_minutes == 0
+        binary = self.checkpoint_probe["path"] if probe else self.binaries[arm]
         name = f"{pair['id']}-{arm}-{'prefix' if prefix else 'label'}"
         print(name, flush=True)
         corpus = self.out / f"{name}.corpus.json"
@@ -56,8 +60,9 @@ class Campaign:
         report = self.out / f"{name}.json"
         start = pair["minute"]
         run = self.root / pair["run"]
-        args = ["policy-prefix" if prefix else "policy-transition", "--historical", str(run),
-                pair["checkpoint"], str(start), str(start + (PREFIX_MINUTES if prefix else HORIZON)),
+        command = "policy-checkpoint" if probe else "policy-prefix" if prefix else "policy-transition"
+        args = [command, "--historical", str(run),
+                pair["checkpoint"], str(start), str(start + (self.prefix_minutes if prefix else HORIZON)),
                 str(pair["floor"]), str(corpus)]
         if forecast_path is not None and report.exists() and forecast_path.stat().st_mtime_ns > report.stat().st_mtime_ns:
             raise ValueError("retained label predates frozen forecasts")
@@ -68,14 +73,15 @@ class Campaign:
                 raise ValueError(f"an unreceipted capture exists: {corpus}")
             self.measure(name, binary, 0, False, trace_argv=args)
         resource, row = json.loads(receipt.read_bytes()), json.loads(report.read_bytes())
-        identity = self.identities[arm]
+        identity = self.checkpoint_probe if probe else self.identities[arm]
         if (bench.host()["swap_used_bytes"] != 0 or not resource["complete_reporting"] or
                 resource["command"] != [str(binary), *args] or
                 resource["binary_sha256"] != identity["binary_sha256"] or
                 resource["workers"] != 1 or resource["memory_max_bytes"] != 22 * bench.GIB or
                 max(resource["observed_cgroup_peak_bytes"], resource["peak_rss_kib"] * 1024) > 22 * bench.GIB or
                 row["capture_executable"] != identity["blake3"] or row["seed"] != pair["seed"] or
-                row["floor"] != pair["floor"] or row["from"] != start or row["until"] != int(args[-3])):
+                row["floor"] != pair["floor"] or row["from"] != start or row["until"] != int(args[-3]) or
+                (probe and (row["endpoint"] != row["checkpoint"] or row["initial"] != row["final"]))):
             raise ValueError(f"native window receipt or report identity differs: {name}")
         return dict(row=row, corpus=corpus, seconds=resource["wall_seconds"],
                     peak_rss_kib=resource["peak_rss_kib"], report_sha256=bench.sha(report))
@@ -108,7 +114,7 @@ class Campaign:
         reference, reference_seconds = self.replay(pair, "control", baseline)
         selected = []
         for arm in self.arms(pair):
-            result = baseline if arm == "control" else self.run_window(pair, arm, True)
+            result = baseline if arm == "control" or self.prefix_minutes == 0 else self.run_window(pair, arm, True)
             replay, seconds = (reference, reference_seconds) if arm == "control" else self.replay(pair, arm, baseline)
             row = result["row"]
             if any(row[key] != baseline["row"][key] for key in ("checkpoint", "content", "battle")):
@@ -118,7 +124,7 @@ class Campaign:
             if selected:
                 feature_row["checkpoint_features"] = selected[0]["checkpoint_features"]
             selected.append(dict(id=f"{pair['id']}-{arm}", pair=pair["id"], arm=arm, seed=pair["seed"],
-                                 checkpoint=row["checkpoint"], prefix_seconds=result["seconds"],
+                                 checkpoint=row["checkpoint"], prefix_seconds=0 if arm != "control" and self.prefix_minutes == 0 else result["seconds"],
                                  replay_seconds=seconds, feature_seconds=time.perf_counter() - started,
                                  peak_rss_kib=result["peak_rss_kib"],
                                  prefix_report_sha256=result["report_sha256"], **feature_row))
