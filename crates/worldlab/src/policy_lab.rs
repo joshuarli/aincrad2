@@ -346,6 +346,22 @@ fn crossed(before: &DecisionTrace, after: &DecisionTrace) -> Value {
         "retention_changed":(retained.0!=retained.1).then_some(retained)})
 }
 
+fn apply_tuning(content: &mut Content, variant: &Content) -> Result<()> {
+    if content.curves.iter().map(|c| (c.id, &c.name)).ne(variant.curves.iter().map(|c| (c.id, &c.name))) {
+        return Err("tuning variant changes curve identities".into());
+    }
+    let mut compatible = variant.clone();
+    compatible.curves.clone_from(&content.curves);
+    compatible.tuning = content.tuning.clone();
+    compatible.meta.sources.clone_from(&content.meta.sources);
+    if compatible.fingerprint() != content.fingerprint() {
+        return Err("tuning variant changes more than tuning and curves; capture compatible observations separately".into());
+    }
+    content.tuning = variant.tuning.clone();
+    content.curves.clone_from(&variant.curves);
+    Ok(())
+}
+
 pub fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>) -> Result<()> {
     let file = fs::File::open(corpus)?;
     if file.metadata()?.len() > MAX_BYTES { return Err("policy corpus exceeds 1 GiB".into()); }
@@ -360,18 +376,7 @@ pub fn evaluate(corpus: &Path, release: &Path, tuning: Option<&Path>) -> Result<
     }
     if let Some(tuning) = tuning {
         let variant = a2_release::inspect(tuning)?;
-        let variant = variant.packs().content();
-        if content.curves.iter().map(|c| &c.name).ne(variant.curves.iter().map(|c| &c.name)) {
-            return Err("tuning variant changes curve identities".into());
-        }
-        let mut compatible = variant.as_ref().clone();
-        compatible.curves.clone_from(&content.curves);
-        compatible.tuning = content.tuning.clone();
-        if compatible.fingerprint() != content.fingerprint() {
-            return Err("tuning variant changes more than tuning and curves; capture compatible observations separately".into());
-        }
-        content.tuning = variant.tuning.clone();
-        content.curves.clone_from(&variant.curves);
+        apply_tuning(&mut content, variant.packs().content())?;
     }
     let mut people = BTreeSet::new();
     let mut affected_calls = BTreeSet::new();
@@ -436,6 +441,21 @@ mod tests {
         assert_eq!(arrival(SimTime(40), None), None);
         assert_eq!(arrival(SimTime(40), Some(20)), Some(SimTime(60)));
         assert_eq!(arrival(SimTime(u32::MAX), Some(1)), None);
+    }
+
+    #[test]
+    fn tuning_accepts_overlay_provenance_but_not_a_changed_world_rule() {
+        let mut base = Content::empty("test");
+        let mut overlay = base.clone();
+        overlay.meta.sources.push(a2_content::SourceFile { path: "overlay/tuning.kdl".into(), blake3: [1; 32] });
+        overlay.tuning.offer_threshold = 250;
+        apply_tuning(&mut base, &overlay).unwrap();
+        assert_eq!(base.tuning.offer_threshold, 250);
+        assert!(base.meta.sources.is_empty());
+        overlay.interactive_scene = true;
+        overlay.tuning.offer_threshold = 300;
+        assert!(apply_tuning(&mut base, &overlay).is_err());
+        assert_eq!(base.tuning.offer_threshold, 250);
     }
 
     #[test]

@@ -1,0 +1,48 @@
+{
+  "status": "bounded replay validated; no candidate promoted",
+  "artifact_directory": "/home/ubuntu/aincrad2-campaign/policy-lab",
+  "fixtures": [
+    {"name":"s601-20","minutes":[102720,104400],"decisions":716,"calls":5,"verified_saved_endpoint":false,"capture_wall":"1:44.10","capture_peak_kib":7232292},
+    {"name":"s601-21","minutes":[113808,116640],"decisions":451,"calls":4,"verified_saved_endpoint":true,"capture_wall":"1:53.36","capture_peak_kib":7442772},
+    {"name":"s601-22","minutes":[118260,120960],"decisions":687,"calls":5,"verified_saved_endpoint":true,"capture_wall":"1:59.38","capture_peak_kib":7742016},
+    {"name":"s601-22-focus","minutes":[118260,120960],"decisions":171,"calls":5,"verified_saved_endpoint":true,"capture_wall":"1:57.65","capture_peak_kib":7582864},
+    {"name":"s603-22","minutes":[159550,160440],"decisions":44,"calls":1,"verified_saved_endpoint":false,"capture_wall":"1:53.71","capture_peak_kib":10091408},
+    {"name":"s603-local-board","minutes":[145440,148320],"decisions":177,"calls":2,"verified_saved_endpoint":true,"capture_wall":"2:06.96","capture_peak_kib":8428300}
+  ],
+  "historical_replay": {
+    "method": "Build worldlab with each historical runtime patch on the policy-lab source and execute the production policy on the common s601-22 and s603-22 frozen observations. This does not reproduce the archived executable's observation construction, release lineage or full world trajectory. These are whole-arm probes, not randomly split observations or a fitted predictive model.",
+    "arms": [
+      {"name":"local-board","patch":"5b178cffa","changes":[0,0],"verdict":"uncertain","missing":"Paired live observation and reply construction before the candidate's first changed notice/offer. Capturing the candidate run reproduced its saved endpoint, but replay on the control observations cannot expose candidate-only opportunities or explain the native divergence."},
+      {"name":"previous-gate","patch":"0935770a9","changes":[0,0],"verdict":"uncertain","missing":"Who would read and act on the extra board postings before the native routes diverge. The seed-601 floor-20 and floor-21 samples also had zero decision differences; the replay cannot create posting events."},
+      {"name":"roster-relay","patch":"b905257cbd","archive":"f45b21c0b","changes":[2,0],"verdict":"eligible in the seed-601 sample; uncertain outside sampled wakes","eligible_turns":[{"seed":601,"minute":119283,"signer":1803,"recipient":11},{"seed":601,"minute":119340,"signer":1803,"recipient":11}],"effect":"Both candidate turns add a Tell with the meeting time and location, with unchanged wait and reply behavior. Neither adds a signature or direct muster action. The native screen's matched final hashes do not prove the tells were delivered in that run.","missing":"Full seed-603 wakes and the recipient's subsequent view and decisions after an actual relay."},
+      {"name":"frontier-cohort","patch":"43ede1e4c","changes":[0,0],"verdict":"uncertain","missing":"Earlier cohort-preparation and repositioning exposures. The retained paired diagnostics were hash-matched but did not establish native exposure. No cohort run resumed."}
+    ]
+  },
+  "seed603_call": {
+    "id":1497714,
+    "minute":160351,
+    "required":3,
+    "observed_signers":2,
+    "observed_attendees":0,
+    "signing_shortfall":1,
+    "resolver_refusals":[[8051,"busy"],[11,"busy"]],
+    "verdict":"uncertain",
+    "missing":"Complete wakes, contact/knowledge, consent and activity intervals for the third prospect before muster. This cannot prove absence of a usable alternative window."
+  },
+  "new_tuning_probe": {
+    "overlay":"patch tuning { offer-threshold 250; }",
+    "fixture":"s601-22",
+    "decision_changes":0,
+    "wall":"0:02.72",
+    "peak_kib":453444,
+    "verdict":"No effect on this fixture; uncertain outside it. Not promoted and not a candidate-wide rejection."
+  },
+  "resource_comparison": {
+    "optimized_build_wall":"4:20.31",
+    "optimized_build_peak_kib":1693944,
+    "historical_eval_wall_seconds":[0.34,2.66],
+    "historical_eval_peak_kib":[191144,394308],
+    "native_reference":"Approximately one hour per slot and 19 GiB peak RSS including metric extraction.",
+    "limit":"These are capture/build/replay costs, not proof of avoided native screens or reduced compute per verified improvement."
+  }
+}
