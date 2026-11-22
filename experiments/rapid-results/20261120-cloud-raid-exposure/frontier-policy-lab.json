@@ -68,7 +68,31 @@
       "results":[["local",129,85,6,0,0],["previous-gate",11,11,5,0,0]],
       "verdict":"Conditional: assuming the added facts were read and recalled and a new signup offer passes cooldown, neither overlay changes a sampled turn. No claim about unobserved wakes, organizer response, or a full board mechanism's effects."
     },
-    "gate_verdict":"No ranked candidate yet. The board overlays and threshold probe change no sampled turn; the historical relay adds tells but no evidenced new signup or joint availability. No paired native diagnostic authorized by this evidence."
+    "reduced_model": {
+      "manifest":"gate-model-inputs.json",
+      "report":"gate.model.json",
+      "horizon_minutes":2880,
+      "outcome":"A newly formed raid against the authored boss of the captured floor attempts by the verified saved endpoint.",
+      "source_executables":{"control":"ab4857ba75292eda927903d6874f2e4153aaf3048cef1e3e27294d067a6e01a3","local-board":"7d299722ce1f8aad34f5997d5060319dca5525ec5ca6b15075ca90523f3e637e"},
+      "content":"b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "battle":"0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "window_columns":["corpus_stem","as_of_minute","state","observed","capture_wall","capture_peak_kib","endpoint_hash"],
+      "windows":[
+        ["model-s601-21-control",113760,"no-sampled-support",true,"2:30.66",7700096,"ca165ecfb4b0c3484bf466f9c785109ba2a7cd64dbf073327a36022282e01a17"],
+        ["model-s601-22-control",118080,"sampled-route-to-roster",true,"2:33.99",7762660,"b3efff8f5217f587eaeaa4650b80d37f2e8728aa2a43028b22766c8b4ae1f262"],
+        ["model-s603-22-local-board-early",144000,"no-sampled-support",false,"3:21.34",8547716,"1eb86e29e750f035423676826345b2259141e8f4ea6259381cf1b24807f50deb"],
+        ["model-s603-22-local-board-late",151200,"partial-roster",true,"2:49.97",8597888,"d9e5fd847c778b5b9bbee95787743912bf15eb9967e2555d4059c0050ec03b51"],
+        ["model-s601-22-local-board",165600,"no-sampled-support",true,"3:03.45",9165700,"0fa3e2a7a1ead47a57e8d4880733019571861685494586b7623ebb2178273af2"]
+      ],
+      "rate_columns":["state","outcomes","windows","smoothed_probability"],
+      "rates":[["no-sampled-support",2,3,0.625],["partial-roster",1,1,0.75],["sampled-route-to-roster",1,1,0.75]],
+      "holdout_columns":["held_arm","as_of_minute","training_outcomes","training_windows","probability","brier"],
+      "holdouts":[["control",113760,1,2,0.5,0.25],["control",118080,null,null,null,null],["local-board",144000,1,1,0.75,0.5625],["local-board",151200,null,null,null,null],["local-board",165600,1,1,0.75,0.0625]],
+      "fit_wall":"0:11.92",
+      "fit_peak_kib":370084,
+      "limit":"Five endpoint-verified, nonoverlapping windows across two arms and two seeds, with only one non-outcome. The model abstains on two held-out states and gives 0.75 to the only non-outcome. This is exploratory, not a reliable ranking or an arm effect."
+    },
+    "gate_verdict":"No ranked candidate. The board overlays and threshold probe change no sampled turn; the historical relay adds tells but no evidenced new signup or joint availability. Sparse held-arm forecasts cannot replace a feasible observed path. No paired native diagnostic launched."
   },
   "resource_comparison": {
     "optimized_build_wall":"4:20.31",
