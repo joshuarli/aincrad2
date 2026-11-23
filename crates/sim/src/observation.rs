@@ -189,7 +189,7 @@ impl World {
             Some(ids)=>for edge in ids.iter().map(|id|&self.content.edges[id.index()]) {take_way(edge);},
             None=>for edge in &self.content.edges {take_way(edge);},
         }
-        let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
+        let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|self.perceived_player(p)).collect(),
             vendors:match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
                 Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
                 None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
@@ -418,6 +418,36 @@ impl World {
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()
     }
+    fn perceived_player(&self,p:&Player)->PerceivedPlayer {
+        PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}
+    }
+
+    pub(crate) fn hidden_notice_peer(&self,id:PlayerId,view:&crate::view::AgentView<'_>)->Option<PerceivedPlayer> {
+        if !matches!((self.seed,self.time.0,id.0),(60953,116881,6710)|(60953,116885|117055|117445|117545,614)|(60953,117032,3098)) {
+            return None;
+        }
+        let who=PlayerId(26);
+        let commitment=CommitmentId(1094754);
+        let call=self.standing.commitments.get(commitment.index())?;
+        let boss=BossId(37);
+        let at=LocationId(229);
+        if call.created_by!=who || call.proposal!=(Proposal::RaidSignup {boss}) || call.phase!=CPhase::Open || self.time>=call.window.start
+            || call.location!=Some(at) || view.me.location!=at || view.here.players.iter().any(|p|p.player==who) {
+            return None;
+        }
+        let settled=self.settled_at(at);
+        if settled.binary_search(&id).is_err() || settled.binary_search(&who).is_err() { return None; }
+        for (name,value) in [(FactName::RaidMeeting,i32::try_from(call.window.start.0).ok()?),(FactName::RaidMeetingLocation,i32::from(at.0))] {
+            let fact=FactRef {kind:self.content.runtime.fact(name)?,a:u32::from(boss.0),b:who.0};
+            if !view.knowledge_of(&self.content,&fact).is_some_and(|held|held.value==value&&held.confidence.get()>=self.content.tuning.assumption_confidence) {return None;}
+        }
+        Some(self.perceived_player(&self.players[who.index()]))
+    }
+
+    pub(crate) fn hidden_notice_follow()->bool {
+        std::env::var_os("A2_FOLLOW_HIDDEN_NOTICE").is_some_and(|value|value=="1")
+    }
+
     pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
         let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
         self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)

@@ -142,7 +142,13 @@ impl World {
     }
     fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act)->Result<Option<Opportunity>,Failure> {
         if let Some(via)=via {
-            let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
+            let mut view=self.observe_view_minding(id,self.players[id.index()].mind.status());
+            if matches!(act,Act::Propose {to:PlayerId(26),proposal:Proposal::RaidSignup {boss:BossId(37)},..})
+                && Self::hidden_notice_follow() && let Some(peer)=self.hidden_notice_peer(id,&view) {
+                let players=&mut view.here.to_mut().players;
+                let at=players.binary_search_by_key(&peer.player,|p|p.player).expect_err("organizer was omitted");
+                players.insert(at,peer);
+            }
             let offer=crate::storylet::matching_offer_view(&view,&self.content,self.seed,via,act,|offer|self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
             return Ok(Some(offer));
         }

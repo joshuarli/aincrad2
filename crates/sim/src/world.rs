@@ -8,7 +8,7 @@ use a2_base::{Permille, SimTime};
 use a2_battle::BattlePack;
 use a2_content::Content;
 use a2_content::runtime::{TraitName,ChronicleName, DriftName, FactName};
-use a2_protocol::{Action, FightMode, Policy, Reason, ReasonRef, ShareMode, Turn, TurnReport, Failure};
+use a2_protocol::{Act, Action, FightMode, Policy, Proposal, Reason, ReasonRef, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
@@ -774,10 +774,33 @@ impl World {
             let previous_intention=held.intention.recorded();
             let mut view=self.borrow_frozen_projection(player,&projection,held.into_status());
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
-            let observed=before_review.map(|before|(before,crate::decision_corpus::materialize(&view)));
-            let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
-            let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
-            let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(&view,&self.content))}else{false};
+            let alternate=self.hidden_notice_peer(player,&view).and_then(|peer| {
+                let mut changed=crate::decision_corpus::materialize(&view);
+                let at=changed.here.players.binary_search_by_key(&peer.player,|p|p.player).expect_err("organizer was omitted");
+                changed.here.players.insert(at,peer);
+                let signup=|offer:&a2_protocol::Opportunity|matches!(offer.act,Act::Propose {proposal:Proposal::RaidSignup {..},..});
+                let target=|act:&Act|matches!(act,Act::Propose {to:PlayerId(26),proposal:Proposal::RaidSignup {boss:BossId(37)},..});
+                let refreshed=self.offer_opportunities(&changed);
+                changed.opportunities.retain(|offer|!signup(offer));
+                changed.opportunities.extend(refreshed.into_iter().filter(signup));
+                changed.opportunities.sort_by_key(|offer|offer.storylet);
+                let original=crate::agent::decide_view(&view,&self.content);
+                let overlay=crate::agent::decide(&changed,&self.content);
+                let before=original.acts.iter().any(target);
+                let after=overlay.acts.iter().any(target);
+                let offer=changed.opportunities.iter().any(|offer|target(&offer.act));
+                let route=crate::agent::travel_minutes(&changed,&self.content,LocationId(229));
+                let (recovery,allowed,_,level_asked)=crate::agent::raid_policy_conditions(&changed,&self.content,BossId(37),PlayerId(26));
+                eprintln!("NOTICE-REPLAY minute={} actor={} offer={} original_request={} overlay_request={} turn_changed={} travel={:?} recovery={} allowed={} level={} level_asked={} action={:?}",
+                    self.time.0,player.0,offer,before,after,original!=overlay,route,recovery,allowed,changed.me.level,level_asked,overlay.action);
+                (Self::hidden_notice_follow()&&!before&&after).then_some(changed)
+            });
+            let changed=alternate.as_ref().map(crate::view::AgentView::from_observation);
+            let decision=changed.as_ref().unwrap_or(&view);
+            let observed=before_review.map(|before|(before,crate::decision_corpus::materialize(decision)));
+            let trace=tracing.then(||crate::agent::trace_view(decision,&self.content));
+            let (turn,uses)=crate::agent::decide_counted_view(decision,&self.content,&diagnostics);
+            let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(decision,&self.content))}else{false};
             self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
             (turn,uses,trace,bindable,observed)
             });
