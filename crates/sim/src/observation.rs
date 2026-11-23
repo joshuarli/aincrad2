@@ -448,6 +448,33 @@ impl World {
         std::env::var_os("A2_FOLLOW_HIDDEN_NOTICE").is_some_and(|value|value=="1")
     }
 
+    pub(crate) fn signup_reply_audit_enabled()->bool {
+        static ENABLED:std::sync::OnceLock<bool>=std::sync::OnceLock::new();
+        *ENABLED.get_or_init(||std::env::var_os("A2_SIGNUP_REPLY_AUDIT").is_some_and(|value|value=="1"))
+    }
+
+    pub(crate) fn signup_reply_audit_settled(p:&Player)->bool {
+        p.is_alive()&&!matches!(p.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))
+    }
+
+    pub(crate) fn audit_signup_replies(&self,view:&crate::view::AgentView<'_>,turn:&Turn) {
+        if !Self::signup_reply_audit_enabled() {return;}
+        for act in &turn.acts {
+            let Act::Reply {message,accept}=act else {continue;};
+            let Some(entry)=view.inbox.iter().find(|entry|entry.id==*message) else {continue;};
+            let MessageContent::Proposal(Proposal::RaidSignup {boss})=entry.content else {continue;};
+            let request=&self.standing.messages[message.index()];
+            let a=&self.players[entry.from.index()];let b=&self.players[view.me.id.index()];
+            let peer=view.here.players.iter().any(|peer|peer.player==entry.from);
+            let indexed=self.settled_at(b.body.location).binary_search(&a.id).is_ok();
+            let floor=self.content.runtime.floor_of(b.body.location);
+            let hub=self.content.floor_hub(floor)==Some(b.body.location);
+            eprintln!("SIGNUP-REPLY minute={} message={} call={} boss={} from={} to={} from_at={} to_at={} from_settled={} to_settled={} indexed={} perceived={} accept={} level={} hub={}",
+                self.time.0,message.0,request.commitment.0,boss.0,a.id.0,b.id.0,a.body.location.0,b.body.location.0,
+                Self::signup_reply_audit_settled(a),Self::signup_reply_audit_settled(b),indexed,peer,accept,a.body.level,hub);
+        }
+    }
+
     pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
         let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
         self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)

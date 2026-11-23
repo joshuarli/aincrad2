@@ -1061,6 +1061,13 @@ impl World {
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
         crate::world::room_for_one(&mut self.standing.messages);
         self.standing.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].standing.inbox.push(id);
+        if let Some(c)=self.standing.commitments.get(commitment.index()) && let Proposal::RaidSignup {boss}=c.proposal
+            && Self::signup_reply_audit_enabled() {
+            let a=&self.players[from.index()];let b=&self.players[to.index()];
+            eprintln!("SIGNUP-SEND minute={} message={} call={} boss={} from={} to={} from_at={} to_at={} from_settled={} to_settled={}",
+                self.time.0,id.0,commitment.0,boss.0,from.0,to.0,a.body.location.0,b.body.location.0,
+                Self::signup_reply_audit_settled(a),Self::signup_reply_audit_settled(b));
+        }
         if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})&&!self.waiting_to_join(to)).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
             let leader=self.group_leader(to).unwrap_or(to);waiting.sort_by_key(|&member|(member!=leader,member));
@@ -1146,6 +1153,9 @@ impl World {
         }
         // The proposer is told the answer as it is given, and it is theirs to count if they are there to hear it.
         self.note_answer(msg.from,player,&c.proposal,if accept {Answer::Accepted} else {Answer::Refused});
+        if let Proposal::RaidSignup {boss}=c.proposal && Self::signup_reply_audit_enabled() {
+            eprintln!("SIGNUP-APPLIED minute={} message={} call={} boss={} accept={}",self.time.0,message.0,c.id.0,boss.0,accept);
+        }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
     }

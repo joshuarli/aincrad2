@@ -800,6 +800,7 @@ impl World {
             let observed=before_review.map(|before|(before,crate::decision_corpus::materialize(decision)));
             let trace=tracing.then(||crate::agent::trace_view(decision,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(decision,&self.content,&diagnostics);
+            self.audit_signup_replies(decision,&turn);
             let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(decision,&self.content))}else{false};
             self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
             (turn,uses,trace,bindable,observed)
