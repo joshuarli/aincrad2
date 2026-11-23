@@ -142,7 +142,8 @@
         "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
         "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
         "latest_native_verdict": "Visible-call deference rejected after all six exact pairs: no added matched attempt or target clear in 603 or 60952, and target clears and matched attempts lost in 60941 and 60951. No escalation.",
-        "next_exposure_check": "Audit attendance and attempt blockers in the retained 60941 and 60951 lost-clear pairs for a distinct mechanism; do not reopen either unchanged deference arm."
+        "next_exposure_check": "Replay pre-muster rest as a distinct arm. In the lost-clear 60941 pair, busy convalescing signers blocked formation; in 60951 the formed raid lost a follower to a fatigue emergency. A retained 60951 wait at the inn before muster can test paid preventive rest without overriding recovery.",
+        "in_progress": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json"
       },
       "frontier_transition_model": {
         "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",

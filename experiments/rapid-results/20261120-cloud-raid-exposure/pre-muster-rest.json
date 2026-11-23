@@ -1,0 +1,29 @@
+{
+  "id": "pre-muster-rest",
+  "status": "predeclared; exact replay pending",
+  "audit": {
+    "inputs": "60941 and 60951 control and visible-call-deference two-day corpora and receipts in policy-lab/raid-call-deference-visible-screen; original screen evidence in raid-call-deference.json.",
+    "60941": {
+      "control": "Call 1116640 formed with 2431, 1329 and 8363 at 117655 despite 3464 being busy. The group chose FightBoss at 117780 and cleared floor 21 at 117960.",
+      "deference": "Call 1115616 signed the organizer and five prospects, but only organizer 8363 was free at 117595; the other five were co-located and rejected Busy. Retained covering RestToHeal intervals: 1329 [117382,117742), 2860 [117384,117744), 4618 [117386,117746), and 3464 [117535,117895). No covering activity for 4215 was retained. The clearing control also had a busy recovery signer, so a busy receipt by itself does not explain the lost clear.",
+      "limit": "Do not override mending-injury recovery or infer that five additional signatures were five willing, available attendees."
+    },
+    "60951": {
+      "control": "Call 1079819 formed with 5061, 2384 and 5065 at 116783. All were still in raid 144 at the boss room at 117020, when 5061 chose FightBoss with fatigue 646 (emergency threshold 850). Clear at 117200.",
+      "deference": "Call 1089695 formed with 5065, 1319, 5061 and 5410 at 117810. Only three remained by the 117865 wake; the capture does not establish why 1319 departed. At 117940 leader 5065 advertised the hop 228 to boss room 237. Follower 5061 was at fatigue 940, with the advertised hop distinct from the recovery hop back to 227; it chose 227. By 117970 no raid remained, and there was no boss attempt. This was a post-muster failure, not insufficient signatures.",
+      "subjective_exposure": "At 117690, after a separate retained KeepWake turn, 5061 chose HangOut at the safe muster town, with fatigue 558, a held active signup opening at 117750, no party or raid, and a visible 8394-col inn quote it could afford. One hour of normal rest fits before the opening; changing the recovery rule at 117940 is unnecessary."
+    }
+  },
+  "plan": {
+    "mechanism": "Allow one hour of paid ordinary rest instead of a selected wait or hang-out for an ungrouped, unmarked signer with at least half the authored emergency fatigue threshold at the safe venue of a held accepted or active floor-lord signup. The rest must finish by meeting start and the visible inn must be affordable after held commitments. Do not cancel obligations or replace travel, another timed purpose, existing care or emergency recovery. Keep the normal resolver, fees and fatigue effects.",
+    "control": "Frozen 029d78fce clean control; source diff through 5f49aaa3d is empty for crates and content. The native candidate does not include deference or local-board.",
+    "prefilter": "Exact compared turns on control and deference frozen inputs for 60941 and 60951. Require at least one selected wait/hang-out to one-hour rest, with unchanged instant acts.",
+    "useful_effect_gate": "In 603, 60941 or 60951, gain a target clear or a muster-linked attempt, or advance the target clear by at least 60 simulated minutes.",
+    "regression_gate": "No lost target clear, more than 720 minutes of clear delay, or a lost matched attempt on an uncleared target in any of the six seeds. All identities, invariants and reporting must verify.",
+    "checkpoints": {"603":["floor:21",157490,22],"60952":["day:80",115200,20],"601":["day:82",118080,22],"60941":["day:80",115200,21],"60951":["day:80",115200,20],"60953":["day:80",115200,20]},
+    "plan_sha256": "66c43de38348c2bc47336e454fa64b4906a55b1cf4934e137461b23704acf488",
+    "runner": ["python3","-B","~/aincrad2-campaign/policy-lab/raid-call-deference-screen.py","<candidate-worktree>","~/aincrad2-campaign/policy-lab/pre-muster-rest-plan.json","--pre-muster-rest","--screen"],
+    "budget": "Six serial control/candidate two-day pairs. A2_WORKERS=1; hard 22 GiB cap, zero swap; 20 GiB free disk reserve, 1800 sec per two-day window; RSS includes metric and corpus reporting.",
+    "escalation": "Only a passing native screen advances to paired 15-day runs, then day 150 if they pass."
+  }
+}
