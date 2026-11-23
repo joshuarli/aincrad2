@@ -222,6 +222,7 @@ mod tests {
         let report=boss_draws::BossDraws::start(&world,draws).score(&world).unwrap();
         assert_eq!(report["attempts"],serde_json::json!([]));
         assert_eq!(report["expected_clears"],0.0);
+        assert_eq!(report["actual_world_deaths"],0);
         assert_eq!(world.hash(),hash);
         let scorer=boss_draws::BossDraws::start(&world,draws);
         world.tallies.note(Stage::BossAttempt,Some(world.content.bosses[0].id),Ok(()));
