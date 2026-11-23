@@ -1,0 +1,15 @@
+{
+  "base": "59515e19c7ac9a4ec62e83a0870c478a7090fa48",
+  "status": "predeclared before implementation or exposure replay",
+  "mechanism": "Only a signer already choosing independent travel toward a live accepted floor-lord signup may substitute ordinary rest at their currently quoted safe inn. The pending Attend duty must be their own and the actor must not already be at muster. Estimate fatigue at arrival as current self fatigue plus held route minutes at the authored solo travel-fatigue rate and current self fatigue-rate modifier. Trigger above 600. Choose the smallest whole-hour rest predicted to bring arrival fatigue to 600 or below, or the largest feasible rest if less time fits. Use current self rest-rate and authored nominal rest recovery for sizing, not hidden encounter outcomes or future modifiers.",
+  "constraints": "Rest and the fare-affordable known route after paying for lodging must leave at least one minute before start. No extra trip to find an inn, rest at muster, group decision, repeat on the immediate post-rest turn, liquidation, changes to recovery or emergency rules, or bypass of ordinary choice to keep the signup. Do not delay another known attendance deadline.",
+  "screen": {
+    "draws_per_attempt": 64,
+    "duration_minutes": 2880,
+    "seeds": [603, 60952, 601, 60941, 60951, 60953],
+    "admission": "Replay all six retained exact control corpora, including zero-exposure seeds, and admit only if a real captured departure is replaced by a qualifying inn rest.",
+    "useful_effect": "Sum expected clears over all bosses across the six matched pairs; candidate minus control must be at least 8/64.",
+    "regression_bound": "No matched seed may lose target-boss muster attendance or successful musters, or lose more than 8/64 P(win)-weighted floor steps. Require all windows valid; retain actual mortality, attempts, progression, and clear timing.",
+    "escalation": "Only a pass earns matched fifteen-day continuations on exposed seeds and sentinel 601. Require nonnegative expected clear change, no target attendance or muster loss, and the existing earlier-floor bound of no loss exceeding one floor on sentinel 601. Advance to paired day 150 only after that under the same one-floor bound and campaign invariants."
+  }
+}
