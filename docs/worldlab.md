@@ -67,6 +67,17 @@ and boss counters, and write a capped decision corpus for replay. Neither
 requires the resulting state to match a historical outcome: the executable may
 carry a different policy from the one that made the checkpoint.
 
+For native balance screens, append `--boss-draws 64` to `policy-transition --historical`
+or `diagnose-from`. Select the same 64–256 draws for both arms before the screen.
+The report replays every settled boss attempt from its retained setup, verifies the
+original digest and clear, and reuses keyed alternate draws for the same world seed
+and boss. It reports observed outcomes, fight-win and boss-clear frequencies, the
+sum of clear probabilities across all attempts, and the sum of win probabilities for
+floor-boss attempts (one floor step per win). It also gives the floor-only sum using
+clear probabilities. The overlay never applies the alternate results: retries count
+separately, and later trajectories after alternate wins or losses are not
+marginalized. These scores are not forecasts of distinct bosses cleared or final floor.
+
 `policy-checkpoint --historical` takes the same arguments with equal minutes. It
 probes up to 64 qualifying actors in player order, frontier first then adjacent
 floors. It freezes their subjective observations and computes hypothetical turns

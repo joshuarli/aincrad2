@@ -106,7 +106,7 @@ fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)
     Ok((rows,valid))
 }
 
-pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>,raid_trace:bool)->Result<()> {
+pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>,raid_trace:bool,draw_count:Option<boss_draws::DrawCount>)->Result<()> {
     window_end(0,days)?;
     if raid_trace&&days>2 {return Err("--raid-trace supports at most two days".into());}
     let mut world=match checkpoint {
@@ -142,6 +142,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
     if let Some(dir)=tuning {graft_tuning(&mut world,dir)?;}
     let content_fingerprint=a2_sim::world::hex(&world.content_fp);
     let tuning_error=world.validate_invariants().err();
+    let boss_draws=draw_count.map(|draws|boss_draws::BossDraws::start(&world,draws));
     let mut raid_samples=Vec::new();
     let (rows,valid)=if initial_error.is_none()&&tuning_error.is_none() {
         if let Some(boss)=boss.filter(|_|raid_trace) {
@@ -171,6 +172,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
             "methods":world.content.methods.iter().map(|m|(&m.id,&m.name)).collect::<Vec<_>>(),
             "considerations":world.content.considerations.iter().map(|c|(&c.id,&c.name)).collect::<Vec<_>>(),"samples":raid_samples});
     }
+    if let Some(draws)=boss_draws.filter(|_|valid) {report["boss_draws"]=draws.score(&world)?;}
     print_json(&report)?;
     if !valid {return Err("diagnostic continuation invalid".into());}Ok(())
 }
@@ -203,14 +205,29 @@ mod tests {
     #[test]
     fn diagnostic_rejects_invalid_windows_before_loading() {
         for (day,days) in [(0,0),(u32::MAX,1),(0,u32::MAX)] {
-            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,None,false).unwrap_err().to_string();
+            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,None,false,None).unwrap_err().to_string();
             assert!(error.contains("DAYS")||error.contains("exceed simulation time"),"{error}");
         }
     }
     #[test]
     fn diagnostic_command_preserves_positional_and_tuning_inputs() {
-        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,tuning,raid_trace})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,tuning,raid_trace,..})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
         assert_eq!((run,checkpoint,days,tuning,raid_trace),(PathBuf::from("saved"),Checkpoint::Day(140),2,Some(PathBuf::from("candidate")),true));
+    }
+    #[test]
+    fn diagnostic_boss_draws_report_zero_and_reject_missing_fights() {
+        let mut world=world();
+        let draws="64".parse().unwrap();
+        let hash=world.hash();
+        let report=boss_draws::BossDraws::start(&world,draws).score(&world).unwrap();
+        assert_eq!(report["attempts"],serde_json::json!([]));
+        assert_eq!(report["expected_clears"],0.0);
+        assert_eq!(world.hash(),hash);
+        let scorer=boss_draws::BossDraws::start(&world,draws);
+        world.tallies.note(Stage::BossAttempt,Some(world.content.bosses[0].id),Ok(()));
+        assert!(scorer.score(&world).unwrap_err().to_string().contains("native counters do not match"));
+        let Parsed::Command(Cmd::DiagnoseFrom {boss_draws,..})=parse(["diagnose-from","saved","140","2","--boss-draws","64"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        assert_eq!(boss_draws,Some(draws));
     }
     #[test]
     fn diagnostic_floor_window_preserves_the_checkpoint_minute_offset() {

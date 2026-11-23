@@ -135,10 +135,11 @@
       "native_checkpoint_evaluator": {
         "status": "primary fast evaluator; model-based candidate ranking retired",
         "seed_checkpoints": [601, 603, 60941, 60951, 60952, 60953],
-        "command": ["worldlab", "policy-transition", "--historical", "<saved-run>", "<day:N|floor:N>", "<checkpoint-minute>", "<checkpoint-minute+2880>", "<frontier-floor>", "<corpus-output>"],
+        "command": ["worldlab", "policy-transition", "--historical", "<saved-run>", "<day:N|floor:N>", "<checkpoint-minute>", "<checkpoint-minute+2880>", "<frontier-floor>", "<corpus-output>", "--boss-draws", "64"],
         "design": "Select a retained checkpoint per seed before reading candidate outcomes, replay-check exposure, then use exact matching checkpoint, pack, input, and verified control/candidate binary identities. Measure calls, requests, signed rosters, attendance, musters, attempts, clears, and guardrails; do not score invalid runs as negative outcomes.",
         "budget": "Serial heavy jobs; A2_WORKERS=1; 22 GiB hard memory cap, zero swap, 20 GiB free disk reserve, 1800 seconds per native window; peak RSS includes report and corpus extraction. Matched native pairs previously averaged 186.5 seconds.",
         "escalation": "Predeclare the mechanism's useful funnel effect and regressions before launching each candidate; extend promising arms to 15 days, then day 150 only after the paired gate.",
+        "screen_scoring_rule": "Keep actual winners, clears, floor timing, deaths and funnel outcomes. Also score every native boss attempt from the exact retained setup, verifying original digest and clear; use 64 matched keyed draws by default (up to 256, fixed before a screen, the same across arms). Primary variance-reduced scores are sum(P(clear)) across all attempts and sum(P(win)) across floor-lord attempts (one floor step per win); also retain floor-only sum(P(clear)). The overlay never changes world settlement. Scores condition on encountered setups, count retries separately, and do not marginalize the later world trajectories after a different result. Include scoring and serialization in the capped receipt.",
         "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
         "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
         "latest_native_verdict": "Pre-muster rest rejected: five identical paired endpoints; 60951 kept one matched attempt but lost the target clear. No focal useful effect and no escalation.",

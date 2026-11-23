@@ -1,6 +1,7 @@
 //! Native simulation experiments, persistent runs and causal inspection.
 #![allow(clippy::print_stdout)]
 
+mod boss_draws;
 mod continuation;
 mod policy_lab;
 mod client;
@@ -100,11 +101,11 @@ Commands:
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
   sdk-session-verify <ARCHIVE>
   summary <RUN>
-  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace]  Emit a validated continuation as JSON
+  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]  Emit a validated continuation as JSON
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
   policy-prefix --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
   policy-checkpoint --historical <RUN> <day:N|floor:N> <MINUTE> <MINUTE> <FLOOR> <OUTPUT>
-  policy-transition --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
+  policy-transition --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--boss-draws <N>]
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
   policy-model --control MAIN-BUNDLE <MANIFEST>
   policy-co-location --historical <RUN>  Inspect retained day and floor checkpoints without replaying
@@ -212,7 +213,7 @@ enum Cmd {
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     TimeFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf> },
-    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, tuning:Option<PathBuf>, raid_trace:bool },
+    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, tuning:Option<PathBuf>, raid_trace:bool, boss_draws:Option<boss_draws::DrawCount> },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -321,6 +322,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let mut census=false;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;let mut tuning_from=None::<PathBuf>;
     let mut raid_trace=false;
+    let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -332,6 +334,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
             Long("tuning") if name=="time-from"||name=="diagnose-from"=>tuning_from=Some(path(&mut parser)?),
             Long("raid-trace") if name=="diagnose-from"=>raid_trace=true,
+            Long("boss-draws") if name=="diagnose-from"=>boss_draws=Some(numeric(&mut parser,"--boss-draws")?),
             Long("battle-content") if runs=>{source_flags.push("--battle-content");options.battle_content=path(&mut parser)?;},
             Long("battle-text") if runs=>{source_flags.push("--battle-text");options.battle_text=path(&mut parser)?;},
             Long("players") if name=="bench"=>bench_players=Some(text(&mut parser)?),
@@ -441,7 +444,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "diagnose-from"=>{let [run,start,days]=positionals(values,["RUN","DAY|floor:N","DAYS"])?;
             let checkpoint=if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
                 else {continuation::Checkpoint::Day(number(&start,"DAY")?)};
-            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace}}
+            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace,boss_draws}}
         "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::TimeFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -650,7 +653,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::TimeFrom { run,day,days,tuning } => time_from(&run,day,days,tuning.as_deref())?,
-        Cmd::DiagnoseFrom { run,checkpoint,days,tuning,raid_trace } => continuation::run(&run,checkpoint,days,tuning.as_deref(),raid_trace)?,
+        Cmd::DiagnoseFrom { run,checkpoint,days,tuning,raid_trace,boss_draws } => continuation::run(&run,checkpoint,days,tuning.as_deref(),raid_trace,boss_draws)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};

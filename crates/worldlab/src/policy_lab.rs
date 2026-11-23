@@ -7,7 +7,7 @@ use a2_sim::{World, agent::{self, DecisionTrace}, decision_corpus::DecisionInput
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::{Result, storage::{self, RunMeta}};
+use crate::{Result, boss_draws::{BossDraws, DrawCount}, storage::{self, RunMeta}};
 
 #[path = "policy_notice.rs"]
 mod notice;
@@ -30,7 +30,7 @@ enum CaptureKind {
     Corpus,
     Checkpoint,
     Prefix,
-    Transition,
+    Transition(Option<DrawCount>),
 }
 
 impl CaptureKind {
@@ -39,7 +39,7 @@ impl CaptureKind {
             Self::Corpus => (1..=MAX_MINUTES).contains(&minutes),
             Self::Checkpoint => minutes == 0,
             Self::Prefix => (1..=720).contains(&minutes),
-            Self::Transition => minutes == 2880,
+            Self::Transition(_) => minutes == 2880,
         }
     }
 }
@@ -62,14 +62,17 @@ pub fn cli(args: &[OsString]) -> Result<()> {
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
                 floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), focus_players(options)?, control.as_ref(), CaptureKind::Corpus)
         },
-        (Some(kind @ ("policy-checkpoint" | "policy-prefix" | "policy-transition")), [run, start, from, until, floor, out]) if control.is_none() =>
+        (Some(kind @ ("policy-checkpoint" | "policy-prefix" | "policy-transition")), [run, start, from, until, floor, out, options @ ..]) if control.is_none() =>
             capture(Path::new(run), start.to_str().ok_or("invalid checkpoint")?,
                 from.to_str().ok_or("invalid first minute")?.parse()?, until.to_str().ok_or("invalid last minute")?.parse()?,
                 floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out), BTreeSet::new(), None,
-                match kind {
-                    "policy-checkpoint" => CaptureKind::Checkpoint,
-                    "policy-prefix" => CaptureKind::Prefix,
-                    _ => CaptureKind::Transition,
+                match (kind, options) {
+                    ("policy-checkpoint", []) => CaptureKind::Checkpoint,
+                    ("policy-prefix", []) => CaptureKind::Prefix,
+                    ("policy-transition", []) => CaptureKind::Transition(None),
+                    ("policy-transition", [flag, draws]) if flag == "--boss-draws" =>
+                        CaptureKind::Transition(Some(draws.to_str().ok_or("invalid boss draw count")?.parse()?)),
+                    _ => return Err("only policy-transition accepts --boss-draws N".into()),
                 }),
         (Some("policy-capture-frontier"), [run, floor, out]) if control.is_none() =>
             capture_frontier(Path::new(run), floor.to_str().ok_or("invalid floor")?.parse()?, Path::new(out)),
@@ -224,6 +227,10 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         return Err("model windows require the checkpoint's current frontier and no lead-in".into());
     }
     let initial = model_window.then(|| forecast_snapshot(&world, definition, authored));
+    let boss_draws = match kind {
+        CaptureKind::Transition(Some(draws)) => Some(BossDraws::start(&world, draws)),
+        _ => None,
+    };
     let (cap, per_player) = if kind == CaptureKind::Checkpoint { (64, 1) } else { (MAX_ROWS, 128) };
     let min_level = u8::try_from(world.content.bosses[authored.index()].raid_min_level)?.saturating_sub(2);
     let chronicle_start = world.chronicle.len();
@@ -246,6 +253,7 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         let definition = world.content.floors.iter().find(|f| f.number == floor).expect("captured floor");
         forecast_snapshot(&world, definition, authored)
     });
+    let boss_score = boss_draws.map(|draws| draws.score(&world)).transpose()?;
     drop(world);
     let verified_saved_endpoint = if !model_window && until.is_multiple_of(a2_base::time::MINUTES_PER_DAY) &&
         run.join(format!("snapshots/d{:03}.bin", until / a2_base::time::MINUTES_PER_DAY)).is_file() {
@@ -259,10 +267,12 @@ fn capture(run: &Path, checkpoint: &str, from: u32, until: u32, floor: u8, out: 
         floor, cap, per_player, focus_players, calls, rows };
     write_corpus(out, &corpus)?;
     if let (Some(initial), Some(final_state)) = (initial, final_state) {
-        println!("{}", json!({"seed":corpus.seed,"floor":floor,"from":from,"until":until,
+        let mut report = json!({"seed":corpus.seed,"floor":floor,"from":from,"until":until,
             "initial":initial,"final":final_state,"checkpoint":corpus.checkpoint,"endpoint":corpus.endpoint,
             "capture_executable":corpus.capture_executable,"content":corpus.content,"battle":corpus.battle,
-            "rows":corpus.rows.len(),"matched_attempt":corpus.calls.iter().any(|call| call.boss == authored && call.formed.is_some() && call.attempt.is_some())}));
+            "rows":corpus.rows.len(),"matched_attempt":corpus.calls.iter().any(|call| call.boss == authored && call.formed.is_some() && call.attempt.is_some())});
+        if let Some(score) = boss_score { report["boss_draws"] = score; }
+        println!("{report}");
     } else {
         println!("seed {} floor {}: {} decisions, {} calls; saved endpoint verified: {}", corpus.seed, floor,
             corpus.rows.len(), corpus.calls.len(), verified_saved_endpoint);
@@ -307,9 +317,9 @@ fn model_capture_windows_cannot_read_past_their_declared_horizon() {
     assert!(!CaptureKind::Prefix.allows_span(0));
     assert!(CaptureKind::Prefix.allows_span(720));
     assert!(!CaptureKind::Prefix.allows_span(721));
-    assert!(!CaptureKind::Transition.allows_span(720));
-    assert!(CaptureKind::Transition.allows_span(2880));
-    assert!(!CaptureKind::Transition.allows_span(2881));
+    assert!(!CaptureKind::Transition(None).allows_span(720));
+    assert!(CaptureKind::Transition(None).allows_span(2880));
+    assert!(!CaptureKind::Transition(None).allows_span(2881));
 }
 
 fn captured_window(world: &World, observed: a2_sim::decision_corpus::ReplayInputs, chronicle_start: usize, from: u32, floor: u8) -> Result<(Vec<Call>, Vec<Row>)> {
