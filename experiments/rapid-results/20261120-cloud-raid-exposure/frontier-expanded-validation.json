@@ -1,0 +1,722 @@
+{
+  "plan": "frontier-horizon-plan.json",
+  "locked_cost_comparison": "frontier-horizon-validation.json",
+  "verdict": "Not usable for candidate ranking. The prospective regularized model predicted 64.1% for every arm and all five outcomes were negative. It was almost indistinguishable from the 64.3% conditional base rate; L2 did not fix calibration on the fresh seed.",
+  "limitations": "The five held-out arm labels share one checkpoint and control. There are no positive or discordant binary holdout labels, so AUC and paired direction are undefined. The six fitted features are identical across arms after four hours; later, local-board produced 9 requests vs 2 for control, but neither mustered. The single failed boss attempt (60952 local-board) is a training case, not a held-out test. The label is a matched muster and attempt, not a clear.",
+  "training": {
+    "original_rows": 10,
+    "fresh_rows": [
+      {
+        "id": "fresh-60951-115200-control",
+        "seed": 60951,
+        "arm": "control",
+        "observed": true,
+        "clear_minute": 117200,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 1,
+          "signup": 8,
+          "wins": 1
+        },
+        "label_report_sha256": "045b85afc4b23a34866d3917021059d3efdef8c994d072c518bd99beb3efba63"
+      },
+      {
+        "id": "fresh-60951-115200-local-board",
+        "seed": 60951,
+        "arm": "local-board",
+        "observed": true,
+        "clear_minute": 117294,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 3,
+          "muster": 1,
+          "signup": 13,
+          "wins": 1
+        },
+        "label_report_sha256": "74e3c6f28c89a76af79bfe35f4a61daf1080cb662d8b87faf49367773b1d0173"
+      },
+      {
+        "id": "fresh-60951-115200-combined",
+        "seed": 60951,
+        "arm": "combined",
+        "observed": false,
+        "clear_minute": null,
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 5,
+          "muster": 0,
+          "signup": 4,
+          "wins": 0
+        },
+        "label_report_sha256": "2a49b4647707d1112f097caf6c36011a38bb8ee10be8d50b1ac1131ca152a2ec"
+      },
+      {
+        "id": "fresh-60951-115200-field-fall",
+        "seed": 60951,
+        "arm": "field-fall",
+        "observed": false,
+        "clear_minute": null,
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 5,
+          "muster": 0,
+          "signup": 4,
+          "wins": 0
+        },
+        "label_report_sha256": "0ac2eeee0fa4c292680fae3a99a353164542f39b4f5746d864afaca1cf9466df"
+      },
+      {
+        "id": "fresh-60951-115200-qualified-signup",
+        "seed": 60951,
+        "arm": "qualified-signup",
+        "observed": true,
+        "clear_minute": 117200,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 1,
+          "signup": 8,
+          "wins": 1
+        },
+        "label_report_sha256": "fd260c0b00e93a417940c259268e5412baf82271e100b548a1831f709aa76b66"
+      },
+      {
+        "id": "fresh-60952-115200-control",
+        "seed": 60952,
+        "arm": "control",
+        "observed": true,
+        "clear_minute": 116930,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 2,
+          "muster": 2,
+          "signup": 13,
+          "wins": 1
+        },
+        "label_report_sha256": "f00bfb0130a2ab878a3364e00a7991055ba6fa986915e3f70670ec90e93c12a2"
+      },
+      {
+        "id": "fresh-60952-115200-local-board",
+        "seed": 60952,
+        "arm": "local-board",
+        "observed": true,
+        "clear_minute": null,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 1,
+          "failed_muster": 3,
+          "muster": 3,
+          "signup": 18,
+          "wins": 0
+        },
+        "label_report_sha256": "aeddef71550793394b5ee15ad5d8b7f736f55ffc522832b5f3e6c20aefde9d8c"
+      },
+      {
+        "id": "fresh-60952-115200-combined",
+        "seed": 60952,
+        "arm": "combined",
+        "observed": true,
+        "clear_minute": 116870,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 3,
+          "muster": 1,
+          "signup": 7,
+          "wins": 1
+        },
+        "label_report_sha256": "176daba55a70f330da96820b395940f4dbe8409b9b10fe2d24225aae924aba83"
+      },
+      {
+        "id": "fresh-60952-115200-field-fall",
+        "seed": 60952,
+        "arm": "field-fall",
+        "observed": true,
+        "clear_minute": 116870,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 3,
+          "muster": 1,
+          "signup": 7,
+          "wins": 1
+        },
+        "label_report_sha256": "1379f1e0047756fefb5e30dba4d14035fc76d647764991d3a41b03baac0cc303"
+      },
+      {
+        "id": "fresh-60952-115200-qualified-signup",
+        "seed": 60952,
+        "arm": "qualified-signup",
+        "observed": true,
+        "clear_minute": 116930,
+        "native": {
+          "attempt": 1,
+          "failed_attempt": 0,
+          "failed_muster": 2,
+          "muster": 2,
+          "signup": 13,
+          "wins": 1
+        },
+        "label_report_sha256": "b337237662fa2fdc70e9023d20ac4ba593a099024b722ae2c03f716f7e6197e2"
+      }
+    ],
+    "frozen_fit": {
+      "arms": [
+        "combined",
+        "control",
+        "field-fall",
+        "local-board",
+        "qualified-signup"
+      ],
+      "fits": {
+        "conditional_base_rate": {
+          "features": [],
+          "n": 20,
+          "positive": 13,
+          "weights": [
+            0.5877866649021192
+          ]
+        },
+        "regularized": {
+          "features": [
+            "qualified_frontliners",
+            "injured_share",
+            "informed_contactable",
+            "largest_signed_roster",
+            "prefix_signups",
+            "prefix_musters"
+          ],
+          "n": 20,
+          "positive": 13,
+          "weights": [
+            0.4862693282451271,
+            0.08072467223302018,
+            -0.025659947050000066,
+            0.10667943630822851,
+            0.06758738083099501,
+            0.19999662119221143,
+            0
+          ]
+        }
+      },
+      "seeds": [
+        601,
+        60951,
+        60952
+      ],
+      "training_ids": [
+        "fresh-60951-115200-combined",
+        "fresh-60951-115200-control",
+        "fresh-60951-115200-field-fall",
+        "fresh-60951-115200-local-board",
+        "fresh-60951-115200-qualified-signup",
+        "fresh-60952-115200-combined",
+        "fresh-60952-115200-control",
+        "fresh-60952-115200-field-fall",
+        "fresh-60952-115200-local-board",
+        "fresh-60952-115200-qualified-signup",
+        "train-601-board-f22-day115-control",
+        "train-601-board-f22-day115-local-board",
+        "train-601-f20-start-control",
+        "train-601-f20-start-local-board",
+        "train-601-f21-day79-control",
+        "train-601-f21-day79-local-board",
+        "train-601-f21-start-control",
+        "train-601-f21-start-local-board",
+        "train-601-f22-day82-control",
+        "train-601-f22-day82-local-board"
+      ]
+    }
+  },
+  "bootstraps": [
+    {
+      "candidates": [
+        "local-board",
+        "combined",
+        "field-fall",
+        "qualified-signup"
+      ],
+      "checkpoint": "day:80",
+      "floor": 20,
+      "id": "fresh-60951-115200",
+      "minute": 115200,
+      "run": "frontier-fresh-model-60951/batch/s60951",
+      "seed": 60951,
+      "role": "training",
+      "bootstrap_control": {
+        "binary_sha256": "6f11cd6543a32039dcaf123553cb64ba3a8865637eed6ff81742203c170ddc90",
+        "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+        "dirty": false,
+        "executable_blake3": "987581e210bb35c4ed31a49fc86cfba16b9b287828b6efb8217b8d265f02819e",
+        "format": 1,
+        "patch_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "path": "/home/ubuntu/aincrad2-campaign/policy-lab/combined-floor-verified-control",
+        "profile": "iteration",
+        "source_binding": "isolated-main-build",
+        "source_commit": "c0be023cb221bf10b9fe1d88ec1c57e6bfdcb7d5"
+      },
+      "resource": {
+        "bootstrap_history_overlap_minutes": 0,
+        "includes_metric_extraction": true,
+        "lowest_free_disk_bytes": 38729486336,
+        "metrics_sha256": "27449e426e46fa6965c1e0cc6419d8e8ff898ea0454cb4f90088e15496010061",
+        "observed_cgroup_peak_bytes": 12894142464,
+        "observed_worldlab_rss_kib": 11221984,
+        "peak_rss_kib": 11221984,
+        "reason": null,
+        "receipt_sha256": "2ed976243dd543338e116ae50fa0c533dc21b33a93de61b79bba43cd2ef75c08",
+        "seed": 60951,
+        "status": "complete",
+        "wall_seconds": 2746.593581676483
+      },
+      "pilot_report_sha256": "940ffc55deb5e4c11fdca134ec08accde325d5c7632fe2793e6666bd2339634b"
+    },
+    {
+      "candidates": [
+        "local-board",
+        "combined",
+        "field-fall",
+        "qualified-signup"
+      ],
+      "checkpoint": "day:80",
+      "floor": 20,
+      "id": "fresh-60952-115200",
+      "minute": 115200,
+      "run": "frontier-fresh-model-60952/batch/s60952",
+      "seed": 60952,
+      "role": "training",
+      "bootstrap_control": {
+        "binary_sha256": "6f11cd6543a32039dcaf123553cb64ba3a8865637eed6ff81742203c170ddc90",
+        "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+        "dirty": false,
+        "executable_blake3": "987581e210bb35c4ed31a49fc86cfba16b9b287828b6efb8217b8d265f02819e",
+        "format": 1,
+        "patch_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "path": "/home/ubuntu/aincrad2-campaign/policy-lab/combined-floor-verified-control",
+        "profile": "iteration",
+        "source_binding": "isolated-main-build",
+        "source_commit": "c0be023cb221bf10b9fe1d88ec1c57e6bfdcb7d5"
+      },
+      "resource": {
+        "bootstrap_history_overlap_minutes": 0,
+        "includes_metric_extraction": true,
+        "lowest_free_disk_bytes": 37541322752,
+        "metrics_sha256": "883c79a9988a155628d8d7868ce35f32c8adbb402f5137bf591b30c8abd69c64",
+        "observed_cgroup_peak_bytes": 11938824192,
+        "observed_worldlab_rss_kib": 11576660,
+        "peak_rss_kib": 11576660,
+        "reason": null,
+        "receipt_sha256": "4ee2a0a0fa882b56af49b69641a6d19180aad860f84bcb189a13b70a41996b49",
+        "seed": 60952,
+        "status": "complete",
+        "wall_seconds": 2791.733701467514
+      },
+      "pilot_report_sha256": "4eb0cccfe2a6dadf77d3e2ecc260a6bab2b9b2341f0299906e6cb2efad1fc5be"
+    },
+    {
+      "candidates": [
+        "local-board",
+        "combined",
+        "field-fall",
+        "qualified-signup"
+      ],
+      "checkpoint": "day:80",
+      "floor": 20,
+      "id": "fresh-60953-115200",
+      "minute": 115200,
+      "run": "frontier-fresh-model-60953/batch/s60953",
+      "seed": 60953,
+      "role": "holdout",
+      "bootstrap_control": {
+        "binary_sha256": "6f11cd6543a32039dcaf123553cb64ba3a8865637eed6ff81742203c170ddc90",
+        "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+        "dirty": false,
+        "executable_blake3": "987581e210bb35c4ed31a49fc86cfba16b9b287828b6efb8217b8d265f02819e",
+        "format": 1,
+        "patch_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "path": "/home/ubuntu/aincrad2-campaign/policy-lab/combined-floor-verified-control",
+        "profile": "iteration",
+        "source_binding": "isolated-main-build",
+        "source_commit": "c0be023cb221bf10b9fe1d88ec1c57e6bfdcb7d5"
+      },
+      "resource": {
+        "bootstrap_history_overlap_minutes": 0,
+        "includes_metric_extraction": true,
+        "lowest_free_disk_bytes": 32021090304,
+        "metrics_sha256": "2d53edee52bbf450f04cce09aad0917eeabe90cdda6ea4b39381d864b00b77e0",
+        "observed_cgroup_peak_bytes": 16656715776,
+        "observed_worldlab_rss_kib": 11452012,
+        "peak_rss_kib": 11452012,
+        "reason": null,
+        "receipt_sha256": "f5473e0ae6790aa6988bd42b2976c0570f44c8968416820267854a424922ca85",
+        "seed": 60953,
+        "status": "complete",
+        "wall_seconds": 2891.303493499756
+      },
+      "pilot_report_sha256": "3a1562d80fb187fc9e30e3651c64c97fa01ea1196ddcd6a3543bd306383c0730"
+    }
+  ],
+  "executable_identities": {
+    "combined": {
+      "binary_sha256": "fea41e2dffb405fd16fee7e26f9c8628fb91ba1ba425fae468296a6a3f92ec5b",
+      "blake3": "1d9ed9ea04f5df57f38c289a30c978e25926a8fa9ca7045ad31515f3442f5735",
+      "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+      "dirty": true,
+      "format": 1,
+      "patch_sha256": "0ce8a8956a83719aaa7815e1a98f99da90da711e683c8669a747f5b42c75b754",
+      "profile": "iteration",
+      "source_binding": "recorded source; caller must build this executable from this checkout before freezing",
+      "source_commit": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f"
+    },
+    "control": {
+      "binary_sha256": "6eab6e046f06669a9a188b33e17426e670992470d1b873c8a1e85abbfe7d1dc5",
+      "blake3": "9388373f518c9318f02bd921e32f1b60e809ba0b74431aea1ce9303f09ac1fa2",
+      "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+      "dirty": false,
+      "format": 1,
+      "patch_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "profile": "iteration",
+      "source_binding": "recorded source; caller must build this executable from this checkout before freezing",
+      "source_commit": "7125c4d3e79fafb28fa348fe65f835fdc6c1444f"
+    },
+    "field-fall": {
+      "binary_sha256": "f50e474f169974ab20a823fb03e9e79b42cc18210e8002a4d2f2c3b3a622f01e",
+      "blake3": "e42ca31179e9a0e5def7d82038330dd5d22f5d8d9d0654098952c23ae0ff20ff",
+      "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+      "dirty": true,
+      "format": 1,
+      "patch_sha256": "4bf1f221903d477e72d86ed4f505d4428edf49e16e7c68aec07536a3b9df08e1",
+      "profile": "iteration",
+      "source_binding": "recorded source; caller must build this executable from this checkout before freezing",
+      "source_commit": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f"
+    },
+    "local-board": {
+      "binary_sha256": "dbb799b649432b445235ed817fa4c0c242561d1ac9bd331a69f9a198e4f2fa19",
+      "blake3": "08db1687bb68e11e039f710b351753e169454f91c36f389e4f57137652d1b404",
+      "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+      "dirty": true,
+      "format": 1,
+      "patch_sha256": "77d6c80fb8b35d0e76fd44ae1d078a8066955efb147fa4130463f87279974d53",
+      "profile": "iteration",
+      "source_binding": "recorded source; caller must build this executable from this checkout before freezing",
+      "source_commit": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f"
+    },
+    "qualified-signup": {
+      "binary_sha256": "0bbea6363437ad184df3b867578bb6b4a2012fa04299c09c4bc358b5b4086aba",
+      "blake3": "448c2b0792bd63e8c7932910cca2686785f7158a314faf7701e3e1e8e746f092",
+      "content_sha256": "83d205646f7c7234cd96bec5199362ff5b52d45b2726f8dfc3157f0ec311723a",
+      "dirty": true,
+      "format": 1,
+      "patch_sha256": "508b1f284b94eecb32c453226f8fba6c2af03434f181c34e7fe229374e64dde4",
+      "profile": "iteration",
+      "source_binding": "recorded source; caller must build this executable from this checkout before freezing",
+      "source_commit": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f"
+    }
+  },
+  "heldout": {
+    "checkpoint_hash": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+    "prefix_model_inputs": {
+      "qualified_frontliners": 3,
+      "injured_share": 0.6666666666666666,
+      "informed_contactable": 0,
+      "largest_signed_roster": 0,
+      "prefix_signups": 0,
+      "prefix_musters": 0
+    },
+    "predictions": [
+      {
+        "arm": "control",
+        "forecasts": {
+          "conditional_base_rate": 0.6428571428571429,
+          "regularized": 0.6413137727695325
+        },
+        "held_arm": false,
+        "held_seed": true,
+        "id": "fresh-60953-115200-control",
+        "pair": "fresh-60953-115200",
+        "prefix_observed": false,
+        "seed": 60953
+      },
+      {
+        "arm": "local-board",
+        "forecasts": {
+          "conditional_base_rate": 0.6428571428571429,
+          "regularized": 0.6413137727695325
+        },
+        "held_arm": false,
+        "held_seed": true,
+        "id": "fresh-60953-115200-local-board",
+        "pair": "fresh-60953-115200",
+        "prefix_observed": false,
+        "seed": 60953
+      },
+      {
+        "arm": "combined",
+        "forecasts": {
+          "conditional_base_rate": 0.6428571428571429,
+          "regularized": 0.6413137727695325
+        },
+        "held_arm": false,
+        "held_seed": true,
+        "id": "fresh-60953-115200-combined",
+        "pair": "fresh-60953-115200",
+        "prefix_observed": false,
+        "seed": 60953
+      },
+      {
+        "arm": "field-fall",
+        "forecasts": {
+          "conditional_base_rate": 0.6428571428571429,
+          "regularized": 0.6413137727695325
+        },
+        "held_arm": false,
+        "held_seed": true,
+        "id": "fresh-60953-115200-field-fall",
+        "pair": "fresh-60953-115200",
+        "prefix_observed": false,
+        "seed": 60953
+      },
+      {
+        "arm": "qualified-signup",
+        "forecasts": {
+          "conditional_base_rate": 0.6428571428571429,
+          "regularized": 0.6413137727695325
+        },
+        "held_arm": false,
+        "held_seed": true,
+        "id": "fresh-60953-115200-qualified-signup",
+        "pair": "fresh-60953-115200",
+        "prefix_observed": false,
+        "seed": 60953
+      }
+    ],
+    "labels": {
+      "fresh-60953-115200-combined": {
+        "clear_minute": null,
+        "label_report_sha256": "5b0c3b99c88ece79e0a7006956b5d5d281345850cc672d4e8cd9b2e5b589b745",
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 0,
+          "signup": 2,
+          "wins": 0
+        },
+        "observed": false,
+        "peak_rss_kib": 6741492,
+        "seconds": 92.44790291786194
+      },
+      "fresh-60953-115200-control": {
+        "clear_minute": null,
+        "label_report_sha256": "11cd5bd69ff6bb72f2154fde5ca7647ac1d37f33f53764b3d9e45d822341d419",
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 0,
+          "signup": 2,
+          "wins": 0
+        },
+        "observed": false,
+        "peak_rss_kib": 6740240,
+        "seconds": 91.22508335113525
+      },
+      "fresh-60953-115200-field-fall": {
+        "clear_minute": null,
+        "label_report_sha256": "286d2f221a749aaa3ca9221eb3503135cd0c408e92002fbdd2573d1b44d34217",
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 0,
+          "signup": 2,
+          "wins": 0
+        },
+        "observed": false,
+        "peak_rss_kib": 6739972,
+        "seconds": 88.23361897468567
+      },
+      "fresh-60953-115200-local-board": {
+        "clear_minute": null,
+        "label_report_sha256": "413b077d36de65954e7c415dd7442d5c86f86d210ee7ae1da4f02c0dda83625c",
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 5,
+          "muster": 0,
+          "signup": 9,
+          "wins": 0
+        },
+        "observed": false,
+        "peak_rss_kib": 6739372,
+        "seconds": 84.22726440429688
+      },
+      "fresh-60953-115200-qualified-signup": {
+        "clear_minute": null,
+        "label_report_sha256": "fdc3218bcd2afecc0e853d15de0a2d5b025f21e8b5d3949aeac462b725b91337",
+        "native": {
+          "attempt": 0,
+          "failed_attempt": 0,
+          "failed_muster": 4,
+          "muster": 0,
+          "signup": 2,
+          "wins": 0
+        },
+        "observed": false,
+        "peak_rss_kib": 6745612,
+        "seconds": 87.24255967140198
+      }
+    },
+    "metrics": {
+      "conditional_base_rate": {
+        "all": {
+          "auc": null,
+          "brier": 0.41326530612244905,
+          "brier_total": 2.0663265306122454,
+          "calibration": [
+            {
+              "bin": 3,
+              "mean": 0.6428571428571429,
+              "n": 5,
+              "observed": 0
+            }
+          ],
+          "events": 0,
+          "n": 5,
+          "rank_pairs": 0,
+          "rank_wins": 0
+        },
+        "correct": 0,
+        "direction_accuracy": null,
+        "discordant": 0,
+        "label_ties": 4,
+        "prediction_ties": 0,
+        "prefix_unresolved": {
+          "auc": null,
+          "brier": 0.41326530612244905,
+          "brier_total": 2.0663265306122454,
+          "calibration": [
+            {
+              "bin": 3,
+              "mean": 0.6428571428571429,
+              "n": 5,
+              "observed": 0
+            }
+          ],
+          "events": 0,
+          "n": 5,
+          "rank_pairs": 0,
+          "rank_wins": 0
+        }
+      },
+      "regularized": {
+        "all": {
+          "auc": null,
+          "brier": 0.4112833551438916,
+          "brier_total": 2.056416775719458,
+          "calibration": [
+            {
+              "bin": 3,
+              "mean": 0.6413137727695325,
+              "n": 5,
+              "observed": 0
+            }
+          ],
+          "events": 0,
+          "n": 5,
+          "rank_pairs": 0,
+          "rank_wins": 0
+        },
+        "correct": 0,
+        "direction_accuracy": null,
+        "discordant": 0,
+        "label_ties": 4,
+        "prediction_ties": 0,
+        "prefix_unresolved": {
+          "auc": null,
+          "brier": 0.4112833551438916,
+          "brier_total": 2.056416775719458,
+          "calibration": [
+            {
+              "bin": 3,
+              "mean": 0.6413137727695325,
+              "n": 5,
+              "observed": 0
+            }
+          ],
+          "events": 0,
+          "n": 5,
+          "rank_pairs": 0,
+          "rank_wins": 0
+        }
+      }
+    }
+  },
+  "cost": {
+    "scope": "Measured full pipeline including evaluator replay even though the regularized fit uses no replay columns; excludes save, compilation and fitting.",
+    "mean_estimate_seconds": 77.24303922962572,
+    "mean_native_seconds": 179.26291984319687,
+    "speedup": 2.3207647139606924,
+    "pairs": [
+      {
+        "arm": "local-board",
+        "estimate_seconds": 77.2500217237859,
+        "native_seconds": 175.45234775543213,
+        "pair": "fresh-60953-115200",
+        "ratio": 2.27122716395831
+      },
+      {
+        "arm": "combined",
+        "estimate_seconds": 77.22007399383001,
+        "native_seconds": 183.6729862689972,
+        "pair": "fresh-60953-115200",
+        "ratio": 2.378565271559736
+      },
+      {
+        "arm": "field-fall",
+        "estimate_seconds": 77.26402203079779,
+        "native_seconds": 179.45870232582092,
+        "pair": "fresh-60953-115200",
+        "ratio": 2.322668398679632
+      },
+      {
+        "arm": "qualified-signup",
+        "estimate_seconds": 77.23803917008918,
+        "native_seconds": 178.46764302253723,
+        "pair": "fresh-60953-115200",
+        "ratio": 2.310618510518192
+      }
+    ]
+  },
+  "resources": {
+    "cap_bytes": 23622320128,
+    "workers": 1,
+    "swap_bytes": 0,
+    "prefix": {
+      "windows": 15,
+      "max_peak_rss_kib": 6804284,
+      "max_cgroup_peak_bytes": 7990837248
+    },
+    "label": {
+      "windows": 15,
+      "max_peak_rss_kib": 6878784,
+      "max_cgroup_peak_bytes": 7246344192
+    }
+  },
+  "artifacts": {
+    "manifest.json": "fb2d697d6e55514bb88072ebde550f3b74724a9746b19e95e3b4aa8b223ad28c",
+    "horizon.json": "2bb59001e9134a25c1c8de778a852b36b50d358ac6ace2299832f1481bba844f",
+    "frozen.json": "64d340a1513facf7c345679b9a9128ce4b7fc6de7468cb28ed67be3300ae11cd",
+    "forecasts.json": "b05e47a3deb50f0834015802b4bbc727f5ed709c561eea6658953d70d54e8bbc",
+    "summary.json": "510d825e12d0f2413fddc850ff077cc14a5c4dbb802d3140e772ed30fa836c8b",
+    "holdout-features.json": "bb488d25a4969e896526fe610e9014eb7b26ffa5954c0bcf2f0c782058d07292",
+    "training.json": "d7a116d73c7b4eaee1ff3bc6533b4ff16b4f6bceb267c39122d78111df08ef43"
+  }
+}
