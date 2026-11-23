@@ -23,6 +23,7 @@ pub(crate) struct BossDraws {
     draws: DrawCount,
     first_fight: u32,
     counters: Vec<(u64, u64)>,
+    deaths: usize,
 }
 
 fn passed(world: &World, boss: a2_base::ids::BossId) -> (u64, u64) {
@@ -47,7 +48,8 @@ fn classify(outcome: &a2_battle::Outcome, party: usize) -> Result<(bool, bool)> 
 impl BossDraws {
     pub(crate) fn start(world: &World, draws: DrawCount) -> Self {
         Self { draws, first_fight: world.fight_count,
-            counters: world.content.bosses.iter().map(|boss| passed(world, boss.id)).collect() }
+            counters: world.content.bosses.iter().map(|boss| passed(world, boss.id)).collect(),
+            deaths: world.players.iter().filter(|player| !player.is_alive()).count() }
     }
 
     pub(crate) fn score(self, world: &World) -> Result<Value> {
@@ -122,10 +124,12 @@ impl BossDraws {
                 return Err(format!("boss {} native counters do not match scored fights", boss.id.0).into());
             }
         }
+        let deaths = world.players.iter().filter(|player| !player.is_alive()).count()
+            .checked_sub(self.deaths).ok_or("boss-draw window death count decreased")?;
         Ok(json!({
             "draws_per_attempt": n, "key": DRAW_KEY, "draw_key_fields": ["key", "world_seed", "boss_id", "draw_index"],
             "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately.",
-            "actual_clears": actual_clears, "actual_floor_progression": actual_progression,
+            "actual_clears": actual_clears, "actual_floor_progression": actual_progression, "actual_world_deaths": deaths,
             "clear_draws": clear_draws, "floor_win_draws": floor_win_draws, "floor_clear_draws": floor_clear_draws,
             "expected_clears": clear_draws as f64 / f64::from(n),
             "p_win_weighted_progression": floor_win_draws as f64 / f64::from(n),
