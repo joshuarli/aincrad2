@@ -53,5 +53,29 @@
     "603_contact_only_check": "The archived dense capture shows that 8051 started healing rest at the hub at 159571, with the informed second turn of 3118 following in record order. The two other prospects' early turns at 159721 and 159725 also fall within that accepted rest episode. But changing only the initial contact cannot be credited with attendance: at the 160351 muster both original signers and prospect 3118 were in healing rest, prospect 7685 was traveling, and prospect 9312's attendance is unverified. A changed trajectory could alter later plans; this is not a prediction of that trajectory.",
     "verdict": "Do not build a generic second local offer for already-informed, visible peers from these calls. The retained opportunity count cannot fill either focal roster; find a distinct lever that creates qualified contacts or reaches a different set of qualified prospects."
   },
+  "late_603_reply_exposure": {
+    "scope": "Retained frontier-dense-s603 native corpus shards, chained from the exact floor-21 checkpoint. These calls are later than the two-day screen, and only provide exposure evidence.",
+    "columns": ["call", "reply_minute", "requester", "level_perceived_at_reply", "muster"],
+    "rows": [
+      [1536943, 163680, 115, 4, 164341],
+      [1536943, 164100, 8506, 6, 164341],
+      [1536943, 164190, 6522, null, 164341],
+      [1569119, 166982, 6522, null, 167580],
+      [1569119, 167350, 1219, 11, 167580],
+      [1569119, 167460, 115, 4, 167580]
+    ],
+    "guard": "The six incoming raid proposals match the six explicit false replies on organizer 8051's captured turns. The live-call recruit_fit check in proposal_score_and_without_memory requires subjective perception of an eligible applicant even if utility clears the threshold. Four requests were visibly below the authored minimum 25; for the other two the requester is absent from the organizer's projected company, not necessarily physically absent.",
+    "verdict": "No qualified visible refusal in either three-request call. Do not build a utility-only acceptance arm from these refusals."
+  },
+  "local_board_60953_contrast": {
+    "call": 1097257,
+    "organizer": 26,
+    "start": 117940,
+    "muster": 118000,
+    "signed": [26, 614, 3098, 2378],
+    "attended": [26, 3098],
+    "other_floor": [614, 2378],
+    "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm achieved a minimum signed roster but still failed; its matching call trajectory differs and cannot isolate either board attention or the local signup offer. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
+  },
   "fight_sweep": "frontier-fight-variance.json"
 }
