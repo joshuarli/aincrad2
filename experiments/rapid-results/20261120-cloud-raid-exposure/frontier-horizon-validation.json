@@ -1,0 +1,224 @@
+{
+  "plan": "frontier-horizon-plan.json",
+  "locked_holdout": "frontier-prospective-validation.json",
+  "scope": "Same 16 forecasts, 2 positives, 2 discordant comparisons and 8 native label ties. The new variants were fit on the original 10 training labels only; these are comparisons on an already exposed holdout, not fresh prospective evidence.",
+  "cost_scope": "Independent candidate comparison against the matched control, charging both arms' native prefixes when used, evaluator replays, feature extraction and inference. Excludes fresh saves, compilation and fitting.",
+  "verdict": "Use for comparing frontier states only. The zero-prefix variant gives the highest speedup but ties both discordant outcomes. The 4-hour variant gives the lowest Brier but ranks one discordant pair incorrectly and ties the other. Do not select a candidate or claim improved ranking from these data.",
+  "variants": [
+    {
+      "prefix_minutes": 0,
+      "brier": 0.16748467725537916,
+      "auc": 0.9107142857142857,
+      "calibration": [
+        {
+          "bin": 0,
+          "mean": 0.16358415003925547,
+          "n": 2,
+          "observed": 0
+        },
+        {
+          "bin": 1,
+          "mean": 0.3190529903228072,
+          "n": 9,
+          "observed": 0
+        },
+        {
+          "bin": 3,
+          "mean": 0.6333729277238844,
+          "n": 3,
+          "observed": 0.3333333333333333
+        },
+        {
+          "bin": 4,
+          "mean": 0.8371456674603303,
+          "n": 2,
+          "observed": 0.5
+        }
+      ],
+      "paired_direction": {
+        "correct": 0,
+        "discordant": 2,
+        "label_ties": 8,
+        "prediction_ties": 2
+      },
+      "mean_estimate_seconds": 47.74589901381405,
+      "mean_native_seconds": 206.50032722949982,
+      "speedup": 4.324985632164015,
+      "pair_speedup_range": [
+        3.965813552905037,
+        4.751929918835341
+      ],
+      "artifacts": {
+        "summary.json": "e05c244236b38a92081a2db30e17fc7b405590ca27132f51f334f8d58bed896e",
+        "forecasts.json": "e86cc7abc6b0815296d6a5be6fc11c864bd0bbfa44453ceba9bef9f310d7c7e0",
+        "frozen.json": "332fbd0312359b55cf7080fcd7a23b494434512d81ddf75e8fc8c69fc4750b7e",
+        "manifest.json": "54686b8df6fb9aa8c9458e52d0f907b22e60c646ce96e5d2fe694b23535a4218",
+        "forecasts": {
+          "test-601-board-f20-start-control": 0.16358415003925547,
+          "test-601-board-f20-start-combined": 0.16358415003925547,
+          "test-603-f20-start-control": 0.21546786649869326,
+          "test-603-f20-start-combined": 0.21546786649869326,
+          "test-603-f21-start-control": 0.26754357434478265,
+          "test-603-f21-start-combined": 0.26754357434478265,
+          "test-603-f22-day134-control": 0.38109080624366265,
+          "test-603-f22-day134-combined": 0.38109080624366265,
+          "test-603-f22-day134-local-board": 0.38109080624366265,
+          "test-603-f22-day134-field-fall": 0.38109080624366265,
+          "test-603-f22-day134-qualified-signup": 0.38109080624366265,
+          "test-603-board-f22-day105-control": 0.6333729277238844,
+          "test-603-board-f22-day105-combined": 0.6333729277238844,
+          "test-603-board-f22-day105-local-board": 0.6333729277238844,
+          "test-fresh-60941-115200-control": 0.8371456674603303,
+          "test-fresh-60941-115200-combined": 0.8371456674603303
+        }
+      }
+    },
+    {
+      "prefix_minutes": 120,
+      "brier": 0.13104393538392492,
+      "auc": 0.8928571428571429,
+      "calibration": [
+        {
+          "bin": 1,
+          "mean": 0.24100102987275393,
+          "n": 11,
+          "observed": 0
+        },
+        {
+          "bin": 3,
+          "mean": 0.6329623629689587,
+          "n": 5,
+          "observed": 0.4
+        }
+      ],
+      "paired_direction": {
+        "correct": 0,
+        "discordant": 2,
+        "label_ties": 8,
+        "prediction_ties": 2
+      },
+      "mean_estimate_seconds": 92.99768823178238,
+      "mean_native_seconds": 206.50032722949982,
+      "speedup": 2.220488822419216,
+      "pair_speedup_range": [
+        2.011719820607189,
+        2.6953826386874047
+      ],
+      "artifacts": {
+        "summary.json": "8aef4b41942737fe8a4795535bc038560302446ea81db8edce49cee50c8724aa",
+        "forecasts.json": "9dedd4dde072a35a3dc9bfe36a5d707d66f0d06b90af54f6e15a23cc78d0ce9f",
+        "frozen.json": "49d7db68778df073e3deee4ef7c2e2e2689ae55d59072492509cbd25194d9d99",
+        "manifest.json": "54686b8df6fb9aa8c9458e52d0f907b22e60c646ce96e5d2fe694b23535a4218",
+        "forecasts": {
+          "test-601-board-f20-start-control": 0.2368191239856868,
+          "test-601-board-f20-start-combined": 0.2368191239856868,
+          "test-603-f20-start-control": 0.2685334138906348,
+          "test-603-f20-start-combined": 0.2685334138906348,
+          "test-603-f21-start-control": 0.2685334138906348,
+          "test-603-f21-start-combined": 0.2685334138906348,
+          "test-603-f22-day134-control": 0.2206434766264213,
+          "test-603-f22-day134-combined": 0.22065449759355837,
+          "test-603-f22-day134-local-board": 0.2206434766264213,
+          "test-603-f22-day134-field-fall": 0.22065449759355837,
+          "test-603-f22-day134-qualified-signup": 0.2206434766264213,
+          "test-603-board-f22-day105-control": 0.6104632973486398,
+          "test-603-board-f22-day105-combined": 0.6104783288714748,
+          "test-603-board-f22-day105-local-board": 0.6104632973486398,
+          "test-fresh-60941-115200-control": 0.6667034456380194,
+          "test-fresh-60941-115200-combined": 0.6667034456380194
+        }
+      }
+    },
+    {
+      "prefix_minutes": 240,
+      "brier": 0.12874217218657397,
+      "auc": 0.8035714285714286,
+      "calibration": [
+        {
+          "bin": 1,
+          "mean": 0.2852747333541606,
+          "n": 14,
+          "observed": 0.07142857142857142
+        },
+        {
+          "bin": 2,
+          "mean": 0.40725346609756424,
+          "n": 2,
+          "observed": 0.5
+        }
+      ],
+      "paired_direction": {
+        "correct": 0,
+        "discordant": 2,
+        "label_ties": 8,
+        "prediction_ties": 1
+      },
+      "mean_estimate_seconds": 99.05606268444971,
+      "mean_native_seconds": 206.50032722949982,
+      "speedup": 2.08468135753913,
+      "pair_speedup_range": [
+        1.961242363987677,
+        2.515241116958606
+      ],
+      "artifacts": {
+        "summary.json": "b82f77779497b359852242ea10d8703ff3813f8df22916b71b8713afb7a7f05a",
+        "forecasts.json": "9de3cff3a638d11432ab36bdbe9922cad885ed886544209226beaee0d39811a8",
+        "frozen.json": "9944b1e2ab286dfff108cd8342b8def759f4dc9f18132e3bdc90f05d116f3159",
+        "manifest.json": "54686b8df6fb9aa8c9458e52d0f907b22e60c646ce96e5d2fe694b23535a4218",
+        "forecasts": {
+          "test-601-board-f20-start-control": 0.3093169725875149,
+          "test-601-board-f20-start-combined": 0.3093295131119935,
+          "test-603-f20-start-control": 0.2529662992840488,
+          "test-603-f20-start-combined": 0.25297609953194394,
+          "test-603-f21-start-control": 0.2791430030034807,
+          "test-603-f21-start-combined": 0.2791430030034807,
+          "test-603-f22-day134-control": 0.2754591935348431,
+          "test-603-f22-day134-combined": 0.27546590343322697,
+          "test-603-f22-day134-local-board": 0.2754591935348431,
+          "test-603-f22-day134-field-fall": 0.27546590343322697,
+          "test-603-f22-day134-qualified-signup": 0.2754591935348431,
+          "test-603-board-f22-day105-control": 0.30652548751239606,
+          "test-603-board-f22-day105-combined": 0.3206110139400106,
+          "test-603-board-f22-day105-local-board": 0.30652548751239606,
+          "test-fresh-60941-115200-control": 0.4020672307003406,
+          "test-fresh-60941-115200-combined": 0.41243970149478787
+        }
+      }
+    },
+    {
+      "prefix_minutes": 720,
+      "brier": 0.16001280592821426,
+      "auc": 0.8392857142857143,
+      "calibration": [
+        {
+          "bin": 1,
+          "mean": 0.2496686352289789,
+          "n": 7,
+          "observed": 0
+        },
+        {
+          "bin": 2,
+          "mean": 0.4784142645390713,
+          "n": 9,
+          "observed": 0.2222222222222222
+        }
+      ],
+      "paired_direction": {
+        "correct": 1,
+        "discordant": 2,
+        "label_ties": 8,
+        "prediction_ties": 1
+      },
+      "mean_estimate_seconds": 118.61112142004204,
+      "mean_native_seconds": 206.50032722949982,
+      "speedup": 1.7409862140853758,
+      "pair_speedup_range": [
+        1.6285071638267472,
+        2.074797948435766
+      ],
+      "artifacts": {
+        "published": "frontier-prospective-validation.json"
+      }
+    }
+  ]
+}

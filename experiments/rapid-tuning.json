@@ -130,8 +130,8 @@
         "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout.",
         "native_result": "Isolated, behaviorally fingerprinted executables diverged on all 15 daily hashes in each pair. Seed 603 had no floor-22 clear, formations or attempts in either arm (13 requests each). Seed 601 candidate cleared only floor 21 versus floors 21–23 in the control. The 603 useful-effect gate failed; day 150 was not run and its bound is untested."
       },
-      "next_action": "Use the approximate model for state triage only. The completed prospective matrix has too few discordant pairs and no lost attempts to rank candidates; collect independent seeds and failed-transition labels before another frozen test.",
-      "next_command": ["jq", ".verdict, .metrics, .measured_cost", "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-prospective-validation.json"],
+      "next_action": "Finish the serial fresh-seed saves, collect two-day control and archived-arm labels, and evaluate the predeclared regularized four-hour model on seed 60953 after freezing its forecasts. The locked holdout supports state triage only, not candidate ranking.",
+      "next_command": ["python3", "-B", "/home/ubuntu/aincrad2-campaign/policy-lab/frontier-horizon-queue.py", "--stage", "expand"],
       "frontier_transition_model": {
         "status": "prospective validation complete; state triage only, not ready to rank candidates",
         "evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-transition-model.json",
@@ -139,7 +139,10 @@
         "speed_scope": "Prospective estimates cost 118.6 s per independent comparison versus 206.5 s for paired two-day continuations (1.74x, range 1.63–2.07x), excluding bootstrap, compilation, and fitting. The retrospective 1.13-microsecond scoring time was feature-ready only.",
         "prospective_plan": "rapid-results/20261120-cloud-raid-exposure/frontier-prospective-plan.json",
         "prospective_evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-prospective-validation.json",
-        "prospective_result": "16 frozen forecasts including fresh seed 60941 at day 80, floor 21. Checkpoint, prefix and prefix-plus-replay Brier/AUC were .235/.911, .188/.661 and .160/.839. The two prefix models picked one of two discordant comparisons; eight were native ties. There were two positive outcomes and no failed attempts. The prefix-plus-replay model remained overconfident."
+        "prospective_result": "16 frozen forecasts including fresh seed 60941 at day 80, floor 21. Checkpoint, prefix and prefix-plus-replay Brier/AUC were .235/.911, .188/.661 and .160/.839. The two prefix models picked one of two discordant comparisons; eight were native ties. There were two positive outcomes and no failed attempts. The prefix-plus-replay model remained overconfident.",
+        "horizon_plan": "rapid-results/20261120-cloud-raid-exposure/frontier-horizon-plan.json",
+        "horizon_evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-horizon-validation.json",
+        "horizon_result": "On the same locked holdout, 0/2/4/12-hour replay variants cost 47.7/93.0/99.1/118.6 s per independent comparison versus 206.5 s native. Brier was .167/.131/.129/.160, but only the 12-hour variant picked either of the two discordant pairs. The zero-minute variant tied both; it cannot rank arms."
       },
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",
