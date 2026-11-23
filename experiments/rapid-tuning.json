@@ -130,8 +130,61 @@
         "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout.",
         "native_result": "Isolated, behaviorally fingerprinted executables diverged on all 15 daily hashes in each pair. Seed 603 had no floor-22 clear, formations or attempts in either arm (13 requests each). Seed 601 candidate cleared only floor 21 versus floors 21–23 in the control. The 603 useful-effect gate failed; day 150 was not run and its bound is untested."
       },
-      "next_action": "Resume testing distinct balance mechanisms with paired two-day native checkpoint continuations. Use replay to pre-filter exposure, not to rank arms. Screen across all six retained seeds; escalate a promising effect to a 15-day paired check and only then to day 150.",
-      "next_command": ["jq", ".resume.current.native_checkpoint_evaluator", "experiments/rapid-tuning.json"],
+      "next_action": "Follow .resume.current.steering in order: repair the experiment boundary (step 2), then the bounded own-roster marginal value lane (step 3) and, only if it has no useful native effect, the organizer coordination fallback (step 6). Goal: one verified gameplay improvement at lower total experiment cost.",
+      "next_command": ["jq", ".resume.current.steering", "experiments/rapid-tuning.json"],
+      "steering": {
+        "recorded": "2026-11-23",
+        "source": "owner steering prepared against ecede677d2203fdfa780c6befef039f2586132fc; main unchanged at recording. Refresh main and reconcile with later commits before acting.",
+        "objective": "A verified gameplay improvement with lower total experiment cost. Count compilation, capture, extraction, scoring, failed jobs and reruns in every cost.",
+        "binding": ["D207 pace", "D246 stage gates", "D249 mortality minimum", "determinism", "truthful subjective views", "ordinary agent/resolver rules", "existing unattended campaign authority"],
+        "steps": [
+          {
+            "id": "close-surrogate-ranking",
+            "rule": "Frontier ranking models stay retired. No new general model, feature sweep, model holdout or surrogate framework expansion. Keep exact replay, exact local calculations, feasibility bounds and conditional fight analysis. Paired native checkpoint continuations are the main fast evaluator. Before any diagnostic, check whether retained observations or committed evidence already answer it, and close answerable questions directly.",
+            "closed_now": "frontier-organizer-consent.json: the eight underlevel refused replies (fit=false with a visible level) are 7-18 levels short of the held ask; none is one level short. They are not the near-level geographic prospect cohort in latest_supply_followup_verdict (five one-level-short pairs). No training-to-ask lane is justified by those eight refusals."
+          },
+          {
+            "id": "repair-experiment-boundary",
+            "failure_class": "combined-field-fall-signup.json native.identity_audit: the frozen candidate matched its receipt hashes but lacked the patch.",
+            "rule": "Build and freeze both arms from declared source states with equal source-to-executable binding: isolated empty build outputs, immutable source/patch identities, recorded build configuration. Verify candidate differs from its explicit baseline only by the intended changes. Run a positive behavioral probe on the actual frozen candidate (intended local policy difference on an exact relevant observation) and the matching control probe; a distinct checksum is insufficient. Pin the baseline revision and frozen identities at admission; execution and resume validate against that immutable plan, so a later origin/main advance does not invalidate an unchanged admitted experiment. Assess integration with newer main separately before promotion. Add focused regression tests for these failure modes. Keep it a small repair to the existing workflow."
+          },
+          {
+            "id": "own-roster-marginal-value",
+            "distinct_from": "rejected guarded shortfall credit (frontier-organizer-consent.json), which granted zero whenever any adverse relationship, reliability, impression, memory or standing evidence existed; all three fit-but-refused applicants had such evidence.",
+            "exposure_witness": "seed 60941, call 1111955: applicant 11 visibly level 27 vs held ask 24; recruit fit and recorded hard gates pass; organizer utility 373 vs threshold 400; meeting 225 minutes away; roster has two distinct signers vs minimum three; both attended in the control; prior credit was zero only from the adverse-history exclusion.",
+            "mechanism": "Generic bounded contribution for the subjective value of a qualified applicant completing the organizer's own live roster. Consider weighting the final missing seat above a seat in a deeply incomplete roster. Retain every negative history, trust, reliability and memory term; their presence must not by itself suppress the positive situational term unless an owning contract requires it. Preserve hard prohibitions, level requirements, ordinary consent, recovery, commitments and attendance.",
+            "forbidden": ["global threshold reduction", "forced acceptance", "future attendance", "hidden world truth", "seed-, player- or call-specific behavior", "a large sweep fitted to three refusal rows"],
+            "parameters": "A small predeclared set of conservative values derived from the mechanism's meaning and observed score ranges.",
+            "pre_native": "Inspect retained observations for timing, availability and hard contradictions. Show the changed reply through the production scoring and resolver path and establish what the accepted reply creates; a changed diagnostic score is insufficient.",
+            "native": "First the matched 60941 exposure checkpoint. If useful, screen all six seeds 601,603,60941,60951,60952,60953 with matching checkpoints, packs, inputs and verified frozen executables. Then the existing 15-day paired gate, then longer campaign checks when earned."
+          },
+          {
+            "id": "replay-admission",
+            "rule": "Admit to a short native test when the candidate addresses an observed bottleneck, changes a relevant immediate decision under production semantics, shows its intended resolver effect where applicable, preserves hard contracts, has a plausible downstream opportunity with no proven impossibility, and has a predeclared effect, horizon and cost bound. Do not require the frozen baseline trace to prove the full counterfactual chain. Separate proven impossibility from missing evidence about changed behavior; resolve the latter natively. A mechanism need not solve seed 603; pick exposure windows suited to it, evaluate across the development bank and keep earlier-stage regressions."
+          },
+          {
+            "id": "escalation",
+            "rule": "Smallest matched native continuation that exposes the mechanism first. Predeclare useful improvement and disqualifying regressions. Track requests, accepted signatures, distinct rosters, attendance, musters, attempts, actual floor clears and elapsed time; acceptance count alone is insufficient. Horizons must be able to express the mechanism. Invalid measurements (capacity failures, stale executables, mismatched inputs) are invalid, not negative outcomes."
+          },
+          {
+            "id": "organizer-coordination-fallback",
+            "condition": "Only if own-roster marginal value shows no useful native effect.",
+            "evidence": "frontier-signer-consolidation.json: the prior rule excluded organizers and required the old call to keep its minimum, yet four of five exclusive prior-commitment blockers were organizers and the three decisions with stronger visible support elsewhere were organizers' own calls.",
+            "mechanism": "An organizer may abandon an unviable same-boss call for a better-supported reachable call on ordinary subjective evidence. Cancellation or release of obligations goes through actual mechanics; other participants independently reconsider and consent. No automatic signature transfer, no revealed global optimum, no travel or recovery bypass. Do not require an already subquorum abandoned call to stay at quorum. Keep meaningful promise and reputation consequences. Do not reopen the rejected recruited-signer switch unchanged.",
+            "gates": "Same exposure, resolver-effect and bounded native requirements as the first lane."
+          },
+          {
+            "id": "conditional-combat-role",
+            "rule": "Fixed-setup combat resampling is supporting evidence. Decide on actual unique clears, floor timing, retries, deaths and funnel outcomes; never promote on a higher sum of conditional fight probabilities alone unless improved paired selection or lower variance is shown. Reuse compact replayable fight setups and per-draw outcomes instead of rerunning worlds for more battle draws. The six inspected seeds are development data; freeze a finalist before fresh confirmation, and a holdout used for tuning becomes development data."
+          }
+        ],
+        "budget": {
+          "rule": "Existing shared resources and native_checkpoint_evaluator.budget apply; heavy jobs, builds and extraction stay serialized where the measured allocation requires. Continue through rejection within this finite bound; record why each mechanism failed and the next justified action. If both lanes fail, name the next concrete bottleneck from their measured failures rather than resuming surrogate development.",
+          "per_lane_max": "one frozen control/candidate build pair with probes, one 60941 exposure pair, one six-seed two-day screen, one 15-day paired gate if earned, one rerun after an invalid measurement",
+          "longer_checks": "Only after a lane passes the 15-day gate; cost them explicitly before launch."
+        },
+        "report": "Record accepted revision, frozen identities, measured outcomes, total cost, completed jobs, remaining uncertainty and the exact next executable command. A success names an actual verified balance improvement and its cost; otherwise say no candidate qualified, keep the negative evidence and leave a concrete next action. Diagnostic infrastructure is not a gameplay win."
+      },
       "native_checkpoint_evaluator": {
         "status": "primary fast evaluator; model-based candidate ranking retired",
         "seed_checkpoints": [601, 603, 60941, 60951, 60952, 60953],
