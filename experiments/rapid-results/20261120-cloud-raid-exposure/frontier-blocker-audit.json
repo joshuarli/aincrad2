@@ -1,5 +1,5 @@
 {
-  "status": "blocker counts measured; fixed-setup fight sweep pending",
+  "status": "blocker counts and 60951 fixed-setup sweeps measured; 60952 local-board sweep pending",
   "scope": {
     "seeds": [601, 603, 60941, 60951, 60952, 60953],
     "windows": "The exact two-day control, visible-deference and pre-muster-rest windows at each seed, plus the exact 60952 local-board window.",
@@ -16,7 +16,7 @@
       "collapsed_cases": 2,
       "cases": {
         "603": "All three arms: sole target call 1497714 had one applicant and two total signers, below the authored minimum of three. Both signers also started healing rest at 160291, lasting to 160651, so a third signature alone could not have formed this raid at 160351. The nearby boss-42 raid is for a different boss.",
-        "60953": "All three arms: four assessed calls each had a peak roster of one and the only attendee was the organizer. Call 1071276 had three pre-checkpoint requests but added no signature. Two of those applicants were level 7 shortly after muster, versus the authored ask of 23; reply-time views were not retained. The visible request at 117530 to call 1094754 came from level-5 player 9062. Qualified level-25 player 3098 was accepted into the fifth call, but it would not reach its meeting before the window ended."
+        "60953": "All three arms: four assessed calls each had a peak roster of one and the only attendee was the organizer. Call 1071276 had three pre-checkpoint requests but added no signature. Two of those applicants were level 7 shortly after muster, versus the authored ask of 23; reply-time views were not retained. The visible request at 117300 to call 1094754 came from level-5 player 9062. Qualified level-25 player 3098 was accepted into the fifth call, but it would not reach its meeting before the window ended."
       }
     },
     {
@@ -39,6 +39,19 @@
     }
   ],
   "priority": "Assembly is the first mechanism search target: both unchanged control failures lacked signed rosters; no control window lost a fight. Agents can observe their own call roster, incoming proposals and local peers. A useful mechanism still needs exact exposure to existing subjective contact, signup or reply evidence and must not weaken care. The 603 lack of contact and the 60953 lack of signatures need not have the same cause.",
+  "roster_opportunity_check": {
+    "scope": "Exact retained 603 and 60953 control decision corpora. Screened resolved target calls only; an upper bound on ordinary local signup opportunities in the retained wakes, not on unseen wakes or acceptances.",
+    "filter": "Before advertised start, actor at the meeting hub, unsigned and outside a raid, below nerve tier four, at least the authored minimum level, visibly perceives the named organizer, and holds both matching meeting facts. Did not require proposal utility, time to attend, willingness or spare act budget.",
+    "rows": [
+      {"seed": 603, "call": 1497714, "roster": 2, "distinct_extra_prospects": 0},
+      {"seed": 60953, "call": 1071276, "roster": 1, "distinct_extra_prospects": 0},
+      {"seed": 60953, "call": 1081556, "roster": 1, "distinct_extra_prospects": 1, "prospect": 3098, "wakes": [115601, 115631, 115691, 115811]},
+      {"seed": 60953, "call": 1081876, "roster": 1, "distinct_extra_prospects": 0},
+      {"seed": 60953, "call": 1094754, "roster": 1, "distinct_extra_prospects": 0}
+    ],
+    "disproof_check": "Organizer 614 told the meeting facts to level-25 player 3098. The player held the right meeting facts, perceived 614 on all four wakes, and offered them a meal on three of them while keeping an authored wake. Missing information or contact did not explain this player's absence, and one extra signature would still leave the call short.",
+    "verdict": "Do not build a generic second local offer for already-informed, visible peers from these calls. The retained opportunity count cannot fill either focal roster; find a distinct lever that creates qualified contacts or reaches a different set of qualified prospects."
+  },
   "fight_sweep_plan": {
     "windows": ["60951-control", "60951-pre-muster-rest", "60952-local-board"],
     "method": "Recover retained FightRecords by reproducing each archived endpoint in a diagnostic build. Verify the original draw by matching its fight digest; if there are no external choices or encounter boundaries, clone each retained setup with only its seed replaced. Use 256 common alternate keyed battle seeds and native doctrine. Count party wins with a survivor and player deaths; this is conditional fight variance, not counterfactual world clears.",
@@ -53,6 +66,26 @@
       "fight_digest": "f75c569bca9a20d70fa209bb749e3d99a01d3807e1684ea88c4d01c4af26cc99",
       "report_sha256": "544b8fa81f62ff615b5af823d2fdc214f29071c370609e87579658808c7c57d0",
       "receipt_sha256": "bad3a92da9c6024c7af2d591259aa21090dcb5f0a84e10164cdd459589ed527e"
+    },
+    "paired_60951": {
+      "rest_source": "4b1796a10523582802b30cc71de610753d50c6ad",
+      "rest_executable_sha256": "dbcd49a07be64ff13c669f3738bc433fe99f6d074b82098ae71577bfcd4be871",
+      "rest_endpoint": "3e4a22cfdaa2408aad8c7258f47fb6a3ebf947786be797050864386c72beb712",
+      "rest_original_won": false,
+      "rest_original_player_deaths": 2,
+      "rest_original_fight_digest": "82cea683a249601e8e678156fbd888ae6c6613b5d031d5281665a0ef9ec1ed6f",
+      "rest_report_sha256": "14ab32ed66d5ed41bd8615116c37e42edbac11dbb975079b8e8994fd31917366",
+      "rest_receipt_sha256": "98de4579c7f1292219e5f2683ec83ccae235c4da613f673bd0d0e80999f0bcc6",
+      "rest_peak_rss_kib": 6664636,
+      "rest_peak_cgroup_bytes": 6894432256,
+      "rest_alternate_wins": 204,
+      "rest_wilson_95_percent": [74.34, 84.16],
+      "rest_alternate_player_deaths": 165,
+      "rest_stalled_draws": 0,
+      "paired_counts": {"both_win": 132, "control_only": 5, "rest_only": 72, "neither": 47},
+      "rest_minus_control_percentage_points": 26.17,
+      "approximate_paired_95_percent_interval_pp": [20.26, 32.09],
+      "interpretation": "The same roster had substantially higher conditional win frequency in the rest setup, opposite to the single original draws. Both the combatant records and the opening differ besides seed, so this does not isolate fatigue or change the failed native useful-effect gate. A shared-target rest build initially reproduced the control endpoint and was discarded; the isolated build reproduced the archived rest endpoint, decision count, and original fight digest."
     }
   }
 }
