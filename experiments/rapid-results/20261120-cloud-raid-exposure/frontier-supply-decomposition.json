@@ -1,0 +1,289 @@
+{
+  "scope": "Exact openings and muster instants, not continuous occupancy, for authored floor lords 20–22 reached in the six retained two-day native control continuations. Includes calls already open at checkpoint if assessed in window; calls with no observed assessment are not counted as failed musters. Raids that attained the authored minimum need no extra seats at muster even if they fail downstream.",
+  "method": "Read-only resolver census after announcement and immediately before muster; unchanged world endpoint and 64-draw report reproduced against the archived control for each seed. Actual signed attendance independently reconciles against the retained target-boss muster traces. Keep authored minimum and organizer's higher held ask separate when different. Count living non-raiders not already pending as prospects; use only the call venue for co-presence.",
+  "interpretation": "Totals count seats across calls, not unique people. For each failed muster, cap unsigned free qualified venue supply at the raw gap. At the remaining gap, separate nonadditive upper bounds show how many seats each lever could fill if that were the only restriction; they do not establish notice, consent, reachable travel or later availability. Recovery includes qualified unsigned at venue and pending onsite recoverers who did not pass muster. Local recovery uses native subjective needs_recovery, emergency/nerve status, or active healing/treatment; remote recovery uses only emergency/nerve status and active healing/treatment, so offsite free supply may be overstated. Other activity, another raid and travel are distinct.",
+  "verdict": "Recovery/unavailability is the largest observed standalone supply constraint at the assessed calls. At unchanged muster times, unsigned qualified available locals could cover up to 14 of 32 missing seats; of the remaining 18, recovery overlaps up to 14, geography alone up to 10, and one more level alone up to zero. A one-level gain plus relocation could cover up to two. This does not refute slow cohort growth over longer horizons, but does not support screening a global XP increase or assuming faster leveling alone fills these calls.",
+  "prior_tuning": {
+    "D207": "10,000-player target day 760 ±30; floors 3–28 normally take 3–5 days each.",
+    "D249": "Mortality is a minimum, about 4,000 deaths pro rata by floor 100; checkpoint diagnostics cannot establish fresh-start qualification.",
+    "D231": "XP already scales with creature level using the same rising level-cost curve.",
+    "D232": "Already gives 50% and 20% experience one and two levels under; do not repeat.",
+    "D252": "Global encounter XP already raised from 250 to 300: 3.3 days faster for floors 15–20 over 12 seeds, with 1,164 vs. 1,096 deaths.",
+    "BALANCE": "A previous +30% global encounter-XP screen did not beat D203 on the 500-player stage (11/16 vs 14/16 clears), not a clean estimate for this stage.",
+    "staging": "Do not reopen uncommitted downtime staging, safe frontier discovery, or the 43ede1e4c boss-training-zone tie-break. The 32-person 603 positioning sample contained 11 qualified and 21 near-qualified players, not 32 near-qualified."
+  },
+  "script_location": "~/aincrad2-campaign/policy-lab/frontier-supply-decomposition.py",
+  "raw_artifacts": "~/aincrad2-campaign/policy-lab/frontier-supply-decomposition/",
+  "resources": {
+    "workers": 1,
+    "memory_max_bytes": 23622320128,
+    "swap_max_bytes": 0,
+    "disk_reserve_bytes": 21474836480,
+    "peak_rss_kib": 10093392,
+    "peak_cgroup_bytes": 10357051392
+  },
+  "per_seed": [
+    [
+      "601",
+      {
+        "assessed": 4,
+        "failed": 3,
+        "additional_attendees_needed": 4,
+        "already_available": 4,
+        "still_missing_qualified_available_onsite": 0,
+        "location_only": 0,
+        "level_only_one_short": 0,
+        "recovery_only": 0,
+        "level_and_location_one_short": 0,
+        "formed": 1,
+        "not_assessed": 1
+      }
+    ],
+    [
+      "603",
+      {
+        "assessed": 1,
+        "failed": 1,
+        "additional_attendees_needed": 3,
+        "already_available": 0,
+        "still_missing_qualified_available_onsite": 3,
+        "location_only": 0,
+        "level_only_one_short": 0,
+        "recovery_only": 3,
+        "level_and_location_one_short": 0
+      }
+    ],
+    [
+      "60941",
+      {
+        "assessed": 4,
+        "failed": 3,
+        "additional_attendees_needed": 6,
+        "already_available": 1,
+        "still_missing_qualified_available_onsite": 5,
+        "location_only": 4,
+        "level_only_one_short": 0,
+        "recovery_only": 4,
+        "level_and_location_one_short": 1,
+        "formed": 1,
+        "not_assessed": 2
+      }
+    ],
+    [
+      "60951",
+      {
+        "assessed": 5,
+        "failed": 4,
+        "additional_attendees_needed": 8,
+        "already_available": 5,
+        "still_missing_qualified_available_onsite": 3,
+        "location_only": 1,
+        "level_only_one_short": 0,
+        "recovery_only": 3,
+        "level_and_location_one_short": 0,
+        "formed": 1,
+        "not_assessed": 2
+      }
+    ],
+    [
+      "60952",
+      {
+        "assessed": 4,
+        "failed": 2,
+        "additional_attendees_needed": 3,
+        "already_available": 2,
+        "still_missing_qualified_available_onsite": 1,
+        "location_only": 1,
+        "level_only_one_short": 0,
+        "recovery_only": 1,
+        "level_and_location_one_short": 1,
+        "formed": 2
+      }
+    ],
+    [
+      "60953",
+      {
+        "assessed": 4,
+        "failed": 4,
+        "additional_attendees_needed": 8,
+        "already_available": 2,
+        "still_missing_qualified_available_onsite": 6,
+        "location_only": 4,
+        "level_only_one_short": 0,
+        "recovery_only": 3,
+        "level_and_location_one_short": 0,
+        "not_assessed": 1
+      }
+    ]
+  ],
+  "near_miss_by_band": {
+    "-1": 0,
+    "-2": 0,
+    "-3": 0
+  },
+  "manifest": {
+    "binary_sha256": "54f7bb6ffc9391eaff7aadc6df78ce3fef9478f109470b530510af28d945bde8",
+    "head": "b310639ffa09465d2b4ac249b42627876700af5f",
+    "identity": "31a7a63298575c5eb7d8e0336c6eceb2a19dd5a3d44bd065f6ca463be5a41161",
+    "source_patch_sha256": "081046991d879e86aad4a7875b7adc2ed583ea9a85f3adc0bd733f7c9fb3db97"
+  },
+  "runner_sha256": "6e2f8bfe7e4d4d7f6c195081245085357e03003156178be1b88583d571960a15",
+  "totals": {
+    "assessed": 22,
+    "failed": 17,
+    "additional_attendees_needed": 32,
+    "already_available": 14,
+    "still_missing_qualified_available_onsite": 18,
+    "location_only": 10,
+    "level_only_one_short": 0,
+    "recovery_only": 14,
+    "level_and_location_one_short": 2,
+    "formed": 5,
+    "not_assessed": 6
+  },
+  "failed_calls": [
+    {"seed":"601","call":"1105741","attendees":2,"min_size":3,"gap":1,"current_unsigned_hub":1,"supply_gap":0,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"601","call":"1113683","attendees":2,"min_size":3,"gap":1,"current_unsigned_hub":1,"supply_gap":0,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"601","call":"1115836","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":2,"supply_gap":0,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"603","call":"1497714","attendees":0,"min_size":3,"gap":3,"current_unsigned_hub":0,"supply_gap":3,"onsite_signed_in_recovery":2,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":3,"level_and_location_one_short":0}},
+    {"seed":"60941","call":"1095125","attendees":0,"min_size":3,"gap":3,"current_unsigned_hub":0,"supply_gap":3,"onsite_signed_in_recovery":1,"capacity_upper_bounds_by_lever":{"location_only":3,"level_only_one_short":0,"recovery_only":2,"level_and_location_one_short":0}},
+    {"seed":"60941","call":"1105171","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":0,"supply_gap":2,"onsite_signed_in_recovery":1,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":2,"level_and_location_one_short":1}},
+    {"seed":"60941","call":"1111955","attendees":2,"min_size":3,"gap":1,"current_unsigned_hub":1,"supply_gap":0,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"60951","call":"1071502","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":1,"level_and_location_one_short":0}},
+    {"seed":"60951","call":"1073248","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":2,"supply_gap":0,"onsite_signed_in_recovery":1,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"60951","call":"1081905","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":1,"level_and_location_one_short":0}},
+    {"seed":"60951","call":"1082763","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":1,"level_and_location_one_short":0}},
+    {"seed":"60952","call":"1077036","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":1,"level_and_location_one_short":1}},
+    {"seed":"60952","call":"1080563","attendees":2,"min_size":3,"gap":1,"current_unsigned_hub":1,"supply_gap":0,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":0,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"60953","call":"1071276","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":0,"supply_gap":2,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":2,"level_and_location_one_short":0}},
+    {"seed":"60953","call":"1081556","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"60953","call":"1081876","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":1,"supply_gap":1,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":0,"level_and_location_one_short":0}},
+    {"seed":"60953","call":"1094754","attendees":1,"min_size":3,"gap":2,"current_unsigned_hub":0,"supply_gap":2,"onsite_signed_in_recovery":0,"capacity_upper_bounds_by_lever":{"location_only":1,"level_only_one_short":0,"recovery_only":1,"level_and_location_one_short":0}}
+  ],
+  "windows": {
+    "601": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"day:82","floor":22,"minute":118080,"run":"raid-signatures-s601-baseline/batch/s601"},
+      "checkpoint_hash": "0028d2286d624a83980edea8fdb5c1318b2893c27e0a0102cd39139a5d01ab02",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "b3efff8f5217f587eaeaa4650b80d37f2e8728aa2a43028b22766c8b4ae1f262",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline/batch/s601","82","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":7605063680,"peak_rss_kib":7338628,"reason":null,"timeout_seconds":1800,"wall_seconds":98.09431862831116,"workers":1},
+      "receipt_sha256": "3277fbeff2d1786e919cab129f786936067e7f5affce1a3292a667c9a1a1f4b1",
+      "report_sha256": "72cf93beeabcdc050f04ffa1ed3fa12afa7e3889631ce8152d04859734e06174",
+      "seed": "601",
+      "trace_sha256": "dc770716aef4198d2e7ed1dda4333689392b1a8d70aee0e20f1296ae3c98bef7",
+      "xp_prefilter": {"floor_awards":{},"one_short_people":0,"one_short_people_with_positive_hunt_xp":0},
+      "calls": {
+        "1105741": {"muster":{"additional_attendees_needed":1,"ask":25,"at":253,"attendees":[2,11],"boss":41,"call":1105741,"end":118563,"floor":22,"held_ask":25,"live_pending":[{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":2,"raid":false,"recovery":false,"traveling":false},{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":11,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"hub:free":1,"hub:recovery":1,"off_floor:free":1},"-3":{"off_floor:free":2}},"pools":{"already_available_at_hub":1,"location_only":1,"recovery_only":1}},"minute":118263,"organizer":2,"organizer_held_ask_supply":null,"start":118203},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[2,"Met"],[11,"Met"]],"formed":null,"requests":[[1803,117488],[11,118050]]}},
+        "1113683": {"muster":{"additional_attendees_needed":1,"ask":25,"at":253,"attendees":[2,1803],"boss":41,"call":1113683,"end":119340,"floor":22,"held_ask":25,"live_pending":[{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":2,"raid":false,"recovery":false,"traveling":false},{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":1803,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"hub:free":1,"off_floor:free":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:recovery":1}},"pools":{"already_available_at_hub":1,"location_only":1}},"minute":119040,"organizer":1803,"organizer_held_ask_supply":null,"start":118980},"open":{"additional_attendees_needed":null,"ask":25,"at":253,"attendees":null,"boss":41,"call":1113683,"end":119340,"floor":22,"held_ask":25,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"hub:free":2,"hub:recovery":1,"off_floor:free":1},"-3":{"off_floor:free":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":2,"location_only":1,"recovery_only":1}},"minute":118260,"organizer":1803,"organizer_held_ask_supply":null,"start":118980},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[1803,"Met"],[2,"Met"]],"formed":null,"requests":[[2,118563]]}},
+        "1115836": {"muster":{"additional_attendees_needed":2,"ask":25,"at":253,"attendees":[11],"boss":41,"call":1115836,"end":119643,"floor":22,"held_ask":25,"live_pending":[{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":11,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":2,"hub:recovery":1,"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":2,"recovery_only":1}},"minute":119343,"organizer":11,"organizer_held_ask_supply":null,"start":119283},"open":{"additional_attendees_needed":null,"ask":25,"at":253,"attendees":null,"boss":41,"call":1115836,"end":119643,"floor":22,"held_ask":25,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"hub:free":2,"hub:recovery":1,"off_floor:free":1},"-3":{"off_floor:free":1,"off_floor:other_busy":1}},"pools":{"already_available_at_hub":2,"location_only":1,"recovery_only":1}},"minute":118593,"organizer":11,"organizer_held_ask_supply":null,"start":119283},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[11,"Met"]],"formed":null,"requests":[]}},
+        "1123068": {"muster":{"additional_attendees_needed":0,"ask":25,"at":253,"attendees":[2,11,1803],"boss":41,"call":1123068,"end":120363,"floor":22,"held_ask":25,"live_pending":[{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":2,"raid":false,"recovery":false,"traveling":false},{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":11,"raid":false,"recovery":false,"traveling":false},{"at":253,"busy":false,"floor":22,"level":27,"local_policy_recovery":false,"player":1803,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:recovery":1,"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:recovery":1}},"pools":{"recovery_only":1}},"minute":120063,"organizer":2,"organizer_held_ask_supply":null,"start":120003},"open":{"additional_attendees_needed":null,"ask":25,"at":253,"attendees":null,"boss":41,"call":1123068,"end":120363,"floor":22,"held_ask":25,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":2,"off_floor:other_busy":2,"traveling_same_floor:free":1},"-3":{"off_floor:recovery":1}},"pools":{"already_available_at_hub":2}},"minute":119283,"organizer":2,"organizer_held_ask_supply":null,"start":120003},"retained_funnel":{"active_at_end":false,"attempt":18820218,"duties":[[2,"Met"],[1803,"Met"],[11,"Met"]],"formed":18778214,"requests":[[1803,119283],[11,119460]]}},
+        "1131403": {"open":{"additional_attendees_needed":null,"ask":25,"at":253,"attendees":null,"boss":41,"call":1131403,"end":121214,"floor":22,"held_ask":25,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"off_floor:free":1,"off_floor:recovery":1,"traveling_same_floor:other_raid":3},"-3":{"off_floor:other_busy":1}},"pools":{"location_only":1}},"minute":120134,"organizer":5399,"organizer_held_ask_supply":null,"start":120854},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[5399,"Void"]],"formed":null,"requests":[]}}
+      }
+    },
+    "603": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"floor:21","floor":22,"minute":157490,"run":"frontier-release-saved-603/batch/s603"},
+      "checkpoint_hash": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "a4682fbf95bdd237658d33adda33072b5b3a35674076618e403616a60b5c85c5",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603","floor:21","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":10357051392,"peak_rss_kib":10093392,"reason":null,"timeout_seconds":1800,"wall_seconds":118.11370635032654,"workers":1},
+      "receipt_sha256": "41027860bb6d471df68fd90149237de0f59149f6cef3690b2a3bbe6c0118d8df",
+      "report_sha256": "74150a786c50ca9fd5afea36f3be9eed9ed9d3037074f4825c598a7eb48de7c1",
+      "seed": "603",
+      "trace_sha256": "3556c19e33ce54fc442ce585441b8ec18762d61fb39ee1648a43032c83e513fd",
+      "xp_prefilter": {"floor_awards":{},"one_short_people":0,"one_short_people_with_positive_hunt_xp":0},
+      "calls": {
+        "1497714": {"muster":{"additional_attendees_needed":3,"ask":25,"at":253,"attendees":[],"boss":41,"call":1497714,"end":160651,"floor":22,"held_ask":25,"live_pending":[{"at":253,"busy":true,"floor":22,"level":27,"local_policy_recovery":true,"player":11,"raid":false,"recovery":true,"traveling":false},{"at":253,"busy":true,"floor":22,"level":27,"local_policy_recovery":true,"player":8051,"raid":false,"recovery":true,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:recovery":1,"off_floor:recovery":1,"traveling_same_floor:free":1},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:other_busy":2,"off_floor:recovery":2}},"pools":{"recovery_only":1}},"minute":160351,"organizer":8051,"organizer_held_ask_supply":null,"start":160291},"open":{"additional_attendees_needed":null,"ask":25,"at":253,"attendees":null,"boss":41,"call":1497714,"end":160651,"floor":22,"held_ask":25,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:recovery":2,"off_floor:recovery":1,"traveling_same_floor:free":2},"-1":{"off_floor:recovery":1},"-2":{"off_floor:recovery":1},"-3":{"off_floor:free":3,"off_floor:other_busy":2}},"pools":{"recovery_only":2}},"minute":159571,"organizer":8051,"organizer_held_ask_supply":null,"start":160291},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[8051,{"Broken":"NoShow"}],[11,{"Broken":"NoShow"}]],"formed":null,"requests":[[11,159580]]}}
+      }
+    },
+    "60941": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"day:80","floor":21,"minute":115200,"run":"frontier-fresh-model-60941/batch/s60941"},
+      "checkpoint_hash": "33d9fee9d3ca87a9c6ecd3f03ea46bafe679baa0c48f18293ee46211980a5998",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "a0845c32ddfcf17db80952d340b25a7df03afc386cb00d1520202b8820667c4a",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60941/batch/s60941","80","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":7318757376,"peak_rss_kib":6916864,"reason":null,"timeout_seconds":1800,"wall_seconds":90.07724237442017,"workers":1},
+      "receipt_sha256": "868ce66867e111c737ad4214befaf7d38098447eb06be16a08eca8618ef9ad03",
+      "report_sha256": "ce4ffa7a0a61020bb1c39f7de7a5985aff9f1fee2c2b0cace0151890fd941437",
+      "seed": "60941",
+      "trace_sha256": "251a393e25cca1227fff10d9ade932ad1a4c8edd70622684bc5065c9c10b03e7",
+      "xp_prefilter": {"floor_awards":{"19":1,"20":5},"one_short_people":1,"one_short_people_with_positive_hunt_xp":1},
+      "calls": {
+        "1095125": {"muster":{"additional_attendees_needed":3,"ask":24,"at":242,"attendees":[],"boss":39,"call":1095125,"end":115795,"floor":21,"held_ask":24,"live_pending":[{"at":242,"busy":true,"floor":21,"level":26,"local_policy_recovery":true,"player":2431,"raid":false,"recovery":true,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:free":2,"floor_elsewhere:other_busy":3,"hub:recovery":1,"off_floor:free":4,"off_floor:other_busy":2,"traveling_same_floor:free":1},"-1":{"floor_elsewhere:recovery":1,"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:other_busy":1},"-3":{"off_floor:other_busy":2,"off_floor:recovery":1,"traveling_off_floor:free":3}},"pools":{"location_only":6,"recovery_only":1}},"minute":115495,"organizer":2431,"organizer_held_ask_supply":null,"start":115435},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[2431,{"Broken":"NoShow"}]],"formed":null,"requests":[]}},
+        "1105171": {"muster":{"additional_attendees_needed":2,"ask":24,"at":242,"attendees":[2431],"boss":39,"call":1105171,"end":116875,"floor":21,"held_ask":24,"live_pending":[{"at":242,"busy":true,"floor":21,"level":27,"local_policy_recovery":true,"player":11,"raid":false,"recovery":true,"traveling":false},{"at":242,"busy":false,"floor":21,"level":26,"local_policy_recovery":false,"player":2431,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:free":1,"floor_elsewhere:other_busy":3,"floor_elsewhere:recovery":1,"hub:recovery":4,"traveling_same_floor:free":2},"-1":{"off_floor:free":1},"-2":{"off_floor:free":1,"off_floor:other_busy":3,"off_floor:recovery":1},"-3":{"off_floor:recovery":2}},"pools":{"level_and_location_one_short":1,"location_only":1,"recovery_only":4}},"minute":116575,"organizer":2431,"organizer_held_ask_supply":null,"start":116515},"open":{"additional_attendees_needed":null,"ask":24,"at":242,"attendees":null,"boss":39,"call":1105171,"end":116875,"floor":21,"held_ask":24,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":5,"floor_elsewhere:recovery":2,"hub:other_busy":1,"hub:recovery":2,"off_floor:other_busy":2,"traveling_same_floor:free":2},"-1":{"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:other_busy":1},"-3":{"off_floor:other_busy":2,"off_floor:recovery":2,"traveling_off_floor:free":2}},"pools":{"recovery_only":2}},"minute":115795,"organizer":2431,"organizer_held_ask_supply":null,"start":116515},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[2431,"Met"],[11,{"Broken":"NoShow"}]],"formed":null,"requests":[[11,115892]]}},
+        "1111955": {"muster":{"additional_attendees_needed":1,"ask":24,"at":242,"attendees":[1329,8363],"boss":39,"call":1111955,"end":117490,"floor":21,"held_ask":24,"live_pending":[{"at":242,"busy":false,"floor":21,"level":26,"local_policy_recovery":true,"player":1329,"raid":false,"recovery":false,"traveling":false},{"at":242,"busy":false,"floor":21,"level":27,"local_policy_recovery":false,"player":8363,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":3,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":3,"off_floor:other_busy":1,"traveling_same_floor:free":2},"-2":{"off_floor:free":1,"off_floor:other_busy":1,"off_floor:recovery":3},"-3":{"off_floor:free":1,"off_floor:recovery":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":1,"recovery_only":3}},"minute":117190,"organizer":8363,"organizer_held_ask_supply":null,"start":117130},"open":{"additional_attendees_needed":null,"ask":24,"at":242,"attendees":null,"boss":39,"call":1111955,"end":117490,"floor":21,"held_ask":24,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:free":1,"floor_elsewhere:other_busy":4,"floor_elsewhere:recovery":1,"hub:free":1,"hub:recovery":1,"traveling_same_floor:free":3,"traveling_same_floor:recovery":1},"-1":{"off_floor:free":1},"-2":{"off_floor:free":1,"off_floor:recovery":1,"traveling_off_floor:free":2},"-3":{"off_floor:other_busy":1,"off_floor:recovery":2}},"pools":{"already_available_at_hub":1,"level_and_location_one_short":1,"location_only":1,"recovery_only":1}},"minute":116410,"organizer":8363,"organizer_held_ask_supply":null,"start":117130},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[8363,"Met"],[1329,"Met"]],"formed":null,"requests":[[1329,116801],[11,116905]]}},
+        "1116640": {"muster":{"additional_attendees_needed":0,"ask":24,"at":242,"attendees":[1329,2431,8363],"boss":39,"call":1116640,"end":117955,"floor":21,"held_ask":24,"live_pending":[{"at":242,"busy":false,"floor":21,"level":26,"local_policy_recovery":false,"player":1329,"raid":false,"recovery":false,"traveling":false},{"at":242,"busy":false,"floor":21,"level":26,"local_policy_recovery":false,"player":2431,"raid":false,"recovery":false,"traveling":false},{"at":242,"busy":true,"floor":21,"level":27,"local_policy_recovery":true,"player":3464,"raid":false,"recovery":true,"traveling":false},{"at":242,"busy":false,"floor":21,"level":27,"local_policy_recovery":false,"player":8363,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":5,"hub:free":1,"hub:recovery":3,"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:other_busy":1,"off_floor:recovery":4}},"pools":{"already_available_at_hub":1,"recovery_only":3}},"minute":117655,"organizer":2431,"organizer_held_ask_supply":null,"start":117595},"open":{"additional_attendees_needed":null,"ask":24,"at":242,"attendees":null,"boss":39,"call":1116640,"end":117955,"floor":21,"held_ask":24,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":4,"floor_elsewhere:recovery":2,"hub:free":1,"hub:recovery":5,"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:other_busy":1,"off_floor:recovery":2,"traveling_off_floor:recovery":1},"-3":{"off_floor:recovery":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":1,"recovery_only":5}},"minute":116875,"organizer":2431,"organizer_held_ask_supply":null,"start":117595},"retained_funnel":{"active_at_end":false,"attempt":19141145,"duties":[[2431,"Met"],[1329,"Met"],[3464,{"Broken":"NoShow"}],[8363,"Met"]],"formed":19103093,"requests":[[1329,117240],[11,117265],[3464,117440],[8363,117520]]}},
+        "1118842": {"open":{"additional_attendees_needed":null,"ask":24,"at":242,"attendees":null,"boss":39,"call":1118842,"end":118350,"floor":21,"held_ask":24,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":5,"floor_elsewhere:recovery":1,"hub:free":2,"hub:other_busy":1,"hub:recovery":3,"off_floor:free":1},"-2":{"off_floor:free":1,"off_floor:other_busy":1,"off_floor:recovery":3},"-3":{"off_floor:other_busy":2,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":2,"location_only":1,"recovery_only":3}},"minute":117270,"organizer":11,"organizer_held_ask_supply":null,"start":117990},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[11,"Void"]],"formed":null,"requests":[]}},
+        "1120291": {"open":{"additional_attendees_needed":null,"ask":24,"at":242,"attendees":null,"boss":39,"call":1120291,"end":118466,"floor":21,"held_ask":24,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":3,"hub:free":3,"hub:recovery":3,"off_floor:free":1,"off_floor:recovery":1,"traveling_same_floor:free":2},"-2":{"off_floor:free":1,"off_floor:other_busy":1,"off_floor:recovery":3},"-3":{"off_floor:other_busy":3}},"pools":{"already_available_at_hub":3,"location_only":1,"recovery_only":3}},"minute":117386,"organizer":4618,"organizer_held_ask_supply":null,"start":118106},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[4618,"Void"],[4215,"Void"]],"formed":null,"requests":[[4215,117405],[8363,117520]]}}
+      }
+    },
+    "60951": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"day:80","floor":20,"minute":115200,"run":"frontier-fresh-model-60951/batch/s60951"},
+      "checkpoint_hash": "ee4c70ffce880641427e93010dd991e31748e2b63ab18ebde86a17a0ae7b132e",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "a5769c3ffeb1e68850bde3435570c53ea5025217046ad299c63f534832db7a85",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60951/batch/s60951","80","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":6982160384,"peak_rss_kib":6644428,"reason":null,"timeout_seconds":1800,"wall_seconds":91.08257269859314,"workers":1},
+      "receipt_sha256": "6534aedfcade6007d4100f1aa4e3af3f390703c579a5dd439e563946cd208ce6",
+      "report_sha256": "4ba9846233f20ccfed4135a03bd449a0c11d40db38b7bbcb294a6d83f945b7a3",
+      "seed": "60951",
+      "trace_sha256": "152b3dd1581319a57960b37b16fe51098dbddb6ea51c1decd34ace304f11f59e",
+      "xp_prefilter": {"floor_awards":{},"one_short_people":1,"one_short_people_with_positive_hunt_xp":0},
+      "calls": {
+        "1071502": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[2384],"boss":37,"call":1071502,"end":116174,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":2384,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":true,"floor":20,"level":25,"local_policy_recovery":false,"player":6430,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":3,"off_floor:free":1,"off_floor:other_busy":1},"-1":{"hub:recovery":1,"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":4,"off_floor:other_busy":2,"off_floor:recovery":1}},"pools":{"already_available_at_hub":1,"location_only":1,"recovery_only":3}},"minute":115874,"organizer":6430,"organizer_held_ask_supply":null,"start":115814},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[6430,{"Broken":"NoShow"}],[2384,"Met"]],"formed":null,"requests":[[2384,115367],[5061,115643]]}},
+        "1073248": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[5410],"boss":37,"call":1073248,"end":116347,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":true,"floor":20,"level":25,"local_policy_recovery":true,"player":1808,"raid":false,"recovery":true,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":true,"player":5410,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":3,"hub:free":2,"hub:other_busy":1,"hub:recovery":2,"off_floor:free":1,"traveling_same_floor:free":1},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":4,"off_floor:other_busy":1,"traveling_off_floor:free":2}},"pools":{"already_available_at_hub":2,"location_only":1,"recovery_only":2}},"minute":116047,"organizer":5410,"organizer_held_ask_supply":null,"start":115987},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1073248,"end":116347,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:free":1,"floor_elsewhere:other_busy":2,"floor_elsewhere:recovery":1,"hub:free":3,"hub:recovery":1,"off_floor:free":1,"traveling_same_floor:free":1},"-1":{"hub:recovery":1,"off_floor:other_busy":1,"traveling_off_floor:free":1},"-3":{"off_floor:other_busy":6,"off_floor:recovery":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":3,"location_only":2,"recovery_only":1}},"minute":115267,"organizer":5410,"organizer_held_ask_supply":null,"start":115987},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[5410,"Met"],[1808,{"Broken":"NoShow"}]],"formed":null,"requests":[[1808,115640]]}},
+        "1079819": {"muster":{"additional_attendees_needed":0,"ask":23,"at":229,"attendees":[2384,5061,5065],"boss":37,"call":1079819,"end":117083,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":2384,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":5061,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":26,"local_policy_recovery":false,"player":5065,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"floor_elsewhere:recovery":2,"hub:free":2,"hub:other_busy":1,"hub:recovery":2,"off_floor:other_busy":1},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":2,"off_floor:other_busy":3}},"pools":{"already_available_at_hub":2,"recovery_only":2}},"minute":116783,"organizer":5061,"organizer_held_ask_supply":null,"start":116723},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1079819,"end":117083,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":2,"hub:free":1,"hub:other_busy":2,"hub:recovery":4,"off_floor:free":1},"-1":{"floor_elsewhere:other_busy":1,"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":4,"off_floor:other_busy":2,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":1,"location_only":1,"recovery_only":4}},"minute":116003,"organizer":5061,"organizer_held_ask_supply":null,"start":116723},"retained_funnel":{"active_at_end":false,"attempt":17927804,"duties":[[5061,"Met"],[2384,"Met"],[5065,"Met"]],"formed":17869383,"requests":[[2384,116250],[5065,116490]]}},
+        "1081905": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[6430],"boss":37,"call":1081905,"end":117350,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":6430,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":2,"floor_elsewhere:other_raid":3,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":1,"off_floor:other_busy":2},"-1":{"off_floor:other_busy":1,"traveling_off_floor:free":1},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":1,"off_floor:other_busy":4}},"pools":{"already_available_at_hub":1,"recovery_only":1}},"minute":117050,"organizer":6430,"organizer_held_ask_supply":null,"start":116990},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1081905,"end":117350,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":2,"hub:free":1,"hub:other_busy":1,"hub:recovery":4,"off_floor:free":1,"off_floor:other_busy":1,"traveling_same_floor:free":1},"-1":{"off_floor:free":1,"off_floor:other_busy":1},"-2":{"off_floor:recovery":1,"traveling_off_floor:free":1},"-3":{"off_floor:free":4,"off_floor:other_busy":1,"off_floor:recovery":1}},"pools":{"already_available_at_hub":1,"level_and_location_one_short":1,"location_only":1,"recovery_only":4}},"minute":116270,"organizer":6430,"organizer_held_ask_supply":null,"start":116990},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[6430,"Met"]],"formed":null,"requests":[[5061,116873]]}},
+        "1082763": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[5410],"boss":37,"call":1082763,"end":117379,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":5410,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":2,"floor_elsewhere:other_raid":3,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":1,"off_floor:other_busy":2},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":3,"off_floor:other_busy":2}},"pools":{"already_available_at_hub":1,"recovery_only":1}},"minute":117079,"organizer":5410,"organizer_held_ask_supply":null,"start":117019},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1082763,"end":117379,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":2,"hub:free":2,"hub:other_busy":1,"hub:recovery":4,"off_floor:free":1,"traveling_same_floor:free":1},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":2,"off_floor:other_busy":2,"off_floor:recovery":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":2,"location_only":1,"recovery_only":4}},"minute":116299,"organizer":5410,"organizer_held_ask_supply":null,"start":117019},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[5410,"Met"]],"formed":null,"requests":[[5939,116485],[1319,116969]]}},
+        "1089964": {"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1089964,"end":118200,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"floor_elsewhere:other_raid":3,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":1,"off_floor:free":2,"off_floor:other_busy":1},"-1":{"off_floor:other_busy":1,"traveling_off_floor:free":1},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":2,"off_floor:other_busy":3}},"pools":{"already_available_at_hub":1,"location_only":2,"recovery_only":1}},"minute":117120,"organizer":6430,"organizer_held_ask_supply":null,"start":117840},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[6430,"Void"]],"formed":null,"requests":[]}},
+        "1089992": {"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1089992,"end":118210,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"floor_elsewhere:other_raid":3,"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"hub:recovery":1,"off_floor:free":2,"off_floor:other_busy":1},"-1":{"off_floor:other_busy":2},"-2":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":3,"off_floor:other_busy":2}},"pools":{"already_available_at_hub":1,"location_only":2,"recovery_only":1}},"minute":117130,"organizer":5410,"organizer_held_ask_supply":null,"start":117850},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[5410,"Void"]],"formed":null,"requests":[]}}
+      }
+    },
+    "60952": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"day:80","floor":20,"minute":115200,"run":"frontier-fresh-model-60952/batch/s60952"},
+      "checkpoint_hash": "ee75dc5191343e79c7476a8ad3ee889398796e297afc274cae7df469f58e0d89",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "c43d25b776f8084a0b4c0d5f1916800777e7e0834122ae7260db3f711e778493",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60952/batch/s60952","80","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":7209832448,"peak_rss_kib":6804380,"reason":null,"timeout_seconds":1800,"wall_seconds":92.08375453948975,"workers":1},
+      "receipt_sha256": "1287f264e11d5cfa6364e4f9625b20c1bba01bc7656a7318966d53f91ad75659",
+      "report_sha256": "616aab9aa60e9d131b3e8f48a5b85d84aed6d3c73cd2d2c4bf600757836f1703",
+      "seed": "60952",
+      "trace_sha256": "81ebb8833d3f2399313137464af8a3aced606a39e6598584c0a638b68ce064ae",
+      "xp_prefilter": {"floor_awards":{"18":3,"19":1},"one_short_people":2,"one_short_people_with_positive_hunt_xp":1},
+      "calls": {
+        "1077036": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[7526],"boss":37,"call":1077036,"end":115750,"floor":20,"held_ask":23,"live_pending":[{"at":232,"busy":true,"floor":20,"level":25,"local_policy_recovery":false,"player":1281,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":7526,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:other_busy":1,"hub:recovery":1,"off_floor:free":2,"off_floor:recovery":1},"-1":{"off_floor:free":2,"off_floor:other_busy":1},"-2":{"off_floor:recovery":1},"-3":{"off_floor:free":3,"off_floor:other_busy":4,"off_floor:recovery":1}},"pools":{"already_available_at_hub":1,"level_and_location_one_short":2,"location_only":2,"recovery_only":1}},"minute":115450,"organizer":1281,"organizer_held_ask_supply":null,"start":115390},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[1281,{"Broken":"NoShow"}],[7526,"Met"]],"formed":null,"requests":[[7973,115200],[7526,115260],[9109,115260],[7905,115260]]}},
+        "1080563": {"muster":{"additional_attendees_needed":1,"ask":23,"at":229,"attendees":[11,6093],"boss":37,"call":1080563,"end":116082,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":24,"local_policy_recovery":false,"player":11,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":23,"local_policy_recovery":false,"player":6093,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:recovery":2,"off_floor:free":2,"off_floor:other_busy":1},"-1":{"off_floor:free":1,"off_floor:other_busy":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":2,"off_floor:other_busy":4,"traveling_off_floor:free":2}},"pools":{"already_available_at_hub":1,"level_and_location_one_short":1,"location_only":2,"recovery_only":2}},"minute":115782,"organizer":6093,"organizer_held_ask_supply":null,"start":115722},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[6093,"Met"],[11,"Met"]],"formed":null,"requests":[[11,115002],[7526,115020],[9109,115500]]}},
+        "1086732": {"muster":{"additional_attendees_needed":0,"ask":23,"at":229,"attendees":[1179,5581,5886],"boss":37,"call":1086732,"end":116830,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":1179,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":true,"floor":20,"level":25,"local_policy_recovery":false,"player":1281,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":5581,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":5886,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":true,"floor":20,"level":25,"local_policy_recovery":false,"player":7526,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":2,"off_floor:recovery":1},"-1":{"off_floor:other_busy":1,"off_floor:recovery":1},"-3":{"off_floor:free":3,"off_floor:other_busy":3,"off_floor:recovery":1,"traveling_off_floor:free":1,"traveling_off_floor:recovery":1}},"pools":{"already_available_at_hub":2}},"minute":116530,"organizer":7526,"organizer_held_ask_supply":null,"start":116470},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1086732,"end":116830,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:other_busy":1,"hub:recovery":2,"off_floor:free":3,"off_floor:other_busy":1},"-1":{"off_floor:free":1,"off_floor:recovery":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":4,"off_floor:other_busy":4}},"pools":{"level_and_location_one_short":1,"location_only":3,"recovery_only":2}},"minute":115750,"organizer":7526,"organizer_held_ask_supply":null,"start":116470},"retained_funnel":{"active_at_end":false,"attempt":18289506,"duties":[[7526,{"Broken":"NoShow"}],[1179,"Met"],[5581,"Met"],[1281,{"Broken":"NoShow"}],[5886,"Met"]],"formed":18246464,"requests":[[30,115920],[1179,115930],[5581,115990],[1281,116000],[6768,116250],[5886,116340]]}},
+        "1089949": {"muster":{"additional_attendees_needed":0,"ask":23,"at":229,"attendees":[11,1281,6093],"boss":37,"call":1089949,"end":117162,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":24,"local_policy_recovery":false,"player":11,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":1281,"raid":false,"recovery":false,"traveling":false},{"at":229,"busy":false,"floor":20,"level":23,"local_policy_recovery":false,"player":6093,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_raid":3,"hub:recovery":1,"off_floor:other_busy":1},"-1":{"off_floor:recovery":1},"-3":{"off_floor:free":2,"off_floor:other_busy":4,"off_floor:recovery":2,"traveling_off_floor:free":1}},"pools":{"recovery_only":1}},"minute":116862,"organizer":11,"organizer_held_ask_supply":null,"start":116802},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1089949,"end":117162,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":3,"hub:other_busy":2,"hub:recovery":1,"off_floor:other_busy":1},"-1":{"off_floor:free":1,"traveling_off_floor:free":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":5,"off_floor:other_busy":1,"traveling_off_floor:free":1}},"pools":{"already_available_at_hub":3,"level_and_location_one_short":1,"recovery_only":1}},"minute":116082,"organizer":11,"organizer_held_ask_supply":null,"start":116802},"retained_funnel":{"active_at_end":false,"attempt":null,"duties":[[11,"Met"],[6093,"Met"],[1281,"Met"]],"formed":18285130,"requests":[[6093,116082],[1281,116570],[7199,116700]]}}
+      }
+    },
+    "60953": {
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "checkpoint": {"checkpoint":"day:80","floor":20,"minute":115200,"run":"frontier-fresh-model-60953/batch/s60953"},
+      "checkpoint_hash": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "days": 2,
+      "endpoint": "1f34109e1a388861c189c499e6565ed9ed5a31e108e096b080f504d7ec092059",
+      "receipt": {"binary_sha256":"e7b8b167f61e3fd270c05fa92a7385700834767b9a1c70c5dc04995638081f2e","command":["/home/ubuntu/aincrad2-campaign/policy-lab/frontier-supply-decomposition/audit.sh","diagnose-from","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953","80","2","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":6902743040,"peak_rss_kib":6726956,"reason":null,"timeout_seconds":1800,"wall_seconds":87.07950639724731,"workers":1},
+      "receipt_sha256": "f31768eb71d79765221e539cecef36dd4e8f19293ae1667dbbf93d13a110464d",
+      "report_sha256": "295b31dc5180250e05dc1c5a1d83ec7412c44e72d4997aa7bc2bf17378c1b087",
+      "seed": "60953",
+      "trace_sha256": "4b932e388862c8a57a0fadd0049f67d14d21cd346e20f26e0b3789f344297ac0",
+      "xp_prefilter": {"floor_awards":{},"one_short_people":0,"one_short_people_with_positive_hunt_xp":0},
+      "calls": {
+        "1071276": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[26],"boss":37,"call":1071276,"end":115590,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":26,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:recovery":2,"off_floor:free":1,"off_floor:other_busy":1},"-1":{"hub:recovery":2,"off_floor:recovery":1},"-2":{"off_floor:free":1,"off_floor:other_busy":2},"-3":{"off_floor:free":1,"off_floor:other_busy":4}},"pools":{"location_only":1,"recovery_only":2}},"minute":115290,"organizer":26,"organizer_held_ask_supply":null,"start":115230},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[26,"Met"]],"formed":null,"requests":[[5815,114540],[5203,114840],[6629,114930]]}},
+        "1081556": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[614],"boss":37,"call":1081556,"end":116555,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":26,"local_policy_recovery":false,"player":614,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:other_busy":1,"off_floor:free":1,"off_floor:other_busy":1,"traveling_same_floor:free":1},"-1":{"floor_elsewhere:other_busy":1,"off_floor:other_busy":1,"off_floor:recovery":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":2,"off_floor:other_busy":1,"traveling_off_floor:free":3}},"pools":{"already_available_at_hub":1,"location_only":1}},"minute":116255,"organizer":614,"organizer_held_ask_supply":null,"start":116195},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1081556,"end":116555,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:recovery":1,"off_floor:free":1,"traveling_off_floor:free":1},"-1":{"floor_elsewhere:other_busy":1,"hub:recovery":1,"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:recovery":1,"traveling_off_floor:free":1},"-3":{"off_floor:free":2,"off_floor:other_busy":1,"traveling_off_floor:free":2}},"pools":{"already_available_at_hub":1,"location_only":1,"recovery_only":1}},"minute":115475,"organizer":614,"organizer_held_ask_supply":null,"start":116195},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[614,"Met"]],"formed":null,"requests":[]}},
+        "1081876": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[26],"boss":37,"call":1081876,"end":116580,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":26,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:recovery":1,"hub:free":1,"hub:other_busy":1,"off_floor:free":1,"traveling_off_floor:free":1},"-1":{"floor_elsewhere:other_busy":1,"off_floor:other_busy":1,"off_floor:recovery":1},"-2":{"off_floor:other_busy":1},"-3":{"off_floor:free":2,"off_floor:other_busy":1,"traveling_off_floor:free":3}},"pools":{"already_available_at_hub":1,"location_only":1}},"minute":116280,"organizer":26,"organizer_held_ask_supply":null,"start":116220},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1081876,"end":116580,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:recovery":1,"off_floor:free":2},"-1":{"floor_elsewhere:other_busy":1,"hub:recovery":1,"off_floor:other_busy":1},"-2":{"off_floor:free":1,"off_floor:recovery":1,"traveling_off_floor:free":1},"-3":{"off_floor:free":2,"off_floor:other_busy":3}},"pools":{"already_available_at_hub":1,"location_only":2,"recovery_only":1}},"minute":115500,"organizer":26,"organizer_held_ask_supply":null,"start":116220},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[26,"Met"]],"formed":null,"requests":[]}},
+        "1094754": {"muster":{"additional_attendees_needed":2,"ask":23,"at":229,"attendees":[26],"boss":37,"call":1094754,"end":117940,"floor":20,"held_ask":23,"live_pending":[{"at":229,"busy":false,"floor":20,"level":25,"local_policy_recovery":false,"player":26,"raid":false,"recovery":false,"traveling":false}],"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"floor_elsewhere:other_busy":1,"hub:recovery":1,"off_floor:free":1,"off_floor:recovery":1,"traveling_same_floor:free":1},"-1":{"floor_elsewhere:other_busy":1,"off_floor:recovery":2},"-3":{"off_floor:free":5,"off_floor:other_busy":1,"off_floor:recovery":2,"traveling_off_floor:recovery":1}},"pools":{"location_only":1,"recovery_only":1}},"minute":117640,"organizer":26,"organizer_held_ask_supply":null,"start":117580},"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1094754,"end":117940,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:other_busy":2,"hub:recovery":1,"off_floor:free":1,"off_floor:recovery":1},"-1":{"hub:recovery":1,"off_floor:recovery":1,"traveling_off_floor:recovery":1},"-3":{"off_floor:other_busy":5,"off_floor:recovery":1}},"pools":{"location_only":1,"recovery_only":1}},"minute":116860,"organizer":26,"organizer_held_ask_supply":null,"start":117580},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[26,"Met"]],"formed":null,"requests":[[9062,117300]]}},
+        "1101559": {"open":{"additional_attendees_needed":null,"ask":23,"at":229,"attendees":null,"boss":37,"call":1101559,"end":118785,"floor":20,"held_ask":23,"minimum":3,"minimum_qualified_supply":{"counts":{"0":{"hub:free":1,"hub:recovery":2,"off_floor:free":1,"off_floor:recovery":1},"-1":{"floor_elsewhere:other_busy":1,"off_floor:recovery":2},"-3":{"off_floor:free":5,"off_floor:other_busy":2,"traveling_off_floor:free":1,"traveling_off_floor:recovery":1}},"pools":{"already_available_at_hub":1,"location_only":1,"recovery_only":2}},"minute":117705,"organizer":614,"organizer_held_ask_supply":null,"start":118425},"retained_funnel":{"active_at_end":null,"attempt":null,"duties":[[614,"Pending"],[3098,"Pending"]],"formed":null,"requests":[[3098,117742]]}}
+      }
+    }
+  }
+}
