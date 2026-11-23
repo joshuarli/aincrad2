@@ -1,0 +1,182 @@
+{
+  "status": "Initial retained-artifact screen; not final six-seed validation.",
+  "source": [
+    "frontier-prospective-validation.json",
+    "frontier-expanded-validation.json"
+  ],
+  "coverage": {
+    "retained_windows": 41,
+    "call_complete_windows": 15,
+    "call_complete_seeds": [
+      60951,
+      60952,
+      60953
+    ],
+    "window_tally_only_seeds": [
+      601,
+      603,
+      60941
+    ],
+    "captured_calls": 80,
+    "peaks_available_exact": 79,
+    "peaks_bounded_only": 1
+  },
+  "verdict": "No fresh validation from this screen. Prefix plus replay selected 4 of 7 signature directions and 4 of 9 attendance directions; both are too weak for candidate selection.",
+  "model": "Separate regularized count rates for calls and applicants per call, conditional signature and attendance probabilities, and composed Poisson probabilities of meeting the authored three-attendee threshold. The organizer is not counted as a signature and is modeled separately for attendance.",
+  "label_contract": "Delivered requests use (start, end]. Signatures count unique non-organizer accepted duties for every call intersecting the window, including pre-window carry-ins. Peak simultaneous roster includes the organizer and is bounded by the live roster at assessment/endpoint versus all accepted duties. A first call-linked attempt and unambiguous clear are labeled separately from full-window totals.",
+  "missing": "The previous authorized decision-corpus trim removed 26 two-day corpora. Their original receipts and window counters survive, but they do not identify signatures and attendance. Exact report-matching reruns of those same windows are queued to restore call headers; no new seed or outcomes were added.",
+  "durable_artifacts": "~/aincrad2-campaign/policy-lab/frontier-funnel-retained/",
+  "cost": {
+    "native_seconds": 173.1683287024498,
+    "pairs": 12,
+    "prefix_replay_seconds": 76.53875824438583
+  },
+  "dense_windows": 15,
+  "forecast_sha256": "5f6fc3e7e5a0bdf5884ad7788ffff46e7080ba9aae5adfb7e4226a967f602038",
+  "label_sha256": "3619e638dd3af507e46ff2598a384e98d0f3df01f6eb2fa608b01c4acd051b86",
+  "metrics": {
+    "checkpoint": {
+      "attendees": {
+        "correct": 0,
+        "direction_accuracy": 0,
+        "discordant": 9,
+        "label_ties": 3,
+        "mae": 2.3198234049534943,
+        "paired_delta_spearman": null,
+        "prediction_ties": 9,
+        "spearman": -0.4829171308039099
+      },
+      "muster": {
+        "auc": 0.05357142857142857,
+        "brier": 0.43527247797281093,
+        "brier_total": 6.529087169592164,
+        "calibration": [
+          {
+            "bin": 0,
+            "mean": 0.15533676207621536,
+            "n": 10,
+            "observed": 0.8
+          },
+          {
+            "bin": 1,
+            "mean": 0.380703746837627,
+            "n": 5,
+            "observed": 0
+          }
+        ],
+        "events": 8,
+        "n": 15,
+        "rank_pairs": 56,
+        "rank_wins": 3
+      },
+      "muster_per_call": {
+        "auc": 0.1875,
+        "brier": 0.14416210219746495,
+        "brier_total": 11.532968175797196,
+        "calibration": [
+          {
+            "bin": 0,
+            "mean": 0.049434470839122516,
+            "n": 80,
+            "observed": 0.15
+          }
+        ],
+        "events": 12,
+        "n": 80,
+        "rank_pairs": 816,
+        "rank_wins": 153
+      },
+      "signatures": {
+        "correct": 0,
+        "direction_accuracy": 0,
+        "discordant": 7,
+        "label_ties": 5,
+        "mae": 3.381154016551399,
+        "paired_delta_spearman": null,
+        "prediction_ties": 7,
+        "spearman": -0.4784743764693455
+      }
+    },
+    "prefix_replay": {
+      "attendees": {
+        "correct": 4,
+        "direction_accuracy": 0.4444444444444444,
+        "discordant": 9,
+        "label_ties": 3,
+        "mae": 2.7045087709642397,
+        "paired_delta_spearman": 0.40700437014757473,
+        "prediction_ties": 1,
+        "spearman": -0.2631345304794573
+      },
+      "muster": {
+        "auc": 0.30357142857142855,
+        "brier": 0.3856749240163882,
+        "brier_total": 5.785123860245823,
+        "calibration": [
+          {
+            "bin": 0,
+            "mean": 0.09196402569746939,
+            "n": 4,
+            "observed": 1
+          },
+          {
+            "bin": 1,
+            "mean": 0.36308067481625556,
+            "n": 6,
+            "observed": 0.16666666666666666
+          },
+          {
+            "bin": 3,
+            "mean": 0.6789640979062395,
+            "n": 4,
+            "observed": 0.5
+          },
+          {
+            "bin": 4,
+            "mean": 0.8625066584516652,
+            "n": 1,
+            "observed": 1
+          }
+        ],
+        "events": 8,
+        "n": 15,
+        "rank_pairs": 56,
+        "rank_wins": 17
+      },
+      "muster_per_call": {
+        "auc": 0.30514705882352944,
+        "brier": 0.14835535120508114,
+        "brier_total": 11.868428096406491,
+        "calibration": [
+          {
+            "bin": 0,
+            "mean": 0.05927599122089477,
+            "n": 50,
+            "observed": 0.18
+          },
+          {
+            "bin": 1,
+            "mean": 0.23223925782126326,
+            "n": 30,
+            "observed": 0.1
+          }
+        ],
+        "events": 12,
+        "n": 80,
+        "rank_pairs": 816,
+        "rank_wins": 249
+      },
+      "signatures": {
+        "correct": 4,
+        "direction_accuracy": 0.5714285714285714,
+        "discordant": 7,
+        "label_ties": 5,
+        "mae": 3.87002454048857,
+        "paired_delta_spearman": 0.5922619570546683,
+        "prediction_ties": 1,
+        "spearman": -0.2607137381710231
+      }
+    }
+  },
+  "windows": 41
+}
