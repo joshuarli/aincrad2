@@ -139,10 +139,10 @@
         "design": "Select a retained checkpoint per seed before reading candidate outcomes, replay-check exposure, then use exact matching checkpoint, pack, input, and verified control/candidate binary identities. Measure calls, requests, signed rosters, attendance, musters, attempts, clears, and guardrails; do not score invalid runs as negative outcomes.",
         "budget": "Serial heavy jobs; A2_WORKERS=1; 22 GiB hard memory cap, zero swap, 20 GiB free disk reserve, 1800 seconds per native window; peak RSS includes report and corpus extraction. Matched native pairs previously averaged 186.5 seconds.",
         "escalation": "Predeclare the mechanism's useful funnel effect and regressions before launching each candidate; extend promising arms to 15 days, then day 150 only after the paired gate.",
-        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
+        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
         "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
         "latest_native_verdict": "Visible-call deference rejected after all six exact pairs: no added matched attempt or target clear in 603 or 60952, and target clears and matched attempts lost in 60941 and 60951. No escalation.",
-        "next_exposure_check": "Replay pre-muster rest as a distinct arm. In the lost-clear 60941 pair, busy convalescing signers blocked formation; in 60951 the formed raid lost a follower to a fatigue emergency. A retained 60951 wait at the inn before muster can test paid preventive rest without overriding recovery.",
+        "next_exposure_check": "Finish the six predeclared paired native windows for pre-muster rest. Exact replay found three rest substitutions in 60951 (one on the standalone trajectory), zero in 60941, and no changed instant acts.",
         "in_progress": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json"
       },
       "frontier_transition_model": {

@@ -1,6 +1,6 @@
 {
   "id": "pre-muster-rest",
-  "status": "predeclared; exact replay pending",
+  "status": "exact replay passed; six-pair native screen running",
   "audit": {
     "inputs": "60941 and 60951 control and visible-call-deference two-day corpora and receipts in policy-lab/raid-call-deference-visible-screen; original screen evidence in raid-call-deference.json.",
     "60941": {
@@ -25,5 +25,15 @@
     "runner": ["python3","-B","~/aincrad2-campaign/policy-lab/raid-call-deference-screen.py","<candidate-worktree>","~/aincrad2-campaign/policy-lab/pre-muster-rest-plan.json","--pre-muster-rest","--screen"],
     "budget": "Six serial control/candidate two-day pairs. A2_WORKERS=1; hard 22 GiB cap, zero swap; 20 GiB free disk reserve, 1800 sec per two-day window; RSS includes metric and corpus reporting.",
     "escalation": "Only a passing native screen advances to paired 15-day runs, then day 150 if they pass."
+  },
+  "prefilter_result": {
+    "candidate": "4b1796a10523582802b30cc71de610753d50c6ad",
+    "candidate_executable_blake3": "2c9bf8b7faa7c8f7d0f66926e9106a098418d01f72c41756ffd079242c443c6d",
+    "candidate_binary_sha256": "38fa166a7471ff76eeeb1d93267074322fa8f260be6b4be78fc6de8d6df547ff",
+    "control_executable_blake3": "94a97ef6b1119612e512d4a18e9bc418f3cdfb9351c8422a05758fa1fd2f3bab",
+    "changed_exact": {"60941-control":[],"60941-deference":[],"60951-control":[[116340,5061,"wait"]],"60951-deference":[[116700,5061,"hang-out"],[117690,5061,"hang-out"]]},
+    "verdict": "Admit. All three changes choose one hour of ordinary rest with identical instant acts. One occurs on the standalone control trajectory; no changed 60941 turn.",
+    "artifact_sha256": "2b415f0e3e8bfead8c4772810c4fe0ea4ad1a91cf66c55d35629db869dd581cc",
+    "checks": "58 action tests passed; isolated worldlab iteration build finished in 2m 21s."
   }
 }
