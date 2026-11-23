@@ -130,10 +130,18 @@
         "exposure_result": "5,930 rows: 37 exact, 96 review and 37 regenerated turn changes; 603 accounts for 1, 7 and 1 respectively, all in s603-22-open. No new signup requests or supported third signature or attendee; two unselected offers for the same 603 Scout.",
         "native_result": "Isolated, behaviorally fingerprinted executables diverged on all 15 daily hashes in each pair. Seed 603 had no floor-22 clear, formations or attempts in either arm (13 requests each). Seed 601 candidate cleared only floor 21 versus floors 21–23 in the control. The 603 useful-effect gate failed; day 150 was not run and its bound is untested."
       },
-      "next_action": "Do not rank candidates or spend a fresh holdout on the current funnel model. Use the retained dense labels to test candidate-sensitive features or a within-pair model before another native confirmation.",
-      "next_command": ["jq", ".verdict, .metrics, .cost", "experiments/rapid-results/20261120-cloud-raid-exposure/frontier-funnel-validation.json"],
+      "next_action": "Resume testing distinct balance mechanisms with paired two-day native checkpoint continuations. Use replay to pre-filter exposure, not to rank arms. Screen across all six retained seeds; escalate a promising effect to a 15-day paired check and only then to day 150.",
+      "next_command": ["jq", ".resume.current.native_checkpoint_evaluator", "experiments/rapid-tuning.json"],
+      "native_checkpoint_evaluator": {
+        "status": "primary fast evaluator; model-based candidate ranking retired",
+        "seed_checkpoints": [601, 603, 60941, 60951, 60952, 60953],
+        "command": ["worldlab", "policy-transition", "--historical", "<saved-run>", "<day:N|floor:N>", "<checkpoint-minute>", "<checkpoint-minute+2880>", "<frontier-floor>", "<corpus-output>"],
+        "design": "Select a retained checkpoint per seed before reading candidate outcomes, replay-check exposure, then use exact matching checkpoint, pack, input, and verified control/candidate binary identities. Measure calls, requests, signed rosters, attendance, musters, attempts, clears, and guardrails; do not score invalid runs as negative outcomes.",
+        "budget": "Serial heavy jobs; A2_WORKERS=1; 22 GiB hard memory cap, zero swap, 20 GiB free disk reserve, 1800 seconds per native window; peak RSS includes report and corpus extraction. Matched native pairs previously averaged 186.5 seconds.",
+        "escalation": "Predeclare the mechanism's useful funnel effect and regressions before launching each candidate; extend promising arms to 15 days, then day 150 only after the paired gate."
+      },
       "frontier_transition_model": {
-        "status": "dense funnel validation complete; state triage only, not ready to rank candidates",
+        "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",
         "evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-transition-model.json",
         "result": "36 retained two-day windows, eight positive windows from four distinct attempts. Full-model Brier/AUC: whole arm .126/.935, whole seed .121/.907; nonoverlap whole-seed .141/.784. Scores are out-of-group but retrospective and based on only two seeds.",
         "speed_scope": "Prospective estimates cost 118.6 s per independent comparison versus 206.5 s for paired two-day continuations (1.74x, range 1.63–2.07x), excluding bootstrap, compilation, and fitting. The retrospective 1.13-microsecond scoring time was feature-ready only.",
@@ -146,7 +154,9 @@
         "expanded_evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-expanded-validation.json",
         "expanded_result": "All three fresh seeds reached floor 20 at day 80. Ten new training labels included two discordant control-arm comparisons and one failed boss attempt. All five prospective outcomes on seed 60953 were negative. The L2 model forecast 64.1% for each (Brier .411 versus .413 for the conditional base rate); AUC and direction were undefined. Measured full-pipeline cost was 77.2 s against 179.3 s native per paired decision (2.32x); the speedup is not a useful ranking result.",
         "funnel_evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-funnel-validation.json",
-        "funnel_result": "41 archived windows across six seeds yielded 146 calls and 27 matched comparisons. Four-hour prefix plus replay got 6/11 signature directions and 7/14 attendance directions; checkpoint-only tied every discordant pair. The full pipeline took 86.3 s against 186.5 s native (2.16x). Fresh confirmation was not earned."
+        "funnel_result": "41 archived windows across six seeds yielded 146 calls and 27 matched comparisons. Four-hour prefix plus replay got 6/11 signature directions and 7/14 attendance directions; checkpoint-only tied every discordant pair. The full pipeline took 86.3 s against 186.5 s native (2.16x). Fresh confirmation was not earned.",
+        "pair_delta_evidence": "rapid-results/20261120-cloud-raid-exposure/frontier-pair-delta-validation.json",
+        "pair_delta_result": "Four-hour within-pair ridge got 6/13 request, 5/11 signature, 4/14 attendance, and 4/8 muster directions (86.3 s vs 186.5 s native). Reconstructed 24-hour counters got 10/13, 3/11, 3/14, and 0/8 respectively, with no standalone 24-hour timing. No reliable short-prefix substitute for the native funnel."
       },
       "floor20_replay_evidence": "experiments/rapid-results/20261120-cloud-raid-exposure/floor20-shared-checkpoint-replay.json",
       "roster_relay_spec": "experiments/rapid-results/20261120-cloud-raid-exposure/one-short-roster-relay.json",

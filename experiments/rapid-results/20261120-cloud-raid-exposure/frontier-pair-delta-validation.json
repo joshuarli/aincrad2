@@ -1,0 +1,489 @@
+{
+  "verdict": "Neither within-pair ridge nor direct prefix counts are reliable general-purpose arm evaluators. Use exact two-day native continuations for balance screens with replay as a pre-filter; do not advance a new model holdout.",
+  "source": "frontier-funnel-labels.json",
+  "scope": "No native jobs or fresh seeds launched for this iteration. 27 archived pairs in six seeds; 15 matched pairs in seeds 601, 603 and 60941 have all three measured prefix lengths. Each fold holds out every pair of its seed.",
+  "model": "Train-only RMS scaling, no intercept, fixed L2=8. Candidate-minus-control columns are native stage totals, max per-call stage count, nonzero calls, and paired replay exact/review, timed action types, instant act types and selected raid-signup request additions/removals. No archived matched replays exposed unselected offers, so none were inferred.",
+  "day24": "Reconstructed from timed requests and muster assessments in retained two-day corpora. Enrollment closed by 24h gives exact accepted signatures. For still-enrolling calls, count bounds prevent attributing later acceptances to the prefix; ambiguous signs count as misses. Signature rank correlation uses only exact intervals. A standalone 24h native prefix was neither present nor run, so its isolated cost is unmeasured.",
+  "cost_scope": "Recorded prefix-only means sum candidate and control native capture times (including reports); ridge means additionally charge replay. The multi-horizon row charges the three recorded independent runs, not an unmeasured single combined capture. Timing excludes one-off offline fit and disk extraction.",
+  "artifacts": "~/aincrad2-campaign/policy-lab/frontier-pair-delta/",
+  "fits": {
+    "12h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 1,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.2,
+          "spearman": -0.5540507188078159,
+          "tied_or_ambiguous": 1
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.25026235494919263,
+          "tied_or_ambiguous": 1
+        },
+        "request_count": {
+          "correct": 4,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.6666666666666666,
+          "spearman": 0.47857538529940924,
+          "tied_or_ambiguous": 1
+        },
+        "signatures": {
+          "correct": 1,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.25,
+          "spearman": -0.3289758474798845,
+          "tied_or_ambiguous": 1
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 111.52100897919154
+    },
+    "2_4_12h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 1,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.2,
+          "spearman": -0.4758317937996536,
+          "tied_or_ambiguous": 1
+        },
+        "musters": {
+          "correct": 1,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.3333333333333333,
+          "spearman": -0.08081388545234346,
+          "tied_or_ambiguous": 1
+        },
+        "request_count": {
+          "correct": 4,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.6666666666666666,
+          "spearman": 0.5940935817509908,
+          "tied_or_ambiguous": 1
+        },
+        "signatures": {
+          "correct": 1,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.25,
+          "spearman": -0.3289758474798845,
+          "tied_or_ambiguous": 1
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 293.53827374082175
+    },
+    "2h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.2060754107355436,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.08241758241758242,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 2,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.3333333333333333,
+          "spearman": 0.3121318973518779,
+          "tied_or_ambiguous": 4
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 4
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 87.96734741966938
+    },
+    "4h_all": {
+      "metrics": {
+        "attendees": {
+          "correct": 4,
+          "discordant": 14,
+          "label_ties": 13,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.2857142857142857,
+          "spearman": 0.01892567661361312,
+          "tied_or_ambiguous": 6
+        },
+        "musters": {
+          "correct": 4,
+          "discordant": 8,
+          "label_ties": 19,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.5,
+          "spearman": 0.2541858139805571,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 6,
+          "discordant": 13,
+          "label_ties": 14,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.46153846153846156,
+          "spearman": 0.4825076159820314,
+          "tied_or_ambiguous": 6
+        },
+        "signatures": {
+          "correct": 5,
+          "discordant": 11,
+          "label_ties": 16,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.45454545454545453,
+          "spearman": 0.45906943645374776,
+          "tied_or_ambiguous": 6
+        }
+      },
+      "native_seconds": 186.4899116533774,
+      "pairs": 27,
+      "seconds": 86.26703938713439
+    },
+    "4h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.246573491667733,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.09861434219144004,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 2,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.3333333333333333,
+          "spearman": 0.20571549482115553,
+          "tied_or_ambiguous": 4
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 4
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 94.04991734196082
+    }
+  },
+  "forecast_sha256": "64b5afb7d2f73f46829bfe8db32d3791292f40f53ea5c0a785107873284c118b",
+  "labels_sha256": "647107085ca7b193b94af1847120af24baef10a3aadac0697a4857e15c261c50",
+  "pairs_sha256": "bbe69247dbc7c0ec83ca2882b0463c161c09e75bcc6f169d8e43af494a437277",
+  "prefix_only": {
+    "12h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 4,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.6666666666666666,
+          "spearman": 0.8323517262716744,
+          "tied_or_ambiguous": 2
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 4
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 108.20356396039327
+    },
+    "24h_all": {
+      "metrics": {
+        "attendees": {
+          "correct": 3,
+          "discordant": 14,
+          "label_ties": 13,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.21428571428571427,
+          "spearman": 0.15515300852077862,
+          "tied_or_ambiguous": 9
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 8,
+          "label_ties": 19,
+          "rank_pairs": 27,
+          "sign_accuracy": 0,
+          "spearman": 0.0313590753752659,
+          "tied_or_ambiguous": 8
+        },
+        "request_count": {
+          "correct": 10,
+          "discordant": 13,
+          "label_ties": 14,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.7692307692307693,
+          "spearman": 0.8104383616510171,
+          "tied_or_ambiguous": 2
+        },
+        "signatures": {
+          "correct": 3,
+          "discordant": 11,
+          "label_ties": 16,
+          "rank_pairs": 14,
+          "sign_accuracy": 0.2727272727272727,
+          "spearman": 0.6222813210704556,
+          "tied_or_ambiguous": 8
+        }
+      },
+      "native_seconds": 186.4899116533774,
+      "pairs": 27,
+      "seconds": null
+    },
+    "24h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": -0.04429811949614588,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 4,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.6666666666666666,
+          "spearman": 0.6006480306596026,
+          "tied_or_ambiguous": 1
+        },
+        "signatures": {
+          "correct": 1,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 10,
+          "sign_accuracy": 0.25,
+          "spearman": 0.7453559924999299,
+          "tied_or_ambiguous": 3
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": null
+    },
+    "2h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 0,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 6
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 4
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 86.61776757240295
+    },
+    "4h_all": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 14,
+          "label_ties": 13,
+          "rank_pairs": 27,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 14
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 8,
+          "label_ties": 19,
+          "rank_pairs": 27,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 8
+        },
+        "request_count": {
+          "correct": 4,
+          "discordant": 13,
+          "label_ties": 14,
+          "rank_pairs": 27,
+          "sign_accuracy": 0.3076923076923077,
+          "spearman": 0.5931751743718847,
+          "tied_or_ambiguous": 9
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 11,
+          "label_ties": 16,
+          "rank_pairs": 27,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 11
+        }
+      },
+      "native_seconds": 186.4899116533774,
+      "pairs": 27,
+      "seconds": 83.96160133679707
+    },
+    "4h_common": {
+      "metrics": {
+        "attendees": {
+          "correct": 0,
+          "discordant": 5,
+          "label_ties": 10,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 5
+        },
+        "musters": {
+          "correct": 0,
+          "discordant": 3,
+          "label_ties": 12,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 3
+        },
+        "request_count": {
+          "correct": 1,
+          "discordant": 6,
+          "label_ties": 9,
+          "rank_pairs": 15,
+          "sign_accuracy": 0.16666666666666666,
+          "spearman": 0.35052852810725404,
+          "tied_or_ambiguous": 5
+        },
+        "signatures": {
+          "correct": 0,
+          "discordant": 4,
+          "label_ties": 11,
+          "rank_pairs": 15,
+          "sign_accuracy": 0,
+          "spearman": null,
+          "tied_or_ambiguous": 4
+        }
+      },
+      "native_seconds": 197.14717801411948,
+      "pairs": 15,
+      "seconds": 91.68176108996073
+    }
+  }
+}
