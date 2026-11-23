@@ -139,9 +139,10 @@
         "design": "Select a retained checkpoint per seed before reading candidate outcomes, replay-check exposure, then use exact matching checkpoint, pack, input, and verified control/candidate binary identities. Measure calls, requests, signed rosters, attendance, musters, attempts, clears, and guardrails; do not score invalid runs as negative outcomes.",
         "budget": "Serial heavy jobs; A2_WORKERS=1; 22 GiB hard memory cap, zero swap, 20 GiB free disk reserve, 1800 seconds per native window; peak RSS includes report and corpus extraction. Matched native pairs previously averaged 186.5 seconds.",
         "escalation": "Predeclare the mechanism's useful funnel effect and regressions before launching each candidate; extend promising arms to 15 days, then day 150 only after the paired gate.",
-        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/visible-roster-short-notice.json",
-        "next_exposure_check": "Finish the four regression pairs in the six-pair visible-call deference screen. The two focal pairs are complete; neither gained a matched attempt or clear. In 60952 the candidate delayed the competing call but cleared the target at the same minute.",
-        "in_progress": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json"
+        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
+        "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/raid-call-deference.json",
+        "latest_native_verdict": "Visible-call deference rejected after all six exact pairs: no added matched attempt or target clear in 603 or 60952, and target clears and matched attempts lost in 60941 and 60951. No escalation.",
+        "next_exposure_check": "Audit attendance and attempt blockers in the retained 60941 and 60951 lost-clear pairs for a distinct mechanism; do not reopen either unchanged deference arm."
       },
       "frontier_transition_model": {
         "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",
