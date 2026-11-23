@@ -688,6 +688,21 @@ impl World {
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
             let mut projection=self.observe_projection(player,Default::default());
+            if watching {
+                let target=match (self.seed,self.time.0,player.0) {
+                    (60953,116089,6710)=>Some(PlayerId(614)),
+                    (60953,116881,6710)|(60953,116885|117055|117445|117545,614)|(60953,117032,3098)=>Some(PlayerId(26)),
+                    _=>None,
+                };
+                if let Some(target)=target {
+                    let location=projection.me.location;
+                    let company=self.settled_at(location);
+                    let other=&self.players[target.index()];
+                    eprintln!("NOTICE-PRESENCE minute={} actor={} target={} location={} target_location={} actor_settled={} target_settled_here={} attended={}",
+                        self.time.0,player.0,target.0,location.0,other.body.location.0,company.binary_search(&player).is_ok(),
+                        company.binary_search(&target).is_ok(),projection.here.players.iter().any(|p|p.player==target));
+                }
+            }
             let mut view=self.borrow_frozen_projection(player,&projection,held);
             let before_review=watching.then(||crate::decision_corpus::materialize(&view));
             let old_career=view.mind.career;
