@@ -1,0 +1,32 @@
+{
+  "id": "raid-call-deference",
+  "base": "029d78fce01ba46d69ea5b17c3f4800c10062685",
+  "status": "predeclared; native verdict pending",
+  "retained_check": {
+    "scope": "Same-boss, same-venue enrollment overlap [max(opened), min(meeting start)) in 60 retained seed-603 early dense shards and on the two-day 60952 control and local-board trajectories. Captured subjective views establish knowledge and visibility where present, not willingness to switch.",
+    "artifacts": "policy-lab/overlapping-raid-calls.py and overlapping-raid-calls.json (SHA-256 33dbb434fae5047f6e02a61656d0ba0b3694a1aeb07d8b241a2f15955434988d)",
+    "60952": {
+      "control_overlap_pairs": 2,
+      "local_board_overlap_pairs": 3,
+      "both_calls_received_overlap_requests": "2/2 control and 3/3 local-board. One early pair is repeated across the two trajectories.",
+      "failed_attempt": "At minute 117162, level-25 player 5581 and level-23 player 6093 each held both matching time/place pairs and could see their chosen caller. Both signed, for 1281 and 11 respectively. The two calls formed with four and three attendees; only 1281's call 1097390 attempted, and did not clear. The split is observable, not evidence that any of the other raiders would have joined 1281 or improved the fight.",
+      "later_caller": "At 117060, player 11 could see 1281 and held the current time/place pair for call 1097390. The retained post-review turn nevertheless chose the fresh announcement from a prepared plan."
+    },
+    "603": {
+      "overlap_pairs": 1,
+      "both_calls_received_overlap_requests": 0,
+      "example": "At 157530, player 11 saw 3118 and held firsthand same-venue time/place facts at confidence 1000. Its turn both repeated a prepared announcement and selected a signup to 3118. Call 1477578 got two signer requests accepted, mustered three and attempted; call 1477743 got no outside requests or signatures. Redundant calling exists, but this retained overlap refutes a split for those two 603 calls."
+    }
+  },
+  "plan": {
+    "mechanism": "Defer a fresh standard-boss announcement only to a subjectively known joinable call with a visible organizer, at the same venue, and no later than the proposed appointment. Enforce at native turn assembly where a previously prepared announcement can bypass fresh binding. Leave all proposals, replies, attendance, obligations, field bosses, recovery and resolver rules unchanged.",
+    "prefilter_gate": "Exact removal of a focal overlapping announcement relative to the same-source-base control. Do not infer a new request or acceptance from removal.",
+    "useful_effect_gate": "At least one additional muster-linked attempt or target-floor clear in 603 or 60952. More signatures or musters alone do not escalate.",
+    "regression_gate": "No lost target clear, more than 720 minutes clear delay, or lost matched attempt on uncleared target in any six-seed pair. Verified identities, invariant check, and all receipts required. Longer continuations and day 150 must also pass existing earlier progression and mortality checks.",
+    "checkpoints": {"603":["floor:21",157490,22],"60952":["day:80",115200,20],"601":["day:82",118080,22],"60941":["day:80",115200,21],"60951":["day:80",115200,20],"60953":["day:80",115200,20]},
+    "budget": "One worker and one job at a time, 22 GiB cap, zero swap, 20 GiB free disk reserve, 1800 s per window. Record RSS including all serialization.",
+    "runner": ["python3","-B","~/aincrad2-campaign/policy-lab/raid-call-deference-screen.py","<candidate-worktree>","~/aincrad2-campaign/policy-lab/raid-call-deference-plan.json","--screen"],
+    "plan_sha256": "cb1a6d6dc191b91d58997d8f3430e5a9f877902455df898fd3591c46824e1140",
+    "escalation": "Only after the two-day effect and regression gates, extend with verified paired 15-day continuations. Day 150 only after the 15-day gate."
+  }
+}
