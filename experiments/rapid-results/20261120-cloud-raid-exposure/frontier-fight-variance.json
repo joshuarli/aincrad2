@@ -1,0 +1,207 @@
+{
+  "status": "complete; fixed-battle diagnostic, not a gameplay screen",
+  "method": "For each arm, reproduce the archived two-day checkpoint, pack, endpoint, row count, and matched attempt, then resolve the one retained target boss FightRecord with the original draw and verify its state digest. No external choices or encounter boundaries were present. With native Doctrine and Recorder::Off, replace only Setup.seed using a2_base::rng::stream_key(20261120, 0, draw_index, 0) for indices 0–255, shared across all setups. A win is a party-side victory with at least one living player; this is a fixed-battle proxy for a world clear, since settlement and the subsequent world were not rerun at the alternate seeds.",
+  "win_mask_format": "Hex string of the 256-bit integer in which bit i (least significant bit = i=0) means the party won index i.",
+  "resources": {
+    "workers": 1,
+    "memory_max_bytes": 23622320128,
+    "swap_bytes": 0,
+    "minimum_free_disk_bytes": 21474836480,
+    "serial": true,
+    "peak_includes_reporting": true
+  },
+  "raw_artifacts": "~/aincrad2-campaign/policy-lab/fight-variance (reports include complete setups and per-draw outcomes; also retains source patches, builds, receipts and the shared-target rejection).",
+  "arms": {
+    "control": {
+      "arm": "control",
+      "source": "029d78fce01ba46d69ea5b17c3f4800c10062685",
+      "patch_sha256": "3ccf8b96f70b32e85c173d923871ad4bc8fdfc7720d47fe0fd93a32950672d7c",
+      "old_report_sha256": "56fe676c6a6392d1f19769295a9d2a6b78761bc51c13886497375c58e063fb15",
+      "old_executable": "94a97ef6b1119612e512d4a18e9bc418f3cdfb9351c8422a05758fa1fd2f3bab",
+      "audit_executable": "bb76f9649bb29127222db4e39c1f3ae9d78ad467b8f34f25f4946045c1518159",
+      "binary_sha256": "c14f5d6c4470f7db3811f940b764db95116beb71eca62bd78e4b04021e9d4fdb",
+      "report_sha256": "544b8fa81f62ff615b5af823d2fdc214f29071c370609e87579658808c7c57d0",
+      "receipt_sha256": "bad3a92da9c6024c7af2d591259aa21090dcb5f0a84e10164cdd459589ed527e",
+      "helper_sha256": "cfb4f904c9167c4d431f70867ecacb0e639ca212d1505cae65aff00c7c8f9d43",
+      "peak_rss_kib": 6665204,
+      "cgroup_peak_bytes": 6895501312,
+      "wall_seconds": 83.23685693740845,
+      "seed": 60951,
+      "floor": 20,
+      "from": 115200,
+      "until": 118080,
+      "checkpoint": "ee4c70ffce880641427e93010dd991e31748e2b63ab18ebde86a17a0ae7b132e",
+      "endpoint": "a5769c3ffeb1e68850bde3435570c53ea5025217046ad299c63f534832db7a85",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "rows": 676,
+      "fight": 134202,
+      "started": 117200,
+      "settled": 117200,
+      "episode": 7208881,
+      "players": [
+        2384,
+        5061,
+        5065
+      ],
+      "boss": 37,
+      "fight_result": "Won",
+      "digest": "f75c569bca9a20d70fa209bb749e3d99a01d3807e1684ea88c4d01c4af26cc99",
+      "battle_seed": "12200878359605949183",
+      "setup_canonical_json_sha256": "fc44e53d824c2cf799f595887d5dabf8c5d074c0043eff537224c1dfbd612248",
+      "original": {
+        "party_win_with_survivor": true,
+        "player_deaths": 0,
+        "stalled": false
+      },
+      "alternate_wins": 137,
+      "draws": 256,
+      "wilson_95_percent": [
+        47.4,
+        59.53
+      ],
+      "player_death_count_histogram": {
+        "0": 100,
+        "1": 53,
+        "2": 95,
+        "3": 8
+      },
+      "total_player_deaths": 267,
+      "stalled_draws": 0,
+      "win_draw_mask_hex": "a578a53036f6c7f1f3326a2110739e5b937d315daef3b7b73146bf5d1e9f1041"
+    },
+    "rest": {
+      "arm": "rest",
+      "source": "4b1796a10523582802b30cc71de610753d50c6ad",
+      "patch_sha256": "3ccf8b96f70b32e85c173d923871ad4bc8fdfc7720d47fe0fd93a32950672d7c",
+      "old_report_sha256": "03b126b59426daaf325f9fd9b570fb2869c3657bf5ffe163a805d698e4bb206f",
+      "old_executable": "2c9bf8b7faa7c8f7d0f66926e9106a098418d01f72c41756ffd079242c443c6d",
+      "audit_executable": "5114755b0a75747b0fa3557984b9f9fb09066cd2af787fb3fd7805a8e6c63dba",
+      "binary_sha256": "dbcd49a07be64ff13c669f3738bc433fe99f6d074b82098ae71577bfcd4be871",
+      "report_sha256": "14ab32ed66d5ed41bd8615116c37e42edbac11dbb975079b8e8994fd31917366",
+      "receipt_sha256": "98de4579c7f1292219e5f2683ec83ccae235c4da613f673bd0d0e80999f0bcc6",
+      "helper_sha256": "cfb4f904c9167c4d431f70867ecacb0e639ca212d1505cae65aff00c7c8f9d43",
+      "peak_rss_kib": 6664636,
+      "cgroup_peak_bytes": 6894432256,
+      "wall_seconds": 80.52555990219116,
+      "seed": 60951,
+      "floor": 20,
+      "from": 115200,
+      "until": 118080,
+      "checkpoint": "ee4c70ffce880641427e93010dd991e31748e2b63ab18ebde86a17a0ae7b132e",
+      "endpoint": "3e4a22cfdaa2408aad8c7258f47fb6a3ebf947786be797050864386c72beb712",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "rows": 703,
+      "fight": 134218,
+      "started": 117213,
+      "settled": 117213,
+      "episode": 7209329,
+      "players": [
+        2384,
+        5061,
+        5065
+      ],
+      "boss": 37,
+      "fight_result": "Fled",
+      "digest": "82cea683a249601e8e678156fbd888ae6c6613b5d031d5281665a0ef9ec1ed6f",
+      "battle_seed": "7273604563792973186",
+      "setup_canonical_json_sha256": "ce33981271d7a4721ebe8908ee96747eca8e1932933c932ff67b684f8e94dcb4",
+      "original": {
+        "party_win_with_survivor": false,
+        "player_deaths": 2,
+        "stalled": false
+      },
+      "alternate_wins": 204,
+      "draws": 256,
+      "wilson_95_percent": [
+        74.34,
+        84.16
+      ],
+      "player_death_count_histogram": {
+        "0": 174,
+        "1": 5,
+        "2": 71,
+        "3": 6
+      },
+      "total_player_deaths": 165,
+      "stalled_draws": 0,
+      "win_draw_mask_hex": "b47eef7e3ffedfffff7bea7ff8f7be7db77fb54ffeffffbf3ffdffdddfdf09fd"
+    },
+    "board": {
+      "arm": "board",
+      "source": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f",
+      "patch_sha256": "49fe4c390768409bb51e45bbf61932c80d4b187031531e92969df0e1803a3918",
+      "old_report_sha256": "aeddef71550793394b5ee15ad5d8b7f736f55ffc522832b5f3e6c20aefde9d8c",
+      "old_executable": "08db1687bb68e11e039f710b351753e169454f91c36f389e4f57137652d1b404",
+      "audit_executable": "859cdd3c3212fd5e52b27dd19573cb23b98a8f7422ea70f90f6f0559334ad0f6",
+      "binary_sha256": "213b36668c88950e021fc9ff3c095eaefd3aa7b33e9664e3851ba6e09971992b",
+      "report_sha256": "8b48a1f3f1cd71f501685f8c724fa79520484ba6840642741253ca02f7f45606",
+      "receipt_sha256": "549843ffbbeeab4670cd7af637522d84aaac4e40e5307f754c46299978c434bb",
+      "helper_sha256": "cfb4f904c9167c4d431f70867ecacb0e639ca212d1505cae65aff00c7c8f9d43",
+      "peak_rss_kib": 6806236,
+      "cgroup_peak_bytes": 7255769088,
+      "wall_seconds": 89.22551274299622,
+      "seed": 60952,
+      "floor": 20,
+      "from": 115200,
+      "until": 118080,
+      "checkpoint": "ee75dc5191343e79c7476a8ad3ee889398796e297afc274cae7df469f58e0d89",
+      "endpoint": "03dd8736af251c39b27584ede3c219c91bb5c78cdcaab5740de83e7e43203cf8",
+      "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+      "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+      "rows": 645,
+      "fight": 140099,
+      "started": 117940,
+      "settled": 117940,
+      "episode": 7314314,
+      "players": [
+        1179,
+        1281,
+        5581,
+        5886
+      ],
+      "boss": 37,
+      "fight_result": "Fled",
+      "digest": "2f72e193f10f883f951ae61f7d1f0bbf661ca364579c660be806776338f9adce",
+      "battle_seed": "9331506922332876140",
+      "setup_canonical_json_sha256": "176f0182ebf5e0bdaa79843ffecd995b4c9ec5a4638eba42fff8646adeff095a",
+      "original": {
+        "party_win_with_survivor": false,
+        "player_deaths": 3,
+        "stalled": false
+      },
+      "alternate_wins": 82,
+      "draws": 256,
+      "wilson_95_percent": [
+        26.62,
+        37.98
+      ],
+      "player_death_count_histogram": {
+        "1": 8,
+        "2": 63,
+        "3": 185
+      },
+      "total_player_deaths": 689,
+      "stalled_draws": 1,
+      "win_draw_mask_hex": "08981904401807009124307e80158470039258d805a2ec02b1a09809928f5041"
+    }
+  },
+  "paired_60951": {
+    "both_win": 132,
+    "control_only": 5,
+    "rest_only": 72,
+    "neither": 47,
+    "rest_minus_control_percentage_points": 26.17,
+    "approximate_paired_95_percent_interval_pp": [
+      20.26,
+      32.09
+    ],
+    "setup_fields_that_differ_besides_seed": [
+      "combatants",
+      "opening"
+    ]
+  },
+  "local_board_original_source_patch_sha256": "f0d54aedb6cc99ff0c5d96faf1fe7ff607035c04dcc861096f27802043509d0b",
+  "interpretation": "Both 60951 setups lose under some draws; conditional combat win frequency favors rest even though its original fight lost. Setup differences include combatant and opening state, not just fatigue. The 60952 local-board fight can win under alternate draws, but this is not a paired setup comparison with 60952 control. Do not infer from these samples that any gameplay arm will improve world progression or alter the earlier native gate verdict."
+}
