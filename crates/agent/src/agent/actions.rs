@@ -224,6 +224,16 @@ fn signup_departure_rest(view: &Deliberation, content: &Content, acts: &[Act], c
     Some(Action::Rest { hours: u8::try_from(hours).expect("rest limited to six hours") })
 }
 
+fn finish_attending(view: &Deliberation, content: &Content, acts: Vec<Act>, commitment: CommitmentId, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    let (mut turn, evidence) = finish_decision(view, content, acts, action, capture, planned);
+    if let Some(rest) = signup_departure_rest(view, content, &turn.acts, commitment, &turn.action) {
+        turn.action = rest;
+        let evidence = if capture { view.uncounted(|| belief_uses(view, content, &turn.action)) } else { Vec::new() };
+        return (turn, evidence);
+    }
+    (turn, evidence)
+}
+
 // A recovery episode still leaves room for the prepared instant prefix. Its
 // timing, qualifications and resources are rechecked; the future timed step
 // remains in the intention for the ordinary review to advance after its receipt.
@@ -1548,10 +1558,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         }
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) {
-                if let Some(rest) = signup_departure_rest(view, content, &acts, commitment.id, &action) {
-                    return finish_decision(view, content, acts, rest, capture, true);
-                }
-                return finish_decision(view, content, acts, action, capture, false);
+                return finish_attending(view, content, acts, commitment.id, action, capture, false);
             }
         } else if romance::shared(&commitment.proposal) || commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
             acts.push(Act::Withdraw { commitment: commitment.id });
@@ -1570,12 +1577,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     }
     let mut attendance = None;
     let planned = next_action_with_attendance(view, content, &mut acts, &mut attendance);
-    if let Some(rest) = attendance.zip(planned.as_ref()).and_then(|(id, action)| signup_departure_rest(view, content, &acts, id, action)) {
-        return finish_decision(view, content, acts, rest, capture, true);
-    }
     let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
         .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
     collect_offers(view,content,&mut acts,None);
+    if let Some(id) = attendance {
+        return finish_attending(view, content, acts, id, action, capture, true);
+    }
     finish_decision(view, content, acts, action, capture, planned.is_some())
 }
 
