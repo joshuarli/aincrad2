@@ -171,6 +171,18 @@ impl World {
         let me=SelfStatus {mark:player.renown.mark,romance:self.observe_romance(id),incidents:Vec::new(),impressions:Vec::new(),fame_rung:self.fame_rung(id),registry:self.observe_registry(location),whimsy:self.observe_whimsy(player),keeps:self.observe_kept_tavern(player),group:self.observe_group(id),nerve:self.observe_nerve(id),medicine:self.observe_medicine(player),counter:self.observe_counter(player),making:self.observe_making(player),larder:self.observe_larder(player),pack:self.observe_pack(player),home:self.observe_home(player),heir:player.home.heir,leisure:self.observe_leisure(player),knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,gender:player.gender,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:self.content.tuning.xp_to_next(player.body.level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:ArmorStatus {head:player.armor.head.map(|id|self.equipment(id)),torso:player.armor.torso.map(|id|self.equipment(id)),arms:player.armor.arms.map(|id|self.equipment(id)),legs:player.armor.legs.map(|id|self.equipment(id)),shield:player.armor.shield.map(|id|self.equipment(id))},injuries:self.injury_statuses(player),stress:player.nerve.stress,stress_shaken:if self.content.nerve.levels.len()==5 {self.nerve_threshold(id,2)} else {self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(self.stat(id,a2_content::stats::Stat::ShakenAt,bridge.stress_shaken).max(0)).expect("threshold fits"))},conditions:player.conditions.iter().map(|held|ConditionStatus {kind:held.kind,grade:held.grade,until:held.until}).collect(),habits:player.habits.iter().map(|known|HabitStatus {kind:known.kind,level:known.level}).collect(),sheet:crate::view::SheetView::of(&player.sheet).status(false),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:quests.into_iter().map(|id|self.task_status(id,player)).collect(),policy:player.policy.clone()};
         // Whom the person attends to is read once for the crime board and the company alike.
         let attended=self.attended_players(player);
+        let target=match (self.seed,self.time.0,id.0) {
+            (60953,116089,6710)=>Some(PlayerId(614)),
+            (60953,116881,6710)|(60953,116885|117055|117445|117545,614)|(60953,117032,3098)=>Some(PlayerId(26)),
+            _=>None,
+        };
+        if let Some(target)=target {
+            let company=self.settled_at(location);
+            let other=&self.players[target.index()];
+            eprintln!("NOTICE-PRESENCE minute={} actor={} target={} location={} target_location={} actor_settled={} target_settled_here={} attended={}",
+                self.time.0,id.0,target.0,location.0,other.body.location.0,company.binary_search(&id).is_ok(),
+                company.binary_search(&target).is_ok(),attended.contains(&target));
+        }
         let mut routes=Vec::new();let mut barred=Vec::new();
         let mut take_way=|edge:&a2_content::EdgeDef| {
             let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return;};
