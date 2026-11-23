@@ -140,13 +140,13 @@
         "budget": "Serial heavy jobs; A2_WORKERS=1; 22 GiB hard memory cap, zero swap, 20 GiB free disk reserve, 1800 seconds per native window; peak RSS includes report and corpus extraction. Matched native pairs previously averaged 186.5 seconds.",
         "escalation": "Predeclare the mechanism's useful funnel effect and regressions before launching each candidate; extend promising arms to 15 days, then day 150 only after the paired gate.",
         "screen_scoring_rule": "Keep actual winners, clears, floor timing, deaths and funnel outcomes. Also score every native boss attempt from the exact retained setup, verifying original digest and clear; use 64 matched keyed draws by default (up to 256, fixed before a screen, the same across arms). Primary variance-reduced scores are sum(P(clear)) across all attempts and sum(P(win)) across floor-lord attempts (one floor step per win); also retain floor-only sum(P(clear)). The overlay never changes world settlement. Scores condition on encountered setups, count retries separately, and do not marginalize the later world trajectories after a different result. Include scoring and serialization in the capped receipt.",
-        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
-        "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
-        "latest_native_verdict": "Pre-muster rest rejected: five identical paired endpoints; 60951 kept one matched attempt but lost the target clear. No focal useful effect and no escalation.",
+        "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/raid-approach-rest-prefilter.json",
+        "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/raid-approach-rest-screen.json",
+        "latest_native_verdict": "Post-muster leader rest rejected: in 60951 the raid lost its boss attempt and 36/64 conditional expected clears despite no target muster attendance loss. The boss-room rest completed but reduced nerve, not fatigue. Five other pairs had identical endpoints. No escalation. The unchanged pre-muster rest arm remains rejected.",
         "latest_blocker_audit": "rapid-results/20261120-cloud-raid-exposure/frontier-blocker-audit.json",
         "latest_fight_variance": "rapid-results/20261120-cloud-raid-exposure/frontier-fight-variance.json",
-        "next_arm_plan": "rapid-results/20261120-cloud-raid-exposure/raid-approach-rest.json",
-        "next_exposure_check": "Pre-filter post-muster leader rest with the retained 60951 exact control. In the parallel 60953 notice lane, focal control has a supported visibility opportunity but no call with two supported additional reachable candidates. Check exact settled company at 6710's and the earlier 1094754 wakes, then consent and attendance; do not reopen the unchanged local-board arm."
+        "last_arm_plan": "rapid-results/20261120-cloud-raid-exposure/raid-approach-rest.json",
+        "next_exposure_check": "Continue the recruitment audit from 60953 day:80. In one capped exact control replay, sample settled company at 116089 (6710, call 1081556) and the earlier hidden wakes for 1094754, requiring exact checkpoint and endpoint reproduction. Replay only truthful contact additions, distinguishing generated requests from acceptance and attendance. Gate a new notice arm on enough reachable qualified prospects to close an observed roster gap; do not reopen the unchanged local-board arm."
       },
       "frontier_transition_model": {
         "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",

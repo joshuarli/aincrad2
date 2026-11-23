@@ -1,0 +1,1291 @@
+{
+  "checkpoint_sources": {
+    "601": {
+      "checkpoint": "day:82",
+      "floor": 22,
+      "minute": 118080,
+      "run": "raid-signatures-s601-baseline/batch/s601"
+    },
+    "603": {
+      "checkpoint": "floor:21",
+      "floor": 22,
+      "minute": 157490,
+      "run": "frontier-release-saved-603/batch/s603"
+    },
+    "60941": {
+      "checkpoint": "day:80",
+      "floor": 21,
+      "minute": 115200,
+      "run": "frontier-fresh-model-60941/batch/s60941"
+    },
+    "60951": {
+      "checkpoint": "day:80",
+      "floor": 20,
+      "minute": 115200,
+      "run": "frontier-fresh-model-60951/batch/s60951"
+    },
+    "60952": {
+      "checkpoint": "day:80",
+      "floor": 20,
+      "minute": 115200,
+      "run": "frontier-fresh-model-60952/batch/s60952"
+    },
+    "60953": {
+      "checkpoint": "day:80",
+      "floor": 20,
+      "minute": 115200,
+      "run": "frontier-fresh-model-60953/batch/s60953"
+    }
+  },
+  "focal_interpretation": "On the realized candidate path, leader 5061 successfully chose a one-hour rest in room 237 at 117080. At 117140 the episode receipt says Rest for 60 minutes with nerve eased; leader fatigue is still 646, with no reported blocked rest. In crates/sim/src/verbs.rs, complete_episode dispatches ordinary Rest at positive dungeon depth to camp_nerve, not the fatigue-restoring rest path. The leader then chose the route back out, and follower 2384 left before the raid could attempt. This shows why the episode did not improve fatigue; it does not independently identify why the later leader plan chose to retreat.",
+  "identities": {
+    "candidate": {
+      "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+      "executable_blake3": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+      "source_commit": "c79165e2da8778d85a73f767229d2388d47a9806"
+    },
+    "control": {
+      "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+      "executable_blake3": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+      "source_commit": "2dfe7bc054763bf7ee1a50d3f7d85e0690f4c3ef"
+    }
+  },
+  "manifest_sha256": "bb288fd14f57757554cdf8e13d1d514a2672921a0187123aa72be393bbd9b69a",
+  "native_60951_raid_actions": {
+    "candidate": [
+      {
+        "action": {
+          "travel": {
+            "to": 237
+          }
+        },
+        "action_failure": null,
+        "chose_leave_party": false,
+        "fatigue": 628,
+        "location": 228,
+        "minute": 117050,
+        "nerve_no_rest_until": null,
+        "next_free": 117080,
+        "player": 5061,
+        "previous_action": {
+          "rest": {
+            "hours": 1
+          }
+        },
+        "previous_events": [
+          "nerve-eased",
+          "rest"
+        ],
+        "previous_minutes": 60,
+        "raid": 144
+      },
+      {
+        "action": {
+          "rest": {
+            "hours": 1
+          }
+        },
+        "action_failure": null,
+        "chose_leave_party": false,
+        "fatigue": 646,
+        "location": 237,
+        "minute": 117080,
+        "nerve_no_rest_until": null,
+        "next_free": 117140,
+        "player": 5061,
+        "previous_action": {
+          "travel": {
+            "to": 237
+          }
+        },
+        "previous_events": [
+          "travel-arrived",
+          "nerve-strained"
+        ],
+        "previous_minutes": 30,
+        "raid": 144
+      },
+      {
+        "action": {
+          "travel": {
+            "to": 228
+          }
+        },
+        "action_failure": null,
+        "chose_leave_party": false,
+        "fatigue": 646,
+        "location": 237,
+        "minute": 117140,
+        "nerve_no_rest_until": null,
+        "next_free": 117170,
+        "player": 5061,
+        "previous_action": {
+          "rest": {
+            "hours": 1
+          }
+        },
+        "previous_events": [
+          "nerve-eased",
+          "rest"
+        ],
+        "previous_minutes": 60,
+        "raid": 144
+      },
+      {
+        "action": "fight-boss",
+        "action_failure": "not-allowed-here",
+        "chose_leave_party": true,
+        "fatigue": 430,
+        "location": 228,
+        "minute": 117170,
+        "nerve_no_rest_until": null,
+        "next_free": null,
+        "player": 2384,
+        "previous_action": {
+          "travel": {
+            "to": 228
+          }
+        },
+        "previous_events": [
+          "travel-arrived",
+          "nerve-strained"
+        ],
+        "previous_minutes": 30,
+        "raid": 144
+      }
+    ],
+    "control": [
+      {
+        "action": "fight-boss",
+        "action_failure": null,
+        "chose_leave_party": false,
+        "fatigue": 646,
+        "location": 237,
+        "minute": 117020,
+        "nerve_no_rest_until": null,
+        "next_free": 117200,
+        "player": 5061,
+        "previous_action": {
+          "travel": {
+            "to": 237
+          }
+        },
+        "previous_events": [
+          "travel-arrived",
+          "nerve-strained"
+        ],
+        "previous_minutes": 30,
+        "raid": 144
+      }
+    ]
+  },
+  "pairs": {
+    "601": {
+      "candidate": {
+        "archive_sha256": "8781207c35ebb073a9189f7a625afc6229aa8a93303a39c77d1d205d42082ba4",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 31,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "18363406028409217660",
+              "boss": 41,
+              "clears": 64,
+              "episode": 7492774,
+              "field": false,
+              "fight": 140767,
+              "floor": 22,
+              "original_digest": "ac876f365b0429fefdad0a83534ff79d5a7fb1784909b2d9611979103b313211",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                2,
+                11,
+                1803
+              ],
+              "settled": 120363,
+              "setup_blake3": "fbdb12f3a01f77e8d050055ae15a24a1d0de41eda039342a5f813f06ddccdaeb",
+              "stalls": 0,
+              "started": 120363,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 64,
+          "floor_win_draws": 64,
+          "key": 20261120,
+          "p_clear_weighted_progression": 1.0,
+          "p_win_weighted_progression": 1.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "0028d2286d624a83980edea8fdb5c1318b2893c27e0a0102cd39139a5d01ab02",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "87d436fbb4fccac9b169565e550b2153e07cbd06ff9096b791987860a931a0ed",
+        "endpoint": "b3efff8f5217f587eaeaa4650b80d37f2e8728aa2a43028b22766c8b4ae1f262",
+        "labels": {
+          "attempts": 1,
+          "attendees": 8,
+          "clear_minute": 120363,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 3,
+          "musters": 1,
+          "request_count": 3,
+          "signatures": 4
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline/batch/s601",
+            "day:82",
+            "118080",
+            "120960",
+            "22",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/601-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7540523008,
+          "peak_rss_kib": 7347952,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 87.21207761764526,
+          "workers": 1
+        },
+        "receipt_sha256": "246178c49f58e77761e90632aae7b4d22847bc22b8bfe9a3429969f12d79d64e",
+        "report_sha256": "b37d2d9c7a6cde676c417a6edeaf903653753cae3bb70376c0bd9d14d1649184",
+        "target_clear_draws": 64
+      },
+      "control": {
+        "archive_sha256": "2579f532f3df388cdca34ac66b3803cd6be90763456fa5158cd2b460c6b9eeac",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 31,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "18363406028409217660",
+              "boss": 41,
+              "clears": 64,
+              "episode": 7492774,
+              "field": false,
+              "fight": 140767,
+              "floor": 22,
+              "original_digest": "ac876f365b0429fefdad0a83534ff79d5a7fb1784909b2d9611979103b313211",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                2,
+                11,
+                1803
+              ],
+              "settled": 120363,
+              "setup_blake3": "fbdb12f3a01f77e8d050055ae15a24a1d0de41eda039342a5f813f06ddccdaeb",
+              "stalls": 0,
+              "started": 120363,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 64,
+          "floor_win_draws": 64,
+          "key": 20261120,
+          "p_clear_weighted_progression": 1.0,
+          "p_win_weighted_progression": 1.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "0028d2286d624a83980edea8fdb5c1318b2893c27e0a0102cd39139a5d01ab02",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "6eabe9748f5be5404c8a775e3cdd4621fdd75ca599b1008caada9558d5413785",
+        "endpoint": "b3efff8f5217f587eaeaa4650b80d37f2e8728aa2a43028b22766c8b4ae1f262",
+        "labels": {
+          "attempts": 1,
+          "attendees": 8,
+          "clear_minute": 120363,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 3,
+          "musters": 1,
+          "request_count": 3,
+          "signatures": 4
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/raid-signatures-s601-baseline/batch/s601",
+            "day:82",
+            "118080",
+            "120960",
+            "22",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/601-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7616987136,
+          "peak_rss_kib": 7347916,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 89.23339056968689,
+          "workers": 1
+        },
+        "receipt_sha256": "cbab1d04dccfeb7184790fe426dfa6f2c388f8b5e9e8bc87ef60e593324cbd27",
+        "report_sha256": "2b82d5f115abacec68b35e865e385f89f22f69bb58f11689f126e2ab6894aaa0",
+        "target_clear_draws": 64
+      }
+    },
+    "603": {
+      "candidate": {
+        "archive_sha256": "806af51cd2ad400fef3cce10895ece51d154694525e05d93f8b50eed1e3c2edd",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 0,
+          "actual_world_deaths": 45,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "11304836208743086012",
+              "boss": 42,
+              "clears": 64,
+              "episode": 9579669,
+              "field": true,
+              "fight": 182391,
+              "floor": null,
+              "original_digest": "e480920f131ffce0b3ea8c72d14470e7797145a91fdb967804c2ddb3c5181c14",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                3118,
+                8051
+              ],
+              "settled": 158510,
+              "setup_blake3": "51ad82e5efad6e62456fb03c335a5c4ed1ff6cf93369b80ee64cb5148eb56292",
+              "stalls": 0,
+              "started": 158510,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 0,
+          "floor_win_draws": 0,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.0,
+          "p_win_weighted_progression": 0.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "549ad7a577e62d9d66c30feb1b42aed2b602244394b4d6cb68ee2404aebcedaa",
+        "endpoint": "a4682fbf95bdd237658d33adda33072b5b3a35674076618e403616a60b5c85c5",
+        "labels": {
+          "attempts": 0,
+          "attendees": 0,
+          "clear_minute": null,
+          "clears": 0,
+          "failed_attempts": 0,
+          "failed_musters": 1,
+          "musters": 0,
+          "request_count": 1,
+          "signatures": 1
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603",
+            "floor:21",
+            "157490",
+            "160370",
+            "22",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/603-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 10424045568,
+          "peak_rss_kib": 10156752,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 98.24486327171326,
+          "workers": 1
+        },
+        "receipt_sha256": "d0b2cfeed648d748bb0afae2d7d70ce15e2bd8d55b11cf38abd454f8527b0a41",
+        "report_sha256": "71e9ba22b45512663d9d683d18531cf0b852c74dd9647b9e1d1b71e120227406",
+        "target_clear_draws": 0
+      },
+      "control": {
+        "archive_sha256": "d3cd0648a194ed0a747eade639c4e59b052a90079e1cc2777980c31527f94cd7",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 0,
+          "actual_world_deaths": 45,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "11304836208743086012",
+              "boss": 42,
+              "clears": 64,
+              "episode": 9579669,
+              "field": true,
+              "fight": 182391,
+              "floor": null,
+              "original_digest": "e480920f131ffce0b3ea8c72d14470e7797145a91fdb967804c2ddb3c5181c14",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                3118,
+                8051
+              ],
+              "settled": 158510,
+              "setup_blake3": "51ad82e5efad6e62456fb03c335a5c4ed1ff6cf93369b80ee64cb5148eb56292",
+              "stalls": 0,
+              "started": 158510,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 0,
+          "floor_win_draws": 0,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.0,
+          "p_win_weighted_progression": 0.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "c038477b67a9025e20c00d0c6f1c75424f8f5a631960c082874e03c3ce75c6e2",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "a71b31a9693a2efa1417b889b78b888c433ed7894137ed0a14a12b7d36c3ce45",
+        "endpoint": "a4682fbf95bdd237658d33adda33072b5b3a35674076618e403616a60b5c85c5",
+        "labels": {
+          "attempts": 0,
+          "attendees": 0,
+          "clear_minute": null,
+          "clears": 0,
+          "failed_attempts": 0,
+          "failed_musters": 1,
+          "musters": 0,
+          "request_count": 1,
+          "signatures": 1
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-release-saved-603/batch/s603",
+            "floor:21",
+            "157490",
+            "160370",
+            "22",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/603-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 10394841088,
+          "peak_rss_kib": 10092044,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 99.2665946483612,
+          "workers": 1
+        },
+        "receipt_sha256": "758d07146e46b522fbac66f091b92f1b83f3f5412f5321a6de8152272ed7a7f4",
+        "report_sha256": "9901b799c9fe5943a29796c637e82cf50029a1f67da091fe50ae41f59149b7a0",
+        "target_clear_draws": 0
+      }
+    },
+    "60941": {
+      "candidate": {
+        "archive_sha256": "b8c893fcb66aeea7eb1b3a24884956c045a1cbc038ab0c7d6af43ff3cea1f432",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 36,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "11864365590955237363",
+              "boss": 39,
+              "clears": 64,
+              "episode": 7399980,
+              "field": false,
+              "fight": 138983,
+              "floor": 21,
+              "original_digest": "fcde0e7ca51fd534303d961b1dae1576f8f8a8f23a301e247f7729f1b2312c44",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                1329,
+                2431,
+                8363
+              ],
+              "settled": 117960,
+              "setup_blake3": "d7bde031301fffe4e347df49a8faf56325213da82380bb5b5b54180d44f92bc7",
+              "stalls": 0,
+              "started": 117960,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 64,
+          "floor_win_draws": 64,
+          "key": 20261120,
+          "p_clear_weighted_progression": 1.0,
+          "p_win_weighted_progression": 1.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "33d9fee9d3ca87a9c6ecd3f03ea46bafe679baa0c48f18293ee46211980a5998",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "8ba9440ace37521addc2954110fc0ffcc5ab72100105f7d63f19510c25f809e6",
+        "endpoint": "a0845c32ddfcf17db80952d340b25a7df03afc386cb00d1520202b8820667c4a",
+        "labels": {
+          "attempts": 1,
+          "attendees": 6,
+          "clear_minute": 117960,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 3,
+          "musters": 1,
+          "request_count": 9,
+          "signatures": 6
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60941/batch/s60941",
+            "day:80",
+            "115200",
+            "118080",
+            "21",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60941-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7210565632,
+          "peak_rss_kib": 6968968,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 84.32460713386536,
+          "workers": 1
+        },
+        "receipt_sha256": "09c333d81b4e5d38ff953146e749b152b1ebb29f3c327be64ab4e347cd9f5a7d",
+        "report_sha256": "7ae3114d3a721cf07a41a42c39db8108b3d0272fd88b1605473a22bad56eabcb",
+        "target_clear_draws": 64
+      },
+      "control": {
+        "archive_sha256": "c7f7255d35d215e17ea818369ff413f021311629b82de2e6cf39bfcde18adffc",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 36,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "11864365590955237363",
+              "boss": 39,
+              "clears": 64,
+              "episode": 7399980,
+              "field": false,
+              "fight": 138983,
+              "floor": 21,
+              "original_digest": "fcde0e7ca51fd534303d961b1dae1576f8f8a8f23a301e247f7729f1b2312c44",
+              "p_clear": 1.0,
+              "p_win": 1.0,
+              "players": [
+                1329,
+                2431,
+                8363
+              ],
+              "settled": 117960,
+              "setup_blake3": "d7bde031301fffe4e347df49a8faf56325213da82380bb5b5b54180d44f92bc7",
+              "stalls": 0,
+              "started": 117960,
+              "wins": 64
+            }
+          ],
+          "clear_draws": 64,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 1.0,
+          "floor_clear_draws": 64,
+          "floor_win_draws": 64,
+          "key": 20261120,
+          "p_clear_weighted_progression": 1.0,
+          "p_win_weighted_progression": 1.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "33d9fee9d3ca87a9c6ecd3f03ea46bafe679baa0c48f18293ee46211980a5998",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "ddd19ffaf17841f458652b3a080b5f9bf0949a1285719af7b70414a156d8ecb0",
+        "endpoint": "a0845c32ddfcf17db80952d340b25a7df03afc386cb00d1520202b8820667c4a",
+        "labels": {
+          "attempts": 1,
+          "attendees": 6,
+          "clear_minute": 117960,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 3,
+          "musters": 1,
+          "request_count": 9,
+          "signatures": 6
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60941/batch/s60941",
+            "day:80",
+            "115200",
+            "118080",
+            "21",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60941-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7805370368,
+          "peak_rss_kib": 6969968,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 82.2161512374878,
+          "workers": 1
+        },
+        "receipt_sha256": "e387f602972bf6f1c899a0292646bdf0c5f69c5e678bd797b182db21f0c7d68c",
+        "report_sha256": "2840b39295ac0e2091705979cf70c4b33aeaf2afb4de99f91570f1611a0a8483",
+        "target_clear_draws": 64
+      }
+    },
+    "60951": {
+      "candidate": {
+        "archive_sha256": "29625db40380f6fcd3d5e0be697fcd776f615111f5e893c80079d28dc0818020",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 0,
+          "actual_floor_progression": 0,
+          "actual_world_deaths": 36,
+          "attempts": [],
+          "clear_draws": 0,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.0,
+          "floor_clear_draws": 0,
+          "floor_win_draws": 0,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.0,
+          "p_win_weighted_progression": 0.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "ee4c70ffce880641427e93010dd991e31748e2b63ab18ebde86a17a0ae7b132e",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "bf3172d9c4b31959a8aef8a66ab66c8d30de54f37a734e91935166e7a1b5a790",
+        "endpoint": "642d8ea9a4228a6e86bcfaa3c4c7c45ffb1483d21eaad452fcad8151a6754ede",
+        "labels": {
+          "attempts": 0,
+          "attendees": 10,
+          "clear_minute": null,
+          "clears": 0,
+          "failed_attempts": 0,
+          "failed_musters": 6,
+          "musters": 1,
+          "request_count": 10,
+          "signatures": 6
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60951/batch/s60951",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60951-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 6887280640,
+          "peak_rss_kib": 6659228,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 79.23807644844055,
+          "workers": 1
+        },
+        "receipt_sha256": "2075fb529a023f238e92d047c4eea7b95c5f29061bd6f4c094ccaba1a2193958",
+        "report_sha256": "8c41a1138b9bdf4172377efc3c64ebfe995e89589f5230225a5de1de8a65d0f4",
+        "target_clear_draws": 0
+      },
+      "control": {
+        "archive_sha256": "25698cada000daedf12aec0897fd79363b11d4f33221a2bb0206aec8090cb639",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 35,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "12200878359605949183",
+              "boss": 37,
+              "clears": 36,
+              "episode": 7208881,
+              "field": false,
+              "fight": 134202,
+              "floor": 20,
+              "original_digest": "f75c569bca9a20d70fa209bb749e3d99a01d3807e1684ea88c4d01c4af26cc99",
+              "p_clear": 0.5625,
+              "p_win": 0.5625,
+              "players": [
+                2384,
+                5061,
+                5065
+              ],
+              "settled": 117200,
+              "setup_blake3": "84f20c1e2da4ffa3e4ce525b2d9379cca02a20e4f03b5799ecc16845cb90f11e",
+              "stalls": 0,
+              "started": 117200,
+              "wins": 36
+            }
+          ],
+          "clear_draws": 36,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.5625,
+          "floor_clear_draws": 36,
+          "floor_win_draws": 36,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.5625,
+          "p_win_weighted_progression": 0.5625,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "ee4c70ffce880641427e93010dd991e31748e2b63ab18ebde86a17a0ae7b132e",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "97f1110ed5b9cd58b5e4bd6bad07590d3231f14f4f8441d0bbb0f59030d2b9b1",
+        "endpoint": "a5769c3ffeb1e68850bde3435570c53ea5025217046ad299c63f534832db7a85",
+        "labels": {
+          "attempts": 1,
+          "attendees": 7,
+          "clear_minute": 117200,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 4,
+          "musters": 1,
+          "request_count": 8,
+          "signatures": 4
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60951/batch/s60951",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60951-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7114764288,
+          "peak_rss_kib": 6674404,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 80.21418309211731,
+          "workers": 1
+        },
+        "receipt_sha256": "91ac9111fc2c85ab3f52beaa6e7f7d6dc3ecbcb4880a65070250019a56599ee7",
+        "report_sha256": "9093d47353a26084a055068bf73784d55bc0335aa4eb66bcdceac9cea9bb14a8",
+        "target_clear_draws": 36
+      }
+    },
+    "60952": {
+      "candidate": {
+        "archive_sha256": "d5ed2ce0b2a52795a94f6f5078f3aa3b80e73ed73edd576a6e360acb2b5171e2",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 41,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "13030725054887648761",
+              "boss": 37,
+              "clears": 40,
+              "episode": 7256061,
+              "field": false,
+              "fight": 138549,
+              "floor": 20,
+              "original_digest": "ba922d15cf030eaa92d7fde0892f96a6fdbc6da9d33019f0ee4b33c53a74e780",
+              "p_clear": 0.625,
+              "p_win": 0.625,
+              "players": [
+                1179,
+                5581,
+                5886
+              ],
+              "settled": 116930,
+              "setup_blake3": "749516d311de2573b4cd91f80f631f2582dde909d166fe2aba930526b0966d03",
+              "stalls": 0,
+              "started": 116930,
+              "wins": 40
+            }
+          ],
+          "clear_draws": 40,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.625,
+          "floor_clear_draws": 40,
+          "floor_win_draws": 40,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.625,
+          "p_win_weighted_progression": 0.625,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "ee75dc5191343e79c7476a8ad3ee889398796e297afc274cae7df469f58e0d89",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "7b4697e74a063cd93ad90b20e76282a10ded841e12a946d919d7c0e77d62c389",
+        "endpoint": "c43d25b776f8084a0b4c0d5f1916800777e7e0834122ae7260db3f711e778493",
+        "labels": {
+          "attempts": 1,
+          "attendees": 9,
+          "clear_minute": 116930,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 2,
+          "musters": 2,
+          "request_count": 13,
+          "signatures": 8
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60952/batch/s60952",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60952-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7044190208,
+          "peak_rss_kib": 6830960,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 76.26373600959778,
+          "workers": 1
+        },
+        "receipt_sha256": "dc87c228c26a3157276f01b4a5b4452580fd60fb33ed9ef8605dd7f064b95cd7",
+        "report_sha256": "a0e5b914a38896fa5d859192a301da6c43ad4f7945fd5a49831dc9d022745f7f",
+        "target_clear_draws": 40
+      },
+      "control": {
+        "archive_sha256": "d50238b1ff37aa6355b58d0a1b6ad085a8c1e7feec6e1a57ce81c552a0dfd467",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 1,
+          "actual_floor_progression": 1,
+          "actual_world_deaths": 41,
+          "attempts": [
+            {
+              "actual_clear": true,
+              "actual_result": "Won",
+              "actual_stall": false,
+              "actual_win": true,
+              "battle_seed": "13030725054887648761",
+              "boss": 37,
+              "clears": 40,
+              "episode": 7256061,
+              "field": false,
+              "fight": 138549,
+              "floor": 20,
+              "original_digest": "ba922d15cf030eaa92d7fde0892f96a6fdbc6da9d33019f0ee4b33c53a74e780",
+              "p_clear": 0.625,
+              "p_win": 0.625,
+              "players": [
+                1179,
+                5581,
+                5886
+              ],
+              "settled": 116930,
+              "setup_blake3": "749516d311de2573b4cd91f80f631f2582dde909d166fe2aba930526b0966d03",
+              "stalls": 0,
+              "started": 116930,
+              "wins": 40
+            }
+          ],
+          "clear_draws": 40,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.625,
+          "floor_clear_draws": 40,
+          "floor_win_draws": 40,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.625,
+          "p_win_weighted_progression": 0.625,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "ee75dc5191343e79c7476a8ad3ee889398796e297afc274cae7df469f58e0d89",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "7bc025d7f109f3db544e1815c1477973fd63c1f316294838980f24319e7b5153",
+        "endpoint": "c43d25b776f8084a0b4c0d5f1916800777e7e0834122ae7260db3f711e778493",
+        "labels": {
+          "attempts": 1,
+          "attendees": 9,
+          "clear_minute": 116930,
+          "clears": 1,
+          "failed_attempts": 0,
+          "failed_musters": 2,
+          "musters": 2,
+          "request_count": 13,
+          "signatures": 8
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60952/batch/s60952",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60952-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7357820928,
+          "peak_rss_kib": 6830528,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 83.21207571029663,
+          "workers": 1
+        },
+        "receipt_sha256": "5f125446728bebaaa38a93ce6878eb2c3d603b38cb5c93adf2b17d67424c6aee",
+        "report_sha256": "824dae22fe33a8441ac21bd09c737e9b6c42b664504393943c48da33a45c9fb3",
+        "target_clear_draws": 40
+      }
+    },
+    "60953": {
+      "candidate": {
+        "archive_sha256": "675d28b4ee545ca07e9646775ffff58a84f5e922218bd2648887a9f945ef5d45",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 0,
+          "actual_floor_progression": 0,
+          "actual_world_deaths": 47,
+          "attempts": [],
+          "clear_draws": 0,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.0,
+          "floor_clear_draws": 0,
+          "floor_win_draws": 0,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.0,
+          "p_win_weighted_progression": 0.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "9b009bde7229f602e9111e3d516b29f4f2a3104f8939b1e05350a9015104b7ef",
+        "checkpoint": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "9e5455ba49cecbc44d8ce1c33d434d52de1aea5678a9b06f5fc7c5a0c1b3ffe4",
+        "endpoint": "1f34109e1a388861c189c499e6565ed9ed5a31e108e096b080f504d7ec092059",
+        "labels": {
+          "attempts": 0,
+          "attendees": 4,
+          "clear_minute": null,
+          "clears": 0,
+          "failed_attempts": 0,
+          "failed_musters": 4,
+          "musters": 0,
+          "request_count": 2,
+          "signatures": 1
+        },
+        "receipt": {
+          "binary_sha256": "8534102630cf407703f8a02381ab74bc3227d8f536756f5ecef7c04c197d0a22",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/candidate.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60953-candidate.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 7037710336,
+          "peak_rss_kib": 6742492,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 79.2064151763916,
+          "workers": 1
+        },
+        "receipt_sha256": "b888825cccb95169a8d6636da96265e196f0dc208587345116cffec41bdba48f",
+        "report_sha256": "99ec5165423748a1d928199649cfaf5f9ee66c06868c3bef021a34504a30bdb1",
+        "target_clear_draws": 0
+      },
+      "control": {
+        "archive_sha256": "17487c89915bfb5733015ab93278a179b204510f5d4895fc262196724d020e2a",
+        "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+        "boss_draws": {
+          "actual_clears": 0,
+          "actual_floor_progression": 0,
+          "actual_world_deaths": 47,
+          "attempts": [],
+          "clear_draws": 0,
+          "draw_key_fields": [
+            "key",
+            "world_seed",
+            "boss_id",
+            "draw_index"
+          ],
+          "draws_per_attempt": 64,
+          "expected_clears": 0.0,
+          "floor_clear_draws": 0,
+          "floor_win_draws": 0,
+          "key": 20261120,
+          "p_clear_weighted_progression": 0.0,
+          "p_win_weighted_progression": 0.0,
+          "scope": "Conditional on exact encountered setups on the realized world path; later trajectories are not marginalized. Repeated attempts contribute separately."
+        },
+        "capture_executable": "e76eea676ba2da394666f4f1395c0444b1c71b8ab22308f176745ded952426a1",
+        "checkpoint": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+        "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+        "corpus_sha256": "0963f208242949ce52db3110ccdab81b69a4ba3625e27962f514a9e90fba423c",
+        "endpoint": "1f34109e1a388861c189c499e6565ed9ed5a31e108e096b080f504d7ec092059",
+        "labels": {
+          "attempts": 0,
+          "attendees": 4,
+          "clear_minute": null,
+          "clears": 0,
+          "failed_attempts": 0,
+          "failed_musters": 4,
+          "musters": 0,
+          "request_count": 2,
+          "signatures": 1
+        },
+        "receipt": {
+          "binary_sha256": "bd901493bd47bf641ce6a2f9c16685b12ea28e6a7dedacdc587fa29f7bf11023",
+          "command": [
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/control.worldlab",
+            "policy-transition",
+            "--historical",
+            "/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953",
+            "day:80",
+            "115200",
+            "118080",
+            "20",
+            "/home/ubuntu/aincrad2-campaign/policy-lab/raid-approach-rest-screen/60953-control.corpus.json",
+            "--boss-draws",
+            "64"
+          ],
+          "complete_reporting": true,
+          "exit_code": 0,
+          "memory_max_bytes": 23622320128,
+          "observed_cgroup_peak_bytes": 6955671552,
+          "peak_rss_kib": 6742456,
+          "reason": null,
+          "timeout_seconds": 1800,
+          "wall_seconds": 81.2155692577362,
+          "workers": 1
+        },
+        "receipt_sha256": "e2a48716c1468a7ac2610ade3ecc23ac4d7d753b611bfdc1d4399dd0a4eaa914",
+        "report_sha256": "dc7b86e30371a6c0da0274f3db384442079466aad3a554ec3ed6be4a70be5fe3",
+        "target_clear_draws": 0
+      }
+    }
+  },
+  "plan": "raid-approach-rest.json",
+  "prefilter": "raid-approach-rest-prefilter.json",
+  "resources": {
+    "memory_max_bytes": 23622320128,
+    "peak_cgroup_bytes": 10424045568,
+    "peak_rss_kib": 10156752,
+    "swaps": 0,
+    "wall_seconds": 1019.8477401733398,
+    "windows": 12,
+    "workers": 1
+  },
+  "runner_sha256": "9771f95c1040c029a60f2983d01e72f09e07b63a39710aabed1d10149c7ebbc6",
+  "scoring_scope": "Matched boss draws condition on each encountered setup on the realized native path; later trajectories are not marginalized.",
+  "unchanged_endpoint_seeds": [
+    601,
+    603,
+    60941,
+    60952,
+    60953
+  ],
+  "verdict": {
+    "focal_clear_draw_delta": -36,
+    "passed": false,
+    "regressions": [],
+    "total_floor_clear_draw_delta": -36
+  }
+}
