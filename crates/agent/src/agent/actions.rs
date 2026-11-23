@@ -332,6 +332,28 @@ fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Actio
     if needed { raid_goal_value(view, content) } else { 0 }
 }
 
+fn raid_approach_rest(view: &Deliberation, content: &Content, action: &Action) -> Option<Action> {
+    let raid = view.me.raid.as_ref()?;
+    let boss = &content.bosses[raid.boss.index()];
+    let at = view.me.location;
+    let place = &content.locations[at.index()];
+    if raid.leader != view.me.id || raid.members.len() < 2 || boss.field
+        || content.is_retired(boss.id) || believes_fallen(view, content, boss.id)
+        || u32::from(view.me.fatigue) * 5 < u32::from(content.tuning.emergency_fatigue) * 3
+        || view.me.fatigue >= content.tuning.emergency_fatigue
+        || view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Rest { .. } | Action::RestToHeal { .. }))
+        || view.failures.iter().any(|failure| matches!(failure, Failure::NotAllowedHere | Failure::InvalidParams))
+        || !view.here.players.iter().any(|person| raid.members.contains(&person.player) && person.raid == Some(raid.id)) {
+        return None;
+    }
+    let at_approach = match action {
+        Action::Travel { to } => *to == boss.location && (place.kind == a2_content::LocationKind::Labyrinth || content.level(at).is_some()),
+        Action::FightBoss => at == boss.location && place.kind == a2_content::LocationKind::Boss,
+        _ => false,
+    };
+    (!place.safe && at_approach).then_some(Action::Rest { hours: 1 })
+}
+
 // Shared scouting earns its value from what this follower still wants to learn.
 // Travelling must be the known next hop toward such a dungeon, and exploration
 // must happen there; unrelated journeys and waiting carry no discovery benefit.
@@ -1235,6 +1257,38 @@ mod raid_preparation_tests {
     }
 
     #[test]
+    fn raid_approach_rest_uses_only_the_formed_leaders_own_fatigue() {
+        let (mut content, mut actor) = preparing_raid();
+        content.tuning.emergency_fatigue = 850;
+        content.locations[1].safe = false;
+        content.locations[1].kind = LocationKind::Labyrinth;
+        actor.me.location = LocationId(1);
+        actor.here.location = LocationId(1);
+        actor.me.fatigue = 510;
+        content.resolve_runtime().unwrap();
+        let evaluate = |actor: &Observation, content: &Content, action: &Action| {
+            raid_approach_rest(&Deliberation::new(&AgentView::from_observation(actor), content), content, action)
+        };
+        let hop = Action::Travel { to: LocationId(2) };
+        assert_eq!(evaluate(&actor, &content, &hop), None);
+        actor.me.raid.as_mut().unwrap().leader = actor.me.id;
+        assert_eq!(evaluate(&actor, &content, &hop), Some(Action::Rest { hours: 1 }));
+        assert_eq!(evaluate(&actor, &content, &Action::Travel { to: LocationId(0) }), None);
+        actor.me.fatigue = 509;
+        assert_eq!(evaluate(&actor, &content, &hop), None);
+        actor.me.fatigue = 850;
+        assert_eq!(evaluate(&actor, &content, &hop), None);
+        actor.me.fatigue = 646;
+        actor.me.location = LocationId(2);
+        actor.here.location = LocationId(2);
+        content.locations[2].safe = false;
+        content.locations[2].kind = LocationKind::Boss;
+        assert_eq!(evaluate(&actor, &content, &Action::FightBoss), Some(Action::Rest { hours: 1 }));
+        actor.failures.push(Failure::InvalidParams);
+        assert_eq!(evaluate(&actor, &content, &Action::FightBoss), None);
+    }
+
+    #[test]
     fn a_raider_waits_out_the_leaders_cooking_but_not_other_work_at_the_stove() {
         let (mut content, mut actor) = preparing_raid();
         let mut cooking = vec![];
@@ -1504,7 +1558,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         else if let Some((to, _)) = route(view, content, quest.2) { return finish_decision(view, content, acts, Action::Travel { to }, capture, false); }
     }
     let planned = next_action(view, content, &mut acts);
-    let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
+    let action = planned.as_ref().and_then(|action| raid_approach_rest(view, content, action)).or_else(|| planned.clone()).unwrap_or_else(|| tavern_attendance(view, content)
         .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
     collect_offers(view,content,&mut acts,None);
     finish_decision(view, content, acts, action, capture, planned.is_some())
