@@ -122,7 +122,15 @@
       {"call": 1081876, "potential_hidden": [3098, 6710], "other_attendance_duty": [614], "already_visible": [], "limit": "Organizer 26's accepted onsite wait [115500,115860) covers 3098, who already sees organizer 614 for an earlier call on those same wakes. Nothing covers 6710's only wake at 116089; 614 already has the matching-boss attendance duty."},
       {"call": 1094754, "potential_hidden": [614, 3098, 6710], "already_visible": [], "limit": "Organizer 26's accepted onsite cooking [117530,117560) covers 614 at 117545, but other prospects' earlier wakes have no covering organizer activity. Organizer travels away before the advertised start and later attends; one supported notice opportunity cannot fill the two-seat gap."}
     ],
-    "verdict": "There is a real ordinary-perception opportunity on focal control, but there is not retained evidence of two reachable, qualified, uncommitted prospects for any one call. Need exact settled-presence at 6710's and the earlier 1094754 wakes, then decision and attendance evidence; do not infer contact from the visibility audit alone."
+    "focal_replay": {
+      "call": 1081556,
+      "control_turns_reproduced": 6,
+      "signup_proposals": 0,
+      "focus_sha256": "7b3380a2faa830ab6c52da6ee336a4a039ebca367a2745b3bcf840df5f3cbbbf",
+      "report_sha256": "eb44f923922e8ec634fb9d0108bb85abda16438d62aa743e0a53e9359cace3d0",
+      "evaluation": "On frozen control views, neither prospect asked to sign, including four wakes where 3098 saw the organizer and held matching facts. There was no same-minute retained observer at the hub who could supply an unmodified organizer perception for 6710's wake or any hidden prospect wake on 1094754. The absence of a sampled perception does not establish absence from the hub."
+    },
+    "verdict": "There is a real ordinary-perception opportunity on focal control, but there is not retained evidence of two reachable, qualified, uncommitted prospects for any one call. Need exact settled-presence at 6710's and the earlier 1094754 wakes, then decision and attendance evidence; do not infer contact from the visibility audit or the unchanged-view replay alone."
   },
   "fight_sweep": "frontier-fight-variance.json"
 }
