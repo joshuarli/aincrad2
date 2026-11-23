@@ -1,7 +1,7 @@
 {
   "id": "raid-call-deference",
   "base": "029d78fce01ba46d69ea5b17c3f4800c10062685",
-  "status": "trusted-joinable arm parked at replay gate; visible-call arm admitted to native screen",
+  "status": "trusted-joinable arm parked at replay gate; visible-call focal native pairs complete; regression pairs pending",
   "retained_check": {
     "scope": "Same-boss, same-venue enrollment overlap [max(opened), min(meeting start)) in the retained seed-603 dense shards for the lord and four early shards for the field boss, and on the two-day 60952 control and local-board trajectories. Captured subjective views establish knowledge and visibility where present, not willingness to switch.",
     "artifacts": "policy-lab/overlapping-raid-calls.py and overlapping-raid-calls-corrected.json (SHA-256 cf2d1214b60b3df03da30d6a68b2b287a38bfe7592076474bb9848f792f580dd)",
@@ -9,7 +9,7 @@
       "control_overlap_pairs": 2,
       "local_board_overlap_pairs": 3,
       "both_calls_received_overlap_requests": "2/2 control and 3/3 local-board. One early pair is repeated across the two trajectories.",
-      "failed_attempt": "At minute 117162, level-25 player 5581 and level-23 player 6093 each held both matching time/place pairs and could see their chosen caller. Both signed, for 1281 and 11 respectively. The two calls formed with four and three attendees; only 1281's call 1097390 attempted, and did not clear. The split is observable, not evidence that any of the other raiders would have joined 1281 or improved the fight.",
+      "failed_attempt": "At minute 117162, level-25 player 5581 and level-23 player 6093 each held both matching time/place pairs and could see their chosen caller. Both signed, for 1281 and 11 respectively. The calls had four and three attendees at muster; only 1281's call 1097390 attempted, and did not clear. The split is observable, not evidence that any of the other raiders would have joined 1281 or improved the fight.",
       "later_caller": "At 117060, player 11 could see 1281 and held the current time/place pair for call 1097390. The retained post-review turn nevertheless chose the fresh announcement from a prepared plan."
     },
     "603": {
@@ -51,6 +51,13 @@
     "removed_on_exact_replay": {"603":[],"60952":[[116082,11,37,229],[117060,11,37,229]]},
     "artifact_sha256": "0004e8f7ef42a31b70176d52db46608a309f6dd851a5f0c47b79f4ad30347d34",
     "checks": "58 agent action tests passed; isolated iteration worldlab build finished in 2m 19s; replay reports verify both executable digests.",
-    "next": "Run the six predeclared pairs serially with --visible --screen; no native verdict yet."
+    "next": "Run the six predeclared pairs serially with --visible --screen."
+  },
+  "visible_call_focal_native": {
+    "arm_order": ["control","candidate"],
+    "603": {"requests":[1,1],"signatures":[1,1],"attendees":[0,0],"musters":[0,0],"matched_attempts":[0,0],"clear_minute":[null,null],"identical_endpoint":true},
+    "60952": {"requests":[13,15],"signatures":[8,8],"attendees":[9,6],"musters":[2,1],"matched_attempts":[1,1],"clear_minute":[116930,116930],"identical_endpoint":false},
+    "60952_native_behavior": "Both runs began at minute 115200. Player 11's competing announcement at 116082 in control is absent from the candidate trajectory; its next call opened at 116250. Player 7526's earlier call gained one request (7905). That call was the sole attempt and cleared floor 20 at the same minute in both arms.",
+    "partial_gate": "Neither focal seed gained a matched attempt or target clear. Finish all six pairs to measure regressions before recording the full verdict."
   }
 }
