@@ -1090,11 +1090,20 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
     }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
+fn defers_raid_call(view: &Deliberation, content: &Content, boss: BossId, at: LocationId, window: &Window) -> bool {
+    if content.bosses[boss.index()].field || view.me.location != at { return false; }
+    let Some((caller, place)) = joinable_raid_meeting(view, content, boss) else { return false; };
+    place == at && view.here.players.iter().any(|player| player.player == caller)
+        && belief(view, content, FactName::RaidMeeting, u32::from(boss.0), caller.0)
+            .is_some_and(|meeting| u32::try_from(meeting.value).is_ok_and(|start| start <= window.start.0))
+}
+
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
         collect_offers(view,content,&mut acts,Some(&action));
     }
+    acts.retain(|act| !matches!(act, Act::AnnounceRaid { boss, at, window } if defers_raid_call(view, content, *boss, *at, window)));
     // Whoever is about to leave a safe place packs for where they are going.
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
@@ -1806,6 +1815,30 @@ mod tests {
         actor.mind=review(&actor,&content);
         actor.me.injuries=vec![hurt(1,Some("sprain"),false,true)];
         (content,actor)
+    }
+
+    #[test]
+    fn a_prepared_raid_call_defers_to_an_earlier_known_local_caller() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let call = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location,
+            window: Window { start: SimTime(150), end: SimTime(250) } };
+        let signup = Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: None };
+        let action = Action::Wait { minutes: 120 };
+        let turn = |actor: &Observation, content: &mut Content| {
+            let held = subjective(actor, content);
+            finish_decision(&Deliberation::new(&held, content), content, vec![call.clone(), signup.clone()],
+                action.clone(), false, true).0
+        };
+        let deferred = turn(&actor, &mut content);
+        assert!(!deferred.acts.contains(&call));
+        assert!(deferred.acts.contains(&signup));
+        assert_eq!(deferred.action, action);
+
+        let mut later = actor.clone();
+        later.beliefs.iter_mut().find(|b| b.fact.kind == FactKindId(3)).unwrap().value = 151;
+        assert!(turn(&later, &mut content).acts.contains(&call));
+        actor.here.players.clear();
+        assert!(turn(&actor, &mut content).acts.contains(&call));
     }
 
     #[test]
