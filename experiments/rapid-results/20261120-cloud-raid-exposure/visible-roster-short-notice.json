@@ -1,0 +1,28 @@
+{
+  "id": "visible-roster-short-notice",
+  "source_revision": "fe037236f",
+  "status": "not-admitted-to-native-screen",
+  "plan": {
+    "mechanism": "Halve the existing notice for a fresh floor-lord announcement only if the caller already sees at least raid-min-size minus one level-eligible peers at the venue, excluding active raiders, shaken peers, and peers with conspicuous wounds. Keep the normal lead time otherwise. Do not defer a call or change the resolver, applicant, signup, or attendance rules.",
+    "rationale": "Respect scarce qualified Frontliners in 603 by preserving the full recruitment window unless there is a plausible local roster. Test whether shortening an already viable local call could reduce lost time or roster churn. Seed 60952 local-board is a useful comparison because it shows that exposure and a successful muster can still produce no clear.",
+    "prefilter": "Inspect retained announce turns and count subjective on-site peers who meet the authored level minimum, have no raid, have nerve band below 2 and have no visible bleeding, open or unset wound or infection. For changed turns look for two distinct observed applicants before the proposed earlier cutoff. These are historical support checks, not inferred signatures or re-simulated decisions."
+  },
+  "artifacts": {
+    "recipe": "~/aincrad2-campaign/policy-lab/prefilter-visible-roster-notice.py",
+    "raw": "~/aincrad2-campaign/policy-lab/visible-roster-notice-prefilter.json",
+    "raw_sha256": "bfe7734f9f36d12ed8e78912aa04f495bf1bfd6c5142fa32fee1613112798dc2",
+    "input_identity": "The raw output includes the SHA-256 of every consumed corpus shard.",
+    "patch": null
+  },
+  "retained_metrics": {
+    "601_dense_floor22": {"announcements": 5, "would_shorten": 1, "shortened_with_two_observed_early_requests": 0},
+    "603_dense_floor22": {"announcements": 4, "would_shorten": 1, "shortened_with_two_observed_early_requests": 0},
+    "60952_local_board_floor20": {"announcements": 2, "would_shorten": 2, "shortened_with_two_observed_early_requests": 0}
+  },
+  "critical_checks": {
+    "603": "The different floor-22 call at minute 157500 had two retained early requesters, but only one qualified peer visible at announcement, so this mechanism would not change that call.",
+    "60952": "The failed attempt was from call 1097390, organized by 1281 at minute 116820, with four attendees. Neither captured announcement meeting the condition was that call. No conclusion about its combat defeat follows from the notice test."
+  },
+  "limitations": "Only retained decision rows and headers were inspected. An uncovered actor or missing header is not a negative. Visible qualified company does not establish willingness, a completed signup, or usable attendance. No candidate binary, native window, or measured paired effect.",
+  "verdict": "Park this notice mechanism: all four exposed announcement changes lack retained support for two requests before the earlier cutoff. Do not spend the six-seed native screen on it. Next check whether overlapping calls actually split contactable, eligible prospects before their deadlines; do not implement consolidation if the exposure is absent."
+}
