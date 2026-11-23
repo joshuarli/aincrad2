@@ -85,7 +85,32 @@
       "control_replay_sha256": "b6d4a7c864fa44f171069c0f6920187bdbfb9465fbac2cecf0c202616656913e",
       "board_replay_sha256": "06fa6f833249f41f7cd3be3a8049a5a5346562fb3264226d9478837496f9f615"
     },
-    "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm achieved a minimum signed roster but still failed; it used a different call and trajectory. Control policy reproduces all three captured signup requests on the frozen local-board view, so the additional agent-side offer was not necessary for those particular turns. The comparison freezes perception and derived opportunities; it cannot establish whether board attention was necessary, changed an earlier step, or mattered for the two uncaptured requests. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
+    "matched_company_probe": {
+      "method": "Replay the archived board trajectory and recompute ordinary company on the same native states with notice-directed inclusion disabled only in the side probe. The board projection still decides and resolves every wake. The full transition report matches the archived report apart from capture executable identity.",
+      "columns": ["minute", "requester", "organizer_perceived_board", "organizer_perceived_ordinary"],
+      "rows": [
+        [117300, 9062, true, true],
+        [117415, 614, true, false],
+        [117483, 3098, true, false],
+        [117506, 2378, true, false],
+        [117923, 5066, true, true]
+      ],
+      "checkpoint": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+      "endpoint": "b1e4da78e01629e9fb2366316798541c9f5e54fdbeeb8b594176cbd9c7bdaca2",
+      "source_head": "20308e7f3880bfe3ab3fbef7538e843a5e9e249f",
+      "source_patch_sha256": "199f9108176c133f39c90a36ab15a9facbbac017c06615a71e62f98a86dd1fc6",
+      "executable_sha256": "c64a80bc4bef7e08ad45350c7bb05cbf883f863908a06b016377dbea71355455",
+      "report_sha256": "3e435e2ef3a6108eee84da6158ca25cbc7b93bf7ba4d4f9e7a26189eb9196f3d",
+      "trace_sha256": "302654b58e2552309524257aeb5b8b74d24a8d3932cb5ef07103442f2360b853",
+      "receipt_sha256": "11615847bc396f152538ede2c6ccbf844ab7ed29b3f9680c6aaa559a5d9b97f0",
+      "workers": 1,
+      "memory_max_bytes": 23622320128,
+      "peak_rss_kib": 6739692,
+      "observed_cgroup_peak_bytes": 6954659840,
+      "swaps": 0,
+      "wall_seconds": 83.21031403541565
+    },
+    "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm signed four on a different trajectory and still failed. Control policy reproduces all three captured requests on frozen local-board views; the ordinary company probe loses sight of the organizer for all three extra signers at their request wakes, but does not replay decisions with recomputed offers or exclude other contact paths. Only one of the three extra signers attended. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
   },
   "fight_sweep": "frontier-fight-variance.json"
 }
