@@ -112,5 +112,17 @@
     },
     "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm signed four on a different trajectory and still failed. Control policy reproduces all three captured requests on frozen local-board views; the ordinary company probe loses sight of the organizer for all three extra signers at their request wakes, but does not replay decisions with recomputed offers or exclude other contact paths. Only one of the three extra signers attended. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
   },
+  "focal_control_notice_60953": {
+    "corpus_sha256_zstd": "3b59a8c9c645de7637a3adf7f78a1b8ffe4143c201656bfaae2356058a1225f7",
+    "audit_rows_sha256": "74a7d665a0d2d95a84d6efb06f9bb8220afcd2449deef39898edcfd42886c61d",
+    "method": "Enumerate unsigned level-23+ prospects, nerve below four, no raid, at the matching hub before start, with both matching facts recalled at confidence >= 500. Separate visibility, other attendance duties and the organizer's retained activity. This is a bounded exposure audit, not a rescheduled decision.",
+    "rows": [
+      {"call": 1071276, "potential_hidden": [], "already_visible": []},
+      {"call": 1081556, "potential_hidden": [6710], "already_visible": [3098], "limit": "6710's only matching wake (116089) has no covering organizer activity in the sample; even a new signature would leave this one-signer call short."},
+      {"call": 1081876, "potential_hidden": [3098, 6710], "other_attendance_duty": [614], "already_visible": [], "limit": "Organizer 26's accepted onsite wait [115500,115860) covers 3098, who already sees organizer 614 for an earlier call on those same wakes. Nothing covers 6710's only wake at 116089; 614 already has the matching-boss attendance duty."},
+      {"call": 1094754, "potential_hidden": [614, 3098, 6710], "already_visible": [], "limit": "Organizer 26's accepted onsite cooking [117530,117560) covers 614 at 117545, but other prospects' earlier wakes have no covering organizer activity. Organizer travels away before the advertised start and later attends; one supported notice opportunity cannot fill the two-seat gap."}
+    ],
+    "verdict": "There is a real ordinary-perception opportunity on focal control, but there is not retained evidence of two reachable, qualified, uncommitted prospects for any one call. Need exact settled-presence at 6710's and the earlier 1094754 wakes, then decision and attendance evidence; do not infer contact from the visibility audit alone."
+  },
   "fight_sweep": "frontier-fight-variance.json"
 }
