@@ -130,7 +130,8 @@
       "report_sha256": "eb44f923922e8ec634fb9d0108bb85abda16438d62aa743e0a53e9359cace3d0",
       "evaluation": "On frozen control views, neither prospect asked to sign, including four wakes where 3098 saw the organizer and held matching facts. There was no same-minute retained observer at the hub who could supply an unmodified organizer perception for 6710's wake or any hidden prospect wake on 1094754. The absence of a sampled perception does not establish absence from the hub."
     },
-    "verdict": "There is a real ordinary-perception opportunity on focal control, but there is not retained evidence of two reachable, qualified, uncommitted prospects for any one call. Need exact settled-presence at 6710's and the earlier 1094754 wakes, then decision and attendance evidence; do not infer contact from the visibility audit or the unchanged-view replay alone."
+    "settled_presence_followup": "notice-hidden-prospect-presence.json",
+    "verdict": "The capped exact control replay confirms both parties were settled together but ordinary attention omitted the organizer on all seven checked wakes. Call 1081556 still has just one audited hidden prospect; call 1094754 now has three distinct audited hidden prospects for a two-seat roster gap. Same-place ordinary contact is legal, but the generated signup request, acceptance, attendance and trajectory effects of seeing the organizer have not been tested."
   },
   "fight_sweep": "frontier-fight-variance.json"
 }
