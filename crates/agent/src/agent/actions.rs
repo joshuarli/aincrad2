@@ -131,6 +131,10 @@ pub(super) fn attend(view: &Deliberation, content: &Content, commitment: Commitm
 }
 
 pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    next_action_with_attendance(view, content, acts, &mut None)
+}
+
+fn next_action_with_attendance(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, attendance: &mut Option<CommitmentId>) -> Option<Action> {
     let intention = view.mind.intention.as_ref()?;
     for (offset, step) in intention.steps.iter().skip(usize::from(intention.step)).enumerate() {
         match step {
@@ -141,7 +145,7 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
                 acts.push(act.clone());
             },
             BoundStep::Pending { .. } => return None,
-            BoundStep::Attend { commitment } => if let Some(action) = attend(view, content, *commitment) { return Some(action); },
+            BoundStep::Attend { commitment } => if let Some(action) = attend(view, content, *commitment) { *attendance = Some(*commitment); return Some(action); },
             BoundStep::Action(Action::Travel { to }) => {
                 if *to != view.me.location { return route(view, content, *to).map(|(to, _)| Action::Travel { to }); }
             }
@@ -162,6 +166,62 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
         }
     }
     None
+}
+
+fn signup_departure_rest(view: &Deliberation, content: &Content, acts: &[Act], commitment: CommitmentId, action: &Action) -> Option<Action> {
+    use a2_content::stats::Stat;
+    const ARRIVAL_FATIGUE_LIMIT: i64 = 600;
+    if !matches!(action, Action::Travel { .. }) || view.me.raid.is_some()
+        || view.me.party.as_ref().is_some_and(|party| !party.suspended)
+        || view.last_outcome.as_ref().is_some_and(|last| matches!(last.action, Action::Rest { .. } | Action::RestToHeal { .. }))
+        || acts.iter().any(|act| match act {
+            Act::Withdraw { commitment: id } => *id == commitment,
+            Act::SetPolicy { policy } => policy.lodging != view.me.policy.lodging,
+            _ => false,
+        }) {
+        return None;
+    }
+    let signup = view.commitments.iter().find(|c| c.id == commitment)?;
+    let Proposal::RaidSignup { boss } = signup.proposal else { return None; };
+    if content.bosses[boss.index()].field || content.is_retired(boss)
+        || !matches!(signup.state, CommitmentState::Accepted | CommitmentState::Active)
+        || !signup.obligations.iter().any(|d| d.player == view.me.id && d.state == ObligationState::Pending && matches!(d.duty, ObligationDuty::Attend))
+        || !content.locations[view.me.location.index()].safe {
+        return None;
+    }
+    let muster = signup.location.filter(|location| *location != view.me.location)?;
+    let start = signup.window.as_ref()?.start.0;
+    let fee = view.here.inn.as_ref()?.fee;
+    let spent = acts.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost))?;
+    let cost = u32::try_from(spent + u64::from(fee)).ok()?;
+    uncommitted_col(view).checked_sub(cost)?;
+    let mut remaining = (**view).clone();
+    remaining.me.col = remaining.me.col.checked_sub(cost)?;
+    let budgeted = Deliberation::new(&remaining, content);
+    let (_, travel) = route(&budgeted, content, muster)?;
+    let slack = start.checked_sub(now(view).0)?.checked_sub(travel)?.checked_sub(1)?;
+    let mut max_hours = (slack.min(u32::from(content.tuning.max_episode_minutes)) / MINUTES_PER_HOUR).min(6);
+    if max_hours == 0 { return None; }
+    for other in view.commitments.iter().filter(|c| c.id != commitment && matches!(c.state, CommitmentState::Accepted | CommitmentState::Active)
+        && c.obligations.iter().any(|d| d.player == view.me.id && d.state == ObligationState::Pending && matches!(d.duty, ObligationDuty::Attend))) {
+        let Some((at, window)) = other.location.zip(other.window.as_ref()) else { continue; };
+        let Some((_, travel)) = route(view, content, at) else { continue; };
+        let arrives = now(view).0.checked_add(travel)?;
+        let deadline = if arrives <= window.start.0 { window.start.0 } else { window.end.0 };
+        if arrives <= deadline {
+            let (_, budgeted_travel) = route(&budgeted, content, at)?;
+            let slack = deadline.checked_sub(now(view).0)?.checked_sub(budgeted_travel)?.checked_sub(1)?;
+            max_hours = max_hours.min(slack / MINUTES_PER_HOUR);
+        }
+    }
+    let road_fatigue = mul_div(i64::from(travel) * i64::from(content.tuning.travel_fatigue), i64::from(view.stat(content, Stat::FatigueRate, 1000).max(0)), 60_000);
+    let fatigue = i64::from(view.me.fatigue);
+    if fatigue + road_fatigue <= ARRIVAL_FATIGUE_LIMIT { return None; }
+    let hourly = mul_div(i64::from(content.tuning.rest_fatigue_per_hour), i64::from(view.stat(content, Stat::RestRate, 1000).max(0)), 1000);
+    if hourly == 0 || fatigue == 0 || max_hours == 0 { return None; }
+    let needed = (fatigue + road_fatigue - ARRIVAL_FATIGUE_LIMIT).min(fatigue);
+    let hours = ((needed + hourly - 1) / hourly).min(i64::from(max_hours));
+    Some(Action::Rest { hours: u8::try_from(hours).expect("rest limited to six hours") })
 }
 
 // A recovery episode still leaves room for the prepared instant prefix. Its
@@ -1487,7 +1547,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
             view.note(crate::instrumentation::Stage::RosterWeighed, Some(*boss), if tipped { Ok(()) } else { Err(crate::instrumentation::Reason::Utility) });
         }
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
-            if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
+            if let Some(action) = attend(view, content, commitment.id) {
+                if let Some(rest) = signup_departure_rest(view, content, &acts, commitment.id, &action) {
+                    return finish_decision(view, content, acts, rest, capture, true);
+                }
+                return finish_decision(view, content, acts, action, capture, false);
+            }
         } else if romance::shared(&commitment.proposal) || commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
             acts.push(Act::Withdraw { commitment: commitment.id });
         }
@@ -1503,7 +1568,11 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         }
         else if let Some((to, _)) = route(view, content, quest.2) { return finish_decision(view, content, acts, Action::Travel { to }, capture, false); }
     }
-    let planned = next_action(view, content, &mut acts);
+    let mut attendance = None;
+    let planned = next_action_with_attendance(view, content, &mut acts, &mut attendance);
+    if let Some(rest) = attendance.zip(planned.as_ref()).and_then(|(id, action)| signup_departure_rest(view, content, &acts, id, action)) {
+        return finish_decision(view, content, acts, rest, capture, true);
+    }
     let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
         .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
     collect_offers(view,content,&mut acts,None);
@@ -1514,6 +1583,39 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
 mod tests {
     use super::*;
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
+
+    #[test]
+    fn signup_departure_rest_sizes_sleep_and_preserves_travel_slack() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        content.tuning.travel_fatigue = 60;
+        content.tuning.rest_fatigue_per_hour = 100;
+        actor.me.fatigue = 680;
+        actor.here.inn.as_mut().unwrap().fee = 40;
+        let route_here = &mut actor.here.routes[0];
+        route_here.fee = 30;
+        let id = CommitmentId(0);
+        actor.commitments.push(CommitmentStatus { id, proposer: PlayerId(1), recipient: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) },
+            state: CommitmentState::Accepted, obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Attend, state: ObligationState::Pending }],
+            offered_items: vec![], window: Some(Window { start: SimTime(141), end: SimTime(210) }), location: Some(LocationId(1)) });
+        let travel = Action::Travel { to: LocationId(1) };
+        let check = |actor: &Observation, content: &mut Content| {
+            let held = subjective(actor, content);
+            signup_departure_rest(&Deliberation::new(&held, content), content, &[], id, &travel)
+        };
+        assert_eq!(check(&actor, &mut content), Some(Action::Rest { hours: 1 }));
+        actor.me.fatigue = 681;
+        assert_eq!(check(&actor, &mut content), Some(Action::Rest { hours: 2 }));
+        actor.commitments[0].window.as_mut().unwrap().start = SimTime(140);
+        assert_eq!(check(&actor, &mut content), Some(Action::Rest { hours: 1 }));
+        actor.commitments[0].window.as_mut().unwrap().start = SimTime(80);
+        assert_eq!(check(&actor, &mut content), None);
+        actor.commitments[0].window.as_mut().unwrap().start = SimTime(141);
+        actor.me.col = 69;
+        assert_eq!(check(&actor, &mut content), None);
+        actor.me.col = 100;
+        actor.commitments[0].state = CommitmentState::Proposed;
+        assert_eq!(check(&actor, &mut content), None);
+    }
     use a2_base::fixed::Curve;
     use a2_content::*;
 
