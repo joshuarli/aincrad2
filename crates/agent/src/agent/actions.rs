@@ -1091,11 +1091,21 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
 }
 
 fn defers_raid_call(view: &Deliberation, content: &Content, boss: BossId, at: LocationId, window: &Window) -> bool {
-    if content.bosses[boss.index()].field || view.me.location != at { return false; }
-    let Some((caller, place)) = joinable_raid_meeting(view, content, boss) else { return false; };
-    place == at && view.here.players.iter().any(|player| player.player == caller)
-        && belief(view, content, FactName::RaidMeeting, u32::from(boss.0), caller.0)
-            .is_some_and(|meeting| u32::try_from(meeting.value).is_ok_and(|start| start <= window.start.0))
+    let target = &content.bosses[boss.index()];
+    if target.field || view.me.location != at || raid_attendance(view, boss).is_some() { return false; }
+    let Some(kind) = fact_kind(content, FactName::RaidMeeting) else { return false; };
+    let asked = level_asked_of(view, content, target);
+    view.beliefs.of_subject(kind, u32::from(boss.0)).any(|meeting| {
+        let caller = PlayerId(meeting.fact.b);
+        caller != view.me.id && meeting.confidence.get() >= content.tuning.assumption_confidence
+            && u32::try_from(meeting.value).is_ok_and(|start| now(view).0 < start && start <= window.start.0)
+            && view.here.players.iter().any(|player| player.player == caller
+                && u16::from(player.level) >= asked && player.raid.is_none())
+            && can_propose(view, content, caller, &Proposal::RaidSignup { boss })
+            && belief(view, content, FactName::RaidMeetingLocation, u32::from(boss.0), caller.0)
+                .is_some_and(|place| place.confidence.get() >= content.tuning.assumption_confidence
+                    && place.value == i32::from(at.0))
+    })
 }
 
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
@@ -1837,6 +1847,9 @@ mod tests {
         let mut later = actor.clone();
         later.beliefs.iter_mut().find(|b| b.fact.kind == FactKindId(3)).unwrap().value = 151;
         assert!(turn(&later, &mut content).acts.contains(&call));
+        let mut no_place = actor.clone();
+        no_place.beliefs.retain(|b| b.fact.kind != FactKindId(4));
+        assert!(turn(&no_place, &mut content).acts.contains(&call));
         actor.here.players.clear();
         assert!(turn(&actor, &mut content).acts.contains(&call));
     }
