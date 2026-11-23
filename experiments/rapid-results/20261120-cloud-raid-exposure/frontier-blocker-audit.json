@@ -75,7 +75,17 @@
     "signed": [26, 614, 3098, 2378],
     "attended": [26, 3098],
     "other_floor": [614, 2378],
-    "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm achieved a minimum signed roster but still failed; its matching call trajectory differs and cannot isolate either board attention or the local signup offer. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
+    "frozen_reply_exposure": {
+      "captured_request_turns": [[3098, 117483], [2378, 117506], [5066, 117923]],
+      "missing_request_turns": [[9062, 117300], [614, 117415]],
+      "turn_changes_control_policy": 0,
+      "turn_changes_board_policy": 0,
+      "frozen_review_turn_changes_control_policy": 0,
+      "focus_corpus_sha256": "8719cb7327ab6a285383a9567890442a2acd86979354b99e56cd2fbe498240aa",
+      "control_replay_sha256": "b6d4a7c864fa44f171069c0f6920187bdbfb9465fbac2cecf0c202616656913e",
+      "board_replay_sha256": "06fa6f833249f41f7cd3be3a8049a5a5346562fb3264226d9478837496f9f615"
+    },
+    "limit": "Control's deepest resolved call signed only its organizer. The archived local-board arm achieved a minimum signed roster but still failed; it used a different call and trajectory. Control policy reproduces all three captured signup requests on the frozen local-board view, so the additional agent-side offer was not necessary for those particular turns. The comparison freezes perception and derived opportunities; it cannot establish whether board attention was necessary, changed an earlier step, or mattered for the two uncaptured requests. Prospect 2378 was still waiting at the hub with the accepted commitment at 117923; the transition to the other floor is not in the focused rows."
   },
   "fight_sweep": "frontier-fight-variance.json"
 }
