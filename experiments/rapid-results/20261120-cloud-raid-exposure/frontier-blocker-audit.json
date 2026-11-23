@@ -15,8 +15,8 @@
       "failed_windows": 6,
       "collapsed_cases": 2,
       "cases": {
-        "603": "All three arms: sole target call 1497714 had one applicant and two total signers, below the authored minimum of three. Both signers were also Busy at muster, so a third signature alone could not have formed this raid. The nearby boss-42 raid is for a different boss.",
-        "60953": "All three arms: four assessed calls each had a peak roster of one and the only attendee was the organizer. Call 1071276 had three pre-checkpoint requests but added no signature; the retained corpus cannot distinguish why those particular replies failed. A fifth call eventually had two signers, but would not reach its meeting before the window ended."
+        "603": "All three arms: sole target call 1497714 had one applicant and two total signers, below the authored minimum of three. Both signers also started healing rest at 160291, lasting to 160651, so a third signature alone could not have formed this raid at 160351. The nearby boss-42 raid is for a different boss.",
+        "60953": "All three arms: four assessed calls each had a peak roster of one and the only attendee was the organizer. Call 1071276 had three pre-checkpoint requests but added no signature. Two of those applicants were level 7 shortly after muster, versus the authored ask of 23; reply-time views were not retained. The visible request at 117530 to call 1094754 came from level-5 player 9062. Qualified level-25 player 3098 was accepted into the fifth call, but it would not reach its meeting before the window ended."
       }
     },
     {
@@ -41,6 +41,18 @@
   "priority": "Assembly is the first mechanism search target: both unchanged control failures lacked signed rosters; no control window lost a fight. Agents can observe their own call roster, incoming proposals and local peers. A useful mechanism still needs exact exposure to existing subjective contact, signup or reply evidence and must not weaken care. The 603 lack of contact and the 60953 lack of signatures need not have the same cause.",
   "fight_sweep_plan": {
     "windows": ["60951-control", "60951-pre-muster-rest", "60952-local-board"],
-    "method": "Recover retained FightRecords by reproducing each archived endpoint in a diagnostic build. Verify the original draw by matching its fight digest; if there are no external choices or encounter boundaries, clone each retained setup with only its seed replaced. Use 256 common alternate keyed battle seeds and native doctrine. Count party wins with a survivor and player deaths; this is conditional fight variance, not counterfactual world clears."
+    "method": "Recover retained FightRecords by reproducing each archived endpoint in a diagnostic build. Verify the original draw by matching its fight digest; if there are no external choices or encounter boundaries, clone each retained setup with only its seed replaced. Use 256 common alternate keyed battle seeds and native doctrine. Count party wins with a survivor and player deaths; this is conditional fight variance, not counterfactual world clears.",
+    "first_completed": {
+      "arm": "60951-control",
+      "original_won": true,
+      "alternate_wins": 137,
+      "draws": 256,
+      "wilson_95_percent": [47.40, 59.53],
+      "alternate_player_deaths": 267,
+      "structural_stalls": 0,
+      "fight_digest": "f75c569bca9a20d70fa209bb749e3d99a01d3807e1684ea88c4d01c4af26cc99",
+      "report_sha256": "544b8fa81f62ff615b5af823d2fdc214f29071c370609e87579658808c7c57d0",
+      "receipt_sha256": "bad3a92da9c6024c7af2d591259aa21090dcb5f0a84e10164cdd459589ed527e"
+    }
   }
 }
