@@ -1,9 +1,9 @@
 {
   "id": "raid-call-deference",
   "base": "029d78fce01ba46d69ea5b17c3f4800c10062685",
-  "status": "trusted-joinable arm parked at replay gate; visible-call arm predeclared",
+  "status": "trusted-joinable arm parked at replay gate; visible-call arm admitted to native screen",
   "retained_check": {
-    "scope": "Same-boss, same-venue enrollment overlap [max(opened), min(meeting start)) in 60 retained seed-603 early dense shards and on the two-day 60952 control and local-board trajectories. Captured subjective views establish knowledge and visibility where present, not willingness to switch.",
+    "scope": "Same-boss, same-venue enrollment overlap [max(opened), min(meeting start)) in the retained seed-603 dense shards for the lord and four early shards for the field boss, and on the two-day 60952 control and local-board trajectories. Captured subjective views establish knowledge and visibility where present, not willingness to switch.",
     "artifacts": "policy-lab/overlapping-raid-calls.py and overlapping-raid-calls-corrected.json (SHA-256 cf2d1214b60b3df03da30d6a68b2b287a38bfe7592076474bb9848f792f580dd)",
     "60952": {
       "control_overlap_pairs": 2,
@@ -42,6 +42,15 @@
     "mechanism": "Separate the decision to refrain from leading a competing call from the decision to join someone else's raid. Defer only to a distinct visible, level-eligible unraided organizer at the same location with high-confidence paired time/place facts for this boss and a future meeting no later than the proposed one. Keep the ordinary proposal-eligibility check and any existing attendance. Do not require the organizer to pass the stronger trusted-meeting selection score, and never select a signup, reply or transfer as part of deference.",
     "prefilter": "Same exact removal gate, using the retained 603 Lakecoil open-call corpus and the 60952 local-board corpus.",
     "runner_flag": "--visible",
-    "native_plan": "All six checkpoints, budgets and escalation gates above remain unchanged."
+    "native_plan": "All six checkpoints, budgets and escalation gates above remain unchanged. Replay exposure is in the archived local-board trajectory; the native comparison tests deference without adding local-board."
+  },
+  "visible_call_prefilter": {
+    "candidate": "04b92e9906da88f9893680496ef7e15d45899a50",
+    "candidate_executable_blake3": "5ecaa18cbf5bf567295d5838e2f03a5a1e73c255fdf279fe75f510efbdf26020",
+    "candidate_binary_sha256": "74fe6cc98c6183c6fad8988bba657db898db8446dbe2561ba3685523d841d109",
+    "removed_on_exact_replay": {"603":[],"60952":[[116082,11,37,229],[117060,11,37,229]]},
+    "artifact_sha256": "0004e8f7ef42a31b70176d52db46608a309f6dd851a5f0c47b79f4ad30347d34",
+    "checks": "58 agent action tests passed; isolated iteration worldlab build finished in 2m 19s; replay reports verify both executable digests.",
+    "next": "Run the six predeclared pairs serially with --visible --screen; no native verdict yet."
   }
 }
