@@ -1090,6 +1090,31 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
     }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
+fn pre_muster_rest(view: &Deliberation, content: &Content, acts: &[Act], action: &Action) -> Option<Action> {
+    if !matches!(action, Action::Wait { .. } | Action::HangOut { .. })
+        || view.me.party.is_some() || view.me.raid.is_some() || view.me.romance.episode.is_some()
+        || view.me.mark != Mark::Clear
+        || view.me.fatigue == 0 || u32::from(view.me.fatigue) * 2 < u32::from(content.tuning.emergency_fatigue)
+        || !content.locations[view.me.location.index()].safe
+        || !view.here.inn.as_ref().is_some_and(|inn| inn.fee <= uncommitted_col(view)) {
+        return None;
+    }
+    let rest = content.runtime.verb(VerbName::Rest).map(|id| &content.verbs[id.index()])?;
+    if u32::from(rest.min_minutes) > MINUTES_PER_HOUR
+        || MINUTES_PER_HOUR > u32::from(rest.max_minutes.min(content.tuning.max_episode_minutes)) {
+        return None;
+    }
+    let end = now(view).plus_minutes(MINUTES_PER_HOUR);
+    view.commitments.iter().any(|c| {
+        matches!(c.proposal, Proposal::RaidSignup { boss } if !content.bosses[boss.index()].field)
+            && matches!(c.state, CommitmentState::Accepted | CommitmentState::Active)
+            && c.location == Some(view.me.location)
+            && c.window.as_ref().is_some_and(|window| end <= window.start)
+            && c.obligations.iter().any(|o| o.player == view.me.id && o.duty == ObligationDuty::Attend && o.state == ObligationState::Pending)
+            && !acts.iter().any(|act| matches!(act, Act::Withdraw { commitment } if *commitment == c.id))
+    }).then_some(Action::Rest { hours: 1 })
+}
+
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
@@ -1098,6 +1123,7 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     // Whoever is about to leave a safe place packs for where they are going.
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
+    if let Some(rest) = pre_muster_rest(view, content, &turn.acts, &turn.action) { turn.action = rest; }
     recruit_raid(view, content, &mut turn.acts);
     // The reading asks again where the plan leads and where the frontier lies. It considers nothing
     // on the person's behalf, so none of its asking is counted as a candidate weighed.
@@ -1658,6 +1684,27 @@ mod tests {
             actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:actor.me.id.0},value,..zone_belief(0,0)});
         }
         (content, actor)
+    }
+
+    #[test]
+    fn a_tired_signer_rests_only_if_it_finishes_by_muster() {
+        let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+        content.verbs.push(VerbDef { id: VerbId(4), name: "rest".into(), kind: VerbKind::Action, resolver: "rest".into(),
+            describe: String::new(), min_minutes: 60, max_minutes: 360, fatigue_per_hour: 0,
+            learns: vec![], chronicles: vec![] });
+        content.tuning.emergency_fatigue = 850;
+        content.tuning.max_episode_minutes = 360;
+        actor.me.fatigue = 500;
+        let quiet = Action::Wait { minutes: 60 };
+        let choose = |actor: &Observation, content: &mut Content, acts: &[Act], action: &Action| {
+            let held = subjective(actor, content);
+            pre_muster_rest(&Deliberation::new(&held, content), content, acts, action)
+        };
+        assert_eq!(choose(&actor, &mut content, &[], &quiet), Some(Action::Rest { hours: 1 }));
+        assert_eq!(choose(&actor, &mut content, &[Act::Withdraw { commitment: CommitmentId(0) }], &quiet), None);
+        assert_eq!(choose(&actor, &mut content, &[], &Action::RestToHeal { hours: 6 }), None);
+        actor.commitments[0].window.as_mut().unwrap().start = SimTime(59);
+        assert_eq!(choose(&actor, &mut content, &[], &quiet), None);
     }
 
     #[test]
