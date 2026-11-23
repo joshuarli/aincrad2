@@ -1,0 +1,46 @@
+{
+  "status": "blocker counts measured; fixed-setup fight sweep pending",
+  "scope": {
+    "seeds": [601, 603, 60941, 60951, 60952, 60953],
+    "windows": "The exact two-day control, visible-deference and pre-muster-rest windows at each seed, plus the exact 60952 local-board window.",
+    "denominator": 19,
+    "failed_to_clear": 10,
+    "collapsed_failure_cases": 6,
+    "attribution": "Use the earliest independently sufficient blocker on the deepest relevant funnel path. Collapse the unchanged 603 and 60953 trajectories across the three arms for interpretation; counts are descriptive and not 19 independent samples.",
+    "sources": ["raid-call-deference.json", "pre-muster-rest.json", "frontier-expanded-validation.json", "frontier-funnel-validation.json"]
+  },
+  "ranked_blockers": [
+    {
+      "stage": "insufficient signed roster by muster",
+      "failed_windows": 6,
+      "collapsed_cases": 2,
+      "cases": {
+        "603": "All three arms: sole target call 1497714 had one applicant and two total signers, below the authored minimum of three. Both signers were also Busy at muster, so a third signature alone could not have formed this raid. The nearby boss-42 raid is for a different boss.",
+        "60953": "All three arms: four assessed calls each had a peak roster of one and the only attendee was the organizer. Call 1071276 had three pre-checkpoint requests but added no signature; the retained corpus cannot distinguish why those particular replies failed. A fifth call eventually had two signers, but would not reach its meeting before the window ended."
+      }
+    },
+    {
+      "stage": "fight attempted but not cleared",
+      "failed_windows": 2,
+      "collapsed_cases": 2,
+      "cases": {"60951-pre-muster-rest": "Call 1079819 had the same three raiders as the control clear.", "60952-local-board": "Call 1097390 brought four raiders and attempted without clearing."}
+    },
+    {
+      "stage": "enough signed but Busy at muster",
+      "failed_windows": 1,
+      "collapsed_cases": 1,
+      "cases": {"60941-visible-deference": "Six signed call 1115616; five were Busy at muster, four with retained healing-rest episodes. Control call 1116640 cleared."}
+    },
+    {
+      "stage": "formed raid dissolved before attempting",
+      "failed_windows": 1,
+      "collapsed_cases": 1,
+      "cases": {"60951-visible-deference": "Call 1089695 mustered four; follower 5061 left with fatigue 940 after the roster had already dropped to three. Control call 1079819 cleared."}
+    }
+  ],
+  "priority": "Assembly is the first mechanism search target: both unchanged control failures lacked signed rosters; no control window lost a fight. Agents can observe their own call roster, incoming proposals and local peers. A useful mechanism still needs exact exposure to existing subjective contact, signup or reply evidence and must not weaken care. The 603 lack of contact and the 60953 lack of signatures need not have the same cause.",
+  "fight_sweep_plan": {
+    "windows": ["60951-control", "60951-pre-muster-rest", "60952-local-board"],
+    "method": "Recover retained FightRecords by reproducing each archived endpoint in a diagnostic build. Verify the original draw by matching its fight digest; if there are no external choices or encounter boundaries, clone each retained setup with only its seed replaced. Use 256 common alternate keyed battle seeds and native doctrine. Count party wins with a survivor and player deaths; this is conditional fight variance, not counterfactual world clears."
+  }
+}

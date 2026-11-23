@@ -142,7 +142,8 @@
         "latest_prefilter": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
         "latest_native_screen": "rapid-results/20261120-cloud-raid-exposure/pre-muster-rest.json",
         "latest_native_verdict": "Pre-muster rest rejected: five identical paired endpoints; 60951 kept one matched attempt but lost the target clear. No focal useful effect and no escalation.",
-        "next_exposure_check": "Compare the retained 60951 same-roster win and failed attempt with the 60952 local-board failed attempt for a shared, subjectively actionable pre-fight blocker."
+        "latest_blocker_audit": "rapid-results/20261120-cloud-raid-exposure/frontier-blocker-audit.json",
+        "next_exposure_check": "Verify fixed-setup battle variance for the 60951 control/rest pair and 60952 local-board before choosing an arm. Then pursue subjectively observable signed-roster assembly: both unchanged control failures lacked a minimum roster."
       },
       "frontier_transition_model": {
         "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",
