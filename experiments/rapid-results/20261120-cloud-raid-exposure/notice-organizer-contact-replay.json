@@ -1,0 +1,149 @@
+{
+  "battle": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "binary_sha256": "c21ed2ef6b94a8f02b0412ae36b8ffb258a3f4d76f9e1c409a2e35dee23545ff",
+  "call": {
+    "active_at_end": null,
+    "attempt": null,
+    "boss": 37,
+    "caller": 26,
+    "duties": [[26,"Met"]],
+    "formed": null,
+    "id": 1094754,
+    "location": 229,
+    "meeting": {"end":117940,"start":117580},
+    "muster": [117640,[[26,null]]],
+    "opened": 116860,
+    "requests": [[9062,117300]]
+  },
+  "checkpoint": "cf5af6a965c0ced9a804ac00ab1f84ced9a6cdb3ab149979f8eddb99b1696eaf",
+  "content": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
+  "exact_control_report_and_endpoint_reproduced": true,
+  "executable_blake3": "313b615bed0f1cc4b06b447031c339186f48842472618bf7a272e2510de5a2ab",
+  "follow": {
+    "archive_sha256": "a6ac30f1630169e8de146ce2717394d5342758b2995e441e265eaba64d2139bc",
+    "call": {"active_at_end":null,"attempt":null,"boss":37,"caller":26,"duties":[[26,"Met"],[614,"Met"]],"formed":null,"id":1094754,"location":229,"meeting":{"end":117940,"start":117580},"muster":[117640,[[26,null],[614,null]]],"opened":116860,"requests":[[614,116885],[3098,117032],[9062,117300]]},
+    "corpus_sha256": "ef9062db0191f28fcbdf6d15cc56473748b89352f0233c75d5b6f6025f490267",
+    "endpoint": "ce5177ab5e67ba38749530d23572972d3ed02d0e5062075a1bc6bdc877a30e40",
+    "generated_requests": [
+      {"act":{"propose":{"proposal":{"raid-signup":{"boss":37}},"to":26,"via":9}},"actor":614,"failure":null,"minute":116885},
+      {"act":{"propose":{"proposal":{"raid-signup":{"boss":37}},"to":26,"via":9}},"actor":3098,"failure":null,"minute":117032}
+    ],
+    "observed_swap_bytes": 0,
+    "reached_three": false,
+    "receipt": {"binary_sha256":"5003f007dae06c5ae13b134fbffc32193b04cde29d63d5125c1030cd7f7c22ca","command":["/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/probe-follow","policy-transition","--historical","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953","day:80","115200","118080","20","/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/60953-contact-follow.corpus.json","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":6945173504,"peak_rss_kib":6742748,"reason":null,"timeout_seconds":1800,"wall_seconds":84.07551217079163,"workers":1},
+    "receipt_sha256": "6234900e731ab0bde68a5d760ab481583c6520cef81805f1d1dbe468132f3763",
+    "report_sha256": "4da3dc5781aa38dbab39fabd1f95e3087822355227b1578ff9fba68edea039d8",
+    "trace_sha256": "49040b9a5c4e1d364b002dda579031b71224c3fb54aa49891aa905b1fd112732"
+  },
+  "new_requesters": [614,3098],
+  "scope": "Exact post-review wakes; only truthful ordinary organizer perception added, only signup opportunities recomputed with actual cooldowns. No added beliefs, altered mind, or altered perception of anyone else.",
+  "seed": 60953,
+  "shadow": {
+    "archive_sha256": "b37b6d11480c669809a316d0ef55f9fcf6ef9b2e044a124fe0139e7fe08f3359",
+    "corpus_sha256": "c1d7ce5f92c0a4db9735614ca631585d1b45e4499cf1e7d45d2ffaf8f0bf09e9",
+    "endpoint": "1f34109e1a388861c189c499e6565ed9ed5a31e108e096b080f504d7ec092059",
+    "observed_swap_bytes": 0,
+    "receipt": {"binary_sha256":"c21ed2ef6b94a8f02b0412ae36b8ffb258a3f4d76f9e1c409a2e35dee23545ff","command":["/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/probe.worldlab","policy-transition","--historical","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953","day:80","115200","118080","20","/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/60953-contact-shadow.corpus.json","--boss-draws","64"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":6965731328,"peak_rss_kib":6741708,"reason":null,"timeout_seconds":1800,"wall_seconds":82.21310901641846,"workers":1},
+    "receipt_sha256": "6adf00231f78201c515011f698311b2432463c581a4ba024897c4b1051d80156",
+    "replay_rows": [
+      {"actor":6710,"decision_at_same_minute":1,"level":24,"level_asked":23,"minute":116881,"new_offer":false,"original_action":{"travel":{"to":0}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(0) }","travel":"Some(0)","turn_changed":false},
+      {"actor":6710,"decision_at_same_minute":2,"level":24,"level_asked":23,"minute":116881,"new_offer":false,"original_action":{"travel":{"to":233}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(233) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":1,"level":26,"level_asked":23,"minute":116885,"new_offer":true,"original_action":{"keep-wake":{"dead":8321}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"KeepWake { dead: PlayerId(8321) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":2,"level":26,"level_asked":23,"minute":116885,"new_offer":true,"original_action":{"travel":{"to":46}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(46) }","travel":"Some(0)","turn_changed":true},
+      {"actor":614,"decision_at_same_minute":3,"level":26,"level_asked":23,"minute":116885,"new_offer":true,"original_action":{"travel":{"to":232}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(232) }","travel":"Some(0)","turn_changed":false},
+      {"actor":3098,"decision_at_same_minute":1,"level":25,"level_asked":23,"minute":117032,"new_offer":true,"original_action":{"travel":{"to":0}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(0) }","travel":"Some(0)","turn_changed":false},
+      {"actor":3098,"decision_at_same_minute":2,"level":25,"level_asked":23,"minute":117032,"new_offer":true,"original_action":{"travel":{"to":232}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(232) }","travel":"Some(0)","turn_changed":true},
+      {"actor":614,"decision_at_same_minute":1,"level":26,"level_asked":23,"minute":117055,"new_offer":true,"original_action":{"rest":{"hours":6}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"Rest { hours: 6 }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":1,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"keep-wake":{"dead":8321}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"KeepWake { dead: PlayerId(8321) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":2,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"travel":{"to":46}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(46) }","travel":"Some(0)","turn_changed":true},
+      {"actor":614,"decision_at_same_minute":3,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"keep-wake":{"dead":8321}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"KeepWake { dead: PlayerId(8321) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":4,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"travel":{"to":46}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(46) }","travel":"Some(0)","turn_changed":true},
+      {"actor":614,"decision_at_same_minute":5,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"keep-wake":{"dead":8321}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"KeepWake { dead: PlayerId(8321) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":6,"level":26,"level_asked":23,"minute":117445,"new_offer":true,"original_action":{"travel":{"to":232}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(232) }","travel":"Some(0)","turn_changed":true},
+      {"actor":614,"decision_at_same_minute":1,"level":26,"level_asked":23,"minute":117545,"new_offer":true,"original_action":{"keep-wake":{"dead":8321}},"original_request":false,"overlay_request":false,"proposal_allowed":true,"recovering":false,"selected_action":"KeepWake { dead: PlayerId(8321) }","travel":"Some(0)","turn_changed":false},
+      {"actor":614,"decision_at_same_minute":2,"level":26,"level_asked":23,"minute":117545,"new_offer":true,"original_action":{"travel":{"to":232}},"original_request":false,"overlay_request":true,"proposal_allowed":true,"recovering":false,"selected_action":"Travel { to: LocationId(232) }","travel":"Some(0)","turn_changed":true}
+    ],
+    "report_sha256": "b234e2c1ccf85ddeba0981862c975c1a9215e5d5ece949671766fb2aae163f7f",
+    "trace_sha256": "657880187ec0859d703d921f49ae8b14418daff721f6906623f197ecc135569d"
+  },
+  "source_commit": "fe5dff91bccf115beab98e152c4438aedb0c7a38",
+  "focused_follow": {
+    "archive_sha256": "a057b9feb8afec74156dea58389e3a458e13e578b4cbb657fa1e7836bb4863de",
+    "corpus_sha256": "231535a522b52433f245dc3e3838843aa1933b8dd9c37fb269558d1f7afecea8",
+    "endpoint": "ce5177ab5e67ba38749530d23572972d3ed02d0e5062075a1bc6bdc877a30e40",
+    "receipt": {"binary_sha256":"5003f007dae06c5ae13b134fbffc32193b04cde29d63d5125c1030cd7f7c22ca","command":["/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/probe-follow","policy-capture","--historical","/home/ubuntu/aincrad2-campaign/frontier-fresh-model-60953/batch/s60953","day:80","116860","118080","20","/home/ubuntu/aincrad2-campaign/policy-lab/notice-contact-replay/60953-contact-follow-focused.corpus.json","--players","26,614,3098,9062"],"complete_reporting":true,"exit_code":0,"memory_max_bytes":23622320128,"observed_cgroup_peak_bytes":6902640640,"peak_rss_kib":6729416,"reason":null,"timeout_seconds":1800,"wall_seconds":79.07854127883911,"workers":1},
+    "receipt_sha256": "087d9a6966efcff9aaa0aa28fdeeb131d545ebc9387ea4acdf25f15c34502db3",
+    "replies": [
+      {"accept":true,"actor":614,"applicant_perceived":true,"failure":null,"minute":117220,"organizer_location":229,"perceived_state":{"level":26,"nerve_band":0,"raid":null},"request_minute":116885},
+      {"accept":false,"actor":3098,"applicant_perceived":false,"failure":null,"minute":117220,"organizer_location":229,"perceived_state":null,"request_minute":117032},
+      {"accept":false,"actor":9062,"applicant_perceived":true,"failure":null,"minute":117530,"organizer_location":229,"perceived_state":{"level":5,"nerve_band":0,"raid":null},"request_minute":117300}
+    ],
+    "report_sha256": "f69450c7b64d1512bffbaba4a005bb6b149220478f470476f88d459c4c550a8e",
+    "rows": 57,
+    "trace_sha256": "81bb68ab2f598fdef7fb3d11878ca693e1d09e2cbb9db231271f8c3ef1808ccf",
+    "approach_observed_counts": {"614":21,"3098":16},
+    "approach_614": [
+      {"action":{"travel":{"to":229}},"failure":null,"known_signup":true,"location":46,"minute":117575,"next_free":117575},
+      {"action":{"wait":{"minutes":360}},"failure":null,"known_signup":true,"location":229,"minute":117580,"next_free":117940}
+    ],
+    "approach_3098": [
+      {"action":{"rest-to-heal":{"hours":6}},"failure":null,"known_signup":false,"location":229,"minute":117475,"next_free":117835}
+    ]
+  },
+  "admitted": false,
+  "verdict": "New requests, but ordinary replies and attendance supplied only one additional attendee. Two is less than the authored minimum of three, so contact alone was not admitted.",
+  "checkpoint_source": {
+    "run": "frontier-fresh-model-60953/batch/s60953",
+    "selector": "day:80",
+    "minute": 115200,
+    "floor": 20,
+    "file_sha256": "3444ed70117676b3fe9c47cf2e284b21e763d51bbc0b7f7b69b6714708b7ec56"
+  },
+  "prior_presence": "notice-hidden-prospect-presence.json",
+  "earlier_attention": {
+    "evidence": "frontier-attention.json",
+    "mechanism": "The rejected 603 plan would have reserved an existing stranger slot for a settled caller at a remembered hub when the prospect held the matching facts. It was not implemented or replayed. The same prerequisites alone would not make a materially different gameplay arm.",
+    "distinction": "This diagnostic appends the truthful organizer at six specific minute/player keys without displacing any original contact or changing the general attention quota. It refreshes only signup opportunities. No generalized gameplay mechanism was admitted."
+  },
+  "exposure": {
+    "minute_player_keys": 6,
+    "retained_decisions": 16,
+    "decisions_with_target_offer": 14,
+    "new_request_decisions": 6,
+    "new_requesters": [614,3098],
+    "semantics": "Some keys contain multiple decisions in the same minute. These are enumerated in captured order, and repeat requests are not independent applicants.",
+    "normalized_control_corpus_sha256": "fd0d8d60706a13ad5287e42460c71da6a8862046b01e9a063033613a23e34a1b",
+    "normalization": "Replace only the capture executable identity with CAPTURE_ID before hashing the uncompressed corpus."
+  },
+  "attendance_assessment": {
+    "614": "Zero-minute known route at the request wake, accepted at 117220, returned to location 229 by 117575, waited onsite at 117580, and passed actual muster.",
+    "3098": "Zero-minute known route at the request wake, but the organizer did not perceive the applicant and refused at 117220. The unsigned prospect was onsite at 117475 and started healing rest through 117835, overlapping 117640 muster. An accepted trajectory was not tested; the observed rest is not proof the prospect would miss muster if accepted.",
+    "6710": "Contact was added and offers refreshed, but neither decision generated a target offer or request.",
+    "9062": "Existing request persisted; organizer saw this level-5 applicant and refused at 117530."
+  },
+  "follow_intervention": "At the audited keys only, run the altered decision when it yields a new target request. Check storylet availability with the same added truthful perception, then use ordinary proposal, reply, attendance and muster resolution. Organizer perception, consent and recovery were not altered. Focused capture reproduced the follow endpoint and call while retaining the relevant replies.",
+  "native_screen": {
+    "ran": false,
+    "reason": "No supported path to three after ordinary resolution.",
+    "days_15": false,
+    "day_150": false
+  },
+  "resources": {
+    "workers": 1,
+    "hard_memory_bytes": 23622320128,
+    "swap_bytes": 0,
+    "disk_reserve_bytes": 21474836480,
+    "peak_native_rss_kib": 6742748,
+    "peak_native_cgroup_bytes": 6965731328,
+    "peak_offline_extraction_rss_kib": 1961280,
+    "focused_offline_extraction_rss_kib": 254272,
+    "free_disk_bytes_after": 22433849344,
+    "scope": "Native peaks include reporting, corpus serialization and (for policy-transition) 64-draw scoring. Offline extraction and archiving wrapper RSS was separately timed."
+  },
+  "reproduction_scripts": {
+    "artifact_root": "~/aincrad2-campaign/policy-lab/notice-contact-replay/",
+    "replay_runner_sha256": "c2ed2e3b67f817a811825d800e9f12366d804d7dc4c2a295c1cd15175117191f",
+    "focused_runner_sha256": "371454bb15deb398533b661f5af51cf8896f2860e5a57263e4becc84c55d628c",
+    "follow_wrapper_sha256": "5003f007dae06c5ae13b134fbffc32193b04cde29d63d5125c1030cd7f7c22ca"
+  }
+}

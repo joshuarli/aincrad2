@@ -148,7 +148,9 @@
         "latest_fight_variance": "rapid-results/20261120-cloud-raid-exposure/frontier-fight-variance.json",
         "last_arm_plan": "rapid-results/20261120-cloud-raid-exposure/signup-departure-rest.json",
         "latest_notice_presence": "rapid-results/20261120-cloud-raid-exposure/notice-hidden-prospect-presence.json",
-        "next_exposure_check": "Replay 60953 control call 1094754's six hidden wakes with only truthful organizer contact added and signup opportunities recomputed. Exact settled company verifies three distinct prospects and a two-seat gap; a new arm still needs enough changed generated requests, followed by consent and attendance evidence. Call 1081556 has only one audited hidden prospect; do not reopen the unchanged local-board arm."
+        "latest_notice_contact_replay": "rapid-results/20261120-cloud-raid-exposure/notice-organizer-contact-replay.json",
+        "latest_notice_contact_verdict": "60953 call 1094754 gained two distinct ordinary requests when the settled organizer was added at the six retained minute/player keys, but only one new signer attended. Muster rose from one to two, short of three. No six-seed screen or escalation; unchanged known-caller attention and local-board remain rejected.",
+        "next_exposure_check": "Audit whether applicants omitted at organizer reply are still settled and available then, starting with 3098 at 117220 and comparing the retained 603 refusals. A distinct reply-side mechanism needs truthful contact and a supported attendance path; 3098's later unsigned healing rest overlaps muster. Do not rescreen organizer contact alone or unchanged local-board."
       },
       "frontier_transition_model": {
         "status": "within-pair model and prefix-only checks complete; state triage only, native screening restored",
