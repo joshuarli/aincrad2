@@ -14,7 +14,7 @@ Where to look:
 | The model, the invariants, the engine contracts (this file) | §1 to §12, Appendices A to C |
 | How to add a weapon, creature, status, doctrine, phrase or story shape | [battle/AUTHORING.md](battle/AUTHORING.md); its examples are compiled by a test |
 | The grammar: units, quantities, predicates, selectors, narration conditions, scenarios | [battle/GRAMMAR.md](battle/GRAMMAR.md) |
-| What passes, what fails, what is open | [battle/STATUS.md](battle/STATUS.md) |
+| What passes, what fails, what is open | [BATTLE.md#historical-battle-qualification](BATTLE.md#historical-battle-qualification) |
 | Real tellings, before and after | [battle/NARRATION-EXAMPLES.md](battle/NARRATION-EXAMPLES.md) |
 
 ## 1. Goals
@@ -636,7 +636,7 @@ told: `recall-saved-by`, `recall-friend`, `recall-maker`, `recall-mender`, `reca
 `recall-survivor`. Each sentence carries a `Citation`, and `Dossier::bears_out` checks it
 against the dossier and the setup: a telling cannot recall what it was not given. A carried
 wound is told by the `entered-hurt` sentence, which cites the wound; the full tier never
-asks for `recall-wound` ([battle/STATUS.md](battle/STATUS.md)).
+asks for `recall-wound` ([BATTLE.md#historical-battle-qualification](BATTLE.md#historical-battle-qualification)).
 
 ## 6. Persistence and consequences
 
@@ -983,7 +983,7 @@ authored minimum raid.
 Not a suite: `battlelab tournament` fights every weapon and every doctrine against every
 other, and the styles against each other with each weapon, and exits nonzero while
 anything wins `DOMINANT_WIN` or more against `DOMINANT_SPREAD` of the field or a style
-cannot be fought with a weapon people are handed (`HANDED_WEAPONS`). Results: [battle/STATUS.md](battle/STATUS.md).
+cannot be fought with a weapon people are handed (`HANDED_WEAPONS`). Results: [BATTLE.md#historical-battle-qualification](BATTLE.md#historical-battle-qualification).
 
 ### Tuning a fight
 
@@ -1014,7 +1014,7 @@ might want to reopen, with what would reopen them.
 
 ## 12. Pitfalls
 
-What is open is in [battle/STATUS.md](battle/STATUS.md) and Appendix B. The design already
+What is open is in [BATTLE.md#historical-battle-qualification](BATTLE.md#historical-battle-qualification) and Appendix B. The design already
 answers these, so a change should not reintroduce them: tissue-level
 anatomy, a second combat engine, statuses that change no decision, modifier soup, random
 crits deciding permadeath, stun-lock, speed runaway, healing that erases consequences, AI
@@ -1158,3 +1158,67 @@ battle-check` wrap the common ones.
 ## Appendix D. Scenario format, and Appendix E. Content grammar
 
 Both are in [battle/GRAMMAR.md](battle/GRAMMAR.md).
+
+## Historical battle qualification
+
+The following measurements were recorded on 2026-10-10, except morale-cascade rechecked on 2026-10-20. They require remeasurement for current claims.
+
+### Historical checks
+
+`battlelab check` (the suites are described in BATTLE.md §10; bounds are in
+`crates/battlelab/src/bounds.rs`):
+
+| Suite | Result |
+|---|---|
+| all but the two below | pass |
+| `morale-cascade` | passes: 62.5% of fights see a rout after the leader is removed, above the 60% bound |
+| `dependencies` | not evaluated here: `cargo metadata --offline` could not fetch a crate |
+| `--full` suites (`no-stalls`, `recorder-cost`) | not run for this pass |
+
+Measurements from that run, for orientation: mirror duels split left 48.6% / right 45.4%
+over 2,000; a front-liner cuts what reaches the rear ally by 65.2%; flights get away in
+94.8%, 88.7%, 83.2% and 79.0% of attempts against one to four pursuers; the party beats a
+level-appropriate wolf pack 72.3% of the time and loses 11.8% of its members per fight; a
+veteran breaks a cast's first use in 97.9% of fights and a novice in 0.0%; a repeated cut is
+slipped 0.0% on the first use and about 76% on later ones; 65.5% of 116 feints catch a
+watcher taught to answer the first sign and none of 138 catch one who waits; the tail
+breaks in 200 of 200 company fights. The narration corpus shows 33 beat kinds and 14 of 33
+storylets firing, with no unresolved or ambiguous pronoun, gauge prose, grammar slip or
+restated sentence over 100 fights.
+
+`battlelab audit --check` passes (2,477 production contracts have complete semantic review
+evidence). `battlelab check --docs` passes. `battlelab measure --seeds 1..20` reports zero
+for every lint column on the fifteen standard scenarios.
+
+### Historical tournament
+
+`battlelab tournament` (150 seeds a pairing) exits nonzero with 46 findings:
+
+- Weapons: the field is every weapon in the pack (52 entrants, monsters' included), and
+  `longsword`, `war-pick`, `hand-axe`, `katana` (unarmored) and `mace` (in mail) each win
+  70% or more of their fights against 80% of it. Whether the field should be limited to
+  weapons people are handed, or the dominance is real, is undecided.
+- Styles: on six weapons (`curved-sword`, `greataxe`, `hand-axe`, `rapier`, `staff`,
+  `longsword`) some pairing goes past the 80 to 20 bound (`cautious` over `honorable` with
+  the staff, 99.0%), and on many monster weapons `bold`, `duelist` or `opportunist` wins
+  70% or more against all but one style.
+
+### Open battle findings
+
+1. The tournament findings above.
+2. Floors 2 to 10 are built and their abilities, bodies, wounds, statuses and boss phases
+   are semantically reviewed, but their joint balance is not qualified: it needs a
+   200-player, three-floor screening and the joint weapon and body matrix.
+3. World use of the guard, aim, closing-distance and feint knacks, of fighting styles and
+   of company orders is wired but unmeasured: count actual uses in fights before changing
+   style rules.
+4. The injury distribution (permanent injuries and serious ones that mend per death, against
+   the 1 : 2-4 : 15-30 target) was last measured on forty Floor 1 worlds (2.0 and 11.0 per
+   death) and must be re-measured with the ten-floor pack.
+5. A fight teaches the world one `monster-technique` belief per monster kind; resistances and
+   technique learning are not exported.
+6. The `recall-wound` phrase key is never requested by the full tier (`recall` in
+   `crates/battle-text/src/narrate.rs` is called with `wounds` off; a carried wound is told
+   by the `entered-hurt` sentence); delete it or use it.
+7. `crates/protocol/src/observation.rs` documents a `craft-prosthetic` verb that does not
+   exist; a prosthetic is made with `make` and a patient.

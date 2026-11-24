@@ -1,8 +1,8 @@
 # Tolbana MVP: results
 
-Closeout of the playable Tolbana slice (M0-M8). [TOLBANA-MVP](TOLBANA-MVP.md) owns the living design,
+Closeout of the playable Tolbana slice (M0-M8). [TOLBANA-MVP](SCENES.md) owns the living design,
 [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) records the direction, and
-[TOLBANA-MVP-BRIEF](TOLBANA-MVP-BRIEF.md) owns the campaign. This page records what was built, what
+[TOLBANA-MVP-BRIEF](roadmap.md) owns the campaign. This page records what was built, what
 it rests on, how to run it, what was verified and what remains.
 
 ## What was built
@@ -184,7 +184,7 @@ and recovered sets come from the two-browser run.
 | The two-client scene | `docs/tolbana-mvp/m8-two-client-a-1440x900.png` (Kirito's view) and `m8-two-client-b-1440x900.png` (Agil's view), both showing the two claimed actors together at the square |
 | The recovered session | `docs/tolbana-mvp/m8-recovered-1440x900.png` (Agil at the East Hills gate after the writer restart) |
 
-The earlier M1-M7 captures remain under the names recorded in [TOLBANA-MVP](TOLBANA-MVP.md); the M8
+The earlier M1-M7 captures remain under the names recorded in [TOLBANA-MVP](SCENES.md); the M8
 set is the final one for the closeout.
 
 ## Known limitations

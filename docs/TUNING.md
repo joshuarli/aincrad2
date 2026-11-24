@@ -106,7 +106,7 @@ edit.
 [D255](DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents) gives the integrator
 standing authority to execute and land the campaign without owner checkpoints;
 [D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) governs its experimental method.
-[ROADMAP](ROADMAP.md#now-tune-at-10000-people) owns the active bottleneck, lanes and
+[ROADMAP](roadmap.md#campaign-10000-person-balance) owns the active bottleneck, lanes and
 promotion gates. The exercise profile and older progression stages below remain their own
 contracts, not prerequisites for every tuning probe. D207's pace, D249's mortality floor,
 determinism, subjective views, content validation and existing speed budgets still bind.
@@ -247,7 +247,7 @@ with 200 people. Stage B: at least 18 of 20 seeds clear floor 5 in 90 days with 
 clear floor 10 in 120 days with 1,500 people and a viable surviving front ([D220](DECISIONS.md#d220--stage-c-asks-1500-people-and-judges-floor-10-on-that-front)). Freeze reference-party battle bands at each
 stage. Classify each change as a mechanical fix, coordination, economy, pacing or difficulty; a pass
 obtained mainly by lowering difficulty is not qualification, and ablations show what each subsystem
-contributes. Status is in [BALANCE](BALANCE.md#open); sequencing in [ROADMAP](ROADMAP.md).
+contributes. Status is in [BALANCE](BALANCE.md#open); sequencing in [ROADMAP](roadmap.md).
 
 - For these general progression stages, three seeds smoke-test a change and judge nothing.
   Eight paired seeds screen a candidate.

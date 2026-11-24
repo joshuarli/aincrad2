@@ -1258,7 +1258,7 @@
     {
       "id": "manual/progression",
       "components": [],
-      "owner": "docs/ROADMAP.md and docs/TUNING.md",
+      "owner": "docs/roadmap.md and docs/TUNING.md",
       "paths": [],
       "tier": "manual",
       "impact": "progression-qualification",

@@ -95,7 +95,7 @@ release build or a population-performance claim.
 **Done means:** a human can inspect a held incident, select it from the displayed
 fields, queue it, submit it with an action and see the existing resolver's result.
 The implementation is complete; current sequencing and qualification prerequisites
-are owned by the [roadmap](ROADMAP.md).
+are owned by the [roadmap](roadmap.md).
 
 ## Deferred simulation work
 
@@ -115,4 +115,4 @@ These are separate candidates, not prerequisites for incident sharing:
 
 The original measurements and reader packets are historical evidence, not current
 qualification. The [completed report at its retained revision](https://github.com/joshuarli/aincrad2/blob/47db304edb7bd3a387dbec8060c2c0f31811df70/docs/CAMPAIGN-DEEP-SIMULATION.md#15-final-report-2026-10-12)
-records them. Current qualification priorities belong in [ROADMAP](ROADMAP.md).
+records them. Current qualification priorities belong in [ROADMAP](roadmap.md).

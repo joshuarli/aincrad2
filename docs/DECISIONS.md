@@ -1719,7 +1719,7 @@ changes run hashes and what the chronicle holds. *Reversed by* removing the `see
 ### D205 — Build the playable slice before qualifying at scale
 Owner decision, 2026-10-25. The next milestone is a person playing a 200-person realm on floors 1 to 3 of the
 shipped pack, from the Town of Beginnings to a floor boss or their death, with the history page telling that
-life among the simulated ones ([ROADMAP](ROADMAP.md) at the time). Three floors with 200 people
+life among the simulated ones ([ROADMAP](roadmap.md) at the time). Three floors with 200 people
 already clear in 20 of 20 seeds. Progression at 500 and 1,000 people, scaling to 10,000 players and 100 floors,
 the release-speed budget, owner-graded biography packets, memory-audit certificates and freeze packets no longer
 gate the roadmap; each is taken up when a person playing, or a later step, needs it. The Lean verification
@@ -1734,7 +1734,7 @@ replaced by D206; the Lean retirement, the gate catalogue's move and the rule on
 ### D206 — Make the simulation fast and freeze the clients
 Owner decision, 2026-10-25. The owner is content with the playable slice as it stands and wants the simulation
 itself made much faster and leaner: first so the balance loop turns over in minutes, then step by step toward
-10,000 players over 100 floors ([ROADMAP](ROADMAP.md#now-a-fast-simulation)). This replaces D205's milestone and
+10,000 players over 100 floors ([ROADMAP](roadmap.md#campaign-10000-person-balance)). This replaces D205's milestone and
 reverses D196's stop on speed work. The browser client in `game/`, the SDK in `packages/sdk/` and the history page
 (`crates/worldlab/src/report/`, `experiments/visual/`) are frozen until 10,000 players over 100 floors are worked
 out: they change only to keep the workspace building and their existing tests passing. A speedup that changes run
@@ -1752,7 +1752,7 @@ month, floor 2 about a week, floors 3 to 28 three to five days each (canon avera
 with a few hundred high-level players clearing as fast as they could), and later floors slow to about nine days
 on average. Canon ended at floor 75 in the same time; a hundred floors in it is what the larger front's firepower
 buys. The pace is a property of the 10,000-player world, not of the smaller stages, whose own targets stand.
-The death band, the size of the front and the time budget in [ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)
+The death band, the size of the front and the time budget in [ROADMAP](roadmap.md#final-acceptance-10000-players-100-floors)
 are proposals made with this decision. *Reversed by* an owner decision on the pace.
 
 
@@ -1965,7 +1965,7 @@ captured or non-graphical client as the product direction.
 ### D224 — Park the MVP and pause Stage C
 
 Sequencing, 2026-11-01; class: priority. The Tolbana MVP is complete and playable
-([TOLBANA-MVP](TOLBANA-MVP.md), [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md)) and stays the product
+([TOLBANA-MVP](SCENES.md), [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md)) and stays the product
 direction of [D223](#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg); no further MVP slice is taken
 now, so wilderness, dungeon and battle presentation wait and the realm runs on demand. Stage C is
 paused rather than tuned again: its paired 20-seed gate on fresh seeds 490 to 509 cleared floor 10 in 0
@@ -1993,7 +1993,7 @@ serial seed-69 run, 10,000 people, 100 floors, 20 days, timing each company's wo
 onto workers the predicted speedup is 4.82× on 8 workers and 6.25× on 18, before the merge's own
 cost. A place partition stops near 1.6× because one field carries about a third of the work. Inside a
 company, 32 percent of recorded events name someone outside it and become a minute late. The plan
-and its gates are [CAMPAIGN-STREAMING-WORLD](CAMPAIGN-STREAMING-WORLD.md). *Reversed by* the
+and its gates are [CAMPAIGN-STREAMING-WORLD](SCALING.md). *Reversed by* the
 campaign's behaviour screen failing, or an owner decision to keep effects between people immediate.
 
 ### D226 — Close the streaming-world campaign on the serial path
@@ -2018,7 +2018,7 @@ proposals between companies and merges in parallel, screened again against both 
 Owner decision, 2026-11-03; class: scope. The serial simulation must get faster, and memory may be spent
 to buy it. A run sizes what it keeps for speed from the host: one run's simulation may peak at up to
 three quarters of the host's physical memory (36 GiB on this 48 GiB host), where it was 8 GiB
-([ROADMAP](ROADMAP.md#final-acceptance-10000-players-100-floors)). Caches and indexes read that bound
+([ROADMAP](roadmap.md#final-acceptance-10000-players-100-floors)). Caches and indexes read that bound
 when the run starts and stay inside it. What they hold never changes what the run does, so the final hash
 is the same on any host. The simulation and its render are separate processes, so each has the bound
 alone. This supersedes the summed 32 GiB of

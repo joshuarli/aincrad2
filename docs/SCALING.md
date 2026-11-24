@@ -1,7 +1,7 @@
 # Scaling to 10,000 players and 100 floors
 
 The product direction is a persistent realm of 10,000 players over 100 floors
-([VISION](VISION.md)); it is the [roadmap](ROADMAP.md#next-a-fast-simulation)'s work after the battle expansion
+([VISION](VISION.md)); it is the [roadmap](roadmap.md#campaign-10000-person-balance)'s work after the battle expansion
 ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). Today the largest world that
 screens is 10,000 players over 100 floors for 20 days (395 s of simulation, 1.66 GiB); the balance loop
 is 500 players over 5 floors for 60 to 90 days, and 1,000 players over 10 floors screens for 20 days.

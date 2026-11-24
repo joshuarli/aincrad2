@@ -1,6 +1,6 @@
 # Backlog
 
-Deferred design and qualification context from earlier plans. The [roadmap](ROADMAP.md)
+Deferred design and qualification context from earlier plans. The [roadmap](roadmap.md)
 owns sequencing and the current task; [TODO](../TODO.md) owns prioritized findings.
 Subsystem design gaps stay in their owning docs. Historical profiles and acceptance
 results below need their recorded workload and revision; they are not current benchmarks.
@@ -97,7 +97,7 @@ outlive it. Verify the current protocol before implementing them:
 
 Cooking's poorest-tenth guard and demonstrated use of each extension remain in
 [COOKING](COOKING.md); battle findings and the old morale-cascade bound need current
-evidence under [battle status](battle/STATUS.md).
+evidence under [battle status](BATTLE.md#historical-battle-qualification).
 
 ## Battle expansion follow-ups
 
@@ -123,3 +123,7 @@ none blocks the speed work, each needs an owner call:
   eight-seed screen of variants disabled, halved and softened moved deaths and clear days by
   several seeds in both directions, so no variant lever is justified at that sample; re-screen
   A1 at twenty seeds before tuning the hundred-floor balance.
+
+## Battle findings
+
+The historical tournament and open qualification findings are in [BATTLE](BATTLE.md#historical-battle-qualification). Recheck the weapon and style tournament, floor 2–10 joint balance, use of knacks and orders, and injury distribution. Resolve the `monster-technique` export and `recall-wound` questions and verify the obsolete `craft-prosthetic` protocol description against current code.

@@ -253,5 +253,5 @@ air on the other", not "a perilous, breathtaking path").
   among them a floor's day of the year and the First Company's mark; the next pass over a
   floor's `moments.kdl` starts from its book.
 - **What the unbuilt frontier systems will ask of content**
-  ([ROADMAP.md](ROADMAP.md)): manuals on every floor, authored rooms with elites and
+  ([roadmap.md](roadmap.md)): manuals on every floor, authored rooms with elites and
   kits, a market for every town, and steps and camps for the elf war of floors 3, 6 and 9.

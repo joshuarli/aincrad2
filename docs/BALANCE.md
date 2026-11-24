@@ -250,4 +250,4 @@ floor 2 opened, and is not on the critical path as defined here).
   asks; 12 to 18 people stood on floor 10 at the end of a run and none of the level-11 ones was free. The
   stage now judges what it was a proxy for: balance is tuned at 10,000 people
   ([D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now)), with its baseline in the
-  [ROADMAP](ROADMAP.md#now-tune-at-10000-people).
+  [ROADMAP](roadmap.md#campaign-10000-person-balance).

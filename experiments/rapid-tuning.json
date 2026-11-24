@@ -28,7 +28,7 @@
   },
   "resume": {
     "recorded_at": "594a1cc66af88eb1e382e6712e3cb03b915670d3",
-    "inventory": "docs/ROADMAP.md#historical-evidence-before-d254",
+    "inventory": "docs/roadmap.md#historical-evidence-before-d254",
     "rule": "Read the current cursor and evidence, verify ownership and artifact identities, then continue. Cancel a prior closeout only on a host where that existing tool is present and active. A fresh cloud host does not depend on usr or old Mac paths; rebuild matched inputs or generate one shared diagnostic baseline.",
     "cancellation_result": "2026-11-12: command ran; closeout not active",
     "historical_host_cancel_argv": [

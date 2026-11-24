@@ -4,7 +4,7 @@
 [D223](DECISIONS.md#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg) and its source, mocks,
 screenshots, generators and fit checks were deleted at the Tolbana MVP's M8. This page keeps what it
 was and what it proved. The active graphical client is `client/`, designed in
-[TOLBANA-MVP](TOLBANA-MVP.md) and closed out in [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md).
+[TOLBANA-MVP](SCENES.md) and closed out in [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md).
 The files remain in git history under `game/`.
 
 ## What it was
@@ -47,5 +47,5 @@ replaced it with the server-backed client.
 - [BACKLOG](BACKLOG.md#browser-prototype) keeps the open questions the prototype raised: the Mind
   view without a native plan, durable fight requests and deadlines, final observations and death
   detail, and capture breadth beyond the first three places.
-- [TOLBANA-MVP](TOLBANA-MVP.md) and [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md) record the client
+- [TOLBANA-MVP](SCENES.md) and [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md) record the client
   that replaced it.

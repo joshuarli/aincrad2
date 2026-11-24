@@ -596,7 +596,7 @@ and `no-briefing`, which sets `pooled-muster-briefing 1` (the earlier muster, so
 telling against pooling, not against none). `no-roster.kdl` does not load on a pack without `withhold-roster`.
 
 Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab -- --help`); see
-[BATTLE.md §10](BATTLE.md#10-how-it-is-checked) and [battle/STATUS.md](battle/STATUS.md).
+[BATTLE.md §10](BATTLE.md#10-how-it-is-checked) and [BATTLE.md#historical-battle-qualification](BATTLE.md#historical-battle-qualification).
 
 ## 3. `why`
 
