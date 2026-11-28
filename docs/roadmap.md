@@ -4,20 +4,18 @@ This is the single plan for this repository: all current and future work, and th
 
 ## Status
 
-- **active**: 10,000-person balance campaign at the 35-floor frontier; repair frozen-arm binding before the next gameplay screen.
-- Latest repository revision at handoff: `bb150513`; the campaign cursor names no accepted gameplay revision. Integration green is unverified; all six exercise budgets and the separation counter remain red.
-- `park/ainc9-shared-view` (`b0e51efed`): AINC-9 is unmerged after failing its runtime stop rule; retry only with new causal evidence and a materially different implementation.
-- `campaign/encounter-supply-spawn` (`846b0d537`): select-2 failed; retry only with new evidence and a different mechanism.
-- `campaign/raid-friends-accepted`: select-8 failed; the unchanged mechanism is permanently rejected.
-- `campaign/rapid-expedition-purpose`: rejected after paired probes; retry with new evidence.
-- `park/d246-notice-gate`: incomplete one-seed diagnostic; revisit only with a reason to expect a campaign gain.
-- `park/d246-frontier-company`: little shared exploration; retry only with a new cooperation mechanism.
-- `park/d246-material-backoff` and `park/d246-material-last`: identity failure and seed 601 stall; retry only with a new exhaustion mechanism.
-- `park/d246-pending-join`: seed 606 missed floor 20; retry with new evidence. `park/d246-pending-party-probe` is instrumentation.
-- `park/d246-scout-training`: historically rejected within raw seed spread; retry only with a new lever, judged by paired effects.
-- `exp/boss-persist-20`, `exp/comrade-call`, `exp/fall-news`, `exp/signer-passes-call`: previously rejected; retry only with new evidence.
-- `park/winddown-ainc9-*`: unaccepted worker prototypes; review their recorded evidence before reuse.
-- Next: prove candidate and control executable binding, then evaluate own-roster marginal value. Use organizer coordination only if it has no useful native effect.
+- **paused 2026-11-28**: the 10,000-person balance campaign stopped at the 35-floor frontier; `.work/` held no durable artifacts and is deleted. Resume with "resume the roadmap"; first command `make check ci`.
+- Last accepted revision: `c2bc865c6` on `origin/main`; integration green is unverified — six exercise budgets and the separation counter remain red. No gameplay mechanism landed; nothing was merged into `main`.
+- From the folded `handoff.md` (archived on `archive/aincrad2-scratch` at `99d9073f`): the predeclared select-4/8 holdout (gate `4e121d981`, 12 arms, seeds 605–610 both arms plus 601/603 reused, ~19 GB/arm) rejected `campaign/raid-friends-accepted` — frontier 22–25 clears 12 vs 16 control, floors ≤20 slower by at least 5 days in seeds 608/610, 4 of 6 conditions failed. Permanently parked; evidence `experiments/rapid-results/20261113-raid-friends-accepted-select8/`, pushed as `2f31cf972`.
+- The floor-22-vs-23+ asymmetry is a post-hoc observation only — not admissible evidence and not a continuation of that lane. The demand-side utility wall (10,386/16,664 boss-qualification refusals) is the only live direction; it is world-wide and needs owner approval of scope, arm and gate before implementation.
+- Stall characterized as the announce→bind→accept funnel; the caller accept rule was the localized bug. Two arms screened and rejected; stall unresolved.
+- Parked branches, all pushed to `origin` and restored with `git fetch origin && git checkout -b <branch> origin/<branch>`; retry only with new causal evidence and a different mechanism:
+  - `campaign/encounter-supply-spawn` select-2 failed; `campaign/raid-friends-accepted` permanently rejected; `campaign/rapid-expedition-purpose` rejected after paired probes; `campaign/rapid-training-prospective` instrumentation.
+  - `park/ainc9-shared-view` failed its runtime stop rule; `park/ainc9-clear-review` unaccepted perf prototype.
+  - `park/d246-notice-gate` incomplete diagnostic; `park/d246-frontier-company` little shared exploration; `park/d246-material-backoff`/`material-last` identity failure and seed 601 stall; `park/d246-pending-join` seed 606 missed floor 20; `park/d246-pending-party-probe` instrumentation; `park/d246-scout-training` rejected within raw seed spread.
+  - `exp/boss-persist-20`, `exp/comrade-call`, `exp/fall-news`, `exp/signer-passes-call`, `exp/xp-300`, `exp/xp-growth-1100` rejected experiments; `park/winddown-ainc9-*` and `work/ainc9-shared-story` unaccepted prototypes — review their recorded evidence before reuse.
+- No recoverable `.work/` items and no campaign processes. Rebuild order before the first gate: `git clone git@github.com:joshuarli/aincrad2.git && cd aincrad2 && make setup && make check ci && make bench-list && make bench-edit` (first gate); then B1–B3 in **Sequence**.
+- Next: owner decision on demand-side utility wall scope, arm and gate; otherwise the measured campaign answer stands.
 
 ## Sequence
 
