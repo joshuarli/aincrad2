@@ -85,7 +85,15 @@ Commands:
       non-ASCII byte or a line starting with `### ` in a field; and a denied name.
 
 Options:
-  -h, --help  Print this help (also accepted after a command)
+  -h, --help  Print this help (also accepted after a command); a bare a2-cards prints it too
+
+Examples:
+  a2-cards inventory content content
+  a2-cards pack-prompt --world content --battle content --template docs/content/pack-prompt.template.md --examples tests/cards/sample --floors 11-20
+  a2-cards import-cards content/cards/pack-01 --into content --dry-run
+  a2-cards check-cards content/cards/pack-01 --world content --battle content
+  a2-cards icon-prompts --world content --stratum 1 --template docs/content/icon-prompt.template.md --out target/icons
+  a2-cards ost-prompt --template docs/content/ost-prompt.template.md --tracks docs/content/ost --deny docs/content/ost/denied-names.txt --out target/ost-prompt.md
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
@@ -135,7 +143,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         Some(Short('h') | Long("help")) => return Ok(Parsed::Help),
         Some(Value(name)) => name.string()?,
         Some(arg) => return Err(arg.unexpected().into()),
-        None => return Err("missing command; see --help".into()),
+        None => return Ok(Parsed::Help),
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
     let mut values = Vec::new();
@@ -182,9 +190,9 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
 
 fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { #[allow(clippy::print_stdout)] { print!("{HELP}"); } ExitCode::SUCCESS }
+        Ok(Parsed::Help) => { a2_help::print(HELP); ExitCode::SUCCESS }
         Ok(Parsed::Command(cmd)) => match run(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
-        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
+        Err(error) => { eprintln!("error: {error}\n{}", a2_help::hint("a2-cards")); ExitCode::from(2) }
     }
 }
 
@@ -296,6 +304,26 @@ mod tests {
     fn parsed(args: &[&str]) -> ParseResult<Parsed> { parse(args.iter().map(OsString::from)) }
     fn command(args: &[&str]) -> Cmd { match parsed(args) { Ok(Parsed::Command(cmd)) => cmd, Ok(Parsed::Help) => panic!("{args:?} asked for help"), Err(error) => panic!("{args:?}: {error}") } }
     fn error(args: &[&str]) -> String { match parsed(args) { Err(error) => error.to_string(), Ok(_) => panic!("{args:?} parsed") } }
+
+    #[test]
+    fn every_documented_example_parses_and_every_command_has_one() {
+        use a2_help::contract::{entries, examples, undocumented_option};
+        let (entries, shown) = (entries(HELP), examples(HELP, "a2-cards"));
+        for example in &shown {
+            let args: Vec<&str> = example.iter().map(String::as_str).collect();
+            assert!(matches!(parsed(&args), Ok(Parsed::Command(_))), "{args:?} does not parse");
+            assert_eq!(undocumented_option(HELP, example), None, "{args:?}");
+        }
+        for name in COMMANDS {
+            assert!(entries.iter().any(|entry| entry.path == [name]), "{name} is not in the help");
+            assert!(shown.iter().any(|example| example[0] == name), "{name} has no example");
+        }
+    }
+
+    #[test]
+    fn a_bare_invocation_asks_for_the_help() {
+        assert!(matches!(parsed(&[]), Ok(Parsed::Help)));
+    }
 
     #[test]
     fn import_cards_dry_run_is_off_unless_given() {

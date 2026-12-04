@@ -35,6 +35,7 @@ aincrad2/
 ├── crates/
 │   ├── base/             a2-base             IDs, fixed-point, time, keyed RNG, calibration
 │   ├── allocation-audit/ a2-allocation-audit opt-in native allocation and phase counters
+│   ├── help/             a2-help             owned-tool help footer and the help-contract checks of the command-line tools
 │   ├── content/          a2-content          compiled pack types, load, fingerprint
 │   ├── protocol/         a2-protocol         THE controller contract: Turn/Act/Action, Observation, Failure
 │   ├── model/            a2-model            shared state, subjective views, pure reckonings
@@ -81,7 +82,7 @@ Each crate's `Cargo.toml` is the only list of its dependencies. What is a contra
 | `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats`), wall clock, unkeyed randomness or free threads (`make lint-banned`). `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `battle` also ban `HashMap`/`HashSet`; read-side indexes elsewhere may use `hashbrown` with explicitly ordered output. Overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
 | Production edges from `agent` cannot reach `sim`; `model` reaches neither `agent` nor `sim`. `battlelab check` resolves all features over `cargo metadata` and walks normal and build edges only, so a dev-dependency used for test fixtures does not open the boundary | decision code reads only model views |
 | `battle` and `battle-text` never reach `sim`, `content`, `cardinal` or `kdl`; their allowed dependency lists are fixed in the same check | the engine is independent of the world |
-| `runtime` and `server` have fixed allowed dependency lists in the same check; neither reaches `cardinal` or `worldlab`, `runtime` cannot reach PostgreSQL, network runtimes or the server, and neither reaches tokio (the server's PostgreSQL client is synchronous) | a session is transport-free; persistence stores session state and ordered inputs, not a second inventory or health model |
+| `runtime` and `server` have fixed allowed dependency lists in the same check (the server's includes `a2-help`, a leaf crate of text and test helpers with no dependencies); neither reaches `cardinal` or `worldlab`, `runtime` cannot reach PostgreSQL, network runtimes or the server, and neither reaches tokio (the server's PostgreSQL client is synchronous) | a session is transport-free; persistence stores session state and ordered inputs, not a second inventory or health model |
 | `sim` may depend only on `base`, `content`, `model`, `agent`, `protocol`, `battle` and the serialization, hashing and snapshot-compression (`zstd`) crates (plus `a2-allocation-audit` behind a default-off feature); additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | `protocol` depends only on `base` and `serde` | importable by anything, including out-of-process tools |
 | `gateway` uses `futures-lite` for its HTTP/1 transport, with only `h12tiny` and `hyper` pinned to exact versions in [its manifest](../crates/gateway/Cargo.toml) and the remaining transport dependencies on caret ranges; network dependencies remain outside causal crates | local clients share one existing fenced realm writer |

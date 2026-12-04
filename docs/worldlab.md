@@ -1,8 +1,9 @@
 # worldlab: chronicle, inspection, experiments
 
 `worldlab` runs simulations, reads their histories, explains outcomes and compares rule sets
-across many seeds. `worldlab --help` lists every command and flag (each subcommand's `--help`
-prints the same text); this document says what each does and what the saved artifacts hold.
+across many seeds. `worldlab --help` lists every command and flag, with a description and an example
+for each and the owned-tool footer at its end (each subcommand's `--help`, and a bare `worldlab`, print the
+same text; it works offline); this document says what each does and what the saved artifacts hold.
 Sources are in `crates/worldlab/src/`; the chronicle and story readers are in `crates/analysis`
 and `crates/story` ([STORY.md](STORY.md)).
 
@@ -295,8 +296,8 @@ The memory gate counts compressed page backing and the details of live records.
 
 ## 2. Commands
 
-`worldlab --help` lists every command and flag (`-h` also works after a command; an unknown command
-or option is an error).
+`worldlab --help` lists every command and flag (`-h` also works after a command, and `sdk-session` and
+the `policy-*` commands answer it too; an unknown command or option is a usage error and exits 2).
 
 - Simulate: `run` (prints the final world hash), `world` (run, then write `history.html`), `probe`
   (campaign smoke), `exercise` (campaign counters and budgets), `batch` (`--metrics-only` saves the

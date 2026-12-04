@@ -11,6 +11,7 @@ name = "battlelab"
 path = "src/main.rs"
 
 [dependencies]
+a2-help.workspace = true
 hashbrown.workspace = true
 a2-base.workspace = true
 a2-battle.workspace = true

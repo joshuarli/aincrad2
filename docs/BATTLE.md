@@ -1150,7 +1150,7 @@ Scenario files are in `tests/battle/scenarios/` (format: [battle/GRAMMAR.md](bat
 `-veterans`, `-tail` and `-prepared`) and, for floors 2 to 10, `field-floor<n>`,
 `boss-floor<n>` and `boss-floor<n>-prepared`; every built floor has `floor<n>-<creature>`.
 
-`battlelab --help` is the CLI reference; sources (`--content`, `--layer`, `--scenarios`,
+`battlelab --help` is the CLI reference (a bare `battlelab` prints it; every command has an example); sources (`--content`, `--layer`, `--scenarios`,
 `--text`) go before or after the command. Cardinal's side is `a2-cardinal build-battle`,
 `build-battle-text`, `build-scenarios` and `check-bridge`; `make battle-content` and `make
 battle-check` wrap the common ones.

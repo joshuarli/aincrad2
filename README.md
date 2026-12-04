@@ -42,8 +42,9 @@ target/iteration/worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
 
 Each run output path must be a new directory. `play` lets you control one character
 inside a separate offline run. Open `runs/seed-1/history.html` to read the generated
-history. `target/iteration/worldlab --help` lists commands and options; `help` inside
-`play` lists the text commands.
+history. `target/iteration/worldlab --help` lists commands and options (the other tools,
+`a2-cardinal`, `a2-cards`, `a2-server`, `a2-gateway` and `battlelab`, print their reference the same way,
+see [command-line help](docs/OPERATIONS.md#command-line-help)); `help` inside `play` lists the text commands.
 
 ## License
 

@@ -7,12 +7,65 @@ use a2_server::{RealmWriter, Store};
 #[cfg(unix)]
 mod bridge_socket;
 
-fn main() {
-    if let Err(error)=run() { eprintln!("a2-server: {error}");std::process::exit(1); }
+/// One command of the operator surface: the single declaration its help, its usage errors and its tests read.
+struct Command {
+    name: &'static str,
+    /// The arguments after the command name, as the usage line shows them.
+    usage: &'static str,
+    /// The argument counts the command accepts, counting `DATABASE_URL`.
+    counts: &'static [usize],
+    summary: &'static str,
+    example: &'static str,
 }
-fn run()->Result<(),String> {
+
+const COMMANDS: &[Command] = &[
+    Command { name: "migrate", usage: "DATABASE_URL", counts: &[1], summary: "Create or upgrade the database schema.", example: "a2-server migrate \"$A2_DATABASE_URL\"" },
+    Command { name: "init", usage: "DATABASE_URL REALM RELEASE_DIR SEED", counts: &[4], summary: "Create a realm from an immutable release directory and a decimal u64 seed.", example: "a2-server init \"$A2_DATABASE_URL\" local dist/local.a2 1" },
+    Command { name: "claim", usage: "DATABASE_URL REALM PROFILE ACTOR", counts: &[4], summary: "Take over the realm, bind PROFILE to the player ACTOR (a u32 id) and print the new generation.", example: "a2-server claim \"$A2_DATABASE_URL\" local alice 0" },
+    Command { name: "health", usage: "DATABASE_URL REALM", counts: &[2], summary: "Print the realm's committed epoch, position, horizon, mode and queue depths as JSON.", example: "a2-server health \"$A2_DATABASE_URL\" local" },
+    Command { name: "roster", usage: "DATABASE_URL REALM", counts: &[2], summary: "Print the realm's people and their activity as JSON.", example: "a2-server roster \"$A2_DATABASE_URL\" local" },
+    Command { name: "scene", usage: "DATABASE_URL REALM", counts: &[2], summary: "Print the realm's scenes as JSON.", example: "a2-server scene \"$A2_DATABASE_URL\" local" },
+    Command { name: "drain", usage: "DATABASE_URL REALM", counts: &[2], summary: "Take over the realm's writer from a stopped or running one, drain it and exit.", example: "a2-server drain \"$A2_DATABASE_URL\" local" },
+    Command { name: "submit", usage: "DATABASE_URL REALM PRINCIPAL REQUEST_ID COMMAND_FILE", counts: &[5], summary: "Submit the JSON command in COMMAND_FILE (at most 65536 bytes) as one request and print its receipt.", example: "a2-server submit \"$A2_DATABASE_URL\" local alice request-1 command.json" },
+    Command { name: "receipt", usage: "DATABASE_URL REALM PRINCIPAL REQUEST_ID", counts: &[4], summary: "Print the receipt of an earlier request as JSON.", example: "a2-server receipt \"$A2_DATABASE_URL\" local alice request-1" },
+    Command { name: "events", usage: "DATABASE_URL REALM PRINCIPAL [POSITION ORDINAL]", counts: &[3, 5], summary: "Print up to 64 events for PRINCIPAL as JSON: the undelivered ones, or with POSITION and ORDINAL (decimal integers; -1 for the start of a position) those after that cursor.", example: "a2-server events \"$A2_DATABASE_URL\" local alice 0 -1" },
+    Command { name: "writer", usage: "DATABASE_URL REALM", counts: &[2], summary: "Take over the writer and apply operator commands read from standard input (see Operator input); prints {\"ready\":true,\"epoch\":...} first.", example: "a2-server writer \"$A2_DATABASE_URL\" local" },
+    Command { name: "serve", usage: "DATABASE_URL REALM MAX_LAG_MS [SOCKET_PATH]", counts: &[3, 4], summary: "Take over the writer and pace the realm against the wall clock, publishing as it goes; pauses if pacing lags past MAX_LAG_MS (at least 100). With SOCKET_PATH it also serves the gateway's Unix bridge there. Reads paced operator commands from standard input.", example: "a2-server serve \"$A2_DATABASE_URL\" local 5000 target/realm.sock" },
+];
+
+/// The help page, rendered from `COMMANDS`.
+fn help() -> String {
+    let mut text = String::from("Native fenced realm writer and durable PostgreSQL command ingress\n\nUsage: a2-server <COMMAND> DATABASE_URL [ARGUMENTS]\n\nCommands:\n");
+    for command in COMMANDS {
+        text.push_str(&format!("  {} {}\n      {}\n", command.name, command.usage, command.summary));
+    }
+    text.push_str("\nArguments:\n  DATABASE_URL  PostgreSQL connection string, as the first argument after the command (for example \"$A2_DATABASE_URL\")\n  REALM         Realm name; PRINCIPAL, PROFILE and REQUEST_ID are names the realm accepts as identities\n");
+    text.push_str("\nOperator input (standard input of writer and serve; one command a line, at most 1024 bytes):\n  writer  advance MINUTE | advance-millis MINUTE MILLIS | grant PRINCIPAL ACTOR | revoke PRINCIPAL ACTOR | claim PROFILE ACTOR\n          | checkpoint | publish | pause | resume | digest | drain\n  serve   drain | checkpoint | pause | claim PROFILE ACTOR\n");
+    text.push_str("\nOutput: data is JSON, one value a line, on standard output; diagnostics go to standard error.\nExit status: 0 on success, 1 on a runtime failure, 2 on a usage error.\n");
+    text.push_str("\nOptions:\n  -h, --help  Print this help; works offline, without a database (also accepted after a command); a bare a2-server prints it too\n");
+    text.push_str("\nExamples:\n");
+    for command in COMMANDS {
+        text.push_str(&format!("  {}\n", command.example));
+    }
+    text
+}
+
+/// A usage error found before any database is touched: an unknown command or option, or a wrong argument count.
+fn check(args: &[String]) -> Result<(), String> {
+    if let Some(option) = args.iter().find(|argument| argument.starts_with("--")) { return Err(format!("unknown option '{option}'")); }
+    let Some(command) = COMMANDS.iter().find(|command| command.name == args[0]) else { return Err(format!("unknown command '{}'", args[0])); };
+    let given = args.len() - 1;
+    if command.counts.contains(&given) { return Ok(()); }
+    Err(format!("{} takes {}; got {given} argument{}", command.name, command.usage, if given == 1 { "" } else { "s" }))
+}
+
+fn main() {
     let args:Vec<String>=std::env::args().skip(1).collect();
-    if args.len()<2 {return Err("usage: a2-server <migrate|init|claim|health|roster|scene|submit|receipt|events|writer|serve> DATABASE_URL [args]".into());}
+    if args.is_empty() || a2_help::wants_help(&args) { a2_help::print(&help()); return; }
+    if let Err(message)=check(&args) { eprintln!("a2-server: {message}\n{}",a2_help::hint("a2-server")); std::process::exit(2); }
+    if let Err(error)=run(&args) { eprintln!("a2-server: {error}");std::process::exit(1); }
+}
+fn run(args:&[String])->Result<(),String> {
     let mut store=Store::connect(&args[1])?;
     match args[0].as_str() {
         "migrate"=>store.migrate(),
@@ -127,4 +180,39 @@ fn serve(mut writer:RealmWriter,max_lag_ms:u64,socket_path:Option<&Path>,realm:&
 #[cfg(not(unix))]
 fn serve(_writer:RealmWriter,_max_lag_ms:u64,socket_path:Option<&Path>,_realm:&str)->Result<(),String> {
     if socket_path.is_some() {Err("Unix-domain writer RPC is supported on macOS and Linux".into())} else {Err("paced serving is supported on macOS and Linux".into())}
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn arguments(words: &[&str]) -> Vec<String> { words.iter().map(|word| (*word).to_owned()).collect() }
+
+    #[test]
+    fn every_command_has_a_distinct_name_and_examples_that_pass_the_usage_check() {
+        let text = help();
+        let shown = a2_help::contract::examples(&text, "a2-server");
+        assert_eq!(shown.len(), COMMANDS.len());
+        for (command, example) in COMMANDS.iter().zip(&shown) {
+            assert_eq!(example[0], command.name);
+            assert_eq!(check(example), Ok(()), "{example:?}");
+            assert_eq!(a2_help::contract::undocumented_option(&text, example), None);
+            assert_eq!(COMMANDS.iter().filter(|other| other.name == command.name).count(), 1);
+            assert!(command.usage.split_whitespace().count() >= *command.counts.iter().max().unwrap_or(&0), "{} usage names every argument", command.name);
+        }
+        for entry in a2_help::contract::entries(&text) { assert!(COMMANDS.iter().any(|command| entry.path == [command.name])); }
+        assert_eq!(a2_help::contract::entries(&text).len(), COMMANDS.len());
+        assert!(a2_help::contract::undescribed(&text).is_empty());
+    }
+
+    #[test]
+    fn a_usage_error_names_the_command_and_the_count_before_any_connection() {
+        assert_eq!(check(&arguments(&["migrate", "postgres://x", "extra"])).unwrap_err(), "migrate takes DATABASE_URL; got 2 arguments");
+        assert!(check(&arguments(&["events", "db", "realm", "alice", "0"])).unwrap_err().contains("events takes"));
+        assert_eq!(check(&arguments(&["events", "db", "realm", "alice"])), Ok(()));
+        assert_eq!(check(&arguments(&["events", "db", "realm", "alice", "0", "-1"])), Ok(()));
+        assert_eq!(check(&arguments(&["serve", "db", "realm", "5000"])), Ok(()));
+        assert_eq!(check(&arguments(&["frobnicate", "db"])).unwrap_err(), "unknown command 'frobnicate'");
+        assert_eq!(check(&arguments(&["migrate", "--bogus"])).unwrap_err(), "unknown option '--bogus'");
+    }
 }

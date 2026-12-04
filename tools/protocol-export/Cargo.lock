@@ -57,6 +57,7 @@ dependencies = [
 name = "a2-gateway"
 version = "0.0.0"
 dependencies = [
+ "a2-help",
  "a2-protocol",
  "a2-server",
  "async-io",
@@ -72,6 +73,10 @@ dependencies = [
  "serde_json",
  "smol",
 ]
+
+[[package]]
+name = "a2-help"
+version = "0.0.0"
 
 [[package]]
 name = "a2-model"
@@ -143,6 +148,7 @@ version = "0.0.0"
 dependencies = [
  "a2-base",
  "a2-content",
+ "a2-help",
  "a2-protocol",
  "a2-release",
  "a2-runtime",

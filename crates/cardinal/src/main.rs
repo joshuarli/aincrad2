@@ -10,10 +10,16 @@ Usage: a2-cardinal <COMMAND>
 
 Commands:
   calibration export-default --out <PROFILE>
+      Write the baseline calibration profile as JSON.
   calibration validate <PROFILE>
+      Check a calibration profile and print its digest.
   calibration catalogue --out <CATALOGUE>
+      Write the catalogue of calibration parameters as JSON.
   calibration grid <PLAN> --parent <PROFILE> --out <DIR>
+      Generate candidate profiles from a grid plan over a parent profile into a new directory DIR.
   release diff <BASELINE> <CANDIDATE> [--json]
+      Compare two releases: calibration, effective values, authored inputs, engine, formats, provenance and definitions.
+      --json prints the full difference as JSON.
   release build <DIR> --out <OUT> [--calibration <PROFILE>] [--overlay <OVERLAY>]... [--players <N>] [--floors <N>]
       Freeze all six packs into an experimental immutable release directory.
   release inspect <DIR> [--json]
@@ -47,7 +53,29 @@ Commands:
       List every item, place and creature of the tree's world pack the codex leaves unsaid.
 
 Options:
-  -h, --help  Print this help (also accepted after a command)
+  -h, --help  Print this help (also accepted after a command); a bare a2-cardinal prints it too
+
+Examples:
+  a2-cardinal calibration export-default --out target/baseline.json
+  a2-cardinal calibration validate calibration/baseline.json
+  a2-cardinal calibration catalogue --out target/catalogue.json
+  a2-cardinal calibration grid calibration/example-grid.json --parent calibration/baseline.json --out target/candidates
+  a2-cardinal release diff dist/baseline.a2 dist/candidate.a2 --json
+  a2-cardinal release build content --out dist/local.a2 --players 200 --floors 3
+  a2-cardinal release inspect dist/local.a2 --json
+  a2-cardinal release verify dist/local.a2
+  a2-cardinal scene export dist/local.a2 --out target/scenes.json
+  a2-cardinal build content -o target/content/world.pack --overlay experiments/overlay
+  a2-cardinal build-battle content -o target/content/battle.pack --with tests/battle/content
+  a2-cardinal check-bridge content content
+  a2-cardinal build-battle-text content --battle-pack target/content/battle.pack -o target/content/battle-text.pack
+  a2-cardinal build-scenarios tests/battle/scenarios --battle-pack target/content/battle-test.pack -o target/content/scenarios.pack
+  a2-cardinal build-story content --world-pack target/content/world.pack -o target/content/story.pack
+  a2-cardinal story-explain content some-storylet
+  a2-cardinal build-codex content -o target/content/codex.pack
+  a2-cardinal build-telling content -o target/content/telling.pack
+  a2-cardinal telling-gaps content
+  a2-cardinal codex-gaps content
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
@@ -107,7 +135,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         Some(Short('h') | Long("help")) => return Ok(Parsed::Help),
         Some(Value(name)) => name.string()?,
         Some(arg) => return Err(arg.unexpected().into()),
-        None => return Err("missing command; see --help".into()),
+        None => return Ok(Parsed::Help),
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
     if name=="release" || name=="calibration" || name=="scene" {
@@ -182,9 +210,9 @@ fn write(out: &std::path::Path, bytes: Vec<u8>, fingerprint: [u8; 32]) -> Result
 
 fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { #[allow(clippy::print_stdout)] { print!("{HELP}"); } ExitCode::SUCCESS }
+        Ok(Parsed::Help) => { a2_help::print(HELP); ExitCode::SUCCESS }
         Ok(Parsed::Command(cmd)) => match run(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
-        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
+        Err(error) => { eprintln!("error: {error}\n{}", a2_help::hint("a2-cardinal")); ExitCode::from(2) }
     }
 }
 
@@ -378,6 +406,32 @@ mod tests {
     fn layers_keep_their_order() {
         let Cmd::BuildBattle { layers, .. } = command(&["build-battle", "content", "--with", "b", "--with", "a", "-o", "o"]) else { panic!("not build-battle") };
         assert_eq!(layers, [PathBuf::from("b"), PathBuf::from("a")]);
+    }
+
+    #[test]
+    fn every_documented_example_parses_and_every_command_has_one() {
+        use a2_help::contract::{entries, entry_of, examples, undocumented_option};
+        let (entries, shown) = (entries(HELP), examples(HELP, "a2-cardinal"));
+        for example in &shown {
+            let args: Vec<&str> = example.iter().map(String::as_str).collect();
+            assert!(matches!(parsed(&args), Ok(Parsed::Command(_))), "{args:?} does not parse");
+            assert_eq!(undocumented_option(HELP, example), None, "{args:?}");
+        }
+        for name in COMMANDS {
+            assert!(entries.iter().any(|entry| entry.path[0] == name), "{name} is not in the help");
+            if !["release", "calibration", "scene"].contains(&name) { assert!(shown.iter().any(|example| example[0] == name), "{name} has no example"); }
+        }
+        for (family, subcommands) in [("release", &["build", "inspect", "verify", "diff"][..]), ("calibration", &["export-default", "validate", "catalogue", "grid"][..]), ("scene", &["export"][..])] {
+            for subcommand in subcommands {
+                assert!(shown.iter().any(|example| entry_of(&entries, example).is_some_and(|entry| entry.path == [family, subcommand])), "{family} {subcommand} has no example");
+            }
+        }
+    }
+
+    #[test]
+    fn a_bare_invocation_asks_for_the_help() {
+        assert!(matches!(parsed(&[]), Ok(Parsed::Help)));
+        assert!(matches!(parsed(&["release", "--help"]), Ok(Parsed::Help)));
     }
 
     #[test]

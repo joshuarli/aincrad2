@@ -17,6 +17,7 @@ memory-audit = ["a2-sim/memory-audit"]
 allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
 
 [dependencies]
+a2-help.workspace = true
 hashbrown.workspace = true
 mimalloc.workspace = true
 a2-base.workspace = true
