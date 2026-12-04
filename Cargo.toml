@@ -24,6 +24,7 @@ a2-runtime = { path = "crates/runtime" }
 a2-battle = { path = "crates/battle" }
 a2-battle-text = { path = "crates/battle-text" }
 a2-allocation-audit = { path = "crates/allocation-audit" }
+a2-help = { path = "crates/help" }
 
 # simulation-side dependencies (no_std-capable where possible).
 # Keep dependencies for base/content/protocol/sim deliberate; additions require explicit review.

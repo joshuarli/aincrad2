@@ -74,6 +74,7 @@ dependencies = [
  "a2-battle",
  "a2-battle-text",
  "a2-cardinal",
+ "a2-help",
  "blake3",
  "hashbrown",
  "lexopt",
@@ -90,6 +91,7 @@ dependencies = [
  "a2-battle",
  "a2-battle-text",
  "a2-content",
+ "a2-help",
  "a2-model",
  "a2-protocol",
  "a2-release",
@@ -109,6 +111,7 @@ dependencies = [
  "a2-battle",
  "a2-cardinal",
  "a2-content",
+ "a2-help",
  "hashbrown",
  "lexopt",
  "serde",
@@ -129,6 +132,7 @@ dependencies = [
 name = "a2-gateway"
 version = "0.0.0"
 dependencies = [
+ "a2-help",
  "a2-protocol",
  "a2-release",
  "a2-runtime",
@@ -147,6 +151,10 @@ dependencies = [
  "serde_json",
  "smol",
 ]
+
+[[package]]
+name = "a2-help"
+version = "0.0.0"
 
 [[package]]
 name = "a2-model"
@@ -207,6 +215,7 @@ version = "0.0.0"
 dependencies = [
  "a2-base",
  "a2-content",
+ "a2-help",
  "a2-protocol",
  "a2-release",
  "a2-runtime",
@@ -259,6 +268,7 @@ dependencies = [
  "a2-battle-text",
  "a2-cardinal",
  "a2-content",
+ "a2-help",
  "a2-protocol",
  "a2-release",
  "a2-runtime",

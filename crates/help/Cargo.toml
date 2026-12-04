@@ -1,0 +1,10 @@
+[package]
+name = "a2-help"
+description = "Owned-tool help footer and the help-contract checks shared by the aincrad2 commands"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -147,7 +147,8 @@ world declarations have.
 
 ### Commands
 
-Every command takes tree roots, never single files; `a2-cardinal --help` lists them.
+Every command takes tree roots, never single files; `a2-cardinal --help` lists them, each with a description
+and an example (a bare `a2-cardinal` prints it too).
 
 | Command | Does |
 |---|---|

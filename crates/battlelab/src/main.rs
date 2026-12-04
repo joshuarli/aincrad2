@@ -67,7 +67,23 @@ Sources (accepted before or after the command, for every command):
   --text <DIR>       Narration directory [default: content]
 
 Options:
-  -h, --help  Print this help (also accepted after a command)
+  -h, --help  Print this help (also accepted after a command); a bare battlelab prints it too
+
+Examples:
+  battlelab run duel-mirror --seed 7 --recorder full -o target/duel.json
+  battlelab digests --seed 1
+  battlelab sweep duel-mirror --seeds 1..20 --json
+  battlelab narrate duel-mirror --seed 3 --tier full --explain
+  battlelab coverage duel-mirror --seeds 1..20
+  battlelab measure duel-mirror --seeds 1..20 --detail
+  battlelab explain duel-mirror --event 12 --seed 3
+  battlelab html duel-mirror -o target/duel.html --seed 3
+  battlelab trace-diff target/duel.json target/duel-b.json
+  battlelab bench duel-mirror --fights 500
+  battlelab tournament --seeds 20 --only Knacks --json
+  battlelab check --only boss-tail
+  battlelab audit --check --review docs/battle/semantic-review.json
+  battlelab help
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
@@ -164,7 +180,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
-    let Some(name) = name else { return Err("missing command; see --help".into()) };
+    let Some(name) = name else { return Ok(Parsed::Help) };
     let (seed, cell) = (seed.unwrap_or(1), cell.unwrap_or(0));
     let cmd = match name.as_str() {
         "run" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Run { scenario, seed, recorder: recorder_mode.unwrap_or_else(|| "log".to_owned()), cell, out } }
@@ -193,9 +209,9 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
 
 fn main() -> ExitCode {
     match parse(std::env::args_os().skip(1)) {
-        Ok(Parsed::Help) => { print!("{HELP}"); ExitCode::SUCCESS }
+        Ok(Parsed::Help) => { a2_help::print(HELP); ExitCode::SUCCESS }
         Ok(Parsed::Run(cli)) => match run(cli) { Ok(code) => code, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
-        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
+        Err(error) => { eprintln!("error: {error}\n{}", a2_help::hint("battlelab")); ExitCode::from(2) }
     }
 }
 
@@ -363,6 +379,28 @@ mod tests {
         assert_eq!((seeds.as_deref(), json), (Some("1..20"), true));
         let Cmd::Html { out, cell, .. } = cli(&["html", "s", "-o", "x.html", "--cell", "2"]).cmd else { panic!("not html") };
         assert_eq!((out, cell), (PathBuf::from("x.html"), 2));
+    }
+
+    #[test]
+    fn every_documented_example_parses_and_every_command_has_one() {
+        use a2_help::contract::{entries, examples, undocumented_option};
+        let (entries, shown) = (entries(HELP), examples(HELP, "battlelab"));
+        for example in &shown {
+            let args: Vec<&str> = example.iter().map(String::as_str).collect();
+            assert!(matches!(parsed(&args), Ok(_)), "{args:?} does not parse");
+            assert_eq!(undocumented_option(HELP, example), None, "{args:?}");
+        }
+        for name in COMMANDS.iter().chain(&["help"]) {
+            assert!(entries.iter().any(|entry| entry.path == [*name]), "{name} is not in the help");
+            assert!(shown.iter().any(|example| example[0] == *name), "{name} has no example");
+        }
+        assert_eq!(entries.len(), COMMANDS.len() + 1);
+    }
+
+    #[test]
+    fn a_bare_invocation_asks_for_the_help() {
+        assert!(matches!(parsed(&[]), Ok(Parsed::Help)));
+        assert!(matches!(parsed(&["--content", "content"]), Ok(Parsed::Help)));
     }
 
     #[test]

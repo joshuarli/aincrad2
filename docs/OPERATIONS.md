@@ -38,6 +38,20 @@ under a new `runs/run.*` directory; `make history` re-renders the newest run. Fo
 inspection, use `target/iteration/worldlab --help`. The local realm server below is an
 operator interface, not a public service.
 
+## Command-line help
+
+`a2-cardinal`, `a2-cards`, `a2-server`, `a2-gateway`, `battlelab` and `worldlab` follow the same
+help contract. `TOOL --help` (or `-h`, on any command and after any arguments) prints the complete
+reference to standard output and exits 0: usage, every command with its arguments, options and a
+description, the common options, one `Examples:` line per command, and the owned-tool footer
+once at the end (`crates/help/src/lib.rs`, one definition for all six). A bare `TOOL` prints the same
+text and exits 0. Help works offline: it does not open a database, read a run, start a server or write
+a file. A usage error (an unknown command or option, a missing or surplus argument) prints a message
+naming the argument and the `--help` hint to standard error and exits 2; a runtime failure exits 1.
+The help text is a hand-written declaration beside each parser (`a2-server` renders its page from its
+command table), and each crate's `tests/help.rs` runs the built executable against the contract in
+`crates/help/src/contract.rs`; unit tests parse every documented example with the real parser.
+
 `worldlab run` and `worldlab world` accept experimental `--barrier` (parked by
 [D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path): it changes behaviour and is not faster than serial); set `A2_WORKERS` to a
 positive worker budget. Saved mode and pending turns survive restore. Restored worlds use
@@ -81,6 +95,7 @@ varchar, char, name and bytea, query cancellation or Unix sockets.
 docker compose -f crates/server/compose.yaml up -d
 cargo build -p a2-server
 export A2_DATABASE_URL='postgres://aincrad@127.0.0.1:55432/aincrad'
+target/debug/a2-server --help   # every command, its arguments and an example; needs no database
 target/debug/a2-server migrate "$A2_DATABASE_URL"
 target/debug/a2-server init "$A2_DATABASE_URL" local /absolute/path/to/release SEED
 target/debug/a2-server writer "$A2_DATABASE_URL" local
@@ -117,7 +132,8 @@ for the client's scene catalog.
 ## Local gateway and SDK
 
 Pass `SOCKET_PATH` to `serve` to enable the private writer bridge, then start
-`a2-gateway SOCKET_PATH [LOOPBACK_ADDRESS]` in another terminal. The default address is
+`a2-gateway SOCKET_PATH [LOOPBACK_ADDRESS]` in another terminal (`a2-gateway --help` documents it; run
+bare it prints that help and does not serve). The default address is
 `127.0.0.1:8080`. The gateway forwards requests to the existing writer; it does not
 load or advance another simulation. `claim PROFILE ACTOR` binds a profile to an
 uncontrolled seeded actor and its authority generation. Profile ownership is durable

@@ -71,6 +71,7 @@ Disk is finite too. `--metrics-only` still saves every run, with a world snapsho
 |---|---|
 | `crates/base/` | IDs, fixed-point math, time, keyed RNG and calibration |
 | `crates/allocation-audit/` | Opt-in allocation and phase counters |
+| `crates/help/` | Owned-tool help footer and help-contract checks shared by the command-line tools |
 | `crates/content/` | Compiled pack types, loading and fingerprints |
 | `crates/release/` | Immutable release artifacts and build identities |
 | `crates/protocol/` | Controller contract |

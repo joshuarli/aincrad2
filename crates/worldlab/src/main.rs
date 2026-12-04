@@ -82,66 +82,134 @@ Usage: worldlab <COMMAND>
 
 Commands:
   run [RUN OPTIONS]
-  world [RUN OPTIONS]
-  barrier-plan [RUN OPTIONS] [--workers <N,N,...>] [--census]   With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each worker count (default 2,4,8,18); --census instead compares the world before and after each company's work and counts the fields it changed
+      Simulate and print the final world hash. Saves a run directory only when given -o.
+  world [RUN OPTIONS] [--progress] [--no-history]
+      Simulate into a new run directory (-o is required) and write its history page; prints the page's path.
+  barrier-plan [RUN OPTIONS] [--workers <N,N,...>] [--census]
+      With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each
+      worker count (default 2,4,8,18); --census instead compares the world before and after each company's work
+      and counts the fields it changed.
   history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
-                                 Render a saved run; --assets reads style, scripts and markup from DIR; the scoring
-                                 of the decisions the page links to is replayed for it unless --no-decisions
-  motive <RUN> [--frame NAME] [--top N] [--all] [--per-kind] [--no-decisions]
-                                 The digests of why for the most notable events of one frame the page links
-  keep-decisions <RUN>           Replay detailed choice scores and refresh history
+      Render a saved run as its history page; prints the page's path. --assets reads style, scripts and markup
+      from DIR; the scoring of the decisions the page links to is replayed for it unless --no-decisions.
+  motive <RUN> [--frame NAME] [--top N] [--all] [--per-kind] [--no-decisions] [--telling <DIR>]
+      The digests of why for the most notable events of one frame the page links. --frame defaults to acted, --top to 10.
+  keep-decisions <RUN>
+      Replay detailed choice scores, keep them with the run and refresh its history page.
   verify <RUN>
+      Replay a saved run and check that its final hash is the recorded one.
   health <RUN|BATCH> [--json]
+      Read verified saved runs and write health.json: mechanical failures and behavioral review candidates.
   matrix <PLAN.json>
+      Run one baseline per seed and the named candidates of an experiment plan; writes matrix.json with paired effects.
   experiment freeze <PLAN.json> -o <BUNDLE>
+      Freeze identified releases, the consumer executable and a digested experiment request into BUNDLE.
   experiment run <BUNDLE> -o <OUTPUT>
+      Execute a frozen experiment bundle offline into a new directory.
   experiment report <BUNDLE> <OUTPUT>
+      Check retained experiment outputs and rebuild their machine-readable evidence.json.
   session run <SCENARIO.json> --release <PATH> -o <OUTPUT>
+      Run a scripted controller session against a release and archive it.
   session verify <ARCHIVE>
+      Verify an archived session by replaying it against its retained release.
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
+      Serve one controller session over standard input and output for an SDK client, from a new seed or a checkpoint.
   sdk-session-verify <ARCHIVE>
+      Verify an archive an sdk-session wrote.
   summary <RUN>
-  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]  Emit a validated continuation as JSON
+      Print a saved run's headline metrics.
+  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]
+      Emit a validated continuation of a saved run's checkpoint as JSON. --tuning takes only the tuning and curves
+      of the pack at DIR; --raid-trace adds the raid trace; --boss-draws replays N alternate boss draws (64 to 256).
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
+      Replay a saved checkpoint and export a bounded corpus of the agents' decisions; --players samples only those players.
   policy-prefix --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
+      Capture a prefix of at most 720 minutes from a checkpoint's frontier.
   policy-checkpoint --historical <RUN> <day:N|floor:N> <MINUTE> <MINUTE> <FLOOR> <OUTPUT>
+      Capture the frontier state at one checkpoint minute.
   policy-transition --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--boss-draws <N>]
+      Capture exactly 2,880 minutes from a checkpoint and report the frontier and boss counters.
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
+      Score a captured corpus under a release, a variant's tuning, a notice placement or the position alone.
   policy-model --control MAIN-BUNDLE <MANIFEST>
-  policy-co-location --historical <RUN>  Inspect retained day and floor checkpoints without replaying
-  policy-supply --historical <RUN>  Bound daily level supply and inspect retained floor/activity snapshots
+      Fit and report the policy model of a corpus manifest against the frozen main control.
+  policy-identity
+      Print this executable's code identity.
+  policy-co-location --historical <RUN>
+      Inspect retained day and floor checkpoints for co-location without replaying.
+  policy-supply --historical <RUN>
+      Bound daily level supply and inspect retained floor and activity snapshots.
   policy-capture-frontier --historical <RUN> <FLOOR> <NEW-OUTPUT-DIR>
-  time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]  Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning taking only the tuning and curves of the pack at DIR; prints the final hash and each floor whose boss fell in them, saves nothing, and does not require the build that recorded the run
+      Capture a floor's frontier from a saved run into a new directory.
+  time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]
+      Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning
+      taking only the tuning and curves of the pack at DIR. Prints the final hash and each floor whose boss fell
+      in them, saves nothing, and does not require the build that recorded the run.
   stuck <RUN> [--at <DAY>]
+      List the people who are stuck at the end of the run or at a saved day.
   guilds <RUN>
+      List each guild with its members, purse and chronicle.
   weekly <RUN>
-  prose <RUN> [--packet] [--no-render] [--no-decisions] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead; --dump writes each surface as text
-  notable <RUN> [--top <N>] [--explain <EVENT>]   The most notable events of a run with the parts of each score; --explain says why one scored as it did
-  episodes <RUN> [--top <N>] [--telling <DIR>] [--story <DIR>]   How the run groups into scenes and stories: cause coverage by kind, what the bridging edges were needed for, the largest scenes and best stories, every death's counts
+      Print the run's weekly series (money, services, activity) as JSON.
+  prose <RUN> [--packet] [--no-render] [--no-decisions] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]
+      Measure the page's sentences against the prose gate; fails when it is not met. --packet prints the reading
+      packet instead; --dump writes each surface as text.
+  notable <RUN> [--top <N>] [--explain <EVENT>]
+      The most notable events of a run with the parts of each score (default 25); --explain says why one scored as it did.
+  episodes <RUN> [--top <N>] [--telling <DIR>] [--story <DIR>]
+      How the run groups into scenes and stories: cause coverage by kind, the largest scenes (default 10) and
+      best stories, every death's counts.
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
+      One person's biography; --why adds the causes behind it.
   sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
+      Biographies of a seeded sample of living and dead people (5 of each by default).
   player <RUN> <PLAYER> [--at <TIME>]
+      One person's full record as JSON, now or replayed to a time, with the impressions they hold.
   chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>] [--telling <DIR>]
+      Print the chronicle's events, filtered by kind, actor and time.
   item <RUN> <ITEM>
+      One item's record as JSON and the events it took part in.
   fact <RUN> <KIND> <A> [--b <B>]
+      The propagation records of one fact (--b defaults to 0): who learned it, from whom, with what confidence.
   incident <RUN> <KIND> <DOER> [--target <PLAYER>] [--day <N>] [--holder <PLAYER>]
-  packet <RUN> --rule <RULE> -o <DIR> [--other <RUN>] [--top <N>] [--lives <PLAYER,PLAYER,...>]   Reading packets: one text file per chosen event (rules: refusals-naming-impression, refusals-naming-answer, warnings-told), its counterpart in another run, and ordinary lives
+      Who holds an act of KIND laid to DOER, each traced to where the word began.
+  packet <RUN> --rule <RULE> -o <DIR> [--other <RUN>] [--top <N>] [--lives <PLAYER,PLAYER,...>]
+      Reading packets: one text file per chosen event (rules: refusals-naming-impression, refusals-naming-answer,
+      warnings-told), its counterpart in another run, and ordinary lives.
   rel <RUN> <A> <B>
-  stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>] [--story <DIR> [--overlay <OVERLAY>]...]
+      The relation between two people in both directions, the acts they hold of each other and the events they share.
+  stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>] [--cards] [--cut] [--story <DIR> [--overlay <OVERLAY>]...]
+      The stories the run's observer patterns recognised, as JSON; --story tries another content tree's patterns on
+      the finished run, --cards and --cut print the story cards and the cut.
   stories <RUN> why-not <STORYLET> [--bind <VAR>=<PLAYER>]...
-  why <RUN> <EVENT> [--deep] [--roles] [--effects] [--max-hops <N>] [--max-nodes <N>]
+      Why a storylet did not fire, given optional variable bindings.
+  why <RUN> <EVENT> [--deep] [--roles] [--effects] [--max-hops <N>] [--max-nodes <N>] [--telling <DIR>]
+      The causes of an event, walked back through the chronicle; --deep replays for the decision scoring.
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
+      Replay a window with tracing on and print one JSON record per decision.
   exercise [RUN OPTIONS]
+      Run the campaign exercise profile's seeds and check its counters and budgets; writes exercise.json.
   probe [RUN OPTIONS]
+      Run the campaign smoke: the exercise profile's seeds for a short span.
   batch [--seeds <SEEDS>] [--metrics-only|--screen] [RUN OPTIONS]
+      Run several seeds and write their metrics (default seeds 1..3). --metrics-only saves the runs and metrics and
+      skips the review and evaluation; --screen writes only metrics.json and metrics.csv.
   ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
+      Run a baseline and one paired variant for each subsystem disabled.
   sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
+      Run a baseline and one point for each value of a scalar content setting.
   compare <A> <B>
+      Paired effects between two batches over the same seeds, with bootstrap intervals.
   trait-value <BATCH> [--json]
+      What each trait is worth across a batch's runs; --json prints every measured row as data.
   cast <BATCH>
+      The authored cast's outcomes across a batch's runs.
   bench [--players <PLAYERS>] [--content <CONTENT>] [--day-cap <DAYS>] [-o <OUTPUT>]
+      Time seed 42 at each population over every built floor; writes the bench JSON (see Other defaults).
   play --as <PLAYER> [--json] [RUN OPTIONS]
+      Control one character through the text client inside a separate offline run; --json prints the observation as the protocol carries it.
   help
+      Print this help.
 
 RUN OPTIONS (run, world, batch, ablate, sweep and play):
   --seed <SEED>                  [default: 1]
@@ -165,8 +233,72 @@ Other defaults:
   batch --seeds 1..3 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
   bench --players 100,1000 --content content --day-cap 60 -o experiments/bench.json
 
+Build features:
+  Builds with the memory-audit feature also have `audit-memory <RUN>`: replay a run and break down the world's allocated state.
+
 Options:
-  -h, --help  Print this help (also accepted after a command)
+  -h, --help  Print this help (also accepted after a command); a bare worldlab prints it too
+
+Examples:
+  worldlab run --seed 1 --day-cap 90 -o runs/seed-1
+  worldlab world --seed 1 --day-cap 90 --no-history -o runs/seed-1
+  worldlab barrier-plan --seed 1 --day-cap 30 --workers 2,4,8
+  worldlab history runs/seed-1 --no-decisions
+  worldlab motive runs/seed-1 --frame acted --top 10
+  worldlab keep-decisions runs/seed-1
+  worldlab verify runs/seed-1
+  worldlab health batches/screen --json
+  worldlab matrix experiments/tuning-campaign.json
+  worldlab experiment freeze experiments/plan.json -o dist/bundle
+  worldlab experiment run dist/bundle -o runs/experiment
+  worldlab experiment report dist/bundle runs/experiment
+  worldlab session run experiments/session.json --release dist/local.a2 -o runs/session
+  worldlab session verify runs/session
+  worldlab sdk-session --release dist/local.a2 --seed 1 --archive runs/sdk-archive
+  worldlab sdk-session-verify runs/sdk-archive
+  worldlab summary runs/seed-1
+  worldlab diagnose-from runs/seed-1 30 10 --boss-draws 64
+  worldlab policy-capture --control dist/main-control runs/seed-1 day:30 43200 44640 12 target/corpus --players 3,5
+  worldlab policy-prefix --historical runs/seed-1 floor:12 43200 43920 12 target/prefix
+  worldlab policy-checkpoint --historical runs/seed-1 floor:12 43200 43200 12 target/checkpoint
+  worldlab policy-transition --historical runs/seed-1 day:30 43200 46080 12 target/transition --boss-draws 64
+  worldlab policy-eval --historical target/corpus dist/local.a2 --position
+  worldlab policy-model --control dist/main-control target/manifest.json
+  worldlab policy-identity
+  worldlab policy-co-location --historical runs/seed-1
+  worldlab policy-supply --historical runs/seed-1
+  worldlab policy-capture-frontier --historical runs/seed-1 12 target/frontier
+  worldlab time-from runs/seed-1 30 10 --tuning experiments/tuning
+  worldlab stuck runs/seed-1 --at 30
+  worldlab guilds runs/seed-1
+  worldlab weekly runs/seed-1
+  worldlab prose runs/seed-1 --json --no-decisions
+  worldlab notable runs/seed-1 --top 25 --explain 1200
+  worldlab episodes runs/seed-1 --top 10
+  worldlab bio runs/seed-1 0 --why
+  worldlab sample runs/seed-1 --alive 5 --dead 5 --why
+  worldlab player runs/seed-1 0 --at d12
+  worldlab chronicle runs/seed-1 --kind death --from d1 --to d30
+  worldlab item runs/seed-1 17
+  worldlab fact runs/seed-1 sighting 3 --b 0
+  worldlab incident runs/seed-1 theft 4 --target 9
+  worldlab packet runs/seed-1 --rule warnings-told -o target/packets --top 10
+  worldlab rel runs/seed-1 0 1
+  worldlab stories runs/seed-1 --storylet rivals --actor 3
+  worldlab stories runs/seed-1 why-not rivals --bind a=0
+  worldlab why runs/seed-1 1200 --deep --max-hops 6
+  worldlab trace runs/seed-1 --player 0 --from d5 --to d6
+  worldlab exercise
+  worldlab probe
+  worldlab batch --seeds 1..3 --screen --day-cap 60 -o batches/screen
+  worldlab ablate --seeds 1,2,42 --day-cap 200 --only eating,medicine -o experiments/off
+  worldlab sweep population=100..300:100 --seeds 1,2,42 --day-cap 200 -o experiments/number
+  worldlab compare batches/a batches/b
+  worldlab trait-value batches/screen --json
+  worldlab cast batches/screen
+  worldlab bench --players 100,1000 --day-cap 60 -o experiments/bench.json
+  worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
+  worldlab help
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
@@ -306,7 +438,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         Some(Short('h')|Long("help"))=>return Ok(Parsed::Help),
         Some(Value(name))=>name.string()?,
         Some(arg)=>return Err(arg.unexpected().into()),
-        None=>return Err("missing command; see --help".into()),
+        None=>return Ok(Parsed::Help),
     };
     if name=="help" {return Ok(Parsed::Help);}
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
@@ -579,6 +711,8 @@ struct BenchRow {
 
 fn main() -> ExitCode {
     let args:Vec<OsString>=std::env::args_os().skip(1).collect();
+    // These commands read their own arguments, so help is answered for them before they run.
+    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||name.starts_with("sdk-session")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
     match args.first().and_then(|argument|argument.to_str()) {
         Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
@@ -586,9 +720,9 @@ fn main() -> ExitCode {
         _=>{},
     }
     match parse(args) {
-        Ok(Parsed::Help) => { print!("{HELP}"); ExitCode::SUCCESS }
+        Ok(Parsed::Help) => { a2_help::print(HELP); ExitCode::SUCCESS }
         Ok(Parsed::Command(cmd)) => match execute(cmd) { Ok(()) => ExitCode::SUCCESS, Err(error) => { eprintln!("error: {error}"); ExitCode::FAILURE } },
-        Err(error) => { eprintln!("error: {error}"); ExitCode::from(2) }
+        Err(error) => { eprintln!("error: {error}\n{}",a2_help::hint("worldlab")); ExitCode::from(2) }
     }
 }
 
@@ -2626,6 +2760,37 @@ mod tests {
         assert!(error(&["keep-decisions","r","-o","out"]).contains("-o"));
         assert!(matches!(parsed(&["keep-decisions","--help"]).unwrap(),Parsed::Help));
         assert!(HELP.contains("keep-decisions <RUN>"));
+    }
+    /// Commands read by their own modules before `parse` runs; their examples are checked against the documented options only.
+    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-")||command.starts_with("sdk-session") }
+    #[test]
+    fn every_documented_example_parses_and_every_command_has_one() {
+        use a2_help::contract::{entries,entry_of,examples,undocumented_option};
+        let (entries,shown)=(entries(HELP),examples(HELP,"worldlab"));
+        for example in &shown {
+            assert_eq!(undocumented_option(HELP, example),None,"{example:?}");
+            if read_elsewhere(&example[0]) {continue;}
+            let args:Vec<&str>=example.iter().map(String::as_str).collect();
+            #[cfg(feature="authoring")]
+            match parsed(&args) {
+                Ok(Parsed::Command(_))=>{},
+                Ok(Parsed::Help)=>assert_eq!(args,["help"]),
+                Err(error)=>panic!("{args:?} does not parse: {error}"),
+            }
+        }
+        for name in COMMANDS {
+            if cfg!(feature="memory-audit")&&*name=="audit-memory" {continue;}
+            assert!(entries.iter().any(|entry|entry.path[0]==*name),"{name} is not in the help");
+        }
+        for entry in &entries {
+            assert!(shown.iter().any(|example|entry_of(&entries,example).is_some_and(|owner|owner.path==entry.path)),"{} has no example",entry.path.join(" "));
+        }
+        assert!(HELP.contains("`audit-memory <RUN>`"));
+    }
+    #[test]
+    fn a_bare_invocation_asks_for_the_help() {
+        assert!(matches!(parsed(&[]),Ok(Parsed::Help)));
+        assert!(matches!(parsed(&["help"]),Ok(Parsed::Help)));
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

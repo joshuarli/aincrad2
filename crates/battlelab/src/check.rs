@@ -93,7 +93,7 @@ fn dependencies(_: &Lab, _: bool) -> SuiteResult {
     }
     for (krate, allowed) in [
         ("a2-runtime", &["a2-base", "a2-content", "a2-protocol", "a2-sim", "a2-battle", "a2-agent", "serde", "postcard", "blake3"][..]),
-        ("a2-server", &["a2-base", "a2-content", "a2-protocol", "a2-runtime", "a2-release", "a2-sim", "serde", "serde_json", "postcard", "blake3", "postgres-protocol"][..]),
+        ("a2-server", &["a2-base", "a2-content", "a2-help", "a2-protocol", "a2-runtime", "a2-release", "a2-sim", "serde", "serde_json", "postcard", "blake3", "postgres-protocol"][..]),
     ] {
         let direct = graph.dependencies_of(krate)?;
         if direct.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {direct:?}; allowed: {allowed:?}")); }
