@@ -28,8 +28,7 @@ run_privileged() {
 }
 
 install_mold() {
-    if command -v ld.mold >/dev/null 2>&1; then
-        version=$(ld.mold --version)
+    if command -v ld.mold >/dev/null 2>&1 && version=$(ld.mold --version); then
         installed=$(printf '%s\n' "$version" | awk '{print $2}')
         if test "${installed%%.*}" -ge 3; then return; fi
     fi
@@ -42,8 +41,8 @@ install_mold() {
     esac
 
     mold_version=3.0.0
-    release=mold-musl-3.0.0-cfb4aab
-    asset="mold-$mold_version-$mold_arch-linux-musl.tar.gz"
+    release=mold-musl-3.0.0-967cac2
+    asset="mold-$mold_version-$mold_arch-linux-musl.tar.xz"
     archive="$workdir/$asset"
     checksums="$workdir/checksums"
     checksum="$workdir/selected-checksum"
@@ -54,7 +53,7 @@ install_mold() {
         "https://github.com/joshuarli/mold/releases/download/$release/checksums"
     awk -v asset="$asset" '$2 == asset { print; found = 1 } END { if (!found) exit 1 }' "$checksums" >"$checksum"
     (cd "$workdir" && sha256sum -c selected-checksum)
-    tar -xzf "$archive" -C "$workdir"
+    python3 -m tarfile -e "$archive" "$workdir" --filter data
     run_privileged mkdir -p /usr/local
     run_privileged cp -R "$extracted/." /usr/local/
 }
@@ -74,7 +73,7 @@ case "$os" in
         if test "$uid" -ne 0; then sudo=sudo; fi
         run_privileged apt-get update
         run_privileged env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            build-essential ca-certificates curl git make python3
+            build-essential ca-certificates curl git make musl python3
         install_mold
         ;;
     Darwin) ;;
@@ -95,4 +94,3 @@ fi
 
 rustup toolchain install
 cargo fetch --locked
-
