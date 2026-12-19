@@ -18,7 +18,9 @@ frontier result historical. Host load and swap growth ruled out a large run.
 verification on an uncontended Cargo target. The warm quick retry timed out during Cardinal
 after 636 passes. CI timed out during compilation before replay and battle gates.
 
-For F, rerun `fleet/repomod lint --repo joshuarli/aincrad2 --checkout "$A2" --strict`
+Limit F to changes with a concrete build or experiment turnaround benefit.
+Defer general migration, cross-architecture qualification and tooling rewrites.
+When resuming full qualification, rerun `fleet/repomod lint --repo joshuarli/aincrad2 --checkout "$A2" --strict`
 from Stuff (`9e7d3666`, `A2` is this checkout). Reconcile its ordered-collection
 rule with causal ordering before changing collections. Resolve the Buildlib
 classification, registry, owned tool and dependency findings before qualifying
@@ -81,8 +83,8 @@ queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 One integrator owns shared contracts, the workspace and integration. Use independent
 worktrees for disjoint ownership; do not introduce another orchestration framework.
-Milestone 0 establishes the baseline and contracts; F, 1, 2 and 3a can then proceed
-independently as resources permit. Integrate small tested changes early. One shared
+After the milestone 0 baseline, prioritize 1, 2 and 3a. Use F to resolve
+measured feedback costs in those lanes. Integrate small tested changes early. One shared
 worker pool; use small local fixtures by default, large native runs only when they
 answer a named question. No long simulation campaign is a routine merge gate.
 
@@ -157,8 +159,7 @@ prerequisite to learning about later floors.
 Use a small 100-person, 30-day world and ten reproducibly selected biographies,
 including ordinary non-frontliners; inspect a guild and the consequences of a death
 when present. Evaluate coherent intentions, distinct careers, remembered consequences,
-social causality and variety. Reuse worldlab sample/bio/history; no new reporting
-framework. Record representative examples and limitations, not a fabricated scalar
+social causality and variety. Use worldlab `sample` and `bio` for text inspection. Keep the HTML review parked. Record representative examples and limitations, not a fabricated scalar
 story-quality score. Keep the anti-flatness metrics as diagnostic and final targets.
 
 ### Progression gates for integrated candidates
@@ -185,6 +186,10 @@ cloud hardware separately. See the pinned old roadmap for details. A change to a
 product target needs an explicit decision, not a changed benchmark.
 
 ## Fleet adoption
+
+The following describes eventual qualification. During core simulation work,
+select only steps that directly improve build or experiment turnaround.
+Keep the existing release and replay requirements intact.
 
 Follow [fleet policy](https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md)
 and the [fleet creed](https://github.com/laputa-systems/stuff/blob/main/docs/charter.md).
