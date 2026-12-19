@@ -100,12 +100,17 @@ windows still formed raids and none reached the boss.
 On floor 68, seed 68, extend each start from two days to seven without
 resetting. With distributed maps, five, eight and twelve eligible members
 formed 2/13, 2/10 and 0/12 raids by day seven. Only the eight-member guild
-reached the boss. After the first raid broke up, player 4 called a second
-successful muster and won with 2 and 7. None had a pattern warning.
-Leader-only maps produced 0/11. Giving each pair a prior kept meeting
-produced 0/7, or 0/6 with player 4 resting six hours. Those meetings test
-initial trust, not a guild seasoned by years of travel. Membership can
-change during play. Compare disruption against the winning start next.
+reached the boss. Its first trip turned back after a trap. Player 4 called
+the next successful muster and won with 2 and 7 at minute 6505. All three
+spent money on food between day two and the clear. None had a pattern
+warning. Leader-only maps produced 0/11. Giving each pair a prior kept
+meeting produced 0/7. This tests initial trust, not long shared history.
+
+Starting player 4 on six hours of rest instead produced 1/11. The alternate
+raid fled. Players 6 and 0 died and 7 left over cost. Nobody else signed
+afterward. Check whether the surviving members can rebuild on a natural
+frontier. The synthetic charter closes admission after setup. Keep deaths
+and voluntary departures real. Repeated victories remain open.
 
 Natural control at `c5e368a5`, one worker, seed 3, 10,000 players,
 `batch --progression-screen --floors 10 --day-cap 75` cleared day 31

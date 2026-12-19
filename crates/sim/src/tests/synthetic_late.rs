@@ -67,16 +67,36 @@ fn synthetic_late_reserves() {
         for member in (1..size).map(PlayerId) {
             map_floor(&mut world, content, member, boss);
         }
-        week(world.clone(), boss, "guild mapped");
+        let completed = week(world.clone(), boss, "guild mapped");
         if size != 8 { continue; }
-        prior_meetings(&mut world, size);
-        week(world.clone(), boss, "after meetings");
+        assert_guild_victory(&completed, boss, size);
+        let mut disrupted = world.clone();
         let absent = PlayerId(4);
-        let rest = world.apply(absent, Turn { acts: vec![], action: Action::Rest { hours: 6 } });
+        let rest = disrupted.apply(absent, Turn { acts: vec![], action: Action::Rest { hours: 6 } });
         assert_eq!(rest.action_failure, None);
-        assert_eq!(world.players[absent.index()].activity.as_ref().unwrap().ends, SimTime(360));
-        week(world, boss, "after meetings with one resting");
+        assert_eq!(disrupted.players[absent.index()].activity.as_ref().unwrap().ends, SimTime(360));
+        week(disrupted, boss, "guild mapped with one resting");
+        prior_meetings(&mut world, size);
+        week(world, boss, "after meetings");
     }
+}
+
+fn assert_guild_victory(world: &World, boss: BossId, size: u32) {
+    use crate::instrumentation::Stage::*;
+    for stage in [BossMuster, BossRoom, BossAttempt, BossWin] {
+        assert!(world.tallies.boss(boss, stage).passed > 0, "{}", stage.name());
+    }
+    let fight = world.fights.iter().find(|fight| fight.boss == Some(boss)
+        && fight.result == crate::bridge::FightResult::Won).expect("voluntary boss victory");
+    let target = &world.content.bosses[boss.index()];
+    assert_eq!(fight.location, target.location);
+    let raid = fight.raid.expect("raid victory");
+    assert_eq!(world.raids[raid.index()].boss, boss);
+    assert!(world.expeditions_of_raid(raid).any(|trip| Some(trip.id) == fight.expedition
+        && trip.origin != target.location && trip.started < fight.started));
+    assert!(fight.players.iter().filter(|id| id.0 < size).count() >= usize::from(target.raid_min_size));
+    assert!(world.bosses[boss.index()].fallen.is_some());
+    assert_eq!(fight.resolve(&world.battle, a2_battle::Recorder::Off).state_digest, fight.digest);
 }
 
 fn prior_meetings(world: &mut World, size: u32) {
@@ -104,12 +124,29 @@ fn prior_meetings(world: &mut World, size: u32) {
     }
 }
 
-fn week(world: World, boss: BossId, start: &str) {
+fn week(world: World, boss: BossId, start: &str) -> World {
     let mut world = voluntary_raid(world, boss, start);
-    world.run_until(SimTime(7 * 24 * 60));
-    assert_eq!(world.time, SimTime(7 * 24 * 60));
+    let spent = world.players.iter().map(|player| player.larder.tally.spent_food).collect::<Vec<_>>();
+    let end = SimTime(7 * 24 * 60);
+    if world.run_until_floor_falls(end) {
+        for fight in world.fights.iter().filter(|fight| fight.boss == Some(boss)) {
+            for &id in &fight.players {
+                let extra = world.players[id.index()].larder.tally.spent_food - spent[id.index()];
+                eprintln!("{id:?} fought at {:?}, spent {extra} on food from day two to clear", fight.started);
+            }
+        }
+        world.run_until(end);
+    }
+    assert_eq!(world.time, end);
     world.validate_invariants().unwrap();
     report(&world, boss, "day seven");
+    for raid in world.raids.iter().filter(|raid| raid.boss == boss) {
+        for trip in world.expeditions_of_raid(raid.id) {
+            eprintln!("raid {:?} left {:?} with {:?}, ended {:?} {:?}",
+                raid.id, trip.started, trip.members, trip.ended, trip.ending);
+        }
+    }
+    world
 }
 
 fn map_floor(world: &mut World, content: &Content, member: PlayerId, boss: BossId) {
@@ -139,6 +176,11 @@ fn voluntary_raid(mut world: World, boss: BossId, start: &str) -> World {
 fn report(world: &World, boss: BossId, start: &str) {
     use crate::instrumentation::Stage::*;
     eprintln!("{start}, guild {:?}", world.groups[0].members);
+    for entry in &world.groups[0].ledger {
+        if let Some(reason) = entry.reason {
+            eprintln!("{:?} left at {:?} for {reason:?}", entry.who, entry.at);
+        }
+    }
     for stage in [BossDesired, BossCallCandidate, BossCalled, BossSignupCandidate, BossSignup,
         CommitmentCandidate, CommitmentAccepted, BossArrival, BossMuster, MusterBriefing,
         BossRoom, BossAttempt, BossWin] {
