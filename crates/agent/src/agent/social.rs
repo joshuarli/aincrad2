@@ -509,6 +509,8 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         BoundStep::Action(Action::Hunt { hours } | Action::Rest { hours }) | BoundStep::Repeat { action: Action::Hunt { hours } | Action::Rest { hours }, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
         BoundStep::Action(Action::Explore) => u32::from(content.tuning.exploration_minutes(content.locations[view.me.location.index()].kind)),
         BoundStep::Action(Action::Wait { minutes }) => u32::from(*minutes),
+        BoundStep::Attend { commitment } if *commitment == c.id && c.location == Some(view.me.location)
+            && matches!(c.proposal, Proposal::RaidSignup { .. }) => u32::from(content.tuning.max_episode_minutes),
         _ => 0,
     });
     let due = if let Some(owed) = tab_owed(view, c) {
@@ -1642,6 +1644,14 @@ mod tests {
         advance(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &mut intention);
         assert_eq!(intention.step, 1);
         actor.mind.intention = Some(intention);
+        let held = subjective(&actor, &mut content);
+        let view = Deliberation::new(&held, &content);
+        let commitment = &actor.commitments[0];
+        assert!(obligation_score(&view, &content, commitment, 3100).due);
+        let mut other = commitment.clone();
+        other.id = CommitmentId(5);
+        assert!(!obligation_score(&view, &content, &other, 3100).due);
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 120 });
         assert!(!decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. })));
         actor.commitments[0].proposer = participant;
         actor.commitments[0].recipient = participant;

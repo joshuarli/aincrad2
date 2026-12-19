@@ -85,9 +85,20 @@ windows. On 68 with guild maps, players 0 and 4 met caller 2 at minute
 1530. On 95 with the leader map, players 2 and 4 met caller 0 at minute
 780 and received two briefings. Neither raid reached the boss room.
 
-Next inspect the first post-muster decisions in those two windows.
-Preserve recovery, refusal and individual judgment. Voluntary travel,
-boss attempts and sustained supply remain open.
+On 68 the raid travelled together for 15 minutes. Player 4 needed
+recovery and went home at minute 1545, leaving fewer than three. On
+95 player 4 chose a competing plan at muster. Eight further guild-map
+windows on 68 (seeds 1–8) formed raids on seeds 1 and 8. None fought.
+The rejected one-minute board check for fresh local tips lost both
+original musters and exposed an instant gate loop on seed 2. At minute
+1740 a routine errand took the organizer out of the muster town while
+the current attendance step took them back. Accounting for that wait
+resolved the loop. With the board experiment removed, four of 17
+windows still formed raids and none reached the boss.
+
+Next test whether a guild with a shared history can field enough
+volunteers to continue after one turns home. Preserve recovery, refusal
+and individual judgment. Boss attempts and sustained supply remain open.
 
 Use a fresh output path and matching sources for both commands. The sim tests
 and lockfile enter engine identity, so rebuild older packs for this revision.

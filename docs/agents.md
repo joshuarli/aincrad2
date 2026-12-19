@@ -319,6 +319,8 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
   another raid commitment or party membership prevents this initiative. The leader stays for replies
   for at most one episode. A solo volunteer meeting the caller there can also defer a routine trip
   for one episode while awaiting a reply. Recovery and due commitments take precedence.
+  At the muster town, a current attendance step reserves up to one waiting episode for
+  that signup, so a routine errand cannot send the attender away and immediately back.
   Members with positive guild attachment can volunteer for a guildmate's reachable call alongside their
   chosen work. They must be able to contact the caller locally or as a friend, meet the level and nerve
   requirements, have room for a proposal and be free of recovery needs. The caller still decides whether
