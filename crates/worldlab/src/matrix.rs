@@ -255,7 +255,9 @@ mod tests {
         for (a,b) in serial.iter().zip(&parallel) {
             let (JobStatus::Complete {row:a},JobStatus::Complete {row:b})=(&a.status,&b.status) else {panic!("both runs must complete");};
             assert_eq!((&a.final_hash,&a.patterns,&a.invariant_error),(&b.final_hash,&b.patterns,&b.invariant_error));
-            assert!(experiments::paired(std::slice::from_ref(a),std::slice::from_ref(b),false).unwrap().iter().all(|effect|{let value=serde_json::to_value(effect).unwrap();value["difference"]==0&&value["interval"]==serde_json::json!([0,0])}));
+            assert!(experiments::paired(std::slice::from_ref(a),std::slice::from_ref(b),false).unwrap().iter().all(|effect|{let value=serde_json::to_value(effect).unwrap();if value["pairs"]==0 {
+                value["baseline_missing"]==1&&value["variant_missing"]==1&&value.get("difference").is_none()
+            } else {value["difference"]==0&&value["interval"]==serde_json::json!([0,0])}}));
         }
         for name in ["baseline","neutral","without-eating"] {
             let rows:Vec<BatchRow>=serde_json::from_slice(&fs::read(root.join("parallel").join(name).join("metrics.json")).unwrap()).unwrap();assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);

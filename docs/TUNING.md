@@ -336,8 +336,13 @@ target/iteration/worldlab compare batches/base batches/candidate
 ```
 
 `compare` reports paired effects: medians of within-seed differences with deterministic
-bootstrap intervals, over the seeds valid on both sides. Clear-day comparisons omit seeds
-that did not clear on either side, so always show failed clears beside them. Report clear
+bootstrap intervals over seeds valid on both sides. Each metric reports observed
+`pairs` out of `requested_pairs` supplied to the comparison and the counts missing
+on each side (`baseline_missing`, `variant_missing`). For the same floor in
+complete screens these missing clear days count non-clears. With no common
+observations the report omits medians, difference, interval and sensitivity.
+Fewer than three pairs or a zero-width interval give an inconclusive verdict
+(`exceeds_noise: null`), even when the descriptive difference is nonzero. Report clear
 counts and floor durations with deaths, ranks, subsystem benefits, time costs and anomalies.
 When a change touches combat, tune it with `battlelab sweep` on the implicated scenarios
 (the `floor1-*` ones for floor 1), then judge the world with a batch.
