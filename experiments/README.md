@@ -1,17 +1,12 @@
 # Experiments
 
-## Rapid tuning campaign
+## Native experiments
 
-The [roadmap](../docs/roadmap.md) controls current work. The following campaign
-procedure and queue are historical. Do not dispatch the paused hillclimb.
-[D255](../docs/DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents),
-[D254](../docs/DECISIONS.md#d254--run-targeted-experiments-in-parallel) and
-[TUNING](../docs/TUNING.md) governed the campaign. The integrator chooses mechanisms,
-finite experiment budgets, rejection, promotion and direct commits without owner checkpoints.
-[rapid-tuning.json](rapid-tuning.json) is a versioned work queue for the lead and workers,
-**not** a `worldlab matrix` or `worldlab experiment` input. Resolve its unfinished identities,
-owners, useful effects and regression tolerances locally before dispatch. Historical Mac paths
-and external `usr` utilities are provenance, not prerequisites on a fresh cloud host.
+The [roadmap](../docs/roadmap.md) controls current work. Use exact policy replay
+and native continuations. The [old queue](rapid-tuning.json) and its
+[results](rapid-results/) are historical. The retired frontier ranking scripts
+and their tests remain available at `864f76fc:experiments/` to reproduce those
+forecasts. They did not reliably predict which changes improved progression.
 
 [`bench.py`](bench.py) is a standard-library wrapper around the existing native
 `worldlab batch --screen` command. It freezes inputs, plans bounded paired work and retains
