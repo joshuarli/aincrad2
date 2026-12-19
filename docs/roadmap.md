@@ -1,133 +1,181 @@
 # Roadmap
 
-This is the single plan for this repository: all current and future work, and the handoff for resuming it. Campaigns are sections below, and their items interleave in **Sequence**. "Resume the roadmap" means continue from **Status**.
-
 ## Status
 
-- **paused 2026-11-28**: the 10,000-person balance campaign stopped at the 35-floor frontier; `.work/` held no durable artifacts and is deleted. Resume with "resume the roadmap"; first command `make check ci`.
-- Last accepted revision: `c2bc865c6` on `origin/main`; integration green is unverified — six exercise budgets and the separation counter remain red. No gameplay mechanism landed; nothing was merged into `main`.
-- From the folded `handoff.md` (archived on `archive/aincrad2-scratch` at `99d9073f`): the predeclared select-4/8 holdout (gate `4e121d981`, 12 arms, seeds 605–610 both arms plus 601/603 reused, ~19 GB/arm) rejected `campaign/raid-friends-accepted` — frontier 22–25 clears 12 vs 16 control, floors ≤20 slower by at least 5 days in seeds 608/610, 4 of 6 conditions failed. Permanently parked; evidence `experiments/rapid-results/20261113-raid-friends-accepted-select8/`, pushed as `2f31cf972`.
-- The floor-22-vs-23+ asymmetry is a post-hoc observation only — not admissible evidence and not a continuation of that lane. The demand-side utility wall (10,386/16,664 boss-qualification refusals) is the only live direction; it is world-wide and needs owner approval of scope, arm and gate before implementation.
-- Stall characterized as the announce→bind→accept funnel; the caller accept rule was the localized bug. Two arms screened and rejected; stall unresolved.
-- Parked branches, all pushed to `origin` and restored with `git fetch origin && git checkout -b <branch> origin/<branch>`; retry only with new causal evidence and a different mechanism:
-  - `campaign/encounter-supply-spawn` select-2 failed; `campaign/raid-friends-accepted` permanently rejected; `campaign/rapid-expedition-purpose` rejected after paired probes; `campaign/rapid-training-prospective` instrumentation.
-  - `park/ainc9-shared-view` failed its runtime stop rule; `park/ainc9-clear-review` unaccepted perf prototype.
-  - `park/d246-notice-gate` incomplete diagnostic; `park/d246-frontier-company` little shared exploration; `park/d246-material-backoff`/`material-last` identity failure and seed 601 stall; `park/d246-pending-join` seed 606 missed floor 20; `park/d246-pending-party-probe` instrumentation; `park/d246-scout-training` rejected within raw seed spread.
-  - `exp/boss-persist-20`, `exp/comrade-call`, `exp/fall-news`, `exp/signer-passes-call`, `exp/xp-300`, `exp/xp-growth-1100` rejected experiments; `park/winddown-ainc9-*` and `work/ainc9-shared-story` unaccepted prototypes — review their recorded evidence before reuse.
-- No recoverable `.work/` items and no campaign processes. Rebuild order before the first gate: `git clone git@github.com:joshuarli/aincrad2.git && cd aincrad2 && make setup && make check ci && make bench-list && make bench-edit` (first gate); then B1–B3 in **Sequence**.
-- Next: owner decision on demand-side utility wall scope, arm and gate; otherwise the measured campaign answer stands.
+**Reorientation authorized 2026-12-18.** Resume with milestone 0 below, not the old
+hillclimb. The goal remains a persistent, compelling 10,000-person, 100-floor realm.
+First establish feasibility; then calibrate; then qualify. Do not confuse these stages.
+
+The last recorded accepted gameplay baseline is `c2bc865c6`: eight selection seeds
+cleared floor 20 by days 77–84 (mean floor-15–20 clear day 66.2; mean 1,618 deaths).
+The 35-floor stage stalled near floors 22–26. Six exercise budgets and the separation
+counter were red at winddown; current integration is unverified. No new simulation was
+run for this reset. All 100 authored floors link and run in short screens; the shipped
+manifest still contains ten. A natural complete ascent is not demonstrated.
+
+The [previous roadmap at 75bb41811](https://github.com/joshuarli/aincrad2/blob/75bb41811db8bed099c19de56e01c8bb88e0916c/docs/roadmap.md)
+retains the exact rejected arms, seed identities, parked branches, diagnostic commands
+and original qualification procedure. [Experiment evidence](../experiments/rapid-results/)
+and [queue](../experiments/rapid-tuning.json) are historical inputs, not an active work
+queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 ## Sequence
 
-| ID | Campaign | Owned files | Prerequisites | Acceptance command |
-|---|---|---|---|---|
-| B1 | Balance | `experiments/bench.py`, `experiments/README.md`, `docs/worldlab.md` | Reproduce the candidate-without-patch boundary failure | `make bench-edit`, plus positive candidate/control probes in the [queue](../experiments/rapid-tuning.json) |
-| B2 | Balance | `crates/agent/`, `crates/sim/`, experiment evidence | B1; inspect 60941 call 1111955 and prove a production reply and resolver effect | `worldlab policy-transition --historical <saved-run> <checkpoint> <start-minute> <end-minute> <frontier-floor> <output> --boss-draws 64`; six-seed and 15-day paired gates if earned |
-| B3 | Balance | `crates/agent/`, `crates/sim/`, experiment evidence | B2 has no useful native effect; prove ordinary cancellation and consent | The B2 command with matched control and candidate after the same exposure and resolver checks |
-| P1 | Throughput | `crates/worldlab/`, `crates/analysis/`, experiment evidence | Measured bottleneck and shared resource admission; independent of B1–B3 | `make bench-edit` and the named paired workload in [PERF](PERF.md) |
+One integrator owns shared contracts, the workspace and integration. Use independent
+worktrees for disjoint ownership; do not introduce another orchestration framework.
+Milestone 0 establishes the baseline and contracts; F, 1, 2 and 3a can then proceed
+independently as resources permit. Integrate small tested changes early. One shared
+worker pool; use small local fixtures by default, large native runs only when they
+answer a named question. No long simulation campaign is a routine merge gate.
+
+| Milestone | Ownership | Done when |
+|---|---|---|
+| 0 — Baseline and simplification | integrator, xtask, docs | Record exact revision/pack/tool identities; run `make check`, `make quick`, `make ci` with failures separated from new defects; reproduce recorded frontier if capacity permits. Inventory active vs parked tools; delete redundant paths only with replacement evidence. |
+| F — Fleet adoption | build/setup, CI, scripts | Shared fleet tooling and Linux static musl artifacts qualified; migration below. Independent of gameplay changes. |
+| 1 — Cheap experiments | worldlab, analysis, story, experiment runner | Fast progression screen, durable per-seed rows, measured memory and turnaround; full semantic evaluation remains available. |
+| 2 — Sustainable frontier | agent, sim, model | Explain the first blocked transition; prove general coordination behavior and meaningful native progression without special-case floors, privileged truth or forced participation. |
+| 3a — Independent late-floor scenarios | content, battlelab, worldlab fixtures | Deterministic plausible society fixtures around floors 40–50, 65–75 and 90–100 exercise combat, economy, preparation and coordination independently; failures recorded. |
+| 3b — Feasibility | integrator | One natural reproducible 10,000-person ascent from floor 1 to 100 with no easing overlay, invariant failures or manual intervention. Record pace, mortality, careers, performance and any misses; not final acceptance. |
+| 4 — Excellence | integrated lanes | Meet original canonical targets on fresh seeds, plus qualitative life review. |
 
 ## Campaign: 10,000-person balance
 
-### Goal and state
+### 1. Optimize the feedback loop, not individual benchmark numbers
 
-Hillclimb the 35-floor failure around floors 22–26, then earn the 50-, 75- and 100-floor gates. The goal is a verified gameplay improvement at lower total experiment cost, including builds, capture, extraction, scoring, failures and reruns. Continue after rejection; a wave checkpoint does not end the campaign.
+- Separate progression/health screening (clears, deaths, invariant checks, roster
+  funnel, selected career counters) from full history and story evaluation. Explicit
+  metric availability; never label a screen as full evaluation. Keep canonical event
+  retention and replay semantics intact. Use exact replay and native continuations;
+  retired surrogate ranking stays retired.
+- Reuse `experiments/bench.py` frozen identities and per-seed retention until its XSH
+  replacement passes parity. Fix native result loss (AINC-7) in the owning path, not
+  by creating a second scheduler. AINC-8: insufficient pairs are inconclusive.
+- Reassess AINC-9 using the retained candidate and parity oracle. Historical candidate
+  lowered one large diagnostic peak from 14.4 to 6.85 GiB, at a 3.64% median small-run
+  CPU penalty; these were different workloads and do not prove higher throughput.
+  Compare matched large-run RSS, end-to-end latency, and useful seeds per host-hour
+  under identical resource budgets. A modest CPU trade is admissible when throughput
+  materially improves; do not accept semantic regressions or silently omit evidence.
+- Keep diagnostic artifacts only as long as useful; retain compact reproducible
+  identities, results and rejected hypotheses. Prefer checkpoint reuse under exact
+  identity and sparse captures over daily full snapshots. Continue to bound resources.
 
-### Decisions
+### 2. Make collective progression robust
 
-[D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) and [D255](DECISIONS.md#d255--delegate-the-balance-campaign-to-cloud-agents) authorize finite autonomous experiments, integration and promotion. Preserve [D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace), [D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling), determinism, subjective views, ordinary agent rules and [D253](DECISIONS.md#d253--make-one-seed-faster-while-tuning-continues) speed budgets. Do not reopen unchanged rejected arms. Frontier surrogate ranking remains retired; use exact replay, production resolver effects and matched native continuations.
+The known stall is announce → bind → accept; the recorded demand-side utility
+refusals (10,386 / 16,664) are a lead, not proof of the root cause. First reproduce
+the existing B1 candidate/control boundary failure, then inspect B2's seed 60941
+call 1111955 and prove a changed production reply **and** resolver effect. B3's
+ordinary cancellation/consent is a fallback if B2 has no useful native effect.
+Use the pinned previous roadmap and queue for exact commands. These are diagnostic
+leads, not a mandate to keep tuning the same mechanism.
 
-For B1, build both arms from declared source states in isolated empty outputs, pin source and patch identities and build configuration, and probe the actual frozen executables. A checksum alone does not prove behavior. An admitted immutable baseline survives a later origin/main advance; assess integration with newer main separately.
+Investigate existing guilds, persistent intentions and commitments as the means for
+sustained organization: recruiting, replacement after losses, shared preparation,
+knowledge, equipment and expeditions. Start with the smallest mechanism that makes a
+persistent collective goal viable; do not add a guild AI, second world engine, magic
+boss bonus, mandatory attendance or global utility override. Prove exposure and
+hard-gate preservation in focused fixtures, then use matched short native windows.
+Track requests, signatures, attendance, musters, attempts and clears, not acceptance
+alone. Retain adverse relationship evidence and consent. If a hypothesis fails,
+record it and change the hypothesis; stop after the declared finite budget rather
+than running an open-ended hillclimb.
 
-For B2, test a bounded subjective contribution for a qualified applicant completing the organizer's own roster. Keep negative history and all hard consent, level, recovery and commitment rules. Do not lower global thresholds or use hidden truth. Seed 60941 call 1111955 is the exposure witness: level 27 versus held ask 24, score 373 versus 400, two signers and 225 minutes to the meeting. Prove the changed reply and resulting resolver effect before native testing. Measure requests, signatures, attendance, musters, attempts and clears; acceptance alone is insufficient. A counterfactual absence from the old trace is unknown, not proof of impossibility.
+### 3. Decouple late-floor viability from early-floor progression
 
-If B2 fails its useful native effect, B3 lets an organizer abandon an unviable call for a better-supported reachable call through ordinary cancellation and independent consent. Preserve promise consequences and do not transfer signatures automatically.
+Use the existing pack compiler, ladder, battle fixtures, state and checkpoint
+contracts. Create deterministic test-only initial states for representative later
+strata with plausible levels, gear, wallets, knowledge, guilds, survivor counts,
+relationships and resources; validate IDs, provenance and invariants. Exercise
+combat, XP/numeric bounds, purchasing power, resource supply and raid logistics.
+Prefer one reusable fixture constructor and data-driven cases to a new scenario
+engine. Clearly label synthetic starts; they do not establish a canonical ascent.
+Replace synthetic states with real checkpoints as the ascent advances. Keep the
+10/20/35/50/75/100 ladder as integrated regression evidence, not a serialized
+prerequisite to learning about later floors.
 
-### Baseline
+### 4. Qualitative life checks
 
-The recorded 20-floor baseline clears floor 20 on eight selection seeds by days 77–84, mean floor-15–20 clear day 66.2 and 1,618 deaths. Rebuild matching controls if identities do not match. The 35-floor stage remains unpassed. The old exercise has six red performance budgets and a red separation counter; do not call the full gate green.
-
-The shared-view AINC-9 candidate was parity-exact but failed its predeclared 1% investigation stop rule at 2,000 people. Encounter-supply lost a floor on each select-2 seed. Raid-friends-accepted failed four of six select-8 conditions. Retain their negative evidence; no unchanged reruns.
-
-For AINC-7, `experiments/bench.py` freezes paired requests and retains and revalidates completed per-seed screens across interruption and diagnosed retries. Native multi-seed `batch --screen` still loses completed rows if a later seed fails.
-
-### Acceptance
-
-Declare the hypothesis, cohort, inputs, useful effect, regression bounds, horizon, stop rule and finite resource budget before each experiment. Prove exposure on the actual binaries and effective content; use a validated diagnostic or fresh `batch --screen`, not `time-from` alone, to establish deaths and invariants. Compare paired effects and keep non-clears in the denominator. Screen promising mechanisms at the affected stage and run earlier-floor regressions on the integrated candidate. Freeze finalists before disjoint fresh confirmation; never reuse exposed holdouts as fresh evidence.
-
-B2 starts with a matched 60941 exposure pair. If useful, screen 601, 603, 60941, 60951, 60952 and 60953 with matching checkpoints, then the existing 15-day paired gate. Longer checks are earned only after that gate. B3 has the same exposure and bounded native requirements. Use the commands and exact frozen identities in the [experiment recipes](../experiments/README.md#rapid-tuning-campaign) and [work queue](../experiments/rapid-tuning.json).
+Use a small 100-person, 30-day world and ten reproducibly selected biographies,
+including ordinary non-frontliners; inspect a guild and the consequences of a death
+when present. Evaluate coherent intentions, distinct careers, remembered consequences,
+social causality and variety. Reuse worldlab sample/bio/history; no new reporting
+framework. Record representative examples and limitations, not a fabricated scalar
+story-quality score. Keep the anti-flatness metrics as diagnostic and final targets.
 
 ### Progression gates for integrated candidates
 
-[D246](DECISIONS.md#d246--tune-up-to-a-hundred-floors-in-steps)'s stages remain. The early sample counts
-below describe stage checks, not compulsory work for every experimental arm. Tuning completes when
-step 6 passes; final reliability acceptance below still requires fresh seeds. Exhausting one wave is
-not winddown: change the causal hypothesis after two inconclusive probes. D255 delegates all
-implementation and experiment decisions. If a mechanism cannot meet the targets, reject or revise
-that mechanism; preserve a concrete unresolved conflict without weakening the targets, and work on
-the next useful hypothesis. A request to change a game target is separate from routine execution.
-
-| step | floors | days | seeds | gate |
-|---|---|---|---|---|
-| 1 | 10 | 60 and 120 | 8 and 4 | floors 1 to 10 on the D207 curve; at least about 40 deaths a floor |
-| 2 | 20 | 150 | 2 | floor 20 by about day 90; deaths at least the budget pro rata |
-| 3 | 35 | about 200 | 2 | on the curve; deaths at least the budget pro rata; no crash or overflow |
-| 4 | 50 | about 260 | 2 | as step 3 |
-| 5 | 75 | about 450 | 1 | as step 3, later floors slowing toward about 9 days each |
-| 6 | 100 | about 760 | 1 | the last floor falls on day 760 ± 30 with at least about 4,000 dead |
-
+Historical D246 stages remain reference qualification workloads: 10 floors at 60/120
+days, 20 at 150, 35 at about 200, 50 at about 260, 75 at about 450, 100 at about
+760. Preserve earlier-floor regression bounds and predeclare useful effects,
+cohorts, budgets and stop conditions. Small probes do not need to satisfy final
+pacing or mortality; misses are recorded and cannot be called final acceptance.
+Use paired native evidence, retain non-clears in denominators, and freeze finalists
+before disjoint fresh confirmation. Do not reuse holdouts as fresh evidence.
 
 ### Final acceptance: 10,000 players, 100 floors
 
-[D207](DECISIONS.md#d207--clear-aincrad-at-canons-pace) sets the pace. Ten thousand players are a great
-deal of firepower: a front of a few hundred does little but clear floors, so they fall far faster than
-the 500-person stages do. The pace is judged only at 10,000 players.
+Original targets remain: D207 canonical pace (day 760 ± 30 in at least 18 of 20
+fresh seeds; floor 1 median 5–9 days, floor 2 about a week, floors 3–28 three to
+five days each and quickening, later floors averaging about nine days and no floor
+median above 30); a 200–500-person front; D249 at least about 4,000 deaths;
+[anti-flatness](agents.md#13-anti-flatness-metrics) throughout; determinism and
+subjective views; no easing overlay. One full screen under an hour on the recorded
+reference host (~0.45 ms CPU/player-day target), simulation within three quarters of
+host memory with no history-length growth, eight-seed screen overnight. Measure
+cloud hardware separately. See the pinned old roadmap for details. A change to a
+product target needs an explicit decision, not a changed benchmark.
 
-- **The ascent.** Floor 100 falls on day 760 ± 30 (two years and a month) in at least 18 of 20 fresh
-  seeds, with the shipped pack and no easing overlay.
-- **The curve.** Floor 1 takes about a week (median 5 to 9 days) while everyone works things out; floor 2
-  about a week; floors 3 to 28 three to five days each, about four on average and quickening; from floor 29
-  the floors slow gradually, about nine days each on average, with no floor's median over 30 days.
-- **Who clears.** A front of a few hundred players (about 200 to 500) fights most floor bosses.
-- **Who dies.** At least about 4,000 of the 10,000 by the last clear under
-  [D249](DECISIONS.md#d249--deaths-are-a-floor-not-a-ceiling); the earlier 3,000-to-5,000 band is superseded.
-  Mortality is a floor, not a ceiling, and preserving a functioning front must still meet the ascent gate.
-- **Lives stay full.** Every floor's few days are busy: the anti-flatness targets in
-  [agents](agents.md#13-anti-flatness-metrics) hold over the whole ascent.
-- **It runs.** One seed's full ascent screens in under an hour on this host (about 0.45 ms of CPU per
-  player-day, against the recorded 1.44 ms baseline), and its simulation stays within three quarters of the host's
-  memory ([D227](DECISIONS.md#d227--trade-memory-for-simulation-speed)), sized from the host when the run
-  starts and flat in the run's length. An eight-seed screen of the whole ascent then finishes overnight,
-  as many seeds at a time as the host's memory allows. Determinism and the invariants hold
-  throughout. The under-hour wall-time figure belongs to the recorded reference host; a cloud
-  host gets a separately identified measurement track, not an assumed cross-host speed verdict.
+## Fleet adoption
 
-Balance work resumed at 10,000 people ([D228](DECISIONS.md#d228--tune-the-world-at-10000-people-now)); stage B passes and
-stage C, whose 1,500-person front was too small to gather at floor 10, is no longer the gate. Stage B and the later stages
-are defined in [TUNING](TUNING.md), and their status is in [BALANCE](BALANCE.md#open).
+Follow [fleet policy](https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md)
+and the [fleet creed](https://github.com/laputa-systems/stuff/blob/main/docs/charter.md).
+The [project charter](charter.md) is the scope boundary. No fleet compliance claim
+until actual checks and artifacts pass. Do not introduce compatibility layers for
+their own sake.
 
+- Run current repomod/fleet audit; record violations and adopt shared tools, locks
+  and checks rather than creating local substitutes. Rust native artifacts: Linux
+  x86-64 and aarch64 static musl, Apple Silicon local development, no macOS CI gate.
+  Use fleet Buildlib inputs/cache (Kache), pinned musl toolchain and owned tools;
+  qualify Forge on the real workspace and prefer it for release builds once
+  parity and reliability are demonstrated. Crabc is not a prerequisite; adopt via
+  shared fleet qualification when ready. Verify ELF static linkage, execution,
+  replay hashes and artifact identities on both Linux architectures. No glibc
+  fallback presented as compliant.
+- Replace the Ubuntu/apt/rustup bespoke CI bootstrap with shared verified tool
+  acquisition; preserve a working local entrypoint until the new path passes.
+  Add lean Linux CI for correctness with explicit timeouts and cache; expensive
+  population qualification remains manually selected. No publishing side effects.
+- Port active Python experiment orchestration and acceptance scripts to XSH first,
+  with fixture/CLI/error and interruption parity. Move shell and Makefile logic to
+  XSH/Buildlib DAG tasks; keep thin Make/sh bootstrap shims only. Delete obsolete
+  helpers instead of porting them. Defer parked visual tooling until it has a
+  consumer; inventory it rather than hide it. TS tooling migration applies to
+  first-party orchestration, not a rewrite of the parked Phaser application.
+  Use pinned node-build for necessary JS tooling; do not unpark the client.
+- Keep executable contracts for deterministic replay, subjective-view separation,
+  resolver legality, content/numeric validation, persistence and experiment
+  integrity. Prefer existing Rust tests and deterministic fixtures; no new Lean,
+  theorem-prover or proof infrastructure in the critical path. Delete dead
+  documentation/check machinery only after equivalent active coverage or explicit
+  retirement. No large refactors solely to tick a fleet checkbox.
 
-### Needs environment
+## Scope and later
 
-Share one worker pool. Measure effective CPU and memory including cgroup and current use, worker peak and metric extraction; reserve 20% for the host. Reserve 24 GiB for a 35-floor worker until a lower peak is demonstrated. The current native checkpoint evaluator specifies one heavy job, `A2_WORKERS=1`, 22 GiB, zero swap, 20 GiB free disk and 1,800 seconds per window; admit it only when measurements support that allocation. Watch RSS and swap and stop only owned jobs when limits are crossed. Budget and watch builds and extraction too. See [AGENTS](../AGENTS.md#memory) and [experiment recipes](../experiments/README.md#rapid-tuning-campaign).
+Freeze new gameplay systems, graphical client/Phaser migration (AINC-6), SDK,
+history-page features, server expansion, additional story recognition, and Aincrad3.
+Retain existing working features and data. AINC-10/11/12 and other backlog entries
+are not current work unless they block a milestone or a demonstrated correctness
+contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
+deferred context. Archive obsolete campaign prose by reference to Git, not by
+duplicating it. No new formal proof campaign. No new simulation architecture unless
+a measured blocker cannot be resolved with the existing one.
 
-### Execution boundary and non-goals
+## Needs environment
 
-Do not change game targets, hide failed guardrails, count invalid measurements as negative outcomes, or treat infrastructure as a gameplay win. The SDK and history page remain frozen except compatibility and generated protocol types. Use `--screen` for fresh screens; save full runs only for diagnosis. Keep compact measured evidence and rejected mechanisms, and retain controls only under exact identity matches.
-
-### Reference
-
-The prioritized [ticket backlog](../TODO.md) includes [AINC-9](rfc/AINC-9-stream-batch-evaluation.md), [AINC-7](rfc/AINC-7-screen-result-retention.md) and [AINC-12](rfc/AINC-12-bundled-fact-prices.md). [TUNING](TUNING.md), [BALANCE](BALANCE.md), [SCALING](SCALING.md), [PERF](PERF.md), and the [queue](../experiments/rapid-tuning.json) hold technical constraints and experiment records.
-
-### Historical evidence before D254
-
-Earlier tuning evidence and rejected arms remain in `experiments/rapid-results/` and Git history. Review their recorded mechanisms before proposing a different one.
-
-## Later
-
-- AINC-6: migrate the parked Tolbana client to Phaser 4 when the client returns to scope.
-- AINC-7, AINC-8, AINC-10, AINC-11 and AINC-12: address the deferred findings in [TODO](../TODO.md).
-- AINC-9: reconsider bounded batch evaluation only with new causal evidence.
-- Expand the playable realm into wilderness, dungeons and battle presentation after the speed work; see [BACKLOG](BACKLOG.md).
-- Reassess the parked streaming barrier only after its behavior and serial merge cost are addressed; see [SCALING](SCALING.md).
-- Qualify battle tournament, injury and floor-balance findings; see [BACKLOG](BACKLOG.md#battle-findings).
-- Explore the longer-horizon content and depth work in [BACKLOG](BACKLOG.md) and [CONTENT](CONTENT.md#4-open).
+The old 35-floor heavy worker reservation was 24 GiB; measure anew, including
+extraction, and reserve at least 20% of host resources. No swap growth, no
+unbounded job, no unrelated-process termination. A missing toolchain or host
+capacity is unverified work, not a negative gameplay result. See [AGENTS](../AGENTS.md)
+and [PERF](PERF.md) for details.

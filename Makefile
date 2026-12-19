@@ -3,7 +3,7 @@
 
 SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
-.DEFAULT_GOAL := history
+.DEFAULT_GOAL := help
 MAKEFLAGS += --no-print-directory
 
 SEED ?= 1
