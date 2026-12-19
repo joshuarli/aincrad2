@@ -5,7 +5,7 @@ Next: 13
 
 - **Area:** Simulation scaling
 - **Where:** `crates/worldlab/src/main.rs:1554-1567`, `crates/model/src/chronicle.rs:190-215`, `crates/analysis/src/stories.rs:128`, `crates/story/src/recognize.rs:536`
-- **Problem:** Every batch scope, including --screen, unseals the full chronicle before metrics and story recognition. unseal collects owned events while the previous log remains alive; typed_events then constructs another full event representation for the story index. The existing backlog recorded a 3.3 GiB simulation / 8.6 GiB measurement peak for a 10,000-person, 20-floor, 100-day run; those historical measurements were not rerun and the current peak and proposed savings are unproven. The source path still scales its end-of-run working set with all events, limiting long screens even though simulation sealing and the per-batch two-measurement concurrency cap are implemented.
+- **Problem:** Full measurement, including --screen, unseals the full chronicle before metrics and story recognition. unseal collects owned events while the previous log remains alive; typed_events then constructs another full event representation for the story index. The existing backlog recorded a 3.3 GiB simulation / 8.6 GiB measurement peak for a 10,000-person, 20-floor, 100-day run; those historical measurements were not rerun and the current peak and proposed savings are unproven. The source path still scales its end-of-run working set with all events, limiting long screens even though simulation sealing and the per-batch two-measurement concurrency cap are implemented.
 - **Recommendation:** Make batch metrics and story recognition consume ChronicleLog::held segment by segment, retaining only the indices their consumers require and using bounded event lookup where necessary. Do not simply delete unseal while readers still use resident-only iteration, or drop story evidence to meet a memory target. Require identical semantic metrics, stories, event references and final hash against the existing path, then measure the end-of-run RSS and wall time under the shared worker budget before claiming savings.
 - **Fix with:** make-it-fast
 - **Effort:** L
@@ -19,27 +19,6 @@ Next: 13
 - **Recommendation:** When the client returns to scope, choose a supported Phaser 4 release and fix createLayer typing to its actual return/base type without blind casts. Audit moved Phaser.Types, Scale and input APIs; verify tilemap, camera centering/anchor/zoom, wheel/keyboard/pointer input, lighting and texture generation. Keep the migration narrow to compatibility and check typechecking, the production build and local client behavior against the gateway.
 - **Fix with:** correct
 - **Effort:** M
-
-### AINC-7 · P3 · Screen batches lose completed seed measurements when a later seed fails
-
-- **Area:** Experiment reliability
-- **Where:** `crates/worldlab/src/main.rs:1501-1513`, `crates/worldlab/src/main.rs:1528-1542`, `crates/worldlab/src/main.rs:967-1016`, `crates/base/src/native_parallel.rs:33-52`
-- **Problem:** Screen mode supplies output=None, so no seed checkpoints or saved runs exist, and holds every measured BatchRow in memory until the whole kernel succeeds. A seed error propagates before write_batch_metrics, or an interruption before the kernel returns discards earlier completed measurements, forcing expensive multi-seed screens to repeat work. This is a source-traced retention gap, not a broken promise of resumability; after metrics writing begins, a CSV error may still leave complete metrics.json. Failure injection was not run because the review environment has no Rust toolchain.
-- **Recommendation:** Persist the frozen request and requested slots before launch, then atomically publish each completed seed row with an explicit outcome as the job finishes. Preserve failed and unfinished slots and a nonzero exit; publish the existing aggregate files only with an explicit completeness verdict. Reuse release_experiments identity/status and atomic-write conventions. Verify an early completed seed survives a later seed error and termination, and reject reuse under a mismatched identity; automatic resume is a separate choice.
-- **Fix with:** durable-state
-- **Effort:** M
-- **Design:** docs/rfc/AINC-7-screen-result-retention.md
-
-
-### AINC-8 · P3 · A singleton paired sample can be labeled as exceeding noise
-
-- **Area:** Experiment statistics
-- **Where:** `crates/worldlab/src/experiments.rs:73-147`, `crates/worldlab/src/main.rs:1715-1718`, `docs/TUNING.md:287-290`
-- **Problem:** paired filters to values available on both sides and unconditionally derives exceeds_noise from whether the bootstrap interval excludes zero. With one observed difference of -10, every resample is -10, so the displayed 95% interval is [-10,-10] and exceeds_noise is true while the independent pilot estimate says fewer than three pairs is inconclusive. Clear-day filtering is documented and the observed pair count is printed; the defect is the affirmative uncertainty label despite unmeasured seed-population noise, not a claim that the conditional estimand is hidden. This counterexample is derived from source, not an executed Rust reproduction.
-- **Recommendation:** Give the uncertainty verdict an explicit unavailable/inconclusive state for insufficient observations or a degenerate pilot under one policy shared with sensitivity, while retaining the descriptive median difference and observed count. Expose requested/available counts and per-side non-clears so the existing reporting rule can be met without reconstructing coverage; keep missing values distinct from zero. Verify singleton, constant small pilot, one-sided non-clear and no-available-pair cases, without turning the selection screen into an acceptance gate.
-- **Fix with:** correct
-- **Effort:** S
-
 
 ### AINC-10 · P3 · Roster diagnostic can credit a choice against a rival whose steps cannot bind
 
@@ -80,4 +59,3 @@ Next: 13
 - **Recommendation:** Answer each overloaded connection with the existing busy reply (bounded), and count refusals.
 - **Fix with:** lifecycle-concurrency
 - **Effort:** S
-

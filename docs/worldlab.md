@@ -703,8 +703,8 @@ build and the run's final hash.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in both it prints
 the median in A and B, the paired median difference (seed k against seed k; keyed RNG streams make
-that meaningful), a 95% bootstrap interval (1,000 resamples, fixed stream), whether the interval
-excludes zero ("exceeds noise") and the number of pairs. A missing metric stays missing, except
+that meaningful), a 95% bootstrap interval (1,000 resamples, fixed stream, exact for
+constant differences), a noise verdict and pair coverage. A missing metric stays missing, except
 supported sparse instrumentation counts: the row must have `funnel.schema_version=1`,
 `funnel.boss_count` and positive `instrumentation.state_bytes`, the key must name an actual `Stage`
 and `Reason` with explicit global attempts and passes, and a boss ID must be within that row's pack;
@@ -714,10 +714,9 @@ Unlike `ablate` and `sweep`, `compare` keeps timing metrics.
 
 The pair count is metric-specific. Clear times include only seeds that cleared on both sides;
 report per-arm clear/non-clear counts against the requested seeds, as required by [TUNING](TUNING.md#6-compare-and-verify).
-A metric with no available pairs is omitted. The current interval calculation can report a
-singleton or constant small sample as zero-width and "exceeds noise" even when the separate
-pilot estimate is inconclusive ([AINC-8](../TODO.md)). Treat those rows as descriptive effects;
-they do not establish seed-population uncertainty or promote a candidate to acceptance.
+With fewer than three pairs or a zero-width interval, the verdict is
+inconclusive. Otherwise it reports whether the interval excludes zero.
+With no common observations, only coverage and the inconclusive verdict remain.
 
 ### Ablations and scalar sweeps
 

@@ -168,11 +168,9 @@ python3 -B experiments/bench.py run --tier scenario --workload frontier \
 Advance through 2, 4 and 8 paired selection seeds, adding only new seed jobs and retaining
 all requested outcomes. For an expansion, use a new output for just the added seeds and
 record both output identities and the full selection denominator in the experiment ledger.
-Resume does not mutate an existing selection or implicitly combine outputs. Native screen
-mode writes aggregate rows only after its whole batch succeeds. The wrapper bounds that
-loss with one seed per child/output, alternates AB/BA order and validates every reused row.
-It mitigates [AINC-7](../TODO.md) for wrapper-driven screens without repairing the native
-multi-seed engine's retention gap. A new accepted baseline invalidates mismatched old controls.
+Resume preserves the original selection. The wrapper alternates AB/BA order,
+runs one seed per child and validates every reused row. Native [batch screens](../docs/worldlab.md#6-batch-experiments)
+also retain completed rows before aggregate publication.
 Predeclare the smallest useful local effect; stop a mechanism that misses it after one
 bounded correction, or switch hypothesis after two inconclusive probes. Invalid evidence
 is repaired, never scored as a loss. Death-floor or ordinary-rule failures prevent adoption;
@@ -352,10 +350,9 @@ Historical `player --at` queries use bounded clock progression.
 `compare` reports medians over available pairs, the paired median effect and a
 deterministic 95% bootstrap interval. Clear times include only seeds that cleared on
 both sides; report each arm's non-clears and the requested denominator alongside them.
-A singleton or constant small sample can currently print a zero-width interval and
-`exceeds noise: true`; that does not establish seed-population uncertainty or acceptance
-([AINC-8](../TODO.md)). Missing metrics stay missing. Absence of an event category is
-not evidence that an uninstrumented metric is zero.
+Fewer than three observations or a zero-width interval give an inconclusive
+verdict. [Coverage and uncertainty](../docs/TUNING.md#6-compare-and-verify)
+remain separate from acceptance. Missing metrics stay missing.
 
 `evaluation.json` and the pass thresholds (hard gates, emergence, the biography
 review, the ten-seed arithmetic) are specified in
