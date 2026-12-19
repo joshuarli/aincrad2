@@ -661,6 +661,10 @@ cognition.
 Use a new output directory for each batch. Every mode checks invariants and writes
 `metrics.json` and `metrics.csv`. Select at most one mode.
 
+Each seed reports metric extraction time in microseconds on stderr. It includes
+story recognition and fight recollection when enabled. It excludes simulation,
+waiting for a measurement slot, final hashing, invariant checks and output.
+
 | Mode | Measurements | Saved worlds |
 |---|---|---|
 | `--progression-screen` (default) | Progression subset, no story or narration evaluation | None |

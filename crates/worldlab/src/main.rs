@@ -1791,6 +1791,7 @@ impl Drop for MeasuringSlot<'_> {
     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
 }
 fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease,scope:ScreenMetrics)->Result<(BatchRow,String)> {
+    let extraction = Instant::now();
     let (measured,patterns)=match scope {
         ScreenMetrics::Progression=>{
             let mut measured=metrics::measure_progression(&run.world,&run.world.content);
@@ -1810,6 +1811,7 @@ fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRel
             (measured,patterns)
         }
     };
+    eprintln!("seed {seed} metric extraction {} us", extraction.elapsed().as_micros());
     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
     let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
     let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
