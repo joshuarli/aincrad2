@@ -39,10 +39,13 @@ Use `make run` or `world --no-history` for saved diagnostics and inspect
 with text commands such as `summary`, `stuck`, `sample` and `bio`.
 
 For 1, use [progression screens](worldlab.md#6-batch-experiments) for cheap
-native questions. AINC-7 and AINC-8 landed. Compare the full and progression
-paths on a representative matched run before inferring throughput. The tiny
-smoke verified shared values and hashes only. AINC-9 still covers full
-measurement. For 2, [freeze both arms](../experiments/README.md) and prove
+native questions. AINC-7 and AINC-8 landed. Five paired 1,000-player runs
+matched on hash and 1,210 shared values. Median extraction fell from 4.94 s
+to 0.216 s and peak RSS from 361 to 232 MiB. Total CPU savings were within
+shared-host variation. Keep AINC-9 open for full measurement at scale and
+qualify throughput on a quiet host.
+
+For 2, [freeze both arms](../experiments/README.md) and prove
 the changed production turn before any expensive comparison. The B1 boundary
 has CLI fixture coverage. No new balance candidate has native qualification.
 
