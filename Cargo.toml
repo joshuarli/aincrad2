@@ -67,13 +67,10 @@ disallowed_methods = "deny"
 overflow-checks = true
 
 [profile.release]
-overflow-checks = true  # overflow is a bug, never silent wraparound (determinism)
-debug = 1          # symbols for profiling
-codegen-units = 1
+opt-level = 3
 lto = "thin"
-
-# Keep population probes optimized while avoiding whole-program relinking on edits.
-# Acceptance benchmarks continue to use the release profile.
+panic = "abort"
+strip = false
 [profile.iteration]
 inherits = "release"
 opt-level = 2
