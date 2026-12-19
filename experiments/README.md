@@ -9,7 +9,11 @@ and their tests remain available at `864f76fc:experiments/` to reproduce those
 forecasts. They did not reliably predict which changes improved progression.
 
 [`bench.py`](bench.py) is a standard-library wrapper around the existing native
-`worldlab batch --screen` command. It freezes inputs, plans bounded paired work and retains
+`worldlab batch --progression-screen` command. This skips saved worlds, story
+recognition and narration. For full metrics without snapshots, use
+`--full-screen` with plan, check and run. Plans freeze the native flag.
+Summaries reject mixed modes and show unmeasured clear-day differences as
+`null`. The driver freezes inputs, plans bounded paired work and retains
 each requested seed's evidence across interruption. It neither invents balance scores nor
 promotes candidates. The release experiment engine below remains the stronger saved-state
 and release-identity qualification path.

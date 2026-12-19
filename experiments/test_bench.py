@@ -1,6 +1,6 @@
 """Exercise the paired-screen CLI with isolated frozen inputs and real child processes.
 
-The fixture executable implements worldlab's native batch --screen argument and
+The fixture executable implements worldlab's native batch screen arguments and
 output boundary. It does not simulate balance or qualify a worldlab build.
 """
 import contextlib
@@ -45,7 +45,9 @@ if sys.argv[1] in ("policy-identity", "policy-eval"):
 
 parser = argparse.ArgumentParser()
 parser.add_argument("command", choices=["batch"])
-parser.add_argument("--screen", action="store_true", required=True)
+screen = parser.add_mutually_exclusive_group(required=True)
+screen.add_argument("--screen", action="store_true")
+screen.add_argument("--progression-screen", action="store_true")
 for name in ("content", "battle-content", "battle-text", "players", "floors", "day-cap", "seeds", "output"):
     parser.add_argument("--" + name, required=True)
 args = parser.parse_args()
@@ -88,6 +90,28 @@ row = {"seed": seed, "invariant_error": None,
        "elapsed_micros": configuration.get("elapsed_micros", 200000),
        "peak_state_bytes": configuration.get("peak_state_bytes", 2048),
        "patterns": [], "metrics": {"values": values, "unavailable": []}}
+if args.progression_screen:
+    values["screen.progression"] = 1
+    missing = row["metrics"]["unavailable"]
+    missing.extend(["story.recognition_micros", "narration.kept_fights", "narration.summaries_citing"])
+    missing.extend(f"clear_day.floor{floor}" for floor in range(cleared + 1, floors + 1))
+    if cleared:
+        values["clear_day"] = day
+    else:
+        missing.append("clear_day")
+    if mode == "missing-screen-marker":
+        values.pop("screen.progression")
+    elif mode == "story-in-progression":
+        row["patterns"].append("recognized")
+    elif mode == "missing-narration-availability":
+        missing.remove("narration.kept_fights")
+    elif mode == "missing-clear-availability":
+        missing.remove("clear_day.floor1")
+    elif mode == "false-first-clear":
+        missing.remove("clear_day")
+        values["clear_day"] = 0
+elif mode == "progression-in-full":
+    values["screen.progression"] = 1
 if mode == "wrong-seed":
     row["seed"] = seed + 1
 elif mode == "missing-invariant":
@@ -340,7 +364,7 @@ else:
         first = self.calls()
         self.assertEqual(len(first), 1)
         self.assertEqual(first[0], {"workers": "1", "argv": [
-            "batch", "--screen", "--content", str(self.baseline / "content"),
+            "batch", "--progression-screen", "--content", str(self.baseline / "content"),
             "--battle-content", str(self.baseline / "content"), "--battle-text", str(self.baseline / "content"),
             "--players", "6", "--floors", "1", "--day-cap", "2", "--seeds", "1",
             "--output", str(output / "smoke-r1-s1-baseline" / "batch"),
@@ -353,6 +377,8 @@ else:
         self.assertEqual(status, 0, error)
         self.assertEqual((complete["status"], complete["completed_slots"], complete["valid_pairs"]), ("complete", 4, 2))
         self.assertEqual(complete["pending"], [])
+        self.assertEqual(complete["screen_metrics"], "progression")
+        self.assertIsNone(complete["pairs"][0]["candidate_minus_baseline"]["clear_day.floor1"])
         self.assertEqual(complete["issues"], [])
         self.assertTrue(complete["balance"].startswith("not-evaluated"))
         self.assertTrue(complete["performance"].startswith("not-qualified"))
@@ -371,6 +397,26 @@ else:
         status, saved, error = self.invoke(["status", "--output", str(output)])
         self.assertEqual(status, 0, error)
         self.assertEqual(saved, repeated)
+
+    def test_full_screen_status_and_resume_stay_distinct_from_progression(self) -> None:
+        output = self.root / "full"
+        command = self.arguments("run", output) + ["--seeds", "1"]
+        status, report, error = self.invoke(command + ["--full-screen"])
+        self.assertEqual(status, 0, error)
+        self.assertEqual(report["screen_metrics"], "full")
+        self.assertNotIn("clear_day.floor1", report["pairs"][0]["candidate_minus_baseline"])
+        self.assertEqual([call["argv"][1] for call in self.calls()], ["--screen", "--screen"])
+        status, saved, error = self.invoke(["status", "--output", str(output)])
+        self.assertEqual(status, 0, error)
+        self.assertEqual(saved, report)
+        status, _, error = self.invoke(command + ["--resume"])
+        self.assertEqual(status, 2, error)
+        self.assertEqual(len(self.calls()), 2)
+        frozen = self.freeze("fast-only", mode="progression-in-full")
+        status, report, error = self.invoke(self.arguments("run", self.root / "wrong-mode", frozen, frozen)
+                                            + ["--seeds", "1", "--full-screen"])
+        self.assertEqual(status, 2, error)
+        self.assertEqual(report["completed_slots"], 0)
 
     def test_selection_dry_run_and_failed_preflight_launch_nothing(self):
         output = self.root / "must-not-exist"
@@ -446,6 +492,8 @@ else:
             "early-nonterminal": False, "wrong-seed": False, "empty-rows": False,
             "duplicate-rows": False, "missing-invariant": False, "failed-invariant": False,
             "missing-required-metric": False, "contradictory-availability": False,
+            "missing-screen-marker": False, "story-in-progression": False,
+            "missing-narration-availability": False, "missing-clear-availability": False, "false-first-clear": False,
             "corrupt-json": False, "duplicate-json-key": False, "wrong-completion-line": False,
             "contradictory-death": False, "unknown-reason": False,
             "mutated-input": False,

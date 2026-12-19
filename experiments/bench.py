@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Bounded, resumable paired screens over worldlab's native batch --screen command.
+"""Bounded, resumable paired worldlab progression screens.
 
+Use --full-screen for diagnostics that need story and narration measurements.
 Completion is evidence, never a balance-promotion or absolute-speed verdict. The agent
 chooses hypotheses and applies D255; this driver owns inputs, accounting and cleanup.
 """
@@ -19,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 CGROUP_ROOT = Path("/sys/fs/cgroup")
@@ -306,7 +308,8 @@ def make_plan(args):
                 for arm in order:
                     job_id = f"{item['name']}-r{round_number + 1}-s{seed}-{arm}"
                     content = str(Path(arms[arm]["path"]) / "content")
-                    argv = [str(Path(arms[arm]["path"]) / "worldlab"), "batch", "--screen",
+                    argv = [str(Path(arms[arm]["path"]) / "worldlab"), "batch",
+                            "--screen" if args.full_screen else "--progression-screen",
                             "--content", content, "--battle-content", content, "--battle-text", content,
                             "--players", str(item["players"]), "--floors", str(item["floors"]),
                             "--day-cap", str(item["days"]), "--seeds", seed,
@@ -429,6 +432,14 @@ def integer(value, name, minimum=0):
     return value
 
 
+def screen_metrics(argv: list[str]) -> Literal["full", "progression"]:
+    if argv[1:3] == ["batch", "--screen"]:
+        return "full"
+    if argv[1:3] == ["batch", "--progression-screen"]:
+        return "progression"
+    raise ValueError("unknown native screen command in frozen plan")
+
+
 def validate_row(path, job, stdout):
     rows = read_json(path)
     if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
@@ -451,6 +462,20 @@ def validate_row(path, job, stdout):
     unavailable = metrics.get("unavailable")
     if not isinstance(unavailable, list) or any(not isinstance(key, str) for key in unavailable) or set(unavailable) & values.keys():
         raise ValueError("missing or conflicting metric availability")
+    if screen_metrics(job["argv"]) == "progression":
+        if values.get("screen.progression") != 1 or row.get("patterns") != []:
+            raise ValueError("expected a progression screen without story recognition")
+        skipped = {"story.recognition_micros", "narration.kept_fights", "narration.summaries_citing"}
+        if not skipped.issubset(unavailable):
+            raise ValueError("progression screen must mark story and narration metrics unavailable")
+        expected = {f"clear_day.floor{floor}" for floor in range(1, job["floors"] + 1)}
+        reported = {key for key in values.keys() | set(unavailable) if key.startswith("clear_day.floor")}
+        if reported != expected or ("clear_day" not in values and "clear_day" not in unavailable):
+            raise ValueError("progression screen clear-day availability disagrees with requested floors")
+        if values.get("clear_day") != values.get("clear_day.floor1"):
+            raise ValueError("clear_day must match the first floor")
+    elif "screen.progression" in values:
+        raise ValueError("unexpected progression row for a full screen")
     if integer(values.get("players"), "players", 1) != job["players"]:
         raise ValueError("wrong completed population")
     day = integer(values.get("day"), "day")
@@ -643,6 +668,10 @@ def completed(root, job):
 
 def summary(plan):
     root = Path(plan["output"])
+    modes = {screen_metrics(job["argv"]) for job in plan["jobs"]}
+    if len(modes) != 1:
+        raise ValueError("paired jobs must use the same screen metrics")
+    mode = modes.pop()
     observations, issues, pending = {}, [], []
     for job in plan["jobs"]:
         if not (root / job["id"]).exists():
@@ -663,6 +692,8 @@ def summary(plan):
         b, br = candidate
         names = {"deaths", "floors_cleared", "decision_count", "day"} | {
             key for key in a["metrics"]["values"].keys() | b["metrics"]["values"].keys() if key.startswith("clear_day.floor")}
+        if mode == "progression":
+            names.update(key for key in a["metrics"]["unavailable"] if key.startswith("clear_day.floor"))
         effects = {key: b["metrics"]["values"][key] - a["metrics"]["values"][key]
                    if key in a["metrics"]["values"] and key in b["metrics"]["values"] else None for key in sorted(names)}
         pairs.append(dict(workload=workload, round=round_number, seed=seed, candidate_minus_baseline=effects,
@@ -679,7 +710,7 @@ def summary(plan):
     for path in sorted((root / "attempts").glob("*/*/retry.json")):
         attempts.append(dict(slot=path.parent.parent.name, attempt=path.parent.name,
                              diagnosis=read_json(path), result=str(path.parent / "result.json")))
-    return dict(format=1, status="complete" if len(observations) == len(plan["jobs"]) and not issues else "incomplete",
+    return dict(format=1, screen_metrics=mode, status="complete" if len(observations) == len(plan["jobs"]) and not issues else "incomplete",
                 requested_slots=len(plan["jobs"]), completed_slots=len(observations), requested_pairs=len(plan["jobs"]) // 2,
                 valid_pairs=len(pairs), pending=pending, issues=issues, attempts=attempts, pairs=pairs, excluded=plan["excluded"],
                 balance="not-evaluated: apply predeclared local effect, D249, earlier-stage guardrails and fresh confirmation",
@@ -788,6 +819,7 @@ def main(argv=None):
         sub.add_argument("--tier", choices=tuple(TIERS), default="change")
         sub.add_argument("--baseline", type=Path)
         sub.add_argument("--candidate", type=Path)
+        sub.add_argument("--full-screen", action="store_true", help="collect full metrics including stories and narration instead of the progression subset")
         sub.add_argument("--seeds")
         sub.add_argument("--rounds", type=int, default=1)
         sub.add_argument("--timeout-seconds", type=positive)
