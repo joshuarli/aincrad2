@@ -2354,6 +2354,61 @@ mod tests {
         assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Ok(()));
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
+    #[test]
+    fn roster_completion_changes_the_reply_but_healing_still_prevents_attendance() {
+        use a2_protocol::{Act,BeliefSource,BeliefStatus,FactRef,MemoryStatus,RelationshipStatus,TraitStatus};
+        let mut content=native_fixture().content.as_ref().clone();
+        content.bosses[0].raid_min_size=3;
+        content.bosses[0].raid_min_level=24;
+        content.commitment_kinds[0].grace_minutes=60;
+        content.tuning.proposal_threshold=400;
+        let shipped=crate::tests::shipped_pack();
+        content.tuning.persuasion_weight=shipped.tuning.persuasion_weight;
+        content.renown.proposal_weight=shipped.renown.proposal_weight;
+        content.traits.push(TraitDef::axis(TraitId(0),"ambition"));
+        content.facts.push(FactKindDef {id:FactKindId(4),name:"deed".into(),args:vec![FactType::Player,FactType::Deed],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        content.deeds=shipped.deeds.clone();
+        let broken_word=content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let (caller,signer,applicant)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        let proposal=Proposal::RaidSignup {boss:BossId(0)};
+        world.announce_raid(caller,BossId(0),LocationId(0),Window {start:SimTime(225),end:SimTime(585)}).unwrap();
+        world.propose(signer,caller,proposal.clone(),None).unwrap();
+        reply_latest(&mut world,caller);
+        world.propose(applicant,caller,proposal,None).unwrap();
+        world.players[2].activity=Some(Activity {id:EpisodeId(0),action:Action::RestToHeal {hours:6},started:SimTime::ZERO,ends:SimTime(360),attribution:Default::default(),expedition:None});
+
+        let mut view=world.observe(caller);
+        view.mind.traits=vec![TraitStatus {kind:TraitId(0),value:Permille::new(927)}];
+        view.inbox[0].appeal=-2;
+        let message=view.inbox[0].id;
+        view.here.players.iter_mut().find(|peer|peer.player==applicant).unwrap().level=27;
+        view.relationships=vec![RelationshipStatus {player:applicant,trust:-150,affinity:26,reliability:[0,0,0,-150],routine_kept:0,routine_broken:0,presumed:vec![],answers:Default::default(),fights:0,familiarity:Permille::ZERO,respect:0,friend:false,seen:None,dead:false,occupation:None,
+            memories:vec![MemoryStatus {kind:"commitment-broken".into(),event:EventId(0),time:SimTime::ZERO,weight:150,text:"failed to attend".into()}]}];
+        view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(4),a:applicant.0,b:u32::from(broken_word.0)},value:1,confidence:Permille::ONE,retained_confidence:Permille::ONE,evidence:Default::default(),source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});
+        let mut short=view.clone();
+        short.commitments[0].obligations.retain(|duty|duty.player!=signer);
+        assert_eq!(a2_agent::trace(&short,&world.content).proposals[0].utility,373);
+        assert!(a2_agent::decide(&short,&world.content).acts.contains(&Act::Reply {message,accept:false}));
+        content.tuning.withhold_roster=1;
+        content.resolve_runtime().unwrap();
+        assert_eq!(a2_agent::trace(&view,&content).proposals[0].utility,373);
+        assert!(a2_agent::decide(&view,&content).acts.contains(&Act::Reply {message,accept:false}));
+        let turn=a2_agent::decide(&view,&world.content);
+        assert!(turn.acts.contains(&Act::Reply {message,accept:true}),"{:?}",turn.acts);
+        assert_eq!(a2_agent::trace(&view,&world.content).proposals[0].utility,423);
+        assert!(world.apply(caller,turn).act_failures.is_empty());
+        let duty=&world.standing.commitments.get(0).unwrap().obligations[2];
+        assert_eq!(duty.who,applicant);
+        assert_eq!(duty.status,OStatus::Pending);
+        assert!(world.players[2].standing.commitments.contains(&CommitmentId(0)));
+        assert!(world.raids.is_empty());
+        world.time=SimTime(285);
+        world.open_commitment(CommitmentId(0));
+        assert_eq!(world.standing.commitments.get(0).unwrap().obligations[2].status,OStatus::Broken(BreakReason::NoShow));
+        assert!(world.raids.is_empty());
+    }
+
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
 

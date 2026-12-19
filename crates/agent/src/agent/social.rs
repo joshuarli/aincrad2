@@ -332,15 +332,23 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
     // A caller has already committed to the trip. An applicant to that live call
     // adds a recruit, rather than asking the caller to take on another trip.
+    let mut terms = Vec::new();
     let recruit_fit=if let Proposal::RaidSignup {boss}=proposal {
-        view.commitments.iter().any(|call|call.proposer==view.me.id&&call.recipient==view.me.id&&call.proposal==*proposal
+        view.commitments.iter().find(|call|call.proposer==view.me.id&&call.recipient==view.me.id&&call.proposal==*proposal
             && matches!(call.state,CommitmentState::Accepted|CommitmentState::Active)
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
             && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
-            .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&player.raid.is_none()&&player.nerve_band<2))
+            .map(|call| {
+                let boss=&content.bosses[boss.index()];
+                let fits=!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
+                    .is_some_and(|player|u16::from(player.level)>=super::routes::level_asked_of(view,content,boss)&&player.raid.is_none()&&player.nerve_band<2);
+                if fits && content.tuning.withhold_roster==0 && !call.obligations.iter().any(|duty|duty.player==message.from)
+                    && super::roster::signed(view,call)+2==i32::from(boss.raid_min_size) {
+                    terms.push(Reason {reference:ReasonRef::Commitment(call.id),weight:50});
+                }
+                fits
+            })
     } else {None};
-    let mut terms = Vec::new();
     // Only deeds and luck held of the proposer weigh here.
     let (deed,luck)=(content.runtime.fact(FactName::Deed),content.runtime.fact(FactName::Luck));
     for belief in view.beliefs.matching(|kind,_|Some(kind)==deed||Some(kind)==luck).filter(|belief|belief.fact.a==message.from.0) {
@@ -807,6 +815,7 @@ mod tests {
     #[test]
     fn an_applicant_to_ones_own_live_call_is_scored_as_a_recruit() {
         let (mut content,mut actor)=raid_planning_fixture();
+        content.bosses[0].raid_min_size=2;
         content.tuning.proposal_threshold=400;
         content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
         actor.mind.traits.iter_mut().find(|held|held.kind==TraitId(0)).unwrap().value=Permille::new(243);
@@ -829,6 +838,7 @@ mod tests {
     #[test]
     fn an_applicant_whose_nerve_has_gone_is_not_taken_on_as_a_recruit() {
         let (mut content,mut actor)=raid_planning_fixture();
+        content.bosses[0].raid_min_size=2;
         content.tuning.proposal_threshold=400;
         content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
         actor.mind.traits.iter_mut().find(|held|held.kind==TraitId(0)).unwrap().value=Permille::new(243);
