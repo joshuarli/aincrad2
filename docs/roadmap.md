@@ -164,7 +164,7 @@ their own sake.
 ## Scope and later
 
 Freeze new gameplay systems, graphical client/Phaser migration (AINC-6), SDK,
-history-page features, server expansion, additional story recognition, and Aincrad3.
+history-page features, server expansion, additional story recognition, and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
 Retain existing working features and data. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
 contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for

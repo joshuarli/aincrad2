@@ -23,4 +23,5 @@ never manufacture it.
 
 The [vision](VISION.md) owns product detail; the [roadmap](roadmap.md) owns work
 and acceptance. The [fleet creed](https://github.com/laputa-systems/stuff/blob/main/docs/charter.md)
-governs engineering. This charter is not a second roadmap.
+governs engineering. This charter is not a second roadmap. Aincrad3 is a parked
+future Goose PoC, not a second active product or a dependency of Aincrad2.
