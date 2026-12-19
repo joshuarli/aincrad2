@@ -14,6 +14,7 @@ mod release_experiments;
 use release_experiments::screen::{Screen,InvalidState};
 mod json_seed;
 mod session_host;
+#[cfg(feature="sdk")]
 mod sdk_session;
 #[cfg(feature="authoring")]
 mod exercise;
@@ -114,9 +115,9 @@ Commands:
   session verify <ARCHIVE>
       Verify an archived session by replaying it against its retained release.
   sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
-      Serve one controller session over standard input and output for an SDK client, from a new seed or a checkpoint.
+      Serve a controller session over standard input and output from a seed or checkpoint. Requires the sdk feature.
   sdk-session-verify <ARCHIVE>
-      Verify an archive an sdk-session wrote.
+      Verify an SDK session archive. Requires the sdk feature.
   summary <RUN>
       Print a saved run's headline metrics.
   diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]
@@ -718,7 +719,11 @@ fn main() -> ExitCode {
     // These commands read their own arguments, so help is answered for them before they run.
     if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||name.starts_with("sdk-session")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
     match args.first().and_then(|argument|argument.to_str()) {
+        #[cfg(not(feature="sdk"))]
+        Some("sdk-session"|"sdk-session-verify")=>{eprintln!("error: SDK sessions require the sdk feature");return ExitCode::from(2);}
+        #[cfg(feature="sdk")]
         Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        #[cfg(feature="sdk")]
         Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         _=>{},

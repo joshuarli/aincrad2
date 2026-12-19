@@ -193,7 +193,7 @@ demo_database_url="postgres://aincrad@127.0.0.1:$pg_port/aincraddemo"
     --package a2-cardinal \
     --package a2-server \
     --package a2-gateway \
-    --package a2-worldlab >&2
+    --package a2-worldlab --features a2-worldlab/sdk >&2
 )
 
 cardinal="$target_root/iteration/a2-cardinal"

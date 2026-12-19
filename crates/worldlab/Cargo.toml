@@ -12,6 +12,7 @@ path = "src/main.rs"
 
 [features]
 default = ["authoring"]
+sdk = []
 authoring = ["dep:a2-cardinal"]
 memory-audit = ["a2-sim/memory-audit"]
 allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]

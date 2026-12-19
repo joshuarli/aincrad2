@@ -164,6 +164,7 @@ incompatible protocol 426, unavailable writer or capacity 503.
 The Bun SDK provides raw commands, bounded controller runs and helpers over the
 supplied subjective observation. Its [quickstart](../packages/sdk/README.md) and
 [API reference](../packages/sdk/docs/api.md) describe both HTTP and offline use.
+Build worldlab with `--features sdk` for offline SDK commands.
 `worldlab sdk-session --release DIR --seed SEED` starts the framed offline host;
 `--checkpoint FILE` replaces `--seed`. It reads one compact JSON request per line,
 writes one response per line, and advances only on explicit requests. Use
