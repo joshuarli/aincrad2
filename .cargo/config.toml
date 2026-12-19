@@ -4,3 +4,11 @@ xtask = "run --quiet --package xtask --"
 [target.'cfg(target_os = "linux")']
 linker = "cc"
 rustflags = ["-C", "link-arg=-fuse-ld=mold"]
+
+# Explicit fleet artifact targets. Select with cargo --target on a prepared native
+# musl toolchain; do not force a Linux target on Apple Silicon local development.
+[target.x86_64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static,+adx,+aes,+pclmulqdq", "-C", "target-cpu=x86-64-v3", "-C", "link-arg=-fuse-ld=mold"]
+
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static,+aes,+sha2", "-C", "link-arg=-fuse-ld=mold"]
