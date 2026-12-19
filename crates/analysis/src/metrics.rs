@@ -17,6 +17,84 @@ pub struct Metrics {
 /// A world's metrics with no story program read over it: nothing is recognised.
 pub fn measure(world: &World, content: &Content) -> Metrics { measure_recognised(world, content, &Recognised::default()) }
 
+/// Measures the progression subset of [`measure`] for a world and its matching pack.
+/// `clear_day` refers to the first built floor. Missing clear days and undefined
+/// funnel rates are unavailable. Other metric families are omitted.
+///
+/// # Panics
+/// Invalid pack references or counters outside the metric range can panic.
+#[must_use]
+pub fn measure_progression(world:&World,content:&Content)->Metrics {
+    let mut metrics=Metrics::default();
+    progression_state(world,content,&mut metrics.values,&mut metrics.unavailable);
+    clear_days(content,&crate::floors::clears(world,content),&mut metrics.values,&mut metrics.unavailable);
+    missing_floor_days(content,&metrics.values,&mut metrics.unavailable);
+    metrics
+}
+
+fn progression_state(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,unavailable:&mut Vec<String>) {
+    values.insert("players".into(), world.players.len() as i64);
+    values.insert("day".into(), i64::from(world.time.day()));
+    values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);
+    let decisions:i64=world.players.iter().map(|player|i64::from(player.cognition.decisions)).sum();
+    values.insert("decision_count".into(),decisions);
+    for definition in &content.careers {values.insert(format!("career.{}",definition.name),0);}
+    for player in &world.players {
+        if let Some(career) = &player.mind.career {
+            *values.entry(format!("career.{}", world.content.careers[career.index()].name)).or_default() += 1;
+        }
+    }
+    values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
+    values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
+    for stage in a2_sim::instrumentation::Stage::ALL {
+        let counts=world.tallies.count(stage);
+        values.insert(format!("funnel.{}.attempts",stage.name()),i64::try_from(counts.attempts).expect("gate attempts fit metrics"));
+        values.insert(format!("funnel.{}.passed",stage.name()),i64::try_from(counts.passed).expect("gate passes fit metrics"));
+        if counts.attempts>0 {values.insert(format!("funnel.{}.rate_permille",stage.name()),mul_div_wide(i64::try_from(counts.passed).expect("gate passes fit"),1000,i64::try_from(counts.attempts).expect("gate attempts fit")));}else{unavailable.push(format!("funnel.{}.rate_permille",stage.name()));}
+        for (reason,count) in counts.reasons {values.insert(format!("funnel.{}.refused.{}",stage.name(),reason.name()),i64::try_from(count).expect("gate refusals fit metrics"));}
+        for boss in &content.bosses {
+            let counts=world.tallies.boss(boss.id,stage);
+            if counts.attempts==0 {continue;}
+            let prefix=format!("funnel.boss{}.{}",boss.id.0,stage.name());
+            values.insert(format!("{prefix}.attempts"),i64::try_from(counts.attempts).expect("boss attempts fit metrics"));
+            values.insert(format!("{prefix}.passed"),i64::try_from(counts.passed).expect("boss passes fit metrics"));
+            values.insert(format!("{prefix}.rate_permille"),mul_div_wide(i64::try_from(counts.passed).expect("boss passes fit"),1000,i64::try_from(counts.attempts).expect("boss attempts fit")));
+            for (reason,count) in counts.reasons {values.insert(format!("{prefix}.refused.{}",reason.name()),i64::try_from(count).expect("boss refusal count fits"));}
+        }
+    }
+    for boss in &content.bosses {
+        let called=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossCalled).passed;
+        let formed=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossMuster).passed;
+        if called>0 {values.insert(format!("funnel.boss{}.formed_per_called_permille",boss.id.0),mul_div_wide(i64::try_from(formed).expect("formed raids fit"),1000,i64::try_from(called).expect("calls fit")));}else{unavailable.push(format!("funnel.boss{}.formed_per_called_permille",boss.id.0));}
+    }
+    let mut held_items=world.items.iter().filter(|item|item.owner!=a2_sim::ItemOwner::Destroyed).count() as u64;
+    for player in &world.players {held_items+=player.inventory.values().map(|quantity|u64::from(*quantity)).sum::<u64>()+player.larder.pantry.iter().map(|held|u64::from(held.qty)).sum::<u64>();}
+    for dwelling in &world.dwellings {
+        for good in dwelling.store.iter().map(|lot|&lot.good).chain(dwelling.sale.iter().map(|lot|&lot.good)) {
+            held_items+=match good {a2_protocol::Good::Items {qty,..}|a2_protocol::Good::Graded {qty,..}=>u64::from(*qty),_=>0};
+        }
+    }
+    values.insert("funnel.items.held_units".into(),i64::try_from(held_items).expect("held items fit metrics"));
+    values.insert("instrumentation.state_bytes".into(),i64::try_from(world.instrumentation_state_bytes()).expect("instrumentation bytes fit metrics"));
+}
+
+fn clear_days(content:&Content,clears:&[crate::floors::Clear],values:&mut BTreeMap<String,i64>,unavailable:&mut Vec<String>) {
+    values.insert("floors_cleared".into(),clears.len() as i64);
+    for clear in clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
+    if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {
+        values.insert("clear_day".into(),i64::from(first.time.day()));
+    } else {
+        unavailable.push("clear_day".into());
+    }
+}
+
+fn missing_floor_days(content:&Content,values:&BTreeMap<String,i64>,unavailable:&mut Vec<String>) {
+    for floor in &content.floors {
+        let name=format!("clear_day.floor{}",floor.number);
+        if !values.contains_key(&name){unavailable.push(name);}
+    }
+}
+
 /// The low-risk town-stayers result is a population statistic, not an event pattern.
 pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
     let Some(mut stayers)=TownStayers::new(world,content) else {return Vec::new();};
@@ -263,38 +341,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
         ("groups.voluntary_departures",voluntary_departures),
         ("groups.departures",count_kind(a2_content::runtime::ChronicleName::GroupLeft)),
     ] {values.insert(name.into(),i64::try_from(count).expect("group count fits metrics"));}
-    values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
-    values.insert("funnel.boss_count".into(),i64::try_from(content.bosses.len()).expect("boss count fits metrics"));
-    for stage in a2_sim::instrumentation::Stage::ALL {
-        let counts=world.tallies.count(stage);
-        values.insert(format!("funnel.{}.attempts",stage.name()),i64::try_from(counts.attempts).expect("gate attempts fit metrics"));
-        values.insert(format!("funnel.{}.passed",stage.name()),i64::try_from(counts.passed).expect("gate passes fit metrics"));
-        if counts.attempts>0 {values.insert(format!("funnel.{}.rate_permille",stage.name()),mul_div_wide(i64::try_from(counts.passed).expect("gate passes fit"),1000,i64::try_from(counts.attempts).expect("gate attempts fit")));}else{metrics.unavailable.push(format!("funnel.{}.rate_permille",stage.name()));}
-        for (reason,count) in counts.reasons {values.insert(format!("funnel.{}.refused.{}",stage.name(),reason.name()),i64::try_from(count).expect("gate refusals fit metrics"));}
-        for boss in &content.bosses {
-            let counts=world.tallies.boss(boss.id,stage);
-            if counts.attempts==0 {continue;}
-            let prefix=format!("funnel.boss{}.{}",boss.id.0,stage.name());
-            values.insert(format!("{prefix}.attempts"),i64::try_from(counts.attempts).expect("boss attempts fit metrics"));
-            values.insert(format!("{prefix}.passed"),i64::try_from(counts.passed).expect("boss passes fit metrics"));
-            values.insert(format!("{prefix}.rate_permille"),mul_div_wide(i64::try_from(counts.passed).expect("boss passes fit"),1000,i64::try_from(counts.attempts).expect("boss attempts fit")));
-            for (reason,count) in counts.reasons {values.insert(format!("{prefix}.refused.{}",reason.name()),i64::try_from(count).expect("boss refusal count fits"));}
-        }
-    }
-    for boss in &content.bosses {
-        let called=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossCalled).passed;
-        let formed=world.tallies.boss(boss.id,a2_sim::instrumentation::Stage::BossMuster).passed;
-        if called>0 {values.insert(format!("funnel.boss{}.formed_per_called_permille",boss.id.0),mul_div_wide(i64::try_from(formed).expect("formed raids fit"),1000,i64::try_from(called).expect("calls fit")));}else{metrics.unavailable.push(format!("funnel.boss{}.formed_per_called_permille",boss.id.0));}
-    }
-    let mut held_items=world.items.iter().filter(|item|item.owner!=a2_sim::ItemOwner::Destroyed).count() as u64;
-    for player in &world.players {held_items+=player.inventory.values().map(|quantity|u64::from(*quantity)).sum::<u64>()+player.larder.pantry.iter().map(|held|u64::from(held.qty)).sum::<u64>();}
-    for dwelling in &world.dwellings {
-        for good in dwelling.store.iter().map(|lot|&lot.good).chain(dwelling.sale.iter().map(|lot|&lot.good)) {
-            held_items+=match good {a2_protocol::Good::Items {qty,..}|a2_protocol::Good::Graded {qty,..}=>u64::from(*qty),_=>0};
-        }
-    }
-    values.insert("funnel.items.held_units".into(),i64::try_from(held_items).expect("held items fit metrics"));
-    values.insert("instrumentation.state_bytes".into(),i64::try_from(world.instrumentation_state_bytes()).expect("instrumentation bytes fit metrics"));
+    progression_state(world,content,values,&mut metrics.unavailable);
     values.insert("ledger.state_bytes".into(),i64::try_from(world.ledger.state_bytes()).expect("ledger bytes fit metrics"));
     ledger_metrics(world,values);
     let deeds=content.runtime.fact(a2_content::runtime::FactName::Deed);
@@ -312,20 +359,11 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
         let sum: i64=people.iter().map(|(karma,_)|mul_div(i64::from(*karma),i64::from(ceiling),i64::from(content.renown.karma_limit.max(1)))).sum();
         if !people.is_empty() {values.insert(format!("renown.{name}_mean_lean"),mul_div(sum,1,people.len() as i64));}
     }
-    values.insert("players".into(), world.players.len() as i64);
-    values.insert("day".into(), i64::from(world.time.day()));
-    values.insert("deaths".into(), world.players.iter().filter(|player| !player.is_alive()).count() as i64);
     values.insert("wealth_gini_permille".into(), i64::from(gini_permille(&world.players.iter().map(|player| player.wallet).collect::<Vec<_>>())));
     for definition in &content.chronicle_kinds {values.insert(format!("events.{}",definition.name),0);}
     for definition in &content.chronicle_kinds {*values.entry(format!("events.{}",definition.name)).or_default()+=event_counts[definition.id.index()] as i64;}
-    for definition in &content.careers {values.insert(format!("career.{}",definition.name),0);}
     for definition in &content.locations {values.insert(format!("deaths.zone.{}",definition.name),0);}
     for day in 0..=world.time.day() {values.insert(format!("deaths.day.{day}"),0);}
-    for player in &world.players {
-        if let Some(career) = &player.mind.career {
-            *values.entry(format!("career.{}", world.content.careers[career.index()].name)).or_default() += 1;
-        }
-    }
     // Who people are: how many came from each life, how many hold each trait, and how many
     // sheets do not cost what they were built from, which is none in a sound world.
     for definition in &content.backgrounds {values.insert(format!("background.{}",definition.name),0);}
@@ -352,15 +390,11 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     }
     values.insert("cast.alive".into(),cast_alive);
     for (key,count) in event_details {*values.entry(key).or_default()+=count;}
-    // Each floor has its own clear day. `clear_day` is the first built floor's, so a batch
-    // measured when the world had one floor still compares with one that has more.
     #[cfg(test)]
     let clears=if separate_clears {crate::frozen::clears(world,||crate::floors::legacy_read_clears(world,content))} else {crate::frozen::clears(world,||observed_clears.map_or_else(Vec::new,|collector|collector.finish()))};
     #[cfg(not(test))]
     let clears=crate::frozen::clears(world,||observed_clears.map_or_else(Vec::new,|collector|collector.finish()));
-    values.insert("floors_cleared".into(),clears.len() as i64);
-    for clear in &clears {values.insert(format!("clear_day.floor{}",clear.floor),i64::from(clear.time.day()));}
-    if let Some(first)=content.floors.first().and_then(|floor|clears.iter().find(|clear|clear.floor==floor.number)) {values.insert("clear_day".into(),i64::from(first.time.day()));}
+    clear_days(content,&clears,values,&mut metrics.unavailable);
     for floor in &content.floors {values.entry(format!("failed_boss_attempts.floor{}",floor.number)).or_default();}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
     making(world,content,values);
@@ -378,9 +412,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
         }
     }
     values.extend(propagation.hidden_knowledge);
-    let decisions:i64=world.players.iter().map(|player|i64::from(player.cognition.decisions)).sum();
     let switches:i64=world.players.iter().map(|player|i64::from(player.cognition.voluntary_switches)).sum();
-    values.insert("decision_count".into(),decisions);
     let attempts:i64=world.players.iter().map(|player|i64::from(player.cognition.turn_attempts)).sum();
     let rejected:i64=world.players.iter().map(|player|i64::from(player.cognition.rejected_actions)).sum();
     values.insert("turn_attempt_count".into(),attempts);
@@ -630,7 +662,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
     let biography_clears=Some(clears.as_slice());
     leisure(world,content,values,recognised,&significance.map_or_else(Vec::new,|scores|scores.finish()),earned_evidence,biography_clears);
     nerve(world,values,nerve_events);
-    for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
+    for name in ["propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
         "raid_attendance_rate_permille","raider_weapon_plus_p50","normal_encounter_death_rate_permille",
@@ -676,10 +708,7 @@ fn measure_recognised_impl(world:&World,content:&Content,recognised:&Recognised,
         }
         for &stock in a2_base::Stock::ALL {values.insert(format!("stock_held.{}",stock.name()),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.making.stocks[stock.index()])).sum());}
     }
-    for floor in &content.floors {
-        let name=format!("clear_day.floor{}",floor.number);
-        if !values.contains_key(&name){metrics.unavailable.push(name);}
-    }
+    missing_floor_days(content,values,&mut metrics.unavailable);
     for item in content.items.iter().filter(|item|item.kind==a2_content::ItemKind::Material) {
         let name=format!("material_price_spread.{}",item.name);
         if !values.contains_key(&name){metrics.unavailable.push(name);}
@@ -1396,6 +1425,7 @@ mod tests {
     #[test]
     fn each_floor_has_its_own_clear_day_and_the_plain_one_stays_the_first_floors() {
         use a2_base::{SimTime,ids::{BossId,EventId}};
+        use a2_sim::instrumentation::{Reason,Stage};
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;
         // Of the floors the pack is built from the table keeps the first, so that the floor
@@ -1404,7 +1434,18 @@ mod tests {
         let first=content.floors[0].boss.unwrap();let (second,stray)=(BossId(first.0+1),BossId(first.0+2));
         content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
         let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);world.chronicle.clear();
+        let check_screen=|world:&World,full:&Metrics| {
+            let included=|name:&str|matches!(name,"players"|"day"|"deaths"|"decision_count"|"instrumentation.state_bytes"|"floors_cleared"|"clear_day")
+                ||name.starts_with("clear_day.floor")||name.starts_with("career.")||name.starts_with("funnel.");
+            let screen=measure_progression(world,&content);
+            let mut expected=full.clone();
+            expected.values.retain(|name,_|included(name));
+            expected.unavailable.retain(|name|included(name));
+            assert_eq!(screen.values,expected.values);
+            assert_eq!(screen.unavailable,expected.unavailable);
+        };
         let none=measure(&world,&content);
+        check_screen(&world,&none);
         assert_eq!(none.values["floors_cleared"],0);
         assert!(!none.values.contains_key("clear_day"));
         for name in ["clear_day","clear_day.floor1","clear_day.floor2"] {assert!(none.unavailable.iter().any(|missing|missing==name),"{name} could not be measured");}
@@ -1414,12 +1455,18 @@ mod tests {
         // cleared on day 5; two retreats from the second floor's boss, which falls on day 9.
         world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)].into();
         world.time=SimTime(10*1440);
+        world.tallies.note(Stage::BossCalled,Some(first),Ok(()));
+        world.tallies.note(Stage::BossMuster,Some(first),Err(Reason::TooFewPresent));
+        world.players[0].mind.career=Some(a2_base::ids::CareerId(0));
         let both=measure(&world,&content);
+        check_screen(&world,&both);
         assert_eq!((both.values["clear_day"],both.values["clear_day.floor1"],both.values["clear_day.floor2"],both.values["floors_cleared"]),(5,5,9,2));
         assert_eq!((both.values["failed_boss_attempts"],both.values["failed_boss_attempts.floor1"],both.values["failed_boss_attempts.floor2"]),(3,1,2));
         assert!(!both.unavailable.iter().any(|missing|missing.starts_with("clear_day")));
         world.chronicle.truncate(5);
+        world.chronicle.seal(4,|event|event.id==EventId(1));
         let lower=measure(&world,&content);
+        check_screen(&world,&lower);
         assert_eq!((lower.values["clear_day"],lower.values["floors_cleared"]),(5,1));
         assert!(lower.unavailable.iter().any(|missing|missing=="clear_day.floor2")&&!lower.unavailable.iter().any(|missing|missing=="clear_day"));
     }
