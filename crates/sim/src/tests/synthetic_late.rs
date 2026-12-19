@@ -16,26 +16,39 @@ fn synthetic_late_societies() {
     assert_eq!(content.floors.len(), 100);
     for number in [45, 68, 95] {
         eprintln!("synthetic floor {number}");
-        let (mut world, boss) = synthetic_guild(release.packs(), number);
+        let (mut world, boss) = synthetic_guild(release.packs(), number, u64::from(number));
         world.validate_invariants().unwrap();
         let mut restored = World::restore(&world.content, &world.battle, &world.snapshot()).unwrap();
         assert_eq!(restored.hash(), world.hash());
         muster_and_fight(&mut restored, boss);
         restored.validate_invariants().unwrap();
         voluntary_raid(world.clone(), boss, "town");
-        let routes = content.edges.iter().filter(|edge| !content.is_retired(edge.id)
-            && content.runtime.floor_of(edge.from) == number && content.runtime.floor_of(edge.to) == number);
         for member in (0..RAID_SIZE).map(PlayerId) {
-            for edge in routes.clone() {
-                world.chart_way(member, edge);
-            }
-            assert!(world.players[member.index()].map.shows(content.bosses[boss.index()].location));
+            map_floor(&mut world, content, member, boss);
             if member == LEADER {
                 voluntary_raid(world.clone(), boss, "leader mapped");
             }
         }
         voluntary_raid(world, boss, "guild mapped");
     }
+    for seed in 1..=8 {
+        eprintln!("synthetic floor 68 seed {seed}");
+        let (mut world, boss) = synthetic_guild(release.packs(), 68, seed);
+        for member in (0..RAID_SIZE).map(PlayerId) {
+            map_floor(&mut world, content, member, boss);
+        }
+        voluntary_raid(world, boss, "guild mapped");
+    }
+}
+
+fn map_floor(world: &mut World, content: &Content, member: PlayerId, boss: BossId) {
+    let room = content.bosses[boss.index()].location;
+    let floor = content.runtime.floor_of(room);
+    for edge in content.edges.iter().filter(|edge| !content.is_retired(edge.id)
+        && content.runtime.floor_of(edge.from) == floor && content.runtime.floor_of(edge.to) == floor) {
+        world.chart_way(member, edge);
+    }
+    assert!(world.players[member.index()].map.shows(room));
 }
 
 fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
@@ -72,18 +85,19 @@ fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
     let mut attempts = 0;
     for fight in world.fights.iter().filter(|fight| fight.boss == Some(boss)) {
         attempts += 1;
-        eprintln!("fighters {:?} {:?}", fight.players, fight.result);
+        let warned = fight.setup.opening.as_ref().map(|opening| &opening.warned);
+        eprintln!("fighters {:?} {:?} warned {warned:?}", fight.players, fight.result);
     }
     assert_eq!(world.tallies.boss(boss, BossAttempt).passed, attempts);
 }
 
-fn synthetic_guild(packs: &LoadedPacks, number: u8) -> (World, BossId) {
+fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64) -> (World, BossId) {
     let content = packs.content();
     let rung = ladder::rung(number).unwrap();
     let floor = content.floors.iter().find(|f| f.number == number).unwrap();
     let boss = &content.bosses[floor.boss.unwrap().index()];
     assert_eq!(boss.raid_min_level, u16::from(rung.lord_level));
-    let mut world = World::new_shared(content.clone(), packs.battle().clone(), u64::from(number));
+    let mut world = World::new_shared(content.clone(), packs.battle().clone(), seed);
     let opening = Some(Opening { at: SimTime::ZERO, by: None });
     for (state, built) in world.floors.iter_mut().zip(&content.floors) {
         if built.number > number { continue; }
