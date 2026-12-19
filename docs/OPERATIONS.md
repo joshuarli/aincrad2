@@ -387,6 +387,12 @@ window, and no zero-loss guarantee is made.
 
 ## Development loop
 
+From the workspace root, plain Cargo builds select the simulation, content
+compiler and worldlab. Server, gateway, client and SDK work is parked.
+Use explicit packages for isolated checks and `--workspace --all-features`
+for full qualification. A changed workspace manifest changes engine identity.
+Rebuild native releases from the same sources as their consumers.
+
 Cheapest first; each is a subset of the next, and only `make ci` is the gate.
 `make determinism` checks repeatability, not gameplay quality; judge intended behavior
 drift with multi-seed `worldlab batch` and `worldlab compare`. A single seed is only a

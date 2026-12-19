@@ -1,6 +1,11 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "xtask"]
+default-members = [
+    "crates/base", "crates/content", "crates/protocol", "crates/model",
+    "crates/agent", "crates/battle", "crates/sim", "crates/runtime",
+    "crates/cardinal", "crates/analysis", "crates/worldlab",
+]
 
 [workspace.package]
 version = "0.0.0"
