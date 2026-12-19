@@ -1,5 +1,5 @@
 use super::{Digest,RunStatus};
-use crate::{BatchRow,RunOptions,json_seed};
+use crate::{BatchRow,RunOptions,ScreenMetrics,json_seed};
 use a2_worldlab::Result;
 use serde::{Deserialize,Serialize};
 use std::fs;
@@ -16,6 +16,7 @@ impl std::error::Error for InvalidState {}
 #[derive(Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Request {
+    metrics:ScreenMetrics,
     format:u32,
     #[serde(with="json_seed::many")]
     seeds:Vec<u64>,
@@ -36,9 +37,9 @@ struct Record {
     outcome:RunStatus,
 }
 
-pub(crate) struct Screen<'a> {root:&'a Path,digest:Digest,seeds:Vec<u64>}
+pub(crate) struct Screen<'a> {root:&'a Path,digest:Digest,seeds:Vec<u64>,pub(crate) metrics:ScreenMetrics}
 impl<'a> Screen<'a> {
-    pub(crate) fn freeze(root:&'a Path,seeds:&[u64],options:&RunOptions,release:&a2_release::LoadedRelease)->Result<Self> {
+    pub(crate) fn freeze(root:&'a Path,seeds:&[u64],options:&RunOptions,release:&a2_release::LoadedRelease,metrics:ScreenMetrics)->Result<Self> {
         let mut binary=blake3::Hasher::new();
         binary.update_reader(fs::File::open(std::env::current_exe()?)?)?;
         let requested_workers=match std::env::var("A2_WORKERS") {
@@ -47,7 +48,7 @@ impl<'a> Screen<'a> {
             Err(error)=>return Err(error.into()),
         };
         let request=Request {
-            format:1,seeds:seeds.to_vec(),release_id:release.id(),
+            format:1,metrics,seeds:seeds.to_vec(),release_id:release.id(),
             runtime_binary_digest:Digest::from(*binary.finalize().as_bytes()),requested_workers,
             day_cap:options.day_cap,barrier:options.barrier,profile_digest:options.profile_digest,
             seal_after_days:match options.chronicle {ChronicleKeeping::Whole=>None,ChronicleKeeping::Seal {days}=>Some(days)},
@@ -59,7 +60,7 @@ impl<'a> Screen<'a> {
         let digest=super::identity(b"aincrad2-screen-v1\0",&request)?;
         crate::new_output_root(root)?;
         super::write_json(&root.join("request.json"),&serde_json::json!({"digest":digest,"resolved":request}))?;
-        Ok(Self {root,digest,seeds:request.seeds})
+        Ok(Self {root,digest,seeds:request.seeds,metrics:request.metrics})
     }
 
     fn path(&self,seed:u64)->PathBuf {self.root.join(format!("seed-{seed}.json"))}
@@ -106,7 +107,7 @@ mod tests {
     fn failed_and_interrupted_screen_keeps_the_original_denominator() {
         let root=std::env::temp_dir().join(format!("a2-partial-screen-{}",std::process::id()));
         let request=Request {
-            format:1,seeds:vec![u64::MAX,2,3,4],release_id:Digest::of(b"release"),
+            format:1,metrics:ScreenMetrics::Full,seeds:vec![u64::MAX,2,3,4],release_id:Digest::of(b"release"),
             runtime_binary_digest:Digest::of(b"binary"),day_cap:2,seal_after_days:None,barrier:false,profile_digest:None,requested_workers:None,
         };
         let screen=Screen::start(&root,request).unwrap();

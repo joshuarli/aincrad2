@@ -192,9 +192,10 @@ Commands:
       Run the campaign exercise profile's seeds and check its counters and budgets; writes exercise.json.
   probe [RUN OPTIONS]
       Run the campaign smoke: the exercise profile's seeds for a short span.
-  batch [--seeds <SEEDS>] [--metrics-only|--screen] [RUN OPTIONS]
+  batch [--seeds <SEEDS>] [--metrics-only|--screen|--progression-screen] [RUN OPTIONS]
       Run several seeds and write their metrics (default seeds 1..3). --metrics-only saves the runs and metrics and
       skips the review and evaluation; --screen retains per-seed results and metrics without saved runs.
+      --progression-screen keeps only progression, careers and funnel metrics. It skips story and narration evaluation.
   ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
       Run a baseline and one paired variant for each subsystem disabled.
   sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
@@ -480,7 +481,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>scope=batch_scope(scope,BatchScope::MetricsOnly)?,
-            Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen)?,
+            Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen(ScreenMetrics::Full))?,
+            Long("progression-screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen(ScreenMetrics::Progression))?,
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
@@ -1648,17 +1650,20 @@ fn seeds(value:&str)->Result<Vec<u64>> {
 }
 /// How much of a batch is kept: everything, the saved runs and their metrics, or the metrics alone.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-enum BatchScope { Full, MetricsOnly, Screen }
+enum BatchScope { Full, MetricsOnly, Screen(ScreenMetrics) }
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(rename_all="kebab-case")]
+enum ScreenMetrics { Full, Progression }
 fn batch_scope(current:BatchScope,asked:BatchScope)->ParseResult<BatchScope> {
-    if current!=BatchScope::Full&&current!=asked {return Err("--metrics-only and --screen exclude each other".into());}
+    if current!=BatchScope::Full&&current!=asked {return Err("choose only one of --metrics-only, --screen and --progression-screen".into());}
     Ok(asked)
 }
 fn batch(seed_text:&str,options:&RunOptions,scope:BatchScope)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
     let seeds=experiment_seeds(seed_text)?;
     let release=load_input(options)?;
-    let rows=if scope==BatchScope::Screen {
-        let screen=Screen::freeze(root,&seeds,options,&release)?;
+    let rows=if let BatchScope::Screen(metrics)=scope {
+        let screen=Screen::freeze(root,&seeds,options,&release,metrics)?;
         let rows=batch_release_kernel(&seeds,&RunOptions {output:None,..options.clone()},&release,Some(&screen))?;
         screen.complete(&rows)?;
         rows
@@ -1689,7 +1694,7 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
         let run=run_with_release_progress(&per_run,release,false)?;
         let _slot=measuring.take();
-        measure_batch_run(run,seed,release)
+        measure_batch_run(run,seed,release,screen.map_or(ScreenMetrics::Full,|s|s.metrics))
     };
     let operation=|&seed:&u64| {
         let result=measure(seed);
@@ -1714,17 +1719,27 @@ impl MeasuringSlots {
 impl Drop for MeasuringSlot<'_> {
     fn drop(&mut self) { *self.0.free.lock().expect("measuring slots are never poisoned")+=1;self.0.freed.notify_one(); }
 }
-fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease)->Result<(BatchRow,String)> {
-    let narration=release.packs().narration();
-    // A batch row reads the whole chronicle, which the run held sealed.
-    run.world.chronicle.unseal();
-    (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease,scope:ScreenMetrics)->Result<(BatchRow,String)> {
+    let (measured,patterns)=match scope {
+        ScreenMetrics::Progression=>{
+            let mut measured=metrics::measure_progression(&run.world,&run.world.content);
+            measured.values.insert("screen.progression".into(),1);
+            measured.unavailable.extend(["story.recognition_micros","narration.kept_fights","narration.summaries_citing"].map(String::from));
+            (measured,Vec::new())
+        }
+        ScreenMetrics::Full=>{
+            run.world.chronicle.unseal();
+            (run.recognised,run.recognition_micros)=recognise(release.packs().story(),&run.world)?;
+            let mut measured=run_metrics(&run)?;
+            let world=&run.world;
+            let recalled=a2_analysis::fights::recollection(world,&world.content,release.packs().narration()).map_err(|error|format!("seed {seed}: {error}"))?;
+            measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));
+            measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
+            let patterns=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
+            (measured,patterns)
+        }
+    };
     let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
-    let mut measured=run_metrics(&run)?;
-    // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
-    let recalled=a2_analysis::fights::recollection(world,&world.content,narration).map_err(|error|format!("seed {seed}: {error}"))?;
-    measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-    let patterns:Vec<String>=run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect();
     let row=BatchRow{seed,metrics:measured,patterns,elapsed_micros:elapsed,peak_state_bytes:peak,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err()};
     let message=format!("seed {seed}: day {} {} ({} ms)",world.time.day(),world.ended.as_ref().map_or("day cap".into(),|r|format!("{r:?}")),elapsed/1000);
     Ok((row,message))
@@ -2352,12 +2367,35 @@ mod tests {
         assert_eq!(most.load(Ordering::SeqCst),2);
     }
     #[test]
+    fn progression_screen_preserves_sealed_run_identity_and_common_metrics() {
+        let root=std::env::temp_dir().join(format!("a2-progression-screen-{}",std::process::id()));
+        let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let options=|output|RunOptions {content:shipped.clone(),players:Some(6),battle_content:shipped.clone(),
+            battle_text:shipped.clone(),day_cap:4,chronicle:SEALED_RUN,output:Some(output),..RunOptions::default()};
+        let screen=|scope,path:&str| {
+            batch("42",&options(root.join(path)),BatchScope::Screen(scope)).unwrap();
+            read_rows(&root.join(path)).unwrap().pop().unwrap()
+        };
+        let fast=screen(ScreenMetrics::Progression,"fast");
+        let full=screen(ScreenMetrics::Full,"full");
+        assert_eq!(fast.final_hash,full.final_hash);
+        assert_eq!(fast.invariant_error,None);
+        assert_eq!(fast.metrics.values["screen.progression"],1);
+        assert!(fast.metrics.unavailable.iter().any(|name|name=="story.recognition_micros"));
+        for (name,value) in &fast.metrics.values {
+            if name!="screen.progression" {assert_eq!(full.metrics.values.get(name),Some(value),"{name}");}
+        }
+        assert!(!fast.metrics.values.contains_key("narration.kept_fights"));
+        assert!(full.metrics.values.contains_key("narration.kept_fights"));
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
     fn a_screen_measures_what_a_saved_batch_does_and_saves_no_runs() {
         let root=std::env::temp_dir().join(format!("a2-batch-screen-{}",std::process::id()));
         let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let options=|output:PathBuf|RunOptions {seed:1,content:shipped.clone(),players:Some(6),battle_content:shipped.clone(),battle_text:shipped.clone(),day_cap:2,output:Some(output),..RunOptions::default()};
         batch("1,2",&options(root.join("saved")),BatchScope::MetricsOnly).unwrap();
-        batch("1,2",&options(root.join("screen")),BatchScope::Screen).unwrap();
+        batch("1,2",&options(root.join("screen")),BatchScope::Screen(ScreenMetrics::Full)).unwrap();
         assert!(!root.join("screen/s1").exists()&&!root.join("screen/s2").exists());
         let complete:serde_json::Value=serde_json::from_slice(&fs::read(root.join("screen/complete.json")).unwrap()).unwrap();
         assert_eq!(complete["valid"],2);
@@ -2699,7 +2737,10 @@ mod tests {
         let Cmd::Batch {scope,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
         assert_eq!(scope,BatchScope::MetricsOnly);
         let Cmd::Batch {scope,..}=command(&["batch","--screen"]) else {panic!("not batch")};
-        assert_eq!(scope,BatchScope::Screen);
+        assert_eq!(scope,BatchScope::Screen(ScreenMetrics::Full));
+        let Cmd::Batch {scope,..}=command(&["batch","--progression-screen"]) else {panic!("not batch")};
+        assert_eq!(scope,BatchScope::Screen(ScreenMetrics::Progression));
+        assert!(parsed(&["batch","--progression-screen","--screen"]).is_err());
         assert!(parsed(&["batch","--screen","--metrics-only"]).is_err());
     }
     #[test]

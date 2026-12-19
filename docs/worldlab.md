@@ -103,6 +103,10 @@ Run from the campaign Git checkout with an updated `origin/main` ref. Create `MA
 with `experiments/bench.py freeze-main`; the saved run and corpus capture must both use that exact
 executable. Explicit `--historical` can replace `--control MAIN-BUNDLE` for inspection of old
 runs and corpora; it does not certify them as controls.
+The standalone `--control` check reads the current ref. For paired balance
+screens, [freeze both builds](../experiments/README.md) and check both turns
+on a shared corpus before admission. An admitted `bench.py run --resume`
+uses its original frozen pair even after a fetch advances the ref.
 For a tuning arm, only the tuning and curves can differ. `--notice` runs a separate conditional
 comparison: at eligible sampled locations, assume the player read the live posting and recalled
 its time and place at that wake. Regenerate potential signup offers using the production storylet
@@ -659,6 +663,17 @@ equal a saved batch's apart from timings and the observer's share of the allocat
 with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
+
+Use `worldlab batch --progression-screen --seeds 42 --players 12 --day-cap 4 -o batches/first`
+for a small native progression check. It keeps the sealed history, daily and
+final invariant checks and final world hash. It reports players, day, deaths,
+decision count, current careers, clear days, funnel counts and rates, and
+instrumentation size. The request records `metrics` as `progression` or `full`.
+A progression row carries `screen.progression=1`. Its empty pattern list means
+story recognition was skipped. Families outside the subset are unmeasured,
+including fight narration. Missing clear days and undefined rates appear in
+`metrics.unavailable`. Use `--screen` for the full metric set or a saved
+batch for story evidence, replay and review.
 
 Before any screen worker starts, `request.json` freezes the ordered decimal-string seeds,
 release ID (including packs and build inputs), executable digest, day cap, chronicle window,
