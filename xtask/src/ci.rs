@@ -39,11 +39,12 @@ pub fn run(full: bool) -> Result<(), String> {
 }
 
 fn battle_checks(full: bool) -> Result<(), String> {
-    let mut command = Command::new(root().join("target/release/battlelab"));
+    let battlelab = super::release_dir()?.join("battlelab");
+    let mut command = Command::new(&battlelab);
     command.arg("check").current_dir(root());
     if full { command.arg("--full"); }
     let checks = command_stage("battle checks", &mut command);
-    let docs = command_stage("layout", Command::new(root().join("target/release/battlelab"))
+    let docs = command_stage("layout", Command::new(battlelab)
         .args(["check", "--docs"]).current_dir(root()));
     let failures: Vec<_> = [checks, docs].into_iter().filter_map(Result::err).collect();
     if failures.is_empty() { Ok(()) } else { Err(failures.join("\n")) }

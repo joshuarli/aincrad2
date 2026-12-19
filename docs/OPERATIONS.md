@@ -12,6 +12,12 @@ scripts/setup-dev
 make check ci
 ```
 
+On a prepared native Linux musl host, Make selects the explicit Rust host
+target so Cargo builds host proc macros separately from static binaries.
+For direct Cargo commands export `CARGO_BUILD_TARGET=x86_64-unknown-linux-musl`
+or `aarch64-unknown-linux-musl` to match `rustc -vV`. Insert that triple
+between `target/` and the profile in binary paths below.
+
 `scripts/setup-dev` is safe to rerun; `make setup` runs it once `make` exists. On Ubuntu it installs these
 packages with `apt-get`, using `sudo` when not root; it refuses other Linux distributions,
 which need the same packages installed by hand:

@@ -11,6 +11,15 @@ DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
+# A static musl target requires Cargo to build proc macros separately for the host.
+ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history,$(MAKECMDGOALS)),)
+MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
+ifneq ($(MUSL_HOST),)
+export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
+endif
+endif
+ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
+
 .PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
         content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
         mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build \
@@ -82,7 +91,7 @@ probe: ## Fast three-seed, 60-day campaign smoke
 		rmdir "$$probe_dir"; \
 		probe_source=$$(mktemp -d batches/probe-source.XXXXXX); \
 		cp -R content "$$probe_source/content"; \
-		cp target/iteration/worldlab "$$probe_source/worldlab"; \
+		cp "$(ITERATION_BIN)/worldlab" "$$probe_source/worldlab"; \
 		status=0; \
 		"$$probe_source/worldlab" probe --content "$$probe_source/content" -o "$$probe_dir" || status=$$?; \
 		if test -d "$$probe_dir"; then mv "$$probe_source/content" "$$probe_source/worldlab" "$$probe_dir/"; rmdir "$$probe_source"; fi; \
@@ -94,7 +103,7 @@ exercise: ## Three-seed campaign gate: named counters and the performance budget
 	@exercise_dir=$$(mktemp -d batches/exercise.XXXXXX); \
 		rmdir "$$exercise_dir"; \
 		exercise_binary=$$(mktemp batches/exercise-worldlab.XXXXXX); \
-		cp target/iteration/worldlab "$$exercise_binary"; chmod +x "$$exercise_binary"; \
+		cp "$(ITERATION_BIN)/worldlab" "$$exercise_binary"; chmod +x "$$exercise_binary"; \
 		status=0; "$$exercise_binary" exercise -o "$$exercise_dir" || status=$$?; \
 		if test -d "$$exercise_dir"; then mv "$$exercise_binary" "$$exercise_dir/worldlab"; else rm "$$exercise_binary"; fi; \
 		exit $$status
@@ -105,7 +114,7 @@ refs: ## Reference runs for lanes (seeds 1, 3, 5): runs/refN/{r1,r3,r5} and the 
 # ── builds ────────────────────────────────────────────────────────────────────
 release: ## Freeze all six packs into an immutable artifact (RELEASE_OUT=dir, PLAYERS=n, FLOORS=n)
 	cargo build --profile iteration -p a2-cardinal
-	target/iteration/a2-cardinal release build content --out "$(RELEASE_OUT)" $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),)
+	"$(ITERATION_BIN)/a2-cardinal" release build content --out "$(RELEASE_OUT)" $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),)
 
 # ── Tolbana MVP ───────────────────────────────────────────────────────────────
 mvp-release: ## Freeze the 20-person Tolbana MVP release under target/mvp/releases/
@@ -183,7 +192,7 @@ run: ## Write campaign history and a profile (RELEASE=dir or source exercise; SE
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
 		rmdir "$$run_dir"; \
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
-		cp target/iteration/worldlab "$$run_source/worldlab"; \
+		cp "$(ITERATION_BIN)/worldlab" "$$run_source/worldlab"; \
 		scripts/sample-run.sh "$$run_source/samples.txt" "$$run_source/worldlab" world $(if $(RELEASE),--release "$(RELEASE)",--profile exercise --content content) --progress --no-history --seed $(SEED) --day-cap $(DAYS) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) -o "$$run_dir"; \
 		"$$run_source/worldlab" history "$$run_dir" --no-decisions >/dev/null; \
 		if test -f "$$run_source/samples.txt"; then mv "$$run_source/samples.txt" "$$run_dir/profile-samples.txt"; fi; \
@@ -198,7 +207,7 @@ run: ## Write campaign history and a profile (RELEASE=dir or source exercise; SE
 # build would recompile on every style or template edit, which is what this avoids.
 history: ## Re-render the newest run (or RUN=dir) from the report's files on disk, with no rebuild
 	@set -eu; \
-		bin=target/iteration/worldlab; \
+		bin="$(ITERATION_BIN)/worldlab"; \
 		test -x "$$bin" || { echo "no $$bin: run 'make run' once first" >&2; exit 1; }; \
 		run_dir="$(RUN)"; \
 		if test -z "$$run_dir"; then run_dir=$$(ls -dt runs/run.*/ 2>/dev/null | head -n 1); fi; \

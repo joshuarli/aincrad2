@@ -183,10 +183,20 @@ fn build_tools() -> Result<(), String> {
         .current_dir(&root))
 }
 
+fn release_dir() -> Result<PathBuf, String> {
+    let xtask = std::env::current_exe().map_err(|error| error.to_string())?;
+    release_dir_for(&xtask)
+}
+
+fn release_dir_for(xtask: &Path) -> Result<PathBuf, String> {
+    xtask.ancestors().nth(2).map(|dir| dir.join("release"))
+        .ok_or_else(|| format!("missing Cargo profile directory for {}", xtask.display()))
+}
+
 fn determinism_runs(worker_limit: usize) -> Result<(), String> {
-    let root = root();
-    let worldlab = root.join("target/release/worldlab");
-    let battlelab = root.join("target/release/battlelab");
+    let release = release_dir()?;
+    let worldlab = release.join("worldlab");
+    let battlelab = release.join("battlelab");
 
     // Each run compiles the content tree itself and refuses a battle pack that does not
     // cover the world pack, so the compiler is inside what must repeat.
@@ -257,6 +267,14 @@ fn output(cmd: &mut Command) -> Result<String, String> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn release_tools_follow_the_cargo_target_that_built_xtask() {
+        for root in ["target", "out/x86_64-unknown-linux-musl", "out/aarch64-unknown-linux-musl"] {
+            let root = Path::new(root);
+            assert_eq!(release_dir_for(&root.join("debug/xtask")).unwrap(), root.join("release"));
+        }
+    }
 
     #[test]
     fn hash_collection_guard_is_separate_from_process_dependent_sources() {
