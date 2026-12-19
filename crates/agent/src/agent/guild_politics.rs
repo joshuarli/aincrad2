@@ -17,6 +17,51 @@ pub(super) fn social_stance_value(view:&AgentView<'_>,content:&Content,person:Pl
     match relation.stance {GuildStance::Feud=>-i32::from(content.guilds.member_weight),GuildStance::Pact|GuildStance::Merger=>i32::from(content.guilds.member_weight),GuildStance::Neutral=>0}
 }
 
+pub(super) fn local_expedition(view: &Deliberation, content: &Content, acts: &[Act]) -> Option<Act> {
+    let group = view.me.group.as_ref()?;
+    if group.leader != Some(view.me.id) || group.guild.level == 0 || view.me.party.is_some() || view.me.raid.is_some()
+        || !content.locations[view.me.location.index()].safe || content.tuning.raid_notice_minutes == 0
+        || view.commitments.iter().any(|c| matches!(c.proposal, Proposal::RaidSignup { .. })
+            && matches!(c.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active))
+        || acts.len() >= MAX_ACTS_PER_TURN || super::cohesion::value(view, content) <= 0
+        || acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { .. }, .. })) {
+        return None;
+    }
+    let boss = super::routes::raid_target(view, content)?;
+    if group.guild.aim.as_ref().is_some_and(|aim| *aim != a2_protocol::GuildAim::Boss(boss)) {
+        return None;
+    }
+    let target = &content.bosses[boss.index()];
+    let level = super::routes::level_asked_of(view, content, target);
+    let needed = usize::from(target.raid_min_size).saturating_sub(1);
+    let recruits = view.here.players.iter().filter(|seen| {
+        seen.player != view.me.id && seen.raid.is_none() && u16::from(seen.level) >= level
+            && seen.nerve_band < 2 && group.members.contains(&seen.player)
+            && view.relationships.with(seen.player).is_none_or(|edge| !edge.dead && edge.trust >= 0)
+    });
+    if needed == 0 || recruits.take(needed).count() < needed { return None; }
+    let call = super::routes::raid_announcement(view, content, boss);
+    super::actions::offer_respects_resources(view, content, &call, acts).then_some(call)
+}
+
+pub(super) fn local_signup(view: &Deliberation, content: &Content, acts: &[Act]) -> Option<Act> {
+    let group = view.me.group.as_ref()?;
+    if group.guild.level == 0 || view.me.party.is_some() || acts.len() >= MAX_ACTS_PER_TURN { return None; }
+    let (boss, to, at) = super::routes::joinable_raid(view, content)?;
+    if at != view.me.location || !group.members.contains(&to) || !view.here.players.iter().any(|p| p.player == to) {
+        return None;
+    }
+    volunteer(view, content, acts, boss, to)
+}
+
+fn volunteer(view: &Deliberation, content: &Content, acts: &[Act], boss: BossId, to: PlayerId) -> Option<Act> {
+    let signup = Act::Propose { to, proposal: Proposal::RaidSignup { boss }, via: None };
+    (u16::from(view.me.level) >= super::routes::level_asked_of(view, content, &content.bosses[boss.index()])
+        && view.me.nerve.level < 4 && !super::actions::needs_recovery(view, content)
+        && super::cohesion::value(view, content) > 0
+        && super::actions::offer_respects_resources(view, content, &signup, acts)).then_some(signup)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +115,38 @@ mod tests {
         content.agent_scoring.guild_offer_days=3;
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::SetStance {group:GroupId(1),stance:GuildStance::Feud,until:SimTime(3*a2_base::time::MINUTES_PER_DAY)}]);
+    }
+
+    #[test]
+    fn local_expedition_requires_a_visible_quorum_and_a_known_route() {
+        let (mut content, mut actor) = super::super::fixtures::raid_planning_fixture();
+        super::super::cohesion::tests::attached(&mut actor, &mut content);
+        content.bosses[0].raid_min_size = 2;
+        content.tuning.raid_notice_minutes = 120;
+        content.resolve_runtime().unwrap();
+        let group = actor.me.group.as_mut().unwrap();
+        group.leader = Some(actor.me.id);
+        group.guild.rank = GuildRank::Leader;
+        actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
+        let choose = |actor: &Observation, acts: &[Act]| {
+            let held = AgentView::from_observation(actor);
+            local_expedition(&Deliberation::new(&held, &content), &content, acts)
+        };
+        let call = choose(&actor, &[]).unwrap();
+        assert!(matches!(call, Act::AnnounceRaid { boss: BossId(0), at: LocationId(0), .. }));
+        assert_eq!(choose(&actor, &[call]), None);
+        for change in [
+            (|a: &mut Observation| a.here.players.clear()) as fn(&mut Observation),
+            |a| a.here.players[0].level = 7,
+            |a| a.here.routes.clear(),
+            |a| a.me.group.as_mut().unwrap().leader = Some(PlayerId(1)),
+            |a| a.me.group.as_mut().unwrap().guild.aim = Some(GuildAim::Purse(100)),
+            |a| a.me.nerve.level = 4,
+        ] {
+            let mut blocked = actor.clone();
+            change(&mut blocked);
+            assert_eq!(choose(&blocked, &[]), None);
+        }
     }
 
     #[test]
@@ -177,10 +254,11 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         &&(view.here.players.iter().any(|seen|seen.player==to)||view.relationships.is_friend(to))
         && !acts.iter().any(|act| matches!(act, Act::AnnounceRaid {..} | Act::Propose {proposal:Proposal::RaidSignup {..},..})) {
         let allied = view.me.registry.as_ref().is_some_and(|registry|registry.guilds.iter().any(|entry|entry.leader==Some(to)&&guild.stances.iter().any(|relation|relation.group==entry.group&&relation.stance==GuildStance::Pact&&relation.until>now(view))));
-        let signup = Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None};
-        if allied || (group.members.contains(&to) && !super::actions::needs_recovery(view, content)
-            && super::cohesion::value(view, content) > 0
-            && super::actions::offer_respects_resources(view, content, &signup, acts)) {
+        if allied {
+            acts.push(Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None});
+            return;
+        }
+        if group.members.contains(&to) && let Some(signup) = volunteer(view, content, acts, boss, to) {
             acts.push(signup);
             return;
         }

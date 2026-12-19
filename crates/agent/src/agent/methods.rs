@@ -178,9 +178,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         return Some(vec![BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at: *existing.location.as_ref()?, window: existing.window.clone()? })]);
                     }
                     if !can_announce_raid(view, content, boss.id) { return None; }
-                    let at=view.binding_option(muster_town(view,content,boss.id),Diagnostic::UnknownRoute)?;
-                    let start = now(view).plus_minutes(u32::from(content.tuning.raid_notice_minutes));
-                    BoundStep::Act(Act::AnnounceRaid { boss: boss.id, at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } })
+                    BoundStep::Act(raid_announcement(view, content, boss.id))
                 }
                 VerbName::Propose => {
                     let mut to = match selector.unwrap_or(Selector::FriendToAccompany) {

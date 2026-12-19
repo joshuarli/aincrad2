@@ -77,10 +77,17 @@ Mapping the whole guild produced calls only on 68. Four requests across
 three calls led to three acceptances and one attending recruit. Two
 signers were on another floor. No voluntary raid formed in nine windows.
 
-Next inspect the first floor 68 guild-map call at minutes 0–720. Check
-when the caller can reach recruits and why player 1 leaves the floor.
-Preserve recovery, refusal and individual judgment. Voluntary assembly,
-preparation, travel, boss attempts and sustained supply remain open.
+The first 68 caller chose travel after all four guildmates had left.
+Player 1 volunteered from floor 4 and was healing through muster. Giving
+eligible leaders a chance to recruit before routine errands and local
+volunteers time for a reply produced two voluntary assemblies in nine
+windows. On 68 with guild maps, players 0 and 4 met caller 2 at minute
+1530. On 95 with the leader map, players 2 and 4 met caller 0 at minute
+780 and received two briefings. Neither raid reached the boss room.
+
+Next inspect the first post-muster decisions in those two windows.
+Preserve recovery, refusal and individual judgment. Voluntary travel,
+boss attempts and sustained supply remain open.
 
 Use a fresh output path and matching sources for both commands. The sim tests
 and lockfile enter engine identity, so rebuild older packs for this revision.

@@ -314,6 +314,11 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
   than the highest level the person holds it to have turned back (`boss-turned-back`), whichever is higher, and every
   raid readiness test reads the same ask; under-level agents train
   and discover instead. An organizer must know a complete route to the boss room before announcing a raid.
+  Before routine errands, an attached guild leader in the muster town can call for the standing boss
+  when enough eligible guildmates are visible to fill the minimum roster. A competing guild aim,
+  another raid commitment or party membership prevents this initiative. The leader stays for replies
+  for at most one episode. A solo volunteer meeting the caller there can also defer a routine trip
+  for one episode while awaiting a reply. Recovery and due commitments take precedence.
   Members with positive guild attachment can volunteer for a guildmate's reachable call alongside their
   chosen work. They must be able to contact the caller locally or as a friend, meet the level and nerve
   requirements, have room for a proposal and be free of recovery needs. The caller still decides whether

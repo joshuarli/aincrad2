@@ -772,9 +772,12 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     found
 }
 
-// Organizers need their own complete boss route before recruiting for that trip.
-// Both planned and opportunistic announcements yield to a reachable trusted
-// meeting; an existing attendance obligation also prevents competing pledges.
+pub(super) fn raid_announcement(view: &Deliberation, content: &Content, boss: BossId) -> Act {
+    let start = now(view).plus_minutes(u32::from(content.tuning.raid_notice_minutes));
+    let end = start.plus_minutes(u32::from(content.tuning.max_episode_minutes));
+    Act::AnnounceRaid { boss, at: view.me.location, window: Window { start, end } }
+}
+
 pub fn can_announce_raid(view: &Deliberation, content: &Content, boss: BossId) -> bool {
     use crate::instrumentation::{Reason as R,Stage};
     let room=content.bosses[boss.index()].location;
