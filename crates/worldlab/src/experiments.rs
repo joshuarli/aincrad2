@@ -70,7 +70,20 @@ impl Sweep {
 #[derive(Clone,Debug,Serialize)]
 struct Sensitivity {target_change:Option<i64>,estimated_pairs:Option<u64>,observed_pairs:usize,status:String}
 #[derive(Clone,Debug,Serialize)]
-pub(super) struct Effect {metric:String,pairs:usize,baseline:i64,variant:i64,difference:i64,interval:(i64,i64),exceeds_noise:bool,sensitivity:Sensitivity}
+pub(super) struct Effect {
+    metric:String,requested_pairs:usize,pairs:usize,baseline_missing:usize,variant_missing:usize,
+    exceeds_noise:Option<bool>,
+    #[serde(flatten)]
+    measured:Option<MeasuredEffect>,
+}
+#[derive(Clone,Debug,Serialize)]
+struct MeasuredEffect {baseline:i64,variant:i64,difference:i64,interval:(i64,i64),sensitivity:Sensitivity}
+
+fn inconclusive(pairs:usize,interval:(i64,i64))->Option<&'static str> {
+    if pairs<3 {Some("inconclusive: fewer than three observed pairs")}
+    else if interval.0==interval.1 {Some("inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured")}
+    else {None}
+}
 #[derive(Clone,Copy)]
 enum Count {Attempts,Passed,Refused}
 fn count_key(name:&str)->Option<(Option<u32>,Stage,Count)> {
@@ -103,11 +116,10 @@ fn rate(name:&str)->bool {name.starts_with("funnel.")&&name.ends_with("_permille
 fn sensitivity(name:&str,baseline:i64,difference:i64,interval:(i64,i64),pairs:usize)->Sensitivity {
     let target=if rate(name) {Some(100)} else if outcome(name)&&baseline!=0 {baseline.checked_abs().map(|value|ceil_div(value,10).max(1))} else {None};
     let mut result=Sensitivity {target_change:target,estimated_pairs:None,observed_pairs:pairs,status:"not-estimable: no relative tenth at a zero baseline or outside outcome/rate metrics".into()};
+    if let Some(reason)=inconclusive(pairs,interval) {result.status=reason.into();return result;}
     let Some(target)=target else {return result;};
-    if pairs<3 {result.status="inconclusive: fewer than three observed pairs".into();return result;}
     let half=difference.checked_sub(interval.0).and_then(i64::checked_abs).zip(interval.1.checked_sub(difference).and_then(i64::checked_abs)).map(|(lo,hi)|lo.max(hi));
     let Some(half)=half else {result.status="inconclusive: interval magnitude exceeds numeric range".into();return result;};
-    if half==0 {result.status="inconclusive: pilot bootstrap has zero width; seed-population noise is unmeasured".into();return result;}
     let numerator=i64::try_from(pairs).ok().and_then(|pairs|pairs.checked_mul(half)).and_then(|value|value.checked_mul(half));
     let denominator=target.checked_mul(target);
     if let (Some(numerator),Some(denominator))=(numerator,denominator) {result.estimated_pairs=u64::try_from(ceil_div(numerator,denominator).max(3)).ok();result.status="pilot estimate from bootstrap width; exchangeable-seed and square-root scaling assumptions, not proven power".into();}
@@ -124,27 +136,51 @@ pub(super) fn paired(a:&[BatchRow],b:&[BatchRow],timing:bool)->Result<Vec<Effect
     let mut effects=Vec::new();
     for name in names {
         if !timing&&timing_metric(&name) {continue;}
-        let pairs:Vec<_>=a.iter().filter_map(|(seed,row)|value(row,&name).zip(value(b[seed],&name))).collect();
-        if pairs.is_empty() {continue;}
-        let av:Vec<_>=pairs.iter().map(|(a,_)|*a).collect();let bv:Vec<_>=pairs.iter().map(|(_,b)|*b).collect();
-        let differences:Vec<_>=pairs.iter().map(|(a,b)|b.checked_sub(*a).ok_or("paired difference overflows")).collect::<std::result::Result<_,_>>()?;
-        let key=u64::from_le_bytes(blake3::hash(name.as_bytes()).as_bytes()[..8].try_into()?);
-        let interval=bootstrap(&differences,key);let baseline=statistics::median(&av).expect("nonempty pairs");let difference=statistics::median(&differences).expect("nonempty pairs");
-        effects.push(Effect {sensitivity:sensitivity(&name,baseline,difference,interval,pairs.len()),metric:name,pairs:pairs.len(),baseline,variant:statistics::median(&bv).expect("nonempty pairs"),difference,interval,exceeds_noise:interval.0>0||interval.1<0});
+        let (mut av,mut bv,mut differences)=(Vec::new(),Vec::new(),Vec::new());
+        let (mut baseline_missing,mut variant_missing)=(0,0);
+        for (seed,row) in &a {
+            let (left,right)=(value(row,&name),value(b[seed],&name));
+            baseline_missing+=usize::from(left.is_none());
+            variant_missing+=usize::from(right.is_none());
+            if let (Some(left),Some(right))=(left,right) {
+                av.push(left);bv.push(right);
+                differences.push(right.checked_sub(left).ok_or("paired difference overflows")?);
+            }
+        }
+        let pairs=differences.len();
+        let measured=if let Some(&first)=differences.first() {
+            let interval=if differences.iter().all(|&d|d==first) {(first,first)} else {
+                let key=u64::from_le_bytes(blake3::hash(name.as_bytes()).as_bytes()[..8].try_into()?);
+                bootstrap(&differences,key)
+            };
+            let baseline=statistics::median(&av).expect("nonempty pairs");
+            let variant=statistics::median(&bv).expect("nonempty pairs");
+            let difference=statistics::median(&differences).expect("nonempty pairs");
+            Some(MeasuredEffect {baseline,variant,difference,interval,sensitivity:sensitivity(&name,baseline,difference,interval,pairs)})
+        } else {None};
+        let exceeds_noise=measured.as_ref().map(|m|m.interval)
+            .filter(|&interval|inconclusive(pairs,interval).is_none()).map(|(lo,hi)|lo>0||hi<0);
+        effects.push(Effect {metric:name,requested_pairs:a.len(),pairs,baseline_missing,variant_missing,exceeds_noise,measured});
     }
     effects.sort_by_key(|effect|(!rate(&effect.metric),!outcome(&effect.metric),effect.metric.clone()));Ok(effects)
 }
 pub(super) fn print_effects(label:&str,effects:&[Effect],compact:bool) {
     println!("{label}");
-    println!("metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs | tenth-change pilot estimate");
+    println!("metric | A median | B median | paired median difference | 95% bootstrap interval | exceeds noise | pairs/requested | missing A/B | tenth-change pilot estimate");
     let mut group=None;
     for effect in effects {
-        let moved=effect.difference!=0||effect.interval!=(0,0);
+        let moved=effect.measured.as_ref().is_some_and(|m|m.difference!=0||m.interval!=(0,0));
         if compact&&!moved&&!rate(&effect.metric)&&!outcome(&effect.metric) {continue;}
         let next=if rate(&effect.metric) {"Funnel rates"} else if outcome(&effect.metric) {"Final outcomes"} else {"Other measured changes and counts"};
         if group!=Some(next) {println!("{next}");group=Some(next);}
-        let estimate=effect.sensitivity.estimated_pairs.map_or_else(||effect.sensitivity.status.clone(),|pairs|format!("about {pairs} pairs for {} units, planning estimate",effect.sensitivity.target_change.expect("an estimate has a target")));
-        println!("{} | {} | {} | {} | [{}, {}] | {} | {} | {}",effect.metric,effect.baseline,effect.variant,effect.difference,effect.interval.0,effect.interval.1,effect.exceeds_noise,effect.pairs,estimate);
+        let coverage=format!("{}/{} | {}/{}",effect.pairs,effect.requested_pairs,effect.baseline_missing,effect.variant_missing);
+        let Some(m)=&effect.measured else {
+            println!("{} | n/a | n/a | n/a | n/a | inconclusive | {coverage} | no common observations",effect.metric);
+            continue;
+        };
+        let estimate=m.sensitivity.estimated_pairs.map_or_else(||m.sensitivity.status.clone(),|pairs|format!("about {pairs} pairs for {} units, planning estimate",m.sensitivity.target_change.expect("an estimate has a target")));
+        let verdict=match effect.exceeds_noise {None=>"inconclusive",Some(true)=>"true",Some(false)=>"false"};
+        println!("{} | {} | {} | {} | [{}, {}] | {verdict} | {coverage} | {estimate}",effect.metric,m.baseline,m.variant,m.difference,m.interval.0,m.interval.1);
     }
     if group.is_none() {println!("No measured change in the available metrics.");}
     println!("Rates target 100/1000 (ten percentage points); final outcomes target a relative tenth of a nonzero baseline. Pilot estimates scale empirical bootstrap width and do not establish power or guarantee that three seeds can detect that change.");
@@ -294,10 +330,29 @@ mod tests {
         let baseline:Vec<_>=[1,2,3].into_iter().map(|seed|row(seed,&[("funnel.boss_count",1),("instrumentation.state_bytes",48)],&["clear_day"])).collect();
         let variant:Vec<_>=[3,1,2].into_iter().map(|seed|row(seed,&[("funnel.boss_count",1),("instrumentation.state_bytes",48),("funnel.boss0.boss-arrival.refused.late",5)],&[])).collect();
         let effects=paired(&baseline,&variant,false).unwrap();let late=effects.iter().find(|effect|effect.metric.ends_with("refused.late")).unwrap();
-        assert_eq!((late.pairs,late.baseline,late.variant,late.difference,late.interval),(3,0,5,5,(5,5)));
-        assert!(!effects.iter().any(|effect|effect.metric=="clear_day"));
+        let m=late.measured.as_ref().unwrap();
+        assert_eq!((late.pairs,m.baseline,m.variant,m.difference,m.interval,late.exceeds_noise),(3,0,5,5,(5,5),None));
+        let clear=effects.iter().find(|effect|effect.metric=="clear_day").unwrap();
+        assert_eq!((clear.pairs,clear.baseline_missing,clear.variant_missing,clear.exceeds_noise),(0,3,3,None));
+        assert!(clear.measured.is_none());
         assert!(paired(&baseline,&variant[..2],false).is_err());
         let duplicate=vec![variant[0].clone(),variant[0].clone()];assert!(paired(&duplicate,&duplicate,false).is_err());
+    }
+    #[test]
+    fn paired_clear_coverage_distinguishes_missing_from_zero_and_noise() {
+        let baseline=[row(1,&[("clear_day",10)],&[]),row(2,&[("clear_day",11)],&[]),row(3,&[],&["clear_day"])];
+        let variant=[row(1,&[("clear_day",0)],&[]),row(2,&[],&["clear_day"]),row(3,&[("clear_day",9)],&[])];
+        let effects=paired(&baseline,&variant,false).unwrap();
+        let clear=effects.iter().find(|e|e.metric=="clear_day").unwrap();
+        assert_eq!((clear.requested_pairs,clear.pairs,clear.baseline_missing,clear.variant_missing),(3,1,1,1));
+        let json=serde_json::to_value(clear).unwrap();
+        assert_eq!(json["difference"],-10);
+        assert_eq!(json["exceeds_noise"],serde_json::Value::Null);
+        let observed=|days:[i64;3]|days.into_iter().enumerate().map(|(i,d)|row(i as u64,&[("clear_day",d)],&[])).collect::<Vec<_>>();
+        for (days,verdict) in [([1,2,3],true),([9,10,11],false)] {
+            let effects=paired(&observed([10;3]),&observed(days),false).unwrap();
+            assert_eq!(effects.iter().find(|e|e.metric=="clear_day").unwrap().exceeds_noise,Some(verdict));
+        }
     }
     #[test]
     fn an_empty_ablation_preserves_the_pack_and_the_batchs_semantic_results() {
@@ -306,7 +361,7 @@ mod tests {
         let whole=batch_kernel(&[1,2,3],&options,content,battle,&story).unwrap();let neutral=batch_kernel(&[1,2,3],&options,&unchanged,battle,&story).unwrap();
         assert!(whole.iter().chain(&neutral).all(|row|row.invariant_error.is_none()));
         assert_eq!(whole.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>(),neutral.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>());
-        assert!(paired(&whole,&neutral,false).unwrap().iter().all(|effect|effect.difference==0&&effect.interval==(0,0)));
+        assert!(paired(&whole,&neutral,false).unwrap().iter().all(|effect|effect.measured.as_ref().is_none_or(|m|m.difference==0&&m.interval==(0,0))));
     }
     #[test]
     fn a_requested_no_op_has_distinct_provenance_without_changing_any_pack() {
