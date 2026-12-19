@@ -64,7 +64,7 @@ Helpers cover combat, crafting, economy, knowledge, navigation, raids, social ac
 
 ## Use an offline session
 
-Use `OfflineTransport` under Bun for a deterministic local session driven by `worldlab sdk-session`. Provide either a seed or a checkpoint, a compiled release, a worldlab binary, an actor, and a profile.
+Build worldlab with `--features sdk`. Use `OfflineTransport` under Bun for a deterministic local session driven by `worldlab sdk-session`. Provide either a seed or a checkpoint, a compiled release, a worldlab binary, an actor, and a profile.
 
 ```ts
 import { writeFile } from "node:fs/promises";

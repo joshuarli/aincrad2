@@ -14,7 +14,7 @@ and floors are producer options already frozen in the artifact.
 
 ```sh
 worldlab run --release dist/local.a2 --seed 1 --day-cap 1 -o runs/release-1
-worldlab history runs/release-1
+worldlab summary runs/release-1
 worldlab verify runs/release-1
 ```
 
@@ -23,7 +23,10 @@ worldlab verify runs/release-1
 `cargo build -p a2-worldlab --no-default-features --profile release` omits the default `authoring`
 feature. Its normal and build dependency graph excludes Cardinal (`crates/worldlab/tests/consumer_graph.rs`
 checks it). Source commands and source retelling options fail with an `authoring` diagnostic. Retained
-narration, story recognition, history, biographies, inspection and replay need no authored source files.
+narration, story recognition, biographies, inspection and replay need no authored source files.
+For offline HTML or the full `tools/release_acceptance.py` consumer stage, build
+with `--no-default-features --features presentation`. This adds the report
+renderer without adding Cardinal.
 
 ## Saved runs
 
@@ -36,7 +39,7 @@ to use the preserved executable that recorded it; nothing is recompiled or given
 `meta.json` carries the run metrics plus a required `release` binding (`ReleaseBinding` in
 `storage.rs`): the binding format, release ID, manifest digest and format; the execution identity
 (engine descriptor, executable digest, target, toolchain, build profile, and the enabled features from the
-closed sorted set `allocation-audit`, `authoring`, `memory-audit`); and the scenario (seed, horizon,
+closed sorted set `allocation-audit`, `authoring`, `memory-audit`, `presentation`, `sdk`); and the scenario (seed, horizon,
 external-controller player IDs, authored profile). The reader checks that the binding names the retained
 artifact, agrees with the stored world and metadata, and that the executable digest equals the run's
 `code`. Recorded identities need not equal those of the inspecting executable. Snapshot, chronicle,

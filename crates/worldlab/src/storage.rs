@@ -69,18 +69,21 @@ struct ArchivedRunMeta {
     release:ReleaseBinding,
 }
 impl ExecutionIdentity {
+    const FEATURES:&[(&str,bool)]=&[
+        ("allocation-audit",cfg!(feature="allocation-audit")),
+        ("authoring",cfg!(feature="authoring")),
+        ("memory-audit",cfg!(feature="memory-audit")),
+        ("presentation",cfg!(feature="presentation")),
+        ("sdk",cfg!(feature="sdk")),
+    ];
     fn validate(&self,code:&str)->Result<()> {
         if code!=self.executable_digest.hex() {return Err("run executable digest differs from its recorded code identity".into());}
         if self.target.trim().is_empty()||self.toolchain.trim().is_empty()||self.profile.trim().is_empty() {return Err("run execution identity has an empty build field".into());}
-        const FEATURES:&[&str]=&["allocation-audit","authoring","memory-audit"];
-        if self.features.windows(2).any(|pair|pair[0]>=pair[1])||self.features.iter().any(|feature|!FEATURES.contains(&feature.as_str())) {return Err("run execution features must be known, sorted and unique".into());}
+        if self.features.windows(2).any(|pair|pair[0]>=pair[1])||self.features.iter().any(|feature|!Self::FEATURES.iter().any(|(name,_)|feature.as_str()==*name)) {return Err("run execution features must be known, sorted and unique".into());}
         Ok(())
     }
     fn current()->Result<Self> {
-        let mut features=Vec::new();
-        if cfg!(feature="allocation-audit") {features.push("allocation-audit".into());}
-        if cfg!(feature="authoring") {features.push("authoring".into());}
-        if cfg!(feature="memory-audit") {features.push("memory-audit".into());}
+        let features=Self::FEATURES.iter().filter(|(_,enabled)|*enabled).map(|(name,_)|String::from(*name)).collect();
         Ok(Self {engine:a2_release::EngineDescriptor::current(),executable_digest:a2_release::Digest::parse(&code_identity()?)?,target:env!("A2_BUILD_TARGET").into(),toolchain:env!("A2_BUILD_TOOLCHAIN").into(),profile:crate::BUILD_PROFILE.into(),features})
     }
 }
@@ -1087,6 +1090,12 @@ mod snapshot_tests {
     #[test]
     fn executable_identity_is_consistent_without_requiring_the_current_binary() {
         let saved=day_fixture("executable-identity");let path=saved.root.join("meta.json");let original=fs::read(&path).unwrap();
+        let features=&saved.release.execution.features;
+        assert_eq!(features.iter().any(|f|f=="presentation"),cfg!(feature="presentation"));
+        assert_eq!(features.iter().any(|f|f=="sdk"),cfg!(feature="sdk"));
+        let mut other_build=saved.release.execution.clone();
+        other_build.features=vec!["presentation".into(),"sdk".into()];
+        other_build.validate(&saved.meta.code).unwrap();
         let recorded:serde_json::Value=serde_json::from_slice(&original).unwrap();
         let other=a2_release::Digest::of(b"another preserved executable");
         let mut wrong_meta=saved.meta.clone();wrong_meta.code=other.hex();let mut world=saved.world.clone();
