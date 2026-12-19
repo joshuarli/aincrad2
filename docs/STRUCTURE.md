@@ -199,8 +199,8 @@ runs its processes on as many workers as cores minus two, and an explicit `A2_WO
 overrides it. Parallel helpers in `a2_base::native_parallel` keep input order, and
 nested calls run serially.
 
-`make run SEED=n` writes one world's offline HTML history under `runs/` ([worldlab.md](worldlab.md));
-`make history` re-renders the newest run without a rebuild; `make probe` is a fast
+`make run SEED=n` saves a simulation under `runs/` ([worldlab.md](worldlab.md)).
+`make history` builds worldlab with `presentation` and renders the newest run. `make probe` is a fast
 three-seed day-60 diagnostic and `make exercise` the three-seed counter and
 performance gate; neither replaces `worldlab batch`. `make quick` is the two-minute
 subset of `make test`. `make release` freezes an

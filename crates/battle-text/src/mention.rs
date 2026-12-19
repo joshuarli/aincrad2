@@ -10,6 +10,7 @@ use std::ops::Range;
 
 use a2_battle::ids::*;
 
+#[cfg(feature = "presentation")]
 use crate::sheet::escape;
 
 /// What a stretch of text refers to.
@@ -123,6 +124,7 @@ pub struct Span {
     pub mention: Mention,
 }
 
+#[cfg(feature = "presentation")]
 /// What a mention becomes when text is rendered as HTML.
 pub trait Links {
     /// The markup for `label`, the unescaped text of the mention as the narrator wrote it.
@@ -130,17 +132,21 @@ pub trait Links {
     fn link(&self, mention: Mention, label: &str) -> String;
 }
 
+#[cfg(feature = "presentation")]
 /// Mentions rendered as the plain escaped text they stand for.
 pub struct Plain;
 
+#[cfg(feature = "presentation")]
 impl Links for Plain {
     fn link(&self, _: Mention, label: &str) -> String { escape(label) }
 }
 
+#[cfg(feature = "presentation")]
 impl<F: Fn(Mention, &str) -> String> Links for F {
     fn link(&self, mention: Mention, label: &str) -> String { self(mention, label) }
 }
 
+#[cfg(feature = "presentation")]
 /// `text` as HTML, with each mention in `spans` (in order, not overlapping) rendered by
 /// `links` and everything between them escaped.
 pub fn render(text: &str, spans: &[Span], links: &dyn Links) -> String {
@@ -277,6 +283,7 @@ mod tests {
         assert_eq!(&text[spans[0].range.clone()], "x");
     }
 
+    #[cfg(feature = "presentation")]
     #[test]
     fn rendering_escapes_text_and_leaves_markup_to_the_links() {
         let (text, spans) = marked!("<a> & ", named(3, "<b>"), " 'c'").into_parts();

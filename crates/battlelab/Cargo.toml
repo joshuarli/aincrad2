@@ -15,7 +15,7 @@ a2-help.workspace = true
 hashbrown.workspace = true
 a2-base.workspace = true
 a2-battle.workspace = true
-a2-battle-text.workspace = true
+a2-battle-text = { workspace = true, features = ["presentation"] }
 a2-cardinal.workspace = true
 lexopt.workspace = true
 serde.workspace = true

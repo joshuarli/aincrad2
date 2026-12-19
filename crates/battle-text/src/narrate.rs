@@ -12,7 +12,9 @@ use a2_battle::record::{Condition, Degree, Event, EventKind, MoraleState};
 use a2_battle::setup::SideResult;
 
 use crate::dossier::Pronouns;
-use crate::mention::{self, Concept, Links, Marked, Mention, Span, marked};
+use crate::mention::{Concept, Marked, Mention, Span, marked};
+#[cfg(feature = "presentation")]
+use crate::mention::{self, Links};
 use crate::naming::{self, plain};
 use crate::pack::*;
 use crate::reading::{Beat, Features, Reading, SourceDetail, Viewpoint};
@@ -41,6 +43,7 @@ pub struct Sentence {
     pub cites: Option<crate::dossier::Citation>,
 }
 
+#[cfg(feature = "presentation")]
 impl Sentence {
     /// The sentence as HTML, each mention rendered by `links`.
     pub fn html(&self, links: &dyn Links) -> String { mention::render(&self.text, &self.spans, links) }
@@ -54,6 +57,7 @@ pub struct Narration {
 
 impl Narration {
     pub fn text(&self) -> String { self.sentences.iter().map(|sentence| sentence.text.as_str()).collect::<Vec<_>>().join(" ") }
+    #[cfg(feature = "presentation")]
     /// The same text as HTML, each mention rendered by `links`.
     pub fn html(&self, links: &dyn Links) -> String { self.sentences.iter().map(|sentence| sentence.html(links)).collect::<Vec<_>>().join(" ") }
     pub fn covers(&self, event: EventId) -> bool { self.sentences.iter().any(|sentence| sentence.evidence.contains(&event)) }

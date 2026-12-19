@@ -49,10 +49,10 @@ runs="1 100 30
 if [ -f "$ref/DONE" ]; then
   echo "$ref is already complete" >&2
 else
-  cargo build --profile iteration -p a2-worldlab
+  cargo build --profile iteration -p a2-worldlab --features presentation
   # The program is copied once; later calls keep the one that made the runs already here.
   if [ ! -x "$ref/worldlab" ]; then
-    cp target/iteration/worldlab "$ref/worldlab.tmp"
+    cp "${CARGO_TARGET_DIR:-target}${CARGO_BUILD_TARGET:+/$CARGO_BUILD_TARGET}/iteration/worldlab" "$ref/worldlab.tmp"
     chmod +x "$ref/worldlab.tmp"
     mv "$ref/worldlab.tmp" "$ref/worldlab"
   fi

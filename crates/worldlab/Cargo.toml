@@ -13,6 +13,7 @@ path = "src/main.rs"
 [features]
 default = ["authoring"]
 sdk = []
+presentation = ["dep:minijinja", "a2-battle-text/presentation"]
 authoring = ["dep:a2-cardinal"]
 memory-audit = ["a2-sim/memory-audit"]
 allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
@@ -38,7 +39,7 @@ a2-story.workspace = true
 a2-cardinal = { workspace = true, optional = true }
 a2-release.workspace = true
 lexopt.workspace = true
-minijinja.workspace = true
+minijinja = { workspace = true, optional = true }
 
 [[example]]
 name = "social_contract_inventory"

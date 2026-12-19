@@ -7,8 +7,10 @@ pub const BUILD_PROFILE: &str = env!("A2_BUILD_PROFILE");
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 pub mod storage;
+#[cfg(feature="presentation")]
 pub mod report;
 pub mod story_cards;
+#[cfg(feature="presentation")]
 pub mod decisions;
 #[cfg(feature="authoring")]
 pub mod tuning_catalogue;

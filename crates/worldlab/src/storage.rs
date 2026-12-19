@@ -10,6 +10,7 @@ use crate::Result;
 use serde::{Deserialize, Serialize};
 
 pub const RUN_FORMAT: u32 = 31;
+pub(crate) const DECISIONS_FILE: &str = "decisions.bin";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -660,7 +661,8 @@ pub fn load(root: &Path) -> Result<SavedRun> {
         }
         None => a2_analysis::stories::Recognised::of(&story_program, &world, &content)?,
     };
-    let decisions = crate::decisions::read(root)?;
+    let scores = root.join(DECISIONS_FILE);
+    let decisions = if scores.exists() {read_binary(&scores)?} else {Vec::new()};
     Ok(SavedRun { root: root.to_owned(), meta, release:binding, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
 }
 
@@ -1106,7 +1108,9 @@ mod snapshot_tests {
         fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
         let inspected=load(&saved.root).unwrap();assert_eq!(inspected.release.execution.executable_digest,other);
         assert_ne!(inspected.meta.code,code_identity().unwrap());assert_eq!(inspected.world.hash(),saved.world.hash());
-        require_execution(&inspected).unwrap();assert!(!crate::report::render(&inspected).is_empty());
+        require_execution(&inspected).unwrap();
+        #[cfg(feature="presentation")]
+        assert!(!crate::report::render(&inspected).is_empty());
         fs::remove_dir_all(saved.root).unwrap();
     }
     #[test]
@@ -1125,6 +1129,7 @@ mod snapshot_tests {
         fs::write(&meta_path,serde_json::to_vec(&archived).unwrap()).unwrap();
         let inspected=load(&saved.root).unwrap();assert_eq!(inspected.world.hash(),saved.world.hash());
         assert!(require_execution(&inspected).err().unwrap().to_string().contains("engine"));
+        #[cfg(feature="presentation")]
         assert!(!crate::report::render(&inspected).is_empty());
         fs::remove_dir_all(saved.root).unwrap();
     }

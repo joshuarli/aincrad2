@@ -82,11 +82,14 @@ const HELP:&str="Run, inspect, explain and compare simulations
 
 Usage: worldlab <COMMAND>
 
+The presentation feature enables history, keep-decisions, motive, prose, notable and episodes.
+
 Commands:
   run [RUN OPTIONS]
       Simulate and print the final world hash. Saves a run directory only when given -o.
   world [RUN OPTIONS] [--progress] [--no-history]
-      Simulate into a new run directory (-o is required) and write its history page; prints the page's path.
+      Save a simulation in a new directory (-o required) and print its path. Builds with the presentation
+      feature render and print the page instead unless --no-history is set.
   barrier-plan [RUN OPTIONS] [--workers <N,N,...>] [--census]
       With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each
       worker count (default 2,4,8,18); --census instead compares the world before and after each company's work
@@ -342,7 +345,9 @@ enum Cmd {
     Told { options:RunOptions, progress:bool, page:WorldPage },
     BarrierPlan { options:RunOptions, workers:String, census:bool },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
+    #[cfg(feature="presentation")]
     History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
+    #[cfg(feature="presentation")]
     KeepDecisions { run:PathBuf },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -358,9 +363,13 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
+    #[cfg(feature="presentation")]
     Motive { run:PathBuf, frame:String, top:usize, retell:Retell, no_decisions:bool, reading:a2_worldlab::report::prose::motive::Reading },
+    #[cfg(feature="presentation")]
     Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell, no_decisions:bool },
+    #[cfg(feature="presentation")]
     Notable { run:PathBuf, top:usize, explain:Option<u32> },
+    #[cfg(feature="presentation")]
     Episodes { run:PathBuf, top:usize, retell:Retell },
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
@@ -446,6 +455,11 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     };
     if name=="help" {return Ok(Parsed::Help);}
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
+    #[cfg(not(feature="presentation"))]
+    if matches!(name.as_str(),"history"|"keep-decisions"|"prose"|"episodes"|"notable"|"motive") {
+        if matches!(parser.next()?,Some(Short('h')|Long("help"))) {return Ok(Parsed::Help);}
+        return Err(format!("{name} requires the presentation feature").into());
+    }
     let mut values=Vec::new();let mut scope=BatchScope::Full;
     let mut options=RunOptions::default();
     let mut source_flags=Vec::new();
@@ -456,7 +470,14 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut page=WorldPage::Render;let mut workers=None::<String>;let mut census=false;let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;let mut tuning_from=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
+    let mut page=WorldPage::default();
+    let mut workers=None::<String>;let mut census=false;
+    let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);
+    let mut top=None::<usize>;let mut only=None;let mut tuning_from=None::<PathBuf>;
+    #[cfg(feature="presentation")]
+    let (mut packet,mut no_render,mut no_decisions,mut explain,mut assets,mut frame,mut read_all,mut per_kind,mut dump)=
+        (false,false,false,None::<u32>,None::<PathBuf>,None::<String>,false,false,None::<PathBuf>);
     let mut raid_trace=false;
     let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
@@ -491,6 +512,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("census") if name=="barrier-plan"=>census=true,
             Long("barrier") if matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep")=>options.barrier=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
+            #[cfg(feature="presentation")]
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
@@ -519,13 +541,21 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("max-hops") if name=="why"=>limits.max_hops=numeric(&mut parser,"--max-hops")?,
             Long("max-nodes") if name=="why"=>{limits.max_nodes=numeric(&mut parser,"--max-nodes")?;if limits.max_nodes==0 {return Err("--max-nodes counts the event itself and must be at least 1".into());}},
             Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive"|"packet")=>top=Some(numeric(&mut parser,"--top")?),
+            #[cfg(feature="presentation")]
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
+            #[cfg(feature="presentation")]
             Long("packet") if name=="prose"=>packet=true,
+            #[cfg(feature="presentation")]
             Long("no-render") if name=="prose"=>no_render=true,
+            #[cfg(feature="presentation")]
             Long("no-decisions") if matches!(name.as_str(),"history"|"prose"|"motive")=>no_decisions=true,
+            #[cfg(feature="presentation")]
             Long("frame") if name=="motive"=>frame=Some(text(&mut parser)?),
+            #[cfg(feature="presentation")]
             Long("all") if name=="motive"=>read_all=true,
+            #[cfg(feature="presentation")]
             Long("per-kind") if name=="motive"=>per_kind=true,
+            #[cfg(feature="presentation")]
             Long("dump") if name=="prose"=>dump=Some(path(&mut parser)?),
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
@@ -554,7 +584,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "run"=>{positionals(values,[])?;Cmd::Run {options:RunOptions {chronicle:SEALED_RUN,..options}}}
         "world"=>{positionals(values,[])?;Cmd::Told {options:RunOptions {chronicle:SEALED_RUN,..options},progress,page}}
         "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned()),census}}
+        #[cfg(feature="presentation")]
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
+        #[cfg(feature="presentation")]
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -586,9 +618,13 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
+        #[cfg(feature="presentation")]
         "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
+        #[cfg(feature="presentation")]
         "episodes"=>{let [run]=positionals(values,["RUN"])?;Cmd::Episodes {run:run.into(),top:top.unwrap_or(10),retell}}
+        #[cfg(feature="presentation")]
         "motive"=>{let [run]=positionals(values,["RUN"])?;Cmd::Motive {run:run.into(),frame:frame.unwrap_or_else(||"acted".to_owned()),top:top.unwrap_or(10),retell,no_decisions,reading:a2_worldlab::report::prose::motive::Reading {all:read_all,per_kind}}}
+        #[cfg(feature="presentation")]
         "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell,no_decisions}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
@@ -747,6 +783,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::BarrierPlan { options,workers,census:false } => barrier_plan(&options,&workers)?,
         #[cfg(feature="allocation-audit")]
         Cmd::BarrierPlan { options,census:true,.. } => barrier_census(&options)?,
+        #[cfg(feature="presentation")]
         Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
@@ -769,6 +806,7 @@ fn execute(cmd:Cmd)->Result<()> {
             eprintln!("Done in {:.1}s",start.elapsed().as_secs_f64());
             println!("{}",path.display());
         }
+        #[cfg(feature="presentation")]
         Cmd::KeepDecisions { run } => {
             let mut saved=storage::load(&run)?;
             saved.decisions=a2_worldlab::decisions::keep(&saved)?;
@@ -804,12 +842,14 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world,a2_release::Digest::parse(&saved.meta.final_hash)?.bytes())?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
+        #[cfg(feature="presentation")]
         Cmd::Motive { run,frame,top,retell,no_decisions,reading } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if !no_decisions&&saved.decisions.is_empty() {saved.decisions=a2_worldlab::decisions::for_page(&saved)?;}
             let frame=a2_content::telling::Frame::parse(&frame).ok_or_else(||format!("a frame is one of {}",a2_content::telling::Frame::ALL.map(a2_content::telling::Frame::name).join(", ")))?;
             print!("{}",a2_worldlab::report::prose::motive::packet(&saved,frame,top,reading));
         }
+        #[cfg(feature="presentation")]
         Cmd::Prose { run,packet,render,json,dump,retell,no_decisions } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
@@ -821,10 +861,12 @@ fn execute(cmd:Cmd)->Result<()> {
             if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
+        #[cfg(feature="presentation")]
         Cmd::Episodes { run,top,retell } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             print!("{}",a2_worldlab::report::diagnose(&saved,top));
         }
+        #[cfg(feature="presentation")]
         Cmd::Notable { run,top,explain } => {
             let saved=storage::load(&run)?;
             print!("{}",a2_worldlab::report::prose::notable(&saved,top,explain)?);
@@ -1332,11 +1374,24 @@ fn barrier_census(options:&RunOptions)->Result<()> {
     for (field,nanos) in clones.into_iter().take(40) {println!("  cloning {field:<28} {:>9.2} µs",each(*nanos));}
     Ok(())
 }
+#[cfg(feature="presentation")]
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
 }
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-enum WorldPage { Render, Skip }
+enum WorldPage {
+    #[cfg(feature="presentation")]
+    Render,
+    Skip,
+}
+impl Default for WorldPage {
+    fn default()->Self {
+        #[cfg(feature="presentation")]
+        { Self::Render }
+        #[cfg(not(feature="presentation"))]
+        { Self::Skip }
+    }
+}
 
 fn run_world_with_progress(options:&RunOptions,progress:bool,page:WorldPage)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
@@ -1345,17 +1400,27 @@ fn run_world_with_progress(options:&RunOptions,progress:bool,page:WorldPage)->Re
     let measured=run_with_progress(options,progress)?;
     #[cfg(feature="allocation-audit")]
     let (allocations,simulation_micros)=(measured.allocations,measured.elapsed_micros);
-    let mut stages=measured.stages;
+    let stages=measured.stages;
     drop(measured);
-    // Recorded causes and reasons are enough to read a history. Replaying the world
-    // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
-    let path=root.join("history.html");
-    if page==WorldPage::Render {timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)?;storage::keep_stories(&saved,||observations(&saved.story,&saved.recognised.matches))})?;}
+    let (path,stages)=match page {
+        WorldPage::Skip=>(root.clone(),stages),
+        #[cfg(feature="presentation")]
+        WorldPage::Render=>{
+            let path=root.join("history.html");
+            let mut stages=stages;
+            timed(&mut stages.history_render,||->Result<()> {
+                let saved=storage::load(root)?;
+                write_history(&saved,&path)?;
+                storage::keep_stories(&saved,||observations(&saved.story,&saved.recognised.matches))
+            })?;
+            (path,stages)
+        }
+    };
     #[cfg(feature="allocation-audit")]
     phase_profile(root,&allocations,simulation_micros,&stages,started.elapsed())?;
     #[cfg(not(feature="allocation-audit"))]
-    let _=started;
-    Ok(match page {WorldPage::Render=>path,WorldPage::Skip=>root.clone()})
+    let _=(started,stages);
+    Ok(path)
 }
 /// Writes where the simulation's time went, from the audit's phase clocks, to the run's
 /// `profile-phases.txt`. The
@@ -2113,6 +2178,7 @@ mod tests {
         fs::rename(&base,&moved).unwrap();fs::remove_dir_all(&artifact).unwrap();
         let saved=storage::load(&moved).unwrap();assert_eq!(saved.release.release_id,release.id());
         assert_eq!(replay(&saved,None,saved.world.time).unwrap().hash(),saved.world.hash());
+        #[cfg(feature="presentation")]
         assert!(!a2_worldlab::report::render(&saved).is_empty());
         for path in [source.output.as_ref().unwrap(),&moved] {fs::remove_dir_all(path).unwrap();}
     }
@@ -2196,12 +2262,16 @@ mod tests {
         assert_eq!(saved.world.barrier_workers(),1);
         assert!(tuning::read(&saved).unwrap().is_none());
         execute(Cmd::Verify {run:root.clone()}).unwrap();
+        #[cfg(feature="presentation")]
         assert!(a2_worldlab::decisions::keep(&saved).unwrap_err().to_string().contains("barrier"));
+        #[cfg(feature="presentation")]
         assert!(a2_worldlab::decisions::for_page(&saved).unwrap_err().to_string().contains("barrier"));
         assert!(trace(&saved,PlayerId(0),SimTime(0),saved.world.time).unwrap_err().to_string().contains("barrier"));
+        #[cfg(feature="presentation")]
         assert!(a2_worldlab::decisions::trace((*saved.world).clone(),&[],&[],saved.world.time).unwrap_err().to_string().contains("barrier"));
         fs::remove_dir_all(root).unwrap();
     }
+    #[cfg(feature="presentation")]
     #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
         let options=history_options("default-history");let root=options.output.as_ref().unwrap();
@@ -2239,6 +2309,7 @@ mod tests {
         assert!(census.rehearsal.units>0&&census.rehearsal.differed.is_empty(),"a company unit run on a company's copy ends as the world does: {:?}",census.rehearsal.differed);
         assert_eq!(census.rehearsal.units,census.units,"every company unit, including wake completion, is rehearsed");
     }
+    #[cfg(feature="presentation")]
     #[test]
     fn a_world_saved_without_its_page_renders_the_same_page_in_a_separate_history() {
         let rendered=history_options("page-in-process");let skipped=history_options("page-separately");
@@ -2250,12 +2321,14 @@ mod tests {
         assert_eq!(fs::read(skipped_root.join("history.html")).unwrap(),fs::read(page).unwrap());
         fs::remove_dir_all(rendered_root).unwrap();fs::remove_dir_all(skipped_root).unwrap();
     }
+    #[cfg(feature="presentation")]
     #[test]
     fn keep_decisions_persists_scores_and_rewrites_history_without_changing_the_run() {
         let options=history_options("keep-decisions");let root=options.output.as_ref().unwrap();
         let page=run_world_with_progress(&options,false,WorldPage::Render).unwrap();
         let before=storage::load(root).unwrap();fs::write(&page,b"stale report").unwrap();
         execute(Cmd::KeepDecisions {run:root.clone()}).unwrap();
+        #[cfg(feature="presentation")]
         assert!(a2_worldlab::decisions::path(root).exists());
         let after=storage::load(root).unwrap();
         assert!(after.decisions.iter().any(|decision|!decision.options.is_empty()),"requested scoring keeps the choices considered");
@@ -2471,6 +2544,7 @@ mod tests {
         let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
         assert!(batch("1,1",&options,BatchScope::Full).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
+    #[cfg(feature="presentation")]
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
@@ -2811,6 +2885,7 @@ mod tests {
         assert!(matches!(command(&["weekly","runs/s1"]),Cmd::Weekly {run} if run==PathBuf::from("runs/s1")));
         assert_eq!(error(&["weekly"]),"missing argument <RUN>");assert!(error(&["weekly","r","--seed","1"]).contains("--seed"));
     }
+    #[cfg(feature="presentation")]
     #[test]
     fn keep_decisions_takes_one_saved_run_and_no_simulation_options() {
         assert!(matches!(command(&["keep-decisions","runs/s1"]),Cmd::KeepDecisions {run} if run==PathBuf::from("runs/s1")));
@@ -2831,6 +2906,11 @@ mod tests {
             assert_eq!(undocumented_option(HELP, example),None,"{example:?}");
             if read_elsewhere(&example[0]) {continue;}
             let args:Vec<&str>=example.iter().map(String::as_str).collect();
+            #[cfg(not(feature="presentation"))]
+            if matches!(args[0],"history"|"keep-decisions"|"prose"|"episodes"|"notable"|"motive") {
+                assert!(error(&args).contains("presentation feature"));
+                continue;
+            }
             #[cfg(feature="authoring")]
             match parsed(&args) {
                 Ok(Parsed::Command(_))=>{},
@@ -2906,7 +2986,7 @@ mod release_cli_tests {
             let error=parse(args(&[command])).err().expect("source command disabled");
             assert!(error.to_string().contains("authoring feature"),"{command}: {error}");
         }
-        for values in [vec!["history","missing","--telling","content"],vec!["bio","missing","0","--story","content"],vec!["stories","missing","--story","content"],vec!["run"],vec!["world"],vec!["batch"],vec!["play","--as","0"]] {
+        for values in [#[cfg(feature="presentation")] vec!["history","missing","--telling","content"],vec!["bio","missing","0","--story","content"],vec!["stories","missing","--story","content"],vec!["run"],vec!["world"],vec!["batch"],vec!["play","--as","0"]] {
             let error=parse(args(&values)).err().expect("source option disabled");
             assert!(error.to_string().contains("authoring feature"),"{values:?}: {error}");
         }

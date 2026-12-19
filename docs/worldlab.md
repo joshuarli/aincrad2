@@ -1,7 +1,12 @@
 # worldlab: chronicle, inspection, experiments
 
 `worldlab` runs simulations, reads their histories, explains outcomes and compares rule sets
-across many seeds. `worldlab --help` lists every command and flag, with a description and an example
+across many seeds. The default build is headless. Add `--features presentation` to the Cargo
+build for `history`, `keep-decisions`, `prose`, `motive`, `episodes` and `notable`.
+The offline SDK host requires `--features sdk`. Neither feature is needed for
+simulation, replay, `summary`, `stuck`, `trace`, `sample` or `bio`.
+
+`worldlab --help` lists every command and flag, with a description and an example
 for each and the owned-tool footer at its end (each subcommand's `--help`, and a bare `worldlab`, print the
 same text; it works offline); this document says what each does and what the saved artifacts hold.
 Sources are in `crates/worldlab/src/`; the chronicle and story readers are in `crates/analysis`
@@ -303,7 +308,7 @@ The memory gate counts compressed page backing and the details of live records.
 `worldlab --help` lists every command and flag (`-h` also works after a command, and `sdk-session` and
 the `policy-*` commands answer it too; an unknown command or option is a usage error and exits 2).
 
-- Simulate: `run` (prints the final world hash), `world` (run, then write `history.html`), `probe`
+- Simulate: `run` (prints the final world hash), `world` (save the run, optionally render it), `probe`
   (campaign smoke), `exercise` (campaign counters and budgets), `batch` (`--metrics-only` saves the
   runs and metrics and skips the review and evaluation; `--screen` retains per-seed measurements without saved runs), `play` (the text client; `--json` prints
   the observation as the protocol carries it, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
@@ -330,8 +335,9 @@ default the highest in the pack); `--overlay` (repeatable; [content-cardinal.md
 save a run directory only when given `-o`; `world`, `batch`, `exercise`, `probe`, `ablate` and
 `sweep` require it, and the output directory must not exist. The battle pack must cover the world
 pack. An observer-pattern overlay (`pack "story"`) goes to the story compiler and out of the world
-fingerprint. `world --progress` prints each completed day to stderr; `world --no-history` saves the run
-without rendering its page, which `history RUN` then renders in its own process.
+fingerprint. `world --progress` prints each completed day to stderr; the default `world` saves the run and prints its directory.
+With `presentation`, `world` also renders the page and prints its path unless
+`--no-history` is set. `history RUN` can render a saved run later.
 
 `make run`, `make probe` and `make exercise` share the authored exercise profile: three built
 floors, `experiments/exercise.kdl`, 180 days for an exercise and 60 for a probe. `probe` and
@@ -939,7 +945,7 @@ otherwise `pending-hard-and-human-gates`. The automated gates never say go on th
 in `runs/programs/`, runs one simulation with the exercise profile through its ending or `DAYS`
 (default 90), saves the run (§2) and prints the new `runs/run.*/` directory.
 The equivalent is `worldlab world --profile exercise --seed 1 --no-history -o runs/my-world`.
-To generate HTML explicitly, use `worldlab history runs/my-world --no-decisions`. `history.html` is one self-contained file with embedded styles and
+To generate HTML explicitly, use `make history RUN=runs/my-world` or a presentation build of `worldlab history runs/my-world --no-decisions`. `history.html` is one self-contained file with embedded styles and
 scripts; it needs no server, network or model call, but it needs JavaScript (without it the page says
 so and shows nothing). The iteration profile keeps the loop quick and does not certify the release
 performance gate.
@@ -960,8 +966,8 @@ compiled into the executable. The stylesheet is one file in the page and the par
 `worldlab history RUN --assets crates/worldlab/src/report` reads the whole set from that directory instead, so an edit to
 a partial, script or template is seen by rendering again with no rebuild; the directory must hold the whole set (each
 partial named in `STYLE_PARTS`, the scripts and the templates), and a missing file is an error, never made up from the
-compiled-in copy. `make` (the default target, `make history`) does this for the newest `runs/run.*` or `RUN=dir` with the
-already built `target/iteration/worldlab` and never invokes cargo; `make refs` makes reference runs to re-render this way
+compiled-in copy. `make history` builds the optional renderer and serves the page for the newest
+`runs/run.*` or `RUN=dir`. The explicit `make refs` target also selects presentation
 ([OPERATIONS.md](OPERATIONS.md#reference-runs)).
 
 **What the words come from.** A saved run keeps the telling pack it was made with, and `history` tells it in those words.

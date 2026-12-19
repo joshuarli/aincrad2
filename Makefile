@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
 # A static musl target requires Cargo to build proc macros separately for the host.
-ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history,$(MAKECMDGOALS)),)
+ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history refs,$(MAKECMDGOALS)),)
 MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
 ifneq ($(MUSL_HOST),)
 export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
@@ -202,16 +202,12 @@ run: ## Save the simulation and profile without HTML (RELEASE=dir or source exer
 		rmdir "$$run_source"; \
 		printf '%s\n' "$$run_dir"
 
-# Deliberately no `cargo build` here: cargo tracks the files the report embeds, so a
-# build would recompile on every style or template edit, which is what this avoids.
-history: ## Render the newest run (or RUN=dir) from the report's files on disk, with no rebuild
+history: ## Build the optional renderer and serve the newest run (or RUN=dir)
 	@set -eu; \
-		bin="$(ITERATION_BIN)/worldlab"; \
-		test -x "$$bin" || { echo "no $$bin: run 'make run' once first" >&2; exit 1; }; \
 		run_dir="$(RUN)"; \
 		if test -z "$$run_dir"; then run_dir=$$(ls -dt runs/run.*/ 2>/dev/null | head -n 1); fi; \
 		test -n "$$run_dir" || { echo "no runs/run.*: run 'make run' once first" >&2; exit 1; }; \
-		A2_WORKERS=$${A2_WORKERS:-$$(sysctl -n hw.ncpu 2>/dev/null || nproc)} "$$bin" history "$$run_dir" --assets crates/worldlab/src/report; \
+		cargo run --profile iteration -p a2-worldlab --features presentation -- history "$$run_dir" --assets crates/worldlab/src/report; \
 		srv "$$run_dir/history.html"
 
 # ── CI ────────────────────────────────────────────────────────────────────────

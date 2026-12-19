@@ -26,7 +26,7 @@ use crate::Result;
 /// with some of its sheets silently lacking their scoring.
 pub const CAP:usize=3000;
 
-pub fn path(root:&Path)->PathBuf {root.join("decisions.bin")}
+pub fn path(root:&Path)->PathBuf {root.join(storage::DECISIONS_FILE)}
 
 /// The stretches of decisions this run's page links to: before each death, then behind each line.
 pub fn wanted(saved:&SavedRun)->Vec<Want> {
@@ -181,11 +181,6 @@ impl Replayed {
 }
 
 pub fn write(root:&Path,kept:&[Decision])->Result<()> {storage::write_binary(&path(root),&kept.to_vec())}
-/// The decisions kept beside a run; none where the run was saved without them.
-pub fn read(root:&Path)->Result<Vec<Decision>> {
-    let stored=path(root);
-    if stored.exists() {storage::read_binary(&stored)} else {Ok(Vec::new())}
-}
 
 #[cfg(test)]
 mod tests {

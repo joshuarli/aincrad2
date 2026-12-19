@@ -6,9 +6,12 @@ edition.workspace = true
 rust-version.workspace = true
 publish.workspace = true
 
+[features]
+presentation = ["dep:minijinja"]
+
 [dependencies]
 hashbrown.workspace = true
-minijinja.workspace = true
+minijinja = { workspace = true, optional = true }
 a2-base.workspace = true
 a2-battle.workspace = true
 serde.workspace = true
