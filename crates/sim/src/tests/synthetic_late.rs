@@ -16,13 +16,61 @@ fn synthetic_late_societies() {
     assert_eq!(content.floors.len(), 100);
     for number in [45, 68, 95] {
         eprintln!("synthetic floor {number}");
-        let (world, boss) = synthetic_guild(release.packs(), number);
+        let (mut world, boss) = synthetic_guild(release.packs(), number);
         world.validate_invariants().unwrap();
         let mut restored = World::restore(&world.content, &world.battle, &world.snapshot()).unwrap();
         assert_eq!(restored.hash(), world.hash());
         muster_and_fight(&mut restored, boss);
         restored.validate_invariants().unwrap();
+        voluntary_raid(world.clone(), boss, "town");
+        for edge in &content.edges {
+            if !content.is_retired(edge.id) && content.runtime.floor_of(edge.from) == number
+                && content.runtime.floor_of(edge.to) == number {
+                world.chart_way(LEADER, edge);
+            }
+        }
+        assert!(world.players[0].map.shows(content.bosses[boss.index()].location));
+        voluntary_raid(world, boss, "leader mapped");
     }
+}
+
+fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
+    use crate::instrumentation::Stage::*;
+    world.validate_invariants().unwrap();
+    for player in (0..u32::from(SURVIVORS)).map(PlayerId) {
+        let target = crate::agent::believed_standing_boss(&world.observe(player), &world.content);
+        assert_eq!(target.map(|(id, _)| id), Some(boss));
+    }
+    let end = SimTime(2 * 24 * 60);
+    world.run_until(end);
+    assert_eq!(world.time, end);
+    world.validate_invariants().unwrap();
+    eprintln!("{start}, guild {:?}", world.groups[0].members);
+    for stage in [BossDesired, BossCallCandidate, BossCalled, BossSignupCandidate, BossSignup,
+        CommitmentCandidate, CommitmentAccepted, BossArrival, BossMuster, MusterBriefing,
+        BossRoom, BossAttempt, BossWin] {
+        let counts = world.tallies.boss(boss, stage);
+        eprintln!("{} {}/{} {:?}", stage.name(), counts.passed, counts.attempts, counts.reasons);
+    }
+    let mut calls = 0;
+    let mut signatures = 0;
+    for call in world.standing.commitments.iter().filter(|c| c.proposal == Proposal::RaidSignup { boss }) {
+        calls += 1;
+        eprintln!("caller {:?} at {:?}, meeting {:?}, {:?}", call.created_by,
+            call.created, call.window.start, call.phase);
+        for duty in call.obligations.iter().filter(|duty| duty.who != call.created_by) {
+            signatures += 1;
+            eprintln!("signer {:?} {:?}", duty.who, duty.status);
+        }
+    }
+    assert_eq!(world.tallies.boss(boss, BossCalled).passed, calls);
+    assert_eq!(world.tallies.boss(boss, CommitmentAccepted).passed, signatures);
+    let mut attempts = 0;
+    for fight in world.fights.iter().filter(|fight| fight.boss == Some(boss)) {
+        attempts += 1;
+        eprintln!("fighters {:?} {:?}", fight.players, fight.result);
+    }
+    assert_eq!(world.tallies.boss(boss, BossAttempt).passed, attempts);
 }
 
 fn synthetic_guild(packs: &LoadedPacks, number: u8) -> (World, BossId) {
@@ -37,11 +85,14 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8) -> (World, BossId) {
         if built.number > number { continue; }
         state.opened = opening;
         state.reached = opening;
-        if built.number < number && let Some(id) = built.boss {
-            world.bosses[id.index()].fallen = Some((SimTime::ZERO, LEADER));
-            world.bosses[id.index()].hp = 0;
-            world.bosses[id.index()].life = a2_battle::LifeState::Dead;
-        }
+    }
+    let order = content.runtime.boss_order();
+    let prior = &order[..order.iter().position(|&id| id == boss.id).unwrap()];
+    for &id in prior {
+        let state = &mut world.bosses[id.index()];
+        state.fallen = Some((SimTime::ZERO, LEADER));
+        state.hp = 0;
+        state.life = a2_battle::LifeState::Dead;
     }
 
     let (vendor, food) = floor.vendors.iter().find_map(|id| {
@@ -71,6 +122,9 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8) -> (World, BossId) {
         world.ledger.money_source(crate::ledger::MoneySource::Birth, u64::from(savings));
         world.enter_scene(id, None);
         world.chart_here(id);
+        for &fallen in prior {
+            world.learn_fallen(id, fallen);
+        }
         for kind in gear {
             let item = world.create_item(kind, id, crate::ledger::Source::Birth);
             world.apply_act(id, Act::Equip { item }).unwrap();

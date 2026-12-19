@@ -52,16 +52,36 @@ the candidate onto that control in a fresh worktree and review the diff.
 Run one matched two-day window only after the probe passes. Check attendance
 and musters before expanding. Preserve recovery and consent.
 
-For 3a, the synthetic five-member guild raids won on floors 45, 68 and 95
-with all 12 players alive. Gear, signups and boss-room placement are scripted.
-Next exercise voluntary attendance, actual travel and sustained supply.
+For 3a, replay the synthetic five-member guild on floors 45, 68 and 95
+(seed equals floor number, players 0–4 in the guild). Each starts with
+12 survivors in town, gear, food and knowledge of every preceding defeat
+in boss order, including the current field boss. Only the leader starts
+with the lord's first pattern. The scripted control supplies signups and
+boss-room placement. Two separate 48-hour runs leave decisions and travel
+to the agents. The second gives only the leader a map of all active
+intra-floor routes. Counts cover the target lord across all 12 survivors.
+Use caller, signer and fighter IDs to distinguish guild participation.
+
+All three scripted controls won with 12 survivors. Across six voluntary
+windows there were no signup requests, signatures beyond the caller, formed
+raids or attempts. Player 2 issued every call. On floor 45 the meeting was
+after cutoff. On 68 every call check lacked room knowledge. On 95 the
+first meeting drew only the caller and the second was still open. Mapping
+the leader raised successful meeting checks from 12 to 19 on 95. These
+count repeated evaluations and do not establish contact with the caller.
+
+Next trace floor 95's first call (minutes 1386–2106) through individual
+subjective views. Separate contact with player 2, method binding and
+selection before changing consent or recruitment policy. Preparation,
+travel and sustained supply under voluntary coordination remain open.
+
 Use a fresh output path and matching sources for both commands. The sim tests
 and lockfile enter engine identity, so rebuild older packs for this revision.
 For native musl, [set the Cargo target](OPERATIONS.md#try-the-laboratory-from-a-source-checkout).
 
 ```sh
 export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
-cargo run -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
+cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
 cargo test -p a2-sim --lib synthetic_late -- --ignored --nocapture
 ```
 
