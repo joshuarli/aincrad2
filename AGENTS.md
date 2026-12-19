@@ -6,8 +6,7 @@ aincrad2 is the active Rust implementation of a persistent shared JRPG realm sim
 The old 35-floor hillclimb is paused and its queue is historical evidence. Follow the roadmap resume point.
 Keep routine runs headless. Use `batch --progression-screen` for progression and
 `world --no-history` for saved diagnostics. Leave HTML, visual checks, game UI,
-SDK and MCP work paused. Use `make check` and focused simulation, agent and
-replay tests for edits. Reserve broad manual gates for qualification. The project
+SDK and MCP work paused. Use `make quick` plus focused regressions for edits. Reserve broad manual gates for qualification. The project
 [charter](docs/charter.md) owns scope. The original final targets are unchanged, but
 first feasibility is not final acceptance.
 
@@ -35,7 +34,7 @@ work scope and sequencing. Correctness contracts remain binding.
 
 ## Commands
 
-`make help` lists targets; `make check` runs static determinism checks; `make quick` is the test subset; `make test` runs all Rust tests; `make determinism` checks replay; `make ci` is the complete gate. See [local operations](docs/OPERATIONS.md) for focused commands, release and realm procedures.
+`make help` lists targets; `make check` runs static determinism checks; `make quick` adds exact core simulation and experiment tests; `make test` runs all Rust tests; `make determinism` checks replay; `make ci` is the complete gate. See [local operations](docs/OPERATIONS.md) for focused commands, release and realm procedures.
 
 ## Memory
 

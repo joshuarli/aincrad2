@@ -1093,10 +1093,10 @@
     {
       "id": "manual/quick",
       "components": [],
-      "owner": "Makefile QUICK_EXCLUDE and tools/slow-tests.txt",
+      "owner": "Makefile QUICK_TESTS",
       "paths": [],
       "tier": "manual",
-      "impact": "all-target-test-compilation",
+      "impact": "core-simulation-and-replay",
       "resource_class": "manual",
       "change_requires": [],
       "runner": {

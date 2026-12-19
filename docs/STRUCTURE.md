@@ -28,8 +28,7 @@ aincrad2/
 ├── .cargo/config.toml      `cargo xtask` alias; mold linker on Linux
 ├── Makefile                developer porcelain (`make help`)
 ├── calibration/            the baseline calibration profile, an example grid and the parameter catalogue
-├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py,
-│                           slow-tests.txt (tests `make quick` skips, with reasons)
+├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py
 ├── scripts/                refs.sh (reference runs), sample-run.sh (profiler wrapper of `make run`), visual/ (history-page harness)
 │
 ├── crates/
@@ -202,8 +201,7 @@ nested calls run serially.
 `make run SEED=n` saves a simulation under `runs/` ([worldlab.md](worldlab.md)).
 `make history` builds worldlab with `presentation` and renders the newest run. `make probe` is a fast
 three-seed day-60 diagnostic and `make exercise` the three-seed counter and
-performance gate; neither replaces `worldlab batch`. `make quick` is the two-minute
-subset of `make test`. `make release` freezes an
+performance gate; neither replaces `worldlab batch`. `make quick` runs the static checks and the exact core tests listed in the Makefile. `make release` freezes an
 immutable artifact. `make content` writes the packs to `target/content/` (not committed).
 
 ## 7. Toolchain

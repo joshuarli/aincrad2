@@ -70,19 +70,29 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features
 
-# The commonest breakage in about two minutes: every test target compiles, then the compilers,
-# the base crates, the narration and the quicker part of analysis and worldlab run. It is a
-# subset of `make test`, never a replacement: the crates left out (the simulation and its
-# agents are long to build and to run; release and battlelab are covered by `make ci`) are
-# named here, and the tests skipped inside the crates that remain are listed, with the
-# reason, in tools/slow-tests.txt. The exclusions are chosen so cargo resolves the same
-# features as `make test`; a different set would rebuild every dependency in turn.
-QUICK_EXCLUDE := a2-sim a2-agent a2-runtime a2-release a2-battlelab a2-allocation-audit xtask
+QUICK_TESTS := \
+	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \
+	physics_tests::bounded_occurrences_and_restarts_preserve_the_complete_fight \
+	runtime::tests::raid_fact_shapes_reject_old_keys_wrong_values_and_wrong_truth \
+	tests::scheduler_order_and_generation_cancel_stale_wakes \
+	tests::invalid_act_has_no_effect_and_later_acts_continue \
+	tests::external_lockstep_retry_and_snapshot_replay_preserve_hash \
+	tests::checkpoint_and_work_batches_preserve_complete_execution \
+	combat::tests::exponential_progression_spends_each_boundary_and_preserves_total_xp \
+	guild_admin_tests::guild_cohesion_membership_decisions_match_native_and_owned_observations \
+	guilds::tests::purse_and_policy_verbs_enforce_authority_and_conserve_col \
+	numeric_envelope_tests::numeric_envelope_wallet_sale_accepts_last_col_and_refuses_overflow \
+	tests::run_options_default_and_override_together \
+	tests::every_documented_example_parses_and_every_command_has_one \
+	experiments::tests::paired_clear_coverage_distinguishes_missing_from_zero_and_noise \
+	release_experiments::screen::tests::failed_and_interrupted_screen_keeps_the_original_denominator
 
-quick: ## About two minutes: check all tests compile, run the core crates minus tools/slow-tests.txt
-	cargo check --workspace --all-features --tests
-	cargo test --profile iteration-test --workspace --all-features $(addprefix --exclude ,$(QUICK_EXCLUDE)) -- \
-		$$(sed -e 's/[#].*//' -e '/^[[:space:]]*$$/d' tools/slow-tests.txt | awk '{print "--skip " $$1}')
+quick: check ## Run focused simulation, replay and measurement tests
+	CARGO_PROFILE_TEST_DEBUG=$${CARGO_PROFILE_TEST_DEBUG:-0} cargo test --locked --lib --bin worldlab \
+		-p a2-agent -p a2-battle -p a2-content -p a2-runtime -p a2-sim -p a2-worldlab \
+		-- --exact --format pretty $(QUICK_TESTS) | \
+		awk -v tests="$(QUICK_TESTS)" '{print} $$1 == "test" && $$3 == "..." && $$4 == "ok" {passed[$$2]++} \
+			END {n=split(tests, names); for (i=1; i<=n; i++) if (passed[names[i]] != 1) {print "expected one pass for " names[i]; failed=1} exit failed}'
 
 probe: ## Fast three-seed, 60-day campaign smoke
 	cargo build --profile iteration -p a2-worldlab

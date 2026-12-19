@@ -404,16 +404,18 @@ For bounded source-based checks, use the [tiered gate planner](VERIFICATION-GATE
 It never falls back to `make quick`, `make test` or `make ci`. Run those Make targets
 directly when you intend the full manual checks.
 
-- `make quick`: every test target compiles, then the core crates' tests run without the
-  ones listed in `tools/slow-tests.txt`. The crates it leaves out and why are named beside
-  `QUICK_EXCLUDE` in the `Makefile`; nothing is weakened, `make test` runs everything.
-  Crates are excluded rather than selected with `-p` because cargo resolves features over
-  the selected set, and a different set than `make test` rebuilds every dependency.
-- one test: `cargo test --profile iteration-test --workspace --all-features <name>`; keep
-  `--workspace --all-features` (a `-p` selection resolves other features and rebuilds the
-  dependencies, minutes each way). Add `-- -Zunstable-options --report-time --test-threads=1`
-  to see what a test costs on its own.
-- `make test`: the complete set. `make ci`: the gate.
+- Use `make quick` for core edits. It runs `make check` and the exact tests in
+  `QUICK_TESTS` for scheduler ordering, input validation, replay, subjective
+  decisions, combat, XP, guilds, conservation, content and experiment results.
+  Missing, renamed or ignored selectors fail the check. It uses Cargo's test
+  profile with debug symbols off by default and keeps debug assertions.
+- Add the regression for the behavior you changed. For example,
+  `CARGO_PROFILE_TEST_DEBUG=0 cargo test -p a2-sim --lib guild_admin_tests`
+  runs the guild administration cases. Use `make bench-edit` for the Python
+  experiment driver.
+- Reserve `make test` and `make ci` for explicit full qualification, including
+  presentation and server checks. To check every test target without running
+  it, use `cargo check --workspace --all-features --tests`.
 
 ### Isolated allocation-audit tests
 
@@ -442,9 +444,7 @@ esac
 .work/tmp/a2-allocation-audit-tests
 ```
 
-A slow test belongs in `tools/slow-tests.txt` when it costs more than about ten seconds of
-its own, or is the only reason a large shared fixture would be built. Prefer making it cheaper
-first: share the expensive world through a `OnceLock`, run independent seeds or compile cases
+Keep large shared fixtures out of `QUICK_TESTS`. To reduce their cost, share the expensive world through a `OnceLock`, run independent seeds or compile cases
 side by side with `std::thread::scope` (as `crate::tests::each_in_parallel` does in
 `a2-cardinal`), and keep the assertion the same.
 
