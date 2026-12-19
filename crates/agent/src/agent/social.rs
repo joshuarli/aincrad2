@@ -357,7 +357,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
     let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else if let Proposal::Lesson {recipe,fee,..}=proposal {super::life::lesson_value(view,content,*recipe,*fee,Some(message.from))}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
         +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0}
-        +if gives_unknown_standing_boss_room(view,content,proposal) {boss_goal_priority(view,content)}else{0};
+        +if gives_unknown_standing_boss_room(view,content,proposal) {boss_goal_priority(view,content)}else{0}
+        +if recruit_fit==Some(true) {boss_goal_priority(view,content)/2}else{0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     // What the person holds the proposer to be, from their own incidents of them, for or against.
     terms.extend(a2_model::impression::weighed(view.me.impressions,&content.impressions,message.from,a2_content::ImpressionHook::Reply)
@@ -826,6 +827,31 @@ mod tests {
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"the live-call role does not bypass distrust");
         actor.relationships.clear();actor.commitments.clear();
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"without an own live call the ordinary invitation score remains");
+    }
+
+    #[test]
+    fn a_callers_own_wish_to_clear_the_boss_makes_a_fit_recruit_worth_taking() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.tuning.proposal_threshold=400;
+        content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
+        content.goals[0].complete="boss-defeated".into();
+        actor.mind.traits.push(TraitStatus {kind:TraitId(4),value:Permille::new(100)});
+        actor.mind.goals=[GoalStatus {kind:GoalKindId(0),origin:GoalOrigin::Career(CareerId(0)),abandonment:vec![],target:0,priority:0,progress:Permille::ZERO,failures:0,created:SimTime::ZERO}].into_iter().collect();
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,
+            obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(120),end:SimTime(360)}),location:Some(actor.me.location)});
+        actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::RaidSignup {boss:BossId(0)}),via:None,appeal:0}];
+        content.resolve_runtime().unwrap();
+        let indifferent=trace(&actor,&content).proposals[0].clone();
+        assert!(!indifferent.accept);
+        actor.mind.goals[0].priority=800;
+        let eager=trace(&actor,&content).proposals[0].clone();
+        assert_eq!(eager.utility-indifferent.utility,400);
+        assert!(eager.accept);
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),trust:-900,affinity:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:None});
+        assert!(!trace(&actor,&content).proposals[0].accept,"distrust still refuses a recruit");
+        actor.relationships.clear();
+        actor.here.players[0].level=7;
+        assert!(!trace(&actor,&content).proposals[0].accept,"the wish does not excuse an unfit applicant");
     }
 
     #[test]
