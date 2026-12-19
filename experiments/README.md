@@ -43,7 +43,11 @@ it does not require another owner request. The complete registry and coverage ga
 
 ### Freeze once, reuse matched controls
 
-For balance workloads use clean, committed worktrees and new bundle destinations.
+Use clean, committed sibling worktrees under `.work/wt/` for both arms and
+new bundle destinations. Cargo combines flags from parent and nested
+`.cargo/config.toml` files. Pairing the primary checkout with one nested
+worktree can therefore change effective flags despite identical environment
+settings. Build each arm's native release in its own worktree.
 Fetch origin before admitting a new pair. Review the entire binary diff from the
 control commit and retain it. Supply its reviewed SHA-256 as `A2_PATCH_SHA256`.
 Prepare a small decision corpus, its matching release and a JSON probe containing

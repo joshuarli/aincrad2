@@ -18,6 +18,10 @@ For direct Cargo commands export `CARGO_BUILD_TARGET=x86_64-unknown-linux-musl`
 or `aarch64-unknown-linux-musl` to match `rustc -vV`. Insert that triple
 between `target/` and the profile in binary paths below.
 
+Build a release and its consumer in the same checkout. Cargo also reads
+ancestor configuration in nested worktrees under `.work/wt/`. Repeated target
+flags change engine identity even when the tracked causal sources match.
+
 `scripts/setup-dev` is safe to rerun; `make setup` runs it once `make` exists. On Ubuntu it installs these
 packages with `apt-get`, using `sudo` when not root; it refuses other Linux distributions,
 which need the same packages installed by hand:

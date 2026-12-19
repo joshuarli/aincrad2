@@ -2,8 +2,8 @@
 
 ## Status
 
-**Reorientation authorized 2026-12-18.** Resume with milestone 0 below, not the old
-hillclimb. The goal remains a persistent, compelling 10,000-person, 100-floor realm.
+**Reorientation authorized 2026-12-18.** Continue from the resume point below. The old
+hillclimb stays paused. The goal remains a persistent, compelling 10,000-person, 100-floor realm.
 First establish feasibility; then calibrate; then qualify. Do not confuse these stages.
 
 ### Resume 2026-12-19
@@ -14,6 +14,9 @@ On x86_64 Linux musl, nightly-2026-09-15 (rustc 574ff7d98, Cargo 7941be6fb),
 Kache 2.0.0-rc.2 and mold 3.0.0, all three Make gates initially stopped at
 host proc macros. `fbc46d18` selects an explicit target. Keep the original
 frontier result historical. Host load and swap growth ruled out a large run.
+`make check` passed. Rerun `make quick` and `make ci` sequentially with an
+uncontended Cargo target. The warm quick retry timed out during Cardinal
+after 636 passes. CI timed out during compilation before replay and battle gates.
 
 For F, rerun `fleet/repomod lint --repo joshuarli/aincrad2 --checkout "$A2" --strict`
 from Stuff (`9e7d3666`, `A2` is this checkout). Reconcile its ordered-collection
@@ -42,6 +45,19 @@ day-80 checkpoint and exact observation with a frozen main control. Rebase
 the candidate onto that control in a fresh worktree and review the diff.
 Run one matched two-day window only after the probe passes. Check attendance
 and musters before expanding. Preserve recovery and consent.
+
+For 3a, the synthetic five-member guild raids won on floors 45, 68 and 95
+with all 12 players alive. Gear, signups and boss-room placement are scripted.
+Next exercise voluntary attendance, actual travel and sustained supply.
+Use a fresh output path and matching sources for both commands. The sim tests
+and lockfile enter engine identity, so rebuild older packs for this revision.
+For native musl, [set the Cargo target](OPERATIONS.md#try-the-laboratory-from-a-source-checkout).
+
+```sh
+export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
+cargo run -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
+cargo test -p a2-sim --lib synthetic_late -- --ignored --nocapture
+```
 
 ### Historical gameplay baseline
 
