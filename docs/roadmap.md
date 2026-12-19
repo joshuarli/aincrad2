@@ -32,6 +32,17 @@ measurement. For 2, [freeze both arms](../experiments/README.md) and prove
 the changed production turn before any expensive comparison. The B1 boundary
 has CLI fixture coverage. No new balance candidate has native qualification.
 
+B2 is parked at `resume/roster` (`6b1785cf`, based on `864f76fc`).
+The reconstructed seed 60941 call 1111955 changed the production reply
+from refusal (373) to acceptance (423), adding a pending obligation. Player
+11's six-hour heal ended 75 minutes after muster, so unchanged recovery
+still led to a no-show. Replay with `cargo test -p a2-sim --lib roster_completion`
+on that branch. For the native test, first rebuild the missing matched
+day-80 checkpoint and exact observation with a frozen main control. Rebase
+the candidate onto that control in a fresh worktree and review the diff.
+Run one matched two-day window only after the probe passes. Check attendance
+and musters before expanding. Preserve recovery and consent.
+
 ### Historical gameplay baseline
 
 The last recorded accepted gameplay baseline is `c2bc865c6`: eight selection seeds
