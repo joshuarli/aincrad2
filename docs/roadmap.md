@@ -9,9 +9,39 @@ First establish feasibility; then calibrate; then qualify. Do not confuse these 
 ### Resume 2026-12-19
 
 Active goal: one reproducible natural 10,000-player clear of all 100
-floors. First establish voluntary guild expeditions, then sustained
-coordination and supply through losses. Check the 10/20/35/50/75/100
-ladder along the way. Preserve the final qualification targets below.
+floors. The voluntary floor 68 victory is enough preliminary evidence that
+the expedition mechanics work. The emphasis is now naturally evolving
+societies. Next milestone: a natural ascent beyond the historical floor
+22–26 frontier, with a credible path to substantially faster simulation.
+Preserve the final qualification targets below.
+
+Run these lanes in parallel where dependencies allow:
+
+1. **Natural progression.** Freeze main and run the 10,000-player 20- and
+   35-floor workloads. Recover the historical frontier and keep useful
+   checkpoints. Move to 50, 75 and 100 floors as evidence permits. Do not
+   automatically repeat the old hillclimb.
+2. **Collective resilience.** Study actual guilds at the natural frontier.
+   Establish why they fail to replenish participants, sustain preparation,
+   recover after setbacks or organize later expeditions. Do not assume
+   larger rosters or higher trust help. Preserve consent, mortality,
+   competing interests and subjective knowledge. Reconsider B2 only if
+   native evidence warrants it.
+3. **Simulation performance.** Profile representative 10,000-player
+   workloads on an uncontended host. Separate decision-making, observation
+   construction, scheduling, relationships, world updates, chronicle
+   retention and validation. Remove unnecessary work before adding
+   parallelism or architecture, and keep exact deterministic behavior.
+   Measure the cost of enabling all 100 floors apart from progression.
+4. **Qualitative simulation.** Run the 100-person, 30-day society review.
+   Read ten reproducibly selected biographies and judge whether guilds,
+   careers, relationships and consequences are compelling. Progression
+   must not cost the world its character.
+
+Keep the synthetic victories as regression contracts. Expand their matrix
+only for a specific unresolved causal question. Resolve host contention and
+establish credible build and simulation measurements. Full qualification
+stays explicit: `make quick` is not comprehensive. Scope deferrals remain.
 
 Baseline `864f76fcc32262f3750d363b58fee255a6dfe3fd` ships floors 1–10
 (content tree `65c7c36da64768722102e69e726bd58224540766`).
@@ -117,7 +147,9 @@ and voluntary departures real. Repeated victories remain open.
 
 Natural control at `c5e368a5`, one worker, seed 3, 10,000 players,
 `batch --progression-screen --floors 10 --day-cap 75` cleared day 31
-with 396 deaths and no invariant error. Continue at 20 and 35 floors.
+with 396 deaths and no invariant error. The 20-floor control (same seed,
+population and worker count, `--floors 20 --day-cap 130`, release
+`a382a3fc`) cleared on day 103 with 2,048 deaths and no invariant error.
 Keep these control runs separate from later attendance changes.
 
 Use a fresh output path and matching sources for both commands. The sim tests
@@ -129,6 +161,41 @@ export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
 cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
 RUST_TEST_THREADS=1 cargo test --profile iteration-test --config 'profile.iteration-test.package.a2-sim.opt-level=0' -p a2-sim --lib synthetic_late -- --ignored --nocapture
 ```
+
+### Handoff 2026-12-19
+
+Stopped at the owner's request. No run is active.
+
+**Frontier evidence.** In the 20-floor control, floors 19 and 20 took 12 and
+25 days. On floor 20 the boss was called 40 times and signers kept 47 of 55
+attendance duties, but 38 of 39 musters had too few signatures. Enough
+eligible people were alive and outside raids each time. Callers refused 40
+of 57 requests. The first attempt won. The refusals are not yet split into
+unfit applicants and low scores.
+
+**Parked candidate.** `campaign/recruit-worth` (`88ca4e47`) adds half the
+caller's boss-goal priority when a fit recruit applies to their own call.
+Focused tests and the synthetic victories pass, but all 29 synthetic windows
+matched the control on signups through wins. Do not merge it without native
+evidence.
+
+**35-floor run.** The seed 3 run cleared floor 19 by day 72, then was paused
+for host pressure and died with exit 137. A saved run writes
+`chronicle.bin` and `propagation.bin` only when it finishes, so its
+checkpoints cannot be restored. A rerun was stopped on day 4. Choose a day
+cap the host can finish and do not count paused time against a wall timeout.
+
+Next, in order:
+
+1. Rerun from frozen main and let it finish:
+   `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35 --day-cap 90 -o <fresh path>`.
+   Day 72 took about 97 CPU minutes, 2.5 GiB RSS and 16 GiB of disk.
+2. From the floor 19 checkpoint, split the callers' refusals by cause. Test
+   the parked candidate only if low scores on fit recruits explain them.
+3. Read ten biographies from `world --no-history --seed 3 --players 100 --floors 10 --day-cap 30`
+   with `sample`. The world ran: 89 of 100 lived, and floor 7 had 12 calls
+   and no muster. No biography has been read.
+4. Profile once `perf-gate-ready` passes. The performance lane has not started.
 
 ### Historical gameplay baseline
 
