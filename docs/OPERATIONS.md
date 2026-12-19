@@ -44,8 +44,9 @@ The `kache` rustc wrapper is optional: with it on `PATH`, set `RUSTC_WRAPPER=kac
 compiled crates across worktrees. Docker and Node are needed only for the Tolbana realm
 below, and PostgreSQL only for it and the ignored `live_recovery` test.
 
-`make run SEED=1 DAYS=90` builds the local iteration tool and writes an offline history
-under a new `runs/run.*` directory; `make history` re-renders the newest run. For CLI
+`make run SEED=1 DAYS=90` builds the local iteration tool and saves the simulation
+and profile under a new `runs/run.*` directory. Only use `make history` when you want
+to generate and serve the page. For CLI
 inspection, use `target/iteration/worldlab --help`. The local realm server below is an
 operator interface, not a public service.
 

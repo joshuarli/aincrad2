@@ -14,8 +14,8 @@ On x86_64 Linux musl, nightly-2026-09-15 (rustc 574ff7d98, Cargo 7941be6fb),
 Kache 2.0.0-rc.2 and mold 3.0.0, all three Make gates initially stopped at
 host proc macros. `fbc46d18` selects an explicit target. Keep the original
 frontier result historical. Host load and swap growth ruled out a large run.
-`make check` passed. Rerun `make quick` and `make ci` sequentially with an
-uncontended Cargo target. The warm quick retry timed out during Cardinal
+`make check` passed. Reserve `make quick` and `make ci` for explicit broad
+verification on an uncontended Cargo target. The warm quick retry timed out during Cardinal
 after 636 passes. CI timed out during compilation before replay and battle gates.
 
 For F, rerun `fleet/repomod lint --repo joshuarli/aincrad2 --checkout "$A2" --strict`
@@ -25,7 +25,10 @@ classification, registry, owned tool and dependency findings before qualifying
 Forge and both musl architectures. The audit also timed out in mdtool.
 Keep Make/xtask, Cardinal, worldlab, bench and acceptance active. Preserve
 the saved-run review and external replay tools. The forecasting scripts are
-retired at `b0cc5316`. Leave visual, MVP and SDK tooling parked.
+retired at `b0cc5316`. Pause HTML generation, visuals, game UI, SDK and MCP.
+Use `make check` and [focused tests](VERIFICATION-GATES.md) for edits.
+Use `make run` or `world --no-history` for saved diagnostics and inspect
+with text commands such as `summary`, `stuck`, `sample` and `bio`.
 
 For 1, use [progression screens](worldlab.md#6-batch-experiments) for cheap
 native questions. AINC-7 and AINC-8 landed. Compare the full and progression

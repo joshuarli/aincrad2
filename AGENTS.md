@@ -3,9 +3,11 @@
 aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
 
 **Now:** execute the reorientation in [roadmap](docs/roadmap.md#status).
-The old 35-floor hillclimb is paused and its queue is historical evidence. Start with
-milestone 0; fleet adoption, feedback-loop work, collective progression and independent
-late-floor fixtures follow the dependency order in the roadmap. The project
+The old 35-floor hillclimb is paused and its queue is historical evidence. Follow the roadmap resume point.
+Keep routine runs headless. Use `batch --progression-screen` for progression and
+`world --no-history` for saved diagnostics. Leave HTML, visual checks, game UI,
+SDK and MCP work paused. Use `make check` and focused simulation, agent and
+replay tests for edits. Reserve broad manual gates for qualification. The project
 [charter](docs/charter.md) owns scope. The original final targets are unchanged, but
 first feasibility is not final acceptance.
 

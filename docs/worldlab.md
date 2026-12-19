@@ -339,8 +339,8 @@ floors, `experiments/exercise.kdl`, 180 days for an exercise and 60 for a probe.
 measurements with the budget rows and writes `exercise.json`, and a counter failure or a row past
 its stop line fails the command. `exercise` refuses a build other than `iteration`, `--players`,
 caps or floors other than the profile's, and a pack population other than 200. `make run` runs
-`world --profile exercise --no-history` for `DAYS` (default 90) at `SEED` (default 1), then renders
-the page with `history RUN --no-decisions` in a second process; `PLAYERS=1000` overrides
+`world --profile exercise --no-history` for `DAYS` (default 90) at `SEED` (default 1), and saves
+the run without generating HTML. `PLAYERS=1000` overrides
 the population (default from `content/rules/world/population.kdl`), `FLOORS=1` stops at the first
 floor, `RELEASE=dir` runs a compiled release instead of source.
 
@@ -937,9 +937,9 @@ otherwise `pending-hard-and-human-gates`. The automated gates never say go on th
 
 `make run SEED=1` builds the iteration-profile worldlab, caches the executable once per code digest
 in `runs/programs/`, runs one simulation with the exercise profile through its ending or `DAYS`
-(default 90), writes a fresh `runs/run.*/` with the run (§2) and `history.html`, and prints the path.
-The equivalent is `worldlab world --profile exercise --seed 1 -o runs/my-world`, or `worldlab history
-runs/my-world` on a saved run. `history.html` is one self-contained file with embedded styles and
+(default 90), saves the run (§2) and prints the new `runs/run.*/` directory.
+The equivalent is `worldlab world --profile exercise --seed 1 --no-history -o runs/my-world`.
+To generate HTML explicitly, use `worldlab history runs/my-world --no-decisions`. `history.html` is one self-contained file with embedded styles and
 scripts; it needs no server, network or model call, but it needs JavaScript (without it the page says
 so and shows nothing). The iteration profile keeps the loop quick and does not certify the release
 performance gate.

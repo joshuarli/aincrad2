@@ -186,7 +186,7 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 # the whole process is sampled (scripts/sample-run.sh), so every run says what to optimize.
 # Both land in the run directory as profile-phases.txt and profile-samples.txt. The clocks
 # carry instrumentation cost, so read shares, not release speed.
-run: ## Write campaign history and a profile (RELEASE=dir or source exercise; SEED=n, DAYS=n; default 90 days)
+run: ## Save the simulation and profile without HTML (RELEASE=dir or source exercise; SEED=n, DAYS=n; default 90 days)
 	cargo build --profile iteration -p a2-worldlab --features allocation-audit
 	@mkdir -p runs
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
@@ -194,18 +194,17 @@ run: ## Write campaign history and a profile (RELEASE=dir or source exercise; SE
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
 		cp "$(ITERATION_BIN)/worldlab" "$$run_source/worldlab"; \
 		scripts/sample-run.sh "$$run_source/samples.txt" "$$run_source/worldlab" world $(if $(RELEASE),--release "$(RELEASE)",--profile exercise --content content) --progress --no-history --seed $(SEED) --day-cap $(DAYS) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) -o "$$run_dir"; \
-		"$$run_source/worldlab" history "$$run_dir" --no-decisions >/dev/null; \
 		if test -f "$$run_source/samples.txt"; then mv "$$run_source/samples.txt" "$$run_dir/profile-samples.txt"; fi; \
 		code=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["code"])' "$$run_dir/meta.json"); \
 		mkdir -p runs/programs; \
 		if test -f "runs/programs/$$code"; then cmp "$$run_source/worldlab" "runs/programs/$$code"; rm "$$run_source/worldlab"; else mv "$$run_source/worldlab" "runs/programs/$$code"; fi; \
 		printf '../programs/%s\n' "$$code" > "$$run_dir/program.txt"; \
 		rmdir "$$run_source"; \
-		printf 'Open %s/history.html in your browser.\n' "$$run_dir"
+		printf '%s\n' "$$run_dir"
 
 # Deliberately no `cargo build` here: cargo tracks the files the report embeds, so a
 # build would recompile on every style or template edit, which is what this avoids.
-history: ## Re-render the newest run (or RUN=dir) from the report's files on disk, with no rebuild
+history: ## Render the newest run (or RUN=dir) from the report's files on disk, with no rebuild
 	@set -eu; \
 		bin="$(ITERATION_BIN)/worldlab"; \
 		test -x "$$bin" || { echo "no $$bin: run 'make run' once first" >&2; exit 1; }; \
