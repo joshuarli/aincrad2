@@ -4,6 +4,7 @@ The fixture executable implements worldlab's native batch --screen argument and
 output boundary. It does not simulate balance or qualify a worldlab build.
 """
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -30,6 +31,17 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+
+if sys.argv[1] in ("policy-identity", "policy-eval"):
+    identity = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    if sys.argv[1] == "policy-identity":
+        print(identity)
+    else:
+        changed = POLICY == "accept"
+        change = [{"action":"wait"}, {"action":"accept"}] if changed else None
+        print(json.dumps(dict(evaluator_executable=identity,
+                              decisions=[dict(player=8, minute=40, changed=changed, change=change)])))
+    raise SystemExit(0)
 
 parser = argparse.ArgumentParser()
 parser.add_argument("command", choices=["batch"])
@@ -224,6 +236,18 @@ class BenchBoundaryTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("control requires a clean origin/main build", error)
 
+    def test_balance_rejects_stale_executable_frozen_beside_candidate_source(self):
+        (self.source / "policy.rs").write_text("changed policy")
+        stale = self.freeze("stale")
+        self.assertEqual(bench.bundle(stale)["binary_sha256"], bench.bundle(self.baseline)["binary_sha256"])
+        self.assertNotEqual(bench.bundle(stale)["patch_sha256"], bench.bundle(self.baseline)["patch_sha256"])
+        command = self.arguments("plan", self.root / "stale-plan", candidate=stale)
+        command[2] = "frontier"
+        with mock.patch.object(self.driver, "check_control"):
+            status, _, error = self.invoke(command + ["--tier", "scenario"])
+        self.assertEqual(status, 2)
+        self.assertIn("freeze-candidate", error)
+
     def test_control_rejects_a_different_main_revision(self):
         frozen = dict(source_commit="previous", source_binding="isolated-main-build",
                       executable_blake3="0" * 64, dirty=False)
@@ -231,6 +255,79 @@ class BenchBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "control requires a clean origin/main build"):
                 bench.check_control(frozen)
             self.assertEqual(bench.check_control(dict(frozen, source_commit="current"))["source_commit"], "current")
+
+    def test_isolated_pair_requires_exact_turns_and_resumes_after_fetch(self):
+        tools = self.root / "tools"
+        tools.mkdir()
+        compiler = tools / "cargo"
+        compiler.write_text(f"#!{sys.executable}\n" + r'''
+from pathlib import Path
+import sys
+if sys.argv[1] == "build":
+    target = Path(sys.argv[sys.argv.index("--target-dir") + 1])
+    assert not list(target.iterdir())
+    binary = target / "x86_64-unknown-linux-musl/iteration/worldlab"
+    binary.parent.mkdir(parents=True)
+    source = Path("fixture-worldlab").read_text()
+    binary.write_text(source.replace("import argparse", f"POLICY = {Path('policy').read_text()!r}\nimport argparse"))
+    binary.chmod(0o755)
+else:
+    print("fixture compiler")
+''')
+        compiler.chmod(0o755)
+        (tools / "rustc").symlink_to(compiler)
+        environment = mock.patch.dict(os.environ, {"PATH": str(tools) + os.pathsep + os.environ["PATH"],
+                                                  "CARGO_BUILD_TARGET": "x86_64-unknown-linux-musl"})
+        environment.start()
+        self.addCleanup(environment.stop)
+
+        def commit(policy: str) -> str:
+            (self.source / "policy").write_text(policy)
+            self.driver.git("add", ".")
+            self.driver.git("-c", "user.name=Bench test", "-c", "user.email=bench-test@example.invalid",
+                            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", policy)
+            return self.driver.git("rev-parse", "HEAD").decode().strip()
+
+        (self.source / ".gitignore").write_text("/.work/\n")
+        shutil.copytree(self.source / "baseline", self.source / "content")
+        revision = commit("wait")
+        self.driver.git("update-ref", "refs/remotes/origin/main", revision)
+        baseline = self.root / "main"
+        status, _, error = self.invoke(["freeze-main", "--profile", "iteration", "--output", str(baseline)])
+        self.assertEqual(status, 0, error)
+        probe = self.root / "probe.json"
+        probe.write_text(json.dumps(dict(player=8, minute=40, baseline=dict(action="wait"), candidate=dict(action="accept"))))
+        candidate = self.root / "patched"
+        command = ["freeze-candidate", "--baseline", str(baseline), "--corpus", str(probe),
+                   "--release", str(self.source), "--probe", str(probe), "--patch-sha256"]
+        commit("different binary, same turn")
+        self.assertIn("declared nonempty patch", self.invoke(command + ["0"*64, "--output", str(candidate)])[2])
+
+        def build(output: Path) -> subprocess.CompletedProcess[str]:
+            patch = self.driver.git("diff", "--binary", revision, "HEAD")
+            return subprocess.run([sys.executable, "-B", self.driver.__file__, *command,
+                                   hashlib.sha256(patch).hexdigest(), "--output", output],
+                                  capture_output=True, text=True, timeout=15)
+
+        stale = self.root / "stale"
+        failed = build(stale)
+        self.assertEqual(failed.returncode, 2)
+        self.assertIn("expected turn change", failed.stderr)
+        self.assertFalse((stale / "identity.json").exists())
+        new = commit("accept")
+        built = build(candidate)
+        self.assertEqual(built.returncode, 0, built.stderr)
+        self.assertEqual(json.loads(built.stdout)["probe"]["candidate"], {"action": "accept"})
+        run = self.arguments("run", self.root / "balance", baseline, candidate) + ["--tier", "scenario"]
+        run[2] = "frontier"
+        self.assertIn("plan.json", self.invoke(run + ["--resume"])[2])
+        status, _, error = self.invoke(run + ["--max-slots", "1"])
+        self.assertEqual(status, 2, error)
+        self.driver.git("update-ref", "refs/remotes/origin/main", new)
+        self.assertIn("clean origin/main", self.invoke(["plan", *run[1:]])[2])
+        status, report, error = self.invoke(run + ["--resume"])
+        self.assertEqual(status, 0, error)
+        self.assertEqual(report["status"], "complete")
 
     def test_native_pairs_checkpoint_and_resume_without_repeating_completed_work(self):
         output = self.root / "paired"

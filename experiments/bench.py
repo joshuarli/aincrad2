@@ -100,30 +100,68 @@ def main_revision():
     return git("rev-parse", "--verify", "refs/remotes/origin/main").decode().strip()
 
 
-def freeze_main(args):
+def probe_pair(args: argparse.Namespace, baseline: dict, candidate: dict) -> dict:
+    expected = read_json(args.probe)
+    if (not isinstance(expected, dict) or set(expected) != {"player", "minute", "baseline", "candidate"}
+            or any(type(expected[key]) is not int for key in ("player", "minute"))
+            or any(not isinstance(expected[key], dict) for key in ("baseline", "candidate"))
+            or canonical(expected["baseline"]) == canonical(expected["candidate"])):
+        raise ValueError("probe needs integer player and minute and distinct baseline and candidate turns")
+    corpus_hash = sha(args.corpus)
+    for name, arm in (("baseline", baseline), ("candidate", candidate)):
+        report = json.loads(subprocess.check_output(
+            [Path(arm["path"]) / "worldlab", "policy-eval", "--historical", args.corpus, args.release],
+            timeout=120))
+        if report["evaluator_executable"] != arm["executable_blake3"] or sha(args.corpus) != corpus_hash:
+            raise ValueError(f"{name} probe inputs changed")
+        rows = [row for row in report["decisions"]
+                if row["player"] == expected["player"] and row["minute"] == expected["minute"]]
+        if len(rows) != 1:
+            raise ValueError(f"{name} probe needs exactly one matching decision")
+        row = rows[0]
+        if name == "baseline":
+            if row["changed"] is not False:
+                raise ValueError("baseline probe did not reproduce the recorded turn")
+        elif canonical(row["change"]) != canonical([expected["baseline"], expected["candidate"]]):
+            raise ValueError("candidate probe did not show the expected turn change")
+    return dict(corpus_sha256=corpus_hash, **expected)
+
+
+def freeze_build(args: argparse.Namespace) -> None:
     source = args.source_root.resolve(strict=True)
-    revision = main_revision()
-    if (git("rev-parse", "HEAD", cwd=source).decode().strip() != revision
-            or git("status", "--porcelain", "--untracked-files=all", cwd=source)):
+    revision = git("rev-parse", "HEAD", cwd=source).decode().strip()
+    if git("status", "--porcelain", "--untracked-files=all", cwd=source):
+        raise ValueError("isolated builds require clean committed sources")
+    baseline = None
+    if args.command == "freeze-candidate":
+        baseline = check_control(bundle(args.baseline))
+        args.profile = baseline["profile"]
+        patch = git("diff", "--binary", "--no-ext-diff", "--no-textconv", baseline["source_commit"], revision, cwd=source)
+        if not patch or hashlib.sha256(patch).hexdigest() != args.patch_sha256:
+            raise ValueError("candidate must match the declared nonempty patch against the baseline")
+    elif revision != main_revision():
         raise ValueError("control source must be a clean checkout of origin/main")
+    target_triple = os.environ.get("CARGO_BUILD_TARGET")
+    if target_triple is not None and not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", target_triple):
+        raise ValueError("CARGO_BUILD_TARGET must name a target triple")
+    config = dict(target=target_triple, cargo=subprocess.check_output(["cargo", "-V"], cwd=source, text=True).strip(),
+                  rustc=subprocess.check_output(["rustc", "-vV"], cwd=source, text=True).strip(),
+                  flags={k: v for k, v in os.environ.items() if k.startswith(("CARGO_PROFILE_", "CARGO_TARGET_"))
+                         or k in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER")},
+                  arguments=["build", "--locked", "--profile", args.profile, "-p", "a2-worldlab"])
+    if baseline and config != baseline.get("build"):
+        raise ValueError("candidate build configuration must match the baseline")
     scratch = ROOT / ".work" / "tmp"
     scratch.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="main-control-", dir=scratch) as target:
-        subprocess.run(["cargo", "build", "--locked", "--profile", args.profile,
-                        "--target-dir", target, "-p", "a2-worldlab"], cwd=source, check=True)
-        binary = Path(target) / args.profile / "worldlab"
-        executable = subprocess.check_output([binary, "policy-identity"], text=True).strip()
-        if not re.fullmatch(r"[0-9a-f]{64}", executable):
-            raise ValueError("invalid control executable digest")
-        if (main_revision() != revision or git("rev-parse", "HEAD", cwd=source).decode().strip() != revision
-                or git("status", "--porcelain", "--untracked-files=all", cwd=source)):
-            raise ValueError("main or its checkout changed during control build")
-        bundle_args = argparse.Namespace(binary=binary, source_root=source, content=source / "content",
-                                         profile=args.profile, output=args.output)
-        freeze(bundle_args, control=(revision, executable))
+    with tempfile.TemporaryDirectory(prefix="worldlab-", dir=scratch) as target:
+        subprocess.run(["cargo", *config["arguments"], "--target-dir", target], cwd=source, check=True)
+        binary = Path(target) / (target_triple or "") / args.profile / "worldlab"
+        args.binary, args.content = binary, source / "content"
+        freeze(args, revision, config, baseline)
 
 
-def freeze(args, control=None):
+def freeze(args: argparse.Namespace, built_revision: str | None = None, config: dict | None = None,
+           baseline: dict | None = None) -> None:
     source = args.source_root.resolve(strict=True)
     binary = args.binary.resolve(strict=True)
     content = args.content.resolve(strict=True)
@@ -142,16 +180,26 @@ def freeze(args, control=None):
                     dirty=bool(patch or untracked_files), profile=args.profile,
                     binary_sha256=sha(binary), content_sha256=tree_digest(content),
                     source_binding="recorded source; caller must build this executable from this checkout before freezing")
-    if control is not None:
-        main, executable = control
-        if revision != main or identity["dirty"]:
-            raise ValueError("control source changed before freezing")
-        identity.update(source_binding="isolated-main-build", executable_blake3=executable)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.mkdir()
     # An interrupted copy lacks identity.json and cannot be admitted by check/run.
     shutil.copy2(binary, output / "worldlab")
     shutil.copytree(content, output / "content", symlinks=True)
+    if built_revision is not None:
+        executable = subprocess.check_output([output / "worldlab", "policy-identity"], text=True, timeout=30).strip()
+        if not re.fullmatch(r"[0-9a-f]{64}", executable):
+            raise ValueError("invalid frozen executable digest")
+        identity.update(source_binding="isolated-main-build", executable_blake3=executable, build=config)
+        if baseline:
+            probe = probe_pair(args, baseline, dict(identity, path=str(output)))
+            if bundle(args.baseline) != baseline:
+                raise ValueError("baseline changed during probe")
+            identity.update(source_binding="isolated-candidate-build", baseline_sha256=hashlib.sha256(
+                canonical(baseline)).hexdigest(), patch_sha256=args.patch_sha256, probe=probe)
+        if (revision != built_revision or identity["dirty"] or main_revision() != (baseline or identity)["source_commit"]
+                or git("rev-parse", "HEAD", cwd=source).decode().strip() != revision
+                or git("status", "--porcelain", "--untracked-files=all", cwd=source)):
+            raise ValueError("main or source changed during build")
     if sha(output / "worldlab") != identity["binary_sha256"] or tree_digest(output / "content") != identity["content_sha256"]:
         raise ValueError("inputs changed while freezing; discard this incomplete bundle and rebuild")
     atomic_json(output / "identity.json", identity)
@@ -227,7 +275,15 @@ def make_plan(args):
         raise ValueError("paired screens require --baseline and --candidate frozen bundles")
     arms = {"baseline": bundle(args.baseline), "candidate": bundle(args.candidate)}
     if any(item["area"] == "balance" for item in workloads):
-        check_control(arms["baseline"])
+        if getattr(args, "resume", False):
+            if stored_plan(args.output)["arms"] != arms:
+                raise ValueError("resume bundles differ from admitted pair")
+        else:
+            check_control(arms["baseline"])
+        candidate = arms["candidate"]
+        if (candidate.get("source_binding") != "isolated-candidate-build" or not candidate.get("probe")
+                or candidate.get("baseline_sha256") != hashlib.sha256(canonical(arms["baseline"])).hexdigest()):
+            raise ValueError("balance requires freeze-candidate with this baseline and a positive policy probe")
     if arms["baseline"]["profile"] != arms["candidate"]["profile"]:
         raise ValueError("baseline and candidate profiles must match")
     if args.rounds < 1 or args.rounds > 20:
@@ -263,7 +319,7 @@ def make_plan(args):
                 disk_reserve_bytes=int(args.disk_gib * GIB),
                 excluded=[dict(name=name, reason="not selected") for name in WORKLOADS if name not in {item["name"] for item in workloads}],
                 authority="D255 named local workloads; no balance promotion or final qualification from completion",
-                provenance_limit="Binary/content digests verified; source build binding is supplied by the freezing agent",
+                provenance_limit="Balance requires isolated builds and a paired policy probe. Plain freeze relies on caller provenance.",
                 freshness_limit="Holdout freshness is checked by the integrator against experiment history before launch")
 
 
@@ -668,8 +724,6 @@ def run(plan, args):
                     continue
             before = preflight(plan, args.available_memory_gib)
             # Inputs cannot drift between accepted measurements on a busy shared checkout.
-            if WORKLOADS[job["workload"]]["area"] == "balance":
-                check_control(plan["arms"]["baseline"])
             if any(bundle(Path(arm["path"])) != arm for arm in plan["arms"].values()):
                 raise ValueError("frozen bundle identity changed")
             record = execute(job, root / job["id"], before, plan["disk_reserve_bytes"], lease_fd)
@@ -714,6 +768,16 @@ def main(argv=None):
     control_parser.add_argument("--source-root", type=Path, default=ROOT)
     control_parser.add_argument("--profile", choices=("iteration", "release"), required=True)
     control_parser.add_argument("--output", type=Path, required=True)
+    candidate = commands.add_parser("freeze-candidate", help="build a committed policy patch and verify both frozen turns",
+        epilog="Example: bench.py freeze-candidate --baseline base --patch-sha256 SHA --corpus rows.json "
+               "--release run/release --probe turns.json --output candidate")
+    candidate.add_argument("--source-root", type=Path, default=ROOT, help="clean candidate checkout")
+    candidate.add_argument("--baseline", type=Path, required=True, help="freeze-main bundle")
+    candidate.add_argument("--patch-sha256", required=True, help="reviewed git diff --binary from baseline to HEAD")
+    candidate.add_argument("--corpus", type=Path, required=True, help="policy-eval decision corpus")
+    candidate.add_argument("--release", type=Path, required=True, help="corpus source release")
+    candidate.add_argument("--probe", type=Path, required=True, help="JSON with player, minute, baseline and candidate Turns")
+    candidate.add_argument("--output", type=Path, required=True, help="new candidate bundle directory")
     commands.add_parser("check-control", help="verify current main and the frozen control hashes").add_argument("bundle", type=Path)
     status_parser = commands.add_parser("status", help="revalidate saved outputs without running anything")
     status_parser.add_argument("--output", type=Path, required=True)
@@ -746,8 +810,8 @@ def main(argv=None):
         if args.command == "freeze":
             freeze(args)
             return 0
-        if args.command == "freeze-main":
-            freeze_main(args)
+        if args.command in ("freeze-main", "freeze-candidate"):
+            freeze_build(args)
             return 0
         if args.command == "check-control":
             print(json.dumps(check_control(bundle(args.bundle)), indent=2))
