@@ -825,3 +825,5 @@ fn the_resolved_recipe_tables_answer_as_the_shipped_pack_reads_live() {
         assert_eq!(content.runtime.taught_by_book(recipe.id),Some(!content.trade_recipe(recipe)),"{}",recipe.name);
     }
 }
+
+mod synthetic_late;
