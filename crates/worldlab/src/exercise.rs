@@ -6,12 +6,12 @@ use a2_cardinal::kdl::{Node,Value};
 const PROFILE_PATH:&str="experiments/exercise-profile.kdl";
 #[cfg(test)]
 const PROFILE_PATH:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/../../experiments/exercise-profile.kdl");
-struct Profile {day_cap:u32,probe_day_cap:u32,floors:u8,seeds:String,overlay:PathBuf,counters:PathBuf,budgets:Vec<Budget>}
+struct Profile {digest:a2_release::Digest,day_cap:u32,probe_day_cap:u32,floors:u8,seeds:String,overlay:PathBuf,counters:PathBuf,budgets:Vec<Budget>}
 #[derive(Serialize)]
 struct Budget {name:String,reference:u64,target:u64,stop:u64}
 struct Counter {name:String,rare:bool,gate:bool}
-fn nodes(path:&Path)->Result<Vec<Node>> {
-    a2_cardinal::kdl::parse(&fs::read_to_string(path)?).map_err(|error|format!("{}:{error}",path.display()).into())
+fn nodes(path:&Path,source:&str)->Result<Vec<Node>> {
+    a2_cardinal::kdl::parse(source).map_err(|error|format!("{}:{error}",path.display()).into())
 }
 fn word(node:&Node)->Result<String> {
     node.arg(0).and_then(Value::as_string).map(str::to_owned).ok_or_else(||format!("{}:{} needs one string argument",PROFILE_PATH,node.line()).into())
@@ -28,7 +28,8 @@ fn shape(node:&Node,arguments:usize,properties:&[&str],children:bool)->Result<()
         ||node.children().is_some()!=children {return Err(format!("invalid exercise {} row at line {}",node.name(),node.line()).into());}Ok(())
 }
 fn profile()->Result<Profile> {
-    let parsed=nodes(Path::new(PROFILE_PATH))?;
+    let source=fs::read_to_string(PROFILE_PATH)?;
+    let parsed=nodes(Path::new(PROFILE_PATH),&source)?;
     let [root]=parsed.as_slice() else {return Err("exercise profile needs exactly one profile node".into());};
     shape(root,1,&[],true)?;
     if root.name()!="profile"||word(root)?!="exercise" {return Err("expected profile exercise".into());}
@@ -47,7 +48,7 @@ fn profile()->Result<Profile> {
             other=>return Err(format!("unknown exercise profile field {other}").into()),
         }
     }
-    let profile=Profile {day_cap:day_cap.ok_or("missing day-cap")?,probe_day_cap:probe_day_cap.ok_or("missing probe-day-cap")?,floors:floors.ok_or("missing floors")?,seeds:seeds.ok_or("missing seeds")?,overlay:Path::new(PROFILE_PATH).parent().expect("profile directory").join(overlay.ok_or("missing overlay")?),counters:Path::new(PROFILE_PATH).parent().expect("profile directory").join(counters.ok_or("missing counters")?),budgets};
+    let profile=Profile {digest:a2_release::Digest::of(source.as_bytes()),day_cap:day_cap.ok_or("missing day-cap")?,probe_day_cap:probe_day_cap.ok_or("missing probe-day-cap")?,floors:floors.ok_or("missing floors")?,seeds:seeds.ok_or("missing seeds")?,overlay:Path::new(PROFILE_PATH).parent().expect("profile directory").join(overlay.ok_or("missing overlay")?),counters:Path::new(PROFILE_PATH).parent().expect("profile directory").join(counters.ok_or("missing counters")?),budgets};
     cap_time(profile.day_cap)?;cap_time(profile.probe_day_cap)?;if profile.floors==0||experiment_seeds(&profile.seeds)?.len()!=3 {return Err("exercise profile requires three distinct seeds and positive floors".into());}
     let required=["simulation_micros","wall_micros","day100_ns_per_decision","kept_fight_ns","directory_bytes","state_bytes_per_player"];
     if profile.budgets.len()!=required.len()||required.iter().any(|name|!profile.budgets.iter().any(|budget|budget.name==*name)) {return Err("exercise needs exactly the six documented performance budgets".into());}
@@ -56,6 +57,7 @@ fn profile()->Result<Profile> {
 pub(super) fn apply_profile(options:&mut RunOptions,explicit_cap:bool)->Result<()> {
     if options.profile.as_deref()!=Some("exercise") {return Err("the supported run profile is exercise".into());}
     let profile=profile()?;
+    options.profile_digest=Some(profile.digest);
     if !explicit_cap {options.day_cap=profile.day_cap;}
     if options.floors.is_none() {options.floors=Some(profile.floors);}
     options.overlay.insert(0,profile.overlay);Ok(())
@@ -72,7 +74,7 @@ pub(super) fn probe(options:&RunOptions)->Result<()> {
 }
 fn counters(path:&Path)->Result<Vec<Counter>> {
     let mut counters=Vec::new();let mut names=hashbrown::HashSet::new();
-    for node in nodes(path)? {
+    for node in nodes(path,&fs::read_to_string(path)?)? {
         let gate=match node.name() {"counter"=>true,"seen"=>false,other=>return Err(format!("unknown exercise counter row {other}").into())};
         shape(&node,1,if gate {&["rare"]} else {&[]},false)?;
         let name=word(&node)?;if !names.insert(name.clone()) {return Err(format!("duplicate exercise counter {name}").into());}

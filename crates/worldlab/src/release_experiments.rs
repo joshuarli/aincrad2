@@ -1,4 +1,5 @@
 //! Frozen release experiments with complete requested-run accounting.
+pub(super) mod screen;
 use super::*;
 use a2_release::{Digest,EngineDescriptor};
 use std::process::{Command,Stdio};
@@ -116,11 +117,8 @@ fn identity<T:Serialize>(domain:&[u8],value:&T)->Result<Digest> {
 }
 fn plan_digest(resolved:&ResolvedPlan)->Result<Digest> {identity(b"aincrad2-experiment-plan-v1\0",resolved)}
 fn read_json<T:serde::de::DeserializeOwned>(path:&Path)->Result<T> {Ok(a2_release::decode_json(&fs::read(path)?,&path.display().to_string())?)}
-fn write_json<T:Serialize>(path:&Path,value:&T)->Result<()> {
+pub(super) fn write_json<T:Serialize>(path:&Path,value:&T)->Result<()> {
     let pending=path.with_extension("json.tmp");fs::write(&pending,serde_json::to_vec_pretty(value)?)?;fs::rename(pending,path)?;Ok(())
-}
-fn new_root(root:&Path)->Result<()> {
-    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}fs::create_dir(root)?;Ok(())
 }
 pub(super) fn freeze(path:&Path,root:&Path)->Result<()> {
     let mut plan:Plan=read_json(path)?;validate(&plan)?;
@@ -134,7 +132,7 @@ pub(super) fn freeze(path:&Path,root:&Path)->Result<()> {
         input.path=PathBuf::from("releases").join(&input.name);releases.push(release);
     }
     let resolved=ResolvedPlan {format:1,plan,runtime_engine:engine,runtime_binary_digest:executable_digest};let digest=plan_digest(&resolved)?;
-    new_root(root)?;fs::create_dir(root.join("releases"))?;
+    crate::new_output_root(root)?;fs::create_dir(root.join("releases"))?;
     for (input,release) in resolved.plan.releases.iter().zip(releases) {release.write_to(&root.join(&input.path))?;}
     fs::copy(executable,root.join("worldlab"))?;
     if Digest::of(&fs::read(root.join("worldlab"))?)!=executable_digest {return Err("runtime binary changed while freezing the experiment".into());}
@@ -234,7 +232,7 @@ fn execute_job(bundle:&Path,resolved:&ResolvedPlan,job:&RunResult,output:&Path)-
     }
 }
 pub(super) fn run(bundle:&Path,output:&Path)->Result<()> {
-    let bundle=fs::canonicalize(bundle)?;let frozen=frozen(&bundle)?;new_root(output)?;let output=fs::canonicalize(output)?;
+    let bundle=fs::canonicalize(bundle)?;let frozen=frozen(&bundle)?;crate::new_output_root(output)?;let output=fs::canonicalize(output)?;
     write_json(&output.join("plan.json"),&frozen)?;
     let mut runs=requested(&frozen.resolved);write_json(&output.join("evidence.json"),&evaluate(&frozen.resolved,&runs))?;
     for index in 0..runs.len() {

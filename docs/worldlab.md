@@ -301,7 +301,7 @@ the `policy-*` commands answer it too; an unknown command or option is a usage e
 
 - Simulate: `run` (prints the final world hash), `world` (run, then write `history.html`), `probe`
   (campaign smoke), `exercise` (campaign counters and budgets), `batch` (`--metrics-only` saves the
-  runs and metrics and skips the review and evaluation; `--screen` writes only the metrics), `play` (the text client; `--json` prints
+  runs and metrics and skips the review and evaluation; `--screen` retains per-seed measurements without saved runs), `play` (the text client; `--json` prints
   the observation as the protocol carries it, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
@@ -659,9 +659,25 @@ equal a saved batch's apart from timings and the observer's share of the allocat
 with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
-Screen rows remain in memory until every seed succeeds. A seed error or interruption before
-aggregate writing loses completed measurements; there is no partial-result manifest or resume
-([AINC-7](../TODO.md)). After writing starts, `metrics.json` may exist even if CSV writing fails.
+
+Before any screen worker starts, `request.json` freezes the ordered decimal-string seeds,
+release ID (including packs and build inputs), executable digest, day cap, chronicle window,
+barrier mode, requested `A2_WORKERS` and exercise profile digest if present. Format 1 uses the release experiment
+identity algorithm with the domain `aincrad2-screen-v1\0` over `resolved`.
+
+Each worker publishes `seed-<seed>.json` once. To inspect an interrupted screen, start from
+`resolved.seeds`. Match each record's `request` to the request digest and its seed to the
+requested slot. A `valid` outcome carries a row with the same decimal-string seed and no
+invariant error. An `invalid` outcome records an invariant violation and an `error` records
+an execution failure. Both carry a reason and fail the command. Missing records are
+unfinished. Ignore `.tmp` files. A fresh invocation requires a new output directory.
+
+`complete.json` confirms all requested measurements validated before aggregate publication.
+Each file appears by atomic rename, so interruption can leave complete measurements without
+one or both aggregate files. Successful aggregates retain the usual numeric seeds and
+requested order. This protects against process interruption. Host power loss and automatic
+resume are outside the contract.
+
 `run`, `world` and `batch` seal the chronicle while they simulate: every two days, events older than two days of the
 kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
 leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
