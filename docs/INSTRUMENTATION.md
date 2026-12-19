@@ -10,7 +10,7 @@ in [worldlab.md](worldlab.md); how a finding becomes a tuning change is in
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-target/iteration/worldlab batch --seeds 1,2,42 --day-cap 120 -o batches/inspection
+target/iteration/worldlab batch --metrics-only --seeds 1,2,42 --day-cap 120 -o batches/inspection
 target/iteration/worldlab health batches/inspection
 target/iteration/worldlab stuck batches/inspection/s1
 target/iteration/worldlab stuck batches/inspection/s1 --at 42

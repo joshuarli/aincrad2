@@ -309,8 +309,7 @@ The memory gate counts compressed page backing and the details of live records.
 the `policy-*` commands answer it too; an unknown command or option is a usage error and exits 2).
 
 - Simulate: `run` (prints the final world hash), `world` (save the run, optionally render it), `probe`
-  (campaign smoke), `exercise` (campaign counters and budgets), `batch` (`--metrics-only` saves the
-  runs and metrics and skips the review and evaluation; `--screen` retains per-seed measurements without saved runs), `play` (the text client; `--json` prints
+  (campaign smoke), `exercise` (campaign counters and budgets), `batch` (progression screen by default, see §6), `play` (the text client; `--json` prints
   the observation as the protocol carries it, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
 - Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
@@ -659,14 +658,21 @@ cognition.
 
 ## 6. Batch experiments
 
-`batch` runs N seeds and writes, under its output directory (which must not exist), one run directory
-per seed (`s<seed>`) plus `metrics.json` (per seed: metrics, storylets matched, timing, peak state,
-final hash, invariant error), `metrics.csv`, `biographies.txt`, `biography-grades.csv`,
-`qualitative-review.json` and `evaluation.json` (§8). `--metrics-only` stops after the metrics and
-runs none of the evaluation's replays. `--screen` writes `metrics.json` and `metrics.csv` and no run
-directories: no snapshots, floor worlds or final save, and still a daily invariant check. Its metrics
-equal a saved batch's apart from timings and the observer's share of the allocation bound; rerun a seed
-with `--metrics-only` to inspect it. `--seeds` is a range `A..B` (inclusive, ascending, at most
+Use a new output directory for each batch. Every mode checks invariants and writes
+`metrics.json` and `metrics.csv`. Select at most one mode.
+
+| Mode | Measurements | Saved worlds |
+|---|---|---|
+| `--progression-screen` (default) | Progression subset, no story or narration evaluation | None |
+| `--screen` | Full metrics including stories and narration | None |
+| `--metrics-only` | Full metrics without review or evaluation replays | One run per seed with daily snapshots |
+| `--save-runs` | Full metrics, biographies, grades, qualitative review and evaluation (§8) | One run per seed with daily snapshots |
+
+Older commands that read `s<seed>/` or `evaluation.json` from a bare batch must now
+request `--save-runs`. For inspection alone, rerun the seed with `--metrics-only`.
+Full screen metrics match saved metrics apart from timing and observer allocation costs.
+
+`--seeds` is a range `A..B` (inclusive, ascending, at most
 10,001) or a comma list without repeats; the default `1..3` suits diagnostic comparisons (one seed
 smoke-tests a merge, three do not establish clearing reliability; see [TUNING.md](TUNING.md)).
 
@@ -702,7 +708,7 @@ resume are outside the contract.
 `run`, `world` and `batch` seal the chronicle while they simulate: every two days, events older than two days of the
 kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
 leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
-digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A batch
+digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A full-metrics batch
 unseals the chronicle after the simulation to measure its metrics and recognise its stories; `world` and `run` leave
 the stories to `history`, which recognises them on load and keeps `story-log.bin` and `observations.json` bound to its
 build and the run's final hash.
@@ -862,7 +868,7 @@ The default-off `allocation-audit` feature wraps the allocator in a counting one
 crate; normal builds do not link it:
 
 ```sh
-cargo run --profile iteration -p a2-worldlab --features allocation-audit -- batch --seeds 1..10 --day-cap 60 -o batches/allocation-probe
+cargo run --profile iteration -p a2-worldlab --features allocation-audit -- batch --save-runs --seeds 1..10 --day-cap 60 -o batches/allocation-probe
 cargo run --profile iteration -p a2-worldlab --features allocation-audit -- bench --players 100,1000 --day-cap 60 -o experiments/allocation-bench.json
 ```
 

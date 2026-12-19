@@ -321,12 +321,12 @@ comment in each overlay records that question. Compare the same seed sets so
 keyed random streams preserve meaningful paired histories.
 
 ```
-cargo run -p a2-worldlab -- batch --seeds 1..10 -o batches/base
-cargo run -p a2-worldlab -- batch --seeds 1..10 --overlay experiments/social-smiths.kdl -o batches/variant
+cargo run -p a2-worldlab -- batch --save-runs --seeds 1..10 -o batches/base
+cargo run -p a2-worldlab -- batch --save-runs --seeds 1..10 --overlay experiments/social-smiths.kdl -o batches/variant
 cargo run -p a2-worldlab -- compare batches/base batches/variant
 ```
 
-Each batch stores complete run directories (layout in
+Each `--save-runs` batch stores complete run directories (layout in
 [architecture.md](../docs/architecture.md#10-storage-tiers)), `metrics.csv`,
 `metrics.json`, `evaluation.json` and the biography sample. Run names are created
 exclusively to protect earlier experiments; choose a new output directory for each
@@ -379,8 +379,8 @@ How events are ranked for biographies and summaries is in [STORY.md](../docs/STO
 After the final binary and content freeze, run paired release batches:
 
 ```sh
-target/release/worldlab batch --seeds 1..10 --day-cap 365 -o batches/final-base
-target/release/worldlab batch --seeds 1..10 --day-cap 365 --overlay experiments/cautious-frontier.kdl -o batches/final-cautious-frontier
+target/release/worldlab batch --save-runs --seeds 1..10 --day-cap 365 -o batches/final-base
+target/release/worldlab batch --save-runs --seeds 1..10 --day-cap 365 --overlay experiments/cautious-frontier.kdl -o batches/final-cautious-frontier
 target/release/worldlab compare batches/final-base batches/final-cautious-frontier > batches/final-compare.txt
 python3 experiments/external_replay.py --worldlab target/release/worldlab \
     --content content --output .work/tmp/final-external-replay
@@ -434,7 +434,7 @@ Check the report's threshold and provenance fixtures independently of Cargo:
 python3 -B -m unittest discover -s experiments -p 'test_*.py'
 ```
 
-Each batch already extracts biographies from its first ten seeds and writes
+Each `--save-runs` batch extracts biographies from its first ten seeds and writes
 blank `biography-grades.csv` plus pending review status. Inspect
 `qualitative-review.json`: fewer than five deaths or survivors in any seed
 means the required 100-life sample is incomplete.

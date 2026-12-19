@@ -196,10 +196,10 @@ Commands:
       Run the campaign exercise profile's seeds and check its counters and budgets; writes exercise.json.
   probe [RUN OPTIONS]
       Run the campaign smoke: the exercise profile's seeds for a short span.
-  batch [--seeds <SEEDS>] [--metrics-only|--screen|--progression-screen] [RUN OPTIONS]
-      Run several seeds and write their metrics (default seeds 1..3). --metrics-only saves the runs and metrics and
-      skips the review and evaluation; --screen retains per-seed results and metrics without saved runs.
-      --progression-screen keeps only progression, careers and funnel metrics. It skips story and narration evaluation.
+  batch [--seeds <SEEDS>] [--progression-screen|--screen|--metrics-only|--save-runs] [RUN OPTIONS]
+      Run seeds 1..3 by default. --progression-screen (default) skips stories, narration and saved runs.
+      --screen keeps full metrics without saved runs. --metrics-only also saves each run with snapshots.
+      --save-runs saves each run and performs full evaluation and review.
   ablate [--seeds <SEEDS>] [--only <SUBSYSTEMS>] [RUN OPTIONS]
       Run a baseline and one paired variant for each subsystem disabled.
   sweep <NAME=A..B[:STEP]> [--seeds <SEEDS>] [RUN OPTIONS]
@@ -460,7 +460,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         if matches!(parser.next()?,Some(Short('h')|Long("help"))) {return Ok(Parsed::Help);}
         return Err(format!("{name} requires the presentation feature").into());
     }
-    let mut values=Vec::new();let mut scope=BatchScope::Full;
+    let mut values=Vec::new();let mut scope=None;
     let mut options=RunOptions::default();
     let mut source_flags=Vec::new();
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
@@ -502,6 +502,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle"|"episodes"|"why"|"motive")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
+            Long("save-runs") if name=="batch"=>scope=batch_scope(scope,BatchScope::Full)?,
             Long("metrics-only") if name=="batch"=>scope=batch_scope(scope,BatchScope::MetricsOnly)?,
             Long("screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen(ScreenMetrics::Full))?,
             Long("progression-screen") if name=="batch"=>scope=batch_scope(scope,BatchScope::Screen(ScreenMetrics::Progression))?,
@@ -653,7 +654,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options:RunOptions {chronicle:SEALED_RUN,..options},scope}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options:RunOptions {chronicle:SEALED_RUN,..options},scope:scope.unwrap_or(BatchScope::Screen(ScreenMetrics::Progression))}}
         "ablate"=>{positionals(values,[])?;Cmd::Ablate {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,only}}
         #[cfg(feature="authoring")]
         "sweep"=>{let [range]=positionals(values,["NAME=A..B[:STEP]"])?;let range=experiments::Sweep::parse(&range).map_err(|error|error.to_string())?;Cmd::Sweep {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options,range}}
@@ -1724,9 +1725,9 @@ enum BatchScope { Full, MetricsOnly, Screen(ScreenMetrics) }
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
 enum ScreenMetrics { Full, Progression }
-fn batch_scope(current:BatchScope,asked:BatchScope)->ParseResult<BatchScope> {
-    if current!=BatchScope::Full&&current!=asked {return Err("choose only one of --metrics-only, --screen and --progression-screen".into());}
-    Ok(asked)
+fn batch_scope(current:Option<BatchScope>,asked:BatchScope)->ParseResult<Option<BatchScope>> {
+    if current.is_some_and(|mode|mode!=asked) {return Err("choose only one of --save-runs, --metrics-only, --screen and --progression-screen".into());}
+    Ok(Some(asked))
 }
 fn batch(seed_text:&str,options:&RunOptions,scope:BatchScope)->Result<()> {
     let root=options.output.as_ref().ok_or("batch requires --output")?;
@@ -2255,7 +2256,12 @@ mod tests {
     fn a_saved_barrier_run_verifies_in_its_recorded_mode() {
         let options=RunOptions {barrier:true,chronicle:SEALED_RUN,day_cap:2,..history_options("barrier-verify")};
         let root=options.output.as_ref().unwrap();
-        run_world_with_progress(&options,false,WorldPage::Skip).unwrap();
+        #[cfg(feature="presentation")]
+        let page=WorldPage::Skip;
+        #[cfg(not(feature="presentation"))]
+        let page=WorldPage::default();
+        assert_eq!(run_world_with_progress(&options,false,page).unwrap(),*root);
+        assert!(!root.join("history.html").exists());
         let saved=storage::load(root).unwrap();
         assert_eq!(saved.meta.run_mode,a2_sim::barrier::RunMode::Barrier);
         assert!(saved.world.barrier_enabled());
@@ -2450,12 +2456,13 @@ mod tests {
         let shipped=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let options=|output|RunOptions {content:shipped.clone(),players:Some(6),battle_content:shipped.clone(),
             battle_text:shipped.clone(),day_cap:4,chronicle:SEALED_RUN,output:Some(output),..RunOptions::default()};
-        let screen=|scope,path:&str| {
-            batch("42",&options(root.join(path)),BatchScope::Screen(scope)).unwrap();
-            read_rows(&root.join(path)).unwrap().pop().unwrap()
-        };
-        let fast=screen(ScreenMetrics::Progression,"fast");
-        let full=screen(ScreenMetrics::Full,"full");
+        let Cmd::Batch {scope,..}=command(&["batch"]) else {panic!("not batch")};
+        batch("42",&options(root.join("fast")),scope).unwrap();
+        assert!(!root.join("fast/s42").exists());
+        let fast=read_rows(&root.join("fast")).unwrap().pop().unwrap();
+        assert!(fast.patterns.is_empty());
+        batch("42",&options(root.join("full")),BatchScope::Screen(ScreenMetrics::Full)).unwrap();
+        let full=read_rows(&root.join("full")).unwrap().pop().unwrap();
         assert_eq!(fast.final_hash,full.final_hash);
         assert_eq!(fast.invariant_error,None);
         assert_eq!(fast.metrics.values["screen.progression"],1);
@@ -2812,7 +2819,13 @@ mod tests {
         assert_eq!(seeds,"1..3");
         let Cmd::Incident {kind,doer,target,day,holder,..}=command(&["incident","runs/s1","stole","Kirito","--target","4","--day","12"]) else {panic!("not incident")};
         assert_eq!((kind.as_str(),doer.as_str(),target.as_deref(),day,holder),("stole","Kirito",Some("4"),Some(12),None));
+        assert_eq!(scope,BatchScope::Screen(ScreenMetrics::Progression));
+        let Cmd::Batch {scope,..}=command(&["batch","--save-runs"]) else {panic!("not batch")};
         assert_eq!(scope,BatchScope::Full);
+        for mode in ["--metrics-only","--screen","--progression-screen"] {
+            assert!(parsed(&["batch","--save-runs",mode]).is_err());
+            assert!(parsed(&["batch",mode,"--save-runs"]).is_err());
+        }
         let Cmd::Batch {scope,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
         assert_eq!(scope,BatchScope::MetricsOnly);
         let Cmd::Batch {scope,..}=command(&["batch","--screen"]) else {panic!("not batch")};

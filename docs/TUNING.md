@@ -187,7 +187,7 @@ save/engine compatibility and the actual effective input. Other content changes 
 run from their compiled pack, or a separately labeled diagnostic intervention followed by
 that new run. `time-from` reports timing and hashes, not full death metrics or an explicit
 invariant verdict: do not call its output invariant-checked or use it alone to judge D249.
-Use `batch --screen` for fresh 10,000-person screens. `matrix` and `sweep` save full runs and
+Use `batch` for progression screens and `batch --screen` for full metrics. `matrix` and `sweep` save full runs and
 have no screen mode; do not use their convenient fan-out as an unbudgeted large-world sweep.
 
 Run independent hypotheses in isolated worktrees under one integrator and a global pool of
@@ -276,7 +276,7 @@ contributes. Status is in [BALANCE](BALANCE.md#open); sequencing in [ROADMAP](ro
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 30 -o batches/probe
+target/iteration/worldlab batch --save-runs --players 1000 --floors 3 --seeds 1,2,42 --day-cap 30 -o batches/probe
 target/iteration/worldlab health batches/probe
 target/iteration/worldlab stuck batches/probe/s1 --at 7
 target/iteration/worldlab weekly batches/probe/s1
