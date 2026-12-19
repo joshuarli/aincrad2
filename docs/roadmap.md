@@ -8,6 +8,11 @@ First establish feasibility; then calibrate; then qualify. Do not confuse these 
 
 ### Resume 2026-12-19
 
+Active goal: one reproducible natural 10,000-player clear of all 100
+floors. First establish voluntary guild expeditions, then sustained
+coordination and supply through losses. Check the 10/20/35/50/75/100
+ladder along the way. Preserve the final qualification targets below.
+
 Baseline `864f76fcc32262f3750d363b58fee255a6dfe3fd` ships floors 1–10
 (content tree `65c7c36da64768722102e69e726bd58224540766`).
 On x86_64 Linux musl, nightly-2026-09-15 (rustc 574ff7d98, Cargo 7941be6fb),
@@ -57,23 +62,25 @@ For 3a, replay the synthetic five-member guild on floors 45, 68 and 95
 12 survivors in town, gear, food and knowledge of every preceding defeat
 in boss order, including the current field boss. Only the leader starts
 with the lord's first pattern. The scripted control supplies signups and
-boss-room placement. Two separate 48-hour runs leave decisions and travel
-to the agents. The second gives only the leader a map of all active
-intra-floor routes. Counts cover the target lord across all 12 survivors.
+boss-room placement. Three separate 48-hour runs leave decisions and travel
+to the agents. Start with town knowledge, then give only the leader a map
+of all active intra-floor routes, then give all five members that map.
+Counts cover the target lord across all 12 survivors.
 Use caller, signer and fighter IDs to distinguish guild participation.
 
-All three scripted controls won with 12 survivors. Across six voluntary
-windows there were no signup requests, signatures beyond the caller, formed
-raids or attempts. Player 2 issued every call. On floor 45 the meeting was
-after cutoff. On 68 every call check lacked room knowledge. On 95 the
-first meeting drew only the caller and the second was still open. Mapping
-the leader raised successful meeting checks from 12 to 19 on 95. These
-count repeated evaluations and do not establish contact with the caller.
+All scripted controls won with 12 survivors. At `49e5a83a`, 12 successful
+meeting checks in the floor 95 town run represented only two people. The
+new guild signup path moved both town and leader-map attendance from one
+to two at minute 2106. Player 4 volunteered while crafting and player 2
+accepted. Player 1 needed six hours of healing with 350 minutes left.
+Mapping the whole guild produced calls only on 68. Four requests across
+three calls led to three acceptances and one attending recruit. Two
+signers were on another floor. No voluntary raid formed in nine windows.
 
-Next trace floor 95's first call (minutes 1386–2106) through individual
-subjective views. Separate contact with player 2, method binding and
-selection before changing consent or recruitment policy. Preparation,
-travel and sustained supply under voluntary coordination remain open.
+Next inspect the first floor 68 guild-map call at minutes 0–720. Check
+when the caller can reach recruits and why player 1 leaves the floor.
+Preserve recovery, refusal and individual judgment. Voluntary assembly,
+preparation, travel, boss attempts and sustained supply remain open.
 
 Use a fresh output path and matching sources for both commands. The sim tests
 and lockfile enter engine identity, so rebuild older packs for this revision.
@@ -82,7 +89,7 @@ For native musl, [set the Cargo target](OPERATIONS.md#try-the-laboratory-from-a-
 ```sh
 export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
 cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
-cargo test -p a2-sim --lib synthetic_late -- --ignored --nocapture
+cargo test --profile iteration-test --config 'profile.iteration-test.package.a2-sim.opt-level=0' -p a2-sim --lib synthetic_late -- --ignored --nocapture
 ```
 
 ### Historical gameplay baseline

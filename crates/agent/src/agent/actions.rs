@@ -1043,11 +1043,17 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let armor_action=if relationship_busy&&!relationship_reserved||joining||taking_work {&waiting} else {&action};
     fill_missing_armor(view,content,&mut essential,armor_action);
     buy_better_weapon(view,content,&mut essential,armor_action);
-    let available = MAX_ACTS_PER_TURN - essential.len();
     // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
     // was made, so it is not made by someone joining another party or on their way out of the place.
     let staying = !joining && !relationship_busy && !matches!(action, Action::Travel { .. });
-    essential.extend(offers.into_iter().filter(|act| staying || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
+    for offer in offers.into_iter().filter(|act| staying || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })) {
+        if essential.len() == MAX_ACTS_PER_TURN { break; }
+        if let Act::Propose { proposal: Proposal::RaidSignup { boss }, .. } = &offer
+            && essential.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::RaidSignup { boss: held }, .. } if held == boss)) {
+            continue;
+        }
+        essential.push(offer);
+    }
     if relationship_busy && !relationship_reserved { action = Action::Wait { minutes:1 }; }
     else if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
     // Work just taken on is handed over as the reply is given, which this decision could

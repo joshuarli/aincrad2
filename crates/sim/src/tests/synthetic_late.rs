@@ -23,14 +23,18 @@ fn synthetic_late_societies() {
         muster_and_fight(&mut restored, boss);
         restored.validate_invariants().unwrap();
         voluntary_raid(world.clone(), boss, "town");
-        for edge in &content.edges {
-            if !content.is_retired(edge.id) && content.runtime.floor_of(edge.from) == number
-                && content.runtime.floor_of(edge.to) == number {
-                world.chart_way(LEADER, edge);
+        let routes = content.edges.iter().filter(|edge| !content.is_retired(edge.id)
+            && content.runtime.floor_of(edge.from) == number && content.runtime.floor_of(edge.to) == number);
+        for member in (0..RAID_SIZE).map(PlayerId) {
+            for edge in routes.clone() {
+                world.chart_way(member, edge);
+            }
+            assert!(world.players[member.index()].map.shows(content.bosses[boss.index()].location));
+            if member == LEADER {
+                voluntary_raid(world.clone(), boss, "leader mapped");
             }
         }
-        assert!(world.players[0].map.shows(content.bosses[boss.index()].location));
-        voluntary_raid(world, boss, "leader mapped");
+        voluntary_raid(world, boss, "guild mapped");
     }
 }
 

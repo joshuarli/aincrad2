@@ -73,6 +73,41 @@ mod tests {
     }
 
     #[test]
+    fn guildmates_can_volunteer_for_a_reachable_call_without_an_alliance() {
+        let (mut content, mut actor) = super::super::fixtures::raid_planning_fixture();
+        super::super::cohesion::tests::attached(&mut actor, &mut content);
+        content.bands.names.push("Company".into());
+        content.resolve_runtime().unwrap();
+        actor.relationships[0].friend = false;
+        let signup = Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: None };
+        let choose = |actor: &Observation, mut chosen: Vec<Act>| {
+            let held = AgentView::from_observation(actor);
+            acts(&Deliberation::new(&held, &content), &content, &mut chosen);
+            chosen
+        };
+        assert_eq!(choose(&actor, vec![]), vec![signup.clone()]);
+        assert_eq!(choose(&actor, vec![signup.clone()]), vec![signup.clone()]);
+        let held = AgentView::from_observation(&actor);
+        let offered = Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: Some(StoryletId(0)) };
+        let turn = super::super::actions::finish_turn(&Deliberation::new(&held, &content), &content,
+            vec![offered], Action::Wait { minutes: 10 });
+        assert_eq!(turn.acts, vec![signup.clone()]);
+        for change in [
+            (|a: &mut Observation| a.me.level = 7) as fn(&mut Observation),
+            |a| a.me.nerve.level = 4,
+            |a| a.me.hp = 1,
+            |a| a.here.players.clear(),
+            |a| a.relationships[0].trust = -100,
+            |a| a.me.group.as_mut().unwrap().guild.standing.total = -10_000,
+            |a| a.me.group.as_mut().unwrap().members.clear(),
+        ] {
+            let mut blocked = actor.clone();
+            change(&mut blocked);
+            assert!(!choose(&blocked, vec![]).contains(&signup));
+        }
+    }
+
+    #[test]
     fn native_pacts_use_the_posted_leader_and_a_held_friendship() {
         let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);company.guild.rank=GuildRank::Leader;actor.me.group=Some(company);actor.relationships.push(relationship(PlayerId(3),500));
         actor.me.registry=Some(RegistryStatus {reviews:Vec::new(),day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(PlayerId(3)),group:GroupId(1),name:"Partner".into(),level:4,prestige:20,red:false}]});
@@ -139,9 +174,16 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     }
     if let Some((boss,to,_))=super::routes::joinable_raid(view,content)
         &&u16::from(view.me.level)>=super::routes::level_asked_of(view,content,&content.bosses[boss.index()])&&view.me.nerve.level<4
-        &&view.me.registry.as_ref().is_some_and(|registry|registry.guilds.iter().any(|entry|entry.leader==Some(to)&&guild.stances.iter().any(|relation|relation.group==entry.group&&relation.stance==GuildStance::Pact&&relation.until>now(view))))
-        &&(view.here.players.iter().any(|seen|seen.player==to)||view.relationships.is_friend(to)) {
-        acts.push(Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None});return;
+        &&(view.here.players.iter().any(|seen|seen.player==to)||view.relationships.is_friend(to))
+        && !acts.iter().any(|act| matches!(act, Act::AnnounceRaid {..} | Act::Propose {proposal:Proposal::RaidSignup {..},..})) {
+        let allied = view.me.registry.as_ref().is_some_and(|registry|registry.guilds.iter().any(|entry|entry.leader==Some(to)&&guild.stances.iter().any(|relation|relation.group==entry.group&&relation.stance==GuildStance::Pact&&relation.until>now(view))));
+        let signup = Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None};
+        if allied || (group.members.contains(&to) && !super::actions::needs_recovery(view, content)
+            && super::cohesion::value(view, content) > 0
+            && super::actions::offer_respects_resources(view, content, &signup, acts)) {
+            acts.push(signup);
+            return;
+        }
     }
     if group.leader==Some(view.me.id) {
         if guild.level>=4&&let Some(kind)=content.runtime.fact(FactName::GuildAttacked) {

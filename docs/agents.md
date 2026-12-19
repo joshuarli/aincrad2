@@ -313,7 +313,11 @@ Behaviors that bind regardless of what the KDL says (code in `agent/methods.rs`,
 - **Raids.** Boss-room scouting needs the standing boss's level ask: its `raid-min-level` (`boss.kdl`), or one more
   than the highest level the person holds it to have turned back (`boss-turned-back`), whichever is higher, and every
   raid readiness test reads the same ask; under-level agents train
-  and discover instead. An organizer must know a complete route to the boss room before announcing a raid. Party
+  and discover instead. An organizer must know a complete route to the boss room before announcing a raid.
+  Members with positive guild attachment can volunteer for a guildmate's reachable call alongside their
+  chosen work. They must be able to contact the caller locally or as a friend, meet the level and nerve
+  requirements, have room for a proposal and be free of recovery needs. The caller still decides whether
+  to accept. An optional offer cannot duplicate a signup for the same boss in that turn. Party
   training proposes an invite, attends that exact agreement, then travels and hunts; refusal, expiry or break is a
   plan failure. A formed raid's member can choose `continue-formed-raid` without a new meeting (its gate uses the
   actor's own raid membership and readiness level). A signup for the boss of the raid one is already in is served by
