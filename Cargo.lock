@@ -239,6 +239,7 @@ dependencies = [
  "a2-content",
  "a2-model",
  "a2-protocol",
+ "a2-release",
  "blake3",
  "postcard",
  "serde",

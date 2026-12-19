@@ -1,0 +1,137 @@
+use super::*;
+use crate::state::{Belief, FactKey, Opening, Source};
+use a2_release::{EngineDescriptor, LoadedPacks};
+
+const SURVIVORS: u16 = 12;
+const RAID_SIZE: u32 = 5;
+const LEADER: PlayerId = PlayerId(0);
+
+#[test]
+#[ignore = "requires A2_RELEASE_FIXTURE built with --players 12 --floors 100"]
+fn synthetic_late_societies() {
+    let root = std::env::var_os("A2_RELEASE_FIXTURE").expect("set A2_RELEASE_FIXTURE");
+    let release = a2_release::load(std::path::Path::new(&root), &EngineDescriptor::current()).unwrap();
+    let content = release.packs().content();
+    assert_eq!(content.population.count, SURVIVORS);
+    assert_eq!(content.floors.len(), 100);
+    for number in [45, 68, 95] {
+        eprintln!("synthetic floor {number}");
+        let (world, boss) = synthetic_guild(release.packs(), number);
+        world.validate_invariants().unwrap();
+        let mut restored = World::restore(&world.content, &world.battle, &world.snapshot()).unwrap();
+        assert_eq!(restored.hash(), world.hash());
+        muster_and_fight(&mut restored, boss);
+        restored.validate_invariants().unwrap();
+    }
+}
+
+fn synthetic_guild(packs: &LoadedPacks, number: u8) -> (World, BossId) {
+    let content = packs.content();
+    let rung = ladder::rung(number).unwrap();
+    let floor = content.floors.iter().find(|f| f.number == number).unwrap();
+    let boss = &content.bosses[floor.boss.unwrap().index()];
+    assert_eq!(boss.raid_min_level, u16::from(rung.lord_level));
+    let mut world = World::new_shared(content.clone(), packs.battle().clone(), u64::from(number));
+    let opening = Some(Opening { at: SimTime::ZERO, by: None });
+    for (state, built) in world.floors.iter_mut().zip(&content.floors) {
+        if built.number > number { continue; }
+        state.opened = opening;
+        state.reached = opening;
+        if built.number < number && let Some(id) = built.boss {
+            world.bosses[id.index()].fallen = Some((SimTime::ZERO, LEADER));
+            world.bosses[id.index()].hp = 0;
+            world.bosses[id.index()].life = a2_battle::LifeState::Dead;
+        }
+    }
+
+    let (vendor, food) = floor.vendors.iter().find_map(|id| {
+        let shop = &content.vendors[id.index()];
+        shop.stock.iter().find(|s| content.items[s.item.index()].name == "Flour")
+            .map(|stock| (shop, stock.item))
+    }).unwrap();
+    assert_eq!(content.runtime.floor_of(vendor.location), number);
+    let gear = [ItemKind::Weapon, ItemKind::Armor].map(|kind| {
+        floor.items.iter().copied().find(|id| {
+            let item = &content.items[id.index()];
+            item.kind == kind && item.buy_price > 0 && !content.is_retired(*id)
+        }).unwrap()
+    });
+    let supplied = world.ledger.items[food.index()].entered();
+    let savings = rung.prices.unwrap().kill_pay.least;
+    for raw in 0..u32::from(SURVIVORS) {
+        let id = PlayerId(raw);
+        let player = &mut world.players[id.index()];
+        player.body.location = vendor.location;
+        player.body.level = if raw < RAID_SIZE { rung.lord_level } else { rung.new_levels.least };
+        player.body.hp_max = content.tuning.hp_at_level(player.body.level)
+            * u32::from(content.cast_combat_multiplier(id).get());
+        player.body.hp = player.body.hp_max;
+        player.wallet += savings;
+        world.money_initial += u64::from(savings);
+        world.ledger.money_source(crate::ledger::MoneySource::Birth, u64::from(savings));
+        world.enter_scene(id, None);
+        world.chart_here(id);
+        for kind in gear {
+            let item = world.create_item(kind, id, crate::ledger::Source::Birth);
+            world.apply_act(id, Act::Equip { item }).unwrap();
+        }
+        let before = world.players[id.index()].wallet;
+        world.apply_act(id, Act::Buy { vendor: vendor.id, item: food, qty: 2 }).unwrap();
+        assert!(world.players[id.index()].wallet < before);
+        if (1..RAID_SIZE).contains(&raw) {
+            world.ensure_relationship(LEADER, id);
+            world.ensure_relationship(id, LEADER);
+            crate::guilds::tests::accept(&mut world, LEADER, id);
+        }
+    }
+    assert_eq!(world.ledger.items[food.index()].entered() - supplied, 2 * u64::from(SURVIVORS));
+    world.charter(GroupId(0));
+    world.groups[0].guild.level = 1;
+    world.groups[0].guild.rule = Some(GuildRule::Founder);
+    world.give_purse(LEADER, rung.bed_price).unwrap();
+    let key = FactKey { kind: content.runtime.fact(FactName::BossPattern).unwrap(), a: u32::from(boss.id.0), b: 1 };
+    world.learn(LEADER, Belief {
+        key, value: i32::from(boss.phases[0].pattern.0), confidence: Permille::ONE,
+        source: Source::Observed, learned: SimTime::ZERO, hops: 0, contested: false,
+        learned_event: None, origin: None, evidence: Default::default(),
+    });
+    (world, boss.id)
+}
+
+fn muster_and_fight(world: &mut World, boss: BossId) {
+    let town = world.players[0].body.location;
+    let members = (0..RAID_SIZE).map(PlayerId).collect::<Vec<_>>();
+    let end = SimTime(1);
+    world.announce_raid(LEADER, boss, town, Window { start: SimTime(1), end }).unwrap();
+    for &id in &members[1..] {
+        world.propose(id, LEADER, Proposal::RaidSignup { boss }, None).unwrap();
+        let message = *world.players[0].standing.inbox.last().unwrap();
+        world.reply(LEADER, message, true).unwrap();
+    }
+    world.unschedule(|event| matches!(event, EventKind::Wake { .. }));
+    while world.raids.is_empty() && world.advance_bounded(end, 1) != 0 {}
+    assert_eq!(world.raids.len(), 1);
+    assert_eq!(world.raids[0].members, members);
+    assert!(!world.boss_preparation(boss, &members).is_empty());
+    let room = world.content.bosses[boss.index()].location;
+    for &id in &members {
+        world.players[id.index()].body.location = room;
+        world.enter_scene(id, None);
+        world.chart_here(id);
+    }
+    world.attempt_boss(LEADER, EpisodeId(world.next_episode));
+    let fight = &world.fights[0];
+    assert_eq!(fight.players, members);
+    assert_eq!(fight.boss, Some(boss));
+    assert_eq!(fight.raid, Some(RaidId(0)));
+    assert_eq!(fight.resolve(&world.battle, a2_battle::Recorder::Off).state_digest, fight.digest);
+    eprintln!("raid {:?}, {} survivors", fight.result, world.players.iter().filter(|p| p.is_alive()).count());
+    let survivor = PlayerId(RAID_SIZE);
+    let total = |world: &World| {
+        let body = &world.players[survivor.index()].body;
+        world.content.tuning.total_xp(body.level, body.xp)
+    };
+    let before = total(world);
+    let gain = world.gain_xp(survivor, world.content.bosses[boss.index()].xp);
+    assert_eq!(total(world), before + u64::from(gain));
+}
