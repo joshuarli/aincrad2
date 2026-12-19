@@ -16,7 +16,7 @@ fn synthetic_late_societies() {
     assert_eq!(content.floors.len(), 100);
     for number in [45, 68, 95] {
         eprintln!("synthetic floor {number}");
-        let (mut world, boss) = synthetic_guild(release.packs(), number, u64::from(number));
+        let (mut world, boss) = synthetic_guild(release.packs(), number, u64::from(number), RAID_SIZE);
         world.validate_invariants().unwrap();
         let mut restored = World::restore(&world.content, &world.battle, &world.snapshot()).unwrap();
         assert_eq!(restored.hash(), world.hash());
@@ -26,19 +26,90 @@ fn synthetic_late_societies() {
         for member in (0..RAID_SIZE).map(PlayerId) {
             map_floor(&mut world, content, member, boss);
             if member == LEADER {
-                voluntary_raid(world.clone(), boss, "leader mapped");
+                let led = voluntary_raid(world.clone(), boss, "leader mapped");
+                if number == 95 { assert_guild_muster(&led, boss); }
             }
         }
-        voluntary_raid(world, boss, "guild mapped");
+        let mapped = voluntary_raid(world, boss, "guild mapped");
+        if number == 68 { assert_guild_muster(&mapped, boss); }
     }
     for seed in 1..=8 {
         eprintln!("synthetic floor 68 seed {seed}");
-        let (mut world, boss) = synthetic_guild(release.packs(), 68, seed);
+        let (mut world, boss) = synthetic_guild(release.packs(), 68, seed, RAID_SIZE);
         for member in (0..RAID_SIZE).map(PlayerId) {
             map_floor(&mut world, content, member, boss);
         }
         voluntary_raid(world, boss, "guild mapped");
     }
+}
+
+fn assert_guild_muster(world: &World, boss: BossId) {
+    assert!(world.standing.commitments.iter().any(|call| {
+        call.proposal == Proposal::RaidSignup { boss } && call.created_by.0 < RAID_SIZE
+            && call.obligations.iter().filter(|duty| duty.who.0 < RAID_SIZE
+                && duty.status == crate::state::OStatus::Met).count()
+                >= usize::from(world.content.bosses[boss.index()].raid_min_size)
+    }));
+    assert!(world.raids.iter().any(|raid| raid.boss == boss));
+}
+
+#[test]
+#[ignore = "requires A2_RELEASE_FIXTURE built with --players 12 --floors 100"]
+fn synthetic_late_reserves() {
+    let root = std::env::var_os("A2_RELEASE_FIXTURE").expect("set A2_RELEASE_FIXTURE");
+    let release = a2_release::load(std::path::Path::new(&root), &EngineDescriptor::current()).unwrap();
+    let content = release.packs().content();
+    for size in [5, 8, 12] {
+        let (mut world, boss) = synthetic_guild(release.packs(), 68, 68, size);
+        eprintln!("reserves {size}");
+        map_floor(&mut world, content, LEADER, boss);
+        if size == 8 { week(world.clone(), boss, "leader mapped"); }
+        for member in (1..size).map(PlayerId) {
+            map_floor(&mut world, content, member, boss);
+        }
+        week(world.clone(), boss, "guild mapped");
+        if size != 8 { continue; }
+        prior_meetings(&mut world, size);
+        week(world.clone(), boss, "after meetings");
+        let absent = PlayerId(4);
+        let rest = world.apply(absent, Turn { acts: vec![], action: Action::Rest { hours: 6 } });
+        assert_eq!(rest.action_failure, None);
+        assert_eq!(world.players[absent.index()].activity.as_ref().unwrap().ends, SimTime(360));
+        week(world, boss, "after meetings with one resting");
+    }
+}
+
+fn prior_meetings(world: &mut World, size: u32) {
+    let at = world.players[LEADER.index()].body.location;
+    for a in 0..size {
+        for b in a+1..size {
+            let (from, to) = (PlayerId(a), PlayerId(b));
+            let window = Window { start: SimTime::ZERO, end: SimTime(1) };
+            world.propose(from, to, Proposal::Meet { at, window }, None).unwrap();
+            let message = *world.players[to.index()].standing.inbox.last().unwrap();
+            world.reply(to, message, true).unwrap();
+            assert!(world.players[from.index()].party.is_some());
+            assert_eq!(world.players[from.index()].party, world.players[to.index()].party);
+            world.leave_party(to);
+            for (member, peer) in [(from, to), (to, from)] {
+                let relation = world.players[member.index()].relations.iter().find(|r| r.to == peer).unwrap();
+                assert!(relation.trust.get() > 0);
+            }
+        }
+    }
+    world.unschedule(|event| matches!(event, EventKind::Wake { .. }));
+    for player in (0..u32::from(SURVIVORS)).map(PlayerId) {
+        let generation = world.players[player.index()].wake_gen;
+        world.schedule(SimTime::ZERO, EventKind::Wake { player, generation });
+    }
+}
+
+fn week(world: World, boss: BossId, start: &str) {
+    let mut world = voluntary_raid(world, boss, start);
+    world.run_until(SimTime(7 * 24 * 60));
+    assert_eq!(world.time, SimTime(7 * 24 * 60));
+    world.validate_invariants().unwrap();
+    report(&world, boss, "day seven");
 }
 
 fn map_floor(world: &mut World, content: &Content, member: PlayerId, boss: BossId) {
@@ -51,8 +122,7 @@ fn map_floor(world: &mut World, content: &Content, member: PlayerId, boss: BossI
     assert!(world.players[member.index()].map.shows(room));
 }
 
-fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
-    use crate::instrumentation::Stage::*;
+fn voluntary_raid(mut world: World, boss: BossId, start: &str) -> World {
     world.validate_invariants().unwrap();
     for player in (0..u32::from(SURVIVORS)).map(PlayerId) {
         let target = crate::agent::believed_standing_boss(&world.observe(player), &world.content);
@@ -62,6 +132,12 @@ fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
     world.run_until(end);
     assert_eq!(world.time, end);
     world.validate_invariants().unwrap();
+    report(&world, boss, start);
+    world
+}
+
+fn report(world: &World, boss: BossId, start: &str) {
+    use crate::instrumentation::Stage::*;
     eprintln!("{start}, guild {:?}", world.groups[0].members);
     for stage in [BossDesired, BossCallCandidate, BossCalled, BossSignupCandidate, BossSignup,
         CommitmentCandidate, CommitmentAccepted, BossArrival, BossMuster, MusterBriefing,
@@ -91,7 +167,7 @@ fn voluntary_raid(mut world: World, boss: BossId, start: &str) {
     assert_eq!(world.tallies.boss(boss, BossAttempt).passed, attempts);
 }
 
-fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64) -> (World, BossId) {
+fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64, size: u32) -> (World, BossId) {
     let content = packs.content();
     let rung = ladder::rung(number).unwrap();
     let floor = content.floors.iter().find(|f| f.number == number).unwrap();
@@ -131,7 +207,7 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64) -> (World, BossId
         let id = PlayerId(raw);
         let player = &mut world.players[id.index()];
         player.body.location = vendor.location;
-        player.body.level = if raw < RAID_SIZE { rung.lord_level } else { rung.new_levels.least };
+        player.body.level = if raw < size { rung.lord_level } else { rung.new_levels.least };
         player.body.hp_max = content.tuning.hp_at_level(player.body.level)
             * u32::from(content.cast_combat_multiplier(id).get());
         player.body.hp = player.body.hp_max;
@@ -150,16 +226,21 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64) -> (World, BossId
         let before = world.players[id.index()].wallet;
         world.apply_act(id, Act::Buy { vendor: vendor.id, item: food, qty: 2 }).unwrap();
         assert!(world.players[id.index()].wallet < before);
-        if (1..RAID_SIZE).contains(&raw) {
+        if (1..size).contains(&raw) {
             world.ensure_relationship(LEADER, id);
             world.ensure_relationship(id, LEADER);
             crate::guilds::tests::accept(&mut world, LEADER, id);
+            if raw + 1 == RAID_SIZE {
+                world.charter(GroupId(0));
+                world.groups[0].guild.level = 1;
+                world.groups[0].guild.rule = Some(GuildRule::Founder);
+                if size > RAID_SIZE { world.set_guild_policy(LEADER, 0, true, false).unwrap(); }
+            }
         }
     }
     assert_eq!(world.ledger.items[food.index()].entered() - supplied, 2 * u64::from(SURVIVORS));
-    world.charter(GroupId(0));
-    world.groups[0].guild.level = 1;
-    world.groups[0].guild.rule = Some(GuildRule::Founder);
+    assert_eq!(world.groups[0].members, (0..size).map(PlayerId).collect::<Vec<_>>());
+    if size > RAID_SIZE { world.set_guild_policy(LEADER, 0, false, false).unwrap(); }
     world.give_purse(LEADER, rung.bed_price).unwrap();
     let key = FactKey { kind: content.runtime.fact(FactName::BossPattern).unwrap(), a: u32::from(boss.id.0), b: 1 };
     world.learn(LEADER, Belief {
@@ -196,6 +277,8 @@ fn muster_and_fight(world: &mut World, boss: BossId) {
     assert_eq!(fight.players, members);
     assert_eq!(fight.boss, Some(boss));
     assert_eq!(fight.raid, Some(RaidId(0)));
+    assert_eq!(fight.result, crate::bridge::FightResult::Won);
+    assert!(world.bosses[boss.index()].fallen.is_some());
     assert_eq!(fight.resolve(&world.battle, a2_battle::Recorder::Off).state_digest, fight.digest);
     eprintln!("raid {:?}, {} survivors", fight.result, world.players.iter().filter(|p| p.is_alive()).count());
     let survivor = PlayerId(RAID_SIZE);

@@ -87,7 +87,8 @@ windows. On 68 with guild maps, players 0 and 4 met caller 2 at minute
 
 On 68 the raid travelled together for 15 minutes. Player 4 needed
 recovery and went home at minute 1545, leaving fewer than three. On
-95 player 4 chose a competing plan at muster. Eight further guild-map
+95 player 4 left at muster even when a diagnostic removed their active
+plan. The cause remains open. Eight further guild-map
 windows on 68 (seeds 1–8) formed raids on seeds 1 and 8. None fought.
 The rejected one-minute board check for fresh local tips lost both
 original musters and exposed an instant gate loop on seed 2. At minute
@@ -96,9 +97,20 @@ the current attendance step took them back. Accounting for that wait
 resolved the loop. With the board experiment removed, four of 17
 windows still formed raids and none reached the boss.
 
-Next test whether a guild with a shared history can field enough
-volunteers to continue after one turns home. Preserve recovery, refusal
-and individual judgment. Boss attempts and sustained supply remain open.
+On floor 68, seed 68, extend each start from two days to seven without
+resetting. With distributed maps, five, eight and twelve eligible members
+formed 2/13, 2/10 and 0/12 raids by day seven. Only the eight-member guild
+reached the boss. After the first raid broke up, player 4 called a second
+successful muster and won with 2 and 7. None had a pattern warning.
+Leader-only maps produced 0/11. Giving each pair a prior kept meeting
+produced 0/7, or 0/6 with player 4 resting six hours. Those meetings test
+initial trust, not a guild seasoned by years of travel. Membership can
+change during play. Compare disruption against the winning start next.
+
+Natural control at `c5e368a5`, one worker, seed 3, 10,000 players,
+`batch --progression-screen --floors 10 --day-cap 75` cleared day 31
+with 396 deaths and no invariant error. Continue at 20 and 35 floors.
+Keep these control runs separate from later attendance changes.
 
 Use a fresh output path and matching sources for both commands. The sim tests
 and lockfile enter engine identity, so rebuild older packs for this revision.
@@ -107,7 +119,7 @@ For native musl, [set the Cargo target](OPERATIONS.md#try-the-laboratory-from-a-
 ```sh
 export A2_RELEASE_FIXTURE="$PWD/target/late.a2"
 cargo run --profile iteration-test -p a2-cardinal --bin a2-cardinal -- release build content --out "$A2_RELEASE_FIXTURE" --players 12 --floors 100
-cargo test --profile iteration-test --config 'profile.iteration-test.package.a2-sim.opt-level=0' -p a2-sim --lib synthetic_late -- --ignored --nocapture
+RUST_TEST_THREADS=1 cargo test --profile iteration-test --config 'profile.iteration-test.package.a2-sim.opt-level=0' -p a2-sim --lib synthetic_late -- --ignored --nocapture
 ```
 
 ### Historical gameplay baseline
