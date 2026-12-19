@@ -6,6 +6,34 @@
 hillclimb. The goal remains a persistent, compelling 10,000-person, 100-floor realm.
 First establish feasibility; then calibrate; then qualify. Do not confuse these stages.
 
+### Resume 2026-12-19
+
+Baseline `864f76fcc32262f3750d363b58fee255a6dfe3fd` ships floors 1–10
+(content tree `65c7c36da64768722102e69e726bd58224540766`).
+On x86_64 Linux musl, nightly-2026-09-15 (rustc 574ff7d98, Cargo 7941be6fb),
+Kache 2.0.0-rc.2 and mold 3.0.0, all three Make gates initially stopped at
+host proc macros. `fbc46d18` selects an explicit target. Keep the original
+frontier result historical. Host load and swap growth ruled out a large run.
+
+For F, rerun `fleet/repomod lint --repo joshuarli/aincrad2 --checkout "$A2" --strict`
+from Stuff (`9e7d3666`, `A2` is this checkout). Reconcile its ordered-collection
+rule with causal ordering before changing collections. Resolve the Buildlib
+classification, registry, owned tool and dependency findings before qualifying
+Forge and both musl architectures. The audit also timed out in mdtool.
+Keep Make/xtask, Cardinal, worldlab, bench and acceptance active. Preserve
+the saved-run review and external replay tools. The forecasting scripts are
+retired at `b0cc5316`. Leave visual, MVP and SDK tooling parked.
+
+For 1, use [progression screens](worldlab.md#6-batch-experiments) for cheap
+native questions. AINC-7 and AINC-8 landed. Compare the full and progression
+paths on a representative matched run before inferring throughput. The tiny
+smoke verified shared values and hashes only. AINC-9 still covers full
+measurement. For 2, [freeze both arms](../experiments/README.md) and prove
+the changed production turn before any expensive comparison. The B1 boundary
+has CLI fixture coverage. No new balance candidate has native qualification.
+
+### Historical gameplay baseline
+
 The last recorded accepted gameplay baseline is `c2bc865c6`: eight selection seeds
 cleared floor 20 by days 77–84 (mean floor-15–20 clear day 66.2; mean 1,618 deaths).
 The 35-floor stage stalled near floors 22–26. Six exercise budgets and the separation
