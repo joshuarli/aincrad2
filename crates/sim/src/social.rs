@@ -481,7 +481,6 @@ impl World {
     }
     // Causes need owned storage only when a changed, retained fact is recorded.
     pub(crate) fn learn_with_causes(&mut self,player:PlayerId,incoming:Belief,causes:&[EventId]) {
-        if self.delivers_later(player) {self.defer_effect(crate::company_effects::Effect::Learn {holder:player,belief:incoming,causes:causes.to_vec()});return;}
         if self.map_answers(player,&incoming.key) {return;}
         self.learn_belief_with_causes(player,incoming,causes);
     }
@@ -490,7 +489,6 @@ impl World {
         self.learn_belief_with_causes(player,incoming,&[]);
     }
     pub(crate) fn learn_belief_with_causes(&mut self, player:PlayerId, mut incoming:Belief,causes:&[EventId]) {
-        if self.delivers_later(player) {self.defer_effect(crate::company_effects::Effect::LearnBelief {holder:player,belief:incoming,causes:causes.to_vec()});return;}
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -853,7 +851,6 @@ impl World {
         Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32)
     }
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
-        if self.delivers_later(to) {self.defer_effect(crate::company_effects::Effect::TellFact {from,to,belief,cause});return;}
         if from==to {return;}
         if belief.source==Source::Observed&&belief.origin.is_none() {
             belief.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
@@ -891,7 +888,6 @@ impl World {
         a2_model::state::tie(&self.players[from.index()].relations,to)
     }
     pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
-        if self.delivers_later(from) {self.defer_effect(crate::company_effects::Effect::Relation {from,to,rule:rule_id,event,commitment});return;}
         if from==to {return;}
         let definition=&self.content.rel_rules[rule_id.index()];
         let domain=match definition.name.as_str() {"misinformed-me"=>Some(0),"made-my-limb"|"fair-trade"=>Some(1),"treated-me"|"saved"=>Some(2),"commitment-kept"|"commitment-broken"=>Some(3),_=>None};
@@ -926,7 +922,6 @@ impl World {
     }
 
     pub(crate) fn propose(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>)->Result<(),Failure> {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::Propose {from:player,to,proposal,via});return Ok(());}
         if !self.social_can_talk(player,to) {return Err(Failure::TargetUnavailable);}
         if self.players[to.index()].standing.inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
         if let Proposal::RaidSignup {boss}=proposal {
@@ -1021,7 +1016,6 @@ impl World {
     /// commitment neither has yet agreed to. Its terms are when it runs, where it is
     /// kept if it is kept somewhere, and what each owes.
     pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,terms:(Window,Option<LocationId>,Vec<Obligation>),via:Option<StoryletId>)->Result<(),Failure> {
-        if self.company_work.is_some() {let (window,location,obligations)=terms;self.defer_effect(crate::company_effects::Effect::CommitProposal {from:player,to,proposal,window,location,obligations,via});return Ok(());}
         let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
         self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
@@ -1056,7 +1050,6 @@ impl World {
         let messages=&self.standing.messages;&messages[messages.partition_point(|message|message.created<from)..]
     }
     pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::SendMessage {from,to,commitment});return;}
         let id=MessageId(u32::try_from(self.standing.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
         crate::world::room_for_one(&mut self.standing.messages);
@@ -1078,7 +1071,6 @@ impl World {
     }
 
     pub(crate) fn reply(&mut self,player:PlayerId,message:MessageId,accept:bool)->Result<(),Failure> {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::Reply {person:player,message,accept});return Ok(());}
         let msg=self.standing.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
         let c=self.standing.commitments.get(msg.commitment.index()).expect("commitment ID is valid").clone();
@@ -1177,7 +1169,6 @@ impl World {
     }
 
     pub(crate) fn withdraw(&mut self,player:PlayerId,id:CommitmentId)->Result<(),Failure> {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::Withdraw {person:player,commitment:id});return Ok(());}
         let c=self.standing.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?;
         if crate::relationships::romantic(&c.proposal)&&matches!(c.phase,CPhase::Open|CPhase::Proposed)&&[c.created_by,c.recipient].contains(&player) {self.interrupt_romantic(player,id);return Ok(());}
         if c.phase!=CPhase::Open||self.time>=c.window.start||!c.obligations.iter().any(|o|o.who==player&&o.status==OStatus::Pending) {return Err(Failure::InvalidParams);}
@@ -1277,7 +1268,6 @@ impl World {
     }
 
     pub(crate) fn settle_commitments(&mut self,player:PlayerId) {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::SettleCommitments {person:player});return;}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
         let ids=self.players[player.index()].standing.commitments.clone();
         for id in ids {self.settle_one(id);}
@@ -1647,7 +1637,6 @@ impl World {
     }
 
     pub(crate) fn join_party(&mut self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::JoinParty {leader,member});return Ok(());}
         self.validate_party_join(leader,member)?;
         if self.players[leader.index()].party.is_some()&&self.players[leader.index()].party==self.players[member.index()].party{return Ok(());}
         let id=if let Some(id)=self.players[leader.index()].party {id}else {
@@ -1711,7 +1700,6 @@ impl World {
     }
 
     pub(crate) fn leave_party(&mut self,player:PlayerId) {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::LeaveParty {person:player});return;}
         if let Some(raid)=self.players[player.index()].raid {
             self.leave_raid(player,raid);return;
         }

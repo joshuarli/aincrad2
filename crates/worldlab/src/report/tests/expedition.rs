@@ -186,7 +186,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
 fn every_told_outing_of_a_real_run_has_a_sheet_whose_rows_agree_with_its_record() {
     let (pack,text)=battle();let content=crate::test_support::content();
     let world=corpus(1).clone();
-    let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(content,&world);
     let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.into(),inputs:vec![],floors:vec![]};
     let ctx=context(&saved);

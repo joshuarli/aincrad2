@@ -247,7 +247,5 @@ pub fn snapshot() -> RunCounts {
     state.counts
 }
 
-pub mod barrier;
-
 #[cfg(test)]
 mod tests;

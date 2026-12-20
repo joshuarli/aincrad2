@@ -191,7 +191,6 @@ impl World {
         }
         let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));
         let definition=&self.content.chronicle_kinds[kind.index()];
-        crate::allocation::effect(u16::try_from(kind.index()).expect("chronicle kinds fit u16"),|company|actors.iter().any(|actor|self.acting_company(*actor).0!=company));
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         let decision_actor=self.decision_actor(&definition.schema,&actors,decision_actor);
         // Only a kind that declares who decided it takes that person's plan as its reasons. An act the plan

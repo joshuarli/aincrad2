@@ -52,21 +52,14 @@ impl World {
     /// Standing doctrine uses the same policy resolver as a controller turn.
     pub fn apply_external_policy(&mut self,id:PlayerId,policy:Policy)->Result<(),Failure> {self.apply_act(id,Act::SetPolicy {policy})}
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
-        self.apply_scoped(id,turn,crate::company_effects::TurnScope::Ordinary)
+        crate::allocation::phase(crate::allocation::Phase::Apply, || self.apply_measured(id,turn))
     }
-    pub(crate) fn apply_scoped(&mut self,id:PlayerId,turn:Turn,scope:crate::company_effects::TurnScope)->TurnReport {
-        crate::allocation::phase(crate::allocation::Phase::Apply, || self.apply_measured(id,turn,scope))
-    }
-    fn apply_measured(&mut self,id:PlayerId,turn:Turn,scope:crate::company_effects::TurnScope)->TurnReport {
+    fn apply_measured(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         // A finished run is immutable; rejected requests after its end are no part of it.
-        if self.ended.is_some() {return self.apply_turn(id,turn,scope);}
+        if self.ended.is_some() {return self.apply_turn(id,turn);}
         let gate=crate::instrumentation::action_gate(self,id,&turn.action);
         let route=if self.tuning_trace.is_some() {match &turn.action {Action::Travel {to}=>self.players.get(id.index()).map(|player|(player.body.location,*to)),_=>None}}else{None};
-        let report=self.apply_turn(id,turn,scope);
-        if self.company_action_is_pending(id) {
-            self.company_work.as_mut().expect("pending actions belong to company work").set_deferred_action_gate(id,gate);
-            return report;
-        }
+        let report=self.apply_turn(id,turn);
         if report.action_failure.is_none()&&let Some((from,to))=route {self.tuning_route_used(id,from,to);}
         let result=report.action_failure.as_ref().map_or(Ok(()),|failure|Err(crate::instrumentation::Reason::from(failure)));
         self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,result);
@@ -79,7 +72,7 @@ impl World {
         for (member,purse,before) in purses {self.complete_debit_capture(member,purse,before);}
         result
     }
-    fn apply_turn(&mut self,id:PlayerId,turn:Turn,scope:crate::company_effects::TurnScope)->TurnReport {
+    fn apply_turn(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         // In the middle of a fight there is one thing to do: choose. Nothing else is done
         // while it waits, and the choice is checked against what was offered.
@@ -88,16 +81,11 @@ impl World {
             let action_failure=match &turn.action {Action::BattleMove {option,instance,target,aim}=>self.battle_move(*option,*instance,*target,aim.as_deref()).err(),_=>Some(Failure::NotAllowedHere)};
             return TurnReport {act_failures,action_failure};
         }
-        if turn.acts.len()<=MAX_ACTS_PER_TURN&&(scope==crate::company_effects::TurnScope::WithdrawOnly||self.players[id.index()].romance.episode.is_some()&&turn.acts.iter().any(|act|matches!(act,Act::Withdraw {..}))) {
+        if turn.acts.len()<=MAX_ACTS_PER_TURN&&self.players[id.index()].romance.episode.is_some()&&turn.acts.iter().any(|act|matches!(act,Act::Withdraw {..})) {
             let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
-            let mut acts=turn.acts.into_iter().enumerate();
-            while let Some((index,act))=acts.next() {
-                let first_effect=self.company_effect_count();
+            for (index,act) in turn.acts.into_iter().enumerate() {
                 let result=if matches!(act,Act::Withdraw {..}) {self.apply_act(id,act)}else {Err(Failure::NotAllowedHere)};
                 if let Err(failure)=result {report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
-                if self.company_operation_deferred_since(id,first_effect) {
-                    self.suspend_company_turn(id,Turn {acts:acts.map(|(_,act)|act).collect(),action:turn.action},crate::company_effects::TurnScope::WithdrawOnly);return report;
-                }
             }
             if self.players[id.index()].activity.is_none() {report.action_failure=self.start_action_counting_debits(id,turn.action).err();}else {report.action_failure=Some(Failure::NotAllowedHere);}
             return report;
@@ -109,15 +97,9 @@ impl World {
             return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         self.players[id.index()].failures.clear();
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
-        let mut acts=turn.acts.into_iter().enumerate();
-        while let Some((index,act))=acts.next() {
-            let first_effect=self.company_effect_count();
+        for (index,act) in turn.acts.into_iter().enumerate() {
             if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
             if self.violence.pending.is_some()||!self.players[id.index()].is_alive() {return report;}
-            if self.company_operation_deferred_since(id,first_effect) {
-                self.suspend_company_turn(id,Turn {acts:acts.map(|(_,act)|act).collect(),action:turn.action},crate::company_effects::TurnScope::Ordinary);
-                return report;
-            }
         }
         self.file_waiting_parties();
         if self.waiting_to_join(id)||self.group_leader(id).is_some_and(|leader|leader!=id) {
@@ -149,31 +131,6 @@ impl World {
         Ok(None)
     }
     pub(crate) fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
-        if self.company_work.is_some()&&let Act::Buy {vendor,item,qty}=&act
-            &&*qty>0
-            &&self.content.items.get(item.index()).is_some_and(|kind|self.content.material(*item).is_none()&&!(self.content.fare.is_some()&&matches!(kind.kind,ItemKind::Food|ItemKind::Drink|ItemKind::Ingredient)))
-            &&self.estate_stock(id,*vendor,*item) {
-            let claim=crate::company_effects::PurchaseClaim {person:id,place:self.players[id.index()].body.location,vendor:*vendor,item:*item,qty:*qty};
-            self.company_work.as_mut().expect("company work is active").purchases.push(claim);
-            return Ok(());
-        }
-        if self.company_work.is_some()&&match &act {
-            Act::Lift {..}|Act::Steal {..}|Act::Rob {..}|Act::Accuse {..}|Act::AnswerPosting {..}|Act::AttackPlayer {..}|Act::PostBounty {..}
-                |Act::NameMoment {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}|Act::EnterCookOff {..}
-                |Act::Propose {..}|Act::Reply {..}|Act::Withdraw {..}|Act::LeaveParty|Act::AskTurnBack|Act::AnnounceRaid {..}
-                |Act::Order {..}|Act::KeepTavern|Act::LeaveTavern|Act::TavernCredit {..}|Act::RunTab {..}|Act::TavernGuild {..}
-                |Act::PostRumours {..}|Act::BuyRumour {..}|Act::MakeSong {..}|Act::Review {..}
-                |Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}
-                |Act::AdmitFabrication {..}|Act::EndApprenticeship {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}
-                |Act::SetGuildCombatOrder {..}|Act::GuildBounty {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel
-                |Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}
-                |Act::Pool {..}|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::FormSquad {..}|Act::SetAim {..}
-                |Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::GuildSchism {..}|Act::SetStance {..}
-                |Act::CastOut {..}|Act::FoundBand {..}|Act::LeaveGroup {..}|Act::GroupPolicy {..}|Act::GivePurse {..}
-                |Act::PayFromPurse {..}|Act::GroupStow {..}|Act::GroupTake {..}=>true,
-            Act::Use {on:Some(person),..}=>self.is_outsider(*person),
-            _=>false,
-        } {self.defer_effect(crate::company_effects::Effect::Act {person:id,act});return Ok(());}
         let gate=crate::instrumentation::act_gate(&act).map(|(stage,boss)|(stage,boss.filter(|boss|boss.index()<self.bosses.len())));
         let purse=self.players[id.index()].wallet;let before=self.wallet_debits[id.index()];
         let result=self.resolve_act(id,act);
@@ -666,12 +623,6 @@ impl World {
     }
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
-        if self.company_work.is_some()&&match &activity.action {
-            Action::Relationship {..}|Action::CareForSpouse=>true,
-            Action::Treat {patient,care}=>self.is_outsider(*patient)||matches!(care,Care::Medic {medic} if self.is_outsider(*medic)),
-            Action::Confide {to}=>self.is_outsider(*to),
-            _=>false,
-        } {self.defer_effect(crate::company_effects::Effect::CompleteEpisode {person:id});return;}
         if let Action::Relationship {commitment}=activity.action {self.complete_romantic(commitment);return;}
         let members:Vec<_>=self.picnic_members(id,&activity.action).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();let minutes=self.time.0-activity.started.0;
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(self.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
@@ -783,7 +734,7 @@ impl World {
             self.players[member.index()].activity=None;self.activity_changed(member);self.tuning_activity_state(member);self.tuning_nerve_state(member);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         }
-        let mut survivors:Vec<_>=members.into_iter().filter(|id|self.players[id.index()].is_alive()).collect();if let Some(party)=self.players[id.index()].party{if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::ActivateParty {party});} else {survivors.extend(self.activate_party_joins(party));}survivors.sort();survivors.dedup();}
+        let mut survivors:Vec<_>=members.into_iter().filter(|id|self.players[id.index()].is_alive()).collect();if let Some(party)=self.players[id.index()].party{survivors.extend(self.activate_party_joins(party));survivors.sort();survivors.dedup();}
         if let Some(party)=self.players[id.index()].party{let living:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.parties[party.index()].members=living.clone();if living.len()<2{self.parties[party.index()].active=false;for member in living{self.players[member.index()].party=None;}}else if !self.players[self.parties[party.index()].leader.index()].is_alive(){self.parties[party.index()].leader=living[0];}}

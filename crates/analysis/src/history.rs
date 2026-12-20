@@ -679,14 +679,12 @@ mod tests {
         let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         whole.chronicle=(0..9).map(|id|event(id,id*10,0,id.checked_sub(1).map(EventId))).collect();
         let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
-        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
-        let mut shared_recent=whole.clone();shared_recent.chronicle.seal(3,|_|false);let _copy=shared_recent.chronicle.copy();
+        let mut sealed_recent=whole.clone();sealed_recent.chronicle.seal(3,|_|false);
         let mut retained=whole.clone();retained.chronicle.seal(3,|event|event.id==EventId(1));retained.chronicle.seal(6,|_|false);retained.chronicle.seal(9,|_|false);
         retained.chronicle[1].reasons.clear();
-        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
         let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle.seal(3,|_|false);shifted.chronicle.seal(6,|_|false);shifted.chronicle.seal(9,|_|false);
         let mut duplicate=whole.clone();duplicate.chronicle[2].id=EventId(1);duplicate.chronicle.seal(3,|_|false);duplicate.chronicle.seal(6,|_|false);duplicate.chronicle.seal(9,|_|false);
-        for (source,eligible) in [(&whole,false),(&sealed,true),(&shared,true),(&shared_recent,true),(&retained,true),(&shared_retained,true),(&shifted,false),(&duplicate,false)] {
+        for (source,eligible) in [(&whole,false),(&sealed,true),(&sealed_recent,true),(&retained,true),(&shifted,false),(&duplicate,false)] {
             let causes=Causes::new(source);
             assert!(causes.shape.relation.get().is_none());
             assert_eq!(causes.cached_direct_ids_at(1),None);
@@ -722,8 +720,7 @@ mod tests {
         whole.chronicle=events.into();
         let expected:Vec<_>=(0..12).map(|id|Causes::new(&whole).chain(EventId(id)).into_iter().map(|event|event.id).collect::<Vec<_>>()).collect();
         let mut sealed=whole.clone();sealed.chronicle.seal(3,|event|event.id==EventId(1));sealed.chronicle.seal(7,|_|false);sealed.chronicle.seal(11,|_|false);
-        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
-        for source in [&whole,&sealed,&shared] {
+        for source in [&whole,&sealed] {
             let causes=Causes::new(source);
             let _reader=causes.reader.borrow_mut();
             for _ in 0..3 {for id in 0..12 {assert_eq!(causes.chain_ids(EventId(id)),expected[id as usize]);}}
@@ -748,20 +745,17 @@ mod tests {
         for id in 0..4 {assert_eq!(causes.chain_ids(EventId(id)),expected[id as usize]);}
     }
     #[test]
-    fn chain_ids_match_frozen_and_shared_chronicles() {
+    fn chain_ids_match_frozen_chronicles() {
         let content=Content::empty("frozen-chain-index");
         let mut whole=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         let count=a2_model::chronicle::CHUNK_EVENTS;
         let events:Vec<_>=(0..count).map(|id|event(id as u32,id as u32,0,if id==count-1 {Some(EventId(0))} else {None})).collect();
         whole.chronicle=events.clone().into();
         let mut frozen=whole.clone();frozen.chronicle=a2_model::chronicle::ChronicleLog::frozen([events]);
-        let mut shared=frozen.clone();let _copy=shared.chronicle.copy();
         let last=EventId((count-1) as u32);
         let expected=Causes::new(&whole).chain(last).into_iter().map(|event|event.id).collect::<Vec<_>>();
-        for source in [&frozen,&shared] {
-            let causes=Causes::new(source);let _reader=causes.reader.borrow_mut();
-            assert_eq!(causes.chain_ids(last),expected);
-        }
+        let causes=Causes::new(&frozen);let _reader=causes.reader.borrow_mut();
+        assert_eq!(causes.chain_ids(last),expected);
     }
     #[test]
     fn chain_ids_matches_whole_oracle_for_sparse_out_of_order_ids() {

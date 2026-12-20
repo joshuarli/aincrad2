@@ -123,7 +123,7 @@ impl World {
         let (whole,remainder,denominator)=encounter_budget(rate,minutes,self.content.encounter_frequency);
         let mut rng=self.chance_stream(RngTag::Encounter,u64::from(id.0),u64::from(episode.0));
         let extra=rng.range(self,DrawKind::EncounterCount,id,0,denominator)<remainder;
-        let count=u16::try_from((whole+i64::from(extra)).min(i64::from(self.encounter_limit(id,location)))).expect("encounters fit the pool");
+        let count=u16::try_from((whole+i64::from(extra)).min(i64::from(self.locations[location.index()].pool))).expect("encounters fit the pool");
         let mut groups=self.content.encounter_tables[table.index()].groups.clone();
         let greatest=groups.iter().map(|group|i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count)).max().unwrap_or(1);
         for group in &mut groups {let danger=i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count);let merit=-i32::try_from(a2_base::fixed::mul_div(danger,1000,greatest)).expect("relative danger fits");group.weight=u16::try_from(self.chance_weight(DrawKind::EncounterKind,id,u32::from(group.weight),merit)).expect("encounter weight fits");}
@@ -134,7 +134,6 @@ impl World {
             let members=self.living_members(&self.group_members(id));if members.is_empty(){break;}
             let roll=rng.range(self,DrawKind::EncounterKind,id,0,weight);let mut cumulative=0;
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
-            if !self.take_encounter_claim(id,location) {break;}
             self.locations[location.index()].pool-=1;
             if self.countryside_encounter(&members,location,group.monster) {continue;}
             let share=self.danger_share(&members,group.monster,group.count);

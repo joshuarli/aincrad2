@@ -1510,10 +1510,9 @@ mod tests {
             let mut source=whole.clone();
             if ids==1 {source.chronicle[2].id=EventId(7);source.chronicle[7].id=EventId(2);source.chronicle[1].time=SimTime(70);}
             if ids==2 {source.chronicle[2].id=EventId(22);source.chronicle[7].id=EventId(27);}
-            for storage in 0..4 {
+            for storage in 0..3 {
                 let mut source=source.clone();
                 if storage>0 {source.chronicle.seal(5,|event|storage>=2&&event.time==SimTime(30));source.chronicle.seal(9,|_|false);}
-                if storage==3 {source.chronicle=source.chronicle.copy();}
                 let clears=crate::floors::clears(&source,&content);
                 assert_eq!(clears.iter().find(|clear|clear.boss==boss).unwrap().event,EventId(9));
                 let inputs=BiographyInputs::read(&source,&content);
@@ -1634,17 +1633,16 @@ mod tests {
                     for reason in &mut event.reasons {if let ReasonRef::Event(id)=&mut reason.reference {*id=EventId(replacement[id.index()]);}}
                 }
             }
-            for storage in 0..5 {
-                if storage==4&&ids>0 {continue;}
+            for storage in 0..4 {
+                if storage==3&&ids>0 {continue;}
                 let mut source=source.clone();
-                if storage==4 {
+                if storage==3 {
                     let mut events:Vec<_>=source.chronicle.held(..).map(|event|event.into_owned()).collect();
                     while events.len()<a2_sim::state::CHUNK_EVENTS {let id=events.len() as u32;events.push(recorded(&content,id,10001+id,"wealth-loss",&[],0));}
                     source.chronicle=a2_sim::state::ChronicleLog::frozen([events]);
                 } else if storage>0 {
                     source.chronicle.seal(4,|event|storage>=2&&event.id.0%2==0);
                     source.chronicle.seal(7,|event|storage>=2&&event.id.0%2==0);
-                    if storage==3 {source.chronicle=source.chronicle.copy();}
                 }
                 let inputs=BiographyInputs::read(&source,&content);
                 let BiographyEvidence::Shared {goals,..}=&inputs.evidence else {unreachable!()};
@@ -2039,9 +2037,7 @@ mod tests {
         for id in [1,3,5,7] {events[id].reasons.push(Reason {reference:ReasonRef::Event(EventId(id as u32-1)),weight:100});}
         whole.chronicle=events.into();
         let mut sealed=whole.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
-        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
         let mut retained=whole.clone();retained.chronicle.seal(3,|event|event.id==EventId(1));retained.chronicle.seal(6,|_|false);retained.chronicle.seal(9,|_|false);retained.chronicle[1].reasons.clear();
-        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
         let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);shifted.chronicle.seal(3,|_|false);shifted.chronicle.seal(6,|_|false);shifted.chronicle.seal(9,|_|false);
         let mut duplicate=whole.clone();duplicate.chronicle[8].id=EventId(7);duplicate.chronicle.seal(3,|_|false);duplicate.chronicle.seal(6,|_|false);duplicate.chronicle.seal(9,|_|false);
         let join=|source:&World,cached:bool,missing:Option<EventId>| {
@@ -2055,7 +2051,7 @@ mod tests {
             let story=StoryLine {player:PlayerId(0),pattern:1,from:SimTime(1442),to:SimTime(1444),told:Told::from("A story."),evidence:vec![EventId(2),EventId(4)],weight:800};
             context.join_caused(vec![line(vec![EventId(0)],"First.",1440),line(vec![EventId(1)],"Second.",1441),line(story.evidence,&story.told.text,story.to.0),line(vec![EventId(5)],"A consequence.",1445),line(vec![EventId(6)],"Another.",1446),line(vec![EventId(7)],"Last.",1447)])
         };
-        for source in [&whole,&sealed,&shared,&retained,&shared_retained,&shifted,&duplicate] {
+        for source in [&whole,&sealed,&retained,&shifted,&duplicate] {
             let expected=join(source,false,None);let actual=join(source,true,None);
             assert_eq!(actual,expected);
             assert_eq!(actual.iter().map(|(line,_)|line.render(true)).collect::<Vec<_>>(),expected.iter().map(|(line,_)|line.render(true)).collect::<Vec<_>>());
@@ -2688,11 +2684,10 @@ mod tests {
         let mut sealed=whole.clone();sealed.chronicle.seal(10,|_|false);
         let mut retained=whole.clone();retained.chronicle.seal(10,|event|event.id==EventId(3));
         retained.chronicle[3]=recorded(&content,3,400,"commitment-broken",&[1,0],42);
-        let mut shared=retained.clone();shared.chronicle=shared.chronicle.copy();
         let mut shifted=whole.clone();shifted.chronicle[1].id=EventId(2);shifted.chronicle[2].id=EventId(1);
         let mut shifted_sealed=shifted.clone();shifted_sealed.chronicle.seal(10,|_|false);
         let mut shifted_kept=shifted.clone();shifted_kept.chronicle.seal(10,|event|event.id==EventId(1));
-        for source in [&whole,&sealed,&retained,&shared,&shifted,&shifted_sealed,&shifted_kept] {
+        for source in [&whole,&sealed,&retained,&shifted,&shifted_sealed,&shifted_kept] {
             let scores=vec![1000;source.chronicle.len()];
             let shape=history::Causes::new(source).shape();
             let build=||BiographyIndex::build_with_inputs(source,&content,&scores,&[],&[],i32::MIN,shape.clone(),BiographyInputs::read(source,&content));
@@ -2761,7 +2756,7 @@ mod tests {
         for promises in [true,false] {
             let mut base=whole.clone();
             if !promises {base.chronicle[4]=recorded(&content,4,400,"wealth-loss",&[0,1,0],0);}
-            for variant in 0..15 {
+            for variant in 0..14 {
                 let mut source=base.clone();
                 if matches!(variant,2|3|10) {source.chronicle[4].id=EventId(40);}
                 if matches!(variant,4|5|11) {source.chronicle[1].id=EventId(2);source.chronicle[2].id=EventId(1);}
@@ -2772,15 +2767,14 @@ mod tests {
                     source.chronicle.seal(7,|event|variant==5&&event.id==EventId(3));source.chronicle.seal(9,|_|false);
                 }
                 if variant==9 {source.chronicle[1]=recorded(&content,1,1234,"widowed",&[0,2],0);}
-                if variant==13 {source.chronicle.seal(10,|_|false);}
-                if variant==14 {source.chronicle.seal(10,|event|event.id==EventId(1));}
-                if variant>=12 {source.chronicle=source.chronicle.copy();}
+                if variant==12 {source.chronicle.seal(10,|_|false);}
+                if variant==13 {source.chronicle.seal(10,|event|event.id==EventId(1));}
 
                 let reference=LifeContext::new(&source,&content);
                 let mut life=LifeContextBuilder::new(&source);
                 for (position,event) in source.chronicle.held(..).enumerate() {life.push(&content,position,&event);}
-                assert_eq!(matches!(life.mode,AnchorMode::Dense),matches!(variant,6|13),"variant {variant}");
-                if matches!(variant,6|13) {assert_eq!(life.anchors.len(),source.chronicle.len());}
+                assert_eq!(matches!(life.mode,AnchorMode::Dense),matches!(variant,6|12),"variant {variant}");
+                if matches!(variant,6|12) {assert_eq!(life.anchors.len(),source.chronicle.len());}
                 let shared=life.finish(&source,&content);
                 assert_eq!(shared.attempts,reference.attempts);
                 assert_eq!(shared.marriages,reference.marriages);
@@ -3131,10 +3125,9 @@ mod tests {
         for shifted in [false,true] {
             let mut source=whole.clone();
             if shifted {source.chronicle[34].id=EventId(35);source.chronicle[35].id=EventId(34);}
-            for storage in 0..4 {
+            for storage in 0..3 {
                 let mut source=source.clone();
                 if storage>0 {source.chronicle.seal(20,|event|storage>=2&&event.id==EventId(1));source.chronicle.seal(34,|_|false);}
-                if storage==3 {source.chronicle=source.chronicle.copy();}
                 let reference=notability::previous_top_stakes_events_by_person(&source,&content,&scores);
                 assert_eq!(notability::top_stakes_events_by_person(&source,&content,&scores),reference);
                 let inputs=BiographyInputs::read(&source,&content);

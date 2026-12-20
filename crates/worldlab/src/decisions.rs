@@ -41,7 +41,6 @@ pub fn wanted(saved:&SavedRun)->Vec<Want> {
 /// some stretch wants in it, with the external turns of the run put to it as they were.
 /// Returns what was decided inside the stretches, in the order it was decided.
 pub fn trace(mut world:World,wants:&[Want],inputs:&[Input],until:SimTime)->Result<Vec<Decision>> {
-    require_scoring_trace(&world)?;
     let mut kept=Vec::new();let mut at=world.time;
     while at<until {
         let end=SimTime((at.0/MINUTES_PER_DAY+1)*MINUTES_PER_DAY).min(until);
@@ -107,7 +106,6 @@ pub fn stretches(wants:&[Want],longest:u32)->Vec<Stretch> {
 /// regenerated from the day boundaries the run stored. Nothing is regenerated for a run with
 /// nothing to link.
 pub fn for_page(saved:&SavedRun)->Result<Vec<Decision>> {
-    require_scoring_trace(&saved.world)?;
     if !saved.decisions.is_empty() {return Ok(saved.decisions.clone());}
     storage::require_execution(saved)?;
     let wants=wanted(saved);
@@ -122,14 +120,8 @@ pub fn for_page(saved:&SavedRun)->Result<Vec<Decision>> {
 /// stored. Only the days some stretch wanted touches are replayed, each once, in stretches of days
 /// side by side.
 pub fn keep(saved:&SavedRun)->Result<Vec<Decision>> {
-    require_scoring_trace(&saved.world)?;
     storage::require_execution(saved)?;
     replay(saved,&wanted(saved))
-}
-
-fn require_scoring_trace(world:&World)->Result<()> {
-    if world.barrier_enabled() {return Err("barrier mode does not keep decision scoring traces; render with --no-decisions".into());}
-    Ok(())
 }
 
 fn replay(saved:&SavedRun,wants:&[Want])->Result<Vec<Decision>> {

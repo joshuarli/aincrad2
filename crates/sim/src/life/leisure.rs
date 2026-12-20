@@ -212,7 +212,6 @@ impl World {
     pub fn strain(&mut self,player:PlayerId,cause:StressCauseName) {match self.content.stress_cause(cause) {Some(cause)=>self.strain_by(player,cause,i64::from(self.content.leisure.strain_of(cause))),None if self.content.nerve.levels.is_empty()=>{},None=>panic!("missing authored stress cause {}",cause.name())}}
     pub(crate) fn strain_by(&mut self,player:PlayerId,cause:StressCauseId,amount:i64) {self.strain_by_caused(player,cause,amount,None);}
     pub(crate) fn strain_by_caused(&mut self,player:PlayerId,cause:StressCauseId,amount:i64,event:Option<EventId>) {
-        if self.delivers_later(player) {self.defer_effect(crate::company_effects::Effect::Strain {person:player,cause,amount,event});return;}
         if amount<=0||!self.players[player.index()].is_alive() {return;}
         // Each personal share rounds before the next; the stress cap follows both stages.
         let felt=mul_div_wide(amount,self.rate(player,Stat::StressGain),1000);
@@ -270,7 +269,6 @@ impl World {
         self.record_with_evidence({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::OutingBroken {absentee:receipt_actors.next().expect("receipt requires absentee"),waiter:receipt_actors.next(),outing:commitment,pastime};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location,evidence,None);
     }
     pub(crate) fn known_loss(&mut self,id:PlayerId,dead:PlayerId) {
-        if self.delivers_later(id) {self.defer_effect(crate::company_effects::Effect::KnownLoss {person:id,dead});return;}
         let content=self.content.clone();let Some(grief)=&content.leisure.grief else {return;};
         let player=&self.players[id.index()];
         if !player.is_alive()||player.nerve.course.losses.iter().any(|loss|loss.deceased==dead) {return;}

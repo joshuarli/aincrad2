@@ -21,7 +21,6 @@ impl World {
     /// friend, and for everyone as each day starts. With no room for impressions none is held,
     /// which is how a pack switches them off. Reading sets no trust, affinity, goal or membership.
     pub(crate) fn read_impressions(&mut self,holder:PlayerId) {
-        if self.delivers_later(holder) {self.defer_effect(crate::company_effects::Effect::ReadImpressions {holder});return;}
         let fresh=self.impressions_read_afresh(holder);
         let held=&mut self.players[holder.index()].impressions;
         if *held==fresh {return;}

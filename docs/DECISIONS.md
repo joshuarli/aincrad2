@@ -2009,8 +2009,8 @@ by its own reversal condition, because its behaviour screen failed. On 8 paired 
 people, 10 floors, 20 days), kept commitments fall about 70 percent: cross-company proposals
 mostly never land. Deaths and floor clears fall with them. It also misses its speed gate. Four
 workers match the serial run (24.5 s against 24.0 s on 2k/10/20) because the serial merge and
-delivery alone cost more than half a serial run. The mode stays in the code, off by default and
-marked experimental, with its worker-count determinism. *Reversed by* a design that lands
+delivery alone cost more than half a serial run. The mode stayed in the code, off by default, until the single-player scope
+removed it on 2026-12-20. *Reversed by* a design that lands
 proposals between companies and merges in parallel, screened again against both gates.
 
 ### D227 — Trade memory for simulation speed

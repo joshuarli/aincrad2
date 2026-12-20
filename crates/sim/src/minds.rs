@@ -31,7 +31,6 @@ impl World {
     /// outweighs what the holder said to them, who may not have believed it: of the two at the same
     /// minute, it stands.
     pub(crate) fn presume_of(&mut self,holder:PlayerId,other:PlayerId,what:PresumedWhat,said_by_them:bool) {
-        if self.delivers_later(holder) {self.defer_effect(crate::company_effects::Effect::Presume {holder,other,what,said_by_them});return;}
         let limit=usize::from(self.content.tuning.presumed_limit);
         if limit==0||holder==other {return;}
         let when=self.time;
@@ -74,7 +73,6 @@ impl World {
         self.note_answer_class(proposer,answerer,proposal.class(),answer);
     }
     pub(crate) fn note_answer_class(&mut self,proposer:PlayerId,answerer:PlayerId,class:a2_protocol::ProposalClass,answer:Answer) {
-        if self.is_outsider(proposer) {self.defer_effect(crate::company_effects::Effect::Answer {proposer,answerer,class,answer});return;}
         if proposer==answerer||!self.players[proposer.index()].is_alive() {return;}
         let edges=&mut self.players[proposer.index()].relations;
         let Some(at)=tie(edges,answerer) else {return;};
@@ -137,46 +135,6 @@ mod tests {
         assert_eq!(borrowed.into_observation(),world.observe_state(teller));
         assert!(presumed_of(&world,stranger,teller).is_empty()&&world.players[stranger.index()].relations.iter().all(|tie|tie.to!=teller));
         world.validate_invariants().unwrap();
-    }
-
-    #[test]
-    fn company_presumptions_and_learning_reach_outsiders_only_on_delivery() {
-        let mut world=town_world();
-        let (actor,outsider)=(PlayerId(0),PlayerId(1));
-        world.ensure_relationship(actor,outsider);world.ensure_relationship(outsider,actor);
-        let key=danger(&world);
-        let belief=Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false};
-        let mut expected=world.clone();
-        expected.presume_told_fact(actor,outsider,key,3);
-        expected.learn(outsider,belief.clone());
-        let before=world.players[outsider.index()].clone();
-        let mut copy=world.company_copy_for(actor);
-        copy.presume_told_fact(actor,outsider,key,3);
-        copy.learn(outsider,belief);
-        assert_eq!(copy.players[outsider.index()],before);
-        assert_eq!(presumed_of(&copy,actor,outsider),presumed_of(&expected,actor,outsider));
-        let effects=copy.finish_company_work();
-        drop(copy);world.settle_copies();
-        world.deliver_company_effects(*effects);
-        assert_eq!(world.players[outsider.index()],expected.players[outsider.index()]);
-        assert!(presumed_of(&world,actor,outsider).is_empty());
-    }
-
-    #[test]
-    fn outsider_relationship_feedback_is_applied_only_when_delivered() {
-        let mut world=town_world();
-        let (actor,outsider)=(PlayerId(0),PlayerId(1));
-        let rule=world.content.runtime.rel_rule(a2_content::runtime::RelRuleName::Conversation).unwrap();
-        let event=world.record(Receipt::Conversation {speaker:actor,partner:outsider},world.players[0].body.location);
-        let mut expected=world.clone();
-        expected.relation_effect_id(outsider,actor,rule,event,None);
-        let before=world.players[outsider.index()].clone();
-        let mut copy=world.company_copy_for(actor);
-        copy.relation_effect_id(outsider,actor,rule,event,None);
-        assert_eq!(copy.players[outsider.index()],before);
-        let effects=copy.finish_company_work();drop(copy);world.settle_copies();
-        world.deliver_company_effects(*effects);
-        assert_eq!(world.players[outsider.index()],expected.players[outsider.index()]);
     }
 
     #[test]

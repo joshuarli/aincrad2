@@ -21,8 +21,6 @@ pub(crate) struct DecisionReceipt {goal:u8, method:MethodId, started:SimTime, ev
 /// ```
 #[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Intention {active:Option<ActiveIntention>}
-a2_base::holds_ids!(Intention { active });
-a2_base::holds_ids!(ActiveIntention { status, receipt });
 
 impl Intention {
     pub fn as_ref(&self)->Option<&IntentionStatus> {self.active.as_ref().map(|active|&active.status)}

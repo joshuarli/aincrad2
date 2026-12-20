@@ -221,8 +221,6 @@ mod tests {
             let mut sealed=source.clone();sealed.chronicle.seal(3,|_|false);sealed.chronicle.seal(6,|_|false);sealed.chronicle.seal(9,|_|false);
             assert_eq!(measure(&sealed,&content),expected);
             assert_eq!(fused(&sealed),expected);
-            let mut shared=sealed.clone();shared.chronicle=shared.chronicle.copy();
-            assert_eq!(fused(&shared),measure(&shared,&content));
             assert_eq!(oracle(&sealed,&content),oracle(source,&content));
         }
         let mut kept=shifted.clone();kept.chronicle.seal(3,|event|event.id==EventId(1));kept.chronicle.seal(6,|_|false);kept.chronicle.seal(9,|_|false);
@@ -232,7 +230,7 @@ mod tests {
         assert_eq!(accumulator.finish(&kept),values);
         assert_eq!((values["social.trajectory.recovered_response_minutes"],values["social.trajectory.recoveries_with_onset"]),oracle(&kept,&content));
         kept.chronicle[1].time=SimTime(999);
-        let mut shared=kept.clone();shared.chronicle=shared.chronicle.copy();
-        for source in [&kept,&shared] {let mut accumulator=Accumulator::new();for event in source.chronicle.held(..) {accumulator.observe(&event,&content);}assert_eq!(accumulator.finish(source),measure(source,&content));}
+        let mut accumulator=Accumulator::new();for event in kept.chronicle.held(..) {accumulator.observe(&event,&content);}
+        assert_eq!(accumulator.finish(&kept),measure(&kept,&content));
     }
 }

@@ -1506,12 +1506,8 @@ mod tests {
         assert_eq!(measured.values,whole.values);assert_eq!(measured.unavailable,whole.unavailable);
         let mut retained=world.clone();retained.chronicle.seal(2,|event|event.id==EventId(0));retained.chronicle[0].kind=other;
         check(&retained,false,vec![Some(false),Some(false),Some(true),Some(false)]);
-        let mut shared=world.clone();shared.chronicle=shared.chronicle.copy();
-        check(&shared,false,vec![Some(true),Some(false),Some(true),Some(false)]);
-        let mut shared_sealed=sealed.clone();shared_sealed.chronicle.seal(4,|_|false);shared_sealed.chronicle=shared_sealed.chronicle.copy();
-        check(&shared_sealed,true,vec![Some(true),Some(false),Some(true),Some(false)]);
-        let mut shared_retained=retained.clone();shared_retained.chronicle=shared_retained.chronicle.copy();
-        check(&shared_retained,false,vec![Some(false),Some(false),Some(true),Some(false)]);
+        let mut resealed=sealed.clone();resealed.chronicle.seal(4,|_|false);
+        check(&resealed,true,vec![Some(true),Some(false),Some(true),Some(false)]);
         let mut shifted=world.clone();for event in shifted.chronicle.iter_mut() {event.id.0+=1;}
         check(&shifted,false,vec![Some(true),Some(false),Some(true),Some(false)]);
         let mut sparse=shifted.clone();sparse.chronicle.seal(2,|_|false);
@@ -1773,9 +1769,7 @@ mod tests {
         compare(&world);
         let mut missing=world.clone();missing.chronicle[1].reasons.insert(0,Reason {reference:ReasonRef::Event(EventId(u32::MAX)),weight:1});
         compare(&missing);
-        let mut shared=missing.clone();shared.chronicle=shared.chronicle.copy();compare(&shared);
         let mut retained=world.clone();retained.chronicle.seal(4,|event|event.id.0==0);retained.chronicle[0].time=a2_base::SimTime(7);compare(&retained);
-        let mut retained_shared=retained.clone();retained_shared.chronicle=retained_shared.chronicle.copy();compare(&retained_shared);
         let social=crate::social_psychology::measure(&world,&content);
         let whole=measure(&world,&content);
         world.chronicle.seal(4,|event|event.id.0==2);

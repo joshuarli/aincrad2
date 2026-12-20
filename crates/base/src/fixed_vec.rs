@@ -156,7 +156,3 @@ mod tests {
     #[should_panic(expected="fixed vector capacity exceeded")]
     fn overflow_panics_instead_of_truncating() {let _:FixedVec<_,1>=[1,2].into();}
 }
-
-impl<T: crate::ids::HoldsIds, const N: usize> crate::ids::HoldsIds for FixedVec<T, N> {
-    fn rewrite_ids<R: crate::ids::Rewrite>(&mut self, rewrite: &R) { self.slots.rewrite_ids(rewrite); }
-}

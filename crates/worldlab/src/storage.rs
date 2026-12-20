@@ -9,12 +9,11 @@ use a2_sim::{PropagationHistory,World,state::ChronicleLog};
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 31;
+pub const RUN_FORMAT: u32 = 32;
 pub(crate) const DECISIONS_FILE: &str = "decisions.bin";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
-    pub run_mode:a2_sim::barrier::RunMode,
     pub format: u32,
     pub seed: u64,
     pub content_fingerprint: String,
@@ -56,7 +55,6 @@ pub struct ExecutionIdentity {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Scenario {
-    pub run_mode:a2_sim::barrier::RunMode,
     pub seed:u64,
     pub day_cap:u32,
     pub external_players:Vec<u32>,
@@ -87,7 +85,7 @@ impl ExecutionIdentity {
     }
 }
 fn scenario(world:&World,day_cap:u32,profile:Option<&str>)->Scenario {
-    Scenario {run_mode:world.run_mode(),seed:world.seed,day_cap,external_players:world.players.iter().filter(|player|matches!(player.controller,a2_sim::state::Controller::External(_))).map(|player|player.id.0).collect(),profile:profile.map(str::to_owned)}
+    Scenario {seed:world.seed,day_cap,external_players:world.players.iter().filter(|player|matches!(player.controller,a2_sim::state::Controller::External(_))).map(|player|player.id.0).collect(),profile:profile.map(str::to_owned)}
 }
 fn read_archived_meta(root:&Path)->Result<ArchivedRunMeta> {
     let mut bytes=Vec::new();
@@ -98,7 +96,7 @@ fn read_archived_meta(root:&Path)->Result<ArchivedRunMeta> {
     let value:serde_json::Value=a2_release::decode_json(&bytes,"run metadata")?;
     let format:Format=serde_json::from_value(value.clone())?;
     if format.format!=RUN_FORMAT {return Err(format!("run format {}, expected {RUN_FORMAT}; use the preserved executable that recorded this run",format.format).into());}
-    const FIELDS:&[&str]=&["run_mode","format","seed","content_fingerprint","battle_fingerprint","code","players","day_cap","end_reason","final_hash","elapsed_micros","profile","floors","release"];
+    const FIELDS:&[&str]=&["format","seed","content_fingerprint","battle_fingerprint","code","players","day_cap","end_reason","final_hash","elapsed_micros","profile","floors","release"];
     let fields=value.as_object().ok_or("run metadata must be an object")?;
     for field in fields.keys() {if !FIELDS.contains(&field.as_str()) {return Err(format!("unknown run metadata field {field}").into());}}
     let archived:ArchivedRunMeta=serde_json::from_value(value)?;
@@ -581,7 +579,6 @@ pub fn finish(root: &Path, meta: &RunMeta, world: &mut World) -> Result<()> {
 /// invariants are validated once, by that write. `meta.json` is written last: until it exists
 /// the run does not load.
 pub fn finish_after_histories(root: &Path, meta: &RunMeta, world: &mut World, checkpoints: &mut CheckpointWriter) -> Result<()> {
-    if meta.run_mode!=world.run_mode() {return Err("run mode differs from the final world".into());}
     let execution=ExecutionIdentity::current()?;execution.validate(&meta.code)?;
     let release=a2_release::load(&root.join("release"),&a2_release::EngineDescriptor::current())?;
     if world.content_fp!=release.packs().content().fingerprint()||world.battle_fp!=release.packs().battle().fingerprint()||world.telling.as_ref()!=release.packs().telling().as_ref() {return Err("final world does not use the retained release".into());}
@@ -616,7 +613,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     binding.execution.validate(&meta.code)?;
     let release=a2_release::inspect(&root.join("release"))?;
     if binding.format!=1||binding.release_id!=release.id()||binding.manifest_digest!=release.manifest_digest()||binding.manifest_format!=release.manifest().release_format {return Err("run release binding does not match its retained artifact".into());}
-    if binding.scenario.run_mode!=meta.run_mode||binding.scenario.seed!=meta.seed||binding.scenario.day_cap!=meta.day_cap||binding.scenario.profile!=meta.profile {return Err("run scenario differs from its metadata".into());}
+    if binding.scenario.seed!=meta.seed||binding.scenario.day_cap!=meta.day_cap||binding.scenario.profile!=meta.profile {return Err("run scenario differs from its metadata".into());}
     binding.execution.engine.check(&release.manifest().core.engine_requirement)?;
     let packs=release.packs();
     let content=packs.content().as_ref().clone();let battle=packs.battle().as_ref().clone();let text=packs.narration().as_ref().clone();
@@ -644,7 +641,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     // The final world is hashed once, for the metadata and the weekly series both.
     let final_hash=world.hash();
-    if world.run_mode()!=meta.run_mode||world.players.len() != meta.players as usize || world.seed != meta.seed || a2_sim::world::hex(&final_hash) != meta.final_hash {
+    if world.players.len() != meta.players as usize || world.seed != meta.seed || a2_sim::world::hex(&final_hash) != meta.final_hash {
         return Err("stored final snapshot does not match run metadata".into());
     }
     if binding.scenario!=scenario(&world,meta.day_cap,meta.profile.as_deref()) {return Err("run scenario differs from its stored world".into());}
@@ -709,7 +706,7 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
         let (mut snapshot,checkpoint) = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),Prefix::Borrowed(&world.chronicle,Some(&world.digests.chronicle)),PropagationPrefix::Borrowed(&world.propagation,Some(&world.digests.propagation)))
             .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
         snapshot.set_telling(telling.clone());
-        if snapshot.run_mode()!=meta.run_mode||snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
+        if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
             || snapshot.time.0 != listed.minute || a2_sim::world::hex(&checkpoint) != listed.checkpoint {
             return Err(mismatch("does not match run metadata").into());
         }
@@ -747,7 +744,7 @@ fn snapshot_paths(run: &SavedRun) -> Result<Vec<(SimTime, PathBuf)>> {
 }
 fn restore_checkpoint(run: &SavedRun, time: SimTime, path: &Path) -> Result<World> {
     let world = restore_run_snapshot(run,path)?.told_in(run.world.telling.clone());
-    if world.run_mode()!=run.meta.run_mode||world.time != time || world.seed != run.meta.seed || !run.inputs.starts_with(&world.input_log) {
+    if world.time != time || world.seed != run.meta.seed || !run.inputs.starts_with(&world.input_log) {
         return Err(format!("checkpoint {} does not belong to its recorded minute and run",path.display()).into());
     }
     Ok(world)
@@ -811,7 +808,7 @@ fn saved_day_path(run:&SavedRun,day:u32)->Result<(u32,PathBuf)> {
 /// That a state read for a day boundary is that day's of this run.
 fn check_saved_day(run:&SavedRun,day:u32,minute:u32,world:&World)->Result<()> {
     if world.time.0!=minute {return Err(format!("saved snapshot for day {day} is at minute {}, expected {minute}",world.time.0).into());}
-    if world.run_mode()!=run.meta.run_mode||world.seed!=run.meta.seed||world.players.len()!=usize::try_from(run.meta.players)?||!run.inputs.starts_with(&world.input_log)||world.input_log.last().is_some_and(|input|input.time>world.time) {return Err(format!("saved snapshot for day {day} belongs to another run").into());}
+    if world.seed!=run.meta.seed||world.players.len()!=usize::try_from(run.meta.players)?||!run.inputs.starts_with(&world.input_log)||world.input_log.last().is_some_and(|input|input.time>world.time) {return Err(format!("saved snapshot for day {day} belongs to another run").into());}
     Ok(())
 }
 
@@ -890,7 +887,7 @@ mod tests {
     fn run_format_rejects_old_snapshots_before_loading_content() {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
-        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:14,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:14,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
         for format in [14,17,18] {
             let meta=RunMeta {format,..meta.clone()};
             fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
@@ -1056,7 +1053,7 @@ mod snapshot_tests {
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
         world.run_until(SimTime(4320));
-        let meta=RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:code_identity().unwrap(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:code_identity().unwrap(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         weekly.checkpoint(&world,&world.hash()).unwrap();
         finish(&root,&meta,&mut world).unwrap();load(&root).unwrap()
     }
@@ -1066,18 +1063,12 @@ mod snapshot_tests {
         let original:serde_json::Value=serde_json::from_slice(&bytes).unwrap();
         let mut missing=original.clone();missing.as_object_mut().unwrap().remove("release");fs::write(&path,serde_json::to_vec(&missing).unwrap()).unwrap();
         assert!(load(&saved.root).err().unwrap().to_string().contains("release"));
-        let mut missing_mode=original.clone();missing_mode.as_object_mut().unwrap().remove("run_mode");fs::write(&path,serde_json::to_vec(&missing_mode).unwrap()).unwrap();
-        assert!(load(&saved.root).err().unwrap().to_string().contains("run_mode"));
         for (field,value) in [("release_id",a2_release::Digest::of(b"another release").hex().into()),("manifest_digest",a2_release::Digest::of(b"another manifest").hex().into()),("format",2.into()),("manifest_format",2.into())] {
             let mut changed=original.clone();changed["release"][field]=value;fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
             assert!(load(&saved.root).err().unwrap().to_string().contains("release binding"));
         }
         let mut scenario=original.clone();scenario["release"]["scenario"]["seed"]=20.into();fs::write(&path,serde_json::to_vec(&scenario).unwrap()).unwrap();
         assert!(load(&saved.root).err().unwrap().to_string().contains("scenario"));
-        let mut mode=original.clone();mode["run_mode"]="barrier".into();fs::write(&path,serde_json::to_vec(&mode).unwrap()).unwrap();
-        assert!(load(&saved.root).err().unwrap().to_string().contains("scenario"));
-        mode["release"]["scenario"]["run_mode"]="barrier".into();fs::write(&path,serde_json::to_vec(&mode).unwrap()).unwrap();
-        assert!(load(&saved.root).err().unwrap().to_string().contains("final snapshot"));
         let mut unknown=original.clone();unknown["unknown"]=true.into();fs::write(&path,serde_json::to_vec(&unknown).unwrap()).unwrap();
         assert!(load(&saved.root).err().unwrap().to_string().contains("unknown run metadata field"));
         let json=String::from_utf8(bytes.clone()).unwrap();let duplicate=json.replacen("{",&format!("{{\"format\":{RUN_FORMAT},"),1);fs::write(&path,duplicate).unwrap();
@@ -1210,7 +1201,7 @@ mod snapshot_tests {
         create_release(&root,release,&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));
-        let meta = RunMeta {run_mode:a2_sim::barrier::RunMode::Serial, format: RUN_FORMAT, seed: 19,
+        let meta = RunMeta {format: RUN_FORMAT, seed: 19,
             content_fingerprint: a2_sim::world::hex(&content.fingerprint()), battle_fingerprint: a2_sim::world::hex(&world.battle_fp),
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),

@@ -181,9 +181,8 @@ impl Drop for BenefitBefore {fn drop(&mut self) {observer(||drop(std::mem::take(
 
 impl World {
     /// Capture serial measurements from this timestamp; existing activity is partially observed.
-    /// Returns an error for barrier mode or an already enabled trace.
+    /// Returns an error for an already enabled trace.
     pub fn enable_tuning_trace(&mut self)->Result<(),String> {
-        if self.barrier_enabled() {return Err("barrier mode does not keep tuning traces".into());}
         if self.tuning_trace.is_some() {return Err("tuning trace is already enabled".into());}
         observer(|| {
         self.tuning_trace=TuningTrace::enabled();
@@ -460,18 +459,13 @@ mod tests {
     use super::*;
     use a2_protocol::Turn;
     #[test]
-    fn barrier_mode_cannot_start_a_serial_tuning_buffer() {
-        let content=a2_content::Content::empty("barrier trace exclusion");
+    fn a_tuning_trace_cannot_be_started_twice() {
+        let content=a2_content::Content::empty("trace exclusion");
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
-        world.enable_barrier_with(1).unwrap();
+        world.enable_tuning_trace().unwrap();
         let before=world.snapshot();
         assert!(world.enable_tuning_trace().is_err());
-        assert!(world.tuning_trace.is_none());
         assert_eq!(world.snapshot(),before);
-        let mut serial=World::new(&content,&a2_battle::BattlePack::default(),1);
-        serial.enable_tuning_trace().unwrap();
-        assert!(serial.enable_barrier_with(1).is_err());
-        assert!(serial.enable_tuning_trace().is_err());
     }
 
     fn trace_tree_bytes(trace:&TraceBuffer)->u64 {

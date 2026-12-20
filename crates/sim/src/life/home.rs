@@ -892,10 +892,6 @@ impl World {
         if bought.is_ok() {let paid=purse-self.players[id.index()].wallet;self.ledger.money_sink(crate::ledger::bought_kind(self.content.items[kind.index()].kind),u64::from(paid));self.ledger.item_bought(kind,u64::from(paid));self.note_spent(id,self.content.items[kind.index()].kind,paid);}
         Some(bought)
     }
-    pub(crate) fn estate_stock(&self,id:PlayerId,vendor:VendorId,kind:ItemKindId)->bool {
-        let location=self.players[id.index()].body.location;
-        self.general_vendor(location)==Some(vendor)&&self.estate_lots(location,kind).next().is_some()
-    }
     fn estate_lots(&self,location:LocationId,kind:ItemKindId)->impl Iterator<Item=(DwellingId,usize)>+'_ {
         self.content.dwellings.iter().filter(move |def|def.location==location).flat_map(move |def|
             self.dwellings[def.id.index()].sale.iter().enumerate().filter_map(move |(at,lot)| {

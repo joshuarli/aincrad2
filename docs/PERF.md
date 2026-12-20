@@ -344,11 +344,7 @@ table of `profile-phases.txt` first, then by `report-timings`.
 - **Workers.** `A2_WORKERS` bounds native workers for independent jobs (default: the
   available cores, at most four); results come back in input order. `cargo xtask ci`
   builds first, then runs tests (`A2_WORKERS=1`), determinism and the battle checks
-  concurrently. A shared setting of ten for the whole gate measured slower. A barrier run
-  keeps one scoped crew of workers for each advance (`native_parallel::with_crew`); starting
-  threads for each minute's batch was about 15 percent of its main thread. That parked mode's
-  scaling on 2k/10/5: serial 5.4 s, one barrier worker 10.3 s, two 8.0 s, four 6.7 s, eight
-  6.6 s.
+  concurrently. A shared setting of ten for the whole gate measured slower.
 
 ## Collections
 

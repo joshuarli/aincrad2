@@ -117,15 +117,7 @@ impressions a controller sees, the incidents a `Tell` carries and the impression
 The current chronicle writer and reader use framed version 5 with independent Zstandard
 frames; older codecs and trailing bytes are refused. A decoded frame is limited to 512 MiB.
 
-`SAVE_FORMAT` 83 also stores the `serial` or `barrier` run mode, cumulative barrier counters,
-the next decision minute, suspended turns in ascending actor order and the barrier inbox of
-one-person writes in delivery order; a serial snapshot's inbox is empty. Empty turn slots take
-no bytes. A restored barrier resumes its pending work on one worker; its worker budget can
-be changed without changing the snapshot. `RUN_FORMAT` 31 records the mode in metadata and
-the retained scenario, and loading checks it against the saved world. Earlier save and run
-formats are refused; use their preserved executable.
-`World::enable_tuning_trace` returns a result and refuses barrier mode or a second activation.
-Barrier run archives omit serial-only tuning evidence rather than publish incomplete traces.
+`World::enable_tuning_trace` returns a result and refuses a second activation.
 
 Content IDs are dense indexes from deterministic source order within one pack,
 recorded in the lock files, which are regenerated on build and committed ([content-cardinal.md](content-cardinal.md)).

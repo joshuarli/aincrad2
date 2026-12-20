@@ -1,13 +1,8 @@
 //! Authoritative, deterministic simulation with ordered causal mutation.
 #![deny(clippy::float_arithmetic)]
 pub mod rng;
-pub mod by_person;
-pub mod copy_table;
 pub mod shared;
 pub mod event_queue;
-mod company_copy;
-mod company_effects;
-mod place_claims;
 pub mod chance;
 pub mod renown;
 mod incidents;
@@ -42,8 +37,6 @@ pub mod storylet;
 pub(crate) mod topics;
 mod attribution;
 mod allocation;
-mod minted_ids;
-pub mod barrier;
 mod observation;
 mod telling_words;
 mod verbs;

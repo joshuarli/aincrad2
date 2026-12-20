@@ -92,7 +92,7 @@ pub(crate) fn binding()->super::storage::ReleaseBinding {
     use super::storage::{ExecutionIdentity,ReleaseBinding,Scenario};
     ReleaseBinding {format:1,release_id:a2_release::Digest::of(b"synthetic analysis fixture"),manifest_digest:a2_release::Digest::of(b"synthetic analysis fixture manifest"),manifest_format:a2_release::RELEASE_FORMAT,
         execution:ExecutionIdentity {engine:a2_release::EngineDescriptor::current(),executable_digest:a2_release::Digest::of(b"synthetic analysis fixture executable"),target:env!("A2_BUILD_TARGET").into(),toolchain:env!("A2_BUILD_TOOLCHAIN").into(),profile:env!("A2_BUILD_PROFILE").into(),features:Vec::new()},
-        scenario:Scenario {run_mode:a2_sim::barrier::RunMode::Serial,seed:0,day_cap:0,external_players:Vec::new(),profile:None}}
+        scenario:Scenario {seed:0,day_cap:0,external_players:Vec::new(),profile:None}}
 }
 
 /// A complete shipped vocabulary with no people, for persistence tests of exact clocks.

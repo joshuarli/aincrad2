@@ -24,7 +24,6 @@ struct Request {
     runtime_binary_digest:Digest,
     day_cap:u32,
     seal_after_days:Option<u32>,
-    barrier:bool,
     requested_workers:Option<std::num::NonZeroUsize>,
     profile_digest:Option<Digest>,
 }
@@ -48,9 +47,9 @@ impl<'a> Screen<'a> {
             Err(error)=>return Err(error.into()),
         };
         let request=Request {
-            format:1,metrics,seeds:seeds.to_vec(),release_id:release.id(),
+            format:2,metrics,seeds:seeds.to_vec(),release_id:release.id(),
             runtime_binary_digest:Digest::from(*binary.finalize().as_bytes()),requested_workers,
-            day_cap:options.day_cap,barrier:options.barrier,profile_digest:options.profile_digest,
+            day_cap:options.day_cap,profile_digest:options.profile_digest,
             seal_after_days:match options.chronicle {ChronicleKeeping::Whole=>None,ChronicleKeeping::Seal {days}=>Some(days)},
         };
         Self::start(root,request)
@@ -107,8 +106,8 @@ mod tests {
     fn failed_and_interrupted_screen_keeps_the_original_denominator() {
         let root=std::env::temp_dir().join(format!("a2-partial-screen-{}",std::process::id()));
         let request=Request {
-            format:1,metrics:ScreenMetrics::Full,seeds:vec![u64::MAX,2,3,4],release_id:Digest::of(b"release"),
-            runtime_binary_digest:Digest::of(b"binary"),day_cap:2,seal_after_days:None,barrier:false,profile_digest:None,requested_workers:None,
+            format:2,metrics:ScreenMetrics::Full,seeds:vec![u64::MAX,2,3,4],release_id:Digest::of(b"release"),
+            runtime_binary_digest:Digest::of(b"binary"),day_cap:2,seal_after_days:None,profile_digest:None,requested_workers:None,
         };
         let screen=Screen::start(&root,request).unwrap();
         let row=BatchRow {

@@ -22,19 +22,11 @@ pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confi
 /// A name no belief change touches keeps its weight, so only these are reckoned again.
 /// A dead holder holds no names, so their learning moves none.
 /// A guild's deeds are carried the same way, by the guild they are told of.
-pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>,minute:MinuteFame}
-/// Under the barrier a holder's names are reckoned once the minute merges, against the whole
-/// set held before the first deed or guild deed the learning changes.
-enum MinuteFame {Serial,Unchanged,Before(HeldNames)}
+pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>}
 impl FameTouch {
     /// Notes the name `key` bears on, if it is a deed or a guild's deed, before that belief is first changed or removed.
     pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
         if Some(key.kind)!=self.deed&&Some(key.kind)!=self.guild_deed {return;}
-        match self.minute {
-            MinuteFame::Serial=>{},
-            MinuteFame::Unchanged=>{self.minute=MinuteFame::Before(held_names_in(content,beliefs));return;},
-            MinuteFame::Before(_)=>return,
-        }
         if Some(key.kind)==self.guild_deed&&!self.guilds_before.iter().any(|(group,_)|group.0==key.a) {self.guilds_before.push((GroupId(key.a),guild_deeds_in(content,beliefs,GroupId(key.a))));}
         if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
         self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
@@ -56,7 +48,6 @@ fn guild_deeds_in(content:&a2_content::Content,beliefs:&[Belief],group:GroupId)-
 /// The names one holder lends, of people and of guilds, each with its weight.
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub(crate) struct HeldNames {people:Vec<(PlayerId,u32)>,guilds:Vec<(GroupId,u32)>}
-impl HeldNames {pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.people)+crate::memory::vec_backing(&self.guilds)}}
 /// Visits each subject of `held` and `now` once, in order, with what it weighed in each.
 fn each_change<K:Ord+Copy>(held:&[(K,u32)],now:&[(K,u32)],mut change:impl FnMut(K,u32,u32)) {
     let (mut old,mut new)=(0,0);
@@ -123,26 +114,14 @@ impl World {
     /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
     pub(crate) fn fame_touch(&mut self,holder:PlayerId)->FameTouch {
         let alive=self.players[holder.index()].is_alive();
-        let minute=if self.barrier.execution.minute_active {MinuteFame::Unchanged}else {MinuteFame::Serial};
-        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new(),minute}
-    }
-    /// Remembers a holder whose name contributions must be reckoned once the minute's beliefs are merged.
-    fn note_fame_holder(&mut self,holder:PlayerId,before:HeldNames) {
-        if let Some(work)=self.company_work.as_mut() {work.note_fame_holder(holder,before);}
-        else {crate::barrier::note_fame_holder(self,holder,before);}
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new()}
     }
     /// Commits the net change of each name a learning touched.
     pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
-        match touch.minute {
-            MinuteFame::Serial=>{},
-            MinuteFame::Unchanged=>return,
-            MinuteFame::Before(before)=>{self.note_fame_holder(holder,before);return;},
-        }
         for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
         for (group,removed) in touch.guilds_before {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
     }
     pub(crate) fn change_guild_deeds(&mut self,group:GroupId,removed:u32,added:u32) {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::GuildDeeds {group,removed,added});return;}
         if removed==added {return;}
         if group.index()>=self.guild_deed_totals.len() {self.guild_deed_totals.resize(group.index()+1,0);}
         let total=&mut self.guild_deed_totals[group.index()];
@@ -162,7 +141,6 @@ impl World {
         totals
     }
     pub(crate) fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
-        if self.company_work.is_some() {self.defer_effect(crate::company_effects::Effect::Fame {person,removed,added});return;}
         if removed==added {return;}
         let total=&mut self.fame_totals[person.index()];
         *total=if added>removed {total.checked_add(u64::from(added-removed)).expect("fame fits")} else {total.checked_sub(u64::from(removed-added)).expect("held fame was counted")};
@@ -172,7 +150,6 @@ impl World {
     /// Commit each subject's net change once, so unchanged weights neither churn
     /// history nor risk overflow from subtracting and adding unchanged totals.
     pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:HeldNames) {
-        if self.barrier.execution.minute_active {self.note_fame_holder(holder,before);return;}
         let after=self.held_fame(holder);
         self.change_held_fame(&before,&after);
     }
@@ -264,7 +241,6 @@ impl World {
         }
     }
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
-        if self.is_outsider(person) {self.defer_effect(crate::company_effects::Effect::WitnessDeed {event,person,deed});return;}
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
         if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&self.fame(person)>=u64::from(self.content.renown.cost_threshold) {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}

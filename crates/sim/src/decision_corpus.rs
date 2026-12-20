@@ -60,7 +60,7 @@ pub fn capture_frontier(world: &mut World, until: SimTime, boss: BossId, cap: us
 }
 
 fn capture_window(world: &mut World, from: SimTime, until: SimTime, floor: u8, min_level: u8, cap: usize, per_player: usize, focus: BTreeSet<PlayerId>, dense: Option<BossId>) -> Result<ReplayInputs, &'static str> {
-    if world.barrier_enabled() || world.pending_decision().is_some() { return Err("decision capture requires a native serial world"); }
+    if world.pending_decision().is_some() { return Err("decision capture requires a native serial world"); }
     if world.time > from || from >= until || cap == 0 || per_player == 0 { return Err("invalid capture bounds"); }
     ACTIVE.with(|active| {
         let mut active = active.borrow_mut();

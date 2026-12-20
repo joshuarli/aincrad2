@@ -52,7 +52,7 @@ fn trace_player(root: &Path, day: u32, player: PlayerId, minute: SimTime) -> Res
     if !(next - MINUTES_PER_DAY..next).contains(&minute.0) { return Err("trace minute is outside DAY".into()); }
     let expected = storage::restore_day_for_timing(root, day + 1)?.hash();
     let mut world = storage::restore_day_for_timing(root, day)?;
-    if world.barrier_enabled() || player.index() >= world.players.len() { return Err("trace needs a valid player in a serial run".into()); }
+    if player.index() >= world.players.len() { return Err("trace needs a valid player in a serial run".into()); }
     world.validate_invariants()?;
     world.trace_player = Some(player);
     world.run_until(SimTime(next));

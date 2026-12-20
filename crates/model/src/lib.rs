@@ -22,4 +22,3 @@ pub mod impression;
 pub mod renown;
 pub mod theft;
 pub mod whimsy;
-mod minted_ids;

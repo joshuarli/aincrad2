@@ -46,7 +46,6 @@ impl Keeping<'_> {
 /// event at which its holder came by it: the act itself for someone who took part or saw.
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct IncidentStore {held:Vec<Incident>,learned_events:Vec<Option<EventId>>}
-a2_base::holds_ids!(IncidentStore { learned_events });
 impl IncidentStore {
     pub fn held(&self)->&[Incident] {&self.held}
     pub fn len(&self)->usize {self.held.len()}

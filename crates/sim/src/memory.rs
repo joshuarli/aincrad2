@@ -55,32 +55,28 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        continuations, company_work, presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
+        presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
         standing, marriages, locations, bosses, floors, market, queue, chronicle: _, chronicle_keeping: _, services: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings, tallies, ledger, decision_scratch, barrier, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings, tallies, ledger, decision_scratch, live_commitments, replay_checks, waiting_parties, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
         moments, waters, game, chests, batches, apprenticeships, songs, dwellings, garden, taverns, weather: _, weather_history: _, weather_day: _, first_made, made_best: _, lots, cook_offs, traps, rooms, patronage,
     } = world;
     let crate::state::CommitmentHistory {commitments, messages} = &**standing;
     bytes(1, size_of::<World>())
-        + company_work.as_ref().map_or(0,|company|company.backing())
-        + shared_header(&barrier.fallback_fields)+tree_backing(&barrier.fallback_fields)+barrier.fallback_fields.keys().map(string_backing).sum::<u64>()
-        + shared_header(&barrier.execution.fame_holders)+tree_backing(&barrier.execution.fame_holders)+barrier.execution.fame_holders.values().map(crate::renown::HeldNames::backing).sum::<u64>()
-        + continuations.backing()+continuations.iter().flatten().map(|continuation|continuation.backing()).sum::<u64>()
         + shared_header(work) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + rows_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + table(scheduler_watched, |(_,turn)| turn.as_ref().map_or(0,turn_backing))
-        + wallet_debits.backing()
+        + vec_backing(wallet_debits)
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
         + table(&crimes.ledger,|crime|bundle_backing(&crime.goods)+vec_backing(&crime.witnesses)+vec_backing(&crime.recognised))
         + tree_backing(&crimes.attempted)+vec_backing(&crimes.accusations)+table(&crimes.postings,|posting|vec_backing(&posting.accusers))+vec_backing(&crimes.bribes)+vec_backing(&crimes.bounties)
         + table(&violence.fights,|fight|vec_backing(&fight.witnesses))+vec_backing(&violence.guilt)+vec_backing(&violence.strikes)
         + violence.pending.as_ref().map_or(0,|pending|pending.battle.backing()+vec_backing(&pending.witnesses))
         + table(registries, |board| vec_backing(&board.names))
-        + fame_totals.backing() + vec_backing(guild_deed_totals) + fame_days.backing() + fame_days.iter().map(vec_backing).sum::<u64>() + fame_start_days.backing()
+        + vec_backing(fame_totals) + vec_backing(guild_deed_totals) + vec_backing(fame_days) + fame_days.iter().map(vec_backing).sum::<u64>() + vec_backing(fame_start_days)
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + players_allocation(players)
         + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))
@@ -103,7 +99,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
-        + table(market, vec_backing) + queue.backing() + tree_backing(storylet_cooldowns) + goal_events.backing() + career_events.backing() + vec_backing(wedding_events)
+        + table(market, vec_backing) + queue.backing() + tree_backing(storylet_cooldowns) + vec_backing(goal_events) + vec_backing(career_events) + vec_backing(wedding_events)
         + propagation.allocation_bytes()
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
@@ -169,7 +165,7 @@ pub(crate) fn obligations_backing(obligations:&Vec<crate::state::Obligation>)->u
 }
 
 fn players_allocation(players: &crate::state::PlayerTable) -> u64 {
-    players.backing() + players.iter().map(player_backing).sum::<u64>()
+    vec_backing(players) + players.iter().map(player_backing).sum::<u64>()
 }
 
 fn content_allocation(content: &Content, battle: &a2_battle::BattlePack, telling: &a2_content::telling::TellingPack, links: &crate::bridge::Links) -> u64 {

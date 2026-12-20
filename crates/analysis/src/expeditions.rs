@@ -584,10 +584,8 @@ mod tests {
         assert!(sealed.chronicle.get(found.index()).is_none()&&sealed.chronicle.get(injury.index()).is_none());
         assert!(sealed.chronicle.get(left.index()).is_some()&&sealed.chronicle.get(recent.index()).is_some());
         let resident=sealed.chronicle.resident();
-        let mut shared=sealed.clone();shared.chronicle=sealed.chronicle.copy();
         let expected=crate::outings::Outings::new(&whole,&content);
         let actual=crate::outings::Outings::new(&sealed,&content);
-        let shared_teller=crate::outings::Outings::new(&shared,&content);
         assert_eq!(crate::verdicts::purpose(&sealed,&content,&indexed),Some(Purpose::Inferred(method)));
         assert_eq!(actual.chronicled().went(&sealed,&indexed),vec![PlayerId(0)]);
         let mut without_events=sealed.clone();without_events.chronicle.clear();
@@ -596,8 +594,7 @@ mod tests {
         assert_eq!(event_ids(&sealed,actual.chronicled(),&indexed),vec![left,found,recent]);
         for outing in [&indexed,&detailed,&limited,&wounded] {
             assert_eq!(actual.judged(outing),expected.judged(outing));
-            assert_eq!(shared_teller.judged(outing),expected.judged(outing));
-            for viewpoint in [None,Some(PlayerId(0)),Some(PlayerId(1))] {assert_eq!(actual.tell(outing,viewpoint),expected.tell(outing,viewpoint));assert_eq!(shared_teller.tell(outing,viewpoint),expected.tell(outing,viewpoint));}
+            for viewpoint in [None,Some(PlayerId(0)),Some(PlayerId(1))] {assert_eq!(actual.tell(outing,viewpoint),expected.tell(outing,viewpoint));}
             assert_eq!(actual.facet(Note::Finds,outing),expected.facet(Note::Finds,outing));
             let lines=|world:&World,chronicled:&Chronicled| {let mut lines=Vec::new();chronicled.visit_lines(world,&content,outing,|line|lines.push(format!("{line:?}")));lines};
             assert_eq!(lines(&sealed,actual.chronicled()),lines(&whole,expected.chronicled()));
@@ -653,12 +650,11 @@ mod tests {
         let mut sealed=whole.clone();sealed.chronicle.seal(4,|event|event.id==EventId(0));sealed.chronicle.seal(8,|_|false);
         let mut retained=sealed.clone();retained.chronicle[0].second=None;
         assert_eq!(crate::verdicts::purpose(&retained,&content,&retained.expeditions[1]),None);
-        let mut shared=sealed.clone();let _copy=shared.chronicle.copy();
-        add(&mut shared,80,&[0],Some(i32::from(method.0)));
-        let mut shared_retained=retained.clone();let _copy=shared_retained.chronicle.copy();
+        let mut appended=sealed.clone();
+        add(&mut appended,80,&[0],Some(i32::from(method.0)));
         let mut shifted=whole.clone();shifted.chronicle[2].id=EventId(99);
         let mut nonmonotonic=whole.clone();nonmonotonic.chronicle[8].time=SimTime(55);
-        for (world,indexed) in [(&whole,true),(&sealed,true),(&shared,true),(&retained,false),(&shared_retained,false),(&shifted,false),(&nonmonotonic,false)] {
+        for (world,indexed) in [(&whole,true),(&sealed,true),(&appended,true),(&retained,false),(&shifted,false),(&nonmonotonic,false)] {
             let teller=crate::outings::Outings::new(world,&content);
             assert_eq!(teller.chronicled().purposes.is_some(),indexed);
             for outing in world.expeditions.iter() {
@@ -759,8 +755,7 @@ mod tests {
             outing.id=ExpeditionId(97);
             let mut resident=whole.clone();resident.expeditions=vec![outing.clone()].into();
             let mut segmented=resident.clone();segmented.chronicle.seal(1,|_|false);segmented.chronicle.seal(2,|_|false);
-            let mut shared=segmented.clone();shared.chronicle=segmented.chronicle.copy();
-            for world in [&resident,&segmented,&shared] {
+            for world in [&resident,&segmented] {
                 let teller=crate::outings::Outings::new(world,&content);
                 assert_eq!(teller.judged_world(outing.id),Some(expected));
                 assert_eq!(teller.tell_world(outing.id,None),teller.tell(&outing,None));
@@ -777,8 +772,7 @@ mod tests {
         found.id=ExpeditionId(97);
         let mut resident=whole.clone();resident.expeditions=vec![found.clone()].into();
         let mut segmented=resident.clone();segmented.chronicle.seal(1,|_|false);segmented.chronicle.seal(2,|_|false);
-        let mut shared=segmented.clone();shared.chronicle=segmented.chronicle.copy();
-        for world in [&resident,&segmented,&shared] {
+        for world in [&resident,&segmented] {
             let teller=crate::outings::Outings::new(world,&content);
             assert_eq!(teller.judged_world(found.id),teller.judged(&found));
             assert_eq!(teller.judged_world(found.id).unwrap().beat,Beat::Found(second));
@@ -801,9 +795,8 @@ mod tests {
         found.started=SimTime(10);found.ended=Some(SimTime(50));
         whole.expeditions=vec![found.clone()].into();
         let mut sealed=whole.clone();sealed.chronicle.seal(2,|_|false);sealed.chronicle.seal(4,|_|false);
-        let mut shared=sealed.clone();shared.chronicle=sealed.chronicle.copy();
         let ordinary=Ordinary::same_everywhere(100,50);
-        for world in [&whole,&sealed,&shared] {
+        for world in [&whole,&sealed] {
             let index=Chronicled::of(world);
             let expected=judge(world,&content,&ordinary,&index,&found);
             assert_eq!(expected.unwrap().beat,Beat::Found(first));
@@ -828,8 +821,7 @@ mod tests {
         recorded(&content,&mut injured,ChronicleName::LastingInjury,50,&[0],Some(91),place);
         found.tally=Tally {wounds:1,harm:100,..Tally::default()};injured.expeditions=vec![found.clone()].into();
         let mut sealed_injury=injured.clone();sealed_injury.chronicle.seal(2,|_|false);
-        let mut shared_injury=sealed_injury.clone();shared_injury.chronicle=sealed_injury.chronicle.copy();
-        for world in [&injured,&sealed_injury,&shared_injury] {
+        for world in [&injured,&sealed_injury] {
             let index=Chronicled::of(world);
             let expected=judge(world,&content,&ordinary,&index,&found);
             assert_eq!(expected.unwrap().beat,Beat::Injury(injury));

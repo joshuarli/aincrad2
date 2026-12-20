@@ -166,28 +166,6 @@ day decided on, and passive cognition metrics. The world keeps the full commitme
 message histories; people hold bounded references into them. Those histories grow with
 the run (a meal offered at a host's table is one commitment and one message whether
 taken or not). Snapshots of an earlier `SAVE_FORMAT` are rejected rather than migrated.
-Format 82 includes the run mode and barrier counters, the next ready minute, and a sparse
-sequence of suspended turns. The sequence contains only pending actors, in ascending order;
-restore rejects actors outside the population and turns with no ready decision. Serial
-snapshots cannot carry suspended barrier turns. Worker budgets and active minute scratch
-are execution state and are excluded; a restored barrier uses one worker until changed.
-Encounter pools are allocated before company merges, with a keyed order for each seed,
-minute and place. Copies record the slots they attempted; companies needing a rerun consume
-only their assigned quota. Pool deltas and first-discovery writes are checked before any
-company state is placed. A refused encounter attempt suspends the actor until the next
-minute, then applies the configured rejection wait. Unused allocations stay available in
-the pool for a later minute. Serial execution keeps its existing encounter resolver.
-Water stock uses the same allocation. Each fishing hour reads the minute-start stock, and a
-catch is granted by company, water, episode and hour, so a rerun keeps its original requests
-and a failed bite that spends bait leaves the stock alone. A refused catch suspends the party
-leader; members wait for that turn instead of deciding alone in the same minute.
-A company is everyone joined through active raids and parties, led by its lowest raid leader,
-else its lowest party leader. A write that touches one person (learning, witnessing, strain,
-ease, presumption, relationship feedback) made outside that person's company, or by the
-barrier between companies, waits in the barrier inbox and is received inside the person's
-company at the start of the next minute, before it decides. The delivering company's own
-people take their writes at once. Companies with only writes to receive share a copy, 32 to
-a copy in leader order. Serial execution applies every write at once.
 
 **Conditions and stats.** A person holds at most one condition in each of seven slots
 (`meal`, `drink`, `stimulant`, `mood`, `sleep`, `bleeding`, `infection`) and at most
@@ -456,7 +434,7 @@ prices, population generation, subjective offer sampling) keep their own streams
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
 | Hash iteration | hash tables banned in causal crates; read-side lookup indexes preserve explicit output order |
-| Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four by default, or `A2_WORKERS`), results collected in input order; nested work stays on its worker. A barrier advance keeps one scoped crew up for all its minutes rather than starting threads for each batch. The scheduler and causal mutation are serial |
+| Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four by default, or `A2_WORKERS`), results collected in input order; nested work stays on its worker. The scheduler and causal mutation are serial |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |
 | RNG algorithm drift | in-house generator with test vectors |
@@ -523,9 +501,7 @@ rare kinds and those the world's state still names stay resident, which is all t
 by reference, and `ChronicleLog::held` reads the sealed ones back for the hash, snapshots, checkpoint
 digests and the saved history. A floor's checkpoint is written as its boss falls
 (`World::run_until_floor_falls` stops once that minute has settled), so saving a run replays nothing. `World.propagation` uses `PropagationHistory`, which seals 4,096
-records into independently compressed chunks. Company copies share both the chunk table and
-the unsealed prefix, append their own suffix, and return that suffix for placement at the barrier.
-After the copies are gone, the world takes back its unsealed prefix. Its sequence serialization remains the
+records into independently compressed chunks. Its sequence serialization remains the
 flat `Vec<PropagationRecord>` sequence, so snapshots and `propagation.bin` keep their
 existing postcard bytes. The in-memory field's Rust type changes. A daily, final or floor
 checkpoint (`A2C2`) is a head (the world's

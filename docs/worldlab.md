@@ -16,26 +16,6 @@ Build and loop: `cargo build --profile iteration -p a2-worldlab` writes `target/
 reference runs (`make refs`) and disk notes are in [OPERATIONS.md](OPERATIONS.md#development-loop); Makefile targets in
 [STRUCTURE.md](STRUCTURE.md#6-makefile).
 
-A simulation run is serial by default. Experimental `--barrier`, parked by
-[D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path), divides each minute into company
-copies and merges them independently of the worker count. Cross-company effects arrive at the
-boundary. Estate purchases, encounter spawns and caught fish claim finite stock in seed/minute/place order.
-Encounter and water claims allocate each company's speculative requests before any copy merges. A company
-with a reduced allocation reruns under that quota; a refused attempt records `TargetUnavailable`
-and queues the configured rejection wait for the next minute. Accepted pool debits merge without
-overwriting other companies' consumption. The report counts requested slots, refusals, deliveries
-and serial fallbacks; an unplanned stock request during a fallback is refused and counted. Barrier mode has not passed behaviour or scale
-qualification. The mode is recorded in saved-run metadata, its retained scenario and each
-snapshot, together with suspended turns and their ready minute. Worker budgets are not saved;
-restored worlds use one worker until the caller changes the budget.
-Detailed passive tuning traces are serial-only. Barrier archives omit `tuning.bin` and its
-progression report; their state, chronicle, weekly series and basic metrics remain available.
-Requesting a tuning capture on a barrier world returns an error.
-The tuning-based `audit-memory` replay is serial-only; measure barrier memory on its original run.
-Decision scoring replay (`trace`, `keep-decisions`, and automatic history scoring) is serial-only.
-Render a barrier archive with `history RUN --no-decisions` to retain its recorded causes
-and reasons without requesting unsupported scoring traces.
-
 The native tools use scoped standard-library workers for independent
 work: `batch` runs its seeds and its replay and duplicate-run checks concurrently, and
 `cargo xtask determinism` its seeds. Workers are capped at four by default (fewer on a smaller
@@ -328,8 +308,7 @@ replay and refuse a window the executable cannot reproduce to the stored hash.
 
 ### A run directory
 
-`meta.json` holds `format` (`RUN_FORMAT`, **31**; unknown fields are refused), `run_mode`
-(`serial` or `barrier`), seed, content and
+`meta.json` holds `format` (`RUN_FORMAT`, **32**; unknown fields are refused), seed, content and
 battle fingerprints, code identity, players, day cap, end reason, final hash, elapsed time, optional
 profile, the `release` binding and `floors`: each floor completed, in the order they fell, with
 number, boss, the minute and day the boss fell, the hash of the world stored for that minute and
@@ -364,8 +343,8 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 83, `PACK_FORMAT` 93, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
-directory with another `RUN_FORMAT` is refused: `run format N, expected 31; use the preserved
+`SAVE_FORMAT` 86, `PACK_FORMAT` 93, `PROTOCOL_VERSION` 46, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+directory with another `RUN_FORMAT` is refused: `run format N, expected 32; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
 and both numbers (a run saved under telling format 4 fails with `telling.pack format 4, expected 5`).
@@ -664,7 +643,7 @@ batch for story evidence, replay and review.
 
 Before any screen worker starts, `request.json` freezes the ordered decimal-string seeds,
 release ID (including packs and build inputs), executable digest, day cap, chronicle window,
-barrier mode, requested `A2_WORKERS` and exercise profile digest if present. Format 1 uses the release experiment
+requested `A2_WORKERS` and exercise profile digest if present. Format 2 uses the release experiment
 identity algorithm with the domain `aincrad2-screen-v1\0` over `resolved`.
 
 Each worker publishes `seed-<seed>.json` once. To inspect an interrupted screen, start from

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=85;
+pub const SAVE_FORMAT:u32=86;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -31,17 +31,15 @@ const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
 
-use crate::by_person::ByPerson;
 use crate::shared::Shared;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
-    #[serde(skip)] pub(crate) company_work:Option<Box<crate::company_effects::CompanyWork>>,
     pub work:Shared<crate::bridge::work::Work>,
     /// The same-minute decision guard persists across bounded scheduler yields.
     pub scheduler_minute:SimTime, pub scheduler_decided:u32,
     pub scheduler_watched:Vec<(PlayerId,Option<Turn>)>,
     /// Gross resolver debits keep spending ceilings independent of same-turn credits.
-    pub wallet_debits:ByPerson<u64>,
+    pub wallet_debits:Vec<u64>,
     pub crimes:Shared<crate::crime::CrimeState>,
     pub violence:Shared<crate::violence::ViolenceState>,
     pub moments:Shared<Vec<crate::life::whimsy::MomentState>>,
@@ -62,12 +60,12 @@ pub struct World {
     /// The last week of events the guilds' halls serve, which the weekly reckoning reads instead of the chronicle.
     #[serde(skip)] pub(crate) services:crate::service_log::ServiceLog,
     pub registries:Shared<Vec<crate::renown::RegistryBoard>>,
-    pub(crate) fame_totals:ByPerson<u64>, pub(crate) fame_days:ByPerson<Vec<FameDay>>, pub(crate) fame_start_days:ByPerson<u32>,
+    pub(crate) fame_totals:Vec<u64>, pub(crate) fame_days:Vec<Vec<FameDay>>, pub(crate) fame_start_days:Vec<u32>,
     /// The adoption event for each live goal, by person.
     /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
-    pub(crate) goal_events:ByPerson<[Option<(GoalKindId,EventId)>;3]>,
+    pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
     /// The event that put each person in the career they follow, by person; none before their first.
-    pub(crate) career_events:ByPerson<Option<EventId>>,
+    pub(crate) career_events:Vec<Option<EventId>>,
     /// The wedding event of each marriage, indexed like `marriages`.
     pub(crate) wedding_events:Shared<Vec<EventId>>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
@@ -132,9 +130,6 @@ pub struct World {
     /// so a world without a pack is the same world, and tells its events by their kind's name.
     #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
     #[serde(skip)] pub links:Shared<crate::bridge::Links>,
-    pub(crate) barrier:crate::barrier::BarrierState,
-    #[serde(with="crate::company_effects::saved_continuations")]
-    pub(crate) continuations:ByPerson<Option<Box<crate::company_effects::Continuation>>>,
 }
 /// How much of a world's chronicle has passed validation, and what its events said of the
 /// commitments: the earliest receipt of each commitment the history held, and receipts naming
@@ -193,13 +188,13 @@ impl World {
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
-        let mut world=Self {continuations:Default::default(),company_work:None,presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
+        let mut world=Self {presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
             players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Shared::from(Vec::new()),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()].into(),queue:Default::default(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Shared::from(Vec::new()),fame_totals:vec![0;usize::from(content.population.count)].into(),fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)].into(),fame_start_days:vec![0;usize::from(content.population.count)].into(),goal_events:ByPerson::default(),career_events:ByPerson::default(),wedding_events:Shared::from(Vec::new()),fights:Shared::from(Vec::new()),fight_count:0,expeditions:Default::default(),expedition_count:0,told:Shared::from(Vec::new()),outings:Default::default(),propagation:PropagationHistory::default(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()].into(),queue:Default::default(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Shared::from(Vec::new()),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Shared::from(Vec::new()),fights:Shared::from(Vec::new()),fight_count:0,expeditions:Default::default(),expedition_count:0,told:Shared::from(Vec::new()),outings:Default::default(),propagation:PropagationHistory::default(),
             storylet_cooldowns:Shared::from(BTreeMap::new()),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),barrier:Default::default(),live_commitments:Default::default(),chartered:Shared::from(Vec::new()),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:Shared::from(CombatMetrics::default()),misinformation_metrics:Shared::from(MisinformationMetrics::default()),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),chartered:Shared::from(Vec::new()),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:Shared::from(CombatMetrics::default()),misinformation_metrics:Shared::from(MisinformationMetrics::default()),
             moments:vec![Default::default();content.moments.len()].into(),waters:Shared::from(crate::life::larder::waters(&content)),game:Shared::from(crate::life::game::game_stocks(&content)),chests:Shared::from(crate::life::making::chests(&content)),batches:Shared::from(Vec::new()),apprenticeships:Shared::from(Vec::new()),songs:Shared::from(Vec::new()),traps:Shared::from(crate::dungeon::traps(&content)),rooms:Shared::from(crate::dungeon::rooms(&content)),first_made:Shared::from(Vec::new()),made_best:[0;crate::life::crafting::CRAFTS.len()],lots:Shared::from(Vec::new()),cook_offs:Shared::from(Vec::new()),dwellings:Shared::from(crate::life::home::dwellings(&content)),garden:Shared::from(crate::life::garden::gardens(&content)),taverns:Shared::from(crate::life::tavern::taverns(&content)),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.made_best=world.best_work();
@@ -276,10 +271,10 @@ impl World {
     }
     /// Read-only views of the future-causal records the chronicle's referential checks use.
     /// Each is indexed as the state holds it: by subject, by player, or by marriage.
-    pub fn fame_totals(&self)->&ByPerson<u64> {&self.fame_totals}
-    pub fn fame_days(&self)->&ByPerson<Vec<FameDay>> {&self.fame_days}
-    pub fn goal_events(&self)->&ByPerson<[Option<(GoalKindId,EventId)>;3]> {&self.goal_events}
-    pub fn career_events(&self)->&ByPerson<Option<EventId>> {&self.career_events}
+    pub fn fame_totals(&self)->&Vec<u64> {&self.fame_totals}
+    pub fn fame_days(&self)->&Vec<Vec<FameDay>> {&self.fame_days}
+    pub fn goal_events(&self)->&Vec<[Option<(GoalKindId,EventId)>;3]> {&self.goal_events}
+    pub fn career_events(&self)->&Vec<Option<EventId>> {&self.career_events}
     pub fn wedding_events(&self)->&[EventId] {&self.wedding_events}
     pub(crate) fn episode_ended(&mut self,player:PlayerId,activity:&crate::state::Activity,end:crate::tuning_trace::EpisodeEnd) {
         if end!=crate::tuning_trace::EpisodeEnd::Completed {self.release_unfought_boss(player,activity);}
@@ -342,17 +337,6 @@ impl World {
         }
         if world.wallet_debits.len()!=world.players.len() {return Err("actor-indexed resolver state cardinality differs".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
-        if world.continuations.len()>world.players.len() {return Err("suspended turn actor is outside the population".into());}
-        if world.barrier.inbox.iter().any(|(person,_)|person.index()>=world.players.len()) {return Err("an inboxed write is for someone outside the population".into());}
-        if world.barrier_enabled() {
-            world.continuations.resize(world.players.len(),None);
-            if world.continuations.iter().enumerate().any(|(index,turn)|turn.is_some()&&!world.decision_queue.contains(&PlayerId(u32::try_from(index).expect("person index fits")))) {
-                return Err("suspended turn has no ready decision".into());
-            }
-            world.enable_barrier_with(world.barrier_workers())?;
-        }else if world.continuations.iter().any(Option::is_some)||world.barrier.decisions_at.is_some()||!world.barrier.inbox.is_empty() {
-            return Err("serial snapshots cannot hold suspended barrier turns".into());
-        }
         world.validate_invariants()?;
         // Readers of a restored world ask after open commitments; list them once, not per question.
         world.live_commitments.refresh(&world.standing.commitments);
@@ -414,7 +398,7 @@ impl World {
     /// The session may move through an interval only after every due causal event is settled.
     pub fn advance_idle_clock(&mut self,until:SimTime)->Result<(),String> {
         if until<self.time {return Err("idle clock cannot rewind".into());}
-        if self.pending.is_some()||!self.decision_queue.is_empty()||!self.barrier.inbox.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
+        if self.pending.is_some()||!self.decision_queue.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
         self.move_clock(until);Ok(())
     }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until,None);}
@@ -427,7 +411,7 @@ impl World {
         let runnable=self.ended.is_none()&&self.pending.is_none();
         let advances=until.0!=u32::MAX||self.players.iter().any(|player|player.is_alive()&&matches!(player.controller,Controller::External(_)));
         let due=!self.decision_queue.is_empty()||self.queue.first_key_value().is_some_and(|((time,_),_)|*time<=until);
-        if !self.barrier_enabled()&&runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
+        if runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
         self.begin_presence();
         let (_,stopped)=self.advance_bounded_within(until,u32::MAX,stop_after_fallen);
         self.end_presence();
@@ -441,7 +425,6 @@ impl World {
         work
     }
     fn advance_bounded_within(&mut self,until:SimTime,budget:u32,stop_after_fallen:Option<usize>)->(u32,bool) {
-        if self.barrier_enabled() { return self.advance_barrier(until,budget,stop_after_fallen); }
         let mut work=0u32;let mut stopped=false;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as
@@ -454,7 +437,7 @@ impl World {
         let mut watched=std::mem::take(&mut self.scheduler_watched);
         loop {
             if work>=budget {break;}
-            if self.pending.is_none()&&self.violence.pending.is_some() {crate::allocation::unit(self.time.0,crate::allocation::Unit::Outside(crate::allocation::Outside::Violence),||self.service_player_battle());}
+            if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
             if let Some(before)=stop_after_fallen && self.decision_queue.is_empty() && self.queue.first_key_value().is_none_or(|((time,_),_)|*time>self.time) && self.floor_bosses_fallen()>before {stopped=true;break;}
@@ -462,11 +445,7 @@ impl World {
                 if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
-                crate::allocation::company_members(||self.company_members(player));
-                let unit=crate::allocation::Unit::Company(self.acting_company(player).0);
-                #[cfg(feature="allocation-audit")] let census=crate::barrier::before(self,player,Some(&|copy:&mut World|{copy.decide_player(player);}));
-                let turn=crate::allocation::unit(self.time.0,unit,||self.decide_player(player));
-                #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
+                let turn=self.decide_player(player);
                 if decided>watched_from {watched.push((player,turn));}
                 continue;}
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
@@ -474,20 +453,7 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.pending_wakes.dequeued(&event);self.move_clock(time);
             // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
-            if let EventKind::Wake {player,..}=&event {crate::allocation::company_members(||self.company_members(*player));}
-            let unit={use crate::allocation::{Outside,Unit};match &event {
-                EventKind::Wake {player,..}=>Unit::Company(self.acting_company(*player).0),
-                EventKind::CommitmentWindowOpen {..}|EventKind::CommitmentDeadline {..}=>Unit::Outside(Outside::Commitment),
-                EventKind::TavernSession {..}=>Unit::Outside(Outside::Tavern),
-                EventKind::BossReset {..}=>Unit::Outside(Outside::Boss),
-                EventKind::GuildMeal {..}|EventKind::GuildMeetingDeadline {..}=>Unit::Outside(Outside::Guild),
-                EventKind::CookOffJudged {..}=>Unit::Outside(Outside::CookOff),
-                EventKind::DayStart=>Unit::Outside(Outside::DayStart),
-                _=>Unit::Outside(Outside::Condition),
-            }};
-            #[cfg(feature="allocation-audit")] let census=match &event {EventKind::Wake {player,generation}=>crate::barrier::before(self,*player,Some(&|copy:&mut World|{copy.wake_player(*player,*generation,time,event_seq);} )),_=>None};
-            let skip_rest=crate::allocation::unit(time.0,unit,||crate::allocation::phase(crate::allocation::Phase::Event, || self.dispatch_event(time,event_seq,event)));
-            #[cfg(feature="allocation-audit")] crate::barrier::after(census,self);
+            let skip_rest=crate::allocation::phase(crate::allocation::Phase::Event, || self.dispatch_event(time,event_seq,event));
             if skip_rest {continue;}
             // Sequence identifies the precise event that requested the external decision.
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
@@ -498,9 +464,9 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         (work,stopped)
     }
-    /// Runs one due queued event, which the serial scheduler and a barrier minute share. Says
-    /// whether the caller should skip the rest of this scheduler round.
-    pub(crate) fn dispatch_event(&mut self,time:SimTime,event_seq:u64,event:EventKind)->bool {
+    /// Runs one due queued event. Says whether the caller should skip the rest of this
+    /// scheduler round.
+    fn dispatch_event(&mut self,time:SimTime,event_seq:u64,event:EventKind)->bool {
         match event {
             EventKind::Wake {player,generation}=>return self.wake_player(player,generation,time,event_seq),
             EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
@@ -544,36 +510,7 @@ impl World {
     /// Asks a living person for their turn and applies it, trying again on a rejected action.
     /// Gives back the last turn applied, or nothing when the person is dead or decides for
     /// themself outside the world.
-    /// The people of the company `player` acts in: everyone joined to them through a formed raid or
-    /// party, however many ties away, so a party member whose leader is in a raid acts in the raid's company.
-    pub(crate) fn company_members(&self,player:PlayerId)->Vec<u32> {self.company_of(player).0}
-    /// The leader whose key orders `player`'s company: its lowest-numbered raid leader, else its
-    /// lowest-numbered party leader, else the one person.
-    pub(crate) fn acting_company(&self,player:PlayerId)->PlayerId {self.company_of(player).1}
-    fn company_of(&self,player:PlayerId)->(Vec<u32>,PlayerId) {
-        let (mut members,mut raid_leader,mut party_leader)=(vec![player.0],None::<PlayerId>,None::<PlayerId>);
-        let mut next=0;
-        while let Some(&raw)=members.get(next) {
-            next+=1;
-            let person=&self.players[usize::try_from(raw).expect("person index fits")];
-            let raid=person.raid.map(|raid|&self.raids[raid.index()]).filter(|raid|raid.active);
-            let party=person.party.map(|party|&self.parties[party.index()]).filter(|party|party.active);
-            if let Some(raid)=raid {raid_leader=Some(raid_leader.map_or(raid.leader,|held|held.min(raid.leader)));}
-            if let Some(party)=party {party_leader=Some(party_leader.map_or(party.leader,|held|held.min(party.leader)));}
-            let joined=raid.into_iter().flat_map(|raid|std::iter::once(raid.leader).chain(raid.members.iter().copied()))
-                .chain(party.into_iter().flat_map(|party|std::iter::once(party.leader).chain(party.members.iter().copied())));
-            for member in joined {if !members.contains(&member.0) {members.push(member.0);}}
-        }
-        members.sort_unstable();
-        (members,raid_leader.or(party_leader).unwrap_or(player))
-    }
     pub(crate) fn decide_player(&mut self,player:PlayerId)->Option<Turn> {
-        if self.company_action_is_pending(player) {return None;}
-        if self.continuations.get(player.index()).is_some_and(Option::is_some) {
-            let continuation=self.continuations.get_mut(player.index()).expect("continuation entry exists").take().expect("continuation was present");
-            if self.continuation_interrupted(player) {self.note_interrupted_continuation(&continuation);return None;}
-            return Some(self.resume_company_turn(player,*continuation));
-        }
         if !self.players[player.index()].is_alive(){return None;}
         self.daily_review(player);
         if matches!(self.players[player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player,seq:self.seq,attempt:0});return None;}
@@ -679,7 +616,7 @@ impl World {
             let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             if let Some(views)=observed {crate::decision_corpus::record(self,views,&turn,&report);}
             self.count_turn_report(player,&report);
-            if report.action_failure.is_none(){self.capture_or_defer_decision_evidence(player,first_episode,&turn.action,uses);}
+            if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
             if let Some(trace)=trace {
                 let method=self.players[player.index()].mind.intention.as_ref().map(|intention|intention.method);
                 self.traces.push(DecisionRecord {time:self.time,player,trace,turn:turn.clone(),report:report.clone(),recorded,method,beliefs});
@@ -692,22 +629,6 @@ impl World {
     }
     /// Who decided most in the watched end of a minute that would not end, most first and then
     /// by id, each with how often they decided and the last turn they took.
-    fn capture_or_defer_decision_evidence(&mut self,player:PlayerId,first_episode:u32,action:&Action,uses:Vec<crate::agent::DecisionBeliefUse>) {
-        if let Some(held)=self.company_work.as_mut().and_then(|company|company.deferred_evidence_mut(player)) {*held=uses;}
-        else {self.capture_decision_evidence(player,first_episode,action,uses);}
-    }
-    fn resume_company_turn(&mut self,player:PlayerId,continuation:crate::company_effects::Continuation)->Turn {
-        let crate::company_effects::Continuation {turn,uses,scope,gate:_}=continuation;
-        let mut failures=std::mem::take(&mut self.players[player.index()].failures);
-        let first_episode=self.next_episode;let report=self.apply_scoped(player,turn.clone(),scope);
-        let metrics=&mut self.players[player.index()].cognition;
-        metrics.rejected_actions=metrics.rejected_actions.checked_add(u32::from(report.action_failure.is_some())).expect("action rejection count fits");
-        metrics.rejected_acts=metrics.rejected_acts.checked_add(u32::try_from(report.act_failures.len()).expect("act failure count fits")).expect("act rejection count fits");
-        failures.append(&mut self.players[player.index()].failures);self.players[player.index()].failures=failures;
-        if report.action_failure.is_none() {self.capture_or_defer_decision_evidence(player,first_episode,&turn.action,uses);}
-        else if self.players[player.index()].activity.is_none() {self.wait_after_rejection(player);}
-        turn
-    }
     fn who_kept_deciding(&self,watched:&[(PlayerId,Option<Turn>)])->String {
         let mut counts:BTreeMap<PlayerId,(usize,Option<&Turn>)>=BTreeMap::new();
         for (player,turn) in watched {let entry=counts.entry(*player).or_insert((0,None));entry.0+=1;entry.1=turn.as_ref();}
@@ -1617,34 +1538,23 @@ impl postcard::ser_flavors::Flavor for ByteCount {
 /// How many wakes of each person and generation the queue holds, counted through every
 /// change the simulation makes to it; trusted only while the queue is as long as counted.
 #[derive(Clone,Debug,Default)]
-pub(crate) struct PendingWakes {tracked:usize,settled:Shared<BTreeMap<(PlayerId,u32),u32>>,recent:BTreeMap<(PlayerId,u32),i32>}
+pub(crate) struct PendingWakes {tracked:usize,counts:BTreeMap<(PlayerId,u32),u32>}
 impl PartialEq for PendingWakes {fn eq(&self,_:&Self)->bool {true}}
 impl Eq for PendingWakes {}
 impl PendingWakes {
-    pub(crate) fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes.settle();wakes}
+    pub(crate) fn of(queue:&crate::event_queue::EventQueue)->Self {let mut wakes=Self::default();for event in queue.values() {wakes.queued(event);}wakes}
     pub(crate) fn queued(&mut self,event:&EventKind) {
         self.tracked+=1;
-        if let EventKind::Wake {player,generation}=event {self.shift((*player,*generation),1);}
+        if let EventKind::Wake {player,generation}=event {*self.counts.entry((*player,*generation)).or_insert(0)+=1;}
     }
     pub(crate) fn dequeued(&mut self,event:&EventKind) {
         self.tracked=self.tracked.saturating_sub(1);
-        if let EventKind::Wake {player,generation}=event && self.holds(*player,*generation) {self.shift((*player,*generation),-1);}
-    }
-    pub(crate) fn untrack(&mut self,events:usize) {self.tracked=self.tracked.saturating_sub(events);}
-    pub(crate) fn holds(&self,player:PlayerId,generation:u32)->bool {self.count((player,generation))>0}
-    fn count(&self,key:(PlayerId,u32))->i64 {i64::from(self.settled.get(&key).copied().unwrap_or(0))+i64::from(self.recent.get(&key).copied().unwrap_or(0))}
-    fn shift(&mut self,key:(PlayerId,u32),by:i32) {
-        let entry=self.recent.entry(key).or_insert(0);*entry+=by;
-        if *entry==0 {self.recent.remove(&key);}
-    }
-    /// Folds this world's own changes into the part its company copies share.
-    pub(crate) fn settle(&mut self) {
-        if self.recent.is_empty() {return;}
-        let settled=&mut *self.settled;
-        for (key,by) in std::mem::take(&mut self.recent) {
-            let count=i64::from(settled.get(&key).copied().unwrap_or(0))+i64::from(by);
-            if count==0 {settled.remove(&key);} else {settled.insert(key,u32::try_from(count).expect("a queued wake count is positive"));}
+        if let EventKind::Wake {player,generation}=event && let Some(count)=self.counts.get_mut(&(*player,*generation)) {
+            *count-=1;
+            if *count==0 {self.counts.remove(&(*player,*generation));}
         }
     }
-    pub(crate) fn backing(&self)->u64 {crate::memory::tree_backing(&self.recent)+u64::try_from(size_of::<BTreeMap<(PlayerId,u32),u32>>()+2*size_of::<usize>()).expect("header fits")}
+    pub(crate) fn untrack(&mut self,events:usize) {self.tracked=self.tracked.saturating_sub(events);}
+    pub(crate) fn holds(&self,player:PlayerId,generation:u32)->bool {self.counts.contains_key(&(player,generation))}
+    pub(crate) fn backing(&self)->u64 {crate::memory::tree_backing(&self.counts)}
 }

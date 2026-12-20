@@ -88,10 +88,6 @@ Commands:
   world [RUN OPTIONS] [--progress] [--no-history]
       Save a simulation in a new directory (-o required) and print its path. Builds with the presentation
       feature render and print the page instead unless --no-history is set.
-  barrier-plan [RUN OPTIONS] [--workers <N,N,...>] [--census]
-      With allocation-audit: time each company's work per minute and predict a minute barrier's speedup on each
-      worker count (default 2,4,8,18); --census instead compares the world before and after each company's work
-      and counts the fields it changed.
   history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
       Render a saved run as its history page; prints the page's path. --assets reads style, scripts and markup
       from DIR; the scoring of the decisions the page links to is replayed for it unless --no-decisions.
@@ -223,7 +219,6 @@ RUN OPTIONS (run, world, batch, ablate, sweep, play and game):
   --overlay <OVERLAY>            May be given more than once
   --day-cap <DAYS>               [default: 365]
   --profile exercise            Authored campaign overlay and defaults
-  --barrier                      Experimental parallel run mode; changes outcomes
   -o, --output <OUTPUT>
 
 world-only option:
@@ -243,7 +238,6 @@ Options:
 Examples:
   worldlab run --seed 1 --day-cap 90 -o runs/seed-1
   worldlab world --seed 1 --day-cap 90 --no-history -o runs/seed-1
-  worldlab barrier-plan --seed 1 --day-cap 30 --workers 2,4,8
   worldlab history runs/seed-1 --no-decisions
   worldlab motive runs/seed-1 --frame acted --top 10
   worldlab keep-decisions runs/seed-1
@@ -300,7 +294,7 @@ Examples:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play","game"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play","game"];
 
 /// `run`, `world` and `batch` hold their chronicle's old events sealed while they simulate.
 const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
@@ -324,18 +318,15 @@ struct RunOptions {
     profile_digest:Option<a2_release::Digest>,
     /// Days of the chronicle a screen keeps whole; older events of the commonest kinds are counted and dropped.
     chronicle:a2_sim::world::ChronicleKeeping,
-    /// Run minutes at the barrier between companies, on `A2_WORKERS` workers.
-    barrier:bool,
 }
 
 impl Default for RunOptions {
-    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,profile_digest:None,chronicle:a2_sim::world::ChronicleKeeping::Whole,barrier:false} }
+    fn default()->Self { RunOptions {seed:1,release:None,development_variant:None,content:"content".into(),battle_content:"content".into(),battle_text:"content".into(),players:None,floors:None,overlay:Vec::new(),day_cap:365,output:None,profile:None,profile_digest:None,chronicle:a2_sim::world::ChronicleKeeping::Whole} }
 }
 
 enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool, page:WorldPage },
-    BarrierPlan { options:RunOptions, workers:String, census:bool },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
     #[cfg(feature="presentation")]
     History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
@@ -463,7 +454,6 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
     let mut page=WorldPage::default();
-    let mut workers=None::<String>;let mut census=false;
     let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);
     let mut top=None::<usize>;let mut only=None;let mut tuning_from=None::<PathBuf>;
     #[cfg(feature="presentation")]
@@ -473,7 +463,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut load,mut policy,mut check)=(None::<PathBuf>,None::<String>,false);let (mut sheet,mut makings)=(None::<PathBuf>,false);
     let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
-        let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play"|"game");
+        let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play"|"game");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
@@ -501,9 +491,6 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
             Long("no-history") if name=="world"=>page=WorldPage::Skip,
-            Long("workers") if name=="barrier-plan"=>workers=Some(text(&mut parser)?),
-            Long("census") if name=="barrier-plan"=>census=true,
-            Long("barrier") if matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep")=>options.barrier=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"packet")=>options.output=Some(path(&mut parser)?),
             #[cfg(feature="presentation")]
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
@@ -581,7 +568,6 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options:RunOptions {chronicle:SEALED_RUN,..options}}}
         "world"=>{positionals(values,[])?;Cmd::Told {options:RunOptions {chronicle:SEALED_RUN,..options},progress,page}}
-        "barrier-plan"=>{positionals(values,[])?;Cmd::BarrierPlan {options,workers:workers.unwrap_or_else(||"2,4,8,18".to_owned()),census}}
         #[cfg(feature="presentation")]
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         #[cfg(feature="presentation")]
@@ -770,12 +756,6 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {..}|Cmd::Exercise {..}|Cmd::Probe {..}|Cmd::Ablate {..}|Cmd::Bench {..}=>return Err("command requires the authoring feature".into()),
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress,page } => { let path=run_world_with_progress(&options,progress,page)?;println!("{}",path.display()); }
-        #[cfg(not(feature="allocation-audit"))]
-        Cmd::BarrierPlan {..}=>return Err("barrier-plan requires the allocation-audit feature".into()),
-        #[cfg(feature="allocation-audit")]
-        Cmd::BarrierPlan { options,workers,census:false } => barrier_plan(&options,&workers)?,
-        #[cfg(feature="allocation-audit")]
-        Cmd::BarrierPlan { options,census:true,.. } => barrier_census(&options)?,
         #[cfg(feature="presentation")]
         Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
@@ -1155,13 +1135,12 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut stages=Stages::default();
     let setup_started=Instant::now();
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
-    if options.barrier {world.enable_barrier()?;}
     match options.chronicle {
         a2_sim::world::ChronicleKeeping::Whole=>{}
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
     }
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
-    let mut tuning=if world.barrier_enabled() {None}else {options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?};
+    let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();
     unmeasured(a2_sim::agent::forget_last_routes);
@@ -1218,11 +1197,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
                     waited=started.elapsed();(recognition,prepared)
                 });
                 let recognised=recognition?;
-                let saved_hash=match final_hash {
-                    Some(hash)=>hash,
-                    None if world.barrier_enabled()=>world.hash(),
-                    None=>return Err("saved serial run did not close its tuning evidence".into()),
-                };
+                let saved_hash=final_hash.ok_or("saved serial run did not close its tuning evidence")?;
                 save_final_prepared(root,content,story,recognised.as_ref().map(|(recognised,_)|recognised),options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,saved_hash,&mut checkpoints)?;
                 Ok(recognised.unwrap_or_default())
             }));
@@ -1241,10 +1216,6 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     #[cfg(not(feature="allocation-audit"))]
     let result=simulate();
     let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages)=result?;
-    if world.barrier_enabled() {
-        let report=world.barrier_report();
-        eprintln!("Barrier: {} minutes, {} units, {} merged, {} fell back, fields {:?}; {} claims, {} refused; {} deliveries, {} refused",report.minutes,report.units,report.merged,report.fell_back,report.fallback_fields,report.claims,report.claim_refusals,report.deliveries,report.delivery_refusals);
-    }
     Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages,#[cfg(feature="allocation-audit")] allocations})
 }
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
@@ -1310,63 +1281,6 @@ fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCount
         ratio(metrics,format!("{prefix}.gross.ns_per_invocation"),phase.elapsed_nanos,phase.invocations)?;
         ratio(metrics,format!("{prefix}.exclusive.ns_per_invocation"),phase.exclusive_nanos,phase.invocations)?;
     }
-    Ok(())
-}
-#[cfg(feature="allocation-audit")]
-fn barrier_plan(options:&RunOptions,workers:&str)->Result<()> {
-    let counts=workers.split(',').map(|count|match count.trim().parse::<usize>() {
-        Ok(0)|Err(_)=>Err(format!("--workers takes a comma list of worker counts of at least 1, not `{workers}`")),
-        Ok(count)=>Ok(count),
-    }).collect::<std::result::Result<Vec<_>,_>>()?;
-    let from_minute=a2_base::time::MINUTES_PER_DAY;
-    let (measured,plan)=a2_allocation_audit::barrier::plan_barrier(&counts,from_minute,||run(options));
-    let measured=measured?;
-    let seconds=|nanos:u64|nanos as f64/1e9;
-    let share=|part:u64|part as f64*100.0/plan.window_nanos.max(1) as f64;
-    let outside:u64=plan.outside_nanos.iter().map(|(_,nanos)|nanos).sum();
-    let remainder=plan.serial_remainder_nanos();
-    println!("Barrier plan: seed {}, {} people, {} minutes counted from minute {from_minute}",options.seed,measured.world.players.len(),plan.minutes);
-    println!("Simulation window {:.1} s; company work {:.1} s ({:.1}%); serial remainder {:.1} s ({:.1}%)",seconds(plan.window_nanos),seconds(plan.company_nanos),share(plan.company_nanos),seconds(remainder),share(remainder));
-    let mut kinds=plan.outside_nanos.clone();kinds.sort_by_key(|(_,nanos)|std::cmp::Reverse(*nanos));
-    for (kind,nanos) in kinds {println!("  {:<36} {:>8.1} s ({:.1}%)",kind.name(),seconds(nanos),share(nanos));}
-    println!("  {:<36} {:>8.1} s ({:.1}%)","scheduler and between units",seconds(remainder.saturating_sub(outside)),share(remainder.saturating_sub(outside)));
-    println!("Largest single company-minute {:.1} ms",plan.largest_company_minute_nanos as f64/1e6);
-    println!("{:>7}  {:>18}  {:>13}  {:>17}","workers","slowest-worker sum","barrier ratio","predicted speedup");
-    for bound in &plan.bounds {
-        let mean=plan.company_nanos as f64/bound.workers as f64;
-        println!("{:>7}  {:>16.1} s  {:>13.3}  {:>16.2}x",bound.workers,seconds(bound.slowest_nanos),bound.slowest_nanos as f64/mean.max(1.0),plan.predicted_speedup(bound));
-    }
-    let mut effects=plan.effects.clone();effects.sort_by_key(|effect|std::cmp::Reverse(effect.total));
-    let (crossing,total)=effects.iter().fold((0u64,0u64),|(crossing,total),effect|(crossing+effect.crossing,total+effect.total));
-    println!("Events recorded inside a company that name someone outside it: {crossing} of {total} ({:.1}%)",crossing as f64*100.0/total.max(1) as f64);
-    for effect in effects.iter().take(20) {
-        println!("  {:<36} {:>9} of {:>9} ({:.1}%)",measured.world.content.chronicle_kinds[usize::from(effect.kind)].name,effect.crossing,effect.total,effect.crossing as f64*100.0/effect.total.max(1) as f64);
-    }
-    let mut touches=plan.touches.clone();touches.sort_by_key(|touch|std::cmp::Reverse(touch.count));
-    let reached:u64=touches.iter().map(|touch|touch.count).sum();
-    println!("Reaches from inside a company to people outside it, by place in the source: {reached} in {} places",touches.len());
-    for touch in touches.iter().filter(|touch|touch.touch!=a2_allocation_audit::barrier::Touch::Write).take(60) {println!("  {:>11} {:<5?} {}:{}:{}",touch.count,touch.touch,touch.file,touch.line,touch.column);}
-    println!("Every place that writes to someone outside the acting company:");
-    for touch in touches.iter().filter(|touch|touch.touch==a2_allocation_audit::barrier::Touch::Write) {println!("  {:>11} {}:{}:{}",touch.count,touch.file,touch.line,touch.column);}
-    Ok(())
-}
-#[cfg(feature="allocation-audit")]
-fn barrier_census(options:&RunOptions)->Result<()> {
-    let (measured,census)=a2_sim::barrier::take_census(||run(options));
-    let measured=measured?;
-    println!("Barrier census: seed {}, {} people, {} company units compared",options.seed,measured.world.players.len(),census.units);
-    println!("Units that changed someone outside their company: {} ({} people changed in all)",census.units_writing_outsiders,census.outsiders_written);
-    println!("Units after which a member acts in another company: {}",census.units_changing_company);
-    let mut fields:Vec<_>=census.fields.into_iter().collect();fields.sort_by_key(|(_,units)|std::cmp::Reverse(*units));
-    for (field,units) in fields {println!("  {field:<28} {units:>9} ({:.1}%)",units as f64*100.0/census.units.max(1) as f64);}
-    println!("What changed of the people outside the acting company, by person changed:");
-    let mut fields:Vec<_>=census.outsider_fields.into_iter().collect();fields.sort_by_key(|(_,people)|std::cmp::Reverse(*people));
-    for (field,people) in fields {println!("  {field:<28} {people:>9}");}
-    let rehearsal=&census.rehearsal;let each=|nanos:u64|nanos as f64/rehearsal.units.max(1) as f64/1000.0;
-    println!("Company units rehearsed on a company's copy: {}, copy {:.2} µs, run on the copy {:.2} µs, run on the world {:.2} µs each",rehearsal.units,each(rehearsal.copy_nanos),each(rehearsal.copied_run_nanos),each(rehearsal.run_nanos));
-    for (field,units) in &rehearsal.differed {println!("  the copy ended otherwise in {field:<28} {units:>9}");}
-    let mut clones:Vec<_>=rehearsal.clone_nanos.iter().collect();clones.sort_by_key(|(_,nanos)|std::cmp::Reverse(**nanos));
-    for (field,nanos) in clones.into_iter().take(40) {println!("  cloning {field:<28} {:>9.2} µs",each(*nanos));}
     Ok(())
 }
 #[cfg(feature="presentation")]
@@ -1483,7 +1397,6 @@ fn audit_memory(path:&Path)->Result<()> {
 #[cfg(feature="memory-audit")]
 fn audit_saved_memory(saved:&SavedRun)->Result<(World,a2_sim::memory::MemoryAudit)> {
     storage::require_execution(saved)?;
-    if saved.world.barrier_enabled() {return Err("tuning-based memory audit supports serial runs only; measure barrier memory on the original run".into());}
     let release=a2_release::load(&saved.root.join("release"),&a2_release::EngineDescriptor::current())?;
     let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|error|error.to_string())?;
     let (result,audit)=a2_sim::memory::audit(||replay_for_memory_audit(saved,&release,&initial));
@@ -1585,7 +1498,7 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
 /// Completes a saved run after `prepare_final`. `checkpoints` is the writer that followed the run's daily checkpoints.
 fn save_final_prepared(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:Option<&stories::Recognised>,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World,prepared:PreparedFinal,final_hash:[u8;32],checkpoints:&mut storage::CheckpointWriter)->Result<()> {
     weekly.checkpoint(world,&final_hash)?;
-    let meta=RunMeta {run_mode:world.run_mode(),format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
+    let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:prepared.floors};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
 
@@ -1610,7 +1523,6 @@ fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> 
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
         let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|e|e.to_string())?;
         let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed).told_in(saved.world.telling.clone());
-        if initial.barrier_enabled() {fresh.enable_barrier_with(initial.barrier_workers())?;}
         for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|e.to_string())?;}}
         if fresh.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}fresh
     };
@@ -1687,7 +1599,6 @@ fn print_summary(saved:&SavedRun)->Result<()> {
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
 }
 fn trace(saved:&SavedRun,player:PlayerId,from:SimTime,to:SimTime)->Result<()> {
-    if saved.world.barrier_enabled() {return Err("barrier mode does not trace decisions".into());}
     if from>to {return Err("trace start follows end".into());}
     if to>saved.world.time{return Err("trace window extends beyond the recorded run".into());}
     require_reproduction(saved,from,to)?;
@@ -2022,7 +1933,7 @@ fn bench(players:&str,path:&Path,day_cap:u32,output:&Path)->Result<()> {
     let code=storage::code_identity()?;
     for count in players.split(',') {
         let count:u16=count.parse()?;if count==0 {return Err("benchmark population must be positive".into());}
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:path.to_owned(),players:Some(count),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap,output:None,profile:None,profile_digest:None};
         let run=run(&options)?;run.world.validate_invariants().map_err(|error|format!("benchmark population {count}: {error}"))?;
         let metrics=run_metrics(&run)?;
         println!("native {count}, cap {day_cap} days: {} µs, {} snapshot bytes",run.elapsed_micros,metrics.values["snapshot_bytes"]);
@@ -2248,31 +2159,6 @@ mod tests {
         let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
     }
-    #[test]
-    fn a_saved_barrier_run_verifies_in_its_recorded_mode() {
-        let options=RunOptions {barrier:true,chronicle:SEALED_RUN,day_cap:2,..history_options("barrier-verify")};
-        let root=options.output.as_ref().unwrap();
-        #[cfg(feature="presentation")]
-        let page=WorldPage::Skip;
-        #[cfg(not(feature="presentation"))]
-        let page=WorldPage::default();
-        assert_eq!(run_world_with_progress(&options,false,page).unwrap(),*root);
-        assert!(!root.join("history.html").exists());
-        let saved=storage::load(root).unwrap();
-        assert_eq!(saved.meta.run_mode,a2_sim::barrier::RunMode::Barrier);
-        assert!(saved.world.barrier_enabled());
-        assert_eq!(saved.world.barrier_workers(),1);
-        assert!(tuning::read(&saved).unwrap().is_none());
-        execute(Cmd::Verify {run:root.clone()}).unwrap();
-        #[cfg(feature="presentation")]
-        assert!(a2_worldlab::decisions::keep(&saved).unwrap_err().to_string().contains("barrier"));
-        #[cfg(feature="presentation")]
-        assert!(a2_worldlab::decisions::for_page(&saved).unwrap_err().to_string().contains("barrier"));
-        assert!(trace(&saved,PlayerId(0),SimTime(0),saved.world.time).unwrap_err().to_string().contains("barrier"));
-        #[cfg(feature="presentation")]
-        assert!(a2_worldlab::decisions::trace((*saved.world).clone(),&[],&[],saved.world.time).unwrap_err().to_string().contains("barrier"));
-        fs::remove_dir_all(root).unwrap();
-    }
     #[cfg(feature="presentation")]
     #[test]
     fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
@@ -2294,22 +2180,6 @@ mod tests {
         assert!(fronts.iter().all(|front|!front.contains("saved without the scoring of its decisions")),"a front page does not carry the notice");
         assert!(!a2_worldlab::decisions::path(root).exists());
         fs::remove_dir_all(root).unwrap();
-    }
-    #[cfg(feature="allocation-audit")]
-    #[test]
-    fn planning_a_barrier_changes_nothing_the_run_does() {
-        let options=RunOptions {output:None,day_cap:2,players:Some(40),..history_options("barrier-plan")};
-        let plain=run(&options).unwrap().world.hash();
-        let (planned,plan)=a2_allocation_audit::barrier::plan_barrier(&[2,4],a2_base::time::MINUTES_PER_DAY,||run(&options).unwrap());
-        assert_eq!(planned.world.hash(),plain);
-        assert!(plan.minutes>0&&plan.company_nanos>0&&plan.company_nanos<=plan.window_nanos);
-        assert!(plan.bounds.iter().all(|bound|bound.slowest_nanos<=plan.company_nanos&&bound.slowest_nanos*bound.workers as u64>=plan.company_nanos));
-        assert!(plan.touches.iter().any(|touch|touch.file.ends_with(".rs")&&touch.count>0),"a plan finds where a company reaches outside itself");
-        let (counted,census)=a2_sim::barrier::take_census(||run(&options).unwrap());
-        assert_eq!(counted.world.hash(),plain);
-        assert!(census.units>0&&census.fields.get("players").is_some_and(|units|*units>0),"a census sees companies change their own people");
-        assert!(census.rehearsal.units>0&&census.rehearsal.differed.is_empty(),"a company unit run on a company's copy ends as the world does: {:?}",census.rehearsal.differed);
-        assert_eq!(census.rehearsal.units,census.units,"every company unit, including wake completion, is rehearsed");
     }
     #[cfg(feature="presentation")]
     #[test]
@@ -2392,7 +2262,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {run_mode:a2_sim::barrier::RunMode::Serial,format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone().into()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -2427,7 +2297,7 @@ mod tests {
     #[test]
     fn concurrent_batch_preserves_requested_seed_order_and_serial_world_hashes() {
         let root=std::env::temp_dir().join(format!("a2-batch-order-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,profile_digest:None};
         batch("42,1",&options,BatchScope::Full).unwrap();let rows=read_rows(&root).unwrap();
         assert_eq!(rows.iter().map(|row|row.seed).collect::<Vec<_>>(),vec![42,1]);
         let content=compile(&options).unwrap();
@@ -2544,14 +2414,14 @@ mod tests {
     #[test]
     fn duplicate_batch_seeds_fail_before_creating_run_outputs() {
         let root=std::env::temp_dir().join(format!("a2-batch-duplicates-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:1,content:"unused".into(),players:None,floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:1,output:Some(root.clone()),profile:None,profile_digest:None};
         assert!(batch("1,1",&options,BatchScope::Full).unwrap_err().to_string().contains("duplicate seed 1"));assert!(!root.exists());
     }
     #[cfg(feature="presentation")]
     #[test]
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None};
         let path=run_world_with_progress(&options,false,WorldPage::Render).unwrap();let saved=storage::load(&root).unwrap();
         let evidence=tuning::read(&saved).unwrap().expect("saved native runs retain passive tuning evidence");
         assert!(!evidence.events.is_empty());
@@ -2568,7 +2438,7 @@ mod tests {
     #[test]
     fn replay_is_trusted_only_where_it_arrives_at_the_recorded_state() {
         let root=std::env::temp_dir().join(format!("a2-reproduction-guard-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:4,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:3,output:Some(root.clone()),profile:None,profile_digest:None};
         let _=run(&options).unwrap();let saved=storage::load(&root).unwrap();
         // Inside a recorded day, up to its stored boundary; and through to the final state.
         require_reproduction(&saved,SimTime(1500),SimTime(2000)).unwrap();
@@ -2589,7 +2459,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(12),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(12),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None};
         let normal=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         let saved=storage::load(&root).unwrap();
         let (replayed,audited)=audit_saved_memory(&saved).unwrap();

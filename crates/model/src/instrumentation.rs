@@ -39,13 +39,9 @@ pub struct GateCounts {pub attempts:u64,pub passed:u64,pub reasons:Vec<(Reason,u
 impl GateCounts {pub fn refused(&self,reason:Reason)->u64 {self.reasons.iter().find(|(held,_)|*held==reason).map_or(0,|(_,count)|*count)}}
 #[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord,Debug,Serialize,Deserialize)]
 pub struct GateKey {stage:Stage,reason:Option<Reason>}
-/// What a company's tracked table counted after its base, by dense key and by boss row.
-#[derive(Clone,Debug,Default,PartialEq,Eq)]
-pub struct TallyDelta {pub counts:Vec<(u32,u64)>,pub bosses:Vec<(u32,GateKey,u64)>}
 const REASON_WIDTH:usize=Reason::ALL.len()+1;
 const KEY_COUNT:usize=Stage::ALL.len()*REASON_WIDTH;
-impl GateKey {#[inline] fn index(self)->usize {(self.stage as usize)*REASON_WIDTH+self.reason.map_or(0,|reason|reason as usize+1)}
-    #[inline] fn from_index(index:usize)->Self {let stage=Stage::ALL[index/REASON_WIDTH];let reason=index%REASON_WIDTH;Self {stage,reason:if reason==0 {None} else {Some(Reason::ALL[reason-1])}}}}
+impl GateKey {#[inline] fn index(self)->usize {(self.stage as usize)*REASON_WIDTH+self.reason.map_or(0,|reason|reason as usize+1)}}
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct Rows {entries:Vec<(GateKey,u64)>}
 impl Rows {
@@ -68,53 +64,9 @@ impl Rows {
 /// bounded by enum sizes and the pack's boss count, independently of run duration.
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct Tallies {all:Vec<u64>,pub bosses:Vec<Rows>,
-    /// The keys this table counted since tracking began. A company's copy tracks so the
-    /// barrier can take a sparse delta; the world's table does not and keeps none.
-    #[serde(skip)] touched:Vec<u32>, #[serde(skip)] touched_bosses:Vec<(u32,u32)>, #[serde(skip)] tracking:bool}
+}
 impl Tallies {
-    pub fn new(bosses:usize)->Self {Self {all:vec![0;KEY_COUNT],bosses:vec![Rows::default();bosses],touched:Vec::new(),touched_bosses:Vec::new(),tracking:false}}
-    /// Starts recording the keys this table counts, for a sparse merge later.
-    pub fn track(&mut self) {self.tracking=true;self.touched.clear();self.touched_bosses.clear();}
-    #[inline]
-    fn tracked(&mut self,index:usize) {if self.tracking {self.touched.push(u32::try_from(index).expect("gate key fits"));}}
-    /// The counts this table accrued after `base`, by key, for a table that tracked them.
-    pub fn tracked_delta(&self,base:&Self)->Result<TallyDelta,String> {
-        if self.all.len()!=base.all.len()||self.bosses.len()!=base.bosses.len() {return Err("tally table shape differs".into());}
-        let mut touched=self.touched.clone();
-        touched.sort_unstable();
-        touched.dedup();
-        let mut counts=Vec::with_capacity(touched.len());
-        for index in touched {
-            let at=usize::try_from(index).expect("gate key fits");
-            let now=*self.all.get(at).ok_or("gate key out of table")?;
-            let delta=now.checked_sub(base.all[at]).ok_or("gate count decreased")?;
-            if delta>0 {counts.push((index,delta));}
-        }
-        let mut bosses=Vec::new();
-        let mut touched_bosses=self.touched_bosses.clone();
-        touched_bosses.sort_unstable();
-        touched_bosses.dedup();
-        for (boss,key) in touched_bosses {
-            let boss=usize::try_from(boss).expect("boss fits");
-            let at=usize::try_from(key).expect("gate key fits");
-            let now=self.bosses.get(boss).and_then(|rows|rows.entries.iter().find(|(held,_)|held.index()==at)).map(|(_,count)|*count).unwrap_or(0);
-            let before=base.bosses.get(boss).and_then(|rows|rows.entries.iter().find(|(held,_)|held.index()==at)).map(|(_,count)|*count).unwrap_or(0);
-            let delta=now.checked_sub(before).ok_or("boss gate count decreased")?;
-            if delta>0 {bosses.push((u32::try_from(boss).expect("boss fits"),GateKey::from_index(at),delta));}
-        }
-        Ok(TallyDelta {counts,bosses})
-    }
-    /// Adds the counts a company's copy accrued after this table was taken as its base.
-    pub fn absorb_delta(&mut self,delta:&TallyDelta)->Result<(),String> {
-        for &(index,count) in &delta.counts {
-            let held=self.all.get_mut(usize::try_from(index).expect("gate key fits")).ok_or("gate key out of table")?;
-            *held=held.checked_add(count).ok_or("gate count overflow")?;
-        }
-        for &(boss,key,count) in &delta.bosses {
-            self.bosses.get_mut(usize::try_from(boss).expect("boss fits")).ok_or("boss out of table")?.add(key,count);
-        }
-        Ok(())
-    }
+    pub fn new(bosses:usize)->Self {Self {all:vec![0;KEY_COUNT],bosses:vec![Rows::default();bosses]}}
     pub fn count(&self,stage:Stage)->GateCounts {
         let start=(stage as usize)*REASON_WIDTH;let cells=&self.all[start..start+REASON_WIDTH];
         let mut result=GateCounts {attempts:cells[0],passed:cells[0],reasons:Vec::new()};
@@ -132,39 +84,15 @@ impl Tallies {
     pub fn note_amount(&mut self,stage:Stage,boss:Option<BossId>,result:Result<(),Reason>,count:u64) {
         if count==0 {return;}
         let key=GateKey {stage,reason:result.err()};let index=key.index();let held=&mut self.all[index];*held=held.checked_add(count).expect("gate count overflow");
-        if self.tracking {self.tracked(index);}
-        if let Some(boss)=boss {self.bosses[boss.index()].add(key,count);if self.tracking {self.touched_bosses.push((u32::try_from(boss.index()).expect("boss fits"),u32::try_from(index).expect("gate key fits")));}}
-    }
-    /// The counts this table accrued after `base` was taken from it.
-    pub fn delta_from(&self,base:&Self)->Result<Self,String> {
-        if self.all.len()!=base.all.len()||self.bosses.len()!=base.bosses.len() {return Err("tally table shape differs".into());}
-        let mut result=Self::new(self.bosses.len());
-        for ((held,now),before) in result.all.iter_mut().zip(&self.all).zip(&base.all) {*held=now.checked_sub(*before).ok_or("gate count decreased")?;}
-        for (rows,(now,before)) in result.bosses.iter_mut().zip(self.bosses.iter().zip(&base.bosses)) {
-            for (key,count) in &now.entries {
-                let held=if let Ok(at)=before.entries.binary_search_by_key(key,|(held,_)|*held) {count.checked_sub(before.entries[at].1).ok_or("boss gate count decreased")?} else {*count};
-                if held>0 {rows.add(*key,held);}
-            }
-        }
-        Ok(result)
-    }
-    /// Adds the counts a company's copy accrued after this table was taken as its base.
-    pub fn absorb(&mut self,delta:&Self)->Result<(),String> {
-        if self.all.len()!=delta.all.len()||self.bosses.len()!=delta.bosses.len() {return Err("tally table shape differs".into());}
-        for (held,amount) in self.all.iter_mut().zip(&delta.all) {*held=held.checked_add(*amount).ok_or("gate count overflow")?;}
-        for (rows,delta) in self.bosses.iter_mut().zip(&delta.bosses) {
-            for (key,count) in &delta.entries {rows.add(*key,*count);}
-        }
-        Ok(())
+        if let Some(boss)=boss {self.bosses[boss.index()].add(key,count);}
     }
     pub fn merge(&mut self,local:&mut DecisionTallies) {
-        let tracking=self.tracking;let touched=local.touched.get_mut();
+        let touched=local.touched.get_mut();
         for &key in touched.inline.iter().chain(touched.overflow.iter()) {
             let index=key.index();let held=&mut self.all[index];*held=held.checked_add(u64::from(local.all[index].replace(0))).expect("gate count overflow");
-            if tracking {self.touched.push(u32::try_from(index).expect("gate key fits"));}
         }
         touched.inline.clear();touched.overflow.clear();
-        let bosses=local.bosses.get_mut();for &((boss,key),count) in bosses.iter() {self.bosses[boss.index()].add(key,count);if tracking {self.touched_bosses.push((u32::try_from(boss.index()).expect("boss fits"),u32::try_from(key.index()).expect("gate key fits")));}}bosses.clear();
+        let bosses=local.bosses.get_mut();for &((boss,key),count) in bosses.iter() {self.bosses[boss.index()].add(key,count);}bosses.clear();
     }
     pub fn validate(&self,bosses:usize)->Result<(),String> {
         if self.bosses.len()!=bosses||self.all.len()!=KEY_COUNT||self.bosses.iter().any(|rows|!rows.valid()) {return Err("gate tally table violated".into());}

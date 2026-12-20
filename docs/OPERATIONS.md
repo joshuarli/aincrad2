@@ -61,13 +61,9 @@ naming the argument and the `--help` hint to standard error and exits 2; a runti
 The help text is a hand-written declaration beside each parser, and each crate's `tests/help.rs` runs the built executable against the contract in
 `crates/help/src/contract.rs`; unit tests parse every documented example with the real parser.
 
-`worldlab run` and `worldlab world` accept experimental `--barrier` (parked by
-[D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path): it changes behaviour and is not faster than serial); set `A2_WORKERS` to a
-positive worker budget. Saved mode and pending turns survive restore. Restored worlds use
-one worker until the caller changes the budget; worker counts do not enter saved hashes.
-Run format 31 and snapshot format 85 refuse older files, which need their preserved executable.
+Run format 32 and snapshot format 86 refuse older files, which need their preserved executable.
 
-The current versions are protocol 50 and world save format 85; their owners are
+The current versions are protocol 50 and world save format 86; their owners are
 `PROTOCOL_VERSION` in `crates/protocol/src/lib.rs` and `SAVE_FORMAT` in `crates/sim/src/world.rs`.
 World restoration rejects a mismatched format.
 
