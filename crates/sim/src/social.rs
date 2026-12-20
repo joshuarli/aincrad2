@@ -488,7 +488,10 @@ impl World {
     pub(crate) fn learn_belief(&mut self, player:PlayerId, incoming:Belief) {
         self.learn_belief_with_causes(player,incoming,&[]);
     }
-    pub(crate) fn learn_belief_with_causes(&mut self, player:PlayerId, mut incoming:Belief,causes:&[EventId]) {
+    pub(crate) fn learn_belief_with_causes(&mut self, player:PlayerId, incoming:Belief,causes:&[EventId]) {
+        self.learn_belief_with_causes_at(player,incoming,causes,None);
+    }
+    pub(crate) fn learn_belief_with_causes_at(&mut self, player:PlayerId, mut incoming:Belief,causes:&[EventId],existing_hint:Option<Result<usize,usize>>) {
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -506,7 +509,8 @@ impl World {
         // Each kind occupies one sorted range of the memory: the held key is looked for directly,
         // and the range is only computed when cap eviction might apply.
         let kind_range=|beliefs:&[Belief]|{let start=beliefs.partition_point(|b|b.key.kind<kind_id);(start,start+beliefs[start..].partition_point(|b|b.key.kind<=kind_id))};
-        let existing=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok();
+        let search=existing_hint.unwrap_or_else(||self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key));
+        let existing=search.ok();
         let mut misinformation=None;
         let receipt=incoming.evidence.received;
         // An unchanged repeat delivery with matching receipt teaches nothing new.
@@ -514,56 +518,58 @@ impl World {
         if let Some(i)=existing {
             let old=&self.players[player.index()].beliefs[i];
             if old.value==incoming.value && receipt.is_some() && (old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return;}
-        }
-        let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
-
-        if let Some(old)=old {
-            // A caller's changed appointment supersedes their earlier direct notice.
-            // Keep this delivery's trust-adjusted confidence: certainty about the old
-            // appointment is no evidence for its replacement. Equal-minute deliveries
-            // follow the causal order in which the caller announces and tells them.
-            let owner_revised_notice=matches!(self.content.runtime.fact_name(incoming.key.kind),Some(FactName::RaidMeeting|FactName::RaidMeetingLocation))
-                &&matches!(incoming.source,Source::Told(owner) if owner.0==incoming.key.b)
-                &&(old.source==Source::Observed||(old.source==incoming.source&&old.hops==1))&&incoming.hops==1&&incoming.learned>=old.learned;
-            if old.value==incoming.value {
-                let origin=incoming.evidence.known_origin;
-                let repeated=origin.is_some_and(|origin|old.evidence.known_origin==Some(origin)||old.evidence.support.contains(&Some(origin))||old.evidence.support.iter().all(Option::is_some))
-                    ||(origin.is_none()&&old.source==incoming.source);
-                let evidence=incoming.evidence.clone();
-                incoming.evidence=old.evidence.clone();
-                if old.evidence.received.is_some()&&old.evidence.received!=receipt {incoming.evidence.prior_receipts.rotate_left(1);incoming.evidence.prior_receipts[3]=old.evidence.received;}
-                incoming.evidence.received=receipt;
-                incoming.evidence.repetitions=incoming.evidence.repetitions.saturating_add(1);
-                if let Some(origin)=origin && !repeated {if let Some(slot)=incoming.evidence.support.iter().position(Option::is_none) {incoming.evidence.support[slot]=Some(origin);}}
-                if evidence.observed_at.is_some() {incoming.evidence.observed_at=evidence.observed_at;incoming.evidence.observed_remainder=evidence.observed_remainder;}
-                incoming.confidence=if repeated {old.confidence.max(incoming.confidence)}else{Permille::new(i32::from(old.confidence.get())+mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000) as i32)};
-                // Reinforcement increases confidence without renewing the selected source's
-                // receipt time. Direct observation alone refreshes same-day contradiction protection.
-                if source_rank(&old)<source_rank(&incoming)||(source_rank(&old)==source_rank(&incoming)&&incoming.source!=Source::Observed) {incoming.source=old.source.clone();incoming.hops=old.hops;incoming.learned=old.learned;}
-                if incoming.source==old.source&&incoming.learned==old.learned {incoming.evidence.known_origin=old.evidence.known_origin;incoming.origin=old.origin;}
-                else {incoming.evidence.known_origin=evidence.known_origin;}
-                incoming.contested|=old.contested;
-                // Hearing or seeing again what is already held teaches nothing: the first learning stands.
-                first_learning_stands=old.learned_event.is_some();
-                incoming.learned_event=old.learned_event.or(incoming.learned_event);
-            } else if incoming.source==Source::Observed {
-                if let Source::Told(teller)=old.source && teller!=player && old.hops==1 {
-                    let location=self.players[player.index()].body.location;
-                    let event=self.record(Receipt::Misinformed {learner:player,teller,what:old.key,confidence:i32::from(old.confidence.get()),actual:incoming.value},location);
-                    misinformation=Some((teller,event,old.confidence));
+            if old.value!=incoming.value && incoming.source==Source::Observed && !matches!(old.source,Source::Told(_)) {
+                incoming.contested=true;
+            } else {
+                let old=old.clone();
+                // A caller's changed appointment supersedes their earlier direct notice.
+                // Keep this delivery's trust-adjusted confidence: certainty about the old
+                // appointment is no evidence for its replacement. Equal-minute deliveries
+                // follow the causal order in which the caller announces and tells them.
+                let owner_revised_notice=matches!(self.content.runtime.fact_name(incoming.key.kind),Some(FactName::RaidMeeting|FactName::RaidMeetingLocation))
+                    &&matches!(incoming.source,Source::Told(owner) if owner.0==incoming.key.b)
+                    &&(old.source==Source::Observed||(old.source==incoming.source&&old.hops==1))&&incoming.hops==1&&incoming.learned>=old.learned;
+                if old.value==incoming.value {
+                    let origin=incoming.evidence.known_origin;
+                    let repeated=origin.is_some_and(|origin|old.evidence.known_origin==Some(origin)||old.evidence.support.contains(&Some(origin))||old.evidence.support.iter().all(Option::is_some))
+                        ||(origin.is_none()&&old.source==incoming.source);
+                    let evidence=incoming.evidence.clone();
+                    incoming.evidence=old.evidence.clone();
+                    if old.evidence.received.is_some()&&old.evidence.received!=receipt {incoming.evidence.prior_receipts.rotate_left(1);incoming.evidence.prior_receipts[3]=old.evidence.received;}
+                    incoming.evidence.received=receipt;
+                    incoming.evidence.repetitions=incoming.evidence.repetitions.saturating_add(1);
+                    if let Some(origin)=origin && !repeated {if let Some(slot)=incoming.evidence.support.iter().position(Option::is_none) {incoming.evidence.support[slot]=Some(origin);}}
+                    if evidence.observed_at.is_some() {incoming.evidence.observed_at=evidence.observed_at;incoming.evidence.observed_remainder=evidence.observed_remainder;}
+                    incoming.confidence=if repeated {old.confidence.max(incoming.confidence)}else{Permille::new(i32::from(old.confidence.get())+mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000) as i32)};
+                    // Reinforcement increases confidence without renewing the selected source's
+                    // receipt time. Direct observation alone refreshes same-day contradiction protection.
+                    if source_rank(&old)<source_rank(&incoming)||(source_rank(&old)==source_rank(&incoming)&&incoming.source!=Source::Observed) {incoming.source=old.source.clone();incoming.hops=old.hops;incoming.learned=old.learned;}
+                    if incoming.source==old.source&&incoming.learned==old.learned {incoming.evidence.known_origin=old.evidence.known_origin;incoming.origin=old.origin;}
+                    else {incoming.evidence.known_origin=evidence.known_origin;}
+                    incoming.contested|=old.contested;
+                    // Hearing or seeing again what is already held teaches nothing: the first learning stands.
+                    first_learning_stands=old.learned_event.is_some();
+                    incoming.learned_event=old.learned_event.or(incoming.learned_event);
+                } else if incoming.source==Source::Observed {
+                    if let Source::Told(teller)=old.source && teller!=player && old.hops==1 {
+                        let location=self.players[player.index()].body.location;
+                        let event=self.record(Receipt::Misinformed {learner:player,teller,what:old.key,confidence:i32::from(old.confidence.get()),actual:incoming.value},location);
+                        misinformation=Some((teller,event,old.confidence));
+                    }
+                    incoming.contested=true;
+                } else if !owner_revised_notice && old.source==Source::Observed && old.evidence.observed_at.is_some_and(|at|at>=incoming.learned) {
+                    let mut retained=old;retained.contested=true;incoming=retained;
+                } else if !owner_revised_notice {
+                    let losing=old.confidence.min(incoming.confidence);
+                    if old.confidence>=incoming.confidence {incoming=old;}
+                    incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,i64::from(self.content.tuning.conflicting_evidence_divisor)) as i32);
+                    incoming.contested=true;
                 }
-                incoming.contested=true;
-            } else if !owner_revised_notice && old.source==Source::Observed && old.evidence.observed_at.is_some_and(|at|at>=incoming.learned) {
-                let mut retained=old;retained.contested=true;incoming=retained;
-            } else if !owner_revised_notice {
-                let losing=old.confidence.min(incoming.confidence);
-                if old.confidence>=incoming.confidence {incoming=old;}
-                incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,i64::from(self.content.tuning.conflicting_evidence_divisor)) as i32);
-                incoming.contested=true;
             }
         }
         let beliefs=&self.players[player.index()].beliefs;
-        let existing=if misinformation.is_some() {beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok()} else {existing};
+        let search=if misinformation.is_some() {beliefs.binary_search_by_key(&incoming.key,|b|b.key)} else {search};
+        let existing=search.ok();
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         // The record below needs the delivery's scalars after the delivery itself
         // is stored by move. All copies but the small source clone.
@@ -575,13 +581,15 @@ impl World {
         let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
         let has_room=beliefs.len()<=limit;
         let mut fame=self.fame_touch(player);
-        { let beliefs=&self.players[player.index()].beliefs; fame.touch(&self.content,beliefs,incoming.key); }
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
         let fast_replace=existing.is_some()&&incoming.confidence.get()>=floor&&has_room&&(self.players[player.index()].beliefs.len()<=usize::from(cap)||{let (s,e)=kind_range(&self.players[player.index()].beliefs);e-s<=usize::from(cap)});
         if fast_replace {
             let index=existing.expect("fast_replace requires existing");
-            self.players[player.index()].beliefs[index]=incoming;
+            let content=&self.content;
+            let beliefs=&mut self.players[player.index()].beliefs;
+            fame.replace(content,&beliefs[index],&incoming);
+            beliefs[index]=incoming;
         } else {
             // Protection is asked of very few beliefs: only one that would otherwise be
             // the next to go. It is answered from the few assumptions and the relationship
@@ -591,7 +599,7 @@ impl World {
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
             let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
             let friend=|id:u32|a2_model::state::befriended(relations,PlayerId(id));
-            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}self.settle_fame(player,fame);return;}
+            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{fame.remove(content,&beliefs[index]);beliefs.remove(index);}self.settle_fame(fame);return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
             #[derive(Clone, Copy)]
@@ -615,7 +623,8 @@ impl World {
                 if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
             }
             let (start,mut end)=if beliefs.len()+usize::from(existing.is_none())<=usize::from(cap) {(0,0)} else {kind_range(beliefs)};
-            let mut pending=match existing {Some(i)=>{beliefs[i]=incoming;None},None=>Some(&incoming)};
+            let mut pending=match existing {Some(i)=>{fame.replace(content,&beliefs[i],&incoming);beliefs[i]=incoming;None},None=>Some(&incoming)};
+            let mut evicted=false;
             // Evictions for the kind's cap stay inside its range, so only its end moves.
             loop {
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
@@ -625,8 +634,8 @@ impl World {
                 match (victim,pending) {
                     // The last eviction the cap asks for, in a memory that then has room: the
                     // newcomer takes the place made for it.
-                    (Candidate::Held(index),Some(retained)) if end-start<=usize::from(cap)&&beliefs.len()<=limit=>{fame.touch(content,beliefs,beliefs[index].key);take_place(beliefs,index,retained);pending=None;},
-                    (Candidate::Held(index),_)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},
+                    (Candidate::Held(index),Some(retained)) if end-start<=usize::from(cap)&&beliefs.len()<=limit=>{fame.remove(content,&beliefs[index]);fame.insert(content,retained);take_place(beliefs,index,retained);pending=None;evicted=true;},
+                    (Candidate::Held(index),_)=>{fame.remove(content,&beliefs[index]);beliefs.remove(index);end-=1;evicted=true;},
                     (Candidate::Incoming,_)=>pending=None,
                 }
             }
@@ -643,19 +652,24 @@ impl World {
                     |b|pinned(&b.key)||(content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friend(b.key.a))).expect("overfull belief set");
                 match victim {
                     Candidate::Held(index)=>{
-                        fame.touch(content,beliefs,beliefs[index].key);
+                        fame.remove(content,&beliefs[index]);
+                        evicted=true;
                         match pending {
-                            Some(retained) if beliefs.len()==limit=>{take_place(beliefs,index,retained);pending=None;},
+                            Some(retained) if beliefs.len()==limit=>{fame.insert(content,retained);take_place(beliefs,index,retained);pending=None;},
                             _=>{beliefs.remove(index);},
                         }
                     },
                     Candidate::Incoming=>pending=None,
                 }
             }
-            if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");insert_belief_with_growth(beliefs,index,retained.clone());}
+            if let Some(retained)=pending {
+                fame.insert(content,retained);
+                let index=if evicted {beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new")} else {search.expect_err("incoming key is new")};
+                insert_belief_with_growth(beliefs,index,retained.clone());
+            }
         }
-        self.settle_fame(player,fame);
-        if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&key,|b|b.key).is_ok() {
+        self.settle_fame(fame);
+        if changed && tracked && (fast_replace || self.players[player.index()].beliefs.binary_search_by_key(&key,|b|b.key).is_ok()) {
             {self.propagation.push(PropagationRecord::new(self.time,player,key,value,confidence,source.clone(),hops));}
             let seen_tally=source==Source::Observed&&matches!(self.content.runtime.fact_name(kind_id),Some(FactName::Deed|FactName::GuildDeed));
             if !seen_tally {

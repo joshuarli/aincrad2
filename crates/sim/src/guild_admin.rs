@@ -306,20 +306,23 @@ impl crate::World {
         // Only a guild's member's deed is the guild's: nobody else's audience is gathered.
         if self.players[person.index()].group.is_none()||self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed).is_none() {return;}
         let definition=&self.content.deeds[deed.index()];
-        let increment=match definition.unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(self.chronicle[event.index()].value).expect("deed units nonnegative")};
-        let location=self.chronicle[event.index()].location;
-        let mut audience:Vec<_>=match definition.witness {
+        let (unit,witness_mode)=(definition.unit,definition.witness);
+        let (location,event_value)={let recorded=&self.chronicle[event.index()];(recorded.location,recorded.value)};
+        let increment=match unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(event_value).expect("deed units nonnegative")};
+        let mut audience:Vec<_>=match witness_mode {
             a2_content::DeedWitness::AllPresent=>self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
             a2_content::DeedWitness::LocalAudience=>{let mut audience=self.attended_players(&self.players[person.index()]);audience.extend(self.chronicle[event.index()].actors.iter().copied());audience.push(person);audience.retain(|id|self.players[id.index()].is_alive()&&self.players[id.index()].body.location==location);audience},
         };
-        audience.sort();audience.dedup();self.witness_guild_deed_to(event,person,deed,increment,&audience);
+        audience.sort_unstable();audience.dedup();self.witness_guild_deed_to(event,person,deed,increment,&audience);
     }
     /// Crime and duel resolvers freeze their lawful audience before changing any beliefs.
     pub(crate) fn witness_guild_deed_to(&mut self,event:EventId,person:PlayerId,deed:DeedKindId,increment:u32,witnesses:&[PlayerId]) {
         let Some(member)=self.players[person.index()].group else{return;};
         let Some(kind)=self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed) else{return;};
         let every=self.content.deeds[deed.index()].every;
+        let every_u32=u32::from(every);
+        let every_i64=i64::from(every);
         let deeds=&mut self.groups[member.group.index()].guild.deeds;
         if deeds.is_empty(){deeds.resize(self.content.deeds.len(),0);}
 
@@ -327,10 +330,14 @@ impl crate::World {
 
         let key=FactKey {kind,a:member.group.0,b:u32::from(deed.0)};
         for &holder in witnesses {if self.players[holder.index()].is_alive(){
-            let old=self.tally_held(holder,&key);let units=old.map_or(0,|(_,remainder)|remainder).checked_add(increment).expect("observed guild units fit");
-            let value=old.map_or(0,|(value,_)|value.max(0)).checked_add(i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(every))).expect("observed guild increment fits")).expect("known guild deeds fit");
-            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%u32::from(every);
-            self.learn_with_causes(holder,Belief {learned_event:None,origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
+            let beliefs=&self.players[holder.index()].beliefs;
+            let search=beliefs.binary_search_by_key(&key,|belief|belief.key);
+            let old=search.ok().map(|at|(beliefs[at].value,beliefs[at].evidence.observed_remainder));
+            let units=old.map_or(0,|(_,remainder)|remainder).checked_add(increment).expect("observed guild units fit");
+            let advance=if every_u32==1 {i32::try_from(units).expect("observed guild increment fits")} else {i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,every_i64)).expect("observed guild increment fits")};
+            let value=old.map_or(0,|(value,_)|value.max(0)).checked_add(advance).expect("known guild deeds fit");
+            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=if every_u32==1 {0} else {units%every_u32};
+            self.learn_belief_with_causes_at(holder,Belief {learned_event:None,origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event],Some(search));}}
     }
     pub(crate) fn guild_travel_fatigue(&mut self,who:PlayerId,minutes:u32,companions:&[PlayerId]) {
         let mut pace=i64::from(self.content.tuning.travel_fatigue);

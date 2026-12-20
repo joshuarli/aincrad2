@@ -87,38 +87,49 @@ impl World {
         if !self.content.chronicle_kinds[kind_id.index()].consequences.iter().any(|line|matches!(line,ChronicleConsequence::Incident {..})) {return;}
         let content=self.content.clone();
         let definition=&content.chronicle_kinds[kind_id.index()];
+        let track_presumed=holders.len()>=2&&content.tuning.presumed_limit>0;
+        let mut witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=Vec::new();
         for line in &definition.consequences {
             let ChronicleConsequence::Incident {kind,doer,target}=*line else {continue;};
-            let doers:Vec<PlayerId>={
+            let doer_is_group=matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..});
+            let (single_doer,group_doers):(Option<PlayerId>,Vec<PlayerId>)={
                 let recorded=&self.chronicle[event.index()];
-                if matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..}) {recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect()} else {recorded.actors.get(usize::from(doer)).copied().into_iter().collect()}
+                if doer_is_group {(None,recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect())}
+                else {(recorded.actors.get(usize::from(doer)).copied(),Vec::new())}
             };
-            for doer in doers {
-            let arrivals:Vec<_>={
-                let recorded=&self.chronicle[event.index()];
-                let (first,group)=match target {
-                    None=>(None,&[][..]),
-                    Some(role)=>{let at=usize::from(role).min(recorded.actors.len());(recorded.actors.get(at).copied(),if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {&recorded.actors[at..]} else {&[][..]})},
-                };
-                holders.iter().copied().filter(|holder|self.players[holder.index()].is_alive()).map(|holder|{
-                    let target=if group.contains(&holder) {Some(holder)} else {first}.filter(|target|*target!=doer);
+            let (first,group_targets):(Option<PlayerId>,Vec<PlayerId>)=match target {
+                None=>(None,Vec::new()),
+                Some(role)=>{
+                    let recorded=&self.chronicle[event.index()];
+                    let at=usize::from(role).min(recorded.actors.len());
+                    let first=recorded.actors.get(at).copied();
+                    let group=if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {recorded.actors[at..].to_vec()} else {Vec::new()};
+                    (first,group)
+                },
+            };
+            let doer_iter=single_doer.into_iter().chain(group_doers);
+            let now=self.time;
+            for doer in doer_iter {
+                witnessed.clear();
+                for &holder in holders {
+                    if !self.players[holder.index()].is_alive() {continue;}
+                    let target=if !group_targets.is_empty()&&group_targets.contains(&holder) {Some(holder)} else {first}.filter(|target|*target!=doer);
                     let source=if holder==doer||target==Some(holder) {IncidentSource::TookPart} else {IncidentSource::Saw};
                     let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
-                    (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
-                }).collect()
-            };
-            let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=if arrivals.len()>=2&&self.content.tuning.presumed_limit>0 {arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect()} else {Vec::new()};
-            for (holder,incident) in arrivals {
-                self.witness_incident(holder,incident,event);
-            }
-            if !witnessed.is_empty() {self.presume_from_witnessing(&witnessed);}
+                    let incident=Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:now,status:IncidentStatus::Held};
+                    if track_presumed {witnessed.push((holder,incident.reference()));}
+                    self.witness_incident(holder,incident,event);
+                }
+                if witnessed.len()>=2 {self.presume_from_witnessing(&witnessed);}
             }
         }
     }
     pub(crate) fn witness_incident(&mut self,holder:PlayerId,incident:Incident,event:EventId) {
         let key=incident.key();
         self.hold_incident(holder,incident,Some(event));
-        for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
+        if self.content.incidents[key.0.index()].lie_allowed {
+            for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
+        }
     }
     /// Whether two incidents are the same act laid to different doers: the same kind, day and person it was
     /// done to. Only an act that can be laid at another's door is ever in question, and only one done to
