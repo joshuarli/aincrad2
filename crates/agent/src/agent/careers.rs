@@ -271,6 +271,7 @@ pub fn raid_review_probe(observation: &Observation, content: &Content, boss: Bos
 pub enum PursuitState { Underway, Achieved, Abandoned }
 
 /// One step of an instructed goal: the mind to hand back at the next wake, and the turn it chose.
+#[derive(Clone, Debug)]
 pub struct PursuitStep { pub mind: MindStatus, pub state: PursuitState, pub method: Option<MethodId>, pub turn: Turn }
 
 /// Plans one goal with the native methods over the actor's own view. The goal replaces the

@@ -3,10 +3,11 @@ use std::collections::BTreeMap;
 use std::io::{self,BufRead,Write};
 use std::path::{Path,PathBuf};
 use std::sync::Arc;
-#[allow(clippy::disallowed_types)]
+#[expect(clippy::disallowed_types,reason="waits are timed for the report and never enter the game")]
 use std::time::Instant;
 use serde::{Deserialize,Serialize};
 use a2_base::{SimTime,ids::*,time::MINUTES_PER_DAY};
+use a2_content::runtime::GoalName;
 use a2_protocol::{MessageContent,Observation,Proposal};
 use a2_runtime::play::{Choice,Decision,Domain,Ending,Intent,Play,Progress,Refusal,Step,Stop};
 use a2_sim::World;
@@ -69,12 +70,13 @@ pub fn run(options:&Options)->Result<()> {
         if let Some(broken)=reports.iter().find(|report|report.replayed==Some(false)) {return Err(format!("{} on seed {} did not replay to the same game",broken.persona,broken.seed).into());}
         return Ok(());
     }
-    let mut play=if let Some(path)=&options.load {Play::restore(packs.content(),packs.battle(),&std::fs::read(path)?)?} else {let world=fresh(options.run.seed);let who=person(&world)?;Play::new(world,who)?};
+    let mut play=if let Some(path)=&options.load {Play::restore(packs.content(),packs.battle(),&std::fs::read(path)?)?.told_in(Arc::clone(packs.telling()))} else {let world=fresh(options.run.seed);let who=person(&world)?;Play::new(world,who)?};
     if options.json {converse(&mut play,until)} else {narrate(&mut play,until)}
 }
 
 fn line(reply:&Reply)->Result<()> {let mut out=io::stdout().lock();serde_json::to_writer(&mut out,reply)?;out.write_all(b"\n")?;out.flush()?;Ok(())}
-fn save(play:&Play,path:&Path)->Result<()> {std::fs::write(path,play.save())?;Ok(())}
+/// Keeps a game whole: an interrupted save leaves the one before it.
+fn save(play:&Play,path:&Path)->Result<()> {let mut part=path.as_os_str().to_owned();part.push(".part");std::fs::write(&part,play.save())?;std::fs::rename(&part,path)?;Ok(())}
 fn over(play:&Play)->Option<Reply<'static>> {play.ending().map(|ending|Reply::Over {ending,digest:a2_sim::world::hex(&play.digest())})}
 
 fn converse(play:&mut Play,until:SimTime)->Result<()> {
@@ -126,7 +128,8 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
             ["messages"]=>{part(reader::Inspect::Messages);continue;}
             ["commitments"]=>{part(reader::Inspect::Commitments);continue;}
             ["incidents"]=>{part(reader::Inspect::Incidents);continue;}
-            ["offers",only @ ..]=>{println!("{}",listed(&decision,only.first().copied(),usize::MAX));continue;}
+            ["offers"]=>{println!("{}",listed(&decision,None,usize::MAX));continue;}
+            ["offers",only]=>{match serde_json::from_value::<Domain>((*only).into()) {Ok(only)=>println!("{}",listed(&decision,Some(only),usize::MAX)),Err(_)=>println!("There is no domain {only}; help lists them.")}continue;}
             ["history",days @ ..]=>{match days.first().map_or(Ok(7),|days|days.parse()) {Ok(days)=>println!("{}",reader::journal(&recent(play,days),play.world())),Err(error)=>println!("days: {error}")}continue;}
             ["save",path]=>{match save(play,Path::new(path)) {Ok(())=>println!("Saved to {path}."),Err(error)=>println!("{error}")}continue;}
             ["pursue",goal,bounds @ ..]=>{
@@ -192,7 +195,7 @@ fn told(progress:&Progress,world:&World)->String {
     let mut lines:Vec<String>=progress.steps.iter().map(|step|deed(step,world)).collect();
     lines.push(stopped(&progress.stop));lines.join("\n")
 }
-fn listed(decision:&Decision,only:Option<&str>,most:usize)->String {
+fn listed(decision:&Decision,only:Option<Domain>,most:usize)->String {
     let mut groups:BTreeMap<Domain,Vec<String>>=BTreeMap::new();
     for (index,offer) in decision.offers.iter().enumerate() {
         let mut said=format!("  {:>3} {}",index+1,offer.label);
@@ -203,7 +206,7 @@ fn listed(decision:&Decision,only:Option<&str>,most:usize)->String {
         if let Some(reason)=&offer.blocked {said+=&format!(" · {reason}");}
         said+=&format!(" [{}]",offer.key);groups.entry(offer.domain).or_default().push(said);
     }
-    groups.into_iter().filter(|(domain,_)|only.is_none_or(|only|word(domain)==only)).map(|(domain,offers)|{
+    groups.into_iter().filter(|(domain,_)|only.is_none_or(|only|*domain==only)).map(|(domain,offers)|{
         let name=word(&domain);let held=offers.len();let mut said=vec![name.clone()];
         said.extend(offers.into_iter().take(most));if held>most {said.push(format!("      and {} more: offers {name}",held-most));}
         said.join("\n")
@@ -215,18 +218,21 @@ fn scene(play:&Play,decision:&Decision)->String {
         me.party.as_ref().filter(|party|party.members.len()>1).map_or_else(String::new,|party|format!(" · in a party of {}",party.members.len())),listed(decision,None,6))
 }
 
+#[derive(Clone,Copy)]
+enum Risk {Cautious,Steady,Bold}
+impl Risk {const fn offer(self)->&'static str {match self {Self::Cautious=>"risk:cautious",Self::Steady=>"risk:steady",Self::Bold=>"risk:bold"}}}
 /// How a built-in player plays. It sees only what the contract shows any player.
-struct Persona {name:&'static str,goals:&'static [&'static str],company:bool,risk:&'static str,rest_below:u32,chance:bool}
+struct Persona {name:&'static str,goals:&'static [GoalName],company:bool,risk:Risk,rest_below:u32,chance:bool}
 const PERSONAS:&[Persona]=&[
-    Persona {name:"frontliner",goals:&["level-up","clear-boss","upgrade-weapon"],company:true,risk:"steady",rest_below:500,chance:false},
-    Persona {name:"organizer",goals:&["keep-company","level-up","sell-knowledge"],company:true,risk:"steady",rest_below:500,chance:false},
-    Persona {name:"merchant",goals:&["trade-for-profit","earn-col"],company:false,risk:"cautious",rest_below:600,chance:false},
-    Persona {name:"crafter",goals:&["practice-craft","earn-col"],company:false,risk:"cautious",rest_below:600,chance:false},
-    Persona {name:"explorer",goals:&["discover","level-up"],company:false,risk:"steady",rest_below:500,chance:false},
-    Persona {name:"cautious",goals:&["stay-safe","earn-col"],company:false,risk:"cautious",rest_below:800,chance:false},
-    Persona {name:"reckless",goals:&["clear-boss","level-up"],company:true,risk:"bold",rest_below:150,chance:false},
-    Persona {name:"adaptive",goals:&["level-up","upgrade-weapon","earn-col","discover"],company:true,risk:"steady",rest_below:600,chance:false},
-    Persona {name:"random",goals:&[],company:false,risk:"steady",rest_below:0,chance:true},
+    Persona {name:"frontliner",goals:&[GoalName::LevelUp,GoalName::ClearBoss,GoalName::UpgradeWeapon],company:true,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"organizer",goals:&[GoalName::KeepCompany,GoalName::LevelUp,GoalName::SellKnowledge],company:true,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"merchant",goals:&[GoalName::TradeForProfit,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:600,chance:false},
+    Persona {name:"crafter",goals:&[GoalName::PracticeCraft,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:600,chance:false},
+    Persona {name:"explorer",goals:&[GoalName::Discover,GoalName::LevelUp],company:false,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"cautious",goals:&[GoalName::StaySafe,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:800,chance:false},
+    Persona {name:"reckless",goals:&[GoalName::ClearBoss,GoalName::LevelUp],company:true,risk:Risk::Bold,rest_below:150,chance:false},
+    Persona {name:"adaptive",goals:&[GoalName::LevelUp,GoalName::UpgradeWeapon,GoalName::EarnCol,GoalName::Discover],company:true,risk:Risk::Steady,rest_below:600,chance:false},
+    Persona {name:"random",goals:&[],company:false,risk:Risk::Steady,rest_below:0,chance:true},
 ];
 #[derive(Default)]
 struct Habits {goal:usize,tended:u32,seen:SimTime,idle:usize}
@@ -243,7 +249,7 @@ impl Persona {
         }
         habits.idle=if decision.at==habits.seen {habits.idle+1} else {0};habits.seen=decision.at;
         if view.battle.is_some() {return open.first().expect("a fight offers a move").intent.clone();}
-        if let Some(set)=find(&format!("risk:{}",self.risk)) {return set;}
+        if let Some(set)=find(self.risk.offer()) {return set;}
         if let Stop::Proposal {message}=&decision.why {
             let welcome=self.company&&view.inbox.iter().any(|held|held.id==*message&&matches!(&held.content,MessageContent::Proposal(Proposal::PartyInvite|Proposal::RaidSignup {..}|Proposal::Meet {..}|Proposal::Membership)));
             if let Some(answer)=find(&format!("{}:{}",if welcome {"accept"} else {"refuse"},message.0)) {return answer;}
@@ -260,8 +266,7 @@ impl Persona {
         if led&&self.company&&!matches!(decision.why,Stop::PartyOver) {if let Some(follow)=find("follow") {return follow;}}
         if led&&!self.company {if let Some(leave)=find("leave-party") {return leave;}}
         if matches!(decision.why,Stop::Abandoned|Stop::Refused {..}|Stop::Achieved|Stop::SpendLimit) {habits.goal+=1;}
-        let wanted=self.goals[habits.goal%self.goals.len()];
-        let goal=content.goals.iter().find(|goal|goal.name==wanted).or_else(||content.goals.first()).expect("a playable pack has goals").id;
+        let goal=content.runtime.goal(self.goals[habits.goal%self.goals.len()]).expect("the pack has the goals built-in players hold");
         Intent::Pursue {goal,hours:GOAL_HOURS,spend:view.me.col/2}
     }
 }
@@ -288,7 +293,7 @@ fn totals(reports:&[Report])->String {
     let said=|counts:BTreeMap<&str,u32>|{let mut counts:Vec<_>=counts.into_iter().collect();counts.sort_by_key(|(name,count)|(std::cmp::Reverse(*count),*name));counts.into_iter().map(|(name,count)|format!("{name} {count}")).collect::<Vec<_>>().join(", ")};
     format!("{} of {} alive at the end\nStops: {}\nRefusals: {}",reports.iter().filter(|report|report.ending!=Some(Ending::Died)).count(),reports.len(),said(stops),said(refusals))
 }
-#[allow(clippy::disallowed_types)]
+#[expect(clippy::disallowed_types,reason="waits are timed for the report and never enter the game")]
 fn micros<T>(work:impl FnOnce()->T)->(T,u64) {let start=Instant::now();let done=work();(done,u64::try_from(start.elapsed().as_micros()).unwrap_or(u64::MAX))}
 fn percentile(sorted:&[u64],share:usize)->u64 {if sorted.is_empty() {0} else {sorted[(sorted.len()-1)*share/100]}}
 
@@ -345,6 +350,8 @@ mod tests {
             assert!(report.ending.is_some()||report.days_milli>=3000,"{} stopped short",persona.name);
         }
     }
+    #[test]
+    fn help_names_every_built_in_player() {for persona in PERSONAS {assert!(crate::HELP.contains(persona.name),"{}",persona.name);}}
     #[test]
     fn requests_are_read_strictly() {
         assert!(matches!(serde_json::from_str(r#"{"take":{"revision":3,"key":"hunt"}}"#).unwrap(),Request::Take {revision:3,..}));

@@ -121,6 +121,8 @@ impl Play {
         while play.world.pending_decision().is_none()&&play.ending().is_none() {play.pass(100_000)?;}
         Ok(play)
     }
+    /// Gives a game taken up from a save the words its journal is told in, which a save leaves out.
+    pub fn told_in(mut self,telling:std::sync::Arc<a2_content::telling::TellingPack>)->Self {self.world=self.world.told_in(telling);self}
     pub fn actor(&self)->PlayerId {self.state.actor}
     pub fn now(&self)->SimTime {self.world.time}
     /// The whole world, for observers and tests. A controller plays from `observe` and `decision`.

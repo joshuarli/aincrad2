@@ -111,5 +111,20 @@ fn a_player_gets_no_favours_and_death_ends_the_game() {
     let fatal=play.choices().last().unwrap().clone();assert_eq!(replay(last,&[fatal]).1.digest(),play.digest(),"the world stops at the death however the time is cut");
     assert_eq!(play.choose(play.state.revision,Intent::Do {turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}}),Err(Refusal::Over {ending:Ending::Died}));
 }
-
-
+#[test]
+fn a_pursuit_leaves_promises_crimes_and_partings_to_its_player() {
+    let to=PlayerId(1);
+    for act in [Act::Propose {to,proposal:Proposal::PartyInvite,via:None},Act::Equip {item:ItemId(0)},Act::Buy {vendor:VendorId(0),item:ItemKindId(0),qty:1}] {assert!(routine(&act),"{act:?}");}
+    for act in [Act::LeaveParty,Act::AttackPlayer {target:to,situation:a2_protocol::AttackSituation::Evil},Act::Reply {message:MessageId(0),accept:true},Act::Propose {to,proposal:Proposal::Friend,via:None},Act::Propose {to,proposal:Proposal::Membership,via:None},Act::LeaveGroup {reason:a2_protocol::GroupLeaveReason::Cost}] {assert!(!routine(&act),"{act:?}");}
+}
+#[test]
+fn a_save_that_is_not_a_whole_game_of_this_format_is_refused() {
+    let play=Play::new(world(51),PlayerId(0)).unwrap();let (content,battle,saved)=(&play.world().content,&play.world().battle,play.save());
+    let refused=|bytes:&[u8]|Play::restore(content,battle,bytes).err().expect("refused");
+    assert!(refused(&saved[..6]).contains("truncated"));
+    let mut other=saved.clone();other[0]=b'X';assert!(refused(&other).contains("not a saved game"));
+    let mut later=saved.clone();later[4]=99;assert!(refused(&later).contains("format 99"));
+    refused(&saved[..saved.len()/2]);
+    let mut loose=play.clone();loose.world.players[0].controller=a2_sim::Controller::Heuristic;assert!(refused(&loose.save()).contains("does not control"));
+    assert_eq!(Play::restore(content,battle,&saved).unwrap().digest(),play.digest());
+}
