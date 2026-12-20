@@ -4,11 +4,11 @@ aincrad2 is the active Rust implementation of a headless-first offline
 single-player JRPG: one human participant and 9,999 autonomous adventurers
 across 100 floors. Aincrad3 is paused while Goose develops.
 
-**Now:** execute the reorientation in [roadmap](docs/roadmap.md#status).
-The old 35-floor hillclimb is paused and its queue is historical evidence.
-Scope cleanup (C0) is complete. Natural progression, mobile-oriented performance, the
-player contract and E2E playthroughs run in parallel; do not gate the player contract
-on a full natural clear.
+**Now:** "resume the roadmap" means read [roadmap status](docs/roadmap.md#status) and work its
+[queue](docs/roadmap.md#queue) from the first open item, toward its [goals](docs/roadmap.md#goals), within its
+[limits](docs/roadmap.md#limits). The principal campaign is simulation speed and predictive, cheaper experiments;
+natural progression uses them. The old 35-floor hillclimb is paused and its queue is historical evidence. Do not
+gate the player contract on a full natural clear.
 Keep routine runs headless. Use `batch --progression-screen` for progression and
 `world --no-history` for saved diagnostics. Preserve the existing world/history
 HTML renderer and its explicit saved-run export for the owner's personal use;
@@ -22,7 +22,7 @@ One integrator owns shared interfaces, workspace and integration. Use disjoint
 worktrees, small tested merges and finite resource budgets. The owner authorizes
 ordinary implementation and experiment choices within the new roadmap; no separate
 owner approval for each probe. Do not dispatch the old campaign, loosen final targets,
-reopen unchanged rejected mechanisms or launch unbounded runs. Use the existing
+reopen unchanged rejected mechanisms for production or launch unbounded runs. Use the existing
 tooling; no new orchestration or formal-proof infrastructure. Record exact identities,
 failed checks and meaningful outcomes, not progress bureaucracy.
 
