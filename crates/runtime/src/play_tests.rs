@@ -1,4 +1,9 @@
 use super::*;
+use a2_protocol::BeliefSource;
+use crate::news::News;
+use crate::offers::{Sight,offers};
+
+fn seen(view:&Observation,content:&Content,now:SimTime)->Vec<Offer> {offers(&Sight {view,content,now,underway:None,heed:Heed::Known,name:&|id|id.0.to_string(),tend:&|_,_|None})}
 
 fn world(seed:u64)->World {
     let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
@@ -8,7 +13,7 @@ fn world(seed:u64)->World {
 }
 fn settle(play:&mut Play)->Progress {
     let mut whole=play.advance(1_000_000).unwrap();
-    while whole.stop==Stop::Working {let more=play.advance(1_000_000).unwrap();whole.steps.extend(more.steps);whole.to=more.to;whole.stop=more.stop;}
+    while whole.stop==Stop::Working {whole.extend(play.advance(1_000_000).unwrap());}
     whole
 }
 /// Takes the first offer whose key starts with `key` and plays it out.
@@ -51,14 +56,14 @@ fn a_night_in_the_labyrinth_is_offered_as_a_camp() {
     let label=|kind:a2_content::LocationKind|{
         let mut world=world(51);
         world.players[0].body.location=world.content.locations.iter().find(|place|place.kind==kind).unwrap().id;
-        Play::new(world,PlayerId(0)).unwrap().decision().unwrap().offers.into_iter().find(|offer|offer.key=="rest").unwrap().label
+        Play::new(world,PlayerId(0)).unwrap().decision().unwrap().offers.into_iter().find(|offer|offer.key=="rest").map(|offer|offer.label)
     };
-    assert_eq!(label(a2_content::LocationKind::Labyrinth),"camp here six hours");
-    assert_eq!(label(a2_content::LocationKind::Field),"rest six hours");
+    assert_eq!(label(a2_content::LocationKind::Labyrinth).as_deref(),Some("camp here six hours"));
+    assert_eq!(label(a2_content::LocationKind::Field),None,"nobody lies down in the open");
 }
 #[test]
 fn news_is_what_reached_the_person_and_offers_the_raids_called_beside_them() {
-    use crate::news::{News,news};
+    use crate::news::news;
     use a2_content::runtime::FactName;
     let play=Play::new(world(51),PlayerId(0)).unwrap();let content=&play.world().content;let mut view=play.observe();
     let order=content.runtime.boss_order();let caller=view.here.players.first().expect("someone stands by").player;let now=play.now();
@@ -72,10 +77,10 @@ fn news_is_what_reached_the_person_and_offers_the_raids_called_beside_them() {
     assert!(matches!(&heard[0],News::Front {fallen:Some((boss,hearing)),standing:Some(next)} if *boss==order[1]&&*next==order[2]&&hearing.confidence==800&&hearing.source==(BeliefSource::Told {source:caller})),"{heard:?}");
     let raids:Vec<_>=heard.iter().filter_map(|news|if let News::Raid {boss,at,starts,..}=news {Some((*boss,*at,*starts))} else {None}).collect();
     assert_eq!(raids,[(order[2],Some(here),starts)],"a raid on a fallen boss and one already gathered are no news");
-    let offered=offers(&view,content,now,&|id|id.0.to_string());
+    let offered=seen(&view,content,now);
     let joins:Vec<_>=offered.iter().filter(|offer|offer.key.starts_with("join-raid:")).collect();
     assert_eq!(joins.len(),1);assert!(matches!(&joins[0].intent,Intent::Do {turn} if turn.acts==[Act::Propose {to:caller,proposal:Proposal::RaidSignup {boss:order[2]},via:None}]));
-    view.here.players.clear();assert!(!offers(&view,content,now,&|id|id.0.to_string()).iter().any(|offer|offer.key.starts_with("join-raid:")),"a caller out of reach cannot be asked");
+    view.here.players.clear();assert!(!seen(&view,content,now).iter().any(|offer|offer.key.starts_with("join-raid:")),"a caller out of reach cannot be asked");
 }
 #[test]
 fn a_refused_turn_costs_no_time_and_says_why() {
@@ -88,20 +93,72 @@ fn a_refused_turn_costs_no_time_and_says_why() {
 #[test]
 fn an_expedition_plays_the_same_saved_batched_or_replayed() {
     let start=Play::new(world(51),PlayerId(0)).unwrap();let mut play=start.clone();let mut steps=Vec::new();
-    let town=play.observe().here.location;let company=|play:&Play|play.observe().me.party.map_or(1,|party|party.members.len());
+    let company=|play:&Play|play.observe().me.party.map_or(1,|party|party.members.len());
     for person in start.decision().unwrap().offers.iter().filter(|offer|offer.key.starts_with("invite:")) {
         let Some(asked)=take(&mut play,&person.key) else {continue;};steps.extend(asked.steps);
         steps.extend(take(&mut play,"wait").unwrap().steps);
         if company(&play)>1 {break;}
     }
     assert!(company(&play)>1,"someone agrees to come");
-    for key in ["buy:","travel:","hunt","hunt","hunt"] {steps.extend(take(&mut play,key).unwrap_or_else(||panic!("{key} is offered: {:?}",play.decision())).steps);}
-    let spent=play.observe().me.col;
-    steps.extend(take(&mut play,&format!("travel:{}",town.0)).unwrap().steps);steps.extend(take(&mut play,"rest").unwrap().steps);
-    assert_eq!(play.observe().here.location,town,"{spent}");
+    let mut progress=take(&mut play,"hunt-at:").expect("known ground is offered");let mut stops=vec![progress.stop.clone()];
+    while progress.stop!=Stop::Home {
+        assert!(stops.len()<40&&play.ending().is_none(),"{stops:?}");
+        steps.extend(progress.steps);
+        assert!(matches!(play.decision().unwrap().underway,Some(Underway {aim:Aim::Expedition {..},..})),"{stops:?}");
+        progress=take(&mut play,if stops.len()>12 {"turn-back"} else {"resume"}).expect("an interrupted expedition can go on or turn back");
+        stops.push(progress.stop.clone());
+    }
+    steps.extend(progress.steps);
+    assert!(play.world().content.locations[play.observe().here.location.index()].safe);
     assert!(steps.iter().filter_map(|step|step.outcome.as_ref()).any(|outcome|outcome.encounters_won>0&&outcome.xp>0));
+    let decision=play.decision().unwrap();assert_eq!(decision.underway,None);assert!(!decision.offers.iter().any(|offer|offer.key=="resume"));
+    assert_eq!(play.choose(decision.revision,Intent::Resume),Err(Refusal::NothingUnderway));
     let (retold,again)=replay(start,play.choices());
     assert_eq!((retold,again.digest()),(steps.len(),play.digest()));
+}
+#[test]
+fn an_answer_goes_on_with_what_it_interrupted() {
+    let mut play=Play::new(world(51),PlayerId(0)).unwrap();take(&mut play,"heed:anyone").unwrap();
+    let goals:Vec<_>=play.world().content.goals.iter().map(|goal|goal.id).collect();
+    for goal in goals.into_iter().cycle().take(60) {
+        let revision=play.decision().unwrap().revision;play.choose(revision,Intent::Pursue {goal,hours:48,spend:0}).unwrap();
+        let Stop::Proposal {message}=settle(&mut play).stop else {continue;};
+        let decision=play.decision().unwrap();let until=decision.underway.as_ref().expect("the goal is kept").until;
+        play.choose(decision.revision,Intent::Answer {message,accept:false}).unwrap();
+        let progress=settle(&mut play);
+        assert!(progress.steps.len()>1||progress.stop!=Stop::Completed,"{progress:?}");
+        assert!(!play.observe().inbox.iter().any(|held|held.id==message));
+        if let Some(underway)=play.decision().unwrap().underway {assert_eq!(underway.until,until,"an answer buys no more time");}
+        return;
+    }
+    panic!("no one proposed anything");
+}
+#[test]
+fn only_those_heeded_interrupt() {
+    let play=Play::new(world(51),PlayerId(0)).unwrap();let mut view=play.observe();
+    let from=view.here.players[0].player;
+    let message=a2_protocol::InboxMessage {id:MessageId(9),from,content:MessageContent::Proposal(Proposal::Friend),time:play.now(),via:None,appeal:0};
+    view.relationships.retain(|known|known.player!=from);
+    assert_eq!([Heed::Anyone,Heed::Known,Heed::Nobody].map(|heed|asks(&view,heed,&message)),[true,false,false]);
+    view.me.party=Some(a2_protocol::PartyStatus {id:PartyId(0),suspended:false,leader:from,members:vec![from,view.me.id],next_action:None});
+    assert_eq!([Heed::Anyone,Heed::Known,Heed::Nobody].map(|heed|asks(&view,heed,&message)),[true,true,false]);
+}
+#[test]
+fn someone_led_may_only_follow_wait_or_part() {
+    let play=Play::new(world(51),PlayerId(0)).unwrap();let mut view=play.observe();let leader=view.here.players[0].player;
+    view.me.party=Some(a2_protocol::PartyStatus {id:PartyId(0),suspended:false,leader,members:vec![leader,view.me.id],next_action:None});
+    let offers=seen(&view,&play.world().content,play.now());
+    for key in ["follow","leave-party","wait"] {assert!(offers.iter().any(|offer|offer.key==key&&offer.blocked.is_none()),"{key}");}
+    for offer in offers.iter().filter(|offer|["travel:","hunt","search-at:","explore","rest","pursue:","treat:","forage"].iter().any(|key|offer.key.starts_with(key))) {assert!(offer.blocked.is_some(),"{}",offer.key);}
+}
+#[test]
+fn what_the_person_cannot_know_changes_no_offer() {
+    let play=Play::new(world(51),PlayerId(0)).unwrap();let held=(play.decision().unwrap(),play.news());
+    let near:Vec<_>=play.observe().here.players.iter().map(|seen|seen.player).collect();
+    let mut other=play.clone();let mut touched=0;
+    for person in &mut other.world.players {if person.id!=PlayerId(0)&&!near.contains(&person.id) {person.body.hp=1;person.body.level=1;touched+=1;}}
+    for boss in &mut other.world.bosses {boss.hp=1;}
+    assert!(touched>0);assert_eq!((other.decision().unwrap(),other.news()),held);
 }
 #[test]
 fn a_fight_met_while_foraging_waits_for_its_fighters_own_moves() {
@@ -123,6 +180,8 @@ fn every_pursuit_ends_in_a_decision_within_its_bounds() {
         play.choose(0,Intent::Pursue {goal:definition.id,hours:24,spend:0}).unwrap();
         let progress=settle(&mut play);
         assert!(progress.steps.len()<500,"{}",definition.name);
+        let mut still=std::collections::BTreeMap::<_,u32>::new();for step in &progress.steps {*still.entry(step.at).or_default()+=1;}
+        assert!(still.values().all(|turns|*turns<=u32::from(MAX_IDLE_TURNS)+1),"{}: {still:?}",definition.name);
         assert!(play.ending().is_some()||play.decision().is_ok(),"{}: {:?}",definition.name,progress.stop);
         assert!(play.observe().me.col>=col.saturating_sub(100),"{}: spending nothing was asked: {progress:?}",definition.name);
     }

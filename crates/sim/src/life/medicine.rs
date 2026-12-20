@@ -418,7 +418,7 @@ impl World {
     }
     /// Checks that a treatment can begin and says how long it takes: the verb's time,
     /// and less for a practised hand.
-    pub(crate) fn start_treat(&self,actor:PlayerId,patient:PlayerId,care:Care)->Result<u32,Failure> {
+    pub fn start_treat(&self,actor:PlayerId,patient:PlayerId,care:Care)->Result<u32,Failure> {
         let plan=self.care_plan(actor,patient,care)?;
         let verb=self.content.runtime.verb(VerbName::Treat).unwrap_or_else(||panic!("treat requires an authored verb definition"));
         let quicker=1000-i64::from(plan.level)*i64::from(self.content.apothecary.aid_speed);

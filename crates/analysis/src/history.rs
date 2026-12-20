@@ -31,14 +31,6 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
     format!("d{} #{:<6} {} [{}]", event.time.day(), event.id.0, sentence(world,event, &event.reasons), content.chronicle_kinds[event.kind.index()].name)
 }
 
-/// A kind's template as it is told when there are no reasons to give: a plain sentence,
-/// with the colon or the brackets that would have introduced them gone with them.
-pub fn without_reasons(template: &str) -> String {
-    // Most templates give no place for reasons; both wordings below hold the token.
-    if !template.contains("{reasons}") { return template.to_owned(); }
-    template.replace(" ({reasons})", "").replace(": {reasons}", "")
-}
-
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
 pub fn sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
@@ -77,7 +69,7 @@ fn hurt_of<'a>(world: &World, event: &'a ChronicleEvent) -> Option<&'a a2_base::
 /// teller that keeps a guess where a reader can weigh it and not inside the sentence.
 pub fn recorded_sentence(world: &World, event: &ChronicleEvent, reasons: &[a2_protocol::Reason]) -> String {
     let text = words(world, event);
-    if reasons.is_empty() { without_reasons(&text) } else { text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", ")) }
+    if reasons.is_empty() { World::without_reasons(&text) } else { text.replace("{reasons}", &reasons.iter().map(|reason| reason_text(world, reason)).collect::<Vec<_>>().join(", ")) }
 }
 
 /// An event in its words, retold where the record lets it be and with the stumbles of filling a
@@ -151,7 +143,7 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
         ReasonRef::Commitment(id) => said("reason-promise", &[("promise", world.promise_words(*id))]).unwrap_or_else(|| format!("commitment {}", id.0)),
         ReasonRef::Event(id) => match world.chronicle.reader().get(id.index()).filter(|cause| cause.id == *id).cloned() {
             // What led to this is told by the event itself, once: its own reasons are its own to give.
-            Some(cause) => said("reason-cause", &[("cause", without_reasons(&words(world, &cause)).trim_end_matches('.').to_owned())]).unwrap_or_else(|| format!("event {}", id.0)),
+            Some(cause) => said("reason-cause", &[("cause", World::without_reasons(&words(world, &cause)).trim_end_matches('.').to_owned())]).unwrap_or_else(|| format!("event {}", id.0)),
             None => format!("event {}", id.0),
         },
         ReasonRef::Trait(kind) => said("reason-trait", &[("trait", world.content.traits[kind.index()].name.to_lowercase())]).unwrap_or_else(|| world.content.traits[kind.index()].name.clone()),

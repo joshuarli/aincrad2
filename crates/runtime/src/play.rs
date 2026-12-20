@@ -7,12 +7,12 @@ use serde::{Deserialize,Serialize};
 use a2_base::{ids::*,SimTime,time::MINUTES_PER_HOUR};
 use a2_agent::PursuitState;
 use a2_battle::BattlePack;
-use a2_content::{Content,ItemKind,runtime::{FactName,VerbName}};
-use a2_protocol::{Act,Action,ActionOutcome,BeliefSource,Care,Failure,FightMode,MessageContent,MindStatus,Observation,Policy,Proposal,Turn};
+use a2_content::Content;
+use a2_protocol::{Act,Action,ActionOutcome,Failure,FactRef,JournalEntry,MessageContent,MindStatus,Observation,Proposal,Turn};
 use a2_sim::World;
-use crate::news::News;
+pub use crate::offers::{Danger,Domain,Offer};
 
-pub const PLAY_FORMAT:u32=1;
+pub const PLAY_FORMAT:u32=2;
 const MAGIC:[u8;4]=*b"A2PL";
 /// The longest a goal may be pursued before its player is asked again.
 pub const MAX_PURSUIT_HOURS:u16=24*14;
@@ -27,27 +27,33 @@ pub enum Intent {
     Pursue {goal:GoalKindId,hours:u16,spend:u32},
     /// Go where the party's leader goes and fight beside them, within the same kind of limits.
     Follow {hours:u16,spend:u32},
+    /// Pack, go to wild ground and work it, then come back to safety when `hours` have passed.
+    Expedition {to:LocationId,work:Work,hours:u16,spend:u32},
+    /// Go on with what was interrupted, taking things as they now are.
+    Resume,
+    /// Leave off an expedition and make for the nearest safety.
+    TurnBack,
+    /// Answer someone, then go on with what they interrupted.
+    Answer {message:MessageId,accept:bool},
+    /// Say whose proposals may interrupt. The others wait for the next decision.
+    Heed {whom:Heed},
 }
-#[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize,Deserialize)]
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
-pub enum Domain {Combat,Social,Party,Goals,Exploration,Daily,Economy,Gear}
-/// What the person believes of the danger somewhere. Nothing is said of what they do not know.
-#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-#[serde(rename_all="kebab-case")]
-pub enum Danger {Safe,Unknown,Believed {level:i32,confidence:u16,source:BeliefSource}}
-#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Offer {
-    /// Names the same choice at every decision that offers it.
-    pub key:String,
-    pub domain:Domain,
-    pub label:String,
-    pub intent:Intent,
-    pub col:Option<u32>,
-    pub minutes:Option<u32>,
-    pub danger:Option<Danger>,
-    /// Why it cannot be chosen now, when that is plain to the person.
-    pub blocked:Option<String>,
+pub enum Work {
+    /// Hunt until it is time to go home.
+    Hunt,
+    /// Search the place once for its ways, rooms and traps.
+    Search,
+    /// Only get there.
+    Reach,
 }
+#[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum Heed {Anyone,
+    /// Friends, and whoever shares the person's party or guild.
+    Known,
+    Nobody}
 /// Why time stopped.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
@@ -63,9 +69,26 @@ pub enum Stop {
     Proposal {message:MessageId},
     Wounded,
     Shaken,
+    Tired,
     Fight,
+    /// A member of the party on an expedition is hurt.
+    CompanionHurt {who:PlayerId},
+    /// Someone who set out on the expedition is no longer of the party.
+    CompanionLost {who:PlayerId},
+    /// The expedition has reached the ground it was sent to.
+    Arrived,
+    /// The ground has been searched; `found` is what that taught.
+    Searched {found:Vec<FactRef>},
+    /// The person knows no way on toward where they were going.
+    NoWay,
+    /// The expedition is over and they are safe.
+    Home,
+    /// Turn after turn took no time. Nothing more was tried.
+    Stuck,
     /// There is no party to follow any more, or it is now this person's to lead.
     PartyOver,
+    /// Someone else leads the person now, and only following is theirs to do.
+    Led,
     Over {ending:Ending},
     /// The work budget ran out first; `advance` continues.
     Working,
@@ -84,9 +107,30 @@ pub struct Step {
     pub outcome:Option<ActionOutcome>,
 }
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Progress {pub from:SimTime,pub to:SimTime,pub steps:Vec<Step>,pub stop:Stop}
+pub struct Progress {pub from:SimTime,pub to:SimTime,pub steps:Vec<Step>,
+    /// What the person came to know of that happened meanwhile.
+    pub told:Vec<JournalEntry>,
+    pub stop:Stop}
+impl Progress {
+    /// Joins on what `advance` did next.
+    pub fn extend(&mut self,more:Self) {self.steps.extend(more.steps);self.told.extend(more.told);self.to=more.to;self.stop=more.stop;}
+}
+/// What an expedition or pursuit has come to so far.
+#[derive(Clone,Copy,Debug,Default,PartialEq,Eq,Serialize,Deserialize)]
+pub struct Tally {pub fights:u32,pub damage:u32,pub remedies:u32,pub xp:u32,pub col:i64}
+/// Something interrupted or just ended, as it stands.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Decision {pub format:u32,pub revision:u32,pub at:SimTime,pub why:Stop,pub offers:Vec<Offer>}
+pub struct Underway {pub aim:Aim,pub until:SimTime,pub spend_left:u64,pub tally:Tally}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(rename_all="kebab-case")]
+pub enum Aim {Goal(GoalKindId),Follow,Expedition {to:LocationId,work:Work,
+    /// It is on its way back.
+    turned:bool}}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+pub struct Decision {pub format:u32,pub revision:u32,pub at:SimTime,pub why:Stop,pub underway:Option<Underway>,pub heed:Heed,
+    /// Keys of the few offers the moment calls for, most pressing first.
+    pub focus:Vec<String>,
+    pub offers:Vec<Offer>}
 /// A choice that was not taken. Nothing in the world changed.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
@@ -100,17 +144,31 @@ pub enum Refusal {
     InvalidBounds,
     /// A fight waits for a battle move, or a battle move was given outside one.
     FightMismatch,
+    /// There is nothing interrupted to go on with or turn back from.
+    NothingUnderway,
 }
 /// A choice as it was made, enough to play the same game again.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Choice {pub revision:u32,pub intent:Intent}
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-struct Pursuit {goal:Option<GoalKindId>,until:SimTime,allowance:u64,wounds:usize,wounded:bool,shaken:bool}
+struct Pursuit {aim:Aim,until:SimTime,allowance:u64,state:Condition,tally:Tally,searched:bool,
+    /// Turns taken since time last moved, and when that was.
+    idle:(SimTime,u8)}
+/// How the person and their company were when they last chose to go on. Only worse than this stops them again.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-enum Course {Once,Pursuit(Box<Pursuit>)}
+struct Condition {wounds:usize,wounded:bool,shaken:bool,tired:bool,company:Vec<PlayerId>,hurt:Vec<PlayerId>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-struct State {actor:PlayerId,plan:Option<(GoalKindId,MindStatus)>,revision:u32,why:Stop,course:Option<Course>,open:Option<Step>,noticed:BTreeSet<MessageId>,log:Vec<Choice>}
+enum Course {
+    /// One turn. Afterwards whatever it interrupted goes on if `resume`.
+    Once {resume:bool},
+    Pursuit(Box<Pursuit>)}
+/// Turns a pursuit may take without time passing before it is called stuck.
+const MAX_IDLE_TURNS:u8=24;
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+struct State {actor:PlayerId,plan:Option<(GoalKindId,MindStatus)>,revision:u32,why:Stop,course:Option<Course>,held:Option<Box<Pursuit>>,heed:Heed,open:Option<Step>,noticed:BTreeSet<MessageId>,
+    /// Events on record when the person was last told of them.
+    heard:usize,log:Vec<Choice>}
 #[derive(Clone,Debug)]
 pub struct Play {world:World,state:State}
 
@@ -118,8 +176,9 @@ impl Play {
     /// Gives `actor` to a player. The person, their body and their standing stay as the world made them.
     pub fn new(mut world:World,actor:PlayerId)->Result<Self,String> {
         world.setup_external(actor,0)?;
-        let mut play=Self {state:State {actor,plan:None,revision:0,why:Stop::Begun,course:None,open:None,noticed:BTreeSet::new(),log:Vec::new()},world};
+        let mut play=Self {state:State {actor,plan:None,revision:0,why:Stop::Begun,course:None,held:None,heed:Heed::Known,open:None,noticed:BTreeSet::new(),heard:0,log:Vec::new()},world};
         while play.world.pending_decision().is_none()&&play.ending().is_none() {play.pass(100_000)?;}
+        play.state.heard=play.world.chronicle.len();
         Ok(play)
     }
     /// Gives a game taken up from a save the words its journal is told in, which a save leaves out.
@@ -144,7 +203,11 @@ impl Play {
     pub fn decision(&self)->Result<Decision,Refusal> {
         if let Some(ending)=self.ending() {return Err(Refusal::Over {ending});}
         if self.state.course.is_some() {return Err(Refusal::Busy);}
-        Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),offers:offers(&self.observe(),&self.world.content,self.now(),&|id|self.world.player_name(id).to_owned())})
+        let actor=self.state.actor;let view=self.observe();
+        let underway=self.state.held.as_ref().map(|held|Underway {aim:held.aim.clone(),until:held.until,spend_left:held.allowance.saturating_sub(self.debits()),tally:held.tally});
+        let sight=crate::offers::Sight {view:&view,content:&self.world.content,now:self.now(),underway:underway.as_ref(),heed:self.state.heed,name:&|id|self.world.player_name(id).to_owned(),tend:&|patient,care|self.world.start_treat(actor,patient,care).ok()};
+        let offers=crate::offers::offers(&sight);let focus=crate::offers::focus(&sight,&self.state.why,&offers);
+        Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),underway,heed:self.state.heed,focus,offers})
     }
     /// Takes one of the open decision's offers by its key.
     pub fn take(&mut self,revision:u32,key:&str)->Result<(),Refusal> {
@@ -162,29 +225,43 @@ impl Play {
         let view=self.observe();
         let moves=matches!(&intent,Intent::Do {turn} if matches!(turn.action,Action::BattleMove {..}));
         if moves!=view.battle.is_some() {return Err(Refusal::FightMismatch);}
-        let bounded=match &intent {
-            Intent::Do {..}=>None,
+        let course=match &intent {
+            Intent::Do {..}=>Course::Once {resume:moves},
+            Intent::Answer {..}=>Course::Once {resume:true},
+            Intent::Heed {..}=>Course::Once {resume:false},
             Intent::Pursue {goal,hours,spend}=>{
                 let content=&self.world.content;
                 if goal.index()>=content.goals.len()||content.is_retired(*goal) {return Err(Refusal::InvalidBounds);}
-                Some((Some(*goal),*hours,*spend))
+                self.pursuit(&view,Aim::Goal(*goal),*hours,*spend)?
             }
-            Intent::Follow {hours,spend}=>Some((None,*hours,*spend)),
-        };
-        let course=match bounded {
-            None=>Course::Once,
-            Some((_,hours,_)) if hours==0||hours>MAX_PURSUIT_HOURS=>return Err(Refusal::InvalidBounds),
-            Some((goal,hours,spend))=>{
-                let until=later(self.now(),u32::from(hours)*MINUTES_PER_HOUR);
-                Course::Pursuit(Box::new(Pursuit {goal,until,allowance:self.debits().saturating_add(u64::from(spend)),wounds:view.me.injuries.len(),wounded:badly_hurt(&view),shaken:shaken(&view)}))
+            Intent::Follow {hours,spend}=>self.pursuit(&view,Aim::Follow,*hours,*spend)?,
+            Intent::Expedition {to,work,hours,spend}=>{
+                let content=&self.world.content;
+                if to.index()>=content.locations.len()||content.is_retired(*to)||content.locations[to.index()].safe {return Err(Refusal::InvalidBounds);}
+                self.pursuit(&view,Aim::Expedition {to:*to,work:*work,turned:false},*hours,*spend)?
+            }
+            Intent::Resume|Intent::TurnBack=>{
+                let mut held=self.state.held.clone().ok_or(Refusal::NothingUnderway)?;
+                if intent==Intent::TurnBack {let Aim::Expedition {turned,..}=&mut held.aim else {return Err(Refusal::NothingUnderway);};*turned=true;}
+                held.state=condition(&view,&self.world.content);held.idle=(self.now(),0);Course::Pursuit(held)
             }
         };
+        if matches!(course,Course::Pursuit(_)) {self.state.held=None;}
         self.state.noticed=view.inbox.iter().map(|message|message.id).collect();
         self.state.log.push(Choice {revision,intent:intent.clone()});
         self.state.revision=self.state.revision.checked_add(1).expect("decision revision fits");
         self.state.course=Some(course);
-        if let Intent::Do {turn}=intent {self.send(None,turn);}
+        match intent {
+            Intent::Do {turn}=>self.send(None,turn),
+            Intent::Answer {message,accept}=>self.send(None,Turn {acts:vec![Act::Reply {message,accept}],action:Action::Wait {minutes:1}}),
+            Intent::Heed {whom}=>self.state.heed=whom,
+            _=>{},
+        }
         Ok(())
+    }
+    fn pursuit(&self,view:&Observation,aim:Aim,hours:u16,spend:u32)->Result<Course,Refusal> {
+        if hours==0||hours>MAX_PURSUIT_HOURS {return Err(Refusal::InvalidBounds);}
+        Ok(Course::Pursuit(Box::new(Pursuit {aim,until:later(self.now(),u32::from(hours)*MINUTES_PER_HOUR),allowance:self.debits().saturating_add(u64::from(spend)),state:condition(view,&self.world.content),tally:Tally::default(),searched:false,idle:(self.now(),0)})))
     }
     /// Lets time pass until the person must decide again or `budget` units of work are done.
     /// Everyone else lives through the same time.
@@ -198,8 +275,12 @@ impl Play {
             }else if left==0 {break Stop::Working;}
             else {left=left.saturating_sub(self.pass(left.min(10_000))?);}
         };
-        if stop!=Stop::Working {self.state.course=None;self.state.why=stop.clone();}
-        Ok(Progress {from,to:self.now(),steps,stop})
+        if stop!=Stop::Working {
+            if let Some(Course::Pursuit(held))=self.state.course.take()&&kept(&held.aim,&stop) {self.state.held=Some(held);}
+            self.state.why=stop.clone();
+        }
+        let told=self.world.journal_from(self.state.actor,self.state.heard);self.state.heard=self.world.chronicle.len();
+        Ok(Progress {from,to:self.now(),steps,told,stop})
     }
     /// With no last minute to reach, the world stops by itself at the person's next decision or their death.
     fn pass(&mut self,budget:u32)->Result<u32,String> {
@@ -207,37 +288,89 @@ impl Play {
     }
     /// Closes the step just finished and, in a pursuit, takes the next one.
     fn next_step(&mut self,steps:&mut Vec<Step>)->Option<Stop> {
-        let failure=self.state.open.as_ref().and_then(|step|step.failure.clone().or_else(||(step.act_failures.len()==step.turn.acts.len()).then(||step.act_failures.first().map(|(_,failure)|failure.clone())).flatten()));
+        let open=self.state.open.as_ref();let failure=open.and_then(|step|step.failure.clone());
+        let undone=open.and_then(|step|(step.act_failures.len()==step.turn.acts.len()).then(||step.act_failures.first().map(|(_,failure)|failure.clone())).flatten());
         self.close(steps);
         let view=self.observe();
-        if view.battle.is_some() {return Some(Stop::Fight);}
-        let Some(Course::Pursuit(pursuit))=&self.state.course else {return Some(failure.map_or(Stop::Completed,|failure|Stop::Refused {failure}));};
-        if let Some(message)=view.inbox.iter().find(|message|asks(&view,&message.content)&&!self.state.noticed.contains(&message.id)) {return Some(Stop::Proposal {message:message.id});}
-        if view.me.injuries.len()>pursuit.wounds||badly_hurt(&view)&&!pursuit.wounded {return Some(Stop::Wounded);}
-        if shaken(&view)&&!pursuit.shaken {return Some(Stop::Shaken);}
-        if self.now()>=pursuit.until {return Some(Stop::TimeUp);}
-        let debits=self.debits();
-        if debits>pursuit.allowance {return Some(Stop::SpendLimit);}
-        let Some(goal)=pursuit.goal else {
-            if view.me.party.as_ref().is_none_or(|party|party.leader==view.me.id) {return Some(Stop::PartyOver);}
-            let minutes=self.world.content.tuning.max_episode_minutes;
-            self.send(None,Turn {acts:Vec::new(),action:Action::Wait {minutes}});return None;
-        };
-        let step=a2_agent::pursue(&view,&self.world.content,goal,self.state.plan.as_ref().filter(|(held,_)|*held==goal).map(|(_,mind)|mind));
-        if step.state!=PursuitState::Underway {self.state.plan=None;}
-        match step.state {PursuitState::Achieved=>return Some(Stop::Achieved),PursuitState::Abandoned=>return Some(Stop::Abandoned),PursuitState::Underway=>{}}
-        let mut turn=step.turn;turn.acts.retain(routine);
-        let left=pursuit.allowance-debits;
-        if asking_price(&view,&turn)>left {
-            turn.acts.retain(|act|asking_price(&view,&Turn {acts:vec![act.clone()],action:Action::Explore})==0);
-            if asking_price(&view,&turn)>left||turn.acts.is_empty()&&matches!(turn.action,Action::Wait {..}) {return Some(Stop::SpendLimit);}
+        if view.battle.is_some() {
+            if let Some(Course::Pursuit(held))=self.state.course.take() {self.state.held=Some(held);}
+            return Some(Stop::Fight);
         }
-        self.state.plan=Some((goal,step.mind));
-        self.send(step.method,turn);None
+        if let Some(Course::Once {resume})=self.state.course {
+            if let Some(failure)=failure.or(undone) {return Some(Stop::Refused {failure});}
+            let Some(held)=self.state.held.take_if(|_|resume) else {return Some(Stop::Completed);};
+            self.state.course=Some(Course::Pursuit(held));
+            return self.go_on(&view,None);
+        }
+        self.go_on(&view,failure)
+    }
+    /// Takes a pursuit's next turn, or says why it stops here.
+    fn go_on(&mut self,view:&Observation,failure:Option<Failure>)->Option<Stop> {
+        let now=self.now();let debits=self.debits();
+        let Some(Course::Pursuit(pursuit))=&mut self.state.course else {unreachable!("only a pursuit goes on")};
+        pursuit.idle=if pursuit.idle.0==now {(now,pursuit.idle.1+1)} else {(now,0)};
+        if pursuit.idle.1>MAX_IDLE_TURNS {return Some(Stop::Stuck);}
+        let content=&self.world.content;let expedition=matches!(pursuit.aim,Aim::Expedition {..});
+        if let Some(message)=view.inbox.iter().find(|message|!self.state.noticed.contains(&message.id)&&asks(view,self.state.heed,message)) {return Some(Stop::Proposal {message:message.id});}
+        let (was,is)=(&pursuit.state,condition(view,content));
+        if is.wounds>was.wounds||is.wounded&&!was.wounded {return Some(Stop::Wounded);}
+        if is.shaken&&!was.shaken {return Some(Stop::Shaken);}
+        if expedition {
+            if let Some(who)=was.company.iter().find(|who|!is.company.contains(who)) {return Some(Stop::CompanionLost {who:*who});}
+            if let Some(who)=is.hurt.iter().find(|who|!was.hurt.contains(who)) {return Some(Stop::CompanionHurt {who:*who});}
+            if is.tired&&!was.tired&&!content.locations[view.here.location.index()].safe {return Some(Stop::Tired);}
+            if let Some(failure)=failure {return Some(Stop::Refused {failure});}
+        }else if now>=pursuit.until {return Some(Stop::TimeUp);}
+        if debits>pursuit.allowance {return Some(Stop::SpendLimit);}
+        let left=pursuit.allowance-debits;
+        let led=crate::offers::led(view);
+        if led&&pursuit.aim!=Aim::Follow {return Some(Stop::Led);}
+        let (method,mut turn)=match &mut pursuit.aim {
+            Aim::Follow=>{
+                if !led {return Some(Stop::PartyOver);}
+                (None,Turn {acts:Vec::new(),action:Action::Wait {minutes:content.tuning.max_episode_minutes}})
+            }
+            Aim::Expedition {to,work,turned}=>{
+                *turned|=now>=pursuit.until;
+                let here=view.here.location;let safe=content.locations[here.index()].safe;
+                if *turned&&safe {return Some(Stop::Home);}
+                if !*turned&&here==*to {
+                    let searched=std::mem::take(&mut pursuit.searched);
+                    match work {
+                        Work::Hunt=>(None,Turn {acts:Vec::new(),action:Action::Hunt {hours:crate::offers::hunt_hours(content)}}),
+                        Work::Search if searched=>return Some(Stop::Searched {found:view.last_outcome.iter().flat_map(|outcome|&outcome.learned).map(|learned|learned.fact.clone()).collect()}),
+                        Work::Search=>(None,Turn {acts:Vec::new(),action:Action::Explore}),
+                        Work::Reach=>return Some(Stop::Arrived),
+                    }
+                }else {
+                    let step=if *turned {a2_agent::safety_step(view,content)} else {a2_agent::wild_ground(view,content).into_iter().find(|ground|ground.place==*to).map(|ground|ground.step)};
+                    let Some(step)=step else {return Some(Stop::NoWay);};
+                    (None,Turn {acts:if safe&&!*turned {a2_agent::pack_for(view,content,step)} else {Vec::new()},action:Action::Travel {to:step}})
+                }
+            }
+            Aim::Goal(goal)=>{
+                let goal=*goal;
+                let step=a2_agent::pursue(view,content,goal,self.state.plan.as_ref().filter(|(held,_)|*held==goal).map(|(_,mind)|mind));
+                self.state.plan=(step.state==PursuitState::Underway).then_some((goal,step.mind));
+                match step.state {PursuitState::Achieved=>return Some(Stop::Achieved),PursuitState::Abandoned=>return Some(Stop::Abandoned),PursuitState::Underway=>(step.method,step.turn)}
+            }
+        };
+        turn.acts.retain(routine);
+        if asking_price(view,&turn)>left {
+            turn.acts.retain(|act|asking_price(view,&Turn {acts:vec![act.clone()],action:Action::Explore})==0);
+            if asking_price(view,&turn)>left||turn.acts.is_empty()&&matches!(turn.action,Action::Wait {..}) {return Some(Stop::SpendLimit);}
+        }
+        self.send(method,turn);None
     }
     fn close(&mut self,steps:&mut Vec<Step>) {
         if let Some(mut step)=self.state.open.take() {
             if step.failure.is_none() {step.outcome=self.observe().last_outcome;}
+            if let (Some(Course::Pursuit(pursuit)),Some(outcome))=(&mut self.state.course,&step.outcome) {
+                let tally=&mut pursuit.tally;
+                tally.fights=tally.fights.saturating_add(u32::from(outcome.encounters_won));tally.damage=tally.damage.saturating_add(outcome.damage_taken);
+                tally.remedies=tally.remedies.saturating_add(u32::from(outcome.remedies_used));tally.xp=tally.xp.saturating_add(outcome.xp);tally.col+=i64::from(outcome.col);
+                pursuit.searched=outcome.action==Action::Explore;
+            }
             steps.push(step);
         }
     }
@@ -267,9 +400,32 @@ impl Play {
 
 fn later(at:SimTime,minutes:u32)->SimTime {at.plus_minutes(minutes)}
 fn badly_hurt(view:&Observation)->bool {u64::from(view.me.hp)*1000<u64::from(view.me.hp_max)*u64::try_from(view.me.policy.retreat_below.get()).expect("a share is not negative")}
-/// Whether a message wants an answer soon enough to stop for. An invitation to a second party does not.
-fn asks(view:&Observation,content:&MessageContent)->bool {matches!(content,MessageContent::Proposal(proposal) if *proposal!=Proposal::PartyInvite||view.me.party.as_ref().is_none_or(|party|party.members.len()<2))}
+/// Whether a proposal may interrupt. An invitation to a second party never does.
+fn asks(view:&Observation,heed:Heed,message:&a2_protocol::InboxMessage)->bool {
+    let MessageContent::Proposal(proposal)=&message.content else {return false;};
+    if *proposal==Proposal::PartyInvite&&view.me.party.as_ref().is_some_and(|party|party.members.len()>1) {return false;}
+    let from=message.from;
+    match heed {
+        Heed::Anyone=>true,Heed::Nobody=>false,
+        Heed::Known=>view.me.party.as_ref().is_some_and(|party|party.members.contains(&from))
+            ||view.relationships.iter().any(|known|known.player==from&&known.friend)
+            ||view.here.players.iter().any(|seen|seen.player==from&&seen.group.is_some()&&seen.group==view.me.group.as_ref().map(|group|group.group)),
+    }
+}
 fn shaken(view:&Observation)->bool {view.me.stress>=view.me.stress_shaken}
+fn condition(view:&Observation,content:&Content)->Condition {
+    let company:Vec<PlayerId>=view.me.party.as_ref().map_or_else(Vec::new,|party|party.members.iter().copied().filter(|member|*member!=view.me.id).collect());
+    let hurt=view.here.players.iter().filter(|seen|company.contains(&seen.player)&&(seen.hurt.bleeding||seen.hurt.unset)).map(|seen|seen.player).collect();
+    Condition {wounds:view.me.injuries.iter().filter(|wound|wound.severity>1||wound.infected).count(),wounded:badly_hurt(view),shaken:shaken(view),tired:view.me.fatigue>=content.tuning.fatigue_penalty_at.max(1),company,hurt}
+}
+/// Whether what stopped here can still be gone on with. An expedition lasts until it is home.
+fn kept(aim:&Aim,stop:&Stop)->bool {
+    match stop {
+        Stop::Over {..}|Stop::Home|Stop::PartyOver|Stop::Led|Stop::Achieved=>false,
+        Stop::Proposal {..}|Stop::Wounded|Stop::Shaken|Stop::Fight=>true,
+        _=>matches!(aim,Aim::Expedition {..}),
+    }
+}
 /// What a pursuit may do without asking. Promises, quarrels, crimes, partings and the rule of a guild are the player's own.
 fn routine(act:&Act)->bool {
     matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::TakeQuest {..}|Act::TurnIn {..}|Act::Equip {..}|Act::Light {..}|Act::Use {..}|Act::Belt {..}
@@ -292,93 +448,4 @@ fn asking_price(view:&Observation,turn:&Turn)->u64 {
         _=>0,
     }
 }
-/// An instant act with the shortest wait to carry it, so its answer comes at once.
-fn act(act:Act)->Intent {Intent::Do {turn:Turn {acts:vec![act],action:Action::Wait {minutes:1}}}}
-fn action(action:Action)->Intent {Intent::Do {turn:Turn {acts:Vec::new(),action}}}
-fn danger(view:&Observation,content:&Content,place:LocationId)->Danger {
-    if content.locations[place.index()].safe {return Danger::Safe;}
-    content.runtime.fact(FactName::ZoneDanger).and_then(|kind|view.beliefs.iter().find(|belief|belief.fact.kind==kind&&belief.fact.a==u32::from(place.0)))
-        .map_or(Danger::Unknown,|belief|Danger::Believed {level:belief.value,confidence:u16::try_from(belief.confidence.get()).expect("confidence fits"),source:belief.source.clone()})
-}
-/// The choices a person can see from where they stand, most pressing first. `name` is asked only for people in the view.
-pub fn offers(view:&Observation,content:&Content,now:SimTime,name:&dyn Fn(PlayerId)->String)->Vec<Offer> {
-    let mut offers=Vec::new();
-    let mut offer=|key:String,domain,label:String,intent,col:Option<u32>,minutes:Option<u32>,danger:Option<Danger>|{
-        let blocked=col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col));
-        offers.push(Offer {key,domain,label,intent,col,minutes,danger,blocked});
-    };
-    if let Some(battle)=&view.battle {
-        for (index,option) in battle.options.iter().enumerate() {
-            let Ok(option_id)=u32::try_from(index) else {break;};
-            for source in &option.sources {for target in &battle.target_groups[option.target_group as usize] {
-                let who=target.actor.map_or_else(||"self".into(),|actor|actor.to_string());
-                offer(format!("move:{index}:{}:{who}",source.instance),Domain::Combat,format!("{} on {who}",option.ability),action(Action::BattleMove {option:option_id,instance:source.instance,target:target.actor,aim:None}),None,None,None);
-            }}
-        }
-        return offers;
-    }
-    let here=view.here.location;let place=|id:LocationId|content.locations[id.index()].name.as_str();
-    for message in &view.inbox {if let MessageContent::Proposal(proposal)=&message.content {
-        let kind=proposal_words(proposal);
-        for (word,accept) in [("accept",true),("refuse",false)] {
-            offer(format!("{word}:{}",message.id.0),Domain::Social,format!("{word} {kind} from {}",name(message.from)),act(Act::Reply {message:message.id,accept}),None,Some(1),None);
-        }
-    }}
-    for (index,chance) in view.opportunities.iter().enumerate() {
-        offer(format!("chance:{}:{index}",chance.storylet.0),Domain::Social,chance.cast.iter().enumerate().fold(chance.description.clone(),|said,(index,person)|said.replace(&format!("{{p{index}}}"),&name(*person))),act(chance.act.clone()),None,Some(1),None);
-    }
-    for person in &view.here.players {
-        if person.party.is_none()&&view.me.party.as_ref().is_none_or(|party|party.leader==view.me.id) {
-            offer(format!("invite:{}",person.player.0),Domain::Party,format!("invite {} (level {}) to your party",name(person.player),person.level),act(Act::Propose {to:person.player,proposal:Proposal::PartyInvite,via:None}),None,Some(1),None);
-        }
-    }
-    for told in crate::news::news(view,content,now) {if let News::Raid {boss,caller,at,starts,..}=told&&caller!=view.me.id&&view.here.players.iter().any(|person|person.player==caller) {
-        offer(format!("join-raid:{}:{}",boss.0,caller.0),Domain::Party,format!("ask {} for a place in the raid on {}, day {} at {:02}:{:02}{}",name(caller),content.bosses[boss.index()].name,starts.day(),starts.minute_of_day()/60,starts.minute_of_day()%60,at.map_or_else(String::new,|at|format!(" from {}",place(at)))),act(Act::Propose {to:caller,proposal:Proposal::RaidSignup {boss},via:None}),None,Some(1),None);
-    }}
-    if view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id) {offer("follow".into(),Domain::Party,"go with the party for up to a day".into(),Intent::Follow {hours:24,spend:view.me.col/4},None,Some(24*MINUTES_PER_HOUR),None);}
-    if view.me.party.is_some() {offer("leave-party".into(),Domain::Party,"leave the party".into(),act(Act::LeaveParty),None,Some(1),None);}
-    for goal in content.goals.iter().filter(|goal|!content.is_retired(goal.id)) {
-        offer(format!("pursue:{}",goal.name),Domain::Goals,format!("{} for up to a day",goal.name.replace('-'," ")),Intent::Pursue {goal:goal.id,hours:24,spend:view.me.col/2},None,Some(24*MINUTES_PER_HOUR),None);
-    }
-    for route in &view.here.routes {
-        offer(format!("travel:{}",route.to.0),Domain::Exploration,format!("travel to {}",place(route.to)),action(Action::Travel {to:route.to}),(route.fee>0).then_some(route.fee),Some(u32::from(route.minutes)),Some(danger(view,content,route.to)));
-    }
-    let risk=danger(view,content,here);
-    let hunt=content.runtime.verb(VerbName::Hunt).map_or(1,|verb|u8::try_from(content.verbs[verb.index()].max_minutes/60).unwrap_or(u8::MAX).max(1));
-    if risk!=Danger::Safe {
-        offer("hunt".into(),Domain::Combat,format!("hunt here, {} minutes",hunt*60),action(Action::Hunt {hours:hunt}),None,Some(u32::from(hunt)*60),Some(risk.clone()));
-        offer("explore".into(),Domain::Exploration,format!("explore {}",place(here)),action(Action::Explore),None,None,Some(risk));
-    }
-    if let Some((boss,_))=a2_agent::believed_standing_boss(view,content)&&content.bosses[boss.index()].location==here {
-        offer("fight-boss".into(),Domain::Combat,format!("fight {}",content.bosses[boss.index()].name),action(Action::FightBoss),None,None,Some(Danger::Unknown));
-    }
-    for (name,retreat) in [("cautious",600),("steady",400),("bold",200)] {
-        if i32::from(view.me.policy.retreat_below.get())!=retreat {offer(format!("risk:{name}"),Domain::Combat,format!("fight {name}: fall back below {}% health",retreat/10),act(Act::SetPolicy {policy:Policy {retreat_below:a2_base::Permille::new(retreat),..view.me.policy.clone()}}),None,Some(1),None);}
-    }
-    let (word,fights)=if view.me.policy.fights==FightMode::ByHand {("habit",FightMode::Habit)} else {("by-hand",FightMode::ByHand)};
-    offer(format!("fights:{word}"),Domain::Combat,format!("choose fight moves {word}"),act(Act::SetPolicy {policy:Policy {fights,..view.me.policy.clone()}}),None,Some(1),None);
-    if !view.me.injuries.is_empty() {
-        offer("treat:own".into(),Domain::Daily,"tend your wounds".into(),action(Action::Treat {patient:view.me.id,care:Care::Own}),None,None,None);
-        if content.locations[here.index()].safe {offer("treat:town".into(),Domain::Daily,"see the town's healer".into(),action(Action::Treat {patient:view.me.id,care:Care::Town}),None,None,None);}
-    }
-    if let Some(inn)=&view.here.inn {offer("rest:inn".into(),Domain::Daily,"sleep six hours at the inn".into(),action(Action::RestToHeal {hours:6}),Some(inn.fee),Some(360),None);}
-    let camps=content.locations[here.index()].kind==a2_content::LocationKind::Labyrinth;
-    offer("rest".into(),Domain::Daily,if camps {"camp here six hours"} else {"rest six hours"}.into(),action(Action::Rest {hours:6}),None,Some(360),None);
-    offer("wait".into(),Domain::Daily,"wait an hour".into(),action(Action::Wait {minutes:60}),None,Some(60),None);
-    for entry in &view.me.inventory {if let Some(item)=entry.item&&matches!(content.items[entry.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&!view.me.weapon.iter().chain(view.me.armor.iter()).any(|held|held.item==item) {
-        offer(format!("equip:{}",item.0),Domain::Gear,format!("equip {} +{}",content.items[entry.kind.index()].name,entry.plus),act(Act::Equip {item}),None,Some(1),None);
-    }}
-    for vendor in &view.here.vendors {
-        for stock in &vendor.stock {offer(format!("buy:{}:{}",vendor.vendor.0,stock.kind.0),Domain::Economy,format!("buy {}",content.items[stock.kind.index()].name),act(Act::Buy {vendor:vendor.vendor,item:stock.kind,qty:1}),Some(stock.buy_price),Some(1),None);}
-        for quote in &vendor.buyback {offer(format!("sell:{}:{}",vendor.vendor.0,quote.kind.0),Domain::Economy,format!("sell {} for {} col",content.items[quote.kind.index()].name,quote.unit_price),act(Act::Sell {vendor:vendor.vendor,item:quote.kind,qty:1}),None,Some(1),None);}
-    }
-    offers
-}
-fn proposal_words(proposal:&Proposal)->&'static str {match proposal {
-    Proposal::Duel {..}=>"a duel",Proposal::Bribe {..}=>"a bribe",Proposal::Exchange {..}=>"a trade",Proposal::Commission {..}=>"a commission",Proposal::Pay {..}=>"a payment",Proposal::Meet {..}=>"a meeting",
-    Proposal::Escort {..}=>"an escort",Proposal::GuildAttackOrder {..}=>"a guild attack order",Proposal::GuildBacking {..}=>"a call for guild backing",Proposal::GuildPact {..}=>"a guild pact",Proposal::GuildMerger {..}=>"a guild merger",
-    Proposal::GuildOrder {..}=>"a guild order",Proposal::Membership=>"guild membership",Proposal::PartyInvite=>"a party invitation",Proposal::Friend=>"friendship",Proposal::RaidSignup {..}=>"a raid signup",Proposal::Lesson {..}=>"a lesson",
-    Proposal::Apprenticeship {..}=>"an apprenticeship",Proposal::Outing {..}=>"an outing",Proposal::Spar {..}=>"a sparring bout",Proposal::Tenancy {..}=>"a shared home",Proposal::Loan {..}=>"a loan",Proposal::Date {..}=>"a date",
-    Proposal::Marriage {..}=>"marriage",Proposal::Intimacy {..}=>"intimacy",Proposal::Reconcile {..}=>"a reconciliation",Proposal::Meal {..}=>"a meal",
-}}
 #[cfg(test)] #[path="play_tests.rs"] mod tests;

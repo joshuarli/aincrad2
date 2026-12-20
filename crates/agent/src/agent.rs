@@ -323,6 +323,19 @@ fn belief_status(view: &AgentView<'_>, content: &Content, name: FactName, a: u32
 
 
 pub fn safety_step(view:&Observation,content:&Content)->Option<LocationId> {routes::safety_step_view(&AgentView::from_observation(view),content)}
+/// Wild ground a person knows a way to: how far it is, the first step there and how dangerous they believe it.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub struct Ground {pub place:LocationId,pub minutes:u32,pub step:LocationId,pub danger:Option<i32>}
+pub fn wild_ground(view:&Observation,content:&Content)->Vec<Ground> {
+    let view=AgentView::from_observation(view);let view=&Deliberation::new(&view,content);
+    view.known_locations(content).iter().filter(|place|!content.locations[place.index()].safe&&!content.is_retired(**place))
+        .filter_map(|&place|route(view,content,place).map(|(step,minutes)|Ground {place,minutes,step,danger:zone_danger(view,content,place)})).collect()
+}
+/// What a person would buy, hang from their belt and put by before they go out to `to`, by their own habits of packing.
+pub fn pack_for(view:&Observation,content:&Content,to:LocationId)->Vec<Act> {
+    let view=AgentView::from_observation(view);let mut acts=Vec::new();
+    life::pack(&Deliberation::new(&view,content),content,&Action::Travel {to},&mut acts);acts
+}
 pub fn believed_standing_boss(view:&Observation,content:&Content)->Option<(a2_base::ids::BossId,u16)> {
     let view=AgentView::from_observation(view);
     routes::standing_boss(&view,content).map(|boss|(boss.id,routes::level_asked_of(&view,content,boss)))

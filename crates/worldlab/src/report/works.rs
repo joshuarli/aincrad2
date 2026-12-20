@@ -134,7 +134,7 @@ impl<'a> Ctx<'a> {
         if let Some(retelling)=a2_analysis::retelling::retelling(&saved.world,event) {return self.retold_html(&retelling);}
         let Some(sentence)=saved.world.telling.sentence(event.kind) else {return plain();};
         // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
-        let template=a2_sim::World::counted_nouns(&content.chronicle_kinds[event.kind.index()],event,a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event));
+        let template=a2_sim::World::counted_nouns(&content.chronicle_kinds[event.kind.index()],event,a2_sim::World::optional_clauses(&a2_sim::World::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event));
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));
@@ -150,7 +150,7 @@ impl<'a> Ctx<'a> {
     fn retold_html(&self,retelling:&a2_analysis::retelling::Retelling)->String {
         use a2_analysis::retelling::Named;
         // A work is told without why; the reasons a retold sentence would give are left off.
-        let mut out=escape(&a2_analysis::history::without_reasons(&retelling.template));
+        let mut out=escape(&a2_sim::World::without_reasons(&retelling.template));
         for (token,named) in &retelling.tokens {
             let said=match named {
                 Named::People(people)=>{

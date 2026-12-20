@@ -406,18 +406,24 @@ impl World {
         }
         out.push_str(rest);out
     }
-    pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
-        self.chronicle.iter().filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
+    pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {self.journal_from(player,0)}
+    /// What the player knows of the events recorded since there were `from` of them.
+    pub fn journal_from(&self,player:PlayerId,from:usize)->Vec<JournalEntry> {
+        self.chronicle.range(from..).filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
             // A person's reasons are their own: only whoever an event is first of reads them.
             // A reason may point at the event that moved them; the pointer is an index into the whole record,
             // so it is shown only when the reader knows that event.
             let reasons=if event.actors.first()==Some(&player){event.reasons.iter().filter(|reason|match &reason.reference {ReasonRef::Event(cause)=>self.event_known(&self.chronicle[cause.index()],player),_=>true}).cloned().collect()}else{Vec::new()};
-            let text=self.event_words(event).replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
+            let said:Vec<_>=reasons.iter().filter_map(|reason|self.journal_reason(reason)).collect();let words=self.event_words(event);
+            let text=if said.is_empty() {Self::without_reasons(&words)} else {words.replace("{reasons}",&said.join(", "))};
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}: {text}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}
         }).collect()
     }
+    /// A kind's sentence as it is told when there are no reasons to give: the colon or the
+    /// brackets that would have introduced them are gone with them.
+    pub fn without_reasons(sentence:&str)->String {sentence.replace(" ({reasons})","").replace(": {reasons}","")}
     pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
         let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
         self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)
@@ -437,20 +443,21 @@ impl World {
         if let Some(template)=self.telling.template(&offer.description) {offer.description=template.text.clone();}
         offer
     }
-    fn journal_reason(&self,reason:&Reason)->String {
+    /// A reason as its own person reads it. One that only points at another event has no words here.
+    fn journal_reason(&self,reason:&Reason)->Option<String> {
         let description=match &reason.reference {
             ReasonRef::Consideration {name,..}=>name.clone(),
             ReasonRef::Belief(fact)=>format!("belief {}({},{})",fact.kind.0,fact.a,fact.b),
             ReasonRef::Memory {about,slot}=>format!("memory of {} (slot {})",self.player_name(*about),slot),
             ReasonRef::Commitment(id)=>format!("commitment {}",id.0),
-            ReasonRef::Event(id)=>format!("event {}",id.0),
+            ReasonRef::Event(_)=>return None,
             ReasonRef::Trait(kind)=>self.content.traits[kind.index()].name.clone(),
             ReasonRef::Appeal(by)=>format!("how {} put it",self.player_name(*by)),
             ReasonRef::Condition(kind)=>format!("being {}",self.content.conditions[kind.index()].title.to_lowercase()),
             ReasonRef::Impression {impression,about}=>format!("holding {} to be {}",self.player_name(*about),self.content.impressions[impression.index()].says),
             ReasonRef::ExpectedAnswer {of,..}=>format!("how {} had answered them before",self.player_name(*of)),
         };
-        format!("{description} {:+}",reason.weight)
+        Some(format!("{description} {:+}",reason.weight))
     }
 }
 

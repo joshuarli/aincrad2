@@ -10,7 +10,7 @@ use a2_base::{SimTime,ids::*,time::MINUTES_PER_DAY};
 use a2_content::runtime::GoalName;
 use a2_protocol::{BeliefSource,MessageContent,Observation,Proposal};
 use a2_runtime::news::{Hearing,News};
-use a2_runtime::play::{Choice,Decision,Domain,Ending,Intent,Play,Progress,Refusal,Step,Stop};
+use a2_runtime::play::{Aim,Choice,Decision,Domain,Ending,Intent,Play,Progress,Refusal,Step,Stop,Tally,Work};
 use a2_sim::World;
 use crate::{Result,RunOptions,reader};
 
@@ -35,13 +35,16 @@ enum Reply<'a> {
 }
 
 const GOAL_HOURS:u16=24;
+const FIELD_HOURS:u16=12;
+/// Decisions in a row at one instant after which a built-in player is caught in a loop.
+const MAX_STILL:u32=40;
 /// Work done between looks at the clock; its size never shows in the outcome.
 const SLICE:u32=1_000_000;
 
 /// Plays the choice just made out to the next decision.
 pub fn settle(play:&mut Play,slice:u32)->Result<Progress> {
     let mut whole=play.advance(slice)?;
-    while whole.stop==Stop::Working {let more=play.advance(slice)?;whole.steps.extend(more.steps);whole.to=more.to;whole.stop=more.stop;}
+    while whole.stop==Stop::Working {whole.extend(play.advance(slice)?);}
     Ok(whole)
 }
 
@@ -126,6 +129,8 @@ fn converse(play:&mut Play,until:SimTime)->Result<()> {
 const TEXT_HELP:&str="KEY or NUMBER         take an offer
 offers [DOMAIN]       list every offer: combat, social, party, goals, exploration, daily, economy or gear
 pursue GOAL [HOURS] [COL]   work toward a goal, within a time and a spending limit
+hunt PLACE [HOURS] [COL] | search PLACE [HOURS] [COL]   go out to a place you know a way to, and come back
+resume | turn-back    go on with what was interrupted, or leave off an expedition
 look | status | mind | map | relationships | messages | commitments | incidents
 news                  what you have heard of the front, of raids being called and of your dead
 history [DAYS]        what you have lived through
@@ -154,8 +159,8 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
             ["commitments"]=>{part(reader::Inspect::Commitments);continue;}
             ["incidents"]=>{part(reader::Inspect::Incidents);continue;}
             ["news"]=>{println!("{}",heard(&play.news(),play.world()));continue;}
-            ["offers"]=>{println!("{}",listed(&decision,None,usize::MAX));continue;}
-            ["offers",only]=>{match serde_json::from_value::<Domain>((*only).into()) {Ok(only)=>println!("{}",listed(&decision,Some(only),usize::MAX)),Err(_)=>println!("There is no domain {only}; help lists them.")}continue;}
+            ["offers"]=>{println!("{}",listed(&decision,None));continue;}
+            ["offers",only]=>{match serde_json::from_value::<Domain>((*only).into()) {Ok(only)=>println!("{}",listed(&decision,Some(only))),Err(_)=>println!("There is no domain {only}; help lists them.")}continue;}
             ["history",days @ ..]=>{match days.first().map_or(Ok(7),|days|days.parse()) {Ok(days)=>println!("{}",reader::journal(&recent(play,days),play.world())),Err(error)=>println!("days: {error}")}continue;}
             ["save",path]=>{match save(play,Path::new(path)) {Ok(())=>println!("Saved to {path}."),Err(error)=>println!("{error}")}continue;}
             ["pursue",goal,bounds @ ..]=>{
@@ -163,6 +168,13 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
                 let limits=(bounds.first().map_or(Ok(GOAL_HOURS),|hours|hours.parse()),bounds.get(1).map_or(Ok(play.observe().me.col/2),|spend|spend.parse()));
                 let (Ok(hours),Ok(spend))=limits else {println!("pursue GOAL [HOURS] [COL]");continue;};
                 play.choose(decision.revision,Intent::Pursue {goal:definition.id,hours,spend})
+            }
+            [word @ ("hunt"|"search"),place,bounds @ ..]=>{
+                let known=a2_sim::agent::wild_ground(&play.observe(),&play.world().content);
+                let Some(to)=known.iter().map(|ground|ground.place).find(|id|place.parse()==Ok(id.0)||play.world().content.locations[id.index()].name.replace(' ',"-").eq_ignore_ascii_case(place)) else {println!("You know no way to {place}; write its name with hyphens, as offers exploration lists it.");continue;};
+                let limits=(bounds.first().map_or(Ok(FIELD_HOURS),|hours|hours.parse()),bounds.get(1).map_or(Ok(play.observe().me.col/4),|spend|spend.parse()));
+                let (Ok(hours),Ok(spend))=limits else {println!("{word} PLACE [HOURS] [COL]");continue;};
+                play.choose(decision.revision,Intent::Expedition {to,work:if *word=="hunt" {Work::Hunt} else {Work::Search},hours,spend})
             }
             _ if typed.trim_start().starts_with('{')=>match serde_json::from_str::<Intent>(&typed) {Ok(intent)=>play.choose(decision.revision,intent),Err(error)=>{println!("{error}");continue;}},
             [key]=>{
@@ -206,15 +218,19 @@ fn refused(refusal:&Refusal)->String {match refusal {
     Refusal::Busy=>"You are already busy.".into(),Refusal::Over {ending}=>ended(*ending).into(),
     Refusal::UnknownOffer {key}=>format!("{key} is not offered here; offers lists what is, and help lists commands."),
     Refusal::Blocked {reason}=>format!("You cannot: {reason}."),Refusal::InvalidBounds=>"A goal takes between 1 hour and 14 days.".into(),
+    Refusal::NothingUnderway=>"Nothing was interrupted.".into(),
     Refusal::FightMismatch=>"A battle move is for a fight, and a fight takes nothing else.".into(),
 }}
-fn stopped(stop:&Stop)->String {match stop {
+fn stopped(stop:&Stop,world:&World)->String {match stop {
     Stop::Begun=>"Your game begins.".into(),Stop::Completed=>"Done.".into(),Stop::Refused {failure}=>format!("It did not happen: {}.",word(failure).replace('-'," ")),
     Stop::Achieved=>"You have reached your goal.".into(),Stop::Abandoned=>"You see no way on toward that goal now.".into(),Stop::TimeUp=>"The time you gave it is up.".into(),
     Stop::SpendLimit=>"The next step would cost more than you allowed.".into(),Stop::Proposal {..}=>"Someone wants an answer from you.".into(),Stop::Wounded=>"You are hurt.".into(),
-    Stop::Shaken=>"Your nerve is going.".into(),Stop::Fight=>"You are in a fight.".into(),Stop::PartyOver=>"There is no one to follow.".into(),Stop::Over {ending}=>ended(*ending).into(),Stop::Working=>"Time is passing.".into(),
+    Stop::Shaken=>"Your nerve is going.".into(),Stop::Tired=>"You are worn out.".into(),Stop::CompanionHurt {who}=>format!("{} is hurt.",world.player_name(*who)),
+    Stop::CompanionLost {who}=>format!("{} is no longer with you.",world.player_name(*who)),Stop::Arrived=>"You are there.".into(),
+    Stop::Searched {found}=>if found.is_empty() {"You have searched the place and learned nothing new.".into()} else {format!("You have searched the place and learned {} new things.",found.len())},
+    Stop::NoWay=>"You know no way on from here.".into(),Stop::Home=>"You are back in safety.".into(),Stop::Stuck=>"Nothing you try moves things on.".into(),Stop::Led=>"Someone else leads you now.".into(),Stop::Fight=>"You are in a fight.".into(),Stop::PartyOver=>"There is no one to follow.".into(),Stop::Over {ending}=>ended(*ending).into(),Stop::Working=>"Time is passing.".into(),
 }}
-fn deed(step:&Step,world:&World)->String {
+fn deed(step:&Step,times:u32,world:&World)->String {
     let did=match &step.turn.action {a2_protocol::Action::Travel {to}=>world.content.locations.get(to.index()).map_or_else(||"travel".into(),|place|format!("travel to {}",place.name)),other=>word(other).replace('-'," ")};
     let mut said=format!("  {} · ",clock(step.at));
     for (index,act) in step.turn.acts.iter().enumerate() {
@@ -222,58 +238,85 @@ fn deed(step:&Step,world:&World)->String {
         if let Some((_,failure))=step.act_failures.iter().find(|(failed,_)|usize::from(*failed)==index) {said+=&format!(" (refused: {})",word(failure).replace('-'," "));}
         said+=", ";
     }
-    said+=&did;
+    said+=&did;if times>1 {said+=&format!(" ×{times}");}
     if let Some(failure)=&step.failure {said+=&format!(" (refused: {})",word(failure).replace('-'," "));}
     if let Some(outcome)=&step.outcome {
         for (count,unit) in [(i64::from(outcome.encounters_won),"fights won"),(i64::from(outcome.damage_taken),"damage taken"),(i64::from(outcome.xp),"xp"),(i64::from(outcome.col),"col"),(i64::try_from(outcome.loot.len()).expect("loot fits"),"things found")] {if count!=0 {said+=&format!(" · {count} {unit}");}}
     }
     said
 }
+const MOST_TOLD:usize=12;
 fn told(progress:&Progress,world:&World)->String {
-    let mut lines:Vec<String>=progress.steps.iter().map(|step|deed(step,world)).collect();
-    lines.push(stopped(&progress.stop));lines.join("\n")
-}
-fn listed(decision:&Decision,only:Option<Domain>,most:usize)->String {
-    let mut groups:BTreeMap<Domain,Vec<String>>=BTreeMap::new();
-    for (index,offer) in decision.offers.iter().enumerate() {
-        let mut said=format!("  {:>3} {}",index+1,offer.label);
-        if let Some(col)=offer.col {said+=&format!(" · {col} col");}
-        if let Some(minutes)=offer.minutes.filter(|minutes|*minutes>1) {said+=&format!(" · {}h{:02}",minutes/60,minutes%60);}
-        match &offer.danger {None=>{}Some(a2_runtime::play::Danger::Safe)=>said+=" · safe",Some(a2_runtime::play::Danger::Unknown)=>said+=" · danger unknown to you",
-            Some(a2_runtime::play::Danger::Believed {level,confidence,..})=>said+=&format!(" · you believe it suits level {level} ({}% sure)",confidence/10)}
-        if let Some(reason)=&offer.blocked {said+=&format!(" · {reason}");}
-        said+=&format!(" [{}]",offer.key);groups.entry(offer.domain).or_default().push(said);
+    let mut runs:Vec<(Step,u32)>=Vec::new();
+    for step in &progress.steps {
+        if let Some((first,times))=runs.last_mut().filter(|(first,_)|first.turn.action==step.turn.action&&step.turn.acts.is_empty()&&first.failure.is_none()&&step.failure.is_none())&&let (Some(sum),Some(more))=(&mut first.outcome,&step.outcome) {
+            *times+=1;sum.encounters_won=sum.encounters_won.saturating_add(more.encounters_won);sum.damage_taken=sum.damage_taken.saturating_add(more.damage_taken);
+            sum.xp=sum.xp.saturating_add(more.xp);sum.col=sum.col.saturating_add(more.col);sum.loot.extend(more.loot.iter().cloned());
+        }else {runs.push((step.clone(),1));}
     }
-    groups.into_iter().filter(|(domain,_)|only.is_none_or(|only|*domain==only)).map(|(domain,offers)|{
-        let name=word(&domain);let held=offers.len();let mut said=vec![name.clone()];
-        said.extend(offers.into_iter().take(most));if held>most {said.push(format!("      and {} more: offers {name}",held-most));}
-        said.join("\n")
-    }).collect::<Vec<_>>().join("\n")
+    let mut lines:Vec<String>=runs.iter().map(|(step,times)|deed(step,*times,world)).collect();
+    if !progress.told.is_empty() {
+        let skipped=progress.told.len().saturating_sub(MOST_TOLD);
+        if skipped>0 {lines.push(format!("  … {skipped} earlier; history lists them"));}
+        lines.extend(progress.told.iter().skip(skipped).map(|entry|format!("  {} · {}",clock(entry.time),entry.text)));
+    }
+    lines.push(stopped(&progress.stop,world));lines.join("\n")
 }
+fn offered(index:usize,offer:&a2_runtime::play::Offer)->String {
+    let mut said=format!("  {:>3} {}",index+1,offer.label);
+    if let Some(col)=offer.col {said+=&format!(" · {col} col");}
+    if let Some(minutes)=offer.minutes.filter(|minutes|*minutes>1) {said+=&format!(" · {}h{:02}",minutes/60,minutes%60);}
+    match &offer.danger {None=>{}Some(a2_runtime::play::Danger::Safe)=>said+=" · safe",Some(a2_runtime::play::Danger::Unknown)=>said+=" · danger unknown to you",
+        Some(a2_runtime::play::Danger::Believed {level,confidence,worth,..})=>said+=&format!(" · you believe it suits level {level} ({}% sure){}",confidence/10,if *worth==0 {", too easy to teach you anything"} else {""})}
+    if let Some(reason)=&offer.blocked {said+=&format!(" · {reason}");}
+    said+&format!(" [{}]",offer.key)
+}
+fn listed(decision:&Decision,only:Option<Domain>)->String {
+    let mut groups:BTreeMap<Domain,Vec<String>>=BTreeMap::new();
+    for (index,offer) in decision.offers.iter().enumerate() {groups.entry(offer.domain).or_default().push(offered(index,offer));}
+    groups.into_iter().filter(|(domain,_)|only.is_none_or(|only|*domain==only)).map(|(domain,offers)|format!("{}\n{}",word(&domain),offers.join("\n"))).collect::<Vec<_>>().join("\n")
+}
+fn came_to(tally:&Tally)->String {
+    [(i64::from(tally.fights),"fights won"),(i64::from(tally.xp),"xp"),(tally.col,"col"),(i64::from(tally.damage),"damage taken"),(i64::from(tally.remedies),"remedies used")].into_iter().filter(|(count,_)|*count!=0).map(|(count,unit)|format!("{count} {unit}")).collect::<Vec<_>>().join(", ")
+}
+/// Where the person stands and the few choices the moment calls for, with a count of the rest.
 fn scene(play:&Play,decision:&Decision)->String {
-    let view=play.observe();let me=&view.me;
-    format!("\n{} · {} · level {} · health {}/{} · {} col{}\n{}",clock(decision.at),play.world().content.locations[view.here.location.index()].name,me.level,me.hp,me.hp_max,me.col,
-        me.party.as_ref().filter(|party|party.members.len()>1).map_or_else(String::new,|party|format!(" · in a party of {}",party.members.len())),listed(decision,None,6))
+    let view=play.observe();let me=&view.me;let place=|id:LocationId|play.world().content.locations[id.index()].name.clone();
+    let weary=if me.fatigue>=play.world().content.tuning.fatigue_penalty_at {" · worn out"} else if me.fatigue>=play.world().content.household.bedtime_fatigue {" · tired"} else {""};
+    let mut said=format!("\n{} · {} · level {} · health {}/{}{weary} · {} col{}",clock(decision.at),place(view.here.location),me.level,me.hp,me.hp_max,me.col,
+        me.party.as_ref().filter(|party|party.members.len()>1).map_or_else(String::new,|party|format!(" · in a party of {}",party.members.len())));
+    if let Some(underway)=&decision.underway {
+        let what=match &underway.aim {Aim::Goal(goal)=>play.world().content.goals[goal.index()].name.replace('-'," "),Aim::Follow=>"following the party".into(),Aim::Expedition {turned:true,..}=>"on the way home".into(),Aim::Expedition {to,work,..}=>format!("out to {} {}",word(work),place(*to))};
+        said+=&format!("\nInterrupted: {what}, until {}{}",clock(underway.until),Some(came_to(&underway.tally)).filter(|so_far|!so_far.is_empty()).map_or_else(String::new,|so_far|format!(" · so far {so_far}")));
+    }
+    for key in &decision.focus {if let Some((index,offer))=decision.offers.iter().enumerate().find(|(_,offer)|offer.key==*key) {said+="\n";said+=&offered(index,offer);}}
+    let mut rest:BTreeMap<Domain,usize>=BTreeMap::new();
+    for offer in decision.offers.iter().filter(|offer|!decision.focus.contains(&offer.key)) {*rest.entry(offer.domain).or_default()+=1;}
+    if !rest.is_empty() {said+=&format!("\nAlso, with offers DOMAIN: {}",rest.iter().map(|(domain,count)|format!("{} {count}",word(domain))).collect::<Vec<_>>().join(", "));}
+    said
 }
 
 #[derive(Clone,Copy)]
 enum Risk {Cautious,Steady,Bold}
 impl Risk {const fn offer(self)->&'static str {match self {Self::Cautious=>"risk:cautious",Self::Steady=>"risk:steady",Self::Bold=>"risk:bold"}}}
 /// How a built-in player plays. It sees only what the contract shows any player.
-struct Persona {name:&'static str,goals:&'static [GoalName],company:bool,risk:Risk,rest_below:u32,chance:bool}
+/// `field` is the work of their expeditions, taken in turn with their goals.
+struct Persona {name:&'static str,goals:&'static [GoalName],field:Option<Work>,company:bool,risk:Risk,rest_below:u32,chance:bool}
 const PERSONAS:&[Persona]=&[
-    Persona {name:"frontliner",goals:&[GoalName::LevelUp,GoalName::ClearBoss,GoalName::UpgradeWeapon],company:true,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"organizer",goals:&[GoalName::KeepCompany,GoalName::LevelUp,GoalName::SellKnowledge],company:true,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"merchant",goals:&[GoalName::TradeForProfit,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:600,chance:false},
-    Persona {name:"crafter",goals:&[GoalName::PracticeCraft,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:600,chance:false},
-    Persona {name:"explorer",goals:&[GoalName::Discover,GoalName::LevelUp],company:false,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"cautious",goals:&[GoalName::StaySafe,GoalName::EarnCol],company:false,risk:Risk::Cautious,rest_below:800,chance:false},
-    Persona {name:"reckless",goals:&[GoalName::ClearBoss,GoalName::LevelUp],company:true,risk:Risk::Bold,rest_below:150,chance:false},
-    Persona {name:"adaptive",goals:&[GoalName::LevelUp,GoalName::UpgradeWeapon,GoalName::EarnCol,GoalName::Discover],company:true,risk:Risk::Steady,rest_below:600,chance:false},
-    Persona {name:"random",goals:&[],company:false,risk:Risk::Steady,rest_below:0,chance:true},
+    Persona {name:"frontliner",goals:&[GoalName::LevelUp,GoalName::ClearBoss,GoalName::UpgradeWeapon],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"organizer",goals:&[GoalName::KeepCompany,GoalName::LevelUp,GoalName::SellKnowledge],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"merchant",goals:&[GoalName::TradeForProfit,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false},
+    Persona {name:"crafter",goals:&[GoalName::PracticeCraft,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false},
+    Persona {name:"explorer",goals:&[GoalName::Discover,GoalName::LevelUp],field:Some(Work::Search),company:false,risk:Risk::Steady,rest_below:500,chance:false},
+    Persona {name:"cautious",goals:&[GoalName::StaySafe,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:800,chance:false},
+    Persona {name:"reckless",goals:&[GoalName::ClearBoss,GoalName::LevelUp],field:Some(Work::Hunt),company:true,risk:Risk::Bold,rest_below:150,chance:false},
+    Persona {name:"adaptive",goals:&[GoalName::LevelUp,GoalName::UpgradeWeapon,GoalName::EarnCol,GoalName::Discover],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:600,chance:false},
+    Persona {name:"random",goals:&[],field:None,company:false,risk:Risk::Steady,rest_below:0,chance:true},
 ];
 #[derive(Default)]
-struct Habits {goal:usize,tended:u32,seen:SimTime,idle:usize}
+struct Habits {goal:usize,tended:u32,seen:SimTime,idle:usize,
+    /// Whether the last thing begun was an expedition.
+    out:bool,asked:u32}
 impl Persona {
     fn choose(&self,view:&Observation,decision:&Decision,content:&a2_content::Content,habits:&mut Habits,seed:u64)->Intent {
         let open:Vec<_>=decision.offers.iter().filter(|offer|offer.blocked.is_none()).collect();
@@ -293,17 +336,41 @@ impl Persona {
             if let Some(answer)=find(&format!("{}:{}",if welcome {"accept"} else {"refuse"},message.0)) {return answer;}
         }
         let weak=u64::from(view.me.hp)*1000<u64::from(view.me.hp_max)*u64::from(self.rest_below);
-        if (weak||matches!(decision.why,Stop::Wounded|Stop::Shaken))&&habits.tended<4 {
+        let worn=content.locations[view.here.location.index()].safe&&view.me.fatigue>=content.household.bedtime_fatigue.max(1);
+        let hurt=weak||worn||matches!(decision.why,Stop::Wounded|Stop::Shaken|Stop::Tired|Stop::CompanionHurt {..}|Stop::CompanionLost {..});
+        if let Some(Aim::Expedition {turned,..})=decision.underway.as_ref().map(|underway|&underway.aim) {
+            if hurt&&habits.tended<3 {
+                habits.tended+=1;
+                if let Some(care)=decision.focus.iter().find(|key|["treat:","tend:","use:"].iter().any(|care|key.starts_with(care))).and_then(|key|find(key)) {return care;}
+                if let Some(camp)=find("rest") {return camp;}
+            }
+            habits.tended=0;
+            let searched=matches!(decision.why,Stop::Searched {..});
+            if !turned&&searched&&self.field==Some(Work::Search)&&!hurt {if let Some(next)=decision.focus.iter().find(|key|key.starts_with("search-at:")).and_then(|key|find(key)) {return next;}}
+            if hurt||searched||matches!(decision.why,Stop::Refused {..}|Stop::NoWay|Stop::SpendLimit) {if let Some(back)=find("turn-back") {return back;}}
+            if !matches!(decision.why,Stop::Refused {..}|Stop::NoWay|Stop::SpendLimit|Stop::Stuck) {if let Some(on)=find("resume") {return on;}}
+        }
+        if hurt&&habits.tended<4 {
             habits.tended+=1;
-            let order:&[&str]=if habits.tended%2==1&&!view.me.injuries.is_empty() {&["treat:town","treat:own","rest:inn","rest"]} else {&["rest:inn","rest"]};
+            let order:&[&str]=if habits.tended%2==1 {&["treat:own","treat:town","rest:inn","rest"]} else {&["rest:inn","rest"]};
             if let Some(tend)=order.iter().find_map(|key|find(key)) {return tend;}
         }
         habits.tended=0;
-        if habits.idle>self.goals.len() {if let Some(wait)=find("wait") {return wait;}}
+        if habits.idle>self.goals.len()+1 {if let Some(wait)=find("wait") {return wait;}}
         let led=view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id);
         if led&&self.company&&!matches!(decision.why,Stop::PartyOver) {if let Some(follow)=find("follow") {return follow;}}
         if led&&!self.company {if let Some(leave)=find("leave-party") {return leave;}}
-        if matches!(decision.why,Stop::Abandoned|Stop::Refused {..}|Stop::Achieved|Stop::SpendLimit) {habits.goal+=1;}
+        let pick=|prefix:&str|decision.focus.iter().find(|key|key.starts_with(prefix)).and_then(|key|find(key));
+        if self.company&&self.field.is_some()&&!habits.out&&view.me.party.is_none()&&habits.asked<2 {
+            habits.asked+=1;
+            if let Some(next)=if habits.asked==1 {pick("invite:")} else {find("wait")} {return next;}
+        }
+        habits.out=!habits.out&&self.field.is_some();habits.asked=0;
+        if habits.out {
+            let outing=if self.field==Some(Work::Search) {["search-at:","hunt-at:"]} else {["hunt-at:","search-at:"]};
+            if let Some(go)=outing.into_iter().find_map(pick) {return go;}
+        }
+        if matches!(decision.why,Stop::Abandoned|Stop::Refused {..}|Stop::Achieved|Stop::SpendLimit|Stop::TimeUp) {habits.goal+=1;}
         let goal=content.runtime.goal(self.goals[habits.goal%self.goals.len()]).expect("the pack has the goals built-in players hold");
         Intent::Pursue {goal,hours:GOAL_HOURS,spend:view.me.col/2}
     }
@@ -315,13 +382,15 @@ struct Latency {p50:u64,p95:u64,max:u64}
 #[derive(Serialize)]
 struct Report {
     persona:&'static str,seed:u64,person:u32,ending:Option<Ending>,days_milli:u32,level:i32,col:u32,encounters_won:u32,decisions:u32,decisions_per_day_milli:u32,steps:u32,
+    /// Expeditions that came home, and the most decisions in a row that took no time.
+    outings:u32,still:u32,choices:BTreeMap<String,u32>,
     stops:BTreeMap<String,u32>,refusals:BTreeMap<String,u32>,advance_us:Latency,save_bytes:usize,save_us:u64,restore_us:u64,state_bytes:u64,digest:String,transcript:String,replayed:Option<bool>,
 }
 impl Report {
     fn line(&self)->String {
-        format!("{:<11} seed {} person {:<4} {:<9} {:>3}.{} days · level {} · {} col · {} fights won · {} decisions ({}.{} a day) · {} refusals · wait p50 {} ms, p95 {} ms, max {} ms · save {} KiB{}",
-            self.persona,self.seed,self.person,self.ending.map_or_else(||"alive".into(),|ending|word(&ending)),self.days_milli/1000,self.days_milli%1000/100,self.level,self.col,self.encounters_won,self.decisions,
-            self.decisions_per_day_milli/1000,self.decisions_per_day_milli%1000/100,self.refusals.values().sum::<u32>(),self.advance_us.p50/1000,self.advance_us.p95/1000,self.advance_us.max/1000,self.save_bytes/1024,
+        format!("{:<11} seed {} person {:<4} {:<9} {:>3}.{} days · level {} · {} col · {} fights won · {} outings · {} decisions ({}.{} a day, {} at once) · {} refusals · wait p50 {} ms, p95 {} ms, max {} ms · save {} KiB{}",
+            self.persona,self.seed,self.person,self.ending.map_or_else(||"alive".into(),|ending|word(&ending)),self.days_milli/1000,self.days_milli%1000/100,self.level,self.col,self.encounters_won,self.outings,self.decisions,
+            self.decisions_per_day_milli/1000,self.decisions_per_day_milli%1000/100,self.still,self.refusals.values().sum::<u32>(),self.advance_us.p50/1000,self.advance_us.p95/1000,self.advance_us.max/1000,self.save_bytes/1024,
             match self.replayed {None=>"",Some(true)=>" · replays",Some(false)=>" · DOES NOT REPLAY"})
     }
 }
@@ -338,6 +407,7 @@ fn percentile(sorted:&[u64],share:usize)->u64 {if sorted.is_empty() {0} else {so
 fn watch(start:Play,persona:&'static Persona,seed:u64,until:SimTime,check:bool,output:Option<&Path>)->Result<Report> {
     let mut play=start.clone();let person=play.actor();let mut habits=Habits::default();let mut waits=Vec::new();
     let (mut stops,mut refusals)=(BTreeMap::<String,u32>::new(),BTreeMap::<String,u32>::new());let (mut steps,mut won)=(0_u32,0_u32);
+    let mut choices=BTreeMap::<String,u32>::new();let (mut outings,mut still,mut most_still)=(0_u32,0_u32,0_u32);
     let mut transcript=blake3::Hasher::new();
     let mut files=output.map(|root|->Result<_> {let name=format!("{}-s{seed}-p{}",persona.name,person.0);Ok((io::BufWriter::new(std::fs::File::create(root.join(format!("{name}.jsonl")))?),io::BufWriter::new(std::fs::File::create(root.join(format!("{name}.txt")))?)))}).transpose()?;
     while play.now()<until {
@@ -347,7 +417,10 @@ fn watch(start:Play,persona:&'static Persona,seed:u64,until:SimTime,check:bool,o
         let opened=files.is_some().then(||scene(&play,&decision));
         if let Err(refusal)=play.choose(decision.revision,intent.clone()) {return Err(format!("{} was refused a choice it was offered: {refusal:?}",persona.name).into());}
         let (progress,waited)=micros(||settle(&mut play,SLICE));let progress=progress?;waits.push(waited);
-        *stops.entry(word(&progress.stop)).or_default()+=1;steps+=u32::try_from(progress.steps.len())?;
+        *stops.entry(word(&progress.stop)).or_default()+=1;*choices.entry(key.split(|mark:char|mark==':'&&!key.starts_with("pursue:")).next().unwrap_or_default().to_owned()).or_default()+=1;
+        outings+=u32::from(progress.stop==Stop::Home);still=if progress.from==progress.to {still+1} else {0};most_still=most_still.max(still);
+        if still>MAX_STILL&&!persona.chance {return Err(format!("{} on seed {seed} is caught at {}: {key} again and again",persona.name,clock(progress.to)).into());}
+        steps+=u32::try_from(progress.steps.len())?;
         for step in &progress.steps {
             for failure in step.act_failures.iter().map(|(_,failure)|failure).chain(&step.failure) {*refusals.entry(word(failure)).or_default()+=1;}
             won+=step.outcome.as_ref().map_or(0,|outcome|u32::from(outcome.encounters_won));
@@ -369,7 +442,7 @@ fn watch(start:Play,persona:&'static Persona,seed:u64,until:SimTime,check:bool,o
     }
     waits.sort_unstable();let view=play.observe();let decisions=u32::try_from(waits.len())?;let minutes=play.now().0.max(1);
     Ok(Report {persona:persona.name,seed,person:person.0,ending:play.ending(),days_milli:u32::try_from(u64::from(minutes)*1000/u64::from(MINUTES_PER_DAY))?,level:i32::from(view.me.level),col:view.me.col,encounters_won:won,decisions,
-        decisions_per_day_milli:u32::try_from(u64::from(decisions)*1000*u64::from(MINUTES_PER_DAY)/u64::from(minutes))?,steps,stops,refusals,
+        decisions_per_day_milli:u32::try_from(u64::from(decisions)*1000*u64::from(MINUTES_PER_DAY)/u64::from(minutes))?,steps,outings,still:most_still,choices,stops,refusals,
         advance_us:Latency {p50:percentile(&waits,50),p95:percentile(&waits,95),max:percentile(&waits,100)},save_bytes:saved.len(),save_us,restore_us,state_bytes:crate::state_bytes(play.world()),
         digest:a2_sim::world::hex(&play.digest()),transcript:transcript.finalize().to_hex().to_string(),replayed:if check||!same {Some(same)} else {None}})
 }
