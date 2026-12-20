@@ -14,7 +14,7 @@ use a2_runtime::play::{Choice,Decision,Domain,Ending,Intent,Play,Progress,Refusa
 use a2_sim::World;
 use crate::{Result,RunOptions,reader};
 
-pub struct Options {pub person:String,pub load:Option<PathBuf>,pub json:bool,pub policy:Option<String>,pub seeds:Vec<u64>,pub check:bool,pub run:RunOptions}
+pub struct Options {pub person:String,pub load:Option<PathBuf>,pub sheet:Option<PathBuf>,pub makings:bool,pub json:bool,pub policy:Option<String>,pub seeds:Vec<u64>,pub check:bool,pub run:RunOptions}
 
 /// What a program sends, one JSON value on each line.
 #[derive(Deserialize)]
@@ -48,6 +48,7 @@ pub fn settle(play:&mut Play,slice:u32)->Result<Progress> {
 pub fn run(options:&Options)->Result<()> {
     let release=crate::load_input(&options.run)?;let packs=release.packs();
     let fresh=|seed:u64|World::new_shared(Arc::clone(packs.content()),Arc::clone(packs.battle()),seed).told_in(Arc::clone(packs.telling()));
+    if options.makings {println!("{}",serde_json::to_string_pretty(&a2_runtime::birth::makings(packs.content()))?);return Ok(());}
     let until=crate::cap_time(options.run.day_cap)?;
     let person=|world:&World|->Result<PlayerId> {
         if let Ok(raw)=options.person.parse::<u32>() {return world.players.get(raw as usize).map(|person|person.id).ok_or_else(||format!("unknown person {raw}").into());}
@@ -72,7 +73,14 @@ pub fn run(options:&Options)->Result<()> {
         if let Some(broken)=reports.iter().find(|report|report.replayed==Some(false)) {return Err(format!("{} on seed {} did not replay to the same game",broken.persona,broken.seed).into());}
         return Ok(());
     }
-    let mut play=if let Some(path)=&options.load {Play::restore(packs.content(),packs.battle(),&std::fs::read(path)?)?.told_in(Arc::clone(packs.telling()))} else {let world=fresh(options.run.seed);let who=person(&world)?;Play::new(world,who)?};
+    let mut play=if let Some(path)=&options.load {Play::restore(packs.content(),packs.battle(),&std::fs::read(path)?)?.told_in(Arc::clone(packs.telling()))} else {
+        let mut world=fresh(options.run.seed);let who=person(&world)?;
+        if let Some(path)=&options.sheet {
+            let sheet=serde_json::from_slice::<a2_runtime::birth::Birth>(&std::fs::read(path)?).map_err(|error|error.to_string()).and_then(|birth|birth.sheet(packs.content())).map_err(|error|format!("{}: {error}",path.display()))?;
+            world=World::new_shared_given(Arc::clone(packs.content()),Arc::clone(packs.battle()),options.run.seed,&[(who,sheet)])?.told_in(Arc::clone(packs.telling()));
+        }
+        Play::new(world,who)?
+    };
     if options.json {converse(&mut play,until)} else {narrate(&mut play,until)}
 }
 

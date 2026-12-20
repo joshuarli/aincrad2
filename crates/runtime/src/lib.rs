@@ -11,6 +11,7 @@ pub use a2_base::SimInstant;
 pub use a2_protocol::{ActivityCategory,AuthorityGeneration,PlanMode,StandingPlan,SessionInput,NormalizedInput,InputOutcome,InputStage,ResourceCeiling,EncounterContext};
 pub use a2_protocol::SessionOpportunity as Opportunity;
 pub const SESSION_FORMAT:u32=6;
+pub mod birth;
 pub mod news;
 pub mod play;
 const MAGIC:[u8;4]=*b"A2GS";
