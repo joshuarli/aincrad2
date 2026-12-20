@@ -316,7 +316,7 @@ impl<'p> Battle<'p> {
         let index = self.st.actors.len();
         self.st.actors.push(Fighter {anatomy_ready:false,next_injury,damage_origin:setup.damage_origin,last_origin:None,
             order_scope:setup.order_scope,orders:setup.orders.clone(),
-            company:setup.company, bonds: setup.bonds.clone(), nerve: setup.nerve.clone(), nerve_reprieve_until: u64::from(self.st.now)+setup.nerve.as_ref().map_or(0,|nerve|nerve.reprieve_remaining), nerve_counter:0, incoming_switch:None, frozen_until:0, nerve_running:false, nerve_berserk_until:0, switching:None, covering:false,
+            company:setup.company, bonds: setup.bonds.clone(), nerve: setup.nerve.clone(), nerve_reprieve_until: setup.nerve.as_ref().map_or(0,|nerve|u64::from(self.st.now)+nerve.reprieve_remaining), nerve_counter:0, incoming_switch:None, frozen_until:0, nerve_running:false, nerve_berserk_until:0, switching:None, covering:false,
             id: setup.id, side, species: setup.species, body: setup.body, bulk: species.bulk.max(1), life: LifeState::Active, leader: setup.leader,
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
             parts, anatomy:None, wounds, drifting: (0..pack.gauges.len()).filter(|&gauge| gauges[gauge].present && (pack.gauges[gauge].regen != 0 || pack.gauges[gauge].regen_stat.is_some())).map(|gauge| GaugeId(gauge as u8)).collect(),

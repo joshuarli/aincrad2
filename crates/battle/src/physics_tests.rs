@@ -697,6 +697,13 @@ fn summoning_after_the_last_actor_identity_records_a_limit_instead_of_overflowin
 }
 
 #[test]
+fn a_fight_joined_late_by_someone_without_nerve_restores() {
+    let pack=pack();let mut battle=Battle::try_new(&pack,&setup(),Recorder::Log).unwrap();battle.st.now=5;
+    battle.apply_effect(&Effect::Summon {species:SpeciesId(0),count:1},context(&battle),0);
+    assert_eq!(battle.state().actors.len(),3);let restored=Battle::try_restore(&pack,&battle.snapshot()).unwrap();assert_eq!(restored.snapshot(),battle.snapshot());
+}
+
+#[test]
 fn anatomy_audience_changes_when_a_seeing_actor_falls_rouses_or_leaves() {
     let pack=pack();let mut battle=Battle::new(&pack,&setup(),Recorder::Log);
     let latest=|battle:&Battle<'_>|battle.log().events.iter().rev().find_map(|event|match event.kind {crate::record::EventKind::AnatomyObserved {audience:crate::record::ObservationAudience::Set(id),..}=>Some(id),_=>None}).unwrap();
