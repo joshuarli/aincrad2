@@ -265,6 +265,41 @@ pub fn raid_review_probe(observation: &Observation, content: &Content, boss: Bos
     }
 }
 
+/// Where a goal taken up on instruction stands after one review of it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum PursuitState { Underway, Achieved, Abandoned }
+
+/// One step of an instructed goal: the mind to hand back at the next wake, and the turn it chose.
+pub struct PursuitStep { pub mind: MindStatus, pub state: PursuitState, pub method: Option<MethodId>, pub turn: Turn }
+
+/// Plans one goal with the native methods over the actor's own view. The goal replaces the
+/// career's goals, and no daily review changes it. `held` is the mind the last step returned.
+pub fn pursue(observation: &Observation, content: &Content, goal: GoalKindId, held: Option<&MindStatus>) -> PursuitStep {
+    let mut seen = observation.clone();
+    if let Some(held) = held.filter(|mind| mind.goals.iter().any(|active| active.kind == goal)) { seen.mind = held.clone(); }
+    else {
+        let wanted = |career: &a2_content::CareerDef| career.goals.iter().find(|(id, _)| *id == goal).map(|(_, priority)| *priority);
+        let career = seen.mind.career.or_else(|| content.careers.iter().filter(|career| !content.is_retired(career.id)).max_by_key(|career| (wanted(career), std::cmp::Reverse(career.id))).map(|career| career.id)).expect("a playable pack has a career");
+        let view = AgentView::from_observation(observation);
+        let (target, created) = (target(&Deliberation::new(&view, content), content, goal), now(&view));
+        seen.mind.goals = [GoalStatus { kind: goal, origin: GoalOrigin::Career(career), target, priority: 1000, progress: Permille::ZERO, failures: 0, abandonment: Vec::new(), created }].into();
+        seen.mind.career = Some(career);
+        seen.mind.intention = None;
+    }
+    seen.mind.last_review_day = Some(seen.time.day);
+    let (mind, _, transitions) = review_with_transitions_view(&AgentView::from_observation(&seen), content);
+    let state = transitions.iter().find_map(|transition| match transition {
+        GoalTransition::Achieved(done) if done.kind == goal => Some(PursuitState::Achieved),
+        GoalTransition::Abandoned(left) if left.kind == goal => Some(PursuitState::Abandoned),
+        _ => None,
+    }).unwrap_or(PursuitState::Underway);
+    let method = mind.intention.as_ref().map(|intention| intention.method);
+    seen.mind = mind;
+    let turn = decide_view(&AgentView::from_observation(&seen), content);
+    PursuitStep { mind: seen.mind, state, method, turn }
+}
+
 /// Daily strategy changes are distinct from wake-level plan progress and recovery.
 pub fn review_view(view: &AgentView<'_>, content: &Content) -> MindStatus {
     review_with_cause_view(view, content).0

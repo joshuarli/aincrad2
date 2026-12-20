@@ -107,6 +107,7 @@ from loading against different compiled content.
 | World snapshot | `crates/sim` | postcard behind magic `A2SV` | `SAVE_FORMAT` |
 | Saved chronicle (lossless dictionary encoding with a compressed payload) | `crates/analysis` | versioned `A2CH` envelope | `CODEC_VERSION` |
 | Session checkpoint | `crates/runtime` | postcard behind magic `A2GS` | `SESSION_FORMAT` |
+| Saved game (one person's course and the world around it) | `crates/runtime` | postcard behind magic `A2PL` | `PLAY_FORMAT` |
 | Release artifact (`release.json`, recipe, calibration, six packs) | `crates/release` + Cardinal producer | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
 | Run directory (`meta.json`, snapshots, input log, retained release) | `crates/worldlab` | postcard and JSON | `RUN_FORMAT` |
 
