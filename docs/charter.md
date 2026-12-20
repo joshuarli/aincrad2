@@ -2,11 +2,18 @@
 
 **A world worth living in, even when nobody is watching.**
 
-Aincrad2 owns the deterministic simulation of a persistent shared JRPG realm:
-10,000 distinct people, 100 authored floors, shared rules, imperfect beliefs,
-permanent death and consequences that outlive individuals. The human is another
-participant. The world produces history; presentation and dramaturgy reveal it,
-never manufacture it.
+Aincrad2 is an offline single-player JRPG built on a deterministic persistent
+realm: one human-controlled participant, 9,999 independent simulated people,
+100 authored floors, shared rules, imperfect beliefs, permanent death and
+consequences that outlive individuals. The world produces history; the game
+reveals it through meaningful decisions, never manufactured outcomes.
+
+**Simulate deeply. Present selectively. Make every decision meaningful.**
+Development and qualification are entirely headless. A typed gameplay contract
+exposes the high-level actions and subjective observations that a future
+mobile UI will consume; a complete playable game and E2E playthrough evidence
+precede presentation. Multiplayer and live-service infrastructure are not
+product goals. No graphical development without explicit owner authorization.
 
 - **Depth before breadth.** A feature earns its place through observable causal
   consequences. Prefer a small convincing world to a vast flat one.
@@ -18,8 +25,8 @@ never manufacture it.
   real behavior and total iteration cost. Never disguise synthetic tests as a
   canonical run or relax final acceptance to fit an implementation.
 - **Fewer and faster.** Use the fleet's shared tools and executable contracts,
-  not bespoke infrastructure. Formal proofs, extra reporting, clients and
-  speculative systems wait until they serve a concrete need.
+  not bespoke infrastructure. Formal proofs, extra reporting and speculative systems wait until they serve a
+  concrete need; graphical clients wait until headless qualification.
 
 The [vision](VISION.md) owns product detail; the [roadmap](roadmap.md) owns work
 and acceptance. The [fleet creed](https://github.com/laputa-systems/stuff/blob/main/docs/charter.md)

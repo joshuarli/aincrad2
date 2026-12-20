@@ -1,15 +1,18 @@
 # aincrad2
 
-aincrad2 is a persistent shared JRPG realm simulation: simulated players and
-externally controlled characters live by the same rules, make plans from imperfect
-beliefs, form relationships and can die permanently. The authored world supplies the
-rules; the simulation produces the history.
+aincrad2 is a headless-first offline single-player JRPG in a deterministic
+100-floor realm of one human and 9,999 autonomous simulated adventurers. They
+live by the same rules, make plans from imperfect beliefs, form relationships
+and can die permanently. The authored world supplies the rules; the simulation
+produces the history. The high-level player contract and complete headless
+playthroughs are active development goals; graphical UI is deferred. See the
+[roadmap](docs/roadmap.md) and [vision](docs/VISION.md).
 
 ## Availability
 
 The native tools are distributed as source; follow the [source setup](docs/OPERATIONS.md#try-the-laboratory-from-a-source-checkout)
 to obtain `worldlab`. The local realm server is an operator tool, not a public service.
-The active graphical client is the server-backed Tolbana MVP in `client/`, designed in
+The parked graphical prototype is the server-backed Tolbana MVP in `client/`, designed in
 [TOLBANA-MVP](docs/SCENES.md) and closed out in
 [TOLBANA-MVP-RESULTS](docs/TOLBANA-MVP-RESULTS.md): a real twenty-person realm in Tolbana, a
 compiled 48x32 town, authoritative movement, NPC interaction, a real vendor, two browsers on one
@@ -17,7 +20,8 @@ realm, and recovery through a writer restart. The scripted browser prototype in 
 by D223 and removed at the MVP's M8; [BROWSER-PROTOTYPE](docs/BROWSER-PROTOTYPE.md) keeps the
 history. Offline play uses `worldlab`.
 
-With Docker, Node and the pinned toolchain, the realm is:
+Historical prototype reproduction only (not active product development), with
+Docker, Node and the pinned toolchain:
 
 ```sh
 make mvp-release
@@ -41,8 +45,8 @@ target/iteration/worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
 ```
 
 Each run output path must be a new directory. `play` lets you control one character
-inside a separate offline run. Open `runs/seed-1/history.html` to read the generated
-history. `target/iteration/worldlab --help` lists commands and options (the other tools,
+inside a separate offline run. Use text inspection for routine headless development; HTML history is a
+parked diagnostic presentation. `target/iteration/worldlab --help` lists commands and options (the other tools,
 `a2-cardinal`, `a2-cards`, `a2-server`, `a2-gateway` and `battlelab`, print their reference the same way,
 see [command-line help](docs/OPERATIONS.md#command-line-help)); `help` inside `play` lists the text commands.
 

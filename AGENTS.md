@@ -1,12 +1,18 @@
 # Working in aincrad2
 
-aincrad2 is the active Rust implementation of a persistent shared JRPG realm simulation. Aincrad3 is paused while Goose develops.
+aincrad2 is the active Rust implementation of a headless-first offline
+single-player JRPG: one human participant and 9,999 autonomous adventurers
+across 100 floors. Aincrad3 is paused while Goose develops.
 
 **Now:** execute the reorientation in [roadmap](docs/roadmap.md#status).
-The old 35-floor hillclimb is paused and its queue is historical evidence. Follow the roadmap resume point.
+The old 35-floor hillclimb is paused and its queue is historical evidence.
+Follow the 2026-12-20 resume point. Natural progression, mobile-oriented
+performance, high-level gameplay contract and headless E2E playthroughs run
+in parallel; do not gate the player contract on a full natural clear.
 Keep routine runs headless. Use `batch --progression-screen` for progression and
 `world --no-history` for saved diagnostics. Leave HTML, visual checks, game UI,
-SDK and MCP work paused. Use `make quick` plus focused regressions for edits. Reserve broad manual gates for qualification. The project
+SDK and MCP work paused. No app shell, graphical implementation or multiplayer
+expansion. The typed player contract and headless CLI are active. Use `make quick` plus focused regressions for edits. Reserve broad manual gates for qualification. The project
 [charter](docs/charter.md) owns scope. The original final targets are unchanged, but
 first feasibility is not final acceptance.
 
@@ -20,7 +26,7 @@ failed checks and meaningful outcomes, not progress bureaucracy.
 
 Roadmap owns sequencing; [TODO](TODO.md) owns findings, [BACKLOG](docs/BACKLOG.md)
 deferred work, and [DECISIONS](docs/DECISIONS.md) historical decisions. When those
-historical instructions conflict with the 2026-12-18 roadmap, the roadmap controls
+historical instructions conflict with the 2026-12-20 roadmap, the roadmap controls
 work scope and sequencing. Correctness contracts remain binding.
 
 ## Invariants
@@ -29,7 +35,11 @@ work scope and sequencing. Correctness contracts remain binding.
 - Agents decide from subjective `AgentView`s; only resolvers and observation code read world truth ([architecture](docs/architecture.md), [protocol](docs/protocol.md)).
 - Decisions return a `Turn`; `World::apply` validates and mutates it ([protocol](docs/protocol.md), [architecture](docs/architecture.md)).
 - Each verb has one content definition, action type and resolver shared by simulated and external controllers ([protocol](docs/protocol.md), [STRUCTURE](docs/STRUCTURE.md) §8).
-- Human participants are external controllers and receive no special rules ([protocol](docs/protocol.md)).
+- The human and headless playtest controllers use the same high-level player
+  contract, subject to ordinary verbs, consent and subjective views. No special
+  rules, direct world mutations or privileged information ([protocol](docs/protocol.md)).
+- Session time advances only on explicit play or authorized bounded plans; UI,
+  wall clock and observation queries do not affect causal state.
 - Content IDs are dense within a pack; runs and snapshots require the matching content fingerprint ([STRUCTURE](docs/STRUCTURE.md) §4, [content compiler](docs/content-cardinal.md)).
 
 ## Commands

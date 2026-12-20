@@ -2,11 +2,26 @@
 
 ## Status
 
-**Reorientation authorized 2026-12-18.** Continue from the resume point below. The old
-hillclimb stays paused. The goal remains a persistent, compelling 10,000-person, 100-floor realm.
-First establish feasibility; then calibrate; then qualify. Do not confuse these stages.
+**Single-player reorientation authorized 2026-12-20.** Aincrad2 is an offline,
+headless-first single-player JRPG: one human-controlled adventurer and 9,999
+independent simulated people, sharing a deterministic 100-floor realm. The
+simulation remains the world; the product is a decision-driven game. All
+implementation and gameplay qualification are headless. No graphical client,
+UI mockups, animation, audio, mobile app shell or multiplayer work is authorized.
+The old hillclimb stays paused. Preserve natural progression and correctness
+contracts; distinguish feasibility, calibration and final qualification.
 
-### Resume 2026-12-19
+### Resume 2026-12-20
+
+Start the gameplay contract and E2E lanes below now, in parallel with natural
+progression, collective resilience, performance and qualitative simulation.
+Do not wait for a natural 100-floor clear before exercising the player contract.
+First audit `a2-runtime`, `a2-protocol` and `worldlab play`; deliver a thin typed
+session and one end-to-end expedition on a small real world, then expand action
+coverage and population. Use existing resolvers, pack, runtime and replay.
+The December 19 handoff remains the simulation resume point, not a serial gate.
+
+### Natural progression resume (2026-12-19 evidence)
 
 Active goal: one reproducible natural 10,000-player clear of all 100
 floors. The voluntary floor 68 victory is enough preliminary evidence that
@@ -41,7 +56,8 @@ Run these lanes in parallel where dependencies allow:
 Keep the synthetic victories as regression contracts. Expand their matrix
 only for a specific unresolved causal question. Resolve host contention and
 establish credible build and simulation measurements. Full qualification
-stays explicit: `make quick` is not comprehensive. Scope deferrals remain.
+stays explicit: `make quick` is not comprehensive. Scope deferrals remain except for headless gameplay actions, projections,
+player progression and playthrough testing authorized here.
 
 Baseline `864f76fcc32262f3750d363b58fee255a6dfe3fd` ships floors 1–10
 (content tree `65c7c36da64768722102e69e726bd58224540766`).
@@ -63,7 +79,8 @@ classification, registry, owned tool and dependency findings before qualifying
 Forge and both musl architectures. The audit also timed out in mdtool.
 Keep Make/xtask, Cardinal, worldlab, bench and acceptance active. Preserve
 the saved-run review and external replay tools. The forecasting scripts are
-retired at `b0cc5316`. Pause HTML generation, visuals, game UI, SDK and MCP.
+retired at `b0cc5316`. Pause HTML generation, visuals, game UI, SDK and MCP. The typed in-process
+player contract and headless CLI are active, not a general-purpose SDK.
 Add [focused regressions](VERIFICATION-GATES.md) for each change.
 Use `make run` or `world --no-history` for saved diagnostics and inspect
 with text commands such as `summary`, `stuck`, `sample` and `bio`.
@@ -216,8 +233,8 @@ queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 One integrator owns shared contracts, the workspace and integration. Use independent
 worktrees for disjoint ownership; do not introduce another orchestration framework.
-After the milestone 0 baseline, prioritize 1, 2 and 3a. Use F to resolve
-measured feedback costs in those lanes. Integrate small tested changes early. One shared
+After the milestone 0 baseline, prioritize 1, 2, 3a, G1 and G2 concurrently.
+Use F to resolve measured feedback costs in those lanes. Integrate small tested changes early. One shared
 worker pool; use small local fixtures by default, large native runs only when they
 answer a named question. No long simulation campaign is a routine merge gate.
 
@@ -230,6 +247,10 @@ answer a named question. No long simulation campaign is a routine merge gate.
 | 3a — Independent late-floor scenarios | content, battlelab, worldlab fixtures | Deterministic plausible society fixtures around floors 40–50, 65–75 and 90–100 exercise combat, economy, preparation and coordination independently; failures recorded. |
 | 3b — Feasibility | integrator | One natural reproducible 10,000-person ascent from floor 1 to 100 with no easing overlay, invariant failures or manual intervention. Record pace, mortality, careers, performance and any misses; not final acceptance. |
 | 4 — Excellence | integrated lanes | Meet original canonical targets on fresh seeds, plus qualitative life review. |
+| G1 — Headless player contract | runtime, protocol, worldlab | Typed, subjective high-level action/decision API and complete expedition slice over production resolvers. |
+| G2 — Playthrough harness | worldlab, tests | Same public player contract for interactive CLI, deterministic policy controllers and optional external AI; replay, persistence and terminal outcomes covered. |
+| G3 — Complete action surface | runtime, model, content, story | All advertised career, social, economic, dungeon, combat and progression loops are playable and tested; no presentation-owned rules. |
+| G4 — Full single-player qualification | integrated lanes | Real complete playthroughs on fresh seeds at 10,000/100, mobile resource qualification and qualitative review. No graphical deliverable. |
 
 ## Campaign: 10,000-person balance
 
@@ -318,6 +339,150 @@ host memory with no history-length growth, eight-seed screen overnight. Measure
 cloud hardware separately. See the pinned old roadmap for details. A change to a
 product target needs an explicit decision, not a changed benchmark.
 
+
+## Campaign: headless single-player game
+
+### G1. The player contract
+
+The human chooses goals and commitments, not micro-actions. A daily rhythm
+offers a small, contextually relevant set of high-level intentions with
+optional detail; expeditions interrupt at consequential choices. Time advances
+only by explicit play, bounded plans or authorized standing policy, never by
+real-world time or offline absence. While time advances, all other people
+continue to act independently. Pausing is a local session boundary, not a
+world event. No daily-login mechanics, monetization, character summons or
+protagonist privilege.
+
+Audit existing session/plan/input/checkpoint interfaces first. Prefer extending
+`a2-runtime` and the existing protocol over adding a crate; justify a separate
+gameplay module only by a real boundary. Keep simulation verbs/resolvers
+canonical. A high-level action composes ordinary legal turns and observes
+their real consequences; no second rules engine, privileged truth, scripted
+success, forced NPC consent, or direct mutation from the gameplay layer.
+
+Define a typed, versioned, presentation-independent interface for new session,
+observe, enumerate contextual action offers, submit action/response, bounded
+advance to next decision, inspect results/history, save, restore and terminal
+state. Names are conceptual, not a mandate for a new framework. Each action
+has typed arguments, stable identity, eligibility, visible prerequisites,
+subjective risk/time information when knowable, validation/rejection, costs
+and outcomes, interruption/cancellation and continuation semantics. Bind an
+offer to a decision/revision so stale inputs cannot silently execute; unknown
+facts remain unknown and rejected inputs cannot leak them. Separate observed
+facts, rumors, estimates and narrative interpretation. Queries must not
+advance time or consume causal RNG. Expose deterministic structured results
+and readable text from the same data.
+
+Inventory existing verbs and map each to the supported high-level actions;
+record unsupported cases and missing mechanics rather than pretend coverage.
+The eventual UI must not implement its own eligibility or game rules.
+
+| Domain | Target player-facing decisions |
+|---|---|
+| Daily life | Choose a plan: rest, train, work, travel, study, socialize; repeat or wait within explicit limits. |
+| Economy | Browse known offers, buy, sell, craft, commission, trade; observe price, affordability and outcomes. |
+| Social life | Meet, assist, negotiate, invite, reconcile, accept or refuse commitments; inspect known relationship history. |
+| Party and guild | Recruit voluntarily, join/leave, organize, prepare, choose doctrine, delegate where supported; handle refusals and departures. |
+| Dungeon exploration | Enter, scout, choose a known route, investigate, advance, camp, retreat; reveal discoveries and interrupt for consequential events. |
+| Combat | Configure existing techniques/equipment/doctrine, risk and retreat policy; automate ordinary combat; offer meaningful interventions only at validated engine boundaries. |
+| Progression and knowledge | Equip, learn, specialize, inspect known techniques, investigate rumors, buy/sell information and review discoveries. |
+| Time and lifecycle | Create/select the human participant, plan, advance, interrupt, resume, save/load, inspect death/clear and other explicit endings. |
+
+Use a headless vertical slice of one town, one real dungeon/expedition, voluntary
+companions, preparation/trade, automated combat, recovery and permanent
+consequences. Reuse current content and systems; fill demonstrated gaps with
+the smallest causally useful mechanics. A failed expedition is a valid outcome.
+Dungeon play should have Darkest Dungeon-like risk/reward choices without
+requiring spatial controls or graphics. Companion collection means meeting
+persistent individuals, not owning them. The eventual experience should feel
+like accessible auto-battle strategy with deep underlying simulation.
+
+### G2. End-to-end gameplay as the primary product test
+
+Extend `worldlab play` or its owning CLI after an inventory; provide a
+machine-readable action/observation mode and a human-readable transcript over
+the same contract. Do not add a server, network protocol, MCP, or graphical
+test harness for this. An automated player only receives the same subjective
+projection and legal choices as a future human client. No direct state reads,
+debug shortcuts, fixture resets or invisible action injection during a
+qualified playthrough. Test fixtures and diagnostic observers may have
+privileged access but cannot be the player controller.
+
+Layer tests: focused action contracts and resolver/property tests; deterministic
+scenario integrations for interrupted plans, refusals, stale offers, failed
+actions, deaths, retreats, knowledge gaps and saves; short player-contract
+E2E from a fresh session; then 10/20/35/50/75/100-floor integrated campaigns.
+Exercise fresh starts, save/restore at decision and interrupted boundaries,
+equivalent continuous vs resumed inputs, deterministic transcript/event hashes,
+invalid inputs, bounded advancement, cancellation and terminal-state handling.
+Assert that a live session either advances or returns an actionable decision,
+explicit terminal state or bounded error; no silent loops.
+
+Implement reproducible inexpensive policy controllers for frontliner, guild
+organizer, merchant/crafter, explorer, cautious, reckless, adaptive and
+randomized legal action sequences. Start with the minimum set that exercises
+the slice; add policies as coverage grows. Optional external LLM playtests
+must use only the same contract and retain actual input logs for replay; no
+LLM dependency in the shipped game or routine correctness gates.
+
+Report completion, survival/death, contributions, world progression, career
+outcomes, refusals, decision density, repetitive choices, interruptions,
+causal legibility, latency, memory and saves. Preserve failures and censored
+runs in denominators; never count synthetic starts or day-cap timeouts as
+full clears. Distinguish natural autonomous 10,000-person clears from
+player-driven 9,999+1 clears. Retain seed, revision, pack fingerprint, policy
+identity, input log, outcome and minimal reproducer. Use a small deterministic
+suite for routine edits; expensive full games are explicitly budgeted and
+shared under existing worker admission rules.
+
+### G3. Gameplay quality and coverage
+
+Prioritize coherent, distinct careers (frontliner, guild leader, merchant,
+smith, explorer/information broker) with real opportunity costs and persistent
+social consequences. Test routine automation and consequential decisions;
+the player should not need to issue the same low-level command hundreds of
+times. Build subjective projections of known adventurers, guilds, markets,
+journal, realm news, expedition status and combat summaries; these are data,
+not screens. Reuse story recognition to surface events, never invent events
+or reveal omniscient biographies to the player.
+
+Review reproducibly selected transcripts and biographies from multiple seeds,
+including unsuccessful lives. Judge action clarity, causality, interesting
+choices, companion continuity, variety and pacing. Measure decisions per day,
+repetition, time between meaningful decisions, career diversity and reasons
+for outcomes as diagnostics, not a scalar fun score. Add content/mechanics only
+where observed play exposes a gap; preserve simulation depth and consent.
+
+### G4. Local-first performance and final product gate
+
+The game must run entirely offline in an embedded native session, without a
+server, database service, network or LLM. Linux musl headless development remains
+primary; add Apple ARM64/iOS-compatible core build checks and actual device
+measurements when available, without building an app UI. Do not claim mobile
+qualification from desktop measurements. Record reference device, release
+build, pack, seed, phase, warm/cold state and latency distributions.
+
+Provisional engineering targets (not achieved results): 10,000 distinct people
+and 100 floors; typical simulated-day advancement under 1 second, expensive
+days under 3 seconds (measure p50/p95 and outliers), peak simulation RSS under
+300 MiB, long-campaign save under 250 MiB, no unbounded historical growth.
+Measure end-to-end action-to-decision latency, initialization, save/restore,
+energy/thermal behavior and sustained advancement too. Refine device and
+workload definitions from evidence before final qualification; record misses
+rather than silently relax budgets. Continue optimizing observation construction,
+scheduling, decisions, state layout and bounded historical persistence. Preserve
+exact individual identity, consequential state and deterministic behavior;
+do not replace remote individuals with aggregates merely to hit a number.
+
+Final gate before any UI work (and owner authorization still required):
+natural 10,000-person/100-floor feasibility and original simulation qualification;
+multiple fresh-seed full 9,999+1 player-contract playthroughs including successful
+floor-100 clears, failure/death and save/resume; coverage of all supported
+actions and multiple viable careers; no privileged controller paths, known
+gameplay deadlocks or invariant violations; compact saves and measured mobile
+responsiveness; qualitative evidence from actual play. A small slice, synthetic
+late start or standalone simulation clear alone does not qualify the product.
+
 ## Fleet adoption
 
 The following describes eventual qualification. During core simulation work,
@@ -359,9 +524,12 @@ their own sake.
 
 ## Scope and later
 
-Freeze new gameplay systems, graphical client/Phaser migration (AINC-6), SDK,
-history-page features, server expansion, additional story recognition, and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
-Retain existing working features and data. AINC-10/11/12 and other backlog entries
+Retire multiplayer as a product goal; park server/gateway expansion and preserve
+historical Tolbana evidence until a deliberate cleanup. Freeze graphical
+client/Phaser migration (AINC-6), mobile UI/app shell, illustrations, audio,
+SDK, MCP, history-page features and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
+Headless gameplay contracts, targeted gameplay gaps and story projections are
+active under G1–G4. Retain existing working features and data. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
 contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
 deferred context. Archive obsolete campaign prose by reference to Git, not by

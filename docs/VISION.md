@@ -2,10 +2,11 @@
 
 ## The thesis
 
-aincrad2 is a persistent shared JRPG realm populated by simulated players and
-externally controlled characters.
-The MMO is a death game: the logout button is gone, dying in the game is dying
-for real, and the only way out is to clear all one hundred floors of Aincrad.
+aincrad2 is an offline single-player JRPG set in a simulated persistent MMO
+realm of 10,000 distinct people: the human and 9,999 autonomous adventurers.
+The fictional MMO is a death game: the logout button is gone, dying in the
+game is dying for real, and the only way out is to clear all one hundred floors
+of Aincrad. There is no actual multiplayer product or live service.
 
 Almost every person in it is a **simulated player**, not an NPC. A simulated
 player is the same kind of entity as the human: same rules, same verbs, same
@@ -52,10 +53,10 @@ for those.
    the world resolves against truth. The gap between them is where the
    information game, misinformation, scouting and betrayal live. Decision code
    cannot see the world; it receives a subjective view.
-4. **The verb is the unit of the world.** Each verb (travel, hunt, upgrade,
-   propose, fight the boss…) is defined once and used by simulated
-   agents, the human client, external AI agents, the resolver, and the chronicle. If an LLM can't
-   live a plausible life through the verb list, the verb list is wrong.
+4. **One verb, one resolver.** Each simulation verb is defined once. A high-level
+   gameplay action composes ordinary legal turns through the same resolvers.
+   Human and automated playtest controllers use one subjective player contract;
+   no presentation-owned rules or protagonist exceptions.
 5. **Determinism is foundational.** `code version + content fingerprint + seed +
    input log` reproduces the run exactly; native runs agree with each other. This makes design
    experimental (A/B over many seeds) and makes storage cheap (see 6).
@@ -66,10 +67,11 @@ for those.
 7. **Fidelity never depends on the camera.** Coarse vs. detailed resolution may
    depend on simulation state (e.g. where the human's avatar stands), never on
    what anyone is looking at. Watching must not change history.
-8. **Three separated concerns.**
+8. **Separated concerns.**
    - *Simulation*: what objectively happens. Authoritative.
-   - *Presentation*: what the human sees, hears and does. Reads projections,
-     submits commands, never mutates.
+   - *Gameplay*: high-level intentions, available actions, bounded advancement,
+     interruption and subjective results. Composes existing simulation verbs.
+   - *Presentation*: eventual mobile UI consumes the gameplay contract; deferred.
    - *Dramaturgy*: which true events deserve emphasis. Recognizes, never
      manufactures.
 9. **Emergence is not quality.** The world needs editorial pressure: scarcity,
@@ -83,9 +85,10 @@ for those.
     small number of dangerous, decisive fights, from discovery, from trade and
     from knowledge, never from repetition. Weak monsters give nothing; hunting
     grounds run dry; every win pays out in something that matters; outcomes are
-    decided by preparation and knowledge more than dice. The laboratory may
-    compress waiting; a live realm advances shared simulation time independently
-    of any one controller. These rules bind simulated players too.
+    decided by preparation and knowledge more than dice. The player may
+    compress waiting through bounded plans and standing policies. When the
+    session advances, everyone acts independently; when it pauses, no wall-clock
+    time elapses in the realm. These rules bind simulated players too.
 12. **Authored content attaches to history as storylets.** Quests, recognizable
     story beats and system events are storylets: authored situations matched
     against what actually happened, casting their roles from the simulation.
@@ -110,9 +113,11 @@ for those.
                      native tools       deterministic session       controller protocol
                  (worldlab, batch,          │                    (heuristic / external)
                    traces, tests)          ▼
-                                durable native realm server
+                                headless gameplay contract
                                            │
-                                browser (planned client)
+                           CLI / autonomous E2E controllers
+                                           │
+                                  mobile UI (deferred)
 ```
 
 ## What "working" means
@@ -121,7 +126,9 @@ The north star is:
 
 > A tiny deterministic world with a hundred simulated players produces histories
 > so coherent, varied and causally rich that reading random player biographies
-> is compelling before any JRPG layer exists.
+> is compelling before presentation exists. The second north star is a compelling complete
+> playthrough through the same headless gameplay contract a future mobile UI
+> will consume.
 
 A biography that reads
 
@@ -149,9 +156,16 @@ since stopped answering messages.
 Nobody scripted any of that. It happened. The JRPG gives you the freedom to
 become part of it.
 
-The live product executes immutable releases in a persistent realm with one
-authoritative writer. Missing external input uses an authorized standing policy;
-it does not pause unrelated inhabitants. A service outage freezes the realm at
-its last durable horizon. Offline laboratory runs and the lockstep text client
-(`worldlab play`) remain diagnostic modes. A browser client will submit
-intentions and read subjective projections; it will not own simulation time.
+The product runs a local deterministic session with one authoritative world.
+The player makes a small number of high-level daily choices and consequential
+expedition decisions. Travel and routine combat are automated under explicit
+plans and doctrines; dangerous dungeon choices, social commitments and outcomes
+remain meaningful. The player can pause, save and resume without world time
+passing in their absence. Companions are independent people, not collectible
+property. The whole game is playable offline with no service or LLM.
+
+Headless player actions, subjective projections and E2E policy controllers are
+the product development surface. A future mobile UI is only presentation over
+that contract. No UI implementation is in scope until the headless game is
+qualified and the owner explicitly authorizes it. The prior server-backed
+Tolbana MVP is historical evidence, not a second product.
