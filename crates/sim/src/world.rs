@@ -430,7 +430,7 @@ impl World {
     /// Whether the episode `player` is about to finish could stop inside a fight: it is one
     /// that meets things, and someone living in the group fights by hand.
     fn fights_may_wait(&self,player:PlayerId)->bool {
-        let meets=self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore|Action::FightBoss));
+        let meets=self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore|Action::FightBoss|Action::Forage {..}|Action::Stalk {..}));
         meets&&self.group_members(player).iter().any(|member|self.players[member.index()].is_alive()&&self.players[member.index()].policy.fights==FightMode::ByHand)
     }
     /// Lets habit take the choice a fight is waiting for.
