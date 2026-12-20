@@ -13,13 +13,72 @@ contracts; distinguish feasibility, calibration and final qualification.
 
 ### Resume 2026-12-20
 
-Start the gameplay contract and E2E lanes below now, in parallel with natural
-progression, collective resilience, performance and qualitative simulation.
+**Immediate blocking priority: C0 cleanup below.** Complete and integrate C0
+before dispatching any other implementation, migration, tuning or long simulation
+lane. After C0 passes, start the gameplay contract and E2E lanes in parallel with
+natural progression, collective resilience, performance and qualitative simulation.
 Do not wait for a natural 100-floor clear before exercising the player contract.
 First audit `a2-runtime`, `a2-protocol` and `worldlab play`; deliver a thin typed
 session and one end-to-end expedition on a small real world, then expand action
 coverage and population. Use existing resolvers, pack, runtime and replay.
 The December 19 handoff remains the simulation resume point, not a serial gate.
+
+### C0. Ruthless scope cleanup (first, blocking)
+
+The owner authorizes actual deletion, not just parking or another inventory.
+Start from a frozen main; inspect the workspace, entrypoints, dependencies,
+content tooling, workflows, tests, docs, scripts and generated assets. Trace
+real callers and classify by whether they serve the offline single-player game,
+its deterministic simulation, headless development/qualification, or the retained
+owner history viewer. Prefer deletion to porting, feature flags, compatibility
+shims, or moving dead code to an attic. Git history is the archive. Do not
+carry obsolete product surfaces merely because they once worked.
+
+- Remove the server-backed Tolbana/Phaser client, multiplayer-only server and
+  gateway crates, PostgreSQL/service deployment, Docker/network setup, obsolete
+  scene/client assets, SDK/MCP stubs and their dedicated tests, targets, dependencies
+  and documentation wherever they have no surviving active consumer. Extract only
+  genuinely shared persistence, release or controller logic into the existing
+  owner if needed before removing its obsolete wrapper. Retain the simulation's
+  external-controller seam and common resolvers; multiplayer removal does not mean
+  removing headless human/AI control.
+- Delete stale experiments, superseded runners, redundant helpers, unused content
+  pipelines, obsolete compatibility paths, duplicate documentation and gates for
+  retired surfaces after checking actual use. Preserve authored world data, battle
+  rules, agent logic, story recognition, valuable regression fixtures, reproducible
+  baseline identities and acceptance evidence. Link historical decisions to a pinned
+  Git revision rather than maintaining dead implementation instructions. Remove
+  obsolete references throughout workspace manifests/lockfile, CI, Make/xtask,
+  fleet configuration, help, inventories, docs and TODO/BACKLOG. Do not invent a
+  new build system or use cleanup as an excuse for unrelated migration.
+- **Explicit exception: preserve the existing world/history HTML renderer in
+  full for the owner's personal viewing.** Keep the current saved-run render/export
+  workflow, templates, styles, assets, causal event/biography views and necessary
+  rendering dependencies. It must remain a usable opt-in diagnostic, not a gameplay
+  client. Maintain the ability to render from a saved run after the simulation has
+  finished; no renderer, DOM/browser, HTML emission, visual test or dependency
+  initialization on the routine headless build/run/E2E/benchmark path. Prefer
+  existing opt-in mechanisms; isolate compile-time dependencies where practical
+  without breaking viewing. Preserve enough history in explicit diagnostic runs
+  to render accurately; label reduced-history screens as such. No renderer rewrite
+  or new presentation features in C0.
+- Verify deletion with a small before/after deterministic fixture and equivalent
+  retained outputs, focused tests, clean headless build, replay and save/restore,
+  content compilation, worldlab help/play/inspection smoke, and a real saved-run
+  HTML export smoke (check output and representative content; no browser required
+  in routine gates). Record commands, exact revision/pack, removed crates/paths,
+  dependency and source-size deltas, failures and any narrowly justified retained
+  exceptions. Run applicable static/focused gates; do not launch a long campaign
+  solely to qualify cleanup. If a required gate cannot run, record the blocker and
+  finish verification before releasing the implementation lanes.
+
+C0 is done when retired surfaces are gone from active source and build/test/docs
+paths, retained core contracts and optional HTML export are verified, and no
+known obsolete dependencies or dead entrypoints remain. Keep the review compact;
+no separate cleanup framework or permanent inventory bureaucracy. Then dispatch
+G1/G2 and the existing simulation lanes from the cleaned baseline. The historical
+resume evidence below remains valid as evidence, not instructions to restore
+removed infrastructure.
 
 ### Natural progression resume (2026-12-19 evidence)
 
@@ -79,7 +138,9 @@ classification, registry, owned tool and dependency findings before qualifying
 Forge and both musl architectures. The audit also timed out in mdtool.
 Keep Make/xtask, Cardinal, worldlab, bench and acceptance active. Preserve
 the saved-run review and external replay tools. The forecasting scripts are
-retired at `b0cc5316`. Pause HTML generation, visuals, game UI, SDK and MCP. The typed in-process
+retired at `b0cc5316`. Keep HTML history export opt-in for personal viewing; exclude it from routine
+runs and qualification. Remove obsolete game UI, SDK and MCP surfaces in C0.
+The typed in-process
 player contract and headless CLI are active, not a general-purpose SDK.
 Add [focused regressions](VERIFICATION-GATES.md) for each change.
 Use `make run` or `world --no-history` for saved diagnostics and inspect
@@ -233,13 +294,16 @@ queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 One integrator owns shared contracts, the workspace and integration. Use independent
 worktrees for disjoint ownership; do not introduce another orchestration framework.
-After the milestone 0 baseline, prioritize 1, 2, 3a, G1 and G2 concurrently.
+C0 is the first blocking milestone; its focused baseline and validation take
+precedence over milestone 0 or any other lane. After C0, complete remaining
+baseline work and prioritize 1, 2, 3a, G1 and G2 concurrently.
 Use F to resolve measured feedback costs in those lanes. Integrate small tested changes early. One shared
 worker pool; use small local fixtures by default, large native runs only when they
 answer a named question. No long simulation campaign is a routine merge gate.
 
 | Milestone | Ownership | Done when |
 |---|---|---|
+| C0 — Scope cleanup (blocking) | integrator, disjoint cleanup owners | Retired product surfaces deleted, core headless contracts and opt-in HTML history export verified; no other lane starts before this passes. |
 | 0 — Baseline and simplification | integrator, xtask, docs | Record exact revision/pack/tool identities; run `make check`, `make quick`, `make ci` with failures separated from new defects; reproduce recorded frontier if capacity permits. Inventory active vs parked tools; delete redundant paths only with replacement evidence. |
 | F — Fleet adoption | build/setup, CI, scripts | Shared fleet tooling and Linux static musl artifacts qualified; migration below. Independent of gameplay changes. |
 | 1 — Cheap experiments | worldlab, analysis, story, experiment runner | Fast progression screen, durable per-seed rows, measured memory and turnaround; full semantic evaluation remains available. |
@@ -313,7 +377,7 @@ prerequisite to learning about later floors.
 Use a small 100-person, 30-day world and ten reproducibly selected biographies,
 including ordinary non-frontliners; inspect a guild and the consequences of a death
 when present. Evaluate coherent intentions, distinct careers, remembered consequences,
-social causality and variety. Use worldlab `sample` and `bio` for text inspection. Keep the HTML review parked. Record representative examples and limitations, not a fabricated scalar
+social causality and variety. Use worldlab `sample` and `bio` for text inspection. Keep HTML export available on demand for the owner, outside routine review. Record representative examples and limitations, not a fabricated scalar
 story-quality score. Keep the anti-flatness metrics as diagnostic and final targets.
 
 ### Progression gates for integrated candidates
@@ -511,10 +575,9 @@ their own sake.
 - Port active Python experiment orchestration and acceptance scripts to XSH first,
   with fixture/CLI/error and interruption parity. Move shell and Makefile logic to
   XSH/Buildlib DAG tasks; keep thin Make/sh bootstrap shims only. Delete obsolete
-  helpers instead of porting them. Defer parked visual tooling until it has a
-  consumer; inventory it rather than hide it. TS tooling migration applies to
-  first-party orchestration, not a rewrite of the parked Phaser application.
-  Use pinned node-build for necessary JS tooling; do not unpark the client.
+  helpers instead of porting them. Delete obsolete client/visual tooling in C0; retain only dependencies needed
+  for the opt-in world-history renderer and active tools. TS tooling migration
+  applies only to surviving first-party orchestration.
 - Keep executable contracts for deterministic replay, subjective-view separation,
   resolver legality, content/numeric validation, persistence and experiment
   integrity. Prefer existing Rust tests and deterministic fixtures; no new Lean,
@@ -524,12 +587,14 @@ their own sake.
 
 ## Scope and later
 
-Retire multiplayer as a product goal; park server/gateway expansion and preserve
-historical Tolbana evidence until a deliberate cleanup. Freeze graphical
-client/Phaser migration (AINC-6), mobile UI/app shell, illustrations, audio,
-SDK, MCP, history-page features and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
+Retire multiplayer as a product goal and delete its obsolete implementation in
+C0. Preserve historical Tolbana evidence through Git references. Keep the
+world-history HTML renderer as an explicitly supported opt-in owner diagnostic;
+new history-page features remain deferred. Freeze mobile UI/app shell,
+illustrations, audio, SDK, MCP and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
 Headless gameplay contracts, targeted gameplay gaps and story projections are
-active under G1–G4. Retain existing working features and data. AINC-10/11/12 and other backlog entries
+active under G1–G4 after C0. Retain useful simulation features and data, not
+obsolete product surfaces. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
 contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
 deferred context. Archive obsolete campaign prose by reference to Git, not by

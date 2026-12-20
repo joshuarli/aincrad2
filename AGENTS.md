@@ -6,13 +6,19 @@ across 100 floors. Aincrad3 is paused while Goose develops.
 
 **Now:** execute the reorientation in [roadmap](docs/roadmap.md#status).
 The old 35-floor hillclimb is paused and its queue is historical evidence.
-Follow the 2026-12-20 resume point. Natural progression, mobile-oriented
-performance, high-level gameplay contract and headless E2E playthroughs run
-in parallel; do not gate the player contract on a full natural clear.
+**C0 scope cleanup is the immediate blocking priority.** Delete retired
+multiplayer/client and other obsolete code, dependencies, tooling and docs per
+[roadmap](docs/roadmap.md#c0-ruthless-scope-cleanup-first-blocking). Do not
+start any other lane until C0 is integrated and verified. Afterwards natural
+progression, mobile-oriented performance, player contract and E2E playthroughs
+run in parallel; do not gate the player contract on a full natural clear.
 Keep routine runs headless. Use `batch --progression-screen` for progression and
-`world --no-history` for saved diagnostics. Leave HTML, visual checks, game UI,
-SDK and MCP work paused. No app shell, graphical implementation or multiplayer
-expansion. The typed player contract and headless CLI are active. Use `make quick` plus focused regressions for edits. Reserve broad manual gates for qualification. The project
+`world --no-history` for saved diagnostics. Preserve the existing world/history
+HTML renderer and its explicit saved-run export for the owner's personal use;
+no rendering or visual checks on the routine headless path. Remove obsolete
+client, server-only and SDK/MCP surfaces in C0. No app shell, graphical
+implementation or multiplayer expansion. The typed player contract and headless
+CLI are active after C0. Use `make quick` plus focused regressions for edits. Reserve broad manual gates for qualification. The project
 [charter](docs/charter.md) owns scope. The original final targets are unchanged, but
 first feasibility is not final acceptance.
 

@@ -168,4 +168,6 @@ Headless player actions, subjective projections and E2E policy controllers are
 the product development surface. A future mobile UI is only presentation over
 that contract. No UI implementation is in scope until the headless game is
 qualified and the owner explicitly authorizes it. The prior server-backed
-Tolbana MVP is historical evidence, not a second product.
+Tolbana MVP is historical evidence, not a second product; obsolete implementation
+is to be removed. The existing world-history HTML export remains a supported
+opt-in personal viewing tool over saved runs, outside the headless hot path.

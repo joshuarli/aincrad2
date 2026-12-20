@@ -5,7 +5,7 @@ aincrad2 is a headless-first offline single-player JRPG in a deterministic
 live by the same rules, make plans from imperfect beliefs, form relationships
 and can die permanently. The authored world supplies the rules; the simulation
 produces the history. The high-level player contract and complete headless
-playthroughs are active development goals; graphical UI is deferred. See the
+playthroughs are development goals after the immediate scope cleanup; graphical UI is deferred. See the
 [roadmap](docs/roadmap.md) and [vision](docs/VISION.md).
 
 ## Availability
@@ -45,8 +45,10 @@ target/iteration/worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
 ```
 
 Each run output path must be a new directory. `play` lets you control one character
-inside a separate offline run. Use text inspection for routine headless development; HTML history is a
-parked diagnostic presentation. `target/iteration/worldlab --help` lists commands and options (the other tools,
+inside a separate offline run. Use text inspection for routine headless development. The existing HTML world
+history is retained for optional personal viewing: render a saved run on demand
+with the history command and open its generated history page. HTML generation
+must stay off the routine headless path. `target/iteration/worldlab --help` lists commands and options (the other tools,
 `a2-cardinal`, `a2-cards`, `a2-server`, `a2-gateway` and `battlelab`, print their reference the same way,
 see [command-line help](docs/OPERATIONS.md#command-line-help)); `help` inside `play` lists the text commands.
 

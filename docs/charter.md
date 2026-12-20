@@ -13,7 +13,10 @@ Development and qualification are entirely headless. A typed gameplay contract
 exposes the high-level actions and subjective observations that a future
 mobile UI will consume; a complete playable game and E2E playthrough evidence
 precede presentation. Multiplayer and live-service infrastructure are not
-product goals. No graphical development without explicit owner authorization.
+product goals. No graphical development without explicit owner authorization. The existing
+world-history HTML renderer is the explicit exception: preserve it as an opt-in
+personal viewing tool, never on the routine headless path. Delete obsolete code
+and dependencies instead of maintaining retired product surfaces.
 
 - **Depth before breadth.** A feature earns its place through observable causal
   consequences. Prefer a small convincing world to a vast flat one.
