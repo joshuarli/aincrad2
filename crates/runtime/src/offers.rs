@@ -4,13 +4,13 @@
 use serde::{Deserialize,Serialize};
 use a2_base::{Permille,SimTime,ids::*,time::MINUTES_PER_HOUR};
 use a2_content::{Content,ItemKind,LocationKind,RemedyKind,runtime::{FactName,VerbName}};
-use a2_protocol::{Act,Action,BeliefSource,Care,EncounterPolicy,FightMode,MessageContent,Observation,Policy,Proposal,Turn};
+use a2_protocol::{Act,Action,BeliefSource,Care,CommitmentState,EncounterPolicy,FactRef,FightMode,MessageContent,Observation,Policy,Proposal,Turn};
 use crate::news::News;
 use crate::play::{Aim,Heed,Intent,Stop,Underway,Work};
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
-pub enum Domain {Combat,Social,Party,Goals,Exploration,Daily,Economy,Gear}
+pub enum Domain {Combat,Social,Party,Guild,Goals,Exploration,Daily,Economy,Gear}
 /// What the person believes of the danger somewhere. Nothing is said of what they do not know.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case")]
@@ -30,8 +30,8 @@ pub struct Offer {
     /// Why it cannot be chosen now, when that is plain to the person.
     pub blocked:Option<String>,
 }
-/// What offers are read from. `name` is asked only for people in the view, and `tend` how many minutes care that can be given now would take.
-pub struct Sight<'a> {pub view:&'a Observation,pub content:&'a Content,pub now:SimTime,pub underway:Option<&'a Underway>,pub heed:Heed,pub name:&'a dyn Fn(PlayerId)->String,pub tend:&'a dyn Fn(PlayerId,Care)->Option<u32>}
+/// What offers are read from. `name` is asked only for people in the view, `fact` for what it is about and not its value, and `tend` how many minutes care that can be given now would take.
+pub struct Sight<'a> {pub view:&'a Observation,pub content:&'a Content,pub now:SimTime,pub underway:Option<&'a Underway>,pub heed:Heed,pub name:&'a dyn Fn(PlayerId)->String,pub fact:&'a dyn Fn(&FactRef)->String,pub tend:&'a dyn Fn(PlayerId,Care)->Option<u32>}
 
 const MAX_FOCUS:usize=8;
 const PARTY_SIZE:usize=6;
@@ -41,8 +41,8 @@ pub fn led(view:&Observation)->bool {
 }
 pub fn hunt_hours(content:&Content)->u8 {content.runtime.verb(VerbName::Hunt).map_or(1,|verb|u8::try_from(content.verbs[verb.index()].max_minutes/60).unwrap_or(u8::MAX).max(1))}
 /// An instant act with the shortest wait to carry it, so its answer comes at once.
-fn act(act:Act)->Intent {Intent::Do {turn:Turn {acts:vec![act],action:Action::Wait {minutes:1}}}}
-fn action(action:Action)->Intent {Intent::Do {turn:Turn {acts:Vec::new(),action}}}
+pub(crate) fn act(act:Act)->Intent {Intent::Do {turn:Turn {acts:vec![act],action:Action::Wait {minutes:1}}}}
+pub(crate) fn action(action:Action)->Intent {Intent::Do {turn:Turn {acts:Vec::new(),action}}}
 fn danger(view:&Observation,content:&Content,place:LocationId)->Danger {
     if content.locations[place.index()].safe {return Danger::Safe;}
     content.runtime.fact(FactName::ZoneDanger).and_then(|kind|view.beliefs.iter().find(|belief|belief.fact.kind==kind&&belief.fact.a==u32::from(place.0)))
@@ -51,11 +51,12 @@ fn danger(view:&Observation,content:&Content,place:LocationId)->Danger {
 fn worth(view:&Observation,content:&Content,level:i32)->u16 {content.tuning.xp_danger.iter().take_while(|(gap,_)|i32::from(*gap)<=level-i32::from(view.me.level)).last().map_or(0,|(_,share)|*share)}
 /// Every choice the person can see.
 pub fn offers(sight:&Sight)->Vec<Offer> {
-    let &Sight {view,content,now,underway,heed,name,tend}=sight;
+    let &Sight {view,content,now,underway,heed,name,tend,..}=sight;
     let mut offers=Vec::new();let led=led(view);
     let mut offer=|key:String,domain,label:String,intent:Intent,col:Option<u32>,minutes:Option<u32>,danger:Option<Danger>,why:Option<String>|{
         let own=match &intent {Intent::Do {turn}=>!matches!(turn.action,Action::Wait {..}|Action::BattleMove {..}),Intent::Pursue {..}|Intent::Expedition {..}|Intent::Resume|Intent::TurnBack=>true,_=>false};
-        let blocked=why.or_else(||(led&&own).then(||"your party's leader decides that".to_owned())).or_else(||col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col)));
+        let asked=matches!(&intent,Intent::Do {turn} if turn.acts.iter().any(|act|matches!(act,Act::Propose {to,proposal,..} if view.commitments.iter().any(|held|held.state==CommitmentState::Proposed&&held.proposer==view.me.id&&held.recipient==*to&&std::mem::discriminant(&held.proposal)==std::mem::discriminant(proposal)))));
+        let blocked=why.or_else(||asked.then(||"you have already asked".to_owned())).or_else(||(led&&own).then(||"your party's leader decides that".to_owned())).or_else(||col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col)));
         offers.push(Offer {key,domain,label,intent,col,minutes,danger,blocked});
     };
     if let Some(battle)=&view.battle {
@@ -81,7 +82,7 @@ pub fn offers(sight:&Sight)->Vec<Offer> {
     }
     for message in &view.inbox {if let MessageContent::Proposal(proposal)=&message.content {
         let kind=proposal_words(proposal);
-        let full=match proposal {Proposal::PartyInvite if party.is_some()=>Some("you already belong to a party"),Proposal::Membership if view.me.group.is_some()=>Some("you already belong to a guild"),_=>None};
+        let full=match proposal {Proposal::PartyInvite if party.is_some()=>Some("you already belong to a party"),Proposal::Membership if view.me.group.is_some()=>Some("you already belong to a guild"),Proposal::Meal {at,..} if *at!=here=>Some("only at their table"),_=>None};
         for (word,accept) in [("accept",true),("refuse",false)] {
             offer(format!("{word}:{}",message.id.0),Domain::Social,format!("{word} {kind} from {}",name(message.from)),Intent::Answer {message:message.id,accept},None,Some(1),None,full.filter(|_|accept).map(str::to_owned));
         }
@@ -150,6 +151,11 @@ pub fn offers(sight:&Sight)->Vec<Offer> {
     for mate in view.here.players.iter().filter(|seen|mates(seen.player)&&(seen.hurt.bleeding||seen.hurt.open>0||seen.hurt.unset||seen.hurt.infection>0)) {
         if let Some(minutes)=tend(mate.player,Care::Own) {offer(format!("tend:{}",mate.player.0),Domain::Party,format!("tend {}'s wounds",name(mate.player)),action(Action::Treat {patient:mate.player,care:Care::Own}),None,Some(minutes),None,None);}
     }
+    for held in view.me.larder.pantry.iter().filter(|held|held.qty>0&&matches!(content.remedy_kind(held.kind),Some(RemedyKind::Bandage|RemedyKind::Salve|RemedyKind::Poultice))) {
+        for mate in view.here.players.iter().filter(|seen|mates(seen.player)&&(seen.hurt.bleeding||seen.hurt.open>0)) {
+            offer(format!("aid:{}:{}:{}",mate.player.0,held.kind.0,held.grade),Domain::Party,format!("use {} on {}",content.items[held.kind.index()].name,name(mate.player)),act(Act::Use {kind:held.kind,grade:held.grade,on:Some(mate.player)}),None,Some(1),None,None);
+        }
+    }
     let hurt=view.me.hp<view.me.hp_max;
     for held in &view.me.larder.pantry {
         let useful=match content.remedy_kind(held.kind) {Some(RemedyKind::QuickDraught|RemedyKind::SlowDraught)=>hurt,Some(RemedyKind::Bandage|RemedyKind::Salve|RemedyKind::Poultice)=>injured,Some(RemedyKind::NerveDraught)=>view.me.stress>=view.me.stress_shaken,_=>false};
@@ -159,12 +165,20 @@ pub fn offers(sight:&Sight)->Vec<Offer> {
     let camps=content.locations[here.index()].kind==LocationKind::Labyrinth;
     if safe||camps {offer("rest".into(),Domain::Daily,if camps {"camp here six hours"} else {"rest six hours"}.into(),action(Action::Rest {hours:6}),None,Some(360),None,None);}
     offer("wait".into(),Domain::Daily,"wait an hour".into(),action(Action::Wait {minutes:60}),None,Some(60),None,None);
-    for entry in &view.me.inventory {if let Some(item)=entry.item&&matches!(content.items[entry.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&!view.me.weapon.iter().chain(view.me.armor.iter()).any(|held|held.item==item) {
+    let worn=|item:ItemId|view.me.weapon.iter().chain(view.me.armor.iter()).any(|held|held.item==item);
+    for entry in &view.me.inventory {if let Some(item)=entry.item&&matches!(content.items[entry.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&!worn(item) {
         offer(format!("equip:{}",item.0),Domain::Gear,format!("equip {} +{}",content.items[entry.kind.index()].name,entry.plus),act(Act::Equip {item}),None,Some(1),None,None);
     }}
+    if safe {for slot in 0..if content.materials_rules.third_slot_level>0&&view.me.level>=content.materials_rules.third_slot_level {3} else {2} {
+        let held=view.me.skills.iter().find(|skill|skill.slot==slot);
+        for skill in content.skills.iter().filter(|skill|!content.is_retired(skill.id)&&!view.me.skills.iter().any(|held|held.skill==skill.id)) {
+            offer(format!("skill:{slot}:{}",skill.id.0),Domain::Gear,held.map_or_else(||format!("take up {}",skill.name),|held|format!("take up {} instead of {}",skill.name,content.skills[held.skill.index()].name)),act(Act::SetSkillSlot {slot,skill:skill.id}),None,Some(1),None,None);
+        }
+    }}
+    crate::bonds::people(sight,&mut offer);crate::bonds::guild(sight,&mut offer);
     for vendor in &view.here.vendors {
         for stock in &vendor.stock {offer(format!("buy:{}:{}",vendor.vendor.0,stock.kind.0),Domain::Economy,format!("buy {}",content.items[stock.kind.index()].name),act(Act::Buy {vendor:vendor.vendor,item:stock.kind,qty:1}),Some(stock.buy_price),Some(1),None,None);}
-        for quote in &vendor.buyback {offer(format!("sell:{}:{}",vendor.vendor.0,quote.kind.0),Domain::Economy,format!("sell {} for {} col",content.items[quote.kind.index()].name,quote.unit_price),act(Act::Sell {vendor:vendor.vendor,item:quote.kind,qty:1}),None,Some(1),None,None);}
+        for quote in vendor.buyback.iter().filter(|quote|quote.unit_price>0&&view.me.inventory.iter().any(|entry|entry.kind==quote.kind&&entry.qty>0&&!entry.item.is_some_and(worn))) {offer(format!("sell:{}:{}",vendor.vendor.0,quote.kind.0),Domain::Economy,format!("sell {} for {} col",content.items[quote.kind.index()].name,quote.unit_price),act(Act::Sell {vendor:vendor.vendor,item:quote.kind,qty:1}),None,Some(1),None,None);}
     }
     offers
 }
@@ -178,12 +192,14 @@ pub fn focus(sight:&Sight,why:&Stop,offers:&[Offer])->Vec<String> {
     if let Stop::Proposal {message}=why {put(&format!("accept:{}",message.0));put(&format!("refuse:{}",message.0));}
     let outside=!content.locations[view.here.location.index()].safe;
     let weak=u64::from(view.me.hp)*2<u64::from(view.me.hp_max);let tired=view.me.fatigue>=content.household.bedtime_fatigue.max(1);
+    each("vote:",&mut put);each("confess:",&mut put);each("deny:",&mut put);
     if outside&&underway.is_some() {put("resume");put("turn-back");}
     put("fight-boss");
-    each("treat:",&mut put);each("tend:",&mut put);
+    each("treat:",&mut put);each("tend:",&mut put);if let Stop::CompanionHurt {who}=why {each(&format!("aid:{}:",who.0),&mut put);}
     if weak {each("use:",&mut put);}
     if weak||tired||!view.me.injuries.is_empty() {put("rest:inn");put("rest");}
     if outside&&weak {put("ask-turn-back");}
+    if view.me.stress>=view.me.stress_shaken {each("confide:",&mut put);}
     put("resume");put("follow");each("join-raid:",&mut put);
     let level=i32::from(view.me.level);
     if !outside&&view.me.party.is_none() {if let Some(mate)=view.here.players.iter().filter(|person|offers.iter().any(|offer|offer.key==format!("invite:{}",person.player.0))).min_by_key(|person|((i32::from(person.level)-level).abs(),!view.relationships.iter().any(|known|known.player==person.player&&known.friend),person.player)) {put(&format!("invite:{}",mate.player.0));}}

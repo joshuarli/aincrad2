@@ -3,7 +3,7 @@ use a2_protocol::BeliefSource;
 use crate::news::News;
 use crate::offers::{Sight,offers};
 
-fn seen(view:&Observation,content:&Content,now:SimTime)->Vec<Offer> {offers(&Sight {view,content,now,underway:None,heed:Heed::Known,name:&|id|id.0.to_string(),tend:&|_,_|None})}
+fn seen(view:&Observation,content:&Content,now:SimTime)->Vec<Offer> {offers(&Sight {view,content,now,underway:None,heed:Heed::Known,name:&|id|id.0.to_string(),fact:&|fact|fact.kind.0.to_string(),tend:&|_,_|None})}
 
 fn world(seed:u64)->World {
     let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
@@ -217,4 +217,26 @@ fn a_save_that_is_not_a_whole_game_of_this_format_is_refused() {
     refused(&saved[..saved.len()/2]);
     let mut loose=play.clone();loose.world.players[0].controller=a2_sim::Controller::Heuristic;assert!(refused(&loose.save()).contains("does not control"));
     assert_eq!(Play::restore(content,battle,&saved).unwrap().digest(),play.digest());
+}
+#[test]
+fn what_is_offered_freely_can_be_done() {
+    let mut grown=world(51);grown.run_until(SimTime(0).plus_minutes(a2_base::time::MINUTES_PER_DAY*20));
+    let leader=grown.groups.iter().filter(|group|group.dissolved.is_none()).max_by_key(|group|group.members.len()).and_then(|group|group.leader);
+    let people=leader.into_iter().chain((0..100).step_by(19).map(PlayerId)).filter(|id|grown.players[id.index()].is_alive());
+    let mut refused=std::collections::BTreeMap::<String,(u32,u32,std::collections::BTreeSet<String>)>::new();
+    for id in people {
+        let Ok(play)=Play::new(grown.clone(),id) else {continue;};let Ok(decision)=play.decision() else {continue;};
+        let mut seen=std::collections::BTreeMap::<String,u32>::new();
+        for offer in decision.offers.iter().filter(|offer|offer.blocked.is_none()) {
+            let family=offer.key.split(':').next().unwrap().to_owned();let times=seen.entry(family.clone()).or_default();*times+=1;if *times>3 {continue;}
+            let mut trial=play.clone();trial.take(decision.revision,&offer.key).unwrap();let progress=trial.advance(1).unwrap();
+            let entry=refused.entry(family).or_default();entry.0+=1;
+            let first=progress.steps.first().or(trial.state.open.as_ref());
+            if let Some(step)=first {for failure in step.failure.iter().chain(step.act_failures.iter().map(|(_,failure)|failure)) {entry.1+=1;entry.2.insert(format!("{failure:?} {}",offer.label));}}
+        }
+    }
+    // Whether another person is free, willing or has room is not the player's to know, and a goal plans by what it believes.
+    let others=["accept","befriend","chance","date","found-band","gift","invite","join-raid","pursue","recruit","seek-backing","spar","stand-for-leader","summon"];
+    for (family,(tried,failed,why)) in &refused {assert!(*failed==0||others.contains(&family.as_str()),"{family} refused {failed} of {tried}: {why:?}");}
+    for family in ["appoint","aim","dues","give-purse","skill","hunt-at","sell"] {assert!(refused.contains_key(family),"{family} is offered to someone: {:?}",refused.keys());}
 }
