@@ -1470,27 +1470,35 @@ mod tests {
     #[test]
     fn a_friend_told_from_another_company_learns_it_at_the_next_minute() {
         use a2_base::ids::PlayerId;
-        use a2_protocol::{Action, Turn};
+        use a2_protocol::{Act, Action, Assertion, Turn};
         let mut barrier=world(2,3);
         barrier.queue.clear();
         let other=barrier.content.locations.iter().find(|place|place.safe&&place.id!=barrier.players[0].body.location).unwrap().id;
         barrier.players[1].body.location=other;
-        for person in [PlayerId(0),PlayerId(1)] {
-            assert_eq!(barrier.apply(person,Turn {acts:Vec::new(),action:Action::Wait {minutes:10}}).action_failure,None);
-        }
+        assert_eq!(barrier.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:10}}).action_failure,None);
+        let news=crate::FactKey {kind:barrier.content.runtime.fact(a2_content::runtime::FactName::BossFallen).unwrap(),a:0,b:0};
+        let mut seen=barrier.players[1].beliefs.iter().next().unwrap().clone();
+        seen.key=news;seen.value=1;
+        barrier.learn(PlayerId(1),seen);
+        barrier.continuations=vec![None;2].into();
+        barrier.continuations[1]=Some(Box::new(crate::company_effects::Continuation {
+            turn:Turn {acts:vec![Act::Tell {to:PlayerId(0),facts:vec![Assertion {cite_source:true,fact:news.into(),value:None}],incidents:Vec::new(),via:None}],action:Action::Wait {minutes:10}},
+            uses:Vec::new(),scope:crate::company_effects::TurnScope::Ordinary,gate:None,
+        }));
+        barrier.decision_queue=vec![PlayerId(1)];
         let mut serial=barrier.clone();
         barrier.enable_barrier_with(4).unwrap();
-        serial.run_until(SimTime(10));
-        barrier.run_until(SimTime(10));
+        serial.run_until(SimTime(0));
+        barrier.run_until(SimTime(0));
         let told:Vec<_>=barrier.barrier.inbox.iter().filter_map(|(person,write)|match write {
             crate::company_effects::Inboxed::TellFact {from,belief,..} if *person==PlayerId(0)&&*from==PlayerId(1)=>Some(belief.key),
             _=>None,
         }).collect();
-        assert!(!told.is_empty(),"the friend's tell waits for the next minute");
+        assert_eq!(told,vec![news],"the friend's tell waits for the next minute");
         assert!(barrier.players[0]!=serial.players[0],"nothing told reaches them before it arrives");
         let saved:super::BarrierState=postcard::from_bytes(&postcard::to_allocvec(&barrier.barrier).unwrap()).unwrap();
         assert_eq!(saved.inbox,barrier.barrier.inbox,"a checkpoint keeps what is on its way");
-        barrier.run_until(SimTime(11));serial.run_until(SimTime(11));
+        barrier.run_until(SimTime(1));serial.run_until(SimTime(1));
         assert!(barrier.barrier.inbox.is_empty());
         let ties=|world:&World|world.players[0].relations.iter().map(|tie|(tie.to,tie.familiarity,tie.trust,tie.affinity,tie.presumed.iter().map(|presumed|presumed.what.clone()).collect::<Vec<_>>())).collect::<Vec<_>>();
         assert_eq!(ties(&barrier),ties(&serial),"the tell lands as serial had it, stamped with the minute it arrived");
