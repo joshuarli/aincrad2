@@ -486,6 +486,7 @@ the world validates; the layer has no rules, reads no world truth and consents f
 |---|---|
 | `Play::new(world, person)` | Hands a living person to a player as the world made them. |
 | `observe()` | Their `Observation` (§2). Costs no time and no randomness. |
+| `news()` | What has reached them of the realm: how far the front has come, raids called for a time still ahead, bosses that drove companies back, and which of the people they knew are dead. Each says when they heard it, how sure they are and from whom. It reads only their own beliefs, so it can be late or wrong. |
 | `decision()` | A `Decision`: its `revision`, why time stopped, and the `Offer`s open now. Asking changes nothing. |
 | `take(revision, key)` | Takes an offer. A revision other than the open one is refused as `Stale`. |
 | `choose(revision, intent)` | Sets an `Intent`, offered or not. |
@@ -511,7 +512,7 @@ the world refuses, and the `Step` carries the failure.
 
 **The command.** `worldlab game` plays in words; `--json` writes one reply a line and
 reads one request a line (`{"take":{"revision":0,"key":"hunt"}}`,
-`{"choose":{"revision":0,"intent":…}}`, `"observe"`, `"history"`, `{"save":PATH}`,
+`{"choose":{"revision":0,"intent":…}}`, `"observe"`, `"news"`, `"history"`, `{"save":PATH}`,
 `"quit"`). `--policy` lets built-in players use the same contract and reports survival,
 decisions a day, stops, refusals, waits, and save and state sizes; with `-o` each game
 leaves its choices and results as JSON lines and as text. `--check` replays every game from
@@ -527,10 +528,10 @@ beyond that.
 | Daily life | rest, inn, wait, treat own wounds, town healer | relax, fish, garden, medic care | picnic, treats, keepsakes, moments |
 | Economy | buy, sell | trade, stocks, quests, craft, repair, commission, pay, menus, orders | counters, taverns, rumours, songs, stalls |
 | Social life | accept or refuse any proposal, the openings the world shows | meet, tell, hang out | loans, dates, marriage, reconciliation and other proposals unless shown as an opening; accusations, crimes |
-| Party and guild | invite, leave, follow | raid call and signup | founding, offices, policy, votes, orders, purse |
+| Party and guild | invite, leave, follow, ask a raid's caller for a place | raid call and signup | founding, offices, policy, votes, orders, purse |
 | Exploration | travel, explore | light, stow, forage, stalk | ask to turn back |
 | Combat | hunt, the floor's boss, retreat share, moves by hand | gear, belt, skills | doctrine, formations, support |
 | Knowledge | none | read, tell, write and copy guides | bought rumours |
 
-Missing, rather than only unoffered: choosing who a new person is, camping as its own
-choice inside a dungeon, and news of the realm beyond what the person has heard.
+Missing, rather than only unoffered: choosing who a new person is, and camping as its own
+choice inside a dungeon.

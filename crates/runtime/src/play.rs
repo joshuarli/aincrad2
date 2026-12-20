@@ -10,6 +10,7 @@ use a2_battle::BattlePack;
 use a2_content::{Content,ItemKind,runtime::{FactName,VerbName}};
 use a2_protocol::{Act,Action,ActionOutcome,BeliefSource,Care,Failure,FightMode,MessageContent,MindStatus,Observation,Policy,Proposal,Turn};
 use a2_sim::World;
+use crate::news::News;
 
 pub const PLAY_FORMAT:u32=1;
 const MAGIC:[u8;4]=*b"A2PL";
@@ -129,6 +130,7 @@ impl Play {
     pub fn world(&self)->&World {&self.world}
     pub fn choices(&self)->&[Choice] {&self.state.log}
     pub fn observe(&self)->Observation {self.world.observe(self.state.actor)}
+    pub fn news(&self)->Vec<crate::news::News> {crate::news::news(&self.observe(),&self.world.content,self.now())}
     pub fn ending(&self)->Option<Ending> {
         match &self.world.ended {
             Some(a2_sim::EndReason::FloorCleared {..})=>return Some(Ending::FloorCleared),
@@ -142,7 +144,7 @@ impl Play {
     pub fn decision(&self)->Result<Decision,Refusal> {
         if let Some(ending)=self.ending() {return Err(Refusal::Over {ending});}
         if self.state.course.is_some() {return Err(Refusal::Busy);}
-        Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),offers:offers(&self.observe(),&self.world.content,&|id|self.world.player_name(id).to_owned())})
+        Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),offers:offers(&self.observe(),&self.world.content,self.now(),&|id|self.world.player_name(id).to_owned())})
     }
     /// Takes one of the open decision's offers by its key.
     pub fn take(&mut self,revision:u32,key:&str)->Result<(),Refusal> {
@@ -299,7 +301,7 @@ fn danger(view:&Observation,content:&Content,place:LocationId)->Danger {
         .map_or(Danger::Unknown,|belief|Danger::Believed {level:belief.value,confidence:u16::try_from(belief.confidence.get()).expect("confidence fits"),source:belief.source.clone()})
 }
 /// The choices a person can see from where they stand, most pressing first. `name` is asked only for people in the view.
-pub fn offers(view:&Observation,content:&Content,name:&dyn Fn(PlayerId)->String)->Vec<Offer> {
+pub fn offers(view:&Observation,content:&Content,now:SimTime,name:&dyn Fn(PlayerId)->String)->Vec<Offer> {
     let mut offers=Vec::new();
     let mut offer=|key:String,domain,label:String,intent,col:Option<u32>,minutes:Option<u32>,danger:Option<Danger>|{
         let blocked=col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col));
@@ -330,6 +332,9 @@ pub fn offers(view:&Observation,content:&Content,name:&dyn Fn(PlayerId)->String)
             offer(format!("invite:{}",person.player.0),Domain::Party,format!("invite {} (level {}) to your party",name(person.player),person.level),act(Act::Propose {to:person.player,proposal:Proposal::PartyInvite,via:None}),None,Some(1),None);
         }
     }
+    for told in crate::news::news(view,content,now) {if let News::Raid {boss,caller,at,starts,..}=told&&caller!=view.me.id&&view.here.players.iter().any(|person|person.player==caller) {
+        offer(format!("join-raid:{}:{}",boss.0,caller.0),Domain::Party,format!("ask {} for a place in the raid on {}, day {} at {:02}:{:02}{}",name(caller),content.bosses[boss.index()].name,starts.day(),starts.minute_of_day()/60,starts.minute_of_day()%60,at.map_or_else(String::new,|at|format!(" from {}",place(at)))),act(Act::Propose {to:caller,proposal:Proposal::RaidSignup {boss},via:None}),None,Some(1),None);
+    }}
     if view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id) {offer("follow".into(),Domain::Party,"go with the party for up to a day".into(),Intent::Follow {hours:24,spend:view.me.col/4},None,Some(24*MINUTES_PER_HOUR),None);}
     if view.me.party.is_some() {offer("leave-party".into(),Domain::Party,"leave the party".into(),act(Act::LeaveParty),None,Some(1),None);}
     for goal in content.goals.iter().filter(|goal|!content.is_retired(goal.id)) {
