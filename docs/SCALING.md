@@ -5,6 +5,9 @@ The product direction is a persistent realm of 10,000 players over 100 floors
 ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)). Today the largest world that
 screens is 10,000 players over 100 floors for 20 days (395 s of simulation, 1.66 GiB); the balance loop
 is 500 players over 5 floors for 60 to 90 days, and 1,000 players over 10 floors screens for 20 days.
+The roadmap's [simulation campaign](roadmap.md#campaign-simulation-speed-and-fidelity) sets the current goals and
+order of work; the order below is the evidence behind it. Since D217 the shipped pack settles routine days, so
+figures here after that decision are not from an exact world.
 This page records what was measured on 2026-10-25, 26 and 30, what that implies at the
 target, what has been done about it, and the order in which to remove what is left. Every figure is one
 seed of the shipped pack on one shared host; measured, extrapolated and unknown are marked. Timings on

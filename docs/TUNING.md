@@ -110,8 +110,9 @@ standing authority to execute and land the campaign without owner checkpoints;
 promotion gates. The exercise profile and older progression stages below remain their own
 contracts, not prerequisites for every tuning probe. D207's pace, D249's mortality floor,
 determinism, subjective views, content validation and existing speed budgets still bind.
-The D253 speed lane runs beside tuning; a hash-preserving speedup needs its measurement and
-correctness evidence, not a new balance campaign.
+Speed now leads tuning ([goals](roadmap.md#goals)), and a candidate climbs the
+[profiles](roadmap.md#profiles) before it reaches a 10,000-person reference run; a hash-preserving speedup needs its
+measurement and correctness evidence, not a new balance campaign.
 
 The integrator selects mechanisms, parameters, useful-effect thresholds, bounded costs and
 tradeoffs before seeing outcomes, and obtains independent agent review when needed. Rank

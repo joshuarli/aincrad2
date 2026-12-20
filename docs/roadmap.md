@@ -2,26 +2,160 @@
 
 ## Status
 
-**Single-player reorientation authorized 2026-12-20.** Aincrad2 is an offline,
-headless-first single-player JRPG: one human-controlled adventurer and 9,999
-independent simulated people, sharing a deterministic 100-floor realm. The
-simulation remains the world; the product is a decision-driven game. All
-implementation and gameplay qualification are headless. No graphical client,
-UI mockups, animation, audio, mobile app shell or multiplayer work is authorized.
-The old hillclimb stays paused. Preserve natural progression and correctness
-contracts; distinguish feasibility, calibration and final qualification.
+**To resume:** "resume the roadmap" means work the [queue](#queue) below from its first open item, under the
+[resume procedure](#resume-procedure), toward the [goals](#goals). That instruction authorizes the queue,
+its experiments within the [limits](#limits), and integration to main; it needs no further plan or approval.
 
-### Resume 2026-12-20
+**Principal campaign, set by the owner 2026-12-20: make the simulation fast and its experiments cheap.** The
+cost of learning what a change does to a whole society now limits development more than writing mechanics does.
+The campaign buys two things that share code but are judged apart: *development fidelity*, cheaper worlds that
+predict what the reference world would say, and *production fidelity*, one 10,000-person world that spends its
+effort where causes are, for the offline game.
 
-**C0 scope cleanup is complete (2026-12-20); every lane below is open.** Run the gameplay
-contract and E2E lanes in parallel with natural progression, collective resilience,
-performance and qualitative simulation. Do not wait for a natural 100-floor clear before
-exercising the player contract. First audit `a2-runtime`, `a2-protocol` and `worldlab play`;
-deliver a thin typed session and one end-to-end expedition on a small real world, then
-expand action coverage and population. Use existing resolvers, pack, runtime and replay.
-The December 19 handoff remains the simulation resume point, not a serial gate.
+Aincrad2 remains an offline, headless-first single-player JRPG: one human-controlled adventurer and 9,999
+independent simulated people in a deterministic 100-floor realm. No graphical client, mockups, audio, app shell,
+multiplayer or server work is authorized. The old hillclimb stays paused. Scope cleanup (C0) is complete.
+
+### Goals
+
+Every lane works toward a row here. *Last recorded* figures come from different hosts and revisions, so none is a
+baseline until queue item 2 replaces it. For S4, a verdict is a candidate accepted or dropped; it counts as correct unless a
+reference pair overturns it, so some dropped candidates are sampled at the reference too. Update a row only with a measurement that names its revision, pack,
+seed, workload and host. A miss stays in the table; a target changes only by owner decision.
+
+| | Goal | Last recorded | Target |
+|---|---|---|---|
+| S1 | CPU for a simulated day, 10,000 people, reference profile | 14.4 s (days 1 to 90, 100 floors, 2026-11-03, wall); about 19 s (100 days, 20 floors, 2026-11-08); about 81 s (72 days, 35 floors, 2026-12-19, host under pressure) | Explain the spread, then at most half of item 2's baseline with every hash unchanged |
+| S2 | The same day, production profile | Not separated from S1: the shipped pack already settles routine days | 4.5 s (0.45 ms a person) for qualification, then p50 under 1 s and expensive days under 3 s |
+| S3 | CPU of the accelerated profile against a matched reference run | No such profile | At most 1/10, with the [trust rule](#trusting-a-cheaper-profile) passed in each domain it is used for |
+| S4 | Correct verdicts per CPU-hour, over all candidates tried | About 2 CPU-hours a seed and arm at 35 floors and 90 days (estimated from S1), so 12 for a three-seed pair | 10× at first, 100× as the ambition |
+| S5 | Share of experiment CPU spent below the reference profile | Not tracked | About 90 percent |
+| S6 | Peak memory, 10,000-person simulation | 2.5 GiB at day 72; 4.24 GiB at day 90 over 100 floors | Under 300 MiB in production, and no growth with the length of the run |
+| S7 | Peak memory of measuring a run, against simulating it | 6.85 against 4.19 GiB with the parked AINC-9 candidate; 14.4 GiB without | At most 1.25× |
+| S8 | A long game's save | Unmeasured for `Play` | Under 250 MiB |
+| S9 | One mechanism fixture; one 100 to 500-person society experiment | Unmeasured; 100 people, 3 floors and 10 days took about 2 s on a busy host | Under 5 s; under 5 minutes on one worker |
+
+Desktop figures never establish S2, S6 or S8 for a phone; record the device when one is measured.
+
+### Resume procedure
+
+1. Read `git status`, `git worktree list` and open branches. Uncommitted work in a worktree belongs to
+   an earlier or live session: if no live session owns it, review it and finish it in place; never discard it.
+   Count other workloads on the host.
+2. Take the first open queue item whose prerequisites are met. Disjoint items may run in separate worktrees,
+   sharing one simulation slot. If an item is blocked, record why in its row and take the next.
+3. Before an experiment, write the question, the profile, the seeds, the effect that would decide it and the CPU
+   budget. Climb the [ladder](#profiles) from the cheapest profile that can answer it.
+4. Land each verified improvement on main by itself. A change meant to preserve behaviour keeps every compared
+   hash; one that changes behaviour says so and is judged by the trust rule or by paired reference evidence.
+5. Update the goal's figure and the item's state in the same commit; delete finished items, leaving one line of
+   result where it will be looked for. Record a rejected idea with its number, so it is not tried again.
+6. Continue to the next item. Stop when the owner says so, when every open item is blocked, or when the remaining
+   work needs a host or device that is not available. Then leave the exact next command here.
+
+### Limits
+
+- One simulation at a time and three low-priority build jobs, over all agents together; one seed before three.
+- Every run has a day cap, a timeout and a memory reservation under [AGENTS](../AGENTS.md#memory). No swap growth,
+  no unattended overnight batch, and no automatic step from a failed cheap check to a costlier one.
+- A 10,000-person reference run needs a named question that cheaper evidence cannot answer.
+- Benchmark tooling may not cost more than the problems it finds. Use `worldlab`, `bench.py` and `xtask gate`; add
+  no orchestration framework, second engine, second scheduler or family of feature flags.
+- Presentation stays off every path here. The opt-in world HTML keeps working.
+
+### Queue
+
+| | Work | Done when |
+|---|---|---|
+| 1 | **Finish what is in flight.** Delete barrier mode (`lane/retire-barrier`); complete guild life, love, rumours and skills in the player contract (`g1-player-contract`). Both had uncommitted work on 2026-12-20. | Both are on main, `make quick` and `make determinism` pass, and the barrier deletion left the hashes of seeds 1 and 42 unchanged. Barrier's half of AINC-13 is closed. |
+| 2 | **Measure today's engine once.** On one frozen main: 100, 500 and 1,000 people on ten floors, a 10,000-person early window, and `Play` at 100 and 1,000. The mature window is the last days of one saved 35-floor run capped at day 75, kept as item 4's first checkpoint. Time both profiles; `time-from --tuning` with `settle-full-every 0` gives the reference from the same checkpoint. Split CPU by view, review, offers, decision, apply, events, fights, history and measurement with the `allocation-audit` phases; count decisions, events and allocations. | S1, S2, S6, S8 and S9 hold real baselines, and the 14 to 81 s spread is explained as host, floors, late-world state or regression. If it is a regression, fixing it goes ahead of item 5. Budget: 4 CPU-hours. |
+| 3 | **Name the profiles.** Reference is the shipped pack with `patch tuning { settle-full-every 0; }`; production is the pack as shipped. Express each as an overlay, since the pack fingerprint already carries its identity into runs, checkpoints, replays and saves; add a recorded field only for a setting content cannot hold. Fix one standard R0 set (the `synthetic_late` fixtures, recruitment, raid assembly, trade, healing) and one standard R1 world. | One name selects each in `batch`, `world` and `game`; outputs print it; a checkpoint refuses the wrong one unless the fork is explicit. S9 is met. Production against reference is measured on eight paired 500-person seeds and from one 10,000-person checkpoint. |
+| 4 | **Fork instead of rerunning.** A saved run writes its histories only when it ends, so a killed run loses its checkpoints. Make the last complete checkpoint restorable, then build one library of exact checkpoints: an early town, a spread society, the floor 19 to 22 front. | A killed run resumes to the hash of an unbroken one, and a frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
+| 5 | **Remove work from the exact engine.** Take the largest phase from item 2, remove work that cannot change an answer, land it, measure again. Leads: content read per decision on a hundred-floor pack (review 5.6× and decision 4.0× the ten-floor cost), views rebuilt with nothing changed, the meal a reply opens (9 percent of a run), attention among travellers, hot and cold state kept together. | S1's target is met, or the three best remaining leads are each measured under 3 percent. |
+| 6 | **Measure runs as a stream.** Land AINC-9 from its [design](rfc/AINC-9-stream-batch-evaluation.md) and parked candidate; give progression and health screens incremental metrics; shrink the event ([backlog](BACKLOG.md#scaling-follow-ups)); stop history growing in memory in `Play`. | S7 is met with equal metrics, stories and hashes, and a reduced-history run lists what it cannot report. The candidate's 3.64 percent CPU cost is acceptable only if matched-budget throughput rises. |
+| 7 | **Build the test of trust.** Collect paired interventions whose effect on the reference is known, under the [trust rule](#trusting-a-cheaper-profile). Start from recorded verdicts and rerun only those the engine has since changed. | At least 12 interventions with reference effects, covering progression, mortality, economy and social life, split into calibration and confirmation seeds. |
+| 8 | **Build the accelerated profile.** In order of measured size: wake a person for what changed instead of on a clock; answer routine messages without a full decision; settle a party behind the front; settle a town's day together ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)); simplify combat only if item 2 shows fights cost enough. | S3 is met in at least progression and economy, and the domains where it is not to be trusted are listed. |
+| 9 | **Make production adaptive.** Promote from item 8 only what passes as behaviour, under the [adaptive rules](#adaptive-resolution). | S2's qualification figure is met at 10,000 people, and the player policies still meet the same choices. |
+| 10 | **Make play fast.** Action lists, news, expeditions, save and restore at 100, 1,000 and 10,000 people, without scanning the world to return eight choices. | S2, S6 and S8 are measured through `Play`, with replay equal across save points and work budgets. |
+| 11 | **Return to the front.** Take the floor 19 to 22 stall down the ladder from item 4's checkpoints. Its leads are under [Natural progression](#natural-progression-evidence). | A general mechanism clears past floor 26 on fresh reference seeds, chosen with S4's budget. |
+
+Items 3, 4 and 6 need not wait for each other. Between items, read player transcripts and continue the
+[player contract](#campaign-headless-single-player-game); it needs no simulation slot for most of its work.
+
+## Campaign: simulation speed and fidelity
+
+### Profiles
+
+Named settings of one engine, sharing state, mechanics, content and resolvers. Population, floors, resolution and
+reporting are separate: a run without a report is still exact, and a run that approximates a decision is not, at
+any population.
+
+| Profile | People | Use | May decide |
+|---|---|---|---|
+| R0 Mechanism | 2 to 100 | A fixture that starts where the mechanism matters, late floors included, under production rules | Whether the mechanism works and changes the turn it should |
+| R1 Microcosm | 100 to 500 | A small real society: careers, social life, player experience | Whether an effect exists and which way it points. Not the pace, front or crime of 10,000 |
+| R2 Accelerated | 1,000 to 10,000 | Ranking candidates and testing sensitivity at coarse resolution | Which candidates go on, only in domains where it passed the trust rule |
+| R3 Production | 10,000 | The world the game runs | What a player meets. Qualified against R4 |
+| R4 Reference | 10,000 | Settling off, full history | Whether a candidate is accepted, and whether R2 and R3 are right |
+
+The shipped pack already approximates: since D217, people whom nothing reaches pass up to eight hours without a full
+decision. Balance results recorded since then are therefore production evidence, not reference evidence. Other
+accepted approximations (D210, D216) are rules of the world and belong to every profile.
+
+**Promotion.** Fixture, small society, accelerated screen, then fresh reference seeds. Each step drops candidates by a
+rule fixed before it runs, uses matched seeds, and starts from an exact checkpoint where one fits. A failed
+step ends the candidate; it does not buy a larger run. A funnel of about 100, 30, 8 and 2 is the shape to aim for.
+Never reuse a checkpoint across changed mechanics, content or formats unless the fork replaces only what
+`diagnose-from --tuning` supports.
+
+### Trusting a cheaper profile
+
+Matching the reference's totals proves little: a profile is useful when it predicts what a *change* does. The retired
+[ranking forecasts](../experiments/README.md#native-experiments) failed at exactly this, and stay retired.
+
+- **Corpus.** Helpful, harmful and neutral changes, including rejected ones. Recorded candidates: settling every 720
+  minutes (floors 2 and 4 late), the journey layer (11 more deaths), settled people's mail left unread (14 percent
+  fewer kept commitments), lone hunting settled (deaths 109 to 71), the two dropped raid arms and the
+  low-floor supply arm. Record the profile each effect was measured on.
+- **Measures, by domain.** Progression, mortality, careers, wealth, guilds and raids, commitments and knowledge,
+  movement, rare events: agreement in direction, rank agreement, error in size, false promotions, false rejections.
+- **Rule.** A domain is trusted when, on confirmation seeds not used to calibrate, direction agrees for at least 80
+  percent of the interventions with a clear reference effect and no clearly harmful one is promoted. Fix the
+  intervals and the meaning of *clear* before the first run. The rule may be tightened later, not loosened.
+- **Upkeep.** Report domains separately, never as one score. Do not tune an approximation and the game in one
+  experiment. Retest a domain when its mechanics change, and log each R2 verdict the reference overturns.
+
+### Adaptive resolution
+
+Resolution belongs to what a person is doing now, not to the person. It follows causal weight: danger, commitments,
+party and guild, the front, ties to the human participant, and what others depend on for goods or news. Distance
+from the protagonist is not a measure; a merchant on floor 3 who supplies the front may matter more than a neighbour.
+
+- Assignment is a function of simulation state alone: never frame rate, wall clock, hardware, camera or inspection.
+  Use stable thresholds with hysteresis. An injury, invitation, danger, market change or message that matters
+  restores full resolution at that moment.
+- All 10,000 people keep their identity, memory, ties, wounds, debts and belongings at every resolution. No anonymous
+  stand-ins, no resurrection on promotion, no goods or people moved by a change of resolution, no exact events
+  invented afterwards. Approximate history says that it is approximate ([VISION](VISION.md) 13).
+- Cognition still reads only an `AgentView`. Skipping a decision whose inputs did not change is exact; deciding less
+  often is an approximation and is judged as one.
+- The human, companions, bosses and fights at the front stay at full resolution.
+- A cheaper fight keeps the spread and the links between injury, death, supplies, experience, loot, nerve, retreat
+  and company, not average yields. Earlier attempts lost deaths that came from wounds and strain, not from the fights.
+
+### What is already known
+
+Read [SCALING](SCALING.md#order-of-work) step 4a and [D210 to D217](DECISIONS.md#d210--do-not-spend-a-decision-on-what-the-world-will-refuse-or-defer)
+before designing a layer. Most decisions carry a real social act, so skipping only the quiet ones reaches about 1.35×.
+A mechanism rejected for production may return inside R2 as a new hypothesis, judged by prediction. Parallel
+decisions stay rejected (under 2×, and they change behaviour) until exact work is spent; a design that changes
+event order needs its own qualification.
+
+## Owner priorities and evidence
 
 ### Priorities set by the owner, 2026-12-20
+
+The simulation campaign above leads. These order the rest, and describe what it must not break.
 
 1. **Execution modes.** Delete obsolete runtime machinery instead of repairing it. *Done:* the live
    session mode (`GameSession`, live encounters, `session run`) is gone; worlds kept their chronicle and
@@ -33,13 +167,13 @@ The December 19 handoff remains the simulation resume point, not a serial gate.
    *Done:* named expeditions that can be resumed, camped on and turned back from ([protocol](protocol.md) §9).
 4. **Play it.** Run the nine built-in players on real worlds, read the transcripts and improve from them.
 5. **Contract tests** for stale choices, blocked offers, limits, interruptions, isolation, saves and endings.
-6. **Performance of play** at 100, 1,000 and 10,000 people: decision latency, memory, save size, start.
-7. **Natural progression** continues on its own toward floor 100.
+6. **Performance of play** at 100, 1,000 and 10,000 people: decision latency, memory, save size, start (queue item 10).
+7. **Natural progression** toward floor 100, by the campaign's cheaper experiments (queue item 11).
 8. The opt-in world HTML stays, off the headless path.
 9. Close AINC-13 only with evidence.
 
 No graphical work, multiplayer, orchestration frameworks or speculative abstractions. Keep the shared host light:
-one simulation at a time, one seed before three, and builds at low priority with three jobs.
+the campaign's [limits](#limits) apply to all work.
 
 **How playing went.** Nine built-in players, seeds 1 to 3, 100 people, 30 days
 (`worldlab game --policy all --seeds 1..3 --players 100 --day-cap 30 -o DIR`):
@@ -54,7 +188,8 @@ one simulation at a time, one seed before three, and builds at low priority with
 | Alive at the end | 26 of 27 | 19 of 27 |
 
 Seven of the eight dead were at the front, exploring or reckless; the eighth played at random. Still dull: a
-follower only waits for days on end, and traders and crafters repeat one goal a day.
+follower only waits for days on end, and traders and crafters repeat one goal a day. The extra deaths are unexplained,
+not an improvement: establish their cause before changing danger or doctrine.
 
 **Where the front stands.** 10,000 people, 35 floors, 90 days, seeds 3, 4 and 5:
 
@@ -93,37 +228,20 @@ archive of everything removed:
   barrier mode ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path));
   and the policy replay commands.
 
-### Natural progression resume (2026-12-19 evidence)
+### Natural progression evidence
 
-Active goal: one reproducible natural 10,000-player clear of all 100
-floors. The voluntary floor 68 victory is enough preliminary evidence that
-the expedition mechanics work. The emphasis is now naturally evolving
-societies. Next milestone: a natural ascent beyond the historical floor
-22–26 frontier, with a credible path to substantially faster simulation.
-Preserve the final qualification targets below.
+Recorded up to 2026-12-19. This section keeps findings, commands and parked branches for queue item 11; it does not
+set the order of work.
 
-Run these lanes in parallel where dependencies allow:
 
-1. **Natural progression.** Freeze main and run the 10,000-player 20- and
-   35-floor workloads. Recover the historical frontier and keep useful
-   checkpoints. Move to 50, 75 and 100 floors as evidence permits. Do not
-   automatically repeat the old hillclimb.
-2. **Collective resilience.** Study actual guilds at the natural frontier.
-   Establish why they fail to replenish participants, sustain preparation,
-   recover after setbacks or organize later expeditions. Do not assume
-   larger rosters or higher trust help. Preserve consent, mortality,
-   competing interests and subjective knowledge. Reconsider B2 only if
-   native evidence warrants it.
-3. **Simulation performance.** Profile representative 10,000-player
-   workloads on an uncontended host. Separate decision-making, observation
-   construction, scheduling, relationships, world updates, chronicle
-   retention and validation. Remove unnecessary work before adding
-   parallelism or architecture, and keep exact deterministic behavior.
-   Measure the cost of enabling all 100 floors apart from progression.
-4. **Qualitative simulation.** Run the 100-person, 30-day society review.
-   Read ten reproducibly selected biographies and judge whether guilds,
-   careers, relationships and consequences are compelling. Progression
-   must not cost the world its character.
+The goal is one reproducible natural 10,000-player clear of all 100 floors. The
+voluntary floor 68 victory is enough preliminary evidence that expeditions
+work. The next milestone is a natural ascent past floor 26, by general
+mechanisms. Study why guilds at the natural frontier fail to replenish
+participants, sustain preparation or recover after setbacks. Do not assume
+larger rosters or higher trust help. Preserve consent, mortality, competing
+interests and subjective knowledge. Progression must not cost the world its
+character: keep the 100-person, 30-day society review with ten biographies.
 
 Keep the synthetic victories as regression contracts. Expand their matrix
 only for a specific unresolved causal question. Resolve host contention and
@@ -159,14 +277,14 @@ Add [focused regressions](VERIFICATION-GATES.md) for each change.
 Use `make run` or `world --no-history` for saved diagnostics and inspect
 with text commands such as `summary`, `stuck`, `sample` and `bio`.
 
-For 1, use [progression screens](worldlab.md#6-batch-experiments) for cheap
+For the frontier, use [progression screens](worldlab.md#6-batch-experiments) for cheap
 native questions. AINC-7 and AINC-8 landed. Five paired 1,000-player runs
 matched on hash and 1,210 shared values. Median extraction fell from 4.94 s
 to 0.216 s and peak RSS from 361 to 232 MiB. Total CPU savings were within
 shared-host variation. Keep AINC-9 open for full measurement at scale and
 qualify throughput on a quiet host.
 
-For 2, [freeze both arms](../experiments/README.md) and prove
+For guild resilience, [freeze both arms](../experiments/README.md) and prove
 the changed production turn before any expensive comparison. The B1 boundary
 has CLI fixture coverage. No new balance candidate has native qualification.
 
@@ -181,7 +299,7 @@ the candidate onto that control in a fresh worktree and review the diff.
 Run one matched two-day window only after the probe passes. Check attendance
 and musters before expanding. Preserve recovery and consent.
 
-For 3a, replay the synthetic five-member guild on floors 45, 68 and 95
+For late floors, replay the synthetic five-member guild on floors 45, 68 and 95
 (seed equals floor number, players 0–4 in the guild). Each starts with
 12 survivors in town, gear, food and knowledge of every preceding defeat
 in boss order, including the current field boss. Only the leader starts
@@ -255,7 +373,7 @@ RUST_TEST_THREADS=1 cargo test --profile iteration-test --config 'profile.iterat
 
 ### Handoff 2026-12-19
 
-Stopped at the owner's request. No run is active.
+Stopped at the owner's request.
 
 **Frontier evidence.** In the 20-floor control, floors 19 and 20 took 12 and
 25 days. On floor 20 the boss was called 40 times and signers kept 47 of 55
@@ -276,17 +394,16 @@ for host pressure and died with exit 137. A saved run writes
 checkpoints cannot be restored. A rerun was stopped on day 4. Choose a day
 cap the host can finish and do not count paused time against a wall timeout.
 
-Next, in order:
+Open questions, for queue item 11:
 
-1. Rerun from frozen main and let it finish:
+1. Callers' refusals at floors 19 and 20, split by cause, from a retained
+   front checkpoint (queue item 4). Day 72 of the 35-floor run took about 97 CPU
+   minutes, 2.5 GiB RSS and 16 GiB of disk, so build the checkpoint once:
    `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35 --day-cap 90 -o <fresh path>`.
-   Day 72 took about 97 CPU minutes, 2.5 GiB RSS and 16 GiB of disk.
-2. From the floor 19 checkpoint, split the callers' refusals by cause. Test
-   the parked candidate only if low scores on fit recruits explain them.
-3. Read ten biographies from `world --no-history --seed 3 --players 100 --floors 10 --day-cap 30`
+   Test the parked candidate only if low scores on fit recruits explain them.
+2. Ten biographies from `world --no-history --seed 3 --players 100 --floors 10 --day-cap 30`
    with `sample`. The world ran: 89 of 100 lived, and floor 7 had 12 calls
    and no muster. No biography has been read.
-4. Profile once `perf-gate-ready` passes. The performance lane has not started.
 
 ### Historical gameplay baseline
 
@@ -307,8 +424,8 @@ queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 One integrator owns shared contracts, the workspace and integration. Use independent
 worktrees for disjoint ownership; do not introduce another orchestration framework.
-Complete the remaining baseline work and prioritize 1, 2, 3a, G1 and G2 concurrently.
-Use F to resolve measured feedback costs in those lanes. Integrate small tested changes early. One shared
+The [queue](#queue) sets the order; this table defines the milestones it serves. Queue items 2 to 8 are
+milestone 1, item 10 belongs to G4, and item 11 is milestone 2. Use F only for measured feedback costs. Integrate small tested changes early. One shared
 worker pool; use small local fixtures by default, large native runs only when they
 answer a named question. No long simulation campaign is a routine merge gate.
 
@@ -316,7 +433,7 @@ answer a named question. No long simulation campaign is a routine merge gate.
 |---|---|---|
 | 0 — Baseline and simplification | integrator, xtask, docs | Record exact revision/pack/tool identities; run `make check`, `make quick`, `make ci` with failures separated from new defects; reproduce recorded frontier if capacity permits. Inventory active vs parked tools; delete redundant paths only with replacement evidence. |
 | F — Fleet adoption | build/setup, CI, scripts | Shared fleet tooling and Linux static musl artifacts qualified; migration below. Independent of gameplay changes. |
-| 1 — Cheap experiments | worldlab, analysis, story, experiment runner | Fast progression screen, durable per-seed rows, measured memory and turnaround; full semantic evaluation remains available. |
+| 1 — Cheap experiments | sim, worldlab, analysis, story, experiment runner | Goals S1 and S3 to S7 and S9 met; full semantic evaluation remains available. |
 | 2 — Sustainable frontier | agent, sim, model | Explain the first blocked transition; prove general coordination behavior and meaningful native progression without special-case floors, privileged truth or forced participation. |
 | 3a — Independent late-floor scenarios | content, battlelab, worldlab fixtures | Deterministic plausible society fixtures around floors 40–50, 65–75 and 90–100 exercise combat, economy, preparation and coordination independently; failures recorded. |
 | 3b — Feasibility | integrator | One natural reproducible 10,000-person ascent from floor 1 to 100 with no easing overlay, invariant failures or manual intervention. Record pace, mortality, careers, performance and any misses; not final acceptance. |
@@ -330,11 +447,13 @@ answer a named question. No long simulation campaign is a routine merge gate.
 
 ### 1. Optimize the feedback loop, not individual benchmark numbers
 
+The [simulation campaign](#campaign-simulation-speed-and-fidelity) owns this work; these rules still bind it.
+
 - Separate progression/health screening (clears, deaths, invariant checks, roster
   funnel, selected career counters) from full history and story evaluation. Explicit
   metric availability; never label a screen as full evaluation. Keep canonical event
-  retention and replay semantics intact. Use exact replay and native continuations;
-  retired surrogate ranking stays retired.
+  retention and replay semantics intact. Use exact replay and native continuations.
+  A cheaper profile ranks candidates only where it passed the trust rule.
 - Reuse `experiments/bench.py` frozen identities and per-seed retention until its XSH
   replacement passes parity. Fix native result loss (AINC-7) in the owning path, not
   by creating a second scheduler. AINC-8: insufficient pairs are inconclusive.
@@ -607,8 +726,8 @@ obsolete product surfaces. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
 contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
 deferred context. Archive obsolete campaign prose by reference to Git, not by
-duplicating it. No new formal proof campaign. No new simulation architecture unless
-a measured blocker cannot be resolved with the existing one.
+duplicating it. No new formal proof campaign. No second simulation engine: resolution
+profiles configure the one engine, and a new mechanism in it needs a measured cost it removes.
 
 ## Needs environment
 
