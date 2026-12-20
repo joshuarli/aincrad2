@@ -1,7 +1,7 @@
 {
-  "protocol": 49,
-  "session_format": 5,
-  "save_format": 81,
+  "protocol": 50,
+  "session_format": 6,
+  "save_format": 84,
   "seed": 51,
   "actor": 0,
   "inputs": [
@@ -82,7 +82,7 @@
     }
   ],
   "final_observation": {
-    "protocol": 49,
+    "protocol": 50,
     "run_end": null,
     "time": {
       "day": 0,
@@ -1510,7 +1510,6 @@
       }
     ],
     "failures": [],
-    "battle": null,
-    "scene": null
+    "battle": null
   }
 }

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 use a2_base::ids::*;
-use a2_base::{Facing, Permille, SceneMotion, SimInstant, SimTime, TilePoint};
+use a2_base::{Permille, SimTime};
 use a2_protocol::{Action, Failure, Policy, Proposal, Turn};
 use serde::ser::SerializeSeq;
 use serde::{Deserialize, Serialize};
@@ -114,41 +114,6 @@ impl DayMark {
 /// How many day marks a life makes room for at a time: marks are kept for the whole run,
 /// and doubling would leave up to half of a long life's allocation empty.
 pub(crate) const DAY_MARK_STEP:usize=32;
-/// One player's place in a compiled scene: the last settled tile, the way they face and
-/// the walk they are on, if any. A presence names the scene it belongs to, and is only
-/// meaningful while that scene is the player's current location.
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ScenePresence {
-    pub scene: SceneId,
-    pub at: TilePoint,
-    pub facing: Facing,
-    pub motion: Option<SceneMotion>,
-    /// The last movement generation this actor was issued, kept after it arrives so the
-    /// next walk cannot reuse a generation a client has already seen.
-    pub motion_gen: u32,
-    /// The activity that put this walk on the actor, so its end can clear the segment it
-    /// owns without touching a walk the actor chose for themself.
-    pub walk_of: Option<EpisodeId>,
-}
-
-impl ScenePresence {
-    /// The tile the actor stands on at an instant, following the captured walk.
-    pub fn position_at(&self, at: SimInstant) -> TilePoint {
-        self.motion.as_ref().map_or(self.at, |motion| motion.position_at(at))
-    }
-
-    /// Which way the actor faces at an instant: the next step while walking, else the
-    /// way they last turned.
-    pub fn facing_at(&self, at: SimInstant) -> Facing {
-        self.motion.as_ref().and_then(|motion| motion.facing_at(at)).unwrap_or(self.facing)
-    }
-
-    /// The walk still in progress at an instant, or none once it has arrived.
-    pub fn motion_at(&self, at: SimInstant) -> Option<&SceneMotion> {
-        self.motion.as_ref().filter(|motion| at < motion.arrival)
-    }
-}
-
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
     pub id:PlayerId, pub name:NameId, pub gender:a2_base::Gender, pub controller:Controller, pub life:Life,
@@ -191,8 +156,6 @@ pub struct Player {
     pub counter:Option<crate::life::Counter>,
     /// One mark for each day they were asked what to do on, ascending by day.
     pub days:Vec<DayMark>,
-    /// Where they stand in the compiled scene of their location, if that location has one.
-    pub scene:Option<ScenePresence>,
 }
 impl Player { pub fn is_alive(&self)->bool { self.life==Life::Alive } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

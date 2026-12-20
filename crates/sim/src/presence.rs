@@ -142,7 +142,6 @@ impl World {
             file(bucket(&mut self.presence.settled,from),id,false);file(bucket(&mut self.presence.settled,to),id,listed);
         }
         self.players[id.index()].body.location=to;
-        self.enter_scene(id,Some(from));
     }
     pub(crate) fn begin_presence(&mut self) {
         if self.presence.running==0 {self.presence.at=Presence::rebuilt(&self.players,self.content.locations.len(),|_|true);self.presence.settled=Presence::rebuilt(&self.players,self.content.locations.len(),settled);self.presence.keepers=Presence::keepers(&self.players,self.content.locations.len());self.presence.practices=Presence::practices(&self.players,self.content.locations.len());self.presence.marked=Presence::marked(&self.players);self.presence.accusing=Presence::accusing(&self.crimes,self.players.len());self.presence.treating=Presence::treating(&self.players);}

@@ -111,7 +111,6 @@ impl World {
             }
         }
         self.time=time;
-        self.settle_scene(a2_base::SimInstant::from(time));
     }
 
     /// Only the holder's sorted deed range contributes. Normally this is bounded

@@ -12,7 +12,6 @@ path = "src/main.rs"
 
 [features]
 default = ["authoring"]
-sdk = []
 presentation = ["dep:minijinja", "a2-battle-text/presentation"]
 authoring = ["dep:a2-cardinal"]
 memory-audit = ["a2-sim/memory-audit"]

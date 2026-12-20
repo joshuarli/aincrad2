@@ -308,8 +308,8 @@ test); per-life scans of the chronicle go through indexes (`OwnEvents`, `Landmar
 cause index is built once per tab and shared; and nothing computes `world.truth` per belief.
 
 The render's time gate is 1.1 times the pristine-binary figures: cold render CPU,
-page bytes and peak resident size at 30 and 90 days, read with `scripts/visual/vis page`,
-under conditions that support the comparison. The reference host used the external
+page bytes and peak resident size at 30 and 90 days, read from the
+rendered file and the process, under conditions that support the comparison. The reference host used the external
 `perf-gate-ready` helper before and after; that helper is not a cloud prerequisite.
 Record equivalent host and workload observations, apply the cloud measurement policy
 above, and leave an unestablished timing claim pending while other checks continue. A render
@@ -325,8 +325,7 @@ table of `profile-phases.txt` first, then by `report-timings`.
   thin LTO and one codegen unit. Five interleaved seed-10 release pairs measured a median
   paired improvement of 875,574 µs (3.3%) against 16 codegen units, preserving the final
   world hash. The 100-person, five-floor, 90-day run still exceeds the 5,000,000 µs speed
-  limit. The worldlab executable shrank from 53,258,632 to 36,809,352 bytes, and
-  `a2-server` from 23,330,392 to 15,283,256 bytes. One candidate release build took 3m07s;
+  limit. The worldlab executable shrank from 53,258,632 to 36,809,352 bytes. One candidate release build took 3m07s;
   build time was not compared. `iteration` (opt-level 2, no LTO, incremental, 16 codegen
   units) is the feedback default of `make run`, `make probe` and `make exercise`: nearly as fast as
   release and much quicker to rebuild. `iteration-test` adds debug assertions for tests.

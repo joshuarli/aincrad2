@@ -5,7 +5,7 @@ use crate::state::{Activity, EpisodeAttribution, Life, Player, Raid};
 
 holds_ids!(Player {
     activity, group, expedition, unique_items, weapon, armor, fighting, beliefs, incidents, relations, romance, mind, larder,
-    nerve, making, life, scene, last_outcome,
+    nerve, making, life, last_outcome,
 });
 impl HoldsIds for Life {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) { if let Life::Dead {event, ..} = self { event.rewrite_ids(rewrite); } }
@@ -25,7 +25,6 @@ impl HoldsIds for crate::state::Duty {
 holds_ids!(Activity { id, action, attribution, expedition });
 holds_ids!(EpisodeAttribution { harm, wrong_belief_causes });
 holds_ids!(Raid { muster });
-holds_ids!(crate::state::ScenePresence { walk_of });
 holds_ids!(crate::guilds::Membership { last_grievance });
 impl HoldsIds for crate::fighting::FightingCarry {
     fn rewrite_ids<R: Rewrite>(&mut self, rewrite: &R) {

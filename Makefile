@@ -20,10 +20,8 @@ endif
 endif
 ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
 
-.PHONY: help setup aincradbench-setup gateway-release check lint lint-floats lint-banned test quick \
-        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        mvp-release mvp-setup mvp-dev mvp-smoke mvp-reset mvp-roster mvp-scene mvp-client mvp-client-build \
-        mvp-claim mvp-join mvp-restart mvp-two-client mvp-shots mvp-purchase
+.PHONY: help setup check lint lint-floats lint-banned test quick \
+        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental
 .PHONY: bench bench-list bench-check bench-plan bench-edit
 
 help: ## List targets
@@ -32,12 +30,6 @@ help: ## List targets
 # ── setup ─────────────────────────────────────────────────────────────────────
 setup: ## Install system packages, rustup, the pinned Rust toolchain and locked crates
 	scripts/setup-dev
-
-aincradbench-setup: ## Build and provision the local Harbor benchmark environment
-	@tools/sdk-server/aincradbench-setup.sh
-
-gateway-release: ## Build the release gateway within its binary size limit
-	@tools/sdk-server/build-gateway-release.sh
 
 # Bounded native screens. D255 authorizes explicitly selected campaign workloads;
 # the default is the small smoke, never the full ascent or all tests.
@@ -125,52 +117,6 @@ refs: ## Reference runs for lanes (seeds 1, 3, 5): runs/refN/{r1,r3,r5} and the 
 release: ## Freeze all six packs into an immutable artifact (RELEASE_OUT=dir, PLAYERS=n, FLOORS=n)
 	cargo build --profile iteration -p a2-cardinal
 	"$(ITERATION_BIN)/a2-cardinal" release build content --out "$(RELEASE_OUT)" $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),)
-
-# ── Tolbana MVP ───────────────────────────────────────────────────────────────
-mvp-release: ## Freeze the 20-person Tolbana MVP release under target/mvp/releases/
-	@scripts/mvp/realm.sh release
-
-mvp-setup: ## Initialize the isolated PostgreSQL realm and claim Kirito
-	@scripts/mvp/realm.sh setup
-
-mvp-dev: ## Start the MVP server and gateway (the client follows with make mvp-client)
-	@scripts/mvp/realm.sh dev
-
-mvp-scene: ## Export the current release's compiled scene catalog for the client
-	@scripts/mvp/realm.sh scene
-
-mvp-client: ## Export the scene catalog and run the Vite client on 127.0.0.1:5173
-	@scripts/mvp/client.sh dev
-
-mvp-client-build: ## Build the static Tolbana client
-	@scripts/mvp/client.sh build
-
-mvp-smoke: ## Prove the 20-person realm, the gateway observation and checkpoint recovery
-	@scripts/mvp/realm.sh smoke
-
-mvp-claim: ## Claim a second local profile (PROFILE=... ACTOR=...)
-	@scripts/mvp/realm.sh claim "$(PROFILE)" "$(ACTOR)"
-
-mvp-join: ## Admit a second local profile as a new actor (PROFILE=...)
-	@scripts/mvp/realm.sh join "$(PROFILE)"
-
-mvp-restart: ## Recover the running writer through the supported restart path
-	@scripts/mvp/realm.sh restart
-
-mvp-two-client: ## Two browsers on one realm (needs mvp-dev and mvp-client running)
-	@npm --prefix client run test:two-client
-
-mvp-shots: ## Capture the M8 town, walk and NPC screenshots
-	@npm --prefix client run test:shots
-
-mvp-purchase: ## Apply a real vendor purchase and capture it after a refresh (can wait)
-	@npm --prefix client run test:purchase
-
-mvp-reset: ## Remove only the Tolbana MVP realm, its database and its state
-	@scripts/mvp/realm.sh reset
-
-mvp-roster: ## Print the committed MVP roster and activity
-	@scripts/mvp/realm.sh roster
 
 content: battle-content ## Compile the world pack and the battle packs from content/ into target/content/
 	cargo run --quiet --release -p a2-cardinal -- build content -o target/content/world.pack

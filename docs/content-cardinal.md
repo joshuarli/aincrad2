@@ -829,10 +829,6 @@ which carries the world pack's fingerprint and is outside it.
 - Serialized with `postcard` behind the magic `A2PK` and `PACK_FORMAT` as a little-endian
   `u32`; **fingerprint = blake3(pack bytes)**. Any other format is rejected before decoding and
   the pack must be rebuilt from KDL.
-- One `release-profile` block may set `interactive-scene #true`. In that world canonical scene
-  position gates acts for every controller; the MVP overlay `mvp/tolbana.kdl` sets it and the
-  balance packs leave it off. The flag is a one-byte trailer after the postcard payload, so a
-  pack that leaves it off keeps the exact bytes and fingerprint it had before the flag existed.
 - The other packs are framed the same way, each with its own magic and format constant
   ([STRUCTURE.md](STRUCTURE.md#4-the-contracts) owns the table).
 - The fingerprint is recorded in every run's `meta.json` and checked on load.

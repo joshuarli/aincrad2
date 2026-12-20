@@ -3,7 +3,7 @@
 `worldlab` runs simulations, reads their histories, explains outcomes and compares rule sets
 across many seeds. The default build is headless. Add `--features presentation` to the Cargo
 build for `history`, `keep-decisions`, `prose`, `motive`, `episodes` and `notable`.
-The offline SDK host requires `--features sdk`. Neither feature is needed for
+That feature is not needed for
 simulation, replay, `summary`, `stuck`, `trace`, `sample` or `bio`.
 
 `worldlab --help` lists every command and flag, with a description and an example
@@ -144,17 +144,7 @@ it. XP, deaths and travel arrivals give worldwide and on-frontier supply at midn
 cover midnight to give an activity; a travel episode distinguishes origin from destination. Checkpoint points
 add current injuries and held plans.
 
-`worldlab policy-model --control MAIN-BUNDLE MANIFEST` estimates the two-day transition to a newly formed raid
-that attempts the target floor boss. The manifest is a JSON array of objects with `arm`, `corpus`
-and `source_release`, including at least one `control` window using the verified main executable.
-Each capture needs sampled decisions before the horizon and a verified
-saved endpoint after it. The preceding observations supply the roster state; the subsequent
-resolver events supply the outcome. Holdouts remove whole arms, not individual wakes.
-Overlapping windows from the same arm and seed are rejected. Output includes sample counts,
-smoothed estimates, and holdout scores; an empty training bucket abstains. This is an exploratory
-rate, not evidence of attendance feasibility or grounds on its own to start a native diagnostic.
-
-`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the `GameSession` the native service uses, in virtual
+`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the runtime `GameSession`, in virtual
 simulation time. A strict scenario has `format: 1`, a canonical unsigned decimal-string `seed` (`"42"`), `horizon` (minute and
 subminute milliseconds), a positive `work_budget` and an explicit `inputs` array of normalized authoritative inputs with
 positive increasing orders and a required `after` causal work ordinal (`0` for upfront inputs). The work budget changes how
@@ -305,7 +295,7 @@ The memory gate counts compressed page backing and the details of live records.
 
 ## 2. Commands
 
-`worldlab --help` lists every command and flag (`-h` also works after a command, and `sdk-session` and
+`worldlab --help` lists every command and flag (`-h` also works after a command, and
 the `policy-*` commands answer it too; an unknown command or option is a usage error and exits 2).
 
 - Simulate: `run` (prints the final world hash), `world` (save the run, optionally render it), `probe`
@@ -995,9 +985,7 @@ re-encoded or changed.
 
 **Testing the page.** The report's own tests are `cargo test --profile iteration-test -p a2-worldlab --lib -- report::`
 (layout contract, no dropdowns, one scheme, offline, every sheet's shape) and `node --test
-crates/worldlab/src/report/search.test.cjs`. `scripts/visual/vis` (Python standard library, headless Chrome;
-usage in its docstring) renders a reference run and prints render time and page size (`vis page 90d`), lints a
-rendered page without a browser (`vis lint`), and drives the search test in a browser (`vis gates --browser`).
+crates/worldlab/src/report/search.test.cjs`.
 
 **Derived files and replayed decisions.** The first render of a run decodes each kept day's state to
 reduce it to an economy and writes the reductions to `economy-days.bin`. A day is read for its live

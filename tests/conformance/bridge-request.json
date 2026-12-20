@@ -1,9 +1,0 @@
-{
-  "protocol": 46,
-  "realm": "harbor",
-  "operation": {
-    "profile": {
-      "profile": "alice"
-    }
-  }
-}

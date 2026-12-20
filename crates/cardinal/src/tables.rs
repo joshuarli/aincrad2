@@ -299,7 +299,6 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
     for source in nodes {
         let r=Reader{source,ids};let node=r.node();let name=||source.name().map(str::to_owned);
         match source.category() {
-            "release-profile"=>{pack.interactive_scene=r.b("interactive-scene")?;}
             "tuning"=>{
                 macro_rules! tune {($($field:ident),* $(,)?)=>{$(pack.tuning.$field=r.n(stringify!($field).replace('_',"-").as_str())?;)*};}
                 tune!(hp_base,hp_per_level,xp_first_level,xp_growth,encounter_xp,discovery_xp,fled_xp_share,hunt_fatigue,explore_fatigue,travel_fatigue,fatigue_penalty_at,rest_fatigue_per_hour,rest_full_hp_minutes,explore_minutes,dungeon_explore_minutes,repair_minutes,write_guide_minutes,copy_guide_minutes,max_episode_minutes,npc_success_multiplier,npc_upgrade_fee,npc_repair_fee,prosthetic_fee,player_repair_fee,combat_skill_gain,searching_skill_gain,smithing_skill_gain,boss_reset_minutes,career_margin,method_margin,trait_drift_limit,confidence_tell,belief_limit,relationship_limit,gossip_facts,default_retreat_below,default_potion_below,stall_days_first,stall_days,final_boss_ends_run,gate_fee,career_reviews,assumption_confidence,emergency_hp,emergency_fatigue,offer_threshold,proposal_threshold,obligation_base,obligation_loyalty_weight,obligation_relationship_weight,offer_trait_threshold,raid_grace_minutes,raid_notice_minutes,hop_decay,relationship_familiarity_decay,relationship_trust_decay,relationship_affinity_decay,last_attack_envy_divisor,significance_rarity_bonus,significance_participant_weight,significance_reversal_bonus,narrow_survival_hp_threshold,wealth_loss_threshold,trait_drift_significance,knowledge_sales_week_target,player_upgrade_success_base,player_upgrade_skill_divisor,smithing_success_gain_multiplier,conflicting_evidence_divisor,misinformation_trust_divisor,encounter_group_danger_after,encounter_group_danger_cap,belief_capacity_step,haggle_step,persuasion_weight,weapon_type_margin,withhold_muster_briefing,withhold_combat_support,withhold_reply_deeds,withhold_reply_reliability,withhold_gossip,withhold_roster,incident_limit,gossip_incidents,impression_limit,presumed_limit,answer_prior,approach_floor,expect_weight,pooled_muster_briefing,settle_full_every);
@@ -334,74 +333,6 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 }
             }
             "name"=>pack.names.push(name()?),
-            "scene"=>{
-                let r=Reader{source,ids};let node=r.node();
-                check_fields(source,node,&["location","revision","width","height","spawn","anchor","exit","tiles"],&[])?;
-                let width:u16=r.n("width")?;let height:u16=r.n("height")?;
-                if width==0||height==0||width>MAX_SCENE_SIDE||height>MAX_SCENE_SIDE {return Err(source.error(format!("scene dimensions must be within 1..={MAX_SCENE_SIDE}")));}
-                let cells=usize::from(width)*usize::from(height);
-                let tiles_node=field(node,"tiles").ok_or_else(||source.error("scene requires a tiles block"))?;
-                for entry in tiles_node.entries() {return Err(source.error(format!("unknown tile property {}",entry.name().unwrap_or("argument"))));}
-                let rows=children(tiles_node);
-                if rows.len()!=usize::from(height) {return Err(source.error(format!("scene has {} tile rows, expected {height}",rows.len())));}
-                let mut tiles=Vec::with_capacity(cells);
-                for (y,row) in rows.iter().enumerate() {
-                    if row.name()!="row" {return Err(source.error("a tiles block holds only row entries"));}
-                    let text=string(row,0).filter(|text|!text.is_empty()).ok_or_else(||source.error("a tile row requires a string"))?;
-                    if text.chars().count()!=usize::from(width) {return Err(source.error(format!("scene row {y} has {} tiles, expected {width}",text.chars().count())));}
-                    for (x,code) in text.chars().enumerate() {
-                        let tile=Tile::parse_char(code).ok_or_else(||source.error(format!("unknown tile {code:?} at {x},{y}")))?;
-                        tiles.push(tile);
-                    }
-                }
-                let point=|child:&Node|->Result<TilePoint>{
-                    let at=field(child,"at").ok_or_else(||source.error("scene point requires an at entry"))?;
-                    let x=u16::try_from(integer(at,0).ok_or_else(||source.error("at requires x"))?).map_err(|_|source.error("at x is outside its range"))?;
-                    let y=u16::try_from(integer(at,1).ok_or_else(||source.error("at requires y"))?).map_err(|_|source.error("at y is outside its range"))?;
-                    Ok(TilePoint::new(x,y))
-                };
-                let lookup=|category:&str,name:&str|->Result<u16>{
-                    let key=(category.to_owned(),name.to_owned());
-                    if ids.retired.contains(&key) {return Err(source.error(format!("reference to retired {category} {name}")));}
-                    ids.values.get(&key).copied().ok_or_else(||source.error(format!("unknown {category} {name}")))
-                };
-                let mut spawns=Vec::new();
-                let mut anchors=Vec::new();
-                let mut exits=Vec::new();
-                for child in children(node) {
-                    match child.name() {
-                        "spawn"=>{
-                            check_fields(source,child,&["at","facing"],&[])?;
-                            let name=string(child,0).filter(|name|!name.is_empty()).ok_or_else(||source.error("spawn requires a name"))?.to_owned();
-                            let facing=Facing::parse(&text(child,"facing").ok_or_else(||source.error("spawn requires a facing"))?).ok_or_else(||source.error("unknown spawn facing"))?;
-                            spawns.push(SceneSpawn{name,at:point(child)?,facing});
-                        }
-                        "anchor"=>{
-                            check_fields(source,child,&["kind","target","label","at"],&[])?;
-                            let name=string(child,0).filter(|name|!name.is_empty()).ok_or_else(||source.error("anchor requires a name"))?.to_owned();
-                            let kind=AnchorKind::parse(&text(child,"kind").ok_or_else(||source.error("anchor requires a kind"))?).ok_or_else(||source.error("unknown anchor kind"))?;
-                            let target_name=text(child,"target").ok_or_else(||source.error("anchor requires a target"))?;
-                            let label=text(child,"label").filter(|label|!label.trim().is_empty());
-                            let target=match kind {
-                                AnchorKind::Vendor|AnchorKind::Smith=>AnchorTarget::Vendor(VendorId(lookup("vendor",&target_name)?)),
-                                AnchorKind::Tavern|AnchorKind::Inn=>AnchorTarget::Location(LocationId(lookup("location",&target_name)?)),
-                                AnchorKind::Quest=>AnchorTarget::Quest(QuestId(lookup("quest",&target_name)?)),
-                                AnchorKind::Dwelling=>AnchorTarget::Dwelling(DwellingId(lookup("dwelling",&target_name)?)),
-                            };
-                            anchors.push(SceneAnchor{name,kind,target,label,at:point(child)?});
-                        }
-                        "exit"=>{
-                            check_fields(source,child,&["edge","to","at"],&[])?;
-                            let edge=text(child,"edge").ok_or_else(||source.error("exit requires an edge"))?;
-                            let to=text(child,"to").ok_or_else(||source.error("exit requires a destination"))?;
-                            exits.push(SceneExit{edge:EdgeId(lookup("edge",&edge)?),to:LocationId(lookup("location",&to)?),at:point(child)?});
-                        }
-                        "location"|"revision"|"width"|"height"|"tiles"=>{}
-                        other=>return Err(source.error(format!("unknown scene field {other}"))),
-                    }
-                }
-                pack.scenes.push(SceneDef{id:SceneId(r.own()?),location:LocationId(r.reference("location","location")?),revision:r.n("revision")?,width,height,tiles,map_digest:[0;32],spawns,anchors,exits});
-            }
             "location"=>{
                 let kind=location_kind(&r.s("kind")?).ok_or_else(||source.error("unknown location kind"))?;
                 let table=text(node,"encounter-table").map(|name|r.id("encounter-table",&name).map(EncounterTableId)).transpose()?;
@@ -754,7 +685,6 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     if pack.incidents.iter().any(|incident|incident.lie_allowed&&incident.deed.is_none()) {return Err(crate::Error::new("an incident kind that may be told of another doer names its deed"));}
     let fail=|message:&str|nodes.first().map_or_else(||Error::new(format!("content: {message}")),|source|source.error(message));
     if nodes.iter().filter(|source|source.category()=="tuning").count()!=1 {return Err(fail("exactly one tuning block is required"));}
-    if nodes.iter().filter(|source|source.category()=="release-profile").count()>1 {return Err(fail("at most one release-profile block is allowed"));}
     if nodes.iter().filter(|source|source.category()=="population").count()!=1 {return Err(fail("exactly one population block is required"));}
     for source in nodes {validate_fields(source)?;}
     macro_rules! dense {($($field:ident),*)=>{$(for (index,def) in pack.$field.iter().enumerate(){if def.id.index()!=index{return Err(fail(concat!(stringify!($field)," IDs must form a dense table")));}})*};}
@@ -947,7 +877,6 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     // These were held to their shapes when they were read.
     if life::owns(source.category()) || fighting::owns(source.category()) || labyrinth::owns(source.category()) || guilds::owns(source.category()) || bands::owns(source.category()) || expeditions::owns(source.category()) || impressions::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
-        "release-profile"=>&["interactive-scene"],
         "tuning"=>&["hp-base","hp-per-level","xp-first-level","xp-growth","encounter-xp","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","explore-minutes","dungeon-explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","stall-days-first","stall-days","final-boss-ends-run","gate-fee","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin","withhold-muster-briefing","withhold-combat-support","withhold-reply-deeds","withhold-reply-reliability","withhold-gossip","withhold-roster","incident-limit","gossip-incidents","impression-limit","presumed-limit","answer-prior","approach-floor","expect-weight","pooled-muster-briefing","settle-full-every"],
         "population"=>&["given-names","family-names","more-given-names","more-family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","gender","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
@@ -980,7 +909,6 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","better","rung"],
         "storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
-        "scene"=>&["location","revision","width","height","spawn","anchor","exit","tiles"],
         _=>&[]
     };
     let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain","ease","deed","karma","luck","incident","spawn","anchor","exit","tiles"];
@@ -988,7 +916,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     let shares=source.category()=="population";
     for entry in source.node.entries() {if let Some(property)=entry.name() && (property!="retired" || entry.value().as_bool().is_none() || !CATEGORIES.contains(&source.category())) {return Err(source.error("entities only accept a boolean retired property"));}}
     let positional_count=source.node.entries().iter().filter(|entry|entry.name().is_none()).count();
-    let expected=if matches!(source.category(),"tuning"|"population"|"release-profile") {0} else {1};
+    let expected=if matches!(source.category(),"tuning"|"population") {0} else {1};
     if positional_count!=expected {return Err(source.error(format!("{} requires {expected} positional arguments",source.category())));}
     let mut seen=BTreeSet::new();
     for child in children(&source.node) {

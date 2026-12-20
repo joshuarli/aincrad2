@@ -137,12 +137,8 @@ pending normalized inputs, control generations, bounded plans and decision
 opportunities. Hosts submit ordered normalized inputs and a permitted simulation
 horizon.
 
-- Pacing is one real minute per world minute and `battle_tick_millis` (calibration,
-  1,000) per battle tick. CPU time and renderer speed never determine those conversions.
-  The server paces with a monotonic clock outside the causal crates; an outage resumes
-  from the durable horizon with a new wall anchor and never advances over the missing
-  interval. Persistence fences every authoritative commit by owner epoch and expected
-  position (`crates/server`).
+- A battle tick spans `battle_tick_millis` (calibration, 1,000). CPU time and renderer speed never determine that conversion.
+  Wall time outside a session never advances it.
 - Live encounters retain the battle engine state and explicit episode continuations for
   hunting, travel, exposed gathering, stalking, and dungeon alarms and lairs; duels and
   assaults use the same retained owner through a typed settlement context. The bridge

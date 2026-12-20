@@ -1567,7 +1567,7 @@ look-alikes without an ingredient group.
 
 Owner decision, 2026-10-21. Continue development in aincrad2 while aincrad3 is paused
 for Goose development. The immediate task is [incident inspection and sharing in the
-text client](DEEP-SIMULATION.md); the original deep-simulation implementation is complete.
+text client](https://github.com/joshuarli/aincrad2/blob/5d808356/docs/DEEP-SIMULATION.md); the original deep-simulation implementation is complete.
 Lean qualification remains paused and incomplete (retired by D205), and neither
 finishing it nor completing the port is a prerequisite for this client follow-up.
 This replaces the port-first sequencing in D84–D85 without changing simulation rules,
@@ -1875,7 +1875,7 @@ next form. *Reversed by* a census showing a smaller unit pays, or by the
 screen.
 
 ### D218 — Put the battle expansion ahead of the speed work
-Owner decision, 2026-10-30. The owner makes the battle expansion ([campaign](BATTLE-EXPANSION-CAMPAIGN.md)) the first
+Owner decision, 2026-10-30. The owner makes the battle expansion (campaign) the first
 priority: ranged combat and ammunition, dual roles, a richness audit of every move, and variants and dungeon mechanics.
 The speed work of D206 is paused, not dropped: its figures (a 500-person, five-floor, 60-day seed screens in about
 a minute of CPU under 1 GiB; a player-day costs about 1.6 ms at 10,000 people) become budgets each slice is measured
@@ -1965,7 +1965,7 @@ captured or non-graphical client as the product direction.
 ### D224 — Park the MVP and pause Stage C
 
 Sequencing, 2026-11-01; class: priority. The Tolbana MVP is complete and playable
-([TOLBANA-MVP](SCENES.md), [TOLBANA-MVP-RESULTS](TOLBANA-MVP-RESULTS.md)) and stays the product
+([TOLBANA-MVP](https://github.com/joshuarli/aincrad2/blob/5d808356/docs/SCENES.md), [TOLBANA-MVP-RESULTS](https://github.com/joshuarli/aincrad2/blob/5d808356/docs/TOLBANA-MVP-RESULTS.md)) and stays the product
 direction of [D223](#d223--the-tolbana-mvp-is-a-server-backed-2d-jrpg); no further MVP slice is taken
 now, so wilderness, dungeon and battle presentation wait and the realm runs on demand. Stage C is
 paused rather than tuned again: its paired 20-seed gate on fresh seeds 490 to 509 cleared floor 10 in 0
@@ -2345,7 +2345,7 @@ CPU/RAM budget. Run exposure checks and two-seed, one- or two-day diagnostics fi
 only to observe the next transition. Four paired seeds screen implemented mechanisms that work;
 eight screen finalists. Integrate at most two supported mechanisms per round, then confirm the frozen
 winner on four reserved disjoint seeds and the relevant earlier-stage regression gates. The queue in
-`experiments/rapid-tuning.json` names the first wave; TUNING owns the experimental method and ROADMAP
+[`experiments/rapid-tuning.json`](https://github.com/joshuarli/aincrad2/blob/5d808356/experiments/rapid-tuning.json) names the first wave; TUNING owns the experimental method and ROADMAP
 the current allocation and stage gates. A short probe earns a decision within a 30-to-60-minute wave,
 not a new historical paragraph. Two inconclusive probes retire or replace a hypothesis.
 

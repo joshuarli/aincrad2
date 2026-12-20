@@ -956,7 +956,7 @@ fight.
 
 - *Packs*: `dependencies` (the production graph stays inside its allowed sets: the battle
   crates never reach `a2-sim`, `a2-content`, `a2-cardinal` or `kdl`, `a2-agent` and
-  `a2-model` cannot reach the world, the runtime and server stay out of authoring tools;
+  `a2-model` cannot reach the world, the runtime stays out of authoring tools;
   needs the crates available offline).
 - *Engine properties*: `determinism`, `recorder-equivalence`, `scenario-equivalence`,
   `order-independence`, `snapshot-resume`, `limits`, `invariants-*`, `view-leak` (twin

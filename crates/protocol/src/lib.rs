@@ -38,14 +38,14 @@ pub mod minds;
 pub use minds::*;
 
 pub use observation::*;
-pub use a2_base::{ArmorSlot, Facing, GroupLoot, SceneMotion, TilePoint};
+pub use a2_base::{ArmorSlot, GroupLoot};
 pub use turn::{Gift, GroupLeaveReason, GroupStatus, BeltPlace, Care,
     Act, Action, Assertion, Bundle, FactRef, IncidentAssertion, IncidentRef, Failure, EncounterPolicy, FightMode, GardenWork, Good, NpcService, Policy, Proposal,
     ShareMode, Turn, TurnReport, Window,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 49;
+pub const PROTOCOL_VERSION: u32 = 50;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

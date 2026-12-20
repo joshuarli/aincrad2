@@ -49,8 +49,7 @@ Rules that bind every consumer:
 - **Ids, not names.** References are bare typed ids, serialized as JSON numbers
   (`"location": 3`, `"members": [17, 23]`). Presentation looks names up in the loaded
   pack or with `World::player_name`. The strings that remain are the player's own
-  `self.name`, the handles of the actors the scene projection entitles them to perceive,
-  the names of combatants in a fight request, and descriptive text (quest, offer, memory
+  `self.name`, the names of combatants in a fight request, and descriptive text (quest, offer, memory
   and journal descriptions).
 - **Subjective only.** `self` is the player's own state (body, purse, equipment,
   skills, inventory, quests, party and raid, `policy`, and the person's domains: injuries,
@@ -467,35 +466,11 @@ them twice. Owner bindings, pending boundaries and cursors are checkpointed, inc
 callbacks while a frame is being published. Post-combat grief uses the ordinary nerve
 rules once the engine relinquishes ownership.
 
-## 10. Local controller transports
+## 10. Lifecycle events
 
-The loopback HTTP gateway forwards actor-scoped reads and commands to the durable
-writer's private Unix socket. A controller profile is a local gameplay identity. It
-has no credentials, and its durable actor and generation must match the active grant.
-The gateway returns the committed writer position with each actor response. It owns
-no simulation and publishes no global world view. The observation response includes the
-actor's exact simulation `now` and currently offered opportunities under the same
-identity and committed position.
-A controller can decide from that response while the writer continues pacing; separate
-observation and opportunity requests can span different commits.
-
-The [Bun SDK](../packages/sdk/README.md) exposes the generated Rust wire types and
-decoders, raw controller operations, bounded runs and subjective decision helpers.
-Observations, offered battle sources, quoted prices and held beliefs are the only
-inputs to those helpers. A receipt describes command processing; later activity
-completion requires correlated outcome evidence.
-
-Protocol 46 includes `LifecycleEvent`. Its `normalized_order` links it to a command
-receipt, and its outcome is `started`, `completed`, `interrupted`, `immediate` or
-`refused`. Completion carries the originating actor's resolver evidence; it reveals
-no other participant's private gains. The complete session retains a global ring of
-4,096 lifecycle events. Offline actor-scoped history queries return at most 64 events
-and distinguish an unavailable history from a future cursor. Live clients read the
-durable recipient-scoped outbox through the existing event cursor.
-
-`worldlab sdk-session` exposes the same `GameSession` through bounded NDJSON requests.
-It is an offline diagnostic host with explicit advancement, checkpoints and replayable
-archives. It supplies no wall-clock permission to the live writer. The
-[operator guide](OPERATIONS.md#local-gateway-and-sdk) covers startup and transport
-commands. `worldlab play --json` remains a human-oriented text client, with prompts
-and formatted output; it is not the SDK's framed transport.
+A `LifecycleEvent` links to its input by `normalized_order`, and its outcome is
+`started`, `completed`, `interrupted`, `immediate` or `refused`. Completion carries
+the originating actor's resolver evidence; it reveals no other participant's private
+gains. The session retains a ring of 4,096 lifecycle events. Actor-scoped history
+queries return at most 64 events and distinguish an unavailable history from a future
+cursor.

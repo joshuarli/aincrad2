@@ -206,7 +206,6 @@ macro_rules! define_minted_id {
 
 // ── content IDs (u16, from ids.lock) ──────────────────────────────────────────
 define_id!(LocationId(u16));
-define_id!(SceneId(u16));
 define_id!(EdgeId(u16));
 define_id!(MonsterId(u16));
 define_id!(EncounterTableId(u16));

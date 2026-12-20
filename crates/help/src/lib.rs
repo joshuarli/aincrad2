@@ -1,6 +1,6 @@
 //! The owned-tool footer every aincrad2 command ends its primary help with, and the checks the
 //! commands' tests apply to that help. One definition serves `a2-cardinal`, `a2-cards`,
-//! `a2-gateway`, `a2-server`, `battlelab` and `worldlab`.
+//! `battlelab` and `worldlab`.
 #![allow(clippy::print_stdout)]
 
 pub mod contract;

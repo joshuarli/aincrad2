@@ -300,7 +300,7 @@ fn player_backing(player: &Player) -> u64 {
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
         pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, incidents, impressions, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
-        whimsy, making, larder, home, apothecary, medicine: _, counter, days, scene,
+        whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
     activity.as_ref().map_or(0, activity_backing)
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
@@ -321,11 +321,6 @@ fn player_backing(player: &Player) -> u64 {
         + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.wakes)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
         + counter.as_ref().map_or(0, crate::life::Counter::backing)
         + vec_backing(days)
-        + presence_backing(scene)
-}
-
-fn presence_backing(scene: &Option<crate::state::ScenePresence>) -> u64 {
-    scene.as_ref().and_then(|presence| presence.motion.as_ref()).map_or(0, |motion| vec_backing(&motion.path))
 }
 
 fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
@@ -463,15 +458,9 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 
 // Exhaustive child destructures make added content fields a compile-time audit:
 // each field must be classified as inline storage or separately owned backing.
-fn scene_backing(scene: &a2_content::SceneDef) -> u64 {
-    vec_backing(&scene.tiles)
-        + table(&scene.spawns, |spawn| string_backing(&spawn.name))
-        + table(&scene.anchors, |anchor| string_backing(&anchor.name) + anchor.label.as_ref().map_or(0, string_backing))
-        + vec_backing(&scene.exits)
-}
 fn content_backing(content: &Content) -> u64 {
     let Content {
-        retired, meta, tuning, interactive_scene: _, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
+        retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, incidents, impressions, fortunes, renown:_, crime, violence:_, storylets, names,
@@ -491,11 +480,9 @@ fn content_backing(content: &Content) -> u64 {
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries, garden,
         // What a house's dealings beyond its menu run by: numbers, all inline.
         patronage: _,
-        scenes,
         in_season,
     } = content;
     vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(&bands.epithets,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
-        + table(scenes, scene_backing)
         + vec_backing(remedies)
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })
@@ -1492,7 +1479,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4328,272,376,36,144,120,2,6,4,8,20),"a native player is 4,328 B inline, including the 16 B of settled-day times, the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, the 72 B scene presence, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles, and the shelves count ammunition kinds beside remedies; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4256,272,376,36,144,120,2,6,4,8,20),"a native player is 4,256 B inline, including the 16 B of settled-day times, the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles, and the shelves count ammunition kinds beside remedies; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

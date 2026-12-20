@@ -436,8 +436,6 @@ contract! {
         RouteBarred,
         /// The actor knows that what they would hand on or serve harms whoever eats it.
         HarmfulFood,
-        /// The person or stall the act names is farther away in the scene than reach allows.
-        TooFar,
     }
 
     /// Result of applying a turn.

@@ -256,7 +256,6 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64, size: u32) -> (Wo
         player.wallet += savings;
         world.money_initial += u64::from(savings);
         world.ledger.money_source(crate::ledger::MoneySource::Birth, u64::from(savings));
-        world.enter_scene(id, None);
         world.chart_here(id);
         for &fallen in prior {
             world.learn_fallen(id, fallen);
@@ -311,7 +310,6 @@ fn muster_and_fight(world: &mut World, boss: BossId) {
     let room = world.content.bosses[boss.index()].location;
     for &id in &members {
         world.players[id.index()].body.location = room;
-        world.enter_scene(id, None);
         world.chart_here(id);
     }
     world.attempt_boss(LEADER, EpisodeId(world.next_episode));

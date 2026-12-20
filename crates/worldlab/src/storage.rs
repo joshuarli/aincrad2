@@ -74,7 +74,6 @@ impl ExecutionIdentity {
         ("authoring",cfg!(feature="authoring")),
         ("memory-audit",cfg!(feature="memory-audit")),
         ("presentation",cfg!(feature="presentation")),
-        ("sdk",cfg!(feature="sdk")),
     ];
     fn validate(&self,code:&str)->Result<()> {
         if code!=self.executable_digest.hex() {return Err("run executable digest differs from its recorded code identity".into());}
@@ -1092,9 +1091,8 @@ mod snapshot_tests {
         let saved=day_fixture("executable-identity");let path=saved.root.join("meta.json");let original=fs::read(&path).unwrap();
         let features=&saved.release.execution.features;
         assert_eq!(features.iter().any(|f|f=="presentation"),cfg!(feature="presentation"));
-        assert_eq!(features.iter().any(|f|f=="sdk"),cfg!(feature="sdk"));
         let mut other_build=saved.release.execution.clone();
-        other_build.features=vec!["presentation".into(),"sdk".into()];
+        other_build.features=vec!["authoring".into(),"presentation".into()];
         other_build.validate(&saved.meta.code).unwrap();
         let recorded:serde_json::Value=serde_json::from_slice(&original).unwrap();
         let other=a2_release::Digest::of(b"another preserved executable");

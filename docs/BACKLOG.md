@@ -68,13 +68,9 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 - **Release speed** misses its budget (about 24,000,000 µs against 5,000,000); [PERF](PERF.md) owns the
   measurement. Speed is the current priority ([D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients)).
 
-## Browser prototype
+## Player-contract questions from the retired prototype
 
-Frozen by [D206](DECISIONS.md#d206--make-the-simulation-fast-and-freeze-the-clients) until 10,000 players over 100 floors are worked out.
-
-`game/` was a captured prototype, not proof that a live browser client supports these
-contracts. It was removed at the Tolbana MVP's M8; these findings remain because the questions
-outlive it. Verify the current protocol before implementing them:
+Settle these in the headless player contract; verify the current protocol first:
 
 - An external controller's Mind view does not expose the native plan; the prototype
   substitutes a native twin. Define the view of a standing plan without borrowing
@@ -84,14 +80,20 @@ outlive it. Verify the current protocol before implementing them:
 - Death relationships lack day/cause detail, and a dead controller has no final
   observation. Decide what a final subjective view may reveal; the omniscient history
   page must not silently become a live information source.
-- Expand captures beyond Town of Beginnings, West Field and East Hills. Verify the
-  quoted +2 temper, hide yield and draught timing instead of carrying prototype guesses
-  into a live client.
 - Keep foe health bands unless the character has earned a more precise estimate;
   any perception, bestiary or repeated-fight mechanism must preserve subjective
   information for simulated and external controllers alike.
-- Add place banners and time/weather variants. The retired prototype copied report styles with its
-  own generator; a live client must use the report's own assets directly instead.
+
+## Deferred deep-simulation work
+
+- **Written incidents:** guides and boards do not teach incidents.
+- **Absence with a cause:** needs fresh measurements before implementation.
+- **Affair evidence:** `AffairBelief` remains a separate store.
+- **Broader belief-use capture:** attribution covers only route and zone-danger beliefs.
+- **Expected-answer decay:** repeated refusals can suppress future proposals of that class
+  indefinitely; any decay needs a design and evidence.
+- **Societal impact:** the roster result changed sign between trees, briefings had no batch
+  stakes, and only fixtures exercised lie-driven paths.
 
 ## Other retained acceptance
 

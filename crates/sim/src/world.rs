@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=83;
+pub const SAVE_FORMAT:u32=84;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -27,12 +27,6 @@ pub const TRANSFER_INTO_A_GROUP:i32=4;
 pub const MENDED_BY_HAND:i32=0;
 pub const MENDED_AT_A_SHOP:i32=1;
 const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum AdmissionRefusal { Capacity, NoName, RealmEnded }
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct AdmissionCandidate {pub actor:PlayerId,pub name:NameId}
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
@@ -305,38 +299,15 @@ impl World {
         let sheet=given.iter().find(|(who,_)|*who==id).map_or_else(||authored.map_or_else(||crate::sheet::generate(&self.content,self.seed,id),|member|member.sheet.clone()),|(_,sheet)|sheet.clone());
         let hp=self.content.tuning.hp_at_level(1).checked_mul(u32::from(authored.map_or(1,|member|member.combat_multiplier.get()))).expect("starting HP fits");
         let name=authored.map_or(generated_name,|member|member.handle);
-        let scene=self.scene_entry(id,population.start,None);
         let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
         self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-            policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:self.content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),impressions:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),settling:Default::default(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new(),scene});
+            policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:self.content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),impressions:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),settling:Default::default(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
         self.goal_events.push([None;3]);self.career_events.push(None);
         self.standing.commitments.size_decoded_cache(self.players.len());
         let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
         let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id,crate::ledger::Source::Birth);self.players[id.index()].weapon=Some(weapon);
         self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
         if let Some(member)=authored {for &condition in &member.starts_with {self.apply_condition(id,condition,1);}}
-    }
-    pub fn admission_candidate(&self,population_limit:u16)->Result<AdmissionCandidate,AdmissionRefusal> {
-        if self.ended.is_some()||(!self.players.is_empty()&&self.players.iter().all(|player|!player.is_alive())) {return Err(AdmissionRefusal::RealmEnded);}
-        let names=self.eligible_admission_names();
-        let used:BTreeMap<_,_>=self.players.iter().map(|player|(player.name,())).collect();
-        let name=names.iter().copied().find(|name|!used.contains_key(name)).ok_or(AdmissionRefusal::NoName)?;
-        let policy_limit=usize::from(population_limit).min(names.len());
-        if self.players.len()>=policy_limit {return Err(AdmissionRefusal::Capacity);}
-        Ok(AdmissionCandidate {actor:PlayerId(u32::try_from(self.players.len()).expect("birth domain fits")),name})
-    }
-    pub fn admit_player(&mut self,id:PlayerId,name:NameId,population_limit:u16,external_slot:u16)->Result<(),String> {
-        if self.admission_candidate(population_limit).map_err(|reason|format!("{reason:?}"))?!=(AdmissionCandidate {actor:id,name}) {return Err("admission actor or name differs from the next roster slot".into());}
-        self.wallet_debits.push(0);self.external_consent.push(None);self.encounter_owners.push(None);self.fame_totals.push(0);self.fame_days.push(vec![FameDay {day:self.time.day(),fame:0}]);self.fame_start_days.push(self.time.day());
-        self.spawn_person(id,name,None,&[]);
-        self.players[id.index()].controller=Controller::External(external_slot);
-        self.money_initial=self.money_initial.checked_add(u64::from(self.content.population.wallet)).expect("birth purse total fits");
-        self.ledger.money_source(crate::ledger::MoneySource::Birth,u64::from(self.content.population.wallet));
-        self.life_spawn(id);
-        Ok(())
-    }
-    fn eligible_admission_names(&self)->Vec<NameId> {
-        (0..self.content.names.len()).map(|index|NameId(u16::try_from(index).expect("name fits"))).filter(|name|!self.content.is_retired(*name)&&!self.content.cast.iter().any(|member|member.handle==*name)).collect()
     }
     /// Read-only views of the future-causal records the chronicle's referential checks use.
     /// Each is indexed as the state holds it: by subject, by player, or by marriage.
@@ -355,9 +326,6 @@ impl World {
             crate::tuning_trace::EpisodeEnd::Censored=>None,
         };
         if self.lifecycle_capture&&let Some(outcome)=outcome {self.episode_transitions.push(crate::lifecycle::EpisodeTransition {player,episode:activity.id,outcome});}
-        if self.players[player.index()].scene.as_ref().is_some_and(|presence| presence.walk_of == Some(activity.id)) {
-            self.stop_scene_motion(player,a2_base::SimInstant::from(self.time));
-        }
         if end!=crate::tuning_trace::EpisodeEnd::Completed {self.release_unfought_boss(player,activity);}
         self.tuning_episode_ended(player,activity,end);
     }
@@ -1023,7 +991,6 @@ impl World {
     }
     fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
-        self.validate_scene_presence()?;
         self.validate_romances()?;
         self.validate_crime()?;
         self.validate_violence()?;
@@ -1243,114 +1210,6 @@ mod replay_pack_identity_tests {
         assert_eq!(world.replay_pack_fingerprint(),current);
         world.battle_snapshots.0=None;
         assert_eq!(world.replay_pack_fingerprint(),current);
-    }
-}
-
-#[cfg(test)]
-mod admission_tests {
-    use super::*;
-
-    fn packs(count:u16,names:usize)->(Arc<Content>,Arc<BattlePack>) {
-        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=count;content.population.cast=false;content.population.friend_count=0;content.cast.clear();content.retired.clear();content.names.truncate(names);content.resolve_runtime().unwrap();
-        let battle=Arc::new(a2_cardinal::battle::compile_battle(&root).unwrap());(Arc::new(content),battle)
-    }
-
-    #[test]
-    fn admission_preserves_seeded_cohort_and_accounts_a_new_birth() {
-        let (content,battle)=packs(2,16);
-        let mut world=World::new_shared(content.clone(),battle.clone(),47);
-        let baseline=World::new_shared_given(content.clone(),battle.clone(),47,&[]).unwrap();
-        assert_eq!(world.players,baseline.players);
-        let original=world.players.clone();
-        let candidate=world.admission_candidate(1000).unwrap();
-        let expected=world.eligible_admission_names().into_iter().find(|name|original.iter().all(|player|player.name!=*name)).unwrap();
-        assert_eq!(candidate.name,expected);
-        world.admit_player(candidate.actor,candidate.name,1000,u16::try_from(candidate.actor.0).unwrap()).unwrap();
-        assert!(world.players.iter().take(2).eq(original.iter()));
-        assert_eq!(world.players[2].id,candidate.actor);
-        assert_eq!(world.players[2].name,candidate.name);
-        assert!(world.players[2].relations.is_empty());
-        assert_eq!(world.players[2].wallet,content.population.wallet);
-        assert_eq!(world.fame_days[2].last().unwrap().day,world.time.day());
-        assert_eq!(world.money_initial,u64::from(content.population.count+1)*u64::from(content.population.wallet));
-        assert_eq!(world.ledger.money_sources[crate::ledger::MoneySource::Birth as usize],world.money_initial);
-        assert_eq!(world.admission_candidate(2),Err(AdmissionRefusal::Capacity));
-        world.money_conservation().unwrap();world.validate_invariants().unwrap();
-    }
-
-    #[test]
-    fn admission_refuses_ended_worlds_and_exhausted_names_without_mutation() {
-        let (content,battle)=packs(2,2);
-        let mut world=World::new_shared(content.clone(),battle.clone(),11);
-        let before=world.snapshot();
-        assert_eq!(world.admission_candidate(1000),Err(AdmissionRefusal::NoName));
-        assert_eq!(world.snapshot(),before);
-        world.ended=Some(EndReason::AllDead);
-        assert_eq!(world.admission_candidate(1000),Err(AdmissionRefusal::RealmEnded));
-    }
-
-    #[test]
-    fn admission_uses_unused_non_cast_names_and_counts_dead_slots() {
-        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let mut content=a2_cardinal::compile(&root).unwrap();
-        let mut cast=content.cast[0].clone();
-        cast.handle=NameId(0);
-        content.cast.clear();
-        content.cast.push(cast);
-        content.names.truncate(4);
-        content.population.count=2;
-        content.population.cast=true;
-        content.population.friend_count=0;
-        content.resolve_runtime().unwrap();
-        let content=Arc::new(content);
-        let battle=Arc::new(a2_cardinal::battle::compile_battle(&root).unwrap());
-        let mut world=World::new_shared(content.clone(),battle,13);
-        let dead_name=world.players[1].name;
-        world.players[1].life=Life::Dead {at:world.time,event:EventId(0)};
-        world.players[1].body.hp=0;
-        let eligible=world.eligible_admission_names();
-        let expected=eligible.iter().copied().find(|name|world.players.iter().all(|player|player.name!=*name)).unwrap();
-        let candidate=world.admission_candidate(u16::MAX).unwrap();
-        assert_eq!(candidate.actor,PlayerId(u32::try_from(world.players.len()).unwrap()));
-        assert_eq!(candidate.name,expected);
-        assert_ne!(candidate.name,dead_name);
-        assert!(!content.cast_present().any(|member|member.handle==candidate.name));
-        world.admit_player(candidate.actor,candidate.name,u16::MAX,u16::try_from(candidate.actor.0).unwrap()).unwrap();
-        assert_eq!(world.admission_candidate(u16::MAX),Err(AdmissionRefusal::Capacity));
-    }
-
-    #[test]
-    fn all_dead_world_refuses_admission_before_end_marker_is_set() {
-        let (content,battle)=packs(2,4);
-        let mut world=World::new_shared(content,battle,17);
-        for player in &mut world.players {
-            player.life=Life::Dead {at:world.time,event:EventId(0)};
-            player.body.hp=0;
-        }
-        let before=world.snapshot();
-        assert_eq!(world.ended,None);
-        assert_eq!(world.admission_candidate(1000),Err(AdmissionRefusal::RealmEnded));
-        assert_eq!(world.snapshot(),before);
-    }
-
-    #[test]
-    fn seeded_world_above_admission_cap_remains_readable_and_refuses_without_mutation() {
-        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let mut content=a2_cardinal::compile(&root).unwrap();
-        content.population.count=1001;
-        content.population.cast=false;
-        content.population.friend_count=0;
-        content.cast.clear();
-        content.retired.clear();
-        while content.names.len()<1001 {content.names.push(format!("Admission {}",content.names.len()));}
-        content.resolve_runtime().unwrap();
-        let world=World::new_shared(Arc::new(content),Arc::new(a2_cardinal::battle::compile_battle(&root).unwrap()),19);
-        assert_eq!(world.players.len(),1001);
-        let before=world.snapshot();
-        assert_eq!(world.admission_candidate(1000),Err(AdmissionRefusal::Capacity));
-        assert_eq!(world.observe(PlayerId(0)).me.id,PlayerId(0));
-        assert_eq!(world.snapshot(),before);
     }
 }
 

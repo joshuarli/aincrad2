@@ -14,8 +14,6 @@ mod release_experiments;
 use release_experiments::screen::{Screen,InvalidState};
 mod json_seed;
 mod session_host;
-#[cfg(feature="sdk")]
-mod sdk_session;
 #[cfg(feature="authoring")]
 mod exercise;
 mod health;
@@ -117,10 +115,6 @@ Commands:
       Run a scripted controller session against a release and archive it.
   session verify <ARCHIVE>
       Verify an archived session by replaying it against its retained release.
-  sdk-session --release <PATH> (--seed <DECIMAL> | --checkpoint <PATH>) [--archive <DIR>]
-      Serve a controller session over standard input and output from a seed or checkpoint. Requires the sdk feature.
-  sdk-session-verify <ARCHIVE>
-      Verify an SDK session archive. Requires the sdk feature.
   summary <RUN>
       Print a saved run's headline metrics.
   diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]
@@ -136,8 +130,6 @@ Commands:
       Capture exactly 2,880 minutes from a checkpoint and report the frontier and boss counters.
   policy-eval (--control MAIN-BUNDLE | --historical) <CORPUS> <SOURCE-RELEASE> [--tuning <VARIANT-RELEASE> | --notice local|previous-gate | --position]
       Score a captured corpus under a release, a variant's tuning, a notice placement or the position alone.
-  policy-model --control MAIN-BUNDLE <MANIFEST>
-      Fit and report the policy model of a corpus manifest against the frozen main control.
   policy-identity
       Print this executable's code identity.
   policy-co-location --historical <RUN>
@@ -260,8 +252,6 @@ Examples:
   worldlab experiment report dist/bundle runs/experiment
   worldlab session run experiments/session.json --release dist/local.a2 -o runs/session
   worldlab session verify runs/session
-  worldlab sdk-session --release dist/local.a2 --seed 1 --archive runs/sdk-archive
-  worldlab sdk-session-verify runs/sdk-archive
   worldlab summary runs/seed-1
   worldlab diagnose-from runs/seed-1 30 10 --boss-draws 64
   worldlab policy-capture --control dist/main-control runs/seed-1 day:30 43200 44640 12 target/corpus --players 3,5
@@ -269,7 +259,6 @@ Examples:
   worldlab policy-checkpoint --historical runs/seed-1 floor:12 43200 43200 12 target/checkpoint
   worldlab policy-transition --historical runs/seed-1 day:30 43200 46080 12 target/transition --boss-draws 64
   worldlab policy-eval --historical target/corpus dist/local.a2 --position
-  worldlab policy-model --control dist/main-control target/manifest.json
   worldlab policy-identity
   worldlab policy-co-location --historical runs/seed-1
   worldlab policy-supply --historical runs/seed-1
@@ -754,15 +743,9 @@ struct BenchRow {
 fn main() -> ExitCode {
     let args:Vec<OsString>=std::env::args_os().skip(1).collect();
     // These commands read their own arguments, so help is answered for them before they run.
-    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")||name.starts_with("sdk-session")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
+    if a2_help::wants_help(&args)&&args.first().and_then(|argument|argument.to_str()).is_some_and(|name|name.starts_with("policy-")) {a2_help::print(HELP);return ExitCode::SUCCESS;}
     match args.first().and_then(|argument|argument.to_str()) {
-        #[cfg(not(feature="sdk"))]
-        Some("sdk-session"|"sdk-session-verify")=>{eprintln!("error: SDK sessions require the sdk feature");return ExitCode::from(2);}
-        #[cfg(feature="sdk")]
-        Some("sdk-session")=>return match sdk_session::run_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
-        #[cfg(feature="sdk")]
-        Some("sdk-session-verify")=>return match sdk_session::verify_cli(args.into_iter().skip(1)) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
-        Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-model" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
+        Some("policy-capture" | "policy-prefix" | "policy-checkpoint" | "policy-transition" | "policy-eval" | "policy-identity" | "policy-co-location" | "policy-supply" | "policy-capture-frontier")=>return match policy_lab::cli(&args) {Ok(())=>ExitCode::SUCCESS,Err(error)=>{eprintln!("error: {error}");ExitCode::FAILURE}},
         _=>{},
     }
     match parse(args) {
@@ -2912,7 +2895,7 @@ mod tests {
         assert!(HELP.contains("keep-decisions <RUN>"));
     }
     /// Commands read by their own modules before `parse` runs; their examples are checked against the documented options only.
-    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-")||command.starts_with("sdk-session") }
+    fn read_elsewhere(command:&str)->bool { command.starts_with("policy-") }
     #[test]
     fn every_documented_example_parses_and_every_command_has_one() {
         use a2_help::contract::{entries,entry_of,examples,undocumented_option};

@@ -25,10 +25,5 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@v3.2.0
-        with:
-          version: 12.21.0
-          runtime: node@26.13.1
-          install: false
       - name: test
         run: make test

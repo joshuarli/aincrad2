@@ -11,8 +11,6 @@ use crate::{Result, boss_draws::{BossDraws, DrawCount}, storage::{self, RunMeta}
 
 #[path = "policy_notice.rs"]
 mod notice;
-#[path = "policy_model.rs"]
-mod model;
 #[path = "policy_co_location.rs"]
 mod co_location;
 #[path = "policy_supply.rs"]
@@ -52,7 +50,7 @@ pub fn cli(args: &[OsString]) -> Result<()> {
     let (command, control, args) = match args {
         [command, flag, bundle, args @ ..] if flag == "--control" =>
             (command, Some(MainControl::load(Path::new(bundle))?), args),
-        [command, flag, args @ ..] if flag == "--historical" && command != "policy-model" =>
+        [command, flag, args @ ..] if flag == "--historical" =>
             (command, None, args),
         _ => return Err("policy commands require --control MAIN-BUNDLE or --historical (not a control)".into()),
     };
@@ -89,7 +87,6 @@ pub fn cli(args: &[OsString]) -> Result<()> {
             };
             evaluate(Path::new(corpus), Path::new(release), None, Some(placement), false, control.as_ref())
         }
-        (Some("policy-model"), [manifest]) => model::run(Path::new(manifest), control.as_ref().ok_or("policy-model requires a main control")?),
         (Some("policy-co-location"), [run]) if control.is_none() => co_location::run(Path::new(run)),
         (Some("policy-supply"), [run]) if control.is_none() => supply::run(Path::new(run)),
         _ => Err("invalid policy command arguments; see worldlab help".into()),
@@ -841,7 +838,7 @@ mod tests {
         apply_tuning(&mut base, &overlay).unwrap();
         assert_eq!(base.tuning.offer_threshold, 250);
         assert!(base.meta.sources.is_empty());
-        overlay.interactive_scene = true;
+        overlay.population.count += 1;
         overlay.tuning.offer_threshold = 300;
         assert!(apply_tuning(&mut base, &overlay).is_err());
         assert_eq!(base.tuning.offer_threshold, 250);

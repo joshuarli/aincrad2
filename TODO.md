@@ -1,5 +1,5 @@
 Prefix: AINC
-Next: 13
+Next: 14
 
 ### AINC-9 · P2 · Batch measurement expands the sealed chronicle and copies it again for stories
 
@@ -10,15 +10,6 @@ Next: 13
 - **Fix with:** make-it-fast
 - **Effort:** L
 - **Design:** docs/rfc/AINC-9-stream-batch-evaluation.md
-
-### AINC-6 · P3 · Migrate the parked Tolbana MVP client from Phaser 3 to Phaser 4
-
-- **Area:** Dependencies
-- **Where:** `client/package.json`, `client/package-lock.json`, `client/src/main.ts`, `client/src/town.ts`, `client/src/textures.ts`, `client/vite.config.ts`, `client/tsconfig.json`
-- **Problem:** The client remains pinned to phaser 3.90.0. The earlier ticket recorded a 2026-11-05 trial of Phaser 4.2.1 that failed typechecking because map.createLayer returned a layer union incompatible with Phaser.Tilemaps.TilemapLayer | null. The relevant declaration and call now sit at client/src/town.ts:127 and :324; that trial was not rerun and no current upstream-version claim is made here. The MVP remains parked, so migration is deferred compatibility work for TownScene, bootstrap and dynamic texture/graphics usage.
-- **Recommendation:** When the client returns to scope, choose a supported Phaser 4 release and fix createLayer typing to its actual return/base type without blind casts. Audit moved Phaser.Types, Scale and input APIs; verify tilemap, camera centering/anchor/zoom, wheel/keyboard/pointer input, lighting and texture generation. Keep the migration narrow to compatibility and check typechecking, the production build and local client behavior against the gateway.
-- **Fix with:** correct
-- **Effort:** M
 
 ### AINC-10 · P3 · Roster diagnostic can credit a choice against a rival whose steps cannot bind
 
@@ -50,12 +41,11 @@ Next: 13
 - **Effort:** M
 - **Design:** docs/rfc/AINC-12-bundled-fact-prices.md
 
+### AINC-13 · P3 · Five tests fail on the single-player baseline outside the routine gates
 
-### AINC-3 · P4 · Gateway closes excess connections without a busy reply or a count while an overload reply is in flight
-
-- **Area:** Concurrency
-- **Where:** `crates/gateway/src/server.rs:120-128`
-- **Problem:** At capacity (`connections.len() >= MAX_BRIDGE_REQUESTS`), only one `overloaded` reply task runs at a time. A connection accepted while it runs is dropped by the `continue`, so the client sees an immediate close rather than a 503, and the operator has no count of refusals. It does not hang. The gateway is a trusted-local operator tool, so more than 64 concurrent connections is unlikely.
-- **Recommendation:** Answer each overloaded connection with the existing busy reply (bounded), and count refusals.
-- **Fix with:** lifecycle-concurrency
-- **Effort:** S
+- **Area:** Verification
+- **Where:** `crates/sim/src/barrier.rs:1489`, `crates/worldlab/src/main.rs:2478`, `crates/worldlab/src/main.rs:2508`, `crates/worldlab/src/main.rs:2587`, `crates/worldlab/src/experiments.rs:364`
+- **Problem:** `cargo test --profile iteration-test --workspace --all-features` fails these at `5d808356` and after the scope cleanup. The parked barrier mode's delayed tell never reaches the inbox. With the audit features on, gross allocation counts differ between identical runs, and the memory-audit fixture ends without an open fight. The screen and ablation tests pass without the audit features.
+- **Recommendation:** Establish whether gross allocation counts depend on state retained between runs in one process, then compare only counters that are deterministic. Give the memory audit a fixture that holds a fight. Decide the barrier test with the mode itself ([D226](docs/DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)).
+- **Fix with:** root-cause
+- **Effort:** M

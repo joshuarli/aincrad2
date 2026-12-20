@@ -39,7 +39,7 @@ to use the preserved executable that recorded it; nothing is recompiled or given
 `meta.json` carries the run metrics plus a required `release` binding (`ReleaseBinding` in
 `storage.rs`): the binding format, release ID, manifest digest and format; the execution identity
 (engine descriptor, executable digest, target, toolchain, build profile, and the enabled features from the
-closed sorted set `allocation-audit`, `authoring`, `memory-audit`, `presentation`, `sdk`); and the scenario (seed, horizon,
+closed sorted set `allocation-audit`, `authoring`, `memory-audit`, `presentation`); and the scenario (seed, horizon,
 external-controller player IDs, authored profile). The reader checks that the binding names the retained
 artifact, agrees with the stored world and metadata, and that the executable digest equals the run's
 `code`. Recorded identities need not equal those of the inspecting executable. Snapshot, chronicle,

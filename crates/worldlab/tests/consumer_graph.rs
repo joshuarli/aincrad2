@@ -9,12 +9,12 @@ fn graph(options:&[&str])->String {
 }
 
 #[test]
-fn default_build_keeps_simulation_and_omits_presentation_and_servers() {
+fn default_build_keeps_simulation_and_omits_presentation() {
     let graph=graph(&[]);
     for package in ["a2-agent","a2-sim","a2-runtime","a2-worldlab"] {
         assert!(graph.lines().any(|line|line.split_whitespace().next()==Some(package)),"missing {package}");
     }
-    for package in ["minijinja","a2-server","a2-gateway","a2-battlelab"] {
+    for package in ["minijinja","a2-battlelab"] {
         assert!(graph.lines().all(|line|line.split_whitespace().next()!=Some(package)),"default build reaches {package}");
     }
 }

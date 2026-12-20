@@ -421,49 +421,6 @@
       }
     },
     {
-      "id": "server/gateway",
-      "components": [
-        "server",
-        "gateway",
-        "protocol"
-      ],
-      "owner": "crates/server/src/lib.rs and crates/gateway/src/routes.rs",
-      "paths": [
-        "crates/server/src/",
-        "crates/gateway/src/",
-        "crates/protocol/src/"
-      ],
-      "tier": "edit",
-      "impact": "local-ingress-and-receipts",
-      "resource_class": "small",
-      "change_requires": [],
-      "runner": {
-        "kind": "rust-tests",
-        "cases": [
-          {
-            "id": "gateway/bounded-cursor",
-            "package": "a2-gateway",
-            "target": "lib",
-            "selector": "routes::tests::event_routes_parse_bounded_resume_cursors",
-            "fixture": "synthetic local HTTP request",
-            "oracle": "resume cursors parse within the route's configured bounds",
-            "prepare_timeout_seconds": 300,
-            "execute_timeout_seconds": 30
-          },
-          {
-            "id": "server/receipt-terminal-state",
-            "package": "a2-server",
-            "target": "lib",
-            "selector": "tests::terminal_receipts_cannot_be_confused_with_durable_admission",
-            "fixture": "in-memory receipt states",
-            "oracle": "only applied, rejected, superseded, and expired receipts are terminal",
-            "prepare_timeout_seconds": 300,
-            "execute_timeout_seconds": 30
-          }
-        ]
-      }
-    },
-    {
       "id": "progression/markers",
       "components": [
         "progression-markers",

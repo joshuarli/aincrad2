@@ -28,7 +28,7 @@ pub struct Spec<'a> {
     pub tool: &'a str,
     /// The exact first footer line: `Maintained by Joshua Li: https://github.com/OWNER/REPO`.
     pub maintainer: &'a str,
-    /// Whether the command prints its help when run with no arguments (a server that works bare does not).
+    /// Whether the command prints its help when run with no arguments.
     pub bare_prints_help: bool,
     /// A command that takes positionals and options directly, with no subcommands: its help has an
     /// `Arguments:` section in place of `Commands:`.

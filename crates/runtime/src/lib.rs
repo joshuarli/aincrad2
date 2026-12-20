@@ -10,7 +10,7 @@ use a2_sim::encounters::EncounterId;
 pub use a2_base::SimInstant;
 pub use a2_protocol::{ActivityCategory,AuthorityGeneration,PlanMode,StandingPlan,SessionInput,NormalizedInput,InputOutcome,InputStage,ResourceCeiling,EncounterContext};
 pub use a2_protocol::SessionOpportunity as Opportunity;
-pub const SESSION_FORMAT:u32=5;
+pub const SESSION_FORMAT:u32=6;
 const MAGIC:[u8;4]=*b"A2GS";
 
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -96,7 +96,6 @@ impl GameSession {
     pub fn observe(&self,actor:PlayerId)->Result<Observation,String> {
         if actor.index()>=self.world.players.len() {return Err("unknown actor".into());}
         let mut observation=self.world.observe(actor);
-        observation.scene=self.world.scene_status(actor,self.now);
         if let Some(offered)=self.world.live_battle_request(actor)? {observation.battle=Some(offered.request);}
         Ok(observation)
     }
@@ -294,14 +293,6 @@ impl GameSession {
     }
     fn process_input(&mut self,input:&NormalizedInput,outcomes:&mut Vec<InputOutcome>,events:&mut Vec<LifecycleEvent>)->Result<Option<TurnReport>,String> {
         match &input.input {
-            SessionInput::Admit {actor,name,population_limit}=>{
-                let slot=u16::try_from(actor.0).map_err(|_|"external slot exceeds limit")?;
-                self.world.admit_player(*actor,*name,*population_limit,slot)?;
-                self.controls.push(Control {generation:AuthorityGeneration(1),active:true,plan:None,spent:0,resource_spent:BTreeMap::new()});
-                self.observed_debits.push(0);
-                self.lifecycle_last_sequence.push(0);
-                self.lifecycle_dropped_through.push(0);
-            }
             SessionInput::TakeControl {actor,generation}=>{
                 let current=self.controls.get(actor.index()).ok_or("unknown actor")?;
                 if generation.0<=current.generation.0 {return Err("control generation must increase".into());}
@@ -319,10 +310,6 @@ impl GameSession {
                 self.world.apply_external_policy(*actor,plan.combat.clone()).map_err(|failure|format!("standing combat policy: {failure:?}"))?;
                 self.world.external_consent[actor.index()]=Some(a2_sim::world::ExternalConsent {expires:plan.expires,activities:plan.allowed_activities.clone(),commitments:plan.commitments.clone(),spending_remaining:plan.spending_limit});
                 self.controls[actor.index()].plan=Some(plan.clone());self.controls[actor.index()].spent=0;self.controls[actor.index()].resource_spent.clear();
-            }
-            SessionInput::MoveTo {actor,generation,scene,to}=>{
-                self.authorized(*actor,*generation)?;
-                self.world.move_to(*actor,*scene,*to,self.now)?;
             }
             SessionInput::Act {actor,generation,opportunity,turn}=>{
                 self.authorized(*actor,*generation)?;
@@ -380,7 +367,6 @@ impl GameSession {
             let remaining=plan.spending_limit.checked_sub(self.controls[actor.index()].spent).ok_or("plan spending accounting violated")?;
             if self.world.external_turn_debit_quote(actor,&turn)?>remaining {return Err("plan spending ceiling exceeded".into());}
         }
-        self.world.stop_scene_motion(actor,self.now);
         let acts=turn.acts.clone();let report=self.world.submit_external(actor,turn);
         if self.controls[actor.index()].plan.is_some() {for (index,act) in acts.iter().enumerate() {
             if report.act_failures.iter().any(|(failed,_)|usize::from(*failed)==index) {continue;}
@@ -542,7 +528,6 @@ impl GameSession {
                 if !earlier {self.world.advance_idle_clock(next.minute)?;}
             }
             self.now=self.now.max(next);
-            self.world.settle_scene(self.now);
             if self.pending_inputs.first().is_some_and(|input|input.at<=self.now&&input.after<=self.position) {
                 let input=self.pending_inputs.remove(0);let result=self.process_input(&input,&mut outcomes,&mut lifecycle_events);
                 if let Err(reason)=&result&&let SessionInput::Act {actor,generation,opportunity,..}=&input.input&&actor.index()<self.controls.len() {self.refused_input(input.order,*actor,*generation,*opportunity,reason.clone(),&mut lifecycle_events)?;}
@@ -564,12 +549,10 @@ impl GameSession {
         if self.pending_inputs.first().is_some_and(|input|input.at<=horizon&&input.after>self.position)&&self.next_due().is_none() {return Err("input causal application position has no preceding work".into());}
         let more_due=self.next_due().is_some_and(|next|next<=horizon);
         if !more_due&&!self.paused {
-            self.world.advance_idle_clock(horizon.minute)?;self.now=horizon;self.world.settle_scene(self.now);self.refresh_slots();
+            self.world.advance_idle_clock(horizon.minute)?;self.now=horizon;self.refresh_slots();
         }
         Ok(AdvanceResult {now:self.now,work,more_due,outcomes,lifecycle_events,decisions:self.decisions[decision_start..].to_vec()})
     }
 }
 #[cfg(test)] mod tests;
-#[cfg(test)] mod tolbana_tests;
 
-#[cfg(test)] mod movement_tests;

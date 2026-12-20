@@ -55,7 +55,7 @@ impl<'a> AgentView<'a> {
             commitments:Cow::Borrowed(&observation.commitments),opportunities:Cow::Borrowed(&observation.opportunities),failures:Cow::Borrowed(&observation.failures),battle:observation.battle.as_ref().map(Cow::Borrowed)}
     }
     pub fn borrowed(projection: Observation, player: Own<'a>, content: &'a Content, items: &'a [ItemInstance], chronicle: &'a ChronicleLog) -> Self {
-        let Observation {protocol,run_end,time,me,mind,here,last_outcome,map:_,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle,scene:_}=projection;
+        let Observation {protocol,run_end,time,me,mind,here,last_outcome,map:_,beliefs:_,relationships:_,inbox,commitments,opportunities,failures,battle}=projection;
         Self {protocol,run_end,time,me:SelfView::borrowed(me,player,content,items),mind,here:Cow::Owned(here),last_outcome:last_outcome.map(Cow::Owned),map:MapView {source:MapProjection::Borrowed {map:player.map,content}},
             beliefs:Beliefs {source:BeliefProjection::Borrowed {beliefs:player.beliefs,items,retrieval_share:player.retrieval_share}},relationships:Relationships {source:RelationshipProjection::Borrowed {relationships:player.relations,content,chronicle}},
             inbox:Cow::Owned(inbox),commitments:Cow::Owned(commitments),opportunities:Cow::Owned(opportunities),failures:Cow::Owned(failures),battle:battle.map(Cow::Owned)}
@@ -73,13 +73,13 @@ impl<'a> AgentView<'a> {
     pub fn into_projection(self) -> Observation {
         Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(false),mind:self.mind,
             here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),map:MapStatus::default(),beliefs:Vec::new(),relationships:Vec::new(),inbox:self.inbox.into_owned(),
-            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned),scene:None}
+            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
     }
     pub fn into_observation(self) -> Observation {
         let beliefs=self.beliefs.iter().collect();let relationships=self.relationships.iter().map(|relationship|relationship.into_status()).collect();
         Observation {protocol:self.protocol,run_end:self.run_end,time:self.time,me:self.me.into_status(true),mind:self.mind,
             here:self.here.into_owned(),last_outcome:self.last_outcome.map(Cow::into_owned),map:self.map.status(),beliefs,relationships,inbox:self.inbox.into_owned(),
-            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned),scene:None}
+            commitments:self.commitments.into_owned(),opportunities:self.opportunities.into_owned(),failures:self.failures.into_owned(),battle:self.battle.map(Cow::into_owned)}
     }
     pub fn set_opportunities(&mut self,opportunities:Vec<Opportunity>){self.opportunities=Cow::Owned(opportunities);}
     /// The minute it is, counted as the world counts it.

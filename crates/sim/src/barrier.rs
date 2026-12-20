@@ -1012,7 +1012,7 @@ mod census {
             drift_week_day, wealth_loss_active, knowledge_sales, renown, romance, beliefs, incidents, impressions, relations,
             standing, quests, completed_quests, map, explored_locations, rewarded_discoveries, failures, last_inn, episode_damage,
             episode_remedies, whimsy, fighting, nerve, mind, last_outcome, cognition, wealth_history, last_review_day, conditions,
-            habits, sheet, making, larder, home, apothecary, medicine, counter, days, scene,
+            habits, sheet, making, larder, home, apothecary, medicine, counter, days,
         )
     }
 }
