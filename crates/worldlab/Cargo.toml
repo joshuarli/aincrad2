@@ -48,6 +48,10 @@ required-features = ["authoring"]
 name = "tuning_inventory"
 required-features = ["authoring"]
 
+[[example]]
+name = "report-timings"
+required-features = ["presentation"]
+
 [dev-dependencies]
 a2-cardinal.workspace = true
 

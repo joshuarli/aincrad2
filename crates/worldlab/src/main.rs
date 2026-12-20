@@ -5,6 +5,7 @@ mod boss_draws;
 mod continuation;
 mod policy_lab;
 mod client;
+mod game;
 mod incident;
 mod packet;
 mod reader;
@@ -206,10 +207,16 @@ Commands:
       Time seed 42 at each population over every built floor; writes the bench JSON (see Other defaults).
   play --as <PLAYER> [--json] [RUN OPTIONS]
       Control one character through the text client inside a separate offline run; --json prints the observation as the protocol carries it.
+  game [--as <PERSON>] [--json] [--load <SAVE>] [--policy <NAME|all> [--seeds <SEEDS>] [--check]] [RUN OPTIONS]
+      Play one person's life: each decision shows what is offered, and time moves only when you choose (person 0
+      by default). --json carries decisions out and choices in as JSON lines. --load takes up a game kept with
+      save, under the same content options. --policy lets built-in players (frontliner, organizer, merchant, crafter, explorer, cautious,
+      reckless, adaptive, random) live to the day cap and reports each game; --check replays each from its
+      choices, and -o DIR keeps the transcripts.
   help
       Print this help.
 
-RUN OPTIONS (run, world, batch, ablate, sweep and play):
+RUN OPTIONS (run, world, batch, ablate, sweep, play and game):
   --seed <SEED>                  [default: 1]
   --release <PATH>               Immutable compiled release; conflicts with source/build options
   --content <CONTENT>            [default: content]
@@ -293,11 +300,13 @@ Examples:
   worldlab cast batches/screen
   worldlab bench --players 100,1000 --day-cap 60 -o experiments/bench.json
   worldlab play --as 0 --seed 1 --day-cap 90 -o runs/human
+  worldlab game --as 0 --seed 1
+  worldlab game --policy all --seeds 1..3 --day-cap 30 --check -o target/games
   worldlab help
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play"];
+const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play","game"];
 
 /// `run`, `world` and `batch` hold their chronicle's old events sealed while they simulate.
 const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
@@ -387,6 +396,7 @@ enum Cmd {
     Bench { players:String, content:PathBuf, day_cap:u32, output:PathBuf },
     /// `json` prints what a controller receives, for a program driving the client, in place of the reading for a person.
     Play { player:String, options:RunOptions, json:bool },
+    Game(game::Options),
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -446,7 +456,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     if !COMMANDS.contains(&name.as_str()) {return Err(format!("unknown command '{name}'; see --help").into());}
     #[cfg(not(feature="presentation"))]
     if matches!(name.as_str(),"history"|"keep-decisions"|"prose"|"episodes"|"notable"|"motive") {
-        if matches!(parser.next()?,Some(Short('h')|Long("help"))) {return Ok(Parsed::Help);}
+        while let Some(arg)=parser.next()? {if matches!(arg,Short('h')|Long("help")) {return Ok(Parsed::Help);}}
         return Err(format!("{name} requires the presentation feature").into());
     }
     let mut values=Vec::new();let mut scope=None;
@@ -468,9 +478,10 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut packet,mut no_render,mut no_decisions,mut explain,mut assets,mut frame,mut read_all,mut per_kind,mut dump)=
         (false,false,false,None::<u32>,None::<PathBuf>,None::<String>,false,false,None::<PathBuf>);
     let mut raid_trace=false;
+    let (mut load,mut policy,mut check)=(None::<PathBuf>,None::<String>,false);
     let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
-        let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
+        let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play"|"game");
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
@@ -504,7 +515,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             #[cfg(feature="presentation")]
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
-            Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
+            Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep"|"game")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
             Long("alive") if name=="sample"=>alive=Some(numeric(&mut parser,"--alive")?),
@@ -548,20 +559,23 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             #[cfg(feature="presentation")]
             Long("dump") if name=="prose"=>dump=Some(path(&mut parser)?),
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
-            Long("as") if name=="play"=>player=Some(text(&mut parser)?),
-            Long("json") if matches!(name.as_str(),"play"|"trait-value"|"health"|"prose")=>json=true,
+            Long("as") if matches!(name.as_str(),"play"|"game")=>player=Some(text(&mut parser)?),
+            Long("load") if name=="game"=>load=Some(path(&mut parser)?),
+            Long("policy") if name=="game"=>policy=Some(text(&mut parser)?),
+            Long("check") if name=="game"=>check=true,
+            Long("json") if matches!(name.as_str(),"play"|"game"|"trait-value"|"health"|"prose")=>json=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
     if options.release.is_some() {
         if let Some(flag)=source_flags.first() {return Err(format!("--release conflicts with {flag}").into());}
-        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"session") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
+        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"game"|"session") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
     }
     #[cfg(not(feature="authoring"))]
     {
         if matches!(name.as_str(),"exercise"|"probe"|"ablate"|"sweep"|"matrix"|"bench") {return Err(format!("{name} requires the authoring feature").into());}
         if !source_flags.is_empty()||story.is_some()||telling.is_some() {return Err("source options require the authoring feature".into());}
-        if matches!(name.as_str(),"run"|"world"|"batch"|"play")&&options.release.is_none() {return Err("source input requires the authoring feature; supply --release <PATH>".into());}
+        if matches!(name.as_str(),"run"|"world"|"batch"|"play"|"game")&&options.release.is_none() {return Err("source input requires the authoring feature; supply --release <PATH>".into());}
     }
     #[cfg(feature="authoring")]
     if matches!(name.as_str(),"exercise"|"probe") {options.profile=Some("exercise".into());}
@@ -652,6 +666,13 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "cast"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::Cast {batch:batch.into()}}
         "bench"=>{positionals(values,[])?;Cmd::Bench {players:bench_players.unwrap_or_else(||"100,1000".to_owned()),content:bench_content.unwrap_or_else(||"content".into()),day_cap:bench_day_cap.unwrap_or(60),output:options.output.unwrap_or_else(||"experiments/bench.json".into())}}
         "play"=>{positionals(values,[])?;Cmd::Play {player:required(player,"--as")?,options,json}}
+        "game"=>{
+            positionals(values,[])?;
+            if policy.is_none()&&(check||seeds.is_some()||options.output.is_some()) {return Err("--check, --seeds and --output belong to --policy".into());}
+            if policy.is_some()&&load.is_some() {return Err("--policy starts its own games and takes no --load".into());}
+            let held=match &seeds {Some(held)=>self::seeds(held).map_err(|error|error.to_string())?,None=>vec![options.seed]};
+            Cmd::Game(game::Options {person:player.unwrap_or_else(||"0".to_owned()),load,json,policy,seeds:held,check,run:options})
+        }
         other=>unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -970,6 +991,7 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(feature="authoring")]
         Cmd::Bench { players,content,day_cap,output } => bench(&players,&content,day_cap,&output)?,
         Cmd::Play { player,options,json } => play(&player,&options,json)?,
+        Cmd::Game(options) => game::run(&options)?,
     }
     Ok(())
 }
@@ -2943,6 +2965,8 @@ mod tests {
         assert!(error(&["run","--seed","abc"]).contains("'abc' for --seed"));
         assert!(error(&["run","--day-cap"]).contains("--day-cap"));
         assert!(error(&["play"]).contains("--as"));
+        assert!(error(&["game","--check"]).contains("--policy"));assert!(error(&["game","--policy","all","--load","g"]).contains("--load"));
+        let Cmd::Game(game)=command(&["game","--policy","random","--seeds","1..3","--as","4"]) else {panic!("not game")};assert_eq!((game.person.as_str(),game.seeds),("4",vec![1,2,3]));
         assert!(error(&["item","r","x"]).contains("'x'"));
         assert!(error(&["rel","r","a"]).contains("<B>"));
     }

@@ -1,5 +1,5 @@
 Prefix: AINC
-Next: 14
+Next: 15
 
 ### AINC-9 · P2 · Batch measurement expands the sealed chronicle and copies it again for stories
 
@@ -47,5 +47,14 @@ Next: 14
 - **Where:** `crates/sim/src/barrier.rs:1489`, `crates/worldlab/src/main.rs:2478`, `crates/worldlab/src/main.rs:2508`, `crates/worldlab/src/main.rs:2587`, `crates/worldlab/src/experiments.rs:364`
 - **Problem:** `cargo test --profile iteration-test --workspace --all-features` fails these at `5d808356` and after the scope cleanup. The parked barrier mode's delayed tell never reaches the inbox. With the audit features on, gross allocation counts differ between identical runs, and the memory-audit fixture ends without an open fight. The screen and ablation tests pass without the audit features.
 - **Recommendation:** Establish whether gross allocation counts depend on state retained between runs in one process, then compare only counters that are deterministic. Give the memory audit a fixture that holds a fight. Decide the barrier test with the mode itself ([D226](docs/DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)).
+- **Fix with:** root-cause
+- **Effort:** M
+
+### AINC-14 · P2 · A live session can admit a body to two encounters and panic
+
+- **Area:** Live sessions
+- **Where:** `crates/sim/src/encounters.rs:411`, `crates/runtime/src/lib.rs:519`
+- **Problem:** `GameSession` over the shipped pack on seed 51, with nobody controlled, panics at minute 1088 with "body already belongs to an encounter" when advanced one work unit at a time. Seeds 1 and 2 reach day 3. Live mode keeps fights open while the world moves on, so a second episode can reach someone still fighting. `worldlab game` and every batch command run the lockstep and are unaffected; `session run` is exposed.
+- **Recommendation:** Find which admission misses the open encounter (group travel, a joined party and walking into a place are the candidates) and defer or refuse it there. Add the seed as a session regression.
 - **Fix with:** root-cause
 - **Effort:** M

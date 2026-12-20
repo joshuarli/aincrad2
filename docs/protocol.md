@@ -474,3 +474,63 @@ the originating actor's resolver evidence; it reveals no other participant's pri
 gains. The session retains a ring of 4,096 lifecycle events. Actor-scoped history
 queries return at most 64 events and distinguish an unavailable history from a future
 cursor.
+
+## 11. One person's game (`worldlab game`)
+
+`a2_runtime::play::Play` is the player contract: one person, an open decision, the choices
+it offers, and time that moves only when one is taken. It runs on the lockstep of §1, so
+the person is an ordinary external controller. Everything a choice does is a `Turn` that
+the world validates; the layer has no rules, reads no world truth and consents for nobody.
+
+| Call | What it does |
+|---|---|
+| `Play::new(world, person)` | Hands a living person to a player as the world made them. |
+| `observe()` | Their `Observation` (§2). Costs no time and no randomness. |
+| `decision()` | A `Decision`: its `revision`, why time stopped, and the `Offer`s open now. Asking changes nothing. |
+| `take(revision, key)` | Takes an offer. A revision other than the open one is refused as `Stale`. |
+| `choose(revision, intent)` | Sets an `Intent`, offered or not. |
+| `advance(budget)` | Lets time pass to the next decision, or returns `Working` when the work budget runs out first. The size of the budget never shows in the outcome. |
+| `save()`, `restore()`, `digest()` | Keeps, takes up and identifies a game at any point, including between two `advance` calls. |
+| `ending()` | The person's death, or the world's end. A game that is over refuses every choice. |
+
+**Intents.** `Do` is one turn. `Pursue` works toward a goal by the person's own methods,
+within hours and a spending limit. `Follow` goes with the party's leader. A pursuit holds
+its plan across interruptions and takes only routine acts unasked: trade, gear, remedies,
+quests, invitations and answers to routine needs. Promises, quarrels, crimes, partings and
+guild rule stay with the player. A purchase over the limit is left out of the turn.
+
+**Why time stops** (`Stop`): the turn ended or was refused, the goal was reached, given up
+or ran out of time or money, someone wants an answer, a new wound, failing nerve, a fight
+fought by hand wants a move, the party is gone, or the game is over. An invitation to a
+second party does not interrupt.
+
+**Offers** are built from the `Observation` and the public pack. Danger is `Safe`,
+`Believed` with its confidence and source, or `Unknown`; what the person does not know is
+never hinted at. An offer says what plainly blocks it, such as its price. Anything else
+the world refuses, and the `Step` carries the failure.
+
+**The command.** `worldlab game` plays in words; `--json` writes one reply a line and
+reads one request a line (`{"take":{"revision":0,"key":"hunt"}}`,
+`{"choose":{"revision":0,"intent":…}}`, `"observe"`, `"history"`, `{"save":PATH}`,
+`"quit"`). `--policy` lets built-in players use the same contract and reports survival,
+decisions a day, stops, refusals, waits, and save and state sizes; with `-o` each game
+leaves its choices and results as JSON lines and as text. `--check` replays every game from
+its choices in small pieces through saves and fails when the digest differs.
+
+### What each verb is reached by
+
+Every act and action can be sent as `Do`. This is what is offered or done for the player
+beyond that.
+
+| Domain | Offered by name | Within a pursuit | Only as a written turn |
+|---|---|---|---|
+| Daily life | rest, inn, wait, treat own wounds, town healer | relax, fish, garden, medic care | picnic, treats, keepsakes, moments |
+| Economy | buy, sell | trade, stocks, quests, craft, repair, commission, pay, menus, orders | counters, taverns, rumours, songs, stalls |
+| Social life | accept or refuse any proposal, the openings the world shows | meet, tell, hang out | loans, dates, marriage, reconciliation and other proposals unless shown as an opening; accusations, crimes |
+| Party and guild | invite, leave, follow | raid call and signup | founding, offices, policy, votes, orders, purse |
+| Exploration | travel, explore | light, stow, forage, stalk | ask to turn back |
+| Combat | hunt, the floor's boss, retreat share, moves by hand | gear, belt, skills | doctrine, formations, support |
+| Knowledge | none | read, tell, write and copy guides | bought rumours |
+
+Missing, rather than only unoffered: choosing who a new person is, camping as its own
+choice inside a dungeon, and news of the realm beyond what the person has heard.
