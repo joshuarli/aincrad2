@@ -1201,6 +1201,8 @@ impl RuntimeRefs {
     /// Progression order includes only bosses on built floors. Floorless fixtures
     /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
+    /// Where a boss comes in that order. A front cannot reach one while one of a lower rank stands.
+    pub fn front_rank(&self, boss: &crate::BossDef) -> (u8, bool, BossId) { (self.floor_of(boss.location), !boss.field, boss.id) }
 }
 impl Content {
     // Each caller has its own time and location tuple. Their types must agree
@@ -1434,9 +1436,9 @@ impl Content {
         for vendor in &self.vendors {if let Some(at)=vendors_at.get_mut(vendor.location.index()) {at.push(vendor.id);}}
         runtime.vendors_at=Some(vendors_at);
         runtime.vendor_table=self.vendors.len();
-        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
-        order.sort();
-        runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
+        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).collect();
+        order.sort_by_key(|boss| runtime.front_rank(boss));
+        runtime.boss_order = order.into_iter().map(|boss| boss.id).collect();
         for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }
         for consideration in &self.considerations { runtime.inputs.push(function!(Input, &consideration.input)); }
         for goal in &self.goals {

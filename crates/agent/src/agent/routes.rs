@@ -703,16 +703,25 @@ pub(super) fn raid_attendance<'a>(view: &'a AgentView<'_>, boss: BossId) -> Opti
         .min_by_key(|commitment| commitment.id)
 }
 
-/// Whether the observer holds that a boss has fallen. Nobody holds that one stands: of a
-/// boss nothing has been heard of, the belief is that it does.
+/// How far up the front the observer holds the way to be clear: the furthest boss they hold
+/// to have fallen. Each bars the way to the next, so every one before it has fallen too.
+fn clear_to(view: &AgentView<'_>, content: &Content) -> Option<(u8, bool, BossId)> {
+    view.beliefs.of_kind(fact_kind(content, FactName::BossFallen)?)
+        .filter(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence)
+        .filter_map(|held| content.bosses.get(usize::try_from(held.fact.a).ok()?).map(|boss| content.runtime.front_rank(boss))).max()
+}
+
+/// Whether the observer holds that a boss has fallen. Nobody holds that one stands: where
+/// nothing has been heard of its fall or of any beyond it, the belief is that it does.
 pub(crate) fn believes_fallen(view: &AgentView<'_>, content: &Content, boss: BossId) -> bool {
-    belief(view, content, FactName::BossFallen, u32::from(boss.0), 0).is_some_and(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence)
+    clear_to(view, content).is_some_and(|clear| content.runtime.front_rank(&content.bosses[boss.index()]) <= clear)
 }
 
 /// The boss a person's climb stands before: the first, in the order a front meets them,
 /// that they do not hold to have fallen.
 pub fn standing_boss<'c>(view: &AgentView<'_>, content: &'c Content) -> Option<&'c a2_content::BossDef> {
-    content.runtime.boss_order().iter().map(|id| &content.bosses[id.index()]).find(|boss| !believes_fallen(view, content, boss.id))
+    let clear = clear_to(view, content);
+    content.runtime.boss_order().iter().map(|id| &content.bosses[id.index()]).find(|boss| Some(content.runtime.front_rank(boss)) > clear)
 }
 
 /// The least level a person holds `boss` asks of a raid: its own ask, or one more than the
@@ -741,7 +750,8 @@ pub(super) fn muster_town(view: &Deliberation, content: &Content, boss: BossId) 
 
 /// The raid a person could still sign up to, of those called against a boss they do not hold fallen: which boss, whose call, and where it gathers.
 pub(super) fn joinable_raid(view: &Deliberation, content: &Content) -> Option<(BossId, PlayerId, LocationId)> {
-    content.runtime.boss_order().iter().copied().filter(|boss| !believes_fallen(view, content, *boss))
+    let clear = clear_to(view, content);
+    content.runtime.boss_order().iter().copied().filter(|boss| Some(content.runtime.front_rank(&content.bosses[boss.index()])) > clear)
         .find_map(|boss| joinable_raid_meeting(view, content, boss).map(|(organizer, at)| (boss, organizer, at)))
 }
 

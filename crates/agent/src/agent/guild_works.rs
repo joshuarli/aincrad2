@@ -99,19 +99,19 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
 
     #[test] fn marshals_and_captains_do_not_muster_members_to_a_boss_they_know_fallen() {
         use a2_protocol::*;
-        for rank in [GuildRank::Officer,GuildRank::Captain] {
+        for (rank,known) in [GuildRank::Officer,GuildRank::Captain].into_iter().flat_map(|rank|[(rank,0),(rank,1)]) {
             let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
-            actor.beliefs.push(BeliefStatus {retained_confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),evidence:Default::default(),fact:FactRef {kind:fallen,a:0,b:0},value:1,confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),..super::super::fixtures::zone_belief(0,0)});
+            actor.beliefs.push(BeliefStatus {retained_confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),evidence:Default::default(),fact:FactRef {kind:fallen,a:known,b:0},value:1,confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),..super::super::fixtures::zone_belief(0,0)});
             let held=subjective(&actor,&mut content);let mut chosen=Vec::new();
             acts(&Deliberation::new(&held,&content),&content,&mut chosen);
-            assert!(chosen.is_empty(),"a known fallen guild objective gives {rank:?} no new muster destination");
+            assert!(chosen.is_empty(),"the fall of boss {known} gives {rank:?} no new muster against the first");
         }
     }
 
     #[test] fn boss_aims_keep_mustering_when_the_holder_does_not_know_that_boss_fallen() {
         use a2_protocol::*;
         for rank in [GuildRank::Leader,GuildRank::Officer,GuildRank::Captain] {
-            for claim in [None,Some((BossId(0),1,false)),Some((BossId(0),0,true)),Some((BossId(1),1,true))] {
+            for claim in [None,Some((BossId(0),1,false)),Some((BossId(0),0,true)),Some((BossId(1),1,false))] {
                 let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
                 if let Some((boss,value,confident))=claim {
                     let threshold=i32::from(content.tuning.assumption_confidence);
