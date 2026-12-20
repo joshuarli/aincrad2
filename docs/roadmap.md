@@ -13,72 +13,36 @@ contracts; distinguish feasibility, calibration and final qualification.
 
 ### Resume 2026-12-20
 
-**Immediate blocking priority: C0 cleanup below.** Complete and integrate C0
-before dispatching any other implementation, migration, tuning or long simulation
-lane. After C0 passes, start the gameplay contract and E2E lanes in parallel with
-natural progression, collective resilience, performance and qualitative simulation.
-Do not wait for a natural 100-floor clear before exercising the player contract.
-First audit `a2-runtime`, `a2-protocol` and `worldlab play`; deliver a thin typed
-session and one end-to-end expedition on a small real world, then expand action
-coverage and population. Use existing resolvers, pack, runtime and replay.
+**C0 scope cleanup is complete (2026-12-20); every lane below is open.** Run the gameplay
+contract and E2E lanes in parallel with natural progression, collective resilience,
+performance and qualitative simulation. Do not wait for a natural 100-floor clear before
+exercising the player contract. First audit `a2-runtime`, `a2-protocol` and `worldlab play`;
+deliver a thin typed session and one end-to-end expedition on a small real world, then
+expand action coverage and population. Use existing resolvers, pack, runtime and replay.
 The December 19 handoff remains the simulation resume point, not a serial gate.
 
-### C0. Ruthless scope cleanup (first, blocking)
+### C0. Scope cleanup (complete)
 
-The owner authorizes actual deletion, not just parking or another inventory.
-Start from a frozen main; inspect the workspace, entrypoints, dependencies,
-content tooling, workflows, tests, docs, scripts and generated assets. Trace
-real callers and classify by whether they serve the offline single-player game,
-its deterministic simulation, headless development/qualification, or the retained
-owner history viewer. Prefer deletion to porting, feature flags, compatibility
-shims, or moving dead code to an attic. Git history is the archive. Do not
-carry obsolete product surfaces merely because they once worked.
+Measured against [`5d808356`](https://github.com/joshuarli/aincrad2/tree/5d808356), the pinned
+archive of everything removed:
 
-- Remove the server-backed Tolbana/Phaser client, multiplayer-only server and
-  gateway crates, PostgreSQL/service deployment, Docker/network setup, obsolete
-  scene/client assets, SDK/MCP stubs and their dedicated tests, targets, dependencies
-  and documentation wherever they have no surviving active consumer. Extract only
-  genuinely shared persistence, release or controller logic into the existing
-  owner if needed before removing its obsolete wrapper. Retain the simulation's
-  external-controller seam and common resolvers; multiplayer removal does not mean
-  removing headless human/AI control.
-- Delete stale experiments, superseded runners, redundant helpers, unused content
-  pipelines, obsolete compatibility paths, duplicate documentation and gates for
-  retired surfaces after checking actual use. Preserve authored world data, battle
-  rules, agent logic, story recognition, valuable regression fixtures, reproducible
-  baseline identities and acceptance evidence. Link historical decisions to a pinned
-  Git revision rather than maintaining dead implementation instructions. Remove
-  obsolete references throughout workspace manifests/lockfile, CI, Make/xtask,
-  fleet configuration, help, inventories, docs and TODO/BACKLOG. Do not invent a
-  new build system or use cleanup as an excuse for unrelated migration.
-- **Explicit exception: preserve the existing world/history HTML renderer in
-  full for the owner's personal viewing.** Keep the current saved-run render/export
-  workflow, templates, styles, assets, causal event/biography views and necessary
-  rendering dependencies. It must remain a usable opt-in diagnostic, not a gameplay
-  client. Maintain the ability to render from a saved run after the simulation has
-  finished; no renderer, DOM/browser, HTML emission, visual test or dependency
-  initialization on the routine headless build/run/E2E/benchmark path. Prefer
-  existing opt-in mechanisms; isolate compile-time dependencies where practical
-  without breaking viewing. Preserve enough history in explicit diagnostic runs
-  to render accurately; label reduced-history screens as such. No renderer rewrite
-  or new presentation features in C0.
-- Verify deletion with a small before/after deterministic fixture and equivalent
-  retained outputs, focused tests, clean headless build, replay and save/restore,
-  content compilation, worldlab help/play/inspection smoke, and a real saved-run
-  HTML export smoke (check output and representative content; no browser required
-  in routine gates). Record commands, exact revision/pack, removed crates/paths,
-  dependency and source-size deltas, failures and any narrowly justified retained
-  exceptions. Run applicable static/focused gates; do not launch a long campaign
-  solely to qualify cleanup. If a required gate cannot run, record the blocker and
-  finish verification before releasing the implementation lanes.
-
-C0 is done when retired surfaces are gone from active source and build/test/docs
-paths, retained core contracts and optional HTML export are verified, and no
-known obsolete dependencies or dead entrypoints remain. Keep the review compact;
-no separate cleanup framework or permanent inventory bureaucracy. Then dispatch
-G1/G2 and the existing simulation lanes from the cleaned baseline. The historical
-resume evidence below remains valid as evidence, not instructions to restore
-removed infrastructure.
+- **Removed:** `client/`, `packages/`, `mvp/`, `benchmarks/`, `crates/server`, `crates/gateway`,
+  `tools/sdk-server`, `tools/protocol-export`, the MVP, visual and ascent scripts, the `sdk`
+  feature and its commands, scene geometry, late admission, `policy-model`, and the archived
+  campaign results. Locked packages fell from 137 to 63 and tracked files from 7,722 to 7,173;
+  about 140,000 lines went, 16,000 of them in `crates/`, `tools/` and `xtask/`.
+- **Formats:** pack 96, save 84, protocol 50, session 6. Older files need their own executable.
+- **Equivalence:** worlds of 100 people, 10 floors and 20 days on seeds 1 and 42 kept their
+  propagation, fights, observations and HTML byte for byte; chronicles differ only in the pack
+  fingerprint. Removing the non-causal surfaces left both final hashes unchanged. The format
+  change moved seed 1 from `cf2e51fb` to `696001b6` and seed 42 from `ed1a2f43` to `6702e666`.
+- **Passed:** `make check`, `make quick`, `make bench-edit`, `make determinism`, `battlelab check`
+  and `check --docs`, a clean build without presentation, `verify`, session run and verify,
+  `play`, text inspection, and an opt-in `history` export byte-identical to the old build's.
+- **Failed, also on the base:** five tests outside the routine gates (AINC-13 in [TODO](../TODO.md)).
+- **Kept on purpose:** the saved-run HTML renderer, with its templates, assets and search test;
+  barrier mode ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path));
+  the policy replay commands; and `session run` and `session verify`.
 
 ### Natural progression resume (2026-12-19 evidence)
 
@@ -139,7 +103,7 @@ Forge and both musl architectures. The audit also timed out in mdtool.
 Keep Make/xtask, Cardinal, worldlab, bench and acceptance active. Preserve
 the saved-run review and external replay tools. The forecasting scripts are
 retired at `b0cc5316`. Keep HTML history export opt-in for personal viewing; exclude it from routine
-runs and qualification. Remove obsolete game UI, SDK and MCP surfaces in C0.
+runs and qualification.
 The typed in-process
 player contract and headless CLI are active, not a general-purpose SDK.
 Add [focused regressions](VERIFICATION-GATES.md) for each change.
@@ -286,24 +250,21 @@ manifest still contains ten. A natural complete ascent is not demonstrated.
 
 The [previous roadmap at 75bb41811](https://github.com/joshuarli/aincrad2/blob/75bb41811db8bed099c19de56e01c8bb88e0916c/docs/roadmap.md)
 retains the exact rejected arms, seed identities, parked branches, diagnostic commands
-and original qualification procedure. [Experiment evidence](../experiments/rapid-results/)
-and [queue](../experiments/rapid-tuning.json) are historical inputs, not an active work
+and original qualification procedure. [Experiment evidence](https://github.com/joshuarli/aincrad2/blob/5d808356/experiments/rapid-results)
+and [queue](https://github.com/joshuarli/aincrad2/blob/5d808356/experiments/rapid-tuning.json) are historical inputs, not an active work
 queue. Do not restart the old hillclimb or unchanged rejected arms.
 
 ## Sequence
 
 One integrator owns shared contracts, the workspace and integration. Use independent
 worktrees for disjoint ownership; do not introduce another orchestration framework.
-C0 is the first blocking milestone; its focused baseline and validation take
-precedence over milestone 0 or any other lane. After C0, complete remaining
-baseline work and prioritize 1, 2, 3a, G1 and G2 concurrently.
+Complete the remaining baseline work and prioritize 1, 2, 3a, G1 and G2 concurrently.
 Use F to resolve measured feedback costs in those lanes. Integrate small tested changes early. One shared
 worker pool; use small local fixtures by default, large native runs only when they
 answer a named question. No long simulation campaign is a routine merge gate.
 
 | Milestone | Ownership | Done when |
 |---|---|---|
-| C0 — Scope cleanup (blocking) | integrator, disjoint cleanup owners | Retired product surfaces deleted, core headless contracts and opt-in HTML history export verified; no other lane starts before this passes. |
 | 0 — Baseline and simplification | integrator, xtask, docs | Record exact revision/pack/tool identities; run `make check`, `make quick`, `make ci` with failures separated from new defects; reproduce recorded frontier if capacity permits. Inventory active vs parked tools; delete redundant paths only with replacement evidence. |
 | F — Fleet adoption | build/setup, CI, scripts | Shared fleet tooling and Linux static musl artifacts qualified; migration below. Independent of gameplay changes. |
 | 1 — Cheap experiments | worldlab, analysis, story, experiment runner | Fast progression screen, durable per-seed rows, measured memory and turnaround; full semantic evaluation remains available. |
@@ -575,7 +536,7 @@ their own sake.
 - Port active Python experiment orchestration and acceptance scripts to XSH first,
   with fixture/CLI/error and interruption parity. Move shell and Makefile logic to
   XSH/Buildlib DAG tasks; keep thin Make/sh bootstrap shims only. Delete obsolete
-  helpers instead of porting them. Delete obsolete client/visual tooling in C0; retain only dependencies needed
+  helpers instead of porting them. Retain only dependencies needed
   for the opt-in world-history renderer and active tools. TS tooling migration
   applies only to surviving first-party orchestration.
 - Keep executable contracts for deterministic replay, subjective-view separation,
@@ -587,13 +548,12 @@ their own sake.
 
 ## Scope and later
 
-Retire multiplayer as a product goal and delete its obsolete implementation in
-C0. Preserve historical Tolbana evidence through Git references. Keep the
+Multiplayer is retired as a product goal. Preserve historical Tolbana evidence through Git references. Keep the
 world-history HTML renderer as an explicitly supported opt-in owner diagnostic;
 new history-page features remain deferred. Freeze mobile UI/app shell,
 illustrations, audio, SDK, MCP and [Aincrad3](https://github.com/joshuarli/aincrad3/blob/main/docs/CAMPAIGN.md). Aincrad2 is the sole active implementation; no Goose port, Lean proof campaign or dual-maintenance obligation until Aincrad2 is fully implemented and the owner explicitly reopens Aincrad3 as a bounded PoC.
 Headless gameplay contracts, targeted gameplay gaps and story projections are
-active under G1–G4 after C0. Retain useful simulation features and data, not
+active under G1–G4. Retain useful simulation features and data, not
 obsolete product surfaces. AINC-10/11/12 and other backlog entries
 are not current work unless they block a milestone or a demonstrated correctness
 contract. Keep `TODO.md` as the finding inventory and [BACKLOG](BACKLOG.md) for
