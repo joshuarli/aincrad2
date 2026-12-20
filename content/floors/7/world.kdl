@@ -42,7 +42,7 @@ location "River Levee" {
     level-max 7
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "River Levee"
 }
@@ -55,7 +55,7 @@ location "Salt Marsh" {
     level-max 7
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Salt Marsh"
 }
@@ -68,7 +68,7 @@ location "Palm Shore" {
     level-max 7
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Palm Shore"
 }
@@ -81,7 +81,7 @@ location "Red-Dune Estuary" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Red-Dune Estuary"
 }
@@ -94,7 +94,7 @@ location "Tide Cave" {
     level-max 8
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Tide Cave"
 }
@@ -108,7 +108,7 @@ location "Smuggler's Cove" {
     hidden #false
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Smuggler's Cove"
 }
@@ -121,7 +121,7 @@ location "Wyrm Labyrinth" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Wyrm Labyrinth"
 }
@@ -134,7 +134,7 @@ location "Wyrm Labyrinth Level 2" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Wyrm Labyrinth Level 2"
 }
@@ -147,7 +147,7 @@ location "Wyrm Labyrinth Level 3" {
     level-max 8
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Wyrm Labyrinth Level 3"
 }

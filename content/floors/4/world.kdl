@@ -42,7 +42,7 @@ location "Canal Reach" {
     level-max 4
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Canal Reach"
 }
@@ -55,7 +55,7 @@ location "Caldera Lake" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Caldera Lake"
 }
@@ -68,7 +68,7 @@ location "Reed Marsh" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Reed Marsh"
 }
@@ -81,7 +81,7 @@ location "Drowned Orchard" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Drowned Orchard"
 }
@@ -94,7 +94,7 @@ location "Crab-Pot Grotto" {
     level-max 5
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Crab-Pot Grotto"
 }
@@ -108,7 +108,7 @@ location "Sunken Chapel" {
     hidden #false
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Sunken Chapel"
 }
@@ -121,7 +121,7 @@ location "Floodgate Labyrinth" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Floodgate Labyrinth"
 }
@@ -134,7 +134,7 @@ location "Floodgate Labyrinth Level 2" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Floodgate Labyrinth Level 2"
 }
@@ -147,7 +147,7 @@ location "Floodgate Labyrinth Level 3" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Floodgate Labyrinth Level 3"
 }

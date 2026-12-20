@@ -50,6 +50,12 @@ change. A hunt is a one-hour episode (`hunt` in `verbs.kdl`), so a person decide
 fights instead of grinding a long block. The pool is a real cap on a crowd: a population
 that outgrows the authored groups waits for refills.
 
+Every floor from 2 up holds 60 groups in each open place and 24 in each dungeon tier. Floors 2
+to 10 once held 10 and 4, authored for a few hundred people; ten thousand emptied them every
+morning and found nothing to fight until the next. With them level with the floors above, three
+seeds (10,000 people, 35 floors, 90 days) reached floors 19 to 21 against 19 to 20 before, with
+2,532 to 2,685 deaths against 1,087 to 1,178.
+
 ## Travel, exploration and dungeons
 
 Boss rooms are near their towns, so what holds a floor back is gathering and coordinating a

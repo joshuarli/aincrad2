@@ -42,7 +42,7 @@ location "South Mistwood" {
     level-max 4
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "South Mistwood"
 }
@@ -55,7 +55,7 @@ location "Rootway" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Rootway"
 }
@@ -68,7 +68,7 @@ location "Elf Frontier" {
     level-max 5
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Elf Frontier"
 }
@@ -81,7 +81,7 @@ location "Spider Glade" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Spider Glade"
 }
@@ -94,7 +94,7 @@ location "Queen Spider Cave" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Queen Spider Cave"
 }
@@ -108,7 +108,7 @@ location "Moonroot Grove" {
     hidden #true
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Moonroot Grove"
 }
@@ -121,7 +121,7 @@ location "Mist Labyrinth" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Mist Labyrinth"
 }
@@ -134,7 +134,7 @@ location "Root Hall" {
     level-max 5
     inn-price 0
     encounters-per-hour 3
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Root Hall"
 }
@@ -147,7 +147,7 @@ location "Sanctum Stair" {
     level-max 5
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Sanctum Stair"
 }

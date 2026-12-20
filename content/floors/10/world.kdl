@@ -42,7 +42,7 @@ location "Bamboo Hills" {
     level-max 10
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Bamboo Hills"
 }
@@ -55,7 +55,7 @@ location "Stone Terraces" {
     level-max 10
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Stone Terraces"
 }
@@ -68,7 +68,7 @@ location "Serpent Road" {
     level-max 10
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Serpent Road"
 }
@@ -81,7 +81,7 @@ location "Red Gate Pass" {
     level-max 10
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Red Gate Pass"
 }
@@ -94,7 +94,7 @@ location "Ronin Shrine" {
     level-max 11
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Ronin Shrine"
 }
@@ -108,7 +108,7 @@ location "Hidden Forge" {
     hidden #false
     inn-price 0
     encounters-per-hour 1
-    spawn-pool 10
+    spawn-pool 60
     respawn-per-hour 15
     encounter-table "Hidden Forge"
 }
@@ -121,7 +121,7 @@ location "Thousand Snake Castle" {
     level-max 11
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Thousand Snake Castle"
 }
@@ -134,7 +134,7 @@ location "Thousand Snake Castle Level 2" {
     level-max 11
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Thousand Snake Castle Level 2"
 }
@@ -147,7 +147,7 @@ location "Thousand Snake Castle Level 3" {
     level-max 11
     inn-price 0
     encounters-per-hour 2
-    spawn-pool 4
+    spawn-pool 24
     respawn-per-hour 6
     encounter-table "Thousand Snake Castle Level 3"
 }
