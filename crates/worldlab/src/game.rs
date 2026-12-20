@@ -8,7 +8,8 @@ use std::time::Instant;
 use serde::{Deserialize,Serialize};
 use a2_base::{SimTime,ids::*,time::MINUTES_PER_DAY};
 use a2_content::runtime::GoalName;
-use a2_protocol::{MessageContent,Observation,Proposal};
+use a2_protocol::{BeliefSource,MessageContent,Observation,Proposal};
+use a2_runtime::news::{Hearing,News};
 use a2_runtime::play::{Choice,Decision,Domain,Ending,Intent,Play,Progress,Refusal,Step,Stop};
 use a2_sim::World;
 use crate::{Result,RunOptions,reader};
@@ -18,7 +19,7 @@ pub struct Options {pub person:String,pub load:Option<PathBuf>,pub json:bool,pub
 /// What a program sends, one JSON value on each line.
 #[derive(Deserialize)]
 #[serde(rename_all="kebab-case",deny_unknown_fields)]
-enum Request {Take {revision:u32,key:String},Choose(Choice),Observe,History,Save(PathBuf),Quit}
+enum Request {Take {revision:u32,key:String},Choose(Choice),Observe,News,History,Save(PathBuf),Quit}
 /// What it is sent back.
 #[derive(Serialize)]
 #[serde(rename_all="kebab-case")]
@@ -27,6 +28,7 @@ enum Reply<'a> {
     Progress(&'a Progress),
     Refused(&'a Refusal),
     Invalid(String),
+    News(&'a [News]),
     History(&'a [a2_protocol::JournalEntry]),
     Saved(&'a Path),
     Over {ending:Ending,digest:String},
@@ -87,6 +89,7 @@ fn converse(play:&mut Play,until:SimTime)->Result<()> {
             Err(error)=>{line(&Reply::Invalid(error.to_string()))?;continue;}
             Ok(Request::Quit)=>return Ok(()),
             Ok(Request::Observe)=>{show(play)?;continue;}
+            Ok(Request::News)=>{line(&Reply::News(&play.news()))?;continue;}
             Ok(Request::History)=>{line(&Reply::History(&play.world().journal(play.actor())))?;continue;}
             Ok(Request::Save(path))=>{save(play,&path)?;line(&Reply::Saved(&path))?;continue;}
             Ok(Request::Take {revision,key})=>play.take(revision,&key),
@@ -103,6 +106,7 @@ const TEXT_HELP:&str="KEY or NUMBER         take an offer
 offers [DOMAIN]       list every offer: combat, social, party, goals, exploration, daily, economy or gear
 pursue GOAL [HOURS] [COL]   work toward a goal, within a time and a spending limit
 look | status | mind | map | relationships | messages | commitments | incidents
+news                  what you have heard of the front, of raids being called and of your dead
 history [DAYS]        what you have lived through
 save PATH | help | quit
 {\"do\":{\"turn\":...}}    any turn the protocol has, as JSON";
@@ -128,6 +132,7 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
             ["messages"]=>{part(reader::Inspect::Messages);continue;}
             ["commitments"]=>{part(reader::Inspect::Commitments);continue;}
             ["incidents"]=>{part(reader::Inspect::Incidents);continue;}
+            ["news"]=>{println!("{}",heard(&play.news(),play.world()));continue;}
             ["offers"]=>{println!("{}",listed(&decision,None,usize::MAX));continue;}
             ["offers",only]=>{match serde_json::from_value::<Domain>((*only).into()) {Ok(only)=>println!("{}",listed(&decision,Some(only),usize::MAX)),Err(_)=>println!("There is no domain {only}; help lists them.")}continue;}
             ["history",days @ ..]=>{match days.first().map_or(Ok(7),|days|days.parse()) {Ok(days)=>println!("{}",reader::journal(&recent(play,days),play.world())),Err(error)=>println!("days: {error}")}continue;}
@@ -152,6 +157,18 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
 fn recent(play:&Play,days:u32)->Vec<a2_protocol::JournalEntry> {
     let since=play.now().day().saturating_sub(days);
     play.world().journal(play.actor()).into_iter().filter(|entry|entry.time.day()>=since).collect()
+}
+fn heard(news:&[News],world:&World)->String {
+    let boss=|id:&BossId|{let boss=&world.content.bosses[id.index()];format!("{} on floor {}",boss.name,world.content.runtime.floor_of(boss.location))};let who=|id:&PlayerId|world.player_name(*id);
+    let source=|heard:&Hearing|format!("{} ({}% sure, {})",match &heard.source {BeliefSource::Observed=>"you saw it yourself".to_owned(),BeliefSource::Told {source}=>format!("{} told you",who(source)),
+        BeliefSource::Registry {location}=>format!("read in {}",world.content.locations[location.index()].name),BeliefSource::Guide {author,..}=>format!("from a guide by {}",who(author))},heard.confidence/10,clock(heard.learned));
+    news.iter().map(|news|match news {
+        News::Front {fallen,standing}=>format!("{} {}",fallen.as_ref().map_or_else(||"You have heard of no boss falling.".into(),|(id,heard)|format!("{} has fallen: {}.",boss(id),source(heard))),
+            standing.as_ref().map_or_else(||"None is left, as far as you know.".into(),|id|format!("As far as you know {} bars the way.",boss(id)))),
+        News::Raid {boss:id,caller,at,starts,heard}=>format!("{} calls a raid on {} for {}{}: {}.",who(caller),boss(id),clock(*starts),at.map_or_else(String::new,|at|format!(" from {}",world.content.locations[at.index()].name)),source(heard)),
+        News::TurnedBack {boss:id,level,heard}=>format!("{} drove back a company of up to level {level}: {}.",boss(id),source(heard)),
+        News::Death {person}=>format!("{} is dead.",who(person)),
+    }).collect::<Vec<_>>().join("\n")
 }
 fn clock(time:SimTime)->String {let minute=time.minute_of_day();format!("day {}, {:02}:{:02}",time.day(),minute.div_euclid(60),minute.rem_euclid(60))}
 /// A value's own name on the wire.

@@ -47,6 +47,27 @@ fn looking_changes_nothing_and_a_stale_choice_is_refused() {
     assert_eq!(play.digest(),held,"a refused choice leaves the world as it was");
 }
 #[test]
+fn news_is_what_reached_the_person_and_offers_the_raids_called_beside_them() {
+    use crate::news::{News,news};
+    use a2_content::runtime::FactName;
+    let play=Play::new(world(51),PlayerId(0)).unwrap();let content=&play.world().content;let mut view=play.observe();
+    let order=content.runtime.boss_order();let caller=view.here.players.first().expect("someone stands by").player;let now=play.now();
+    let starts=now.plus_minutes(120);let here=view.here.location;
+    let mut told=|name,a:u32,b,value|{let mut belief=view.beliefs[0].clone();belief.fact=a2_protocol::FactRef {kind:content.runtime.fact(name).unwrap(),a,b};belief.value=value;belief.confidence=a2_base::Permille::new(800);belief.source=BeliefSource::Told {source:caller};view.beliefs.push(belief);};
+    assert_eq!(play.news()[0],News::Front {fallen:None,standing:Some(order[0])},"nothing has reached them yet");
+    told(FactName::BossFallen,u32::from(order[1].0),0,1);
+    for (boss,at) in [(order[0],starts.0),(order[2],starts.0),(order[3],now.0)] {told(FactName::RaidMeeting,u32::from(boss.0),caller.0,i32::try_from(at).unwrap());}
+    told(FactName::RaidMeetingLocation,u32::from(order[2].0),caller.0,i32::from(here.0));
+    let heard=news(&view,content,now);
+    assert!(matches!(&heard[0],News::Front {fallen:Some((boss,hearing)),standing:Some(next)} if *boss==order[1]&&*next==order[2]&&hearing.confidence==800&&hearing.source==(BeliefSource::Told {source:caller})),"{heard:?}");
+    let raids:Vec<_>=heard.iter().filter_map(|news|if let News::Raid {boss,at,starts,..}=news {Some((*boss,*at,*starts))} else {None}).collect();
+    assert_eq!(raids,[(order[2],Some(here),starts)],"a raid on a fallen boss and one already gathered are no news");
+    let offered=offers(&view,content,now,&|id|id.0.to_string());
+    let joins:Vec<_>=offered.iter().filter(|offer|offer.key.starts_with("join-raid:")).collect();
+    assert_eq!(joins.len(),1);assert!(matches!(&joins[0].intent,Intent::Do {turn} if turn.acts==[Act::Propose {to:caller,proposal:Proposal::RaidSignup {boss:order[2]},via:None}]));
+    view.here.players.clear();assert!(!offers(&view,content,now,&|id|id.0.to_string()).iter().any(|offer|offer.key.starts_with("join-raid:")),"a caller out of reach cannot be asked");
+}
+#[test]
 fn a_refused_turn_costs_no_time_and_says_why() {
     let mut play=Play::new(world(51),PlayerId(0)).unwrap();
     play.choose(0,Intent::Do {turn:Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(u16::MAX)}}}).unwrap();
