@@ -503,11 +503,10 @@ impl World {
             incoming.origin=incoming.evidence.known_origin;
         }
         if incoming.confidence.get()<floor{return;}
-        // Each kind occupies one sorted range of the memory: the held key is looked for there,
-        // and the range is what the kind's cap counts.
+        // Each kind occupies one sorted range of the memory: the held key is looked for directly,
+        // and the range is only computed when cap eviction might apply.
         let kind_range=|beliefs:&[Belief]|{let start=beliefs.partition_point(|b|b.key.kind<kind_id);(start,start+beliefs[start..].partition_point(|b|b.key.kind<=kind_id))};
-        let (mut start,mut end)=kind_range(&self.players[player.index()].beliefs);
-        let existing=self.players[player.index()].beliefs[start..end].binary_search_by_key(&incoming.key,|b|b.key).ok().map(|at|start+at);
+        let existing=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok();
         let mut misinformation=None;
         let receipt=incoming.evidence.received;
         // An unchanged repeat delivery with matching receipt teaches nothing new.
@@ -563,9 +562,8 @@ impl World {
                 incoming.contested=true;
             }
         }
-        // Recording a correction can move other memories; the kind's range is found again after it.
-        if misinformation.is_some() {(start,end)=kind_range(&self.players[player.index()].beliefs);}
         let beliefs=&self.players[player.index()].beliefs;
+        let existing=if misinformation.is_some() {beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok()} else {existing};
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         // The record below needs the delivery's scalars after the delivery itself
         // is stored by move. All copies but the small source clone.
@@ -575,13 +573,14 @@ impl World {
         // it decides nothing by its own, larger limit, which need not be reckoned.
         let floor_limit=usize::from(self.content.tuning.belief_limit);
         let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
-        let kind_count=end-start;
         let has_room=beliefs.len()<=limit;
         let mut fame=self.fame_touch(player);
         { let beliefs=&self.players[player.index()].beliefs; fame.touch(&self.content,beliefs,incoming.key); }
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
-        if let Some(index)=existing && incoming.confidence.get()>=floor&&has_room&&kind_count<=usize::from(cap) {
+        let fast_replace=existing.is_some()&&incoming.confidence.get()>=floor&&has_room&&(self.players[player.index()].beliefs.len()<=usize::from(cap)||{let (s,e)=kind_range(&self.players[player.index()].beliefs);e-s<=usize::from(cap)});
+        if fast_replace {
+            let index=existing.expect("fast_replace requires existing");
             self.players[player.index()].beliefs[index]=incoming;
         } else {
             // Protection is asked of very few beliefs: only one that would otherwise be
@@ -615,6 +614,7 @@ impl World {
                 beliefs[index]=retained.clone();
                 if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
             }
+            let (start,mut end)=if beliefs.len()+usize::from(existing.is_none())<=usize::from(cap) {(0,0)} else {kind_range(beliefs)};
             let mut pending=match existing {Some(i)=>{beliefs[i]=incoming;None},None=>Some(&incoming)};
             // Evictions for the kind's cap stay inside its range, so only its end moves.
             loop {
@@ -630,12 +630,14 @@ impl World {
                     (Candidate::Incoming,_)=>pending=None,
                 }
             }
+            const FRESHNESS:[u16;32]=[1000,500,333,250,200,166,142,125,111,100,90,83,76,71,66,62,58,55,52,50,47,45,43,41,40,38,37,35,34,33,32,31];
             let deed=content.runtime.fact(FactName::Deed);
             while beliefs.len()+usize::from(pending.is_some())>limit {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b| {
                         let news=if Some(b.key.kind)==deed {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
-                        let freshness=mul_div(1000,1,i64::from(today.saturating_sub(b.evidence.observed_at.unwrap_or(b.learned).day()))+1) as u64;
+                        let age=today.saturating_sub(b.evidence.observed_at.unwrap_or(b.learned).day());
+                        let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {u64::from(f)} else {1000/(u64::from(age)+1)};
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },
                     |b|pinned(&b.key)||(content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friend(b.key.a))).expect("overfull belief set");
@@ -1070,7 +1072,12 @@ impl World {
         }
     }
 
+    #[cfg(test)]
     pub(crate) fn reply(&mut self,player:PlayerId,message:MessageId,accept:bool)->Result<(),Failure> {
+        self.reply_with_projection(player,message,accept,None)
+    }
+
+    pub(crate) fn reply_with_projection(&mut self,player:PlayerId,message:MessageId,accept:bool,cached_projection:Option<&a2_protocol::Observation>)->Result<(),Failure> {
         let msg=self.standing.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
         let c=self.standing.commitments.get(msg.commitment.index()).expect("commitment ID is valid").clone();
@@ -1078,7 +1085,11 @@ impl World {
         // read from the world as it stands before the answer changes anything; the offers the
         // person could make bear on no reply, so they are not worked out for it.
         let refusal_evidence=(!accept).then(||{
-            let view=self.observe_view_minding(player,self.players[player.index()].mind.status());
+            let mind=self.players[player.index()].mind.status();
+            let view=match cached_projection {
+                Some(projection)=>self.borrow_frozen_projection(player,projection,mind),
+                None=>self.observe_view_minding(player,mind),
+            };
             crate::agent::reply_evidence_view(&view,&self.content,message)
         });
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
@@ -1206,11 +1217,23 @@ impl World {
     }
 
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations[index].status!=OStatus::Pending {return;}
-        assert!(status!=OStatus::Pending);
-        let who=self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations[index].who;
+        let (who,boss,others,return_item)={
+            let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
+            if c.obligations[index].status!=OStatus::Pending {return;}
+            assert!(status!=OStatus::Pending);
+            let who=c.obligations[index].who;
+            let boss=match c.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None};
+            let mut others:Vec<PlayerId>=c.obligations.iter().map(|o|o.who).chain([c.created_by,c.recipient]).filter(|p|*p!=who).collect();
+            others.sort_unstable();others.dedup();
+            let return_item=if matches!(status,OStatus::Broken(_)) {
+                match c.obligations[index].duty {
+                    Duty::ReturnItem(item)=>Some((item,if who==c.created_by {c.recipient}else{c.created_by})),
+                    _=>None,
+                }
+            } else {None};
+            (who,boss,others,return_item)
+        };
         self.standing.commitments.get_mut(id.index()).expect("open commitment remains mutable").obligations[index].status=status.clone();
-        let boss=match self.standing.commitments.get(id.index()).expect("commitment ID is valid").proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None};
         use crate::instrumentation::{Stage,Reason as Diagnostic};
         let outcome=match &status {OStatus::Met=>Ok(()),OStatus::Withdrawn=>Err(Diagnostic::Withdrawn),OStatus::Void=>Err(Diagnostic::Void),OStatus::Broken(BreakReason::InsufficientCol)=>Err(Diagnostic::InsufficientCol),OStatus::Broken(BreakReason::GoodsUnavailable)=>Err(Diagnostic::MissingItems),OStatus::Broken(_)=>Err(Diagnostic::Late),OStatus::Pending=>unreachable!()};
         self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
@@ -1220,7 +1243,6 @@ impl World {
             if *reason==BreakReason::NoShow {self.tallies.note(Stage::NoShowFitness,boss,self.absence_state(who));}
         }
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)=>(ChronicleName::CommitmentBroken,None),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
-        let mut others:Vec<PlayerId>=self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().map(|o|o.who).chain([self.standing.commitments.get(id.index()).expect("commitment ID is valid").created_by,self.standing.commitments.get(id.index()).expect("commitment ID is valid").recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let participants=others.iter().copied().collect();
         let receipt=match name {
             ChronicleName::CommitmentKept=>Receipt::CommitmentKept {keeper:who,beneficiaries:participants,promise:id},
@@ -1232,14 +1254,14 @@ impl World {
         let event=self.record_obligation(receipt,self.players[who.index()].body.location,&status);
         if let OStatus::Broken(reason)=&status {
             self.word_broken(id,who,&others,reason);
-            if let Duty::ReturnItem(item)=self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations[index].duty {
-                let promise=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");let lender=if who==promise.created_by {promise.recipient}else{promise.created_by};
+            if let Some((item,lender))=return_item {
                 self.kept_entrusted_item(who,lender,item,event);
             }
         }
         if rule.is_none()&&matches!(status,OStatus::Broken(_)) {let delta=self.content.runtime.rel_rule(RelRuleName::CommitmentBroken).map_or(0,|id|self.content.rel_rules[id.index()].trust);for &other in &others {if let Some(at)=self.ensure_relationship(other,who) {let tie=&mut self.players[other.index()].relations[at];tie.routine_broken=tie.routine_broken.saturating_add(1);tie.reliability[3]=Signed::new(i32::from(tie.reliability[3])+i32::from(delta)).get();}}}
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));self.witness_incidents(event,&[other]);if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
-        if self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments.get_mut(id.index()).expect("terminal commitment remains mutable").phase=CPhase::Closed;}
+        let all_done=self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().all(|o|o.status!=OStatus::Pending);
+        if all_done {self.standing.commitments.get_mut(id.index()).expect("terminal commitment remains mutable").phase=CPhase::Closed;}
     }
 
     pub(crate) fn open_commitment(&mut self,id:CommitmentId) {
@@ -1290,7 +1312,8 @@ impl World {
                 // An order of something gathered is met by as good as was asked, or better.
                 let (give,want)=(&self.order_goods(&c,c.created_by,give),&self.order_goods(&c,c.recipient,want));
                 if self.validate_bundle(c.created_by,give).is_err()||self.validate_bundle(c.recipient,want).is_err()||!self.bundle_fits(c.recipient,give,Some(want))||!self.bundle_fits(c.created_by,want,Some(give))||!self.cooked_hand_over_ok(c.created_by,c.recipient,give)||!self.cooked_hand_over_ok(c.recipient,c.created_by,want){return;}
-                let offered=self.players[c.created_by.index()].beliefs.clone();let requested=self.players[c.recipient.index()].beliefs.clone();
+                let offered=if give.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.created_by.index()].beliefs.clone()} else {Vec::new()};
+                let requested=if want.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.recipient.index()].beliefs.clone()} else {Vec::new()};
                 let (gave,wanted)=(self.debit_bundle(c.created_by,give),self.debit_bundle(c.recipient,want));
                 self.credit_bundle(c.created_by,c.recipient,give,&offered,&gave,id);self.credit_bundle(c.recipient,c.created_by,want,&requested,&wanted,id);
                 for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}

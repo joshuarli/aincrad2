@@ -189,11 +189,18 @@ impl World {
             Some(ids)=>for edge in ids.iter().map(|id|&self.content.edges[id.index()]) {take_way(edge);},
             None=>for edge in &self.content.edges {take_way(edge);},
         }
+        let show_vendors=player.is_alive()&&!(player.renown.mark!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town);
+        let vendors=if show_vendors {
+            let haggle=std::cell::OnceCell::new();
+            let buyback=std::cell::OnceCell::new();
+            let build=|v:&a2_content::VendorDef|self.vendor_status_shared(v,player,&haggle,&buyback);
+            match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
+                Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(build).collect(),
+                None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(build).collect(),
+            }
+        } else {Vec::new()};
         let mut here=LocalPerception {crime:self.subjective_crime_among(id,&attended),location,inn:self.lodging_quote(player),players:attended.into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {mark:p.renown.mark,rank:p.group.map(|_|self.guild_rank(p.id)),spouse:self.spouse(p.id),group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,gender:p.gender,age:p.sheet.age,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
-            vendors:match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
-                Some(ids)=>ids.iter().map(|id|&self.content.vendors[id.index()]).filter(|v|!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
-                None=>self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
-            },
+            vendors,
             quest_givers:self.content.quests_at(location).iter().copied().filter(|quest|!self.content.is_retired(*quest)).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),routes,barred};
         if !player.is_alive(){here.inn=None;here.players.clear();here.vendors.clear();here.quest_givers.clear();here.landmarks.clear();here.routes.clear();here.barred.clear();}
@@ -223,6 +230,28 @@ impl World {
         let player=&self.players[id.index()];
         crate::view::AgentView::borrowed_projection(projection,mind,crate::view::Own {retrieval_share:self.retrieval_share(player.id),name:player.name,map:&player.map,beliefs:&player.beliefs,incidents:player.incidents.held(),impressions:&player.impressions,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
     }
+    /// Minimal projection containing only the fields read by `travel_minutes_view`
+    /// (`me.location`, `me.col`, `me.leisure`, and `here.routes` when `from` is the player's location).
+    pub(crate) fn observe_routes_only(&self,id:PlayerId,from:LocationId)->Observation {
+        let player=&self.players[id.index()];
+        let location=player.body.location;
+        let mut routes=Vec::new();
+        if player.is_alive()&&from==location {
+            let mut take_way=|edge:&a2_content::EdgeDef| {
+                let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return;};
+                if self.content.is_retired(edge.id)||!self.edge_open(edge) {return;}
+                if edge.hidden&&!self.knows_route(id,location,to) {return;}
+                routes.push(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(location,to).expect("instant routes connect floor hubs")}else{0},to,minutes:edge.minutes});
+            };
+            match self.content.runtime.edges_at(location,self.content.edges.len()) {
+                Some(ids)=>for edge in ids.iter().map(|id|&self.content.edges[id.index()]) {take_way(edge);},
+                None=>for edge in &self.content.edges {take_way(edge);},
+            }
+        }
+        let me=SelfStatus {mark:player.renown.mark,romance:Default::default(),incidents:Vec::new(),impressions:Vec::new(),fame_rung:a2_protocol::FameRung::Unknown,registry:None,whimsy:Default::default(),keeps:None,group:None,nerve:Default::default(),medicine:Default::default(),counter:None,making:Default::default(),larder:Default::default(),pack:Default::default(),home:None,heir:None,leisure:self.observe_leisure(player),knowledge_sales_this_week:0,id,gender:player.gender,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:0,hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location:from,explored_locations:Vec::new(),weapon:None,armor:Default::default(),injuries:Vec::new(),stress:player.nerve.stress,stress_shaken:u16::MAX,conditions:Vec::new(),habits:Vec::new(),sheet:SheetStatus {background:player.sheet.background,age:player.sheet.age,comfort_food:player.sheet.comfort_food,budget:0,traits:Vec::new()},skills:Vec::new(),inventory:Vec::new(),party:None,raid:None,quests:Vec::new(),policy:player.policy.clone()};
+        let here=LocalPerception {crime:Default::default(),location:from,inn:None,players:Vec::new(),vendors:Vec::new(),quest_givers:Vec::new(),landmarks:Vec::new(),life:LocalLife {tavern:None,soup_kitchens:Vec::new(),counters:Vec::new(),care:Default::default(),weather:a2_base::Weather::Clear,waters:Vec::new(),market:None,housing:Default::default(),stations:Vec::new(),leisure:Default::default(),game:Vec::new(),songs:Vec::new()},routes,barred:Vec::new()};
+        Observation {protocol:PROTOCOL_VERSION,run_end:None,time:Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()},me,mind:Default::default(),here,last_outcome:None,map:MapStatus::default(),beliefs:Vec::new(),relationships:Vec::new(),inbox:Vec::new(),commitments:Vec::new(),opportunities:Vec::new(),failures:Vec::new(),battle:None}
+    }
     fn offered_items(&self,commitment:&Commitment)->Vec<OfferedItem> {
         if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open){return Vec::new();}
         let proposal=&commitment.proposal;
@@ -241,17 +270,22 @@ impl World {
             OfferedItem {item:id,kind:item.kind,plus:item.plus,durability:item.durability,facts:facts.into_iter().map(Into::into).collect(),author:item.author}
         }).collect()
     }
+    #[cfg(test)]
     fn vendor_status(&self,vendor:&a2_content::VendorDef,player:&Player)->VendorStatus {
-        let mut kinds:Vec<_>=player.inventory.keys().copied().chain(player.unique_items.iter().map(|id|self.items[id.index()].kind)).collect();
-        kinds.sort_unstable();kinds.dedup();
+        self.vendor_status_shared(vendor,player,&std::cell::OnceCell::new(),&std::cell::OnceCell::new())
+    }
+    fn vendor_status_shared(&self,vendor:&a2_content::VendorDef,player:&Player,haggle:&std::cell::OnceCell<i32>,buyback_cache:&std::cell::OnceCell<Vec<BuybackQuote>>)->VendorStatus {
         // Every price quoted is this person's own: what the vendor would charge or pay them.
         // The player is frozen for all quotes. Evaluate haggling at the first price
         // so an empty quote list does not read stats or introduce a failure.
-        let haggle=std::cell::OnceCell::new();
         let quote=|price,sign|crate::conditions::haggled(price,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)),self.content.tuning.haggle_step,sign);
         // What the vendor pays is haggled by the same points, read once for every quote.
         let sale=|kind|self.npc_sale_unit_price_haggled(player.id,kind,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)));
-        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:sale(kind)}).collect();
+        let buyback=buyback_cache.get_or_init(|| {
+            let mut kinds:Vec<_>=player.inventory.keys().copied().chain(player.unique_items.iter().map(|id|self.items[id.index()].kind)).collect();
+            kinds.sort_unstable();kinds.dedup();
+            kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:sale(kind)}).collect()
+        }).clone();
         let mut services=Vec::new();
         for &item in &player.unique_items {
             let instance=&self.items[item.index()];let definition=&self.content.items[instance.kind.index()];

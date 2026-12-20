@@ -14,6 +14,12 @@ use crate::chance::Odds;
 use crate::World;
 use crate::tuning_trace::{TuningEvent,SkillLearningSource,EpisodeEnd};
 
+#[derive(Clone, Copy)]
+pub(crate) struct ApplyContext<'a> {
+    pub(crate) projection: &'a Observation,
+    pub(crate) opportunities: &'a [Opportunity],
+}
+
 // Inventory and beliefs retain the player's sorted unique key order, so frozen
 // lookups use contiguous storage without changing loot or learned-fact ordering.
 #[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
@@ -52,14 +58,17 @@ impl World {
     /// Standing doctrine uses the same policy resolver as a controller turn.
     pub fn apply_external_policy(&mut self,id:PlayerId,policy:Policy)->Result<(),Failure> {self.apply_act(id,Act::SetPolicy {policy})}
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
-        crate::allocation::phase(crate::allocation::Phase::Apply, || self.apply_measured(id,turn))
+        self.apply_with_context(id,turn,None)
     }
-    fn apply_measured(&mut self,id:PlayerId,turn:Turn)->TurnReport {
+    pub(crate) fn apply_with_context(&mut self,id:PlayerId,turn:Turn,context:Option<ApplyContext<'_>>)->TurnReport {
+        crate::allocation::phase(crate::allocation::Phase::Apply, || self.apply_measured(id,turn,context))
+    }
+    fn apply_measured(&mut self,id:PlayerId,turn:Turn,context:Option<ApplyContext<'_>>)->TurnReport {
         // A finished run is immutable; rejected requests after its end are no part of it.
-        if self.ended.is_some() {return self.apply_turn(id,turn);}
+        if self.ended.is_some() {return self.apply_turn(id,turn,context);}
         let gate=crate::instrumentation::action_gate(self,id,&turn.action);
         let route=if self.tuning_trace.is_some() {match &turn.action {Action::Travel {to}=>self.players.get(id.index()).map(|player|(player.body.location,*to)),_=>None}}else{None};
-        let report=self.apply_turn(id,turn);
+        let report=self.apply_turn(id,turn,context);
         if report.action_failure.is_none()&&let Some((from,to))=route {self.tuning_route_used(id,from,to);}
         let result=report.action_failure.as_ref().map_or(Ok(()),|failure|Err(crate::instrumentation::Reason::from(failure)));
         self.tallies.note(crate::instrumentation::Stage::ResolverAction,None,result);
@@ -72,7 +81,7 @@ impl World {
         for (member,purse,before) in purses {self.complete_debit_capture(member,purse,before);}
         result
     }
-    fn apply_turn(&mut self,id:PlayerId,turn:Turn)->TurnReport {
+    fn apply_turn(&mut self,id:PlayerId,turn:Turn,context:Option<ApplyContext<'_>>)->TurnReport {
         if self.ended.is_some()||!self.players.get(id.index()).is_some_and(Player::is_alive){return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         // In the middle of a fight there is one thing to do: choose. Nothing else is done
         // while it waits, and the choice is checked against what was offered.
@@ -98,7 +107,8 @@ impl World {
         self.players[id.index()].failures.clear();
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
         for (index,act) in turn.acts.into_iter().enumerate() {
-            if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
+            let act_ctx=if index==0 {context} else {None};
+            if let Err(failure)=self.apply_act_with_context(id,act,act_ctx) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
             if self.violence.pending.is_some()||!self.players[id.index()].is_alive() {return report;}
         }
         self.file_waiting_parties();
@@ -122,8 +132,12 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
-    fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act)->Result<Option<Opportunity>,Failure> {
+    fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act,context:Option<ApplyContext<'_>>)->Result<Option<Opportunity>,Failure> {
         if let Some(via)=via {
+            if let Some(ctx)=context {
+                let offer=ctx.opportunities.iter().find(|offer|offer.storylet==via&&offer.act==*act&&self.offer_available(offer)).cloned().ok_or(Failure::InvalidParams)?;
+                return Ok(Some(offer));
+            }
             let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
             let offer=crate::storylet::matching_offer_view(&view,&self.content,self.seed,via,act,|offer|self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
             return Ok(Some(offer));
@@ -131,16 +145,19 @@ impl World {
         Ok(None)
     }
     pub(crate) fn apply_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
+        self.apply_act_with_context(id,act,None)
+    }
+    fn apply_act_with_context(&mut self,id:PlayerId,act:Act,context:Option<ApplyContext<'_>>)->Result<(),Failure> {
         let gate=crate::instrumentation::act_gate(&act).map(|(stage,boss)|(stage,boss.filter(|boss|boss.index()<self.bosses.len())));
         let purse=self.players[id.index()].wallet;let before=self.wallet_debits[id.index()];
-        let result=self.resolve_act(id,act);
+        let result=self.resolve_act(id,act,context);
         self.complete_debit_capture(id,purse,before);
         let outcome=result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from);
         self.tallies.note(crate::instrumentation::Stage::ResolverAct,None,outcome);
         if let Some((stage,boss))=gate&&stage!=crate::instrumentation::Stage::BossCalled {self.tallies.note(stage,boss,outcome);}
         result
     }
-    fn resolve_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
+    fn resolve_act(&mut self,id:PlayerId,act:Act,context:Option<ApplyContext<'_>>)->Result<(),Failure> {
         let location=self.players[id.index()].body.location;
         if self.criminal_mark(id)!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::NpcService {..}|Act::AnnounceRaid {..}|Act::PostBounty {..}) {return Err(Failure::NotAllowedHere);}
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
@@ -237,7 +254,7 @@ impl World {
         if let Some(old)=before && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillSlotChanged {time:self.time,player:id,slot,before,after:skill,reset_proficiency});}self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
-            Act::Tell {to,facts,incidents,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
+            Act::Tell {to,facts,incidents,via}=>{let offer=self.validate_via(id,via,&act,context)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;
                 if lie {belief.evidence=Default::default();belief.source=Source::Told(id);belief.learned=self.time;belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:self.time});}
                 if !assertion.cite_source {if belief.origin.is_none()&&belief.source==Source::Observed {belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:belief.learned});}belief.evidence.known_origin=None;belief.evidence.observed_at=None;belief.evidence.support=[None;4];}
@@ -274,9 +291,9 @@ impl World {
                 for incident in said_acts {self.presume_told_incident(id,to,incident);}
                 self.exchange_news(id,to);
                 self.consume_storylet(offer);if let Some(event)=lied {self.harm_strain(id,self.content.crime.lie_strain,event);}}
-            Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
+            Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act,context)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
-            Act::Reply {message,accept}=>{self.reply(id,message,accept)?;if accept {self.promised(id,message);}}
+            Act::Reply {message,accept}=>{self.reply_with_projection(id,message,accept,context.map(|c|c.projection))?;if accept {self.promised(id,message);}}
             Act::Withdraw {commitment}=>self.withdraw(id,commitment)?,
             Act::GuildConstitution {rule}=>self.guild_constitution(id,rule)?,
             Act::GuildAttackOrder {to,target}=>self.propose_guild_attack_order(id,to,target,None)?,
@@ -487,8 +504,10 @@ impl World {
             if members.iter().any(|member|self.players[member.index()].wallet<fee) {return Err(Failure::InsufficientCol);}
         }
         if matches!(action,Action::Travel {..})&&self.violence_innate(id,a2_content::runtime::TraitName::Selfless) {
-            let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
-            if view.here.players.iter().any(|seen|seen.hurt.bleeding||seen.hurt.infection>0) {
+            if self.attended_players(&self.players[id.index()]).into_iter().any(|other| {
+                let hurt=self.observe_hurt(&self.players[other.index()]);
+                hurt.bleeding||hurt.infection>0
+            }) {
                 let cause=self.cause_named("passed-by-trouble").expect("a selfless departure has an authored stress cause");
                 self.strain_by(id,cause,i64::from(self.content.violence.passing_strain));
                 if self.violence.pending.is_some() {return Ok(());}
@@ -602,8 +621,8 @@ impl World {
     }
     fn believed_travel(&self,id:PlayerId,from:LocationId,to:LocationId)->Option<u32> {
         if from==to{return Some(0);}
-        let mut view=self.observe_view_minding(id,self.players[id.index()].mind.status());
-        if from!=view.me.location {view.me.location=from;view.here.to_mut().routes.clear();}
+        let projection=self.observe_routes_only(id,from);
+        let view=self.borrow_frozen_projection(id,&projection,Default::default());
         crate::agent::travel_minutes_view(&view,&self.content,to)
     }
     pub(crate) fn has_skill(&self,id:PlayerId,name:SkillName)->bool {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).is_some_and(|s|self.players[id.index()].slots.contains(&Some(s.id)))}

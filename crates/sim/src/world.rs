@@ -522,7 +522,7 @@ impl World {
             let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
             let mut diagnostics=self.decision_scratch.take();
             let watching=crate::decision_corpus::watching(self,player);
-            let (turn,uses,trace,bindable,observed)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
+            let (turn,uses,trace,bindable,observed,projection,opportunities)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
@@ -602,8 +602,10 @@ impl World {
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
             let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(&view,&self.content))}else{false};
-            self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
-            (turn,uses,trace,bindable,observed)
+            let opportunities=view.opportunities.into_owned();
+            let reviewed_mind=view.mind;
+            self.players[player.index()].mind=crate::mind::Mind::reviewed(reviewed_mind,previous_intention);
+            (turn,uses,trace,bindable,observed,projection,opportunities)
             });
             self.tallies.merge(&mut diagnostics);
             self.decision_scratch.put(diagnostics);
@@ -613,7 +615,7 @@ impl World {
                 BeliefUsed {key,value:used.value,truth:self.truth(&key),held:self.players[player.index()].beliefs.iter().find(|belief|belief.key==key).map(|belief|(belief.source.clone(),belief.hops,belief.learned))}
             }).collect()} else {Vec::new()};
             self.tuning_decision_made(player,bindable);
-            let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
+            let first_episode=self.next_episode;let report=self.apply_with_context(player,turn.clone(),Some(crate::verbs::ApplyContext {projection:&projection,opportunities:&opportunities}));
             if let Some(views)=observed {crate::decision_corpus::record(self,views,&turn,&report);}
             self.count_turn_report(player,&report);
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}

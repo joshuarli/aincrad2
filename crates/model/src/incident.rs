@@ -36,7 +36,9 @@ impl Keeping<'_> {
     /// Ascending in the order incidents go: those not close before those close, then the lowest of
     /// confidence times the kind's weight times freshness, then the oldest learned, then the key.
     fn order(&self,incident:&Incident)->(bool,i64,a2_base::SimTime,IncidentKey) {
-        let freshness=mul_div(1000,1,i64::from(self.today.saturating_sub(incident.day))+1);
+        const FRESHNESS:[u16;32]=[1000,500,333,250,200,166,142,125,111,100,90,83,76,71,66,62,58,55,52,50,47,45,43,41,40,38,37,35,34,33,32,31];
+        let age=self.today.saturating_sub(incident.day);
+        let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {i64::from(f)} else {1000/(i64::from(age)+1)};
         let worth=i64::from(incident.confidence.get())*i64::from(self.kinds[incident.kind.index()].weight)*freshness;
         (self.close(incident),worth,incident.learned,incident.key())
     }
@@ -135,8 +137,8 @@ impl IncidentStore {
     /// Lets go of the first to go among the incidents in `range` and the arrival. False when
     /// that is the arrival itself, which is then not taken in.
     fn make_room(&mut self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>,let_go:&mut dyn FnMut(&Incident))->bool {
-        let gone=range.min_by_key(|at|keeping.order(&self.held[*at])).expect("a full store holds something");
-        if keeping.order(incoming)<keeping.order(&self.held[gone]) {return false;}
+        let (gone,gone_order)=range.map(|at|(at,keeping.order(&self.held[at]))).min_by_key(|&(_,order)|order).expect("a full store holds something");
+        if keeping.order(incoming)<gone_order {return false;}
         let_go(&self.held[gone]);
         self.learned_events.remove(gone);self.held.remove(gone);true
     }

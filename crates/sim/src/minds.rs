@@ -44,10 +44,48 @@ impl World {
     /// Each of these direct witnesses of one event, with the act as they hold it, takes the others it
     /// knows to hold it too: they saw it together, as one audience.
     pub(crate) fn presume_from_witnessing(&mut self,witnessed:&[(PlayerId,IncidentRef)]) {
-        if self.content.tuning.presumed_limit==0||witnessed.len()<2 {return;}
+        let limit=usize::from(self.content.tuning.presumed_limit);
+        if limit==0||witnessed.len()<2 {return;}
+        let when=self.time;
+        if witnessed.len()<=8 {
+            for (holder,held) in witnessed {
+                let what=PresumedWhat::Incident {incident:held.clone()};
+                let key=what.key();
+                let edges=&mut self.players[holder.index()].relations;
+                if edges.is_empty() {continue;}
+                for (other,_) in witnessed {
+                    if other==holder {continue;}
+                    let Some(at)=tie(edges,*other) else {continue;};
+                    let ring=&mut edges[at].presumed;
+                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
+                    presume(ring,Presumed {what:what.clone(),when},limit);
+                }
+            }
+            return;
+        }
+        let mut ids:Vec<PlayerId>=witnessed.iter().map(|(other,_)|*other).collect();
+        ids.sort_unstable();ids.dedup();
         for (holder,held) in witnessed {
-            let known:Vec<PlayerId>=witnessed.iter().map(|(other,_)|*other).filter(|other|other!=holder&&tie(&self.players[holder.index()].relations,*other).is_some()).collect();
-            for other in known {self.presume_of(*holder,other,PresumedWhat::Incident {incident:held.clone()},false);}
+            let edges=&mut self.players[holder.index()].relations;
+            if edges.is_empty() {continue;}
+            let what=PresumedWhat::Incident {incident:held.clone()};
+            let key=what.key();
+            if edges.len()<=ids.len() {
+                for edge in edges.iter_mut() {
+                    if edge.to==*holder||ids.binary_search(&edge.to).is_err() {continue;}
+                    let ring=&mut edge.presumed;
+                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
+                    presume(ring,Presumed {what:what.clone(),when},limit);
+                }
+            } else {
+                for &other in &ids {
+                    if other==*holder {continue;}
+                    let Some(at)=tie(edges,other) else {continue;};
+                    let ring=&mut edges[at].presumed;
+                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
+                    presume(ring,Presumed {what:what.clone(),when},limit);
+                }
+            }
         }
     }
     /// Whether `holder` takes `other` to hold `what`, as the holder's own entries have it. A fact counts

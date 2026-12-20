@@ -20,7 +20,7 @@ impl World {
         let content=&self.content;let today=self.time.day();
         let player=&mut self.players[holder.index()];
         let (incidents,relations)=(&mut player.incidents,&player.relations);
-        let reading=a2_model::impression::Reading {impressions:&content.impressions,holder,friend:&|other|relations.iter().any(|tie|tie.friend&&tie.to==other),today,limit:usize::from(content.tuning.impression_limit)};
+        let reading=a2_model::impression::Reading {impressions:&content.impressions,holder,friend:&|other|a2_model::state::befriended(relations,other),today,limit:usize::from(content.tuning.impression_limit)};
         let mut counts=reading.could_count(&incident);
         let kept=incidents.take_in_letting_go(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations},&mut |gone|counts|=reading.could_count(gone));
         if kept!=Kept::Dropped&&counts {self.read_impressions(holder);}
@@ -79,32 +79,39 @@ impl World {
     /// The same, of an event that names several doers, for the one of them whose deed is being taught:
     /// each of a posting's accusers is taught as a false accuser in turn, and holds their own part once.
     pub(crate) fn witness_incidents_by(&mut self,event:EventId,holders:&[PlayerId],one:Option<PlayerId>) {
-        if self.content.tuning.incident_limit==0 {return;}
+        if self.content.tuning.incident_limit==0||holders.is_empty() {return;}
+        let (kind_id,day,time,place)={
+            let recorded=&self.chronicle[event.index()];
+            (recorded.kind,recorded.time.day(),recorded.time,recorded.location)
+        };
+        if !self.content.chronicle_kinds[kind_id.index()].consequences.iter().any(|line|matches!(line,ChronicleConsequence::Incident {..})) {return;}
         let content=self.content.clone();
-        let recorded=&self.chronicle[event.index()];
-        let definition=&content.chronicle_kinds[recorded.kind.index()];
-        let (day,time,place)=(recorded.time.day(),recorded.time,recorded.location);
+        let definition=&content.chronicle_kinds[kind_id.index()];
         for line in &definition.consequences {
             let ChronicleConsequence::Incident {kind,doer,target}=*line else {continue;};
-            let recorded=&self.chronicle[event.index()];
-            let doers:Vec<PlayerId>=if matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..}) {recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect()} else {recorded.actors.get(usize::from(doer)).copied().into_iter().collect()};
-            for doer in doers {
-            let recorded=&self.chronicle[event.index()];
-            let (first,group)=match target {
-                None=>(None,&[][..]),
-                Some(role)=>{let at=usize::from(role).min(recorded.actors.len());(recorded.actors.get(at).copied(),if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {&recorded.actors[at..]} else {&[][..]})},
+            let doers:Vec<PlayerId>={
+                let recorded=&self.chronicle[event.index()];
+                if matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..}) {recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect()} else {recorded.actors.get(usize::from(doer)).copied().into_iter().collect()}
             };
-            let arrivals:Vec<_>=holders.iter().copied().filter(|holder|self.players[holder.index()].is_alive()).map(|holder|{
-                let target=if group.contains(&holder) {Some(holder)} else {first}.filter(|target|*target!=doer);
-                let source=if holder==doer||target==Some(holder) {IncidentSource::TookPart} else {IncidentSource::Saw};
-                let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
-                (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
-            }).collect();
-            let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect();
+            for doer in doers {
+            let arrivals:Vec<_>={
+                let recorded=&self.chronicle[event.index()];
+                let (first,group)=match target {
+                    None=>(None,&[][..]),
+                    Some(role)=>{let at=usize::from(role).min(recorded.actors.len());(recorded.actors.get(at).copied(),if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {&recorded.actors[at..]} else {&[][..]})},
+                };
+                holders.iter().copied().filter(|holder|self.players[holder.index()].is_alive()).map(|holder|{
+                    let target=if group.contains(&holder) {Some(holder)} else {first}.filter(|target|*target!=doer);
+                    let source=if holder==doer||target==Some(holder) {IncidentSource::TookPart} else {IncidentSource::Saw};
+                    let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
+                    (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
+                }).collect()
+            };
+            let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=if arrivals.len()>=2&&self.content.tuning.presumed_limit>0 {arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect()} else {Vec::new()};
             for (holder,incident) in arrivals {
                 self.witness_incident(holder,incident,event);
             }
-            self.presume_from_witnessing(&witnessed);
+            if !witnessed.is_empty() {self.presume_from_witnessing(&witnessed);}
             }
         }
     }

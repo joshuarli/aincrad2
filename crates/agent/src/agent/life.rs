@@ -256,17 +256,25 @@ pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,act
     quoted_action_cost(view,content,action,acts).expect("selected episode requires its observed quote")
 }
 
+fn action_cost_slices(view:&Deliberation,content:&Content,action:&Action,slices:&[&[Act]])->u64 {
+    quoted_action_cost_slices(view,content,action,slices).expect("selected episode requires its observed quote")
+}
+
 // A held work or travel step can outlive its local offer. Optional purchases cannot
 // spend against an unknown fee; the selected step still goes through the resolver.
 pub(super) fn quoted_action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->Option<u64> {
+    quoted_action_cost_slices(view,content,action,&[acts])
+}
+
+fn quoted_action_cost_slices(view:&Deliberation,content:&Content,action:&Action,slices:&[&[Act]])->Option<u64> {
     let fee=match action {
         Action::Relationship {commitment}=>u64::from(super::romance::cost(content,&view.commitments.iter().find(|promise|promise.id==*commitment)
             ?.proposal)),
-        Action::Wait {..}=>acts.iter().filter_map(|act|match act {Act::Propose {proposal,..} if super::romance::shared(proposal)=>Some(u64::from(super::romance::cost(content,proposal))),_=>None}).sum(),
+        Action::Wait {..}=>slices.iter().flat_map(|s|s.iter()).filter_map(|act|match act {Act::Propose {proposal,..} if super::romance::shared(proposal)=>Some(u64::from(super::romance::cost(content,proposal))),_=>None}).sum(),
         Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime)?.fee),
         Action::Rest {..}|Action::RestToHeal {..}=>{
-            if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||acts.iter().any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return Some(0);}
-            let bed=acts.iter().rev().find_map(|act|match act {Act::SetPolicy {policy}=>Some(policy.lodging),_=>None}).unwrap_or_else(||home::lodging(view,content));
+            if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||slices.iter().flat_map(|s|s.iter()).any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return Some(0);}
+            let bed=slices.iter().rev().flat_map(|s|s.iter().rev()).find_map(|act|match act {Act::SetPolicy {policy}=>Some(policy.lodging),_=>None}).unwrap_or_else(||home::lodging(view,content));
             view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|u64::from(quote.fee)).or_else(||view.here.inn.as_ref().map(|quote|u64::from(quote.fee))).unwrap_or(0)
         },
         Action::Make {recipe,..}=>{
@@ -369,8 +377,8 @@ fn purchase_capacity_fits(view:&AgentView<'_>,content:&Content,purchases:impl In
 /// and with `timed`, the most pressing thing that takes time, whose action is returned.
 /// Between equals the one offered first comes first.
 #[cfg(test)]
-fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|0,|_,_|0,|_,_|true,None)}
-fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,action_price:impl Fn(&Action,&[Act])->u64,required_keep:impl Fn(&[Act],&Candidate)->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
+fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_,_|0,|_,_|0,|_,_|true,None)}
+fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,action_price:impl Fn(&Action,&[Act],&[Act])->u64,required_keep:impl Fn(&[Act],&Candidate)->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
     use crate::instrumentation::Reason as R;
     offered.sort_by_key(|(_,candidate)|std::cmp::Reverse(candidate.score));
     let (mut acts,mut action,mut reserved_fee)=(Vec::new(),None,0u64);
@@ -378,8 +386,7 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
     for (stage,candidate) in offered {
         if candidate.action.is_some()&&(!timed||action.is_some()) {note(stage,Err(if !timed {R::Follower}else{R::Busy}));continue;}
         if acts.len()+candidate.acts.len()>room {note(stage,Err(R::ActBudget));continue;}
-        let proposed:Vec<Act>=acts.iter().chain(&candidate.acts).cloned().collect();
-        let next_fee=candidate.action.as_ref().or(action.as_ref()).map_or(0,|action|action_price(action,&proposed));
+        let next_fee=candidate.action.as_ref().or(action.as_ref()).map_or(0,|action|action_price(action,&acts,&candidate.acts));
         let asked=candidate.acts.iter().map(&price).sum::<u64>()+next_fee;
         // Later entry into a home can replace an already reserved inn fee with zero.
         let available_col=purse.checked_add(reserved_fee).expect("reserved fees remain in the purse");
@@ -433,7 +440,7 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .filter(|(_,candidate)|!crate::agent::leads_company(view)||candidate.action.as_ref().is_none_or(|action|company_waits_for(content,action))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
-        |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),
+        |action,chosen,cand|action_cost_slices(view,content,action,&[acts.as_slice(),chosen,cand]),
         |chosen,candidate|investment_keep(view,content,acts.iter().chain(chosen).chain(&candidate.acts)),
         // Makings bought to be cooked at once take no room in the pack: they are gone before the pack is carried.
         |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate).filter(|act|!matches!(act,Act::Buy {item,..} if content.items[item.index()].kind==ItemKind::Ingredient))),view.diagnostics);
@@ -629,7 +636,7 @@ mod tests {
         let travel = Action::Travel { to: LocationId(1) };
         let offered = vec![(crate::instrumentation::Stage::TreatmentChoice, Candidate { score: 26, acts: vec![Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }], action: None }),
             (crate::instrumentation::Stage::LifeChoice, Candidate { score: 20, acts: Vec::new(), action: Some(travel.clone()) })];
-        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act), |_,_|0, |_,_|0,
+        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act), |_,_,_|0, |_,_|0,
             |chosen, candidate| purchases_fit(&view, &scene.content, chosen.iter().chain(candidate)), None);
         assert!(acts.is_empty());
         assert_eq!(action, Some(travel));

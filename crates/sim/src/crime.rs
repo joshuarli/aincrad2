@@ -465,13 +465,15 @@ impl World {
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),good:Good::Item {item}});}
         }
         for (raw,home) in self.dwellings.iter().enumerate() {
+            if home.store.is_empty() {continue;}
             let definition=&self.content.dwellings[raw];if definition.location!=at {continue;}
             let open=self.content.household.tenure(definition.rung).is_some_and(|tenure|tenure.entry==a2_content::Entry::Open);
             if !home.tenants.contains(&id)&&!open {continue;}
             for lot in &home.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Home(DwellingId(u16::try_from(raw).expect("dwellings fit"))),good:lot.good.clone()});}}
         }
         if let Some(membership)=person.group {let group=&self.groups[membership.group.index()];if group.address==at {for lot in &group.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Group(group.id),good:lot.good.clone()});}}}}
-        let accused=self.accusations_by(id).iter().map(|index|&self.crimes.accusations[usize::try_from(*index).expect("accusations fit")]).filter(|entry|entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
+        let acc_ids=self.accusations_by(id);
+        let accused=if acc_ids.is_empty() {Vec::new()} else {acc_ids.iter().map(|index|&self.crimes.accusations[usize::try_from(*index).expect("accusations fit")]).filter(|entry|entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect()};
         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
     }
     pub fn validate_crime(&self)->Result<(),String> {

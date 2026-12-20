@@ -32,12 +32,15 @@ impl World {
     }
     // A deed's audience cannot turn a private event into public knowledge. Some
     // roles merely name people the conversation is about, including an absent lover.
-    pub(crate) fn event_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
+    #[inline]
+    pub(crate) fn event_kind_needs_witness_check(&self,kind:a2_base::ids::ChronicleKindId)->bool {
         use a2_content::runtime::ChronicleName;
-        match self.content.runtime.chronicle_name(event.kind) {
-            Some(ChronicleName::Stole|ChronicleName::IncidentLearned|ChronicleName::Misinformed|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
-            _=>true,
-        }
+        matches!(self.content.runtime.chronicle_name(kind),
+            Some(ChronicleName::Stole|ChronicleName::IncidentLearned|ChronicleName::Misinformed|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted))
+    }
+    #[cfg(test)]
+    pub(crate) fn event_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
+        if self.event_kind_needs_witness_check(event.kind) {self.event_known(event,who)} else {true}
     }
     pub(crate) fn observe_romance(&self,id:PlayerId)->RomanceStatus {
         let held=&self.players[id.index()].romance;

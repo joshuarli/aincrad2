@@ -7,8 +7,9 @@ use crate::World;
 
 impl World {
     pub(crate) fn chronicle_consequences(&mut self,event:EventId,broken_word:Option<&BreakReason>) {
-        let content=self.content.clone();
         let kind=self.chronicle[event.index()].kind;
+        if self.content.chronicle_kinds[kind.index()].consequences.is_empty() {return;}
+        let content=self.content.clone();
         let definition=&content.chronicle_kinds[kind.index()];
         for &consequence in &definition.consequences {
             match consequence {

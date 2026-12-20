@@ -269,28 +269,18 @@ impl World {
         let (min_actors,max_actors)=actor_count_bounds(schema);
         assert!((min_actors..=max_actors).contains(&actors.len()),"chronicle `{}` has {} actors; its schema allows {min_actors}..={max_actors}",definition.name,actors.len());
         assert!(actors.iter().all(|actor|actor.index()<self.players.len()),"chronicle `{}` names an unknown actor",definition.name);
-        let has_item=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind));
-        let item_required=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind)&&!field.optional);
-        assert!(!item_required||item.is_some(),"chronicle `{}` is missing its required item",definition.name);
-        assert!(item.is_none()||has_item,"chronicle `{}` carries an undeclared item",definition.name);
-        if let Some(item)=item {assert!(item.index()<self.items.len(),"chronicle `{}` names an unknown item",definition.name);}
-        let has_commitment=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Commitment);
-        let commitment_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Commitment&&!field.optional);
-        assert!(!commitment_required||commitment.is_some(),"chronicle `{}` is missing its required commitment",definition.name);
-        assert!(commitment.is_none()||has_commitment,"chronicle `{}` carries an undeclared commitment",definition.name);
-        if let Some(commitment)=commitment {assert!(commitment.index()<self.standing.commitments.len(),"chronicle `{}` names an unknown commitment",definition.name);}
-        let has_fact=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact);
-        let fact_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact&&!field.optional);
-        assert!(!fact_required||fact.is_some(),"chronicle `{}` is missing its required fact",definition.name);
-        assert!(fact.is_none()||has_fact,"chronicle `{}` carries an undeclared fact",definition.name);
-        if let Some(fact)=fact {assert!(fact.kind.index()<self.content.facts.len(),"chronicle `{}` names an unknown fact kind",definition.name);}
-        let has_value=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Value);
-        let has_second=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Second);
-        let second_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Second&&!field.optional);
-        assert!(has_value||value==0,"chronicle `{}` has an undeclared primary number",definition.name);
-        assert!(!second_required||second.is_some(),"chronicle `{}` is missing its required second number",definition.name);
-        assert!(second.is_none()||has_second,"chronicle `{}` has an undeclared second number",definition.name);
+        let (mut has_item,mut item_required)=(false,false);
+        let (mut has_commitment,mut commitment_required)=(false,false);
+        let (mut has_fact,mut fact_required)=(false,false);
+        let (mut has_value,mut has_second,mut second_required)=(false,false,false);
         for field in &schema.fields {
+            match field.slot {
+                a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind=>{has_item=true;item_required|=!field.optional;},
+                a2_content::ChronicleFieldSlot::Commitment=>{has_commitment=true;commitment_required|=!field.optional;},
+                a2_content::ChronicleFieldSlot::Fact=>{has_fact=true;fact_required|=!field.optional;},
+                a2_content::ChronicleFieldSlot::Value=>{has_value=true;},
+                a2_content::ChronicleFieldSlot::Second=>{has_second=true;second_required|=!field.optional;},
+            }
             let raw=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(value),a2_content::ChronicleFieldSlot::Second=>second,_=>None};
             let (Some(raw),a2_content::ChronicleValueType::Id(domain))=(raw,field.value_type) else {continue;};
             let id=u32::try_from(raw).expect("typed chronicle ids are nonnegative");
@@ -303,18 +293,42 @@ impl World {
             });
             assert!(usize::try_from(id).expect("chronicle ids fit usize")<len,"chronicle `{}` field `{}` names an unknown {} id {id}",definition.name,field.name,domain.name());
         }
-        let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
-        let count=causal.clone().count();
-        assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
-        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
+        assert!(!item_required||item.is_some(),"chronicle `{}` is missing its required item",definition.name);
+        assert!(item.is_none()||has_item,"chronicle `{}` carries an undeclared item",definition.name);
+        if let Some(item)=item {assert!(item.index()<self.items.len(),"chronicle `{}` names an unknown item",definition.name);}
+        assert!(!commitment_required||commitment.is_some(),"chronicle `{}` is missing its required commitment",definition.name);
+        assert!(commitment.is_none()||has_commitment,"chronicle `{}` carries an undeclared commitment",definition.name);
+        if let Some(commitment)=commitment {assert!(commitment.index()<self.standing.commitments.len(),"chronicle `{}` names an unknown commitment",definition.name);}
+        assert!(!fact_required||fact.is_some(),"chronicle `{}` is missing its required fact",definition.name);
+        assert!(fact.is_none()||has_fact,"chronicle `{}` carries an undeclared fact",definition.name);
+        if let Some(fact)=fact {assert!(fact.kind.index()<self.content.facts.len(),"chronicle `{}` names an unknown fact kind",definition.name);}
+        assert!(has_value||value==0,"chronicle `{}` has an undeclared primary number",definition.name);
+        assert!(!second_required||second.is_some(),"chronicle `{}` is missing its required second number",definition.name);
+        assert!(second.is_none()||has_second,"chronicle `{}` has an undeclared second number",definition.name);
+        let mut count=0usize;
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
-        for reason in causal {
+        for reason in reasons {
             match reason.reference {
-                ReasonRef::Event(prior)=>assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name),
-                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).filter(|receipt|receipt.index()<self.chronicle.len()).and_then(|receipt|self.chronicle.held(receipt.index()..=receipt.index()).next().filter(|event|event.id==receipt)).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
-                _=>unreachable!("only event and commitment references are causal"),
+                ReasonRef::Event(prior)=>{
+                    count+=1;
+                    assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name);
+                },
+                ReasonRef::Commitment(prior)=>{
+                    count+=1;
+                    let valid=self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).filter(|receipt|receipt.index()<self.chronicle.len()).is_some_and(|receipt| {
+                        if let Some(event)=self.chronicle.get(receipt.index()) {
+                            event.id==receipt&&event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)
+                        } else {
+                            self.chronicle.held(receipt.index()..=receipt.index()).next().filter(|event|event.id==receipt).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id))
+                        }
+                    });
+                    assert!(valid,"chronicle `{}` cites a commitment with no earlier event",definition.name);
+                },
+                _=>{},
             }
         }
+        assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
+        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
     }
 }
 

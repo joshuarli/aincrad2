@@ -14,7 +14,7 @@ impl World {
     /// What `holder`'s incidents add up to as the world stands now, kept or not.
     pub(crate) fn impressions_read_afresh(&self,holder:PlayerId)->Vec<Impression> {
         let person=&self.players[holder.index()];
-        Reading {impressions:&self.content.impressions,holder,friend:&|other|person.relations.iter().any(|tie|tie.friend&&tie.to==other),today:self.time.day(),limit:usize::from(self.content.tuning.impression_limit)}.read(person.incidents.held())
+        Reading {impressions:&self.content.impressions,holder,friend:&|other|a2_model::state::befriended(&person.relations,other),today:self.time.day(),limit:usize::from(self.content.tuning.impression_limit)}.read(person.incidents.held())
     }
     /// Reads `holder`'s incidents again and keeps what they now add up to. It is called wherever
     /// one of those incidents is taken in, made surer, let go or withdrawn, when the holder makes a

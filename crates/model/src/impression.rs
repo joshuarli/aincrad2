@@ -40,21 +40,30 @@ impl Reading<'_> {
     }
     /// One impression of one person, from the holder's incidents of them, with what it rests on.
     /// Whether a required impression is held is the caller's to settle.
-    fn read_one(&self,definition:&ImpressionDef,of:&[&Incident])->Option<[Option<a2_protocol::IncidentRef>;IMPRESSION_SUPPORT]> {
-        let mut counted:Vec<&Incident>=of.iter().copied().filter(|incident|self.counts(&definition.count,incident)).collect();
+    fn read_one(&self,definition:&ImpressionDef,of:&[(PlayerId,&Incident)])->Option<[Option<a2_protocol::IncidentRef>;IMPRESSION_SUPPORT]> {
+        let needed=usize::from(definition.count.at_least);
+        let mut matched=0usize;
+        for &(_,incident) in of {
+            if self.counts(&definition.count,incident) {matched+=1;}
+        }
+        if matched<needed {return None;}
+        let mut counted:Vec<&Incident>=Vec::with_capacity(matched);
+        for &(_,incident) in of {
+            if self.counts(&definition.count,incident) {counted.push(incident);}
+        }
         if !Self::met(&definition.count,&counted) {return None;}
         // "Then" and "after" are the order the holder came by things, which is the order their
         // reading of the person formed in; the day an act is said to have happened is not it.
         let (earliest,latest)=(counted.iter().map(|incident|incident.learned).min().unwrap_or(SimTime::ZERO),counted.iter().map(|incident|incident.learned).max().unwrap_or(SimTime::ZERO));
         if let Some(unless)=&definition.unless {
-            let against:Vec<&Incident>=of.iter().copied().filter(|incident|self.counts(unless,incident)&&(!definition.unless_after||incident.learned>latest)).collect();
+            let against:Vec<&Incident>=of.iter().map(|&(_,incident)|incident).filter(|incident|self.counts(unless,incident)&&(!definition.unless_after||incident.learned>latest)).collect();
             if Self::met(unless,&against) {return None;}
         }
         let newest_first=|incidents:&mut Vec<&Incident>|incidents.sort_by_key(|incident|(std::cmp::Reverse(incident.learned),incident.key()));
         newest_first(&mut counted);
         let mut support:Vec<&Incident>=Vec::with_capacity(IMPRESSION_SUPPORT);
         if let Some(then)=&definition.then {
-            let mut later:Vec<&Incident>=of.iter().copied().filter(|incident|self.counts(then,incident)&&incident.learned>earliest).collect();
+            let mut later:Vec<&Incident>=of.iter().map(|&(_,incident)|incident).filter(|incident|self.counts(then,incident)&&incident.learned>earliest).collect();
             if !Self::met(then,&later) {return None;}
             newest_first(&mut later);
             // Each clause is shown by its newest incident before the rest fill what room is left.
@@ -77,20 +86,24 @@ impl Reading<'_> {
     pub fn read(&self,incidents:&[Incident])->Vec<Impression> {
         if self.limit==0||self.impressions.is_empty()||incidents.is_empty() {return Vec::new();}
         // Each person's incidents, once for each field an impression reads its subject from.
-        let mut groups:Vec<(ImpressionAbout,PlayerId,Vec<&Incident>)>=Vec::new();
+        let mut by_about:Vec<(ImpressionAbout,Vec<(PlayerId,&Incident)>)>=Vec::new();
         for about in ImpressionAbout::ALL {
             if !self.impressions.iter().any(|definition|definition.about==*about) {continue;}
             let mut of:Vec<(PlayerId,&Incident)>=incidents.iter().filter_map(|incident|subject(*about,incident).filter(|subject|*subject!=self.holder).map(|subject|(subject,incident))).collect();
+            if of.is_empty() {continue;}
             of.sort_by_key(|(subject,incident)|(*subject,incident.key()));
-            groups.extend(of.chunk_by(|left,right|left.0==right.0).map(|group|(*about,group[0].0,group.iter().map(|(_,incident)|*incident).collect())));
+            by_about.push((*about,of));
         }
         let mut found:Vec<Impression>=Vec::new();
         // What is required requires nothing, so all of it is read before anything that needs it.
         for requiring in [false,true] {
-            for (about,person,theirs) in &groups {
-                for definition in self.impressions.iter().filter(|definition|definition.about==*about&&definition.requires.is_some()==requiring) {
-                    if definition.requires.is_some_and(|required|!found.iter().any(|held|held.about==*person&&held.impression==required)) {continue;}
-                    if let Some(support)=self.read_one(definition,theirs) {found.push(Impression {impression:definition.id,about:*person,support});}
+            for (about,of) in &by_about {
+                for group in of.chunk_by(|left,right|left.0==right.0) {
+                    let person=group[0].0;
+                    for definition in self.impressions.iter().filter(|definition|definition.about==*about&&definition.requires.is_some()==requiring) {
+                        if definition.requires.is_some_and(|required|!found.iter().any(|held|held.about==person&&held.impression==required)) {continue;}
+                        if let Some(support)=self.read_one(definition,group) {found.push(Impression {impression:definition.id,about:person,support});}
+                    }
                 }
             }
         }

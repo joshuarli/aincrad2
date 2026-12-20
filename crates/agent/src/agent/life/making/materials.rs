@@ -603,7 +603,7 @@ mod tests {
         let offers=vec![(crate::instrumentation::Stage::MakingChoice,Candidate {score:600,acts:vec![buy.clone()],action:None}),
             (crate::instrumentation::Stage::LifeChoice,Candidate {score:500,acts:Vec::new(),action:Some(Action::Relax {pastime:PastimeId(0),hours:1})})];
         let (acts,action)=crate::agent::life::choose_counted(offers,8,300,true,
-            |act|crate::agent::life::cost(&view,act),|action,acts|crate::agent::life::action_cost(&view,&scene.content,action,acts),
+            |act|crate::agent::life::cost(&view,act),|action,chosen,extra|crate::agent::life::action_cost_slices(&view,&scene.content,action,&[chosen,extra]),
             |chosen,candidate|crate::agent::life::investment_keep(&view,&scene.content,chosen.iter().chain(&candidate.acts)),
             |chosen,candidate|crate::agent::life::purchases_fit(&view,&scene.content,chosen.iter().chain(candidate)),None);
         assert_eq!(acts,[buy]);

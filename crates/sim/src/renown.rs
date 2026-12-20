@@ -22,14 +22,32 @@ pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confi
 /// A name no belief change touches keeps its weight, so only these are reckoned again.
 /// A dead holder holds no names, so their learning moves none.
 /// A guild's deeds are carried the same way, by the guild they are told of.
-pub(crate) struct FameTouch {deed:Option<FactKindId>,guild_deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>,guilds_before:Vec<(GroupId,u32)>}
+pub(crate) struct FameTouch {
+    deed: Option<FactKindId>,
+    guild_deed: Option<FactKindId>,
+    first: Option<(PlayerId, u32)>,
+    second: Option<(PlayerId, u32)>,
+    rest: Vec<(PlayerId, u32)>,
+    first_guild: Option<(GroupId, u32)>,
+    guilds_rest: Vec<(GroupId, u32)>,
+}
 impl FameTouch {
     /// Notes the name `key` bears on, if it is a deed or a guild's deed, before that belief is first changed or removed.
     pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
-        if Some(key.kind)!=self.deed&&Some(key.kind)!=self.guild_deed {return;}
-        if Some(key.kind)==self.guild_deed&&!self.guilds_before.iter().any(|(group,_)|group.0==key.a) {self.guilds_before.push((GroupId(key.a),guild_deeds_in(content,beliefs,GroupId(key.a))));}
-        if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
-        self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
+        if Some(key.kind)==self.deed {
+            let id=PlayerId(key.a);
+            if self.first.is_some_and(|(p,_)|p==id)||self.second.is_some_and(|(p,_)|p==id)||self.rest.iter().any(|(p,_)|*p==id) {return;}
+            let entry=(id,name_in(content,beliefs,id).weight);
+            if self.first.is_none() {self.first=Some(entry);}
+            else if self.second.is_none() {self.second=Some(entry);}
+            else {self.rest.push(entry);}
+        } else if Some(key.kind)==self.guild_deed {
+            let id=GroupId(key.a);
+            if self.first_guild.is_some_and(|(g,_)|g==id)||self.guilds_rest.iter().any(|(g,_)|*g==id) {return;}
+            let entry=(id,guild_deeds_in(content,beliefs,id));
+            if self.first_guild.is_none() {self.first_guild=Some(entry);}
+            else {self.guilds_rest.push(entry);}
+        }
     }
 }
 /// What one holder's beliefs about `group`'s deeds lend its name: each deed's weight at the count held, taken at the
@@ -114,12 +132,15 @@ impl World {
     /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
     pub(crate) fn fame_touch(&mut self,holder:PlayerId)->FameTouch {
         let alive=self.players[holder.index()].is_alive();
-        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),before:Vec::new(),guilds_before:Vec::new()}
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|alive),guild_deed:self.content.runtime.fact(FactName::GuildDeed).filter(|_|alive),first:None,second:None,rest:Vec::new(),first_guild:None,guilds_rest:Vec::new()}
     }
     /// Commits the net change of each name a learning touched.
     pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
-        for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
-        for (group,removed) in touch.guilds_before {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
+        if let Some((person,removed))=touch.first {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
+        if let Some((person,removed))=touch.second {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
+        for (person,removed) in touch.rest {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
+        if let Some((group,removed))=touch.first_guild {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
+        for (group,removed) in touch.guilds_rest {let added=guild_deeds_in(&self.content,&self.players[holder.index()].beliefs,group);self.change_guild_deeds(group,removed,added);}
     }
     pub(crate) fn change_guild_deeds(&mut self,group:GroupId,removed:u32,added:u32) {
         if removed==added {return;}
@@ -229,7 +250,9 @@ impl World {
         witnesses.retain(|holder|self.players[holder.index()].is_alive()&&self.players[holder.index()].body.location==location);
         witnesses.sort_unstable();witnesses.dedup();
         for witness in witnesses {
-            let key=FactKey {kind,a:person.0,b:0};let old=self.players[witness.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
+            let key=FactKey {kind,a:person.0,b:0};
+            let beliefs=&self.players[witness.index()].beliefs;
+            let old=beliefs.binary_search_by_key(&key,|belief|belief.key).ok().map_or(0,|at|beliefs[at].value);
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
         }
     }
@@ -242,18 +265,18 @@ impl World {
     }
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
-        let location=self.chronicle[event.index()].location;
-        if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&self.fame(person)>=u64::from(self.content.renown.cost_threshold) {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
+        let (location,event_kind,event_value)={let recorded=&self.chronicle[event.index()];(recorded.location,recorded.kind,recorded.value)};
+        let (regard,unit,every,witness_mode)={let def=&self.content.deeds[deed.index()];(def.regard,def.unit,def.every,def.witness)};
+        if regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&self.fame(person)>=u64::from(self.content.renown.cost_threshold) {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
-        let definition=self.content.deeds[deed.index()].clone();
-        let increment=match definition.unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(self.chronicle[event.index()].value).expect("deed units are nonnegative")};
-        let previous=a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every));
+        let increment=match unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(event_value).expect("deed units are nonnegative")};
+        let previous=a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(every));
         counts[deed.index()]=counts[deed.index()].checked_add(increment).expect("deed count fits");
-        let count=i32::try_from(a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every))).expect("deed count fits");
+        let count=i32::try_from(a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(every))).expect("deed count fits");
 
-        let mut witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
+        let mut witnesses:Vec<_>=match witness_mode {
             a2_content::DeedWitness::AllPresent=>self.players_at(location).iter().map(|present|&self.players[present.index()]).filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
             a2_content::DeedWitness::LocalAudience=> {
@@ -265,16 +288,22 @@ impl World {
                 audience.sort_unstable();audience.dedup();audience
             },
         };
-        witnesses.retain(|who|self.event_witness_allowed(&self.chronicle[event.index()],*who));
+        if self.event_kind_needs_witness_check(event_kind) {
+            let recorded=&self.chronicle[event.index()];
+            witnesses.retain(|who|self.event_known(recorded,*who));
+        }
         self.witness_incidents(event,&witnesses);
+        let every_u32=u32::from(every);
+        let every_i64=i64::from(every);
         for witness in witnesses {
-            let held=self.tally_held(witness,&key);
+            let beliefs=&self.players[witness.index()].beliefs;
+            let held=beliefs.binary_search_by_key(&key,|belief|belief.key).ok().map(|at|(beliefs[at].value,beliefs[at].evidence.observed_remainder));
             let known=held.map_or(0,|(value,_)|value.max(0));
             let units=held.map_or(0,|(_,remainder)|remainder).checked_add(increment).expect("observed units fit");
-            let advance=i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(definition.every))).expect("observed increment fits");
+            let advance=i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,every_i64)).expect("observed increment fits");
             if witness==person&&i64::from(count)==previous {continue;}
             let value=if witness==person {count}else{known.checked_add(advance).expect("known deeds fit")};
-            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%u32::from(definition.every);
+            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%every_u32;
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence,key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed(event,person,deed);
     }
