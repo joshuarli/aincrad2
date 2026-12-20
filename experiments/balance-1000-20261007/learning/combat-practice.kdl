@@ -1,5 +1,0 @@
-pack "world"
-patch tuning {
-    combat-skill-gain 12
-    searching-skill-gain 8
-}

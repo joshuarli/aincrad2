@@ -1,2 +1,0 @@
-// Diagnostic: allow six tenths of uncommitted col for remedies before a trip, instead of three.
-patch apothecary "rules" { spend-share 600 }

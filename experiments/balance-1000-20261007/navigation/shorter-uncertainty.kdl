@@ -1,5 +1,0 @@
-// Test whether uncertainty on familiar public roads blocks the first move beyond town.
-patch curve "uncertainty-danger-by-travel-minutes" {
-    point 60 1
-    point 240 2
-}

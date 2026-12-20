@@ -3,8 +3,8 @@
 ## Native experiments
 
 The [roadmap](../docs/roadmap.md) controls current work. Use exact policy replay
-and native continuations. The [old queue](rapid-tuning.json) and its
-[results](rapid-results/) are historical. The retired frontier ranking scripts
+and native continuations. The [old queue](https://github.com/joshuarli/aincrad2/blob/5d808356/experiments/rapid-tuning.json) and its
+[results](https://github.com/joshuarli/aincrad2/blob/5d808356/experiments/rapid-results) are historical. The retired frontier ranking scripts
 and their tests remain available at `864f76fc:experiments/` to reproduce those
 forecasts. They did not reliably predict which changes improved progression.
 

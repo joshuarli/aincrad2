@@ -1,6 +1,0 @@
-// Keep ground danger useful longer and competitive with recent social news.
-patch fact "zone-danger" {
-    news 900
-    cap 64
-    decay-per-day 0
-}

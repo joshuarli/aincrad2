@@ -1,4 +1,0 @@
-seed 1: day 12 FloorCleared { boss: BossId(3) } (4663 ms)
-seed 2: day 11 FloorCleared { boss: BossId(3) } (3864 ms)
-seed 42: day 11 FloorCleared { boss: BossId(3) } (3792 ms)
-error: day 100 decision cost was not measured

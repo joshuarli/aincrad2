@@ -1,5 +1,0 @@
-// Diagnostic: enlarge the early pool eligible to scout and organize the first
-// boss. This eases a preparation ask, so a clear alone cannot establish soundness.
-patch boss "Illfang the Kobold Lord" {
-    raid-min-level 6
-}

@@ -1,9 +1,0 @@
-{
-  "control_603_endpoint_matches": true,
-  "control_606_endpoint_matches": true,
-  "initial_603_actors_match": true,
-  "initial_606_actors_match": true,
-  "graft_method_count_603": 1,
-  "graft_method_count_606": 1,
-  "candidate_content_matches": true
-}

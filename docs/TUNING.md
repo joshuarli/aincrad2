@@ -168,7 +168,7 @@ keep them explicit instead of escalating every probe to Full. A completed pilot,
 arm or budget limit selects the next useful experiment without asking the owner.
 
 Use `python3 experiments/bench.py list`, `freeze`, `check`, `plan`, `run` and `status` for the
-registered bounded screens ([experiments](../experiments/README.md#rapid-tuning-campaign)).
+registered bounded screens ([experiments](../experiments/README.md#native-experiments)).
 The runner's completed-work status is not a promotion decision. The integrator inspects
 paired effects, all requested outcomes and the required guardrails, confirms an eligible
 winner on fresh seeds, commits accepted work and updates the accepted baseline. Historical
@@ -203,7 +203,7 @@ explicit. Preserve the patch and reproducible inputs with the compact evidence b
 trimming bulk output. Update ROADMAP only when its active state or contract changes; do not
 append a documentation section or commit for every attempted probe.
 
-Before yielding or at each verdict, update the queue's resume cursor with the accepted
+Before yielding or at each verdict, update the roadmap's resume cursor with the accepted
 revision and identities, experiment/phase, completed output directory, pending jobs,
 rejection reason, next concrete command and finite budget. Retain evidence before changing
 the champion. On a fresh cloud host, verify or rebuild artifacts from their source and
@@ -212,9 +212,7 @@ block the campaign. For interrupted registered screens, use `run --output DIR --
 only validated completed jobs are reusable. Smaller runs on a memory-constrained host are
 diagnostics, not 10,000-person qualification. Record the capacity gap and continue useful
 work. A resume cursor cannot keep a terminated cloud session alive; it supplies the next
-invocation with exact work. The `resume.current` object in `experiments/rapid-tuning.json`
-owns that cursor; its bootstrap command is harmless and its unresolved identities are facts
-to verify locally, not questions for the owner.
+invocation with exact work. The [roadmap](roadmap.md#status) owns that cursor.
 
 ### Feature exercises and other progression stages
 

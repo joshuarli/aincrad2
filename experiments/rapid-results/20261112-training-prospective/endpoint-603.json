@@ -1,8 +1,0 @@
-{
-  "seed": "603",
-  "checkpoint_day": 32,
-  "checkpoint_hash": "27edf7a8ac8bf43589101d8cd3dbf89a7e52f37a9b995bdc5e3fdb4a08d1d2c6",
-  "initial_invariant_error": null,
-  "content_fingerprint": "b3c6acd3fcc136abf39f39f89eb08972a1e07c6230010cd05372807803684c6b",
-  "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084"
-}
