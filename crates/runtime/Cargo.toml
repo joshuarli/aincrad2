@@ -1,6 +1,6 @@
 [package]
 name = "a2-runtime"
-description = "Transport-free deterministic game sessions"
+description = "Transport-free player contract over the lockstep world"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

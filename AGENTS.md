@@ -93,7 +93,7 @@ Disk is finite too. `--metrics-only` still saves every run, with a world snapsho
 | `crates/model/` | Shared state, subjective views and pure reckonings |
 | `crates/agent/` | Deterministic decisions over model views |
 | `crates/sim/` | World, scheduler, resolvers and battle bridge |
-| `crates/runtime/` | Deterministic sessions, plans, inputs and checkpoints |
+| `crates/runtime/` | Player contract, news and character creation over the lockstep world |
 | `crates/analysis/` | Chronicle queries, biographies and metrics |
 | `crates/story/` | Bounded recognition over typed events |
 | `crates/battle/` | Battle engine, pack types and doctrine AI |

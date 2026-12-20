@@ -160,9 +160,9 @@
             "id": "battle/restart-equivalence",
             "package": "a2-battle",
             "target": "lib",
-            "selector": "physics_tests::bounded_occurrences_and_restarts_preserve_the_complete_fight",
+            "selector": "physics_tests::restarting_from_a_snapshot_at_every_choice_preserves_the_complete_fight",
             "fixture": "synthetic two-actor battle",
-            "oracle": "bounded restart and uninterrupted fight resolve to the same complete event log",
+            "oracle": "a fight restored from a snapshot at every choice and an uninterrupted fight resolve to the same complete event log",
             "prepare_timeout_seconds": 240,
             "execute_timeout_seconds": 60
           }

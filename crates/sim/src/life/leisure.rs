@@ -146,7 +146,6 @@ impl World {
         if self.weather_day.is_some_and(|previous|previous<day) {self.weather_history[1]=self.weather_history[0];self.weather_history[0]=Some(self.weather);}
         self.weather_day=Some(day);
         self.weather=self.drawn_weather();
-        self.sync_encounter_weather();
         let content=self.content.clone();
         let rules=&content.leisure;
         let today=self.time.day();
@@ -225,7 +224,6 @@ impl World {
     pub(crate) fn strain_felt_caused(&mut self,player:PlayerId,cause:StressCauseId,felt:i64,event:Option<EventId>) {
         if felt<=0||!self.players[player.index()].is_alive() {return;}
         if self.nerve_mark(player,a2_content::NerveEffect::Cold)&&matches!(self.content.stress_causes[cause.index()].name.as_str(),"friend-died"|"saw-death") {return;}
-        if self.encounter_felt_stress(player,i32::try_from(felt.min(i64::from(u16::MAX))).expect("felt stress fits the world gauge domain"),Some(cause),event) {return;}
         let top=i64::from(self.stress_top());
         if self.players[player.index()].nerve.course.reprieve_until>self.time {return;}
         let before=self.players[player.index()].nerve.stress;

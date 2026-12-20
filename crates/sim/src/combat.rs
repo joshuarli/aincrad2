@@ -118,7 +118,6 @@ impl World {
     }
 
     pub(crate) fn encounters(&mut self,id:PlayerId,location:LocationId,minutes:u32,rate:u16,episode:EpisodeId)->EncounterOutcome {
-        if let Some(outcome)=self.live_episode_outcome(episode) {return outcome;}
         let mut outcome=EncounterOutcome {wins:0,retreated:false,danger_share:0};
         let Some(table)=self.content.locations[location.index()].encounter_table else{return outcome;};
         let (whole,remainder,denominator)=encounter_budget(rate,minutes,self.content.encounter_frequency);
@@ -164,10 +163,6 @@ impl World {
     /// behind: hit points, wounds, wear, what was drunk, who died, how people treated
     /// each other, and for the winners experience, col and drops.
     pub(crate) fn combat(&mut self,members:&[PlayerId],location:LocationId,monster:MonsterId,count:u16,episode:EpisodeId,index:u16,decision:Option<EventId>)->Fought {
-        if self.live_encounters {
-            self.queue_live_secondary(location,monster,count,episode,index,decision);
-            return Fought {won:false,broke_off:true};
-        }
         self.engage(members,location,Met::Monsters {monster,count},episode,index,decision).fought
     }
 
@@ -251,10 +246,10 @@ impl World {
             }
             outcome
         };
-        self.settle_engagement(prepared,outcome,choices,None)
+        self.settle_engagement(prepared,outcome,choices)
     }
 
-    pub(crate) fn settle_engagement(&mut self,prepared:PreparedEngagement,outcome:a2_battle::Outcome,choices:Vec<(ActorId,a2_battle::ActionIntent)>,nerve:Option<&mut crate::bridge::NervePublication>)->Engaged {
+    pub(crate) fn settle_engagement(&mut self,prepared:PreparedEngagement,outcome:a2_battle::Outcome,choices:Vec<(ActorId,a2_battle::ActionIntent)>)->Engaged {
         let PreparedEngagement {members,party,location,met,episode,index,decision,event_start,outings,remedies_before,levels,starting_hp,share,frightened,setup,origins}=prepared;
         let event_start=usize::try_from(event_start).expect("chronicle event index fits");
         let outings:Vec<_>=outings.into_iter().map(|(id,at)|(id,usize::try_from(at).expect("expedition entry fits"))).collect();
@@ -283,7 +278,7 @@ impl World {
         let (weights,stress_gauge)=(bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
-        let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision,nerve);
+        let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision);
         self.complete_guild_support(&setup,&party,&outcome);
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
         let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
@@ -512,7 +507,7 @@ impl World {
             }
         });}
         crate::tuning_trace::observer(||drop(traced_wounds));
-        self.retain_fight(FightRecord {boundaries:Vec::new(),id:fight,started:self.time,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
+        self.retain_fight(FightRecord {id:fight,started:self.time,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
         let kept=self.fights.iter().any(|kept|kept.id==fight);
         self.expedition_fought(&outings,crate::expedition::Fought {fight,place:location,monster,count,boss,result,harm:harm_done,remedies,xp,col,kept});
         let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};

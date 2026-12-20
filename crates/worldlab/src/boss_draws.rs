@@ -65,7 +65,7 @@ impl BossDraws {
         let mut actual_progression = 0_u64;
         for fight in world.fights.iter().filter(|fight| fight.id.0 >= self.first_fight) {
             let Some(boss) = fight.boss else { continue; };
-            if !fight.choices.is_empty() || !fight.boundaries.is_empty() {
+            if !fight.choices.is_empty() {
                 return Err(format!("boss fight {} is not a native autonomous fight", fight.id.0).into());
             }
             let actual = fight.resolve(&world.battle, Recorder::Off);

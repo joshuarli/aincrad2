@@ -55,13 +55,11 @@ impl World {
     /// A group has walked into a wild place: the traps set there, and what chance brings.
     pub(crate) fn walk_into(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
         self.meet_traps(members,location,episode,false);
-        if self.live_episodes.iter().find(|continuation|continuation.activity.id==episode).is_some_and(|continuation|continuation.traps_pending) {return;}
         self.meet_chance(members,location,episode);
     }
     /// A group has searched a place: its traps looked for and made safe, its rooms found.
     pub(crate) fn search_dungeon(&mut self,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
         self.meet_traps(members,location,episode,true);
-        if self.live_episodes.iter().find(|continuation|continuation.activity.id==episode).is_some_and(|continuation|continuation.traps_pending) {return;}
         self.find_rooms(members,location,episode);
     }
 
@@ -72,10 +70,6 @@ impl World {
         let content=Arc::clone(&self.content);
         let rules=content.dungeon;
         for trap in content.traps_at(location) {
-            if let Some(continuation)=self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode) {
-                if trap.id.0<continuation.trap_cursor {continue;}
-                continuation.trap_cursor=trap.id.0.checked_add(1).expect("trap cursor fits");
-            }
             let living=self.living_members(members);
             if living.is_empty() {return;}
             if self.traps[trap.id.index()].safe_until>self.time {continue;}
@@ -91,9 +85,6 @@ impl World {
                 let mut roll=rng.range(self,DrawKind::TrapTarget,living[0],0,weights.iter().sum());
                 let victim=living.iter().zip(weights).find_map(|(person,weight)|if roll<weight {Some(*person)} else {roll-=weight;None}).expect("victim weights cover draw");
                 self.spring(trap,kind,victim,&living,location,episode);
-                if self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode).is_some_and(|continuation|{
-                    let pending=usize::from(continuation.next_index)<continuation.encounters.len();continuation.traps_pending=pending;pending
-                }) {return;}
                 continue;
             }
             // Seeing one is told when it is news to them; a trap they knew of is gone round and nothing is said.
@@ -176,10 +167,6 @@ impl World {
         let content=Arc::clone(&self.content);
         let rules=content.dungeon;
         for room in content.rooms_at(location) {
-            if let Some(continuation)=self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode) {
-                if room.id.0<continuation.room_cursor {continue;}
-                continuation.room_cursor=room.id.0.checked_add(1).expect("room cursor fits");
-            }
             let living=self.living_members(members);
             if living.is_empty()||self.pending_battle.is_some() {return;}
             let finder=living.iter().copied().max_by_key(|member|(self.reach(*member,SkillName::Searching),std::cmp::Reverse(*member))).expect("someone is living");
@@ -213,29 +200,9 @@ impl World {
                 RoomHolds::Lair {monster,count}=>if !self.rooms[room.id.index()].emptied {
                     let fought=self.combat(&living,location,monster,count,episode,LAIR_FIGHTS|room.id.0&0x3fff,room_event);
                     if fought.won {self.rooms[room.id.index()].emptied=true;}
-                    if self.live_encounters {if let Some(continuation)=self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode) {continuation.rooms_pending=true;}return;}
                 },
             }
         }
-    }
-
-    pub(crate) fn resume_live_room_search(&mut self,episode:EpisodeId) {
-        let Some(continuation)=self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode) else {return;};
-        if !continuation.rooms_pending {return;}
-        continuation.rooms_pending=false;
-        if continuation.retreated {return;}
-        let members=continuation.members.clone();let location=continuation.destination;
-        self.find_rooms(&members,location,episode);
-    }
-
-    pub(crate) fn resume_live_traps(&mut self,episode:EpisodeId) {
-        let Some(continuation)=self.live_episodes.iter_mut().find(|continuation|continuation.activity.id==episode) else {return;};
-        if !continuation.traps_pending||usize::from(continuation.next_index)<continuation.encounters.len() {return;}
-        continuation.traps_pending=false;
-        if continuation.retreated {return;}
-        let searching=matches!(continuation.activity.action,a2_protocol::Action::Explore);
-        let members=continuation.members.clone();let location=continuation.destination;
-        if searching {self.search_dungeon(&members,location,episode);} else {self.walk_into(&members,location,episode);}
     }
 
     /// Col found by a group, shared among them: the first takes what does not divide.

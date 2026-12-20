@@ -35,26 +35,17 @@ fn context(battle:&Battle<'_>) -> Ctx {
 }
 
 #[test]
-fn bounded_occurrences_and_restarts_preserve_the_complete_fight() {
+fn restarting_from_a_snapshot_at_every_choice_preserves_the_complete_fight() {
     let pack=pack();let setup=setup();
     let expected=Battle::new(&pack,&setup,crate::Recorder::Full).run(&mut crate::Doctrine::new(&pack));
     let mut battle=Battle::new(&pack,&setup,crate::Recorder::Full);
-    let before=battle.snapshot();
-    assert!(matches!(battle.advance_through(0,0),crate::engine::BoundedStep::Yield {..}));
-    assert_eq!(battle.snapshot(),before,"an exhausted budget consumes neither events nor time");
-    let mut horizon=0;
     let actual=loop {
-        horizon+=1;
-        match battle.advance_through(horizon,1) {
-            crate::engine::BoundedStep::Need(request)=>{
-                assert!(request.deadline_tick<=horizon);
+        match battle.advance() {
+            crate::Step::Need(request)=>{
                 let intent=crate::Decider::choose(&mut crate::Doctrine::new(&pack),&request.view);
                 battle.submit(request.actor,intent).unwrap();
             },
-            crate::engine::BoundedStep::Done(outcome)=>break outcome,
-            crate::engine::BoundedStep::Yield {next_tick,..}=>{
-                if let Some(tick)=next_tick {assert!(tick>=battle.now());}
-            },
+            crate::Step::Done(outcome)=>break outcome,
         }
         battle=Battle::try_restore(&pack,&battle.snapshot()).unwrap();
     };
@@ -155,24 +146,6 @@ fn equipment_that_cannot_be_worn_is_refused_naming_the_actor_the_piece_and_why()
     assert_eq!(refused(&|gear|gear.integrity=-3),"invalid equipment: actor 1 () carries armor (equipment 0) in slot 0 that has negative integrity -3");
     assert_eq!(refused(&|gear|gear.part=Some(PartId(1))),"invalid equipment: actor 1 () carries armor (equipment 0) in slot 0 that names part 1 of a body with 1");
     assert!(Battle::try_new(&pack,&setup(),crate::Recorder::Off).is_ok());
-}
-
-#[test]
-fn felt_world_stress_crosses_combat_nerve_once_without_scaling_again() {
-    let pack=pack();let mut setup=setup();
-    setup.combatants[0].nerve=Some(NerveSetup {armed:1,strain_share:500,reprieve_ticks:10,reprieve_remaining:0,levels:vec![NerveLevel {level:1,threshold:5,rearm_below:2,hold_permille:1000,entries:vec![NerveEntry {entry:0,mark:0,weight:1,held:true,effect:NerveEffect::Hold}]}]});
-    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
-    battle.apply_boundary(0,crate::engine::BoundaryEvent::FeltStress {actor:ActorId(0),delta:8}).unwrap();
-    assert_eq!(battle.state().actors[0].gauges[1].cur,8);
-    assert_eq!(battle.state().stress.iter().map(|line|line.delta).collect::<Vec<_>>(),vec![8]);
-    assert_eq!(battle.state().nerve_tests.len(),1);
-    battle=Battle::try_restore(&pack,&battle.snapshot()).unwrap();
-    battle.apply_boundary(0,crate::engine::BoundaryEvent::FeltStress {actor:ActorId(0),delta:1}).unwrap();
-    assert_eq!(battle.state().actors[0].gauges[1].cur,8,"a felt positive change respects the engine-owned reprieve");
-    battle.apply_boundary(0,crate::engine::BoundaryEvent::FeltStress {actor:ActorId(0),delta:-7}).unwrap();
-    assert_eq!(battle.state().actors[0].gauges[1].cur,1);
-    assert_eq!(battle.state().nerve_tests.len(),1);
-    assert_eq!(battle.state().actors[0].nerve.as_ref().unwrap().armed,1);
 }
 
 #[test]
@@ -961,7 +934,7 @@ fn a_ground_state_on_an_uncovered_band_takes_a_free_zone_identity_when_the_next_
     setup.arena=Arena {bands:2,zones:vec![ZoneDef {id:ZoneId(255),from:0,to:0,features:Vec::new(),states:Vec::new()}]};
     assert!(setup.validate(&pack).is_ok(),"the arena is a legitimate input");
     let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
-    battle.apply_boundary(0,crate::engine::BoundaryEvent::Ground {state:0,present:true}).unwrap();
+    for band in 0..battle.st.bands {battle.set_zone_state(band,0,true,battle.st.root);}
     let ids:Vec<_>=battle.state().zones.iter().map(|zone|zone.def.id).collect();
     assert_eq!(ids,[ZoneId(255),ZoneId(0)]);
 }
@@ -974,7 +947,7 @@ fn a_ground_state_fails_loudly_when_every_zone_identity_is_used_elsewhere() {
     assert!(setup.validate(&pack).is_ok(),"the arena is a legitimate input");
     let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
     let panic=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        battle.apply_boundary(0,crate::engine::BoundaryEvent::Ground {state:0,present:true}).unwrap();
+        for band in 0..battle.st.bands {battle.set_zone_state(band,0,true,battle.st.root);}
     })).expect_err("the uncovered band must not silently lose its requested ground state");
     let message=panic.downcast_ref::<String>().map(String::as_str)
         .or_else(||panic.downcast_ref::<&str>().copied());

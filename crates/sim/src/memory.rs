@@ -56,9 +56,7 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         continuations, company_work, presence, wanted_board: _, chartered, guild_deed_totals, episode_company, pending_wakes,
-        battle_snapshots: _, encounter_reads, active_encounters, live_episodes, episode_transitions, lifecycle_capture: _, live_encounters: _, battle_tick_millis: _,
         scheduler_minute: _, scheduler_decided: _, scheduler_watched, wallet_debits,
-        external_consent, encounter_owners, encounter_boundaries,
         crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
         standing, marriages, locations, bosses, floors, market, queue, chronicle: _, chronicle_keeping: _, services: _, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events,
@@ -73,16 +71,9 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + shared_header(&barrier.fallback_fields)+tree_backing(&barrier.fallback_fields)+barrier.fallback_fields.keys().map(string_backing).sum::<u64>()
         + shared_header(&barrier.execution.fame_holders)+tree_backing(&barrier.execution.fame_holders)+barrier.execution.fame_holders.values().map(crate::renown::HeldNames::backing).sum::<u64>()
         + continuations.backing()+continuations.iter().flatten().map(|continuation|continuation.backing()).sum::<u64>()
-        + shared_header(work) + shared_header(active_encounters) + shared_header(live_episodes) + shared_header(episode_transitions) + shared_header(encounter_boundaries) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + rows_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
-        + encounter_reads.backing()
-        + table(active_encounters, encounter_backing)
-        + table(live_episodes, |episode| activity_backing(&episode.activity) + vec_backing(&episode.members) + vec_backing(&episode.encounters)
-            + table(&episode.before, |before| vec_backing(&before.inventory) + vec_backing(&before.beliefs)))
-        + table(episode_transitions, |transition| match &transition.outcome {crate::lifecycle::EpisodeTransitionOutcome::Completed {evidence}=>outcome_backing(evidence),_=>0})
+        + shared_header(work) + shared_header(crimes) + shared_header(violence) + shared_header(moments) + shared_header(groups) + shared_header(items) + shared_header(parties) + shared_header(raids) + shared_header(standing) + shared_header(marriages) + shared_header(locations) + shared_header(bosses) + shared_header(floors) + shared_header(market) + shared_header(registries) + shared_header(wedding_events) + shared_header(fights) + rows_header(expeditions) + shared_header(told) + shared_header(outings) + shared_header(storylet_cooldowns) + shared_header(live_commitments) + shared_header(chartered) + shared_header(guild_deed_totals) + shared_header(presence) + shared_header(episode_company) + pending_wakes.backing() + shared_header(replay_checks) + shared_header(waiting_parties) + shared_header(combat_metrics) + shared_header(misinformation_metrics) + shared_header(waters) + shared_header(game) + shared_header(chests) + shared_header(batches) + shared_header(dwellings) + shared_header(taverns) + shared_header(apprenticeships) + shared_header(songs) + shared_header(traps) + shared_header(rooms) + shared_header(first_made) + shared_header(lots) + shared_header(garden) + shared_header(cook_offs) + shared_header(patronage) + shared_header(links)
         + table(scheduler_watched, |(_,turn)| turn.as_ref().map_or(0,turn_backing))
         + wallet_debits.backing()
-        + encounter_owners.backing() + vec_backing(encounter_boundaries)
-        + external_consent.backing() + external_consent.iter().map(|consent| consent.as_ref().map_or(0, |consent| vec_backing(&consent.activities) + vec_backing(&consent.commitments))).sum::<u64>()
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
         + table(&crimes.ledger,|crime|bundle_backing(&crime.goods)+vec_backing(&crime.witnesses)+vec_backing(&crime.recognised))
         + tree_backing(&crimes.attempted)+vec_backing(&crimes.accusations)+table(&crimes.postings,|posting|vec_backing(&posting.accusers))+vec_backing(&crimes.bribes)+vec_backing(&crimes.bounties)
@@ -192,26 +183,6 @@ fn content_allocation(content: &Content, battle: &a2_battle::BattlePack, telling
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
 }
 
-fn encounter_backing(encounter: &crate::encounters::ActiveEncounter) -> u64 {
-    let owned = match &encounter.owner {
-        crate::encounters::EncounterOwner::World(prepared) => vec_backing(&prepared.members)
-            + vec_backing(&prepared.party) + vec_backing(&prepared.outings)
-            + vec_backing(&prepared.levels) + vec_backing(&prepared.starting_hp)
-            + vec_backing(&prepared.frightened) + vec_backing(&prepared.origins)
-            + prepared.setup.heap_bytes(),
-        crate::encounters::EncounterOwner::Players(pending) => pending.battle.backing() + vec_backing(&pending.witnesses),
-    };
-    vec_backing(&encounter.participants) + vec_backing(&encounter.engine_snapshot)
-        + table(&encounter.choices, |(_,intent)| intent_backing(intent))
-        + vec_backing(&encounter.boundaries) + owned
-        + vec_backing(&encounter.nerve.last) + vec_backing(&encounter.nerve.causes) + vec_backing(&encounter.nerve.sources)
-        + encounter.boss.as_ref().map_or(0, |boss| vec_backing(&boss.prepared))
-}
-
-fn intent_backing(intent: &a2_battle::ActionIntent) -> u64 {
-    match &intent.targets { a2_battle::TargetSpec::Actors(actors) => vec_backing(actors), _ => 0 }
-}
-
 /// The live passive tuning observer's allocations beyond its wrapper stored inline
 /// in World. Includes the boxed buffer, tree nodes and every nested Vec capacity.
 /// Saved state omits this observer; attribute a saved run's memory before draining
@@ -221,9 +192,9 @@ pub fn observer_allocation_bound(world:&World)->u64 {
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
-    let crate::bridge::FightRecord {id: _, started: _, time: _, episode: _, encounter_index: _, location: _, raid: _, expedition: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, boundaries, rewards} = fight;
+    let crate::bridge::FightRecord {id: _, started: _, time: _, episode: _, encounter_index: _, location: _, raid: _, expedition: _, monster: _, count: _, boss: _, players, setup, result: _, events, significance: _, digest: _, choices, rewards} = fight;
     vec_backing(players) + setup.heap_bytes() + vec_backing(events) + vec_backing(choices)
-        + vec_backing(boundaries) + vec_backing(rewards) + rewards.iter().map(|reward|vec_backing(&reward.loot)).sum::<u64>()
+        + vec_backing(rewards) + rewards.iter().map(|reward|vec_backing(&reward.loot)).sum::<u64>()
 }
 
 fn misinformation_metrics_backing(metrics: &crate::state::MisinformationMetrics) -> u64 {
@@ -1155,30 +1126,6 @@ mod tests {
 
     fn world() -> World { World::new(&crate::tests::fixture(), &a2_battle::BattlePack::default(), 7) }
 
-    #[test]
-    fn live_continuation_counts_reserved_activity_and_encounter_storage() {
-        let mut world = world();
-        let before = state_allocation_bound(&world);
-        let mut causes = Vec::with_capacity(8);
-        causes.push(EventId(0));
-        world.live_episodes.push(crate::encounters::EpisodeContinuation {
-            activity: Activity {id:EpisodeId(0),action:Action::Hunt {hours:1},started:SimTime::ZERO,ends:SimTime(60),
-                attribution:EpisodeAttribution {wrong_belief_causes:causes,..Default::default()},expedition:None},
-            leader:PlayerId(0),members:Vec::with_capacity(4),origin:LocationId(0),destination:LocationId(0),
-            party:None,raid:None,encounters:Vec::with_capacity(12),next_index:0,wins:0,danger_total:0,
-            retreated:false,consumed_remedies:0,fighting_millis:0,before:Vec::new(),
-            finished_work:None,room_cursor:0,rooms_pending:false,
-            secondary_anchor:a2_base::SimInstant::ZERO,
-            trap_cursor:0,traps_pending:false,
-        });
-        let episode = &world.live_episodes[0];
-        let expected = world.live_episodes.capacity()*size_of::<crate::encounters::EpisodeContinuation>()
-            + episode.members.capacity()*size_of::<PlayerId>()
-            + episode.encounters.capacity()*size_of::<crate::encounters::ScheduledEncounter>()
-            + episode.activity.attribution.wrong_belief_causes.capacity()*size_of::<EventId>();
-        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-    }
-
     #[cfg(feature = "memory-audit")]
     #[test]
     fn audit_captures_growth_before_an_episode_replaces_its_old_outcome() {
@@ -1382,7 +1329,7 @@ mod tests {
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,
             players:Vec::with_capacity(2),setup:Setup { opening: None,seed:0,limits:Limits {max_events:1,max_ticks:1},arena:Arena::default(),sides:Vec::with_capacity(2),combatants,script:Vec::new()},
-            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),boundaries:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
+            result:crate::bridge::FightResult::Defeated,events:Vec::with_capacity(4),significance:1,digest:[0;32],choices:Vec::new(),rewards:vec![crate::bridge::FightReward {player:PlayerId(0),xp:20,col:15,loot:Vec::with_capacity(3)}]});
         let fight=&world.fights[0];let entered=&fight.setup.combatants[0];
         let expected=world.fights.capacity()*size_of::<crate::bridge::FightRecord>()+fight.players.capacity()*size_of::<PlayerId>()+fight.events.capacity()*size_of::<EventId>()
             +fight.rewards.capacity()*size_of::<crate::bridge::FightReward>()+fight.rewards.iter().map(|reward|reward.loot.capacity()*size_of::<crate::bridge::FightLoot>()).sum::<usize>()

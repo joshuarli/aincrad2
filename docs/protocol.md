@@ -32,8 +32,7 @@ ingress additionally rejects fields that Rust would discard during reserializati
 - The simulation has no timeouts; a harness may impose budgets.
 
 `World::advance_until_external` implements this and is the laboratory mode used by
-`worldlab play` and replay. Live hosting uses the session boundary in §9, which never
-stops the whole world for one answer.
+`worldlab play` and replay.
 
 ## 2. Observation
 
@@ -376,106 +375,7 @@ match, `worldlab verify` must pass on the saved run, and `worldlab trace` over t
 window must reproduce the submitted turns. `report.json` beside the transcript records
 the code and content fingerprints and the final hash.
 
-## 9. Live deterministic sessions
-
-`a2_runtime::GameSession` is the transport-free live controller boundary; its input,
-plan and outcome types are in `crates/protocol/src/session.rs`. A session
-settles each decision immediately from the latest admitted intention or standing
-behavior, so a disconnected controller cannot stop other actors, and actors keep
-independent opportunities. Hosting, pacing and persistence are outside it
-([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md), [architecture.md](architecture.md)).
-
-**Time.** Hosts call `advance_through(SimInstant, work_budget)` with a permitted
-simulation horizon. A work unit is an input, world event, world decision, encounter
-admission, occurrence or decision. Yielding never consumes simulation time, and wall
-clock or process outages grant no permission to advance. `SimInstant`
-is the fine instant of [architecture.md](architecture.md#1-time); world calendars and
-activity durations stay in integer minutes, and a retained encounter runs at the
-calibrated `battle_tick_millis`.
-
-Live observations carry exact `now: SimInstant`. Use it for deadlines; the displayed
-`Clock` starts at day 0, 18:00 and omits subminute precision.
-
-**Inputs.** A `NormalizedInput` records `at`, a strictly increasing ingress `order`, and
-`after`, the session's cumulative causal work ordinal assigned by authoritative ingress
-(clients never assign it; virtual scenarios may use `after: 0`, replays keep the
-recorded values). At an exact opportunity cutoff an input ordered before settlement can
-replace the intention and one admitted after cannot reopen it; client timestamps never
-break the tie. Inputs also check nested plan expiries before they are recorded.
-
-`SessionInput` carries game authority, never credentials: `take-control`,
-`revoke-control`, `set-plan`, `act` (a `Turn` for an opportunity) and `pause`. Authority
-generations increase on takeover and revocation, and every queued turn is rechecked at
-execution. `InputOutcome.stage` is `scheduled`, `applied`, `rejected` or `superseded`;
-`result` is `{"ok": null}` or `{"ok": TurnReport}` for success and `{"err": "reason"}`
-for rejection (capitalized tags are rejected; postcard indices are unchanged). Resolver
-failures stay in applied reports, and standing decisions and fallbacks are kept in the
-session's decision log.
-
-**Battle intentions.** An encounter opportunity binds its episode, index, generation,
-actor and readiness clock (`clock`, `clock_generation`, `ready_tick`). Its opening is
-the current session instant and its cutoff is the projected readiness instant.
-`Battle::upcoming_choice` builds choices from current subjective knowledge without
-executing future occurrences. A newly opened or immediately ready clock can still have
-no positive response window.
-
-Admission stores the canonical native intention in the runtime. At ordinary readiness,
-the encounter reducer applies intervening boundaries and attempts that intention.
-Only successful engine consumption produces `applied` and `immediate` evidence.
-Changed legality produces `refused` with `combat-fallback` and doctrine takes the
-choice. An invalidated clock or authority rejects the stale opportunity. Missing
-intentions also use doctrine, preserving combat timing and independent world progress.
-
-**Standing plans.** A `StandingPlan` has an expiry, permitted activity categories and
-destinations, exact permitted instant acts, named commitments, a cumulative spending
-limit, per-kind resource ceilings (kinds cannot repeat), a combat policy, a mode
-(`live-intervention`, `authorized-autonomy` over the same subjective observation, or
-`seek-safety` toward known safe places) and a positive wait or rest fallback. The
-structural bounds on each list are checked when the plan is set. A plan cannot be
-replaced once its actor is in committed combat, and a revocation never cancels a
-launched attack.
-
-Spending is bounded only where a precise resolver quote exists: shop purchases, purse
-contributions and bounties, supported free instant acts, waits, lodging, travel, hunting,
-exploration, foraging, stalking and boss or battle decisions. Anything else (bulk, estate
-and food purchases) is rejected before mutation. Resource use and sales draw down the
-same cumulative ceilings, live battles receive only the supplies still authorized, and
-failed instant acts consume none. A plan guarantees no survival: observations and
-autonomy stay subjective and affordability is checked at execution.
-
-A group leader needs a member's current activity authorization before starting travel
-or combat on that member's behalf; a boss attempt also needs their named raid-signup
-commitment. World admission reads a snapshotted permission projection which restore
-checks against the owning plans. Safe baseline behavior continues after authority or plan
-expiry.
-
-**Checkpoints.** A session checkpoint binds the world and all future causal state: fine
-instant, causal ordinal, controls, generations, plans and ceilings, opportunities, future
-inputs, queued intentions, encounter resource watermarks, pause state and retained input
-and decision logs. `GameSession::digest` hashes that whole root; `World::hash` alone
-cannot establish session replay identity. Its format is `SESSION_FORMAT` in
-`crates/runtime/src/lib.rs`; other formats are rejected before world decoding.
-
-Every retained encounter has a typed owner: a world episode or an agreed duel or
-assault. Both use the same engine snapshots, subjective choices, ceilings and one-time
-carryover settlement, and live player fights never install the global `Violence.pending`
-pause. An active engine owns its participants' combat stress and crossing tests; world
-events such as witnessing a death enter it as recorded, already-scaled boundaries at the
-current causal instant, and publication cursors keep terminal settlement from applying
-them twice. Owner bindings, pending boundaries and cursors are checkpointed, including
-callbacks while a frame is being published. Post-combat grief uses the ordinary nerve
-rules once the engine relinquishes ownership.
-
-## 10. Lifecycle events
-
-A `LifecycleEvent` links to its input by `normalized_order`, and its outcome is
-`started`, `completed`, `interrupted`, `immediate` or `refused`. Completion carries
-the originating actor's resolver evidence; it reveals no other participant's private
-gains. The session retains a ring of 4,096 lifecycle events. Actor-scoped history
-queries return at most 64 events and distinguish an unavailable history from a future
-cursor.
-
-## 11. One person's game (`worldlab game`)
+## 9. One person's game (`worldlab game`)
 
 `a2_runtime::play::Play` is the player contract: one person, an open decision, the choices
 it offers, and time that moves only when one is taken. It runs on the lockstep of §1, so

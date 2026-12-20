@@ -27,7 +27,6 @@ pub mod cognition_metrics;
 pub mod instrumentation;
 pub mod tuning_trace;
 pub mod decision_corpus;
-pub mod lifecycle;
 pub mod guilds;
 mod guild_admin;
 #[cfg(test)] mod guild_admin_tests;
@@ -49,7 +48,6 @@ mod observation;
 mod telling_words;
 mod verbs;
 mod combat;
-pub mod encounters;
 pub mod bridge;
 mod boss;
 mod floors;
@@ -66,7 +64,6 @@ pub mod sheet;
 pub mod life;
 pub use world::World;
 pub use state::*;
-pub use lifecycle::*;
 pub use sheet::Sheet;
 
 #[cfg(test)]

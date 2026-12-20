@@ -97,7 +97,7 @@ impl World {
             for member in members {if self.players[member.index()].is_alive()&&!matches!(self.players[member.index()].activity.as_ref().map(|activity|&activity.action),Some(Action::FightBoss)) {self.reschedule_group_episode(member);}}
         }
         if let Some(index)=self.content.floors.iter().position(|floor|floor.boss==Some(boss)) && let Some(above)=self.floors.get_mut(index+1) && above.opened.is_none() {above.opened=Some(Opening {at:self.time,by:Some(by)});}
-        if !self.live_encounters&&self.ends_run(boss) {self.finish(EndReason::FloorCleared {boss});}
+        if self.ends_run(boss) {self.finish(EndReason::FloorCleared {boss});}
     }
     /// A group has come to stand at `location`. If nobody had stood on its floor before,
     /// the first of them is who reached it, and the gates up to it open for everyone.

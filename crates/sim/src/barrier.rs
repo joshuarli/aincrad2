@@ -100,10 +100,6 @@ impl Rewrite for Shifted {
 /// shares one of these wrote nothing through it.
 struct SharedBase {
     work: Shared<crate::bridge::work::Work>,
-    active_encounters: Shared<Vec<crate::encounters::ActiveEncounter>>,
-    live_episodes: Shared<Vec<crate::encounters::EpisodeContinuation>>,
-    episode_transitions: Shared<Vec<crate::lifecycle::EpisodeTransition>>,
-    encounter_boundaries: Shared<Vec<crate::encounters::PendingBoundary>>,
     crimes: Shared<crate::crime::CrimeState>,
     violence: Shared<crate::violence::ViolenceState>,
     moments: Shared<Vec<crate::life::whimsy::MomentState>>,
@@ -149,8 +145,7 @@ struct SharedBase {
 impl SharedBase {
     fn of(world: &World) -> Self {
         Self {
-            work: world.work.clone(), active_encounters: world.active_encounters.clone(), live_episodes: world.live_episodes.clone(),
-            episode_transitions: world.episode_transitions.clone(), encounter_boundaries: world.encounter_boundaries.clone(),
+            work: world.work.clone(),
             crimes: world.crimes.clone(), violence: world.violence.clone(), moments: world.moments.clone(), groups: world.groups.clone(),
             items: world.items.clone(), parties: world.parties.clone(), raids: world.raids.clone(), standing: world.standing.clone(),
             marriages: world.marriages.clone(), locations: world.locations.clone(), bosses: world.bosses.clone(), floors: world.floors.clone(),
@@ -175,10 +170,6 @@ impl SharedBase {
             waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns,
             apprenticeships, songs, traps, rooms, first_made, lots, cook_offs, patronage);
         if !copy.garden.shares(&self.garden)&&copy.garden!=self.garden {changed.insert("garden");}
-        if copy.active_encounters != self.active_encounters { changed.insert("active_encounters"); }
-        if copy.live_episodes != self.live_episodes { changed.insert("live_episodes"); }
-        if copy.episode_transitions != self.episode_transitions { changed.insert("episode_transitions"); }
-        if copy.encounter_boundaries != self.encounter_boundaries { changed.insert("encounter_boundaries"); }
         changed
     }
 }
@@ -244,7 +235,7 @@ fn crew_job(job: CrewJob) -> CrewDone {
 /// A field a company's copy may change and the barrier may merge.
 fn mergeable(field: &'static str) -> bool {
     matches!(field,
-        "players" | "continuations" | "wallet_debits" | "external_consent" | "encounter_owners" | "fame_totals" | "fame_days"
+        "players" | "continuations" | "wallet_debits" | "fame_totals" | "fame_days"
         | "fame_start_days" | "goal_events" | "career_events" | "tallies" | "ledger" | "money_sources" | "money_sinks"
         | "combat_metrics" | "misinformation_metrics" | "chronicle" | "services" | "propagation" | "queue" | "decision_queue"
         | "next_episode" | "fight_count" | "expedition_count" | "seq" | "items" | "lots" | "fights" | "expeditions" | "told"
@@ -254,7 +245,7 @@ fn mergeable(field: &'static str) -> bool {
 fn changed_fields(base: &MinuteBase, copy: &World) -> BTreeSet<&'static str> {
     let mut changed = base.shared.changed(copy);
     macro_rules! people { ($($field:ident),* $(,)?) => { $(if !copy.$field.written().is_empty() { changed.insert(stringify!($field)); })* } }
-    people!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+    people!(players, continuations, wallet_debits, fame_totals, fame_days, fame_start_days, goal_events, career_events);
     if !copy.chronicle.recorded().is_empty() { changed.insert("chronicle"); }
     if !copy.services.recorded().is_empty() { changed.insert("services"); }
     if copy.propagation.len() != base.propagation_len { changed.insert("propagation"); }
@@ -291,7 +282,6 @@ impl World {
             return Err("barrier mode has no external controllers; every person decides for themself".into());
         }
         if self.trace_player.is_some() || !self.traced.is_empty() { return Err("barrier mode does not trace decisions".into()); }
-        if self.live_encounters { return Err("barrier mode does not run live encounters".into()); }
         if self.tuning_trace.is_some() { return Err("barrier mode does not keep tuning traces".into()); }
         self.barrier.mode = RunMode::Barrier;
         self.barrier.execution.workers = workers;
@@ -520,7 +510,7 @@ impl World {
 
     fn absorb_company(&mut self, base: &MinuteBase, copy: &mut World, changed: &BTreeSet<&'static str>, company: &mut CompanyWork) -> Result<(), &'static str> {
         macro_rules! conflicts { ($($field:ident),* $(,)?) => { $(if copy.$field.conflicts(&self.$field) { return Err(stringify!($field)); })* } }
-        conflicts!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        conflicts!(players, continuations, wallet_debits, fame_totals, fame_days, fame_start_days, goal_events, career_events);
         let tallies = copy.tallies.tracked_delta(&base.tallies).map_err(|_| "tallies")?;
         let ledger = copy.ledger.delta(&base.ledger).map_err(|_| "ledger")?;
         let money_sources = copy.money_sources.checked_sub(base.money_sources).ok_or("money_sources")?;
@@ -619,7 +609,7 @@ impl World {
             self.presence.reflect(before, after);
         }
         macro_rules! absorb { ($($field:ident),* $(,)?) => { $(let written=copy.$field.take_written();self.$field.absorb(written).expect("company conflicts were checked");)* } }
-        absorb!(players, continuations, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        absorb!(players, continuations, wallet_debits, fame_totals, fame_days, fame_start_days, goal_events, career_events);
         for (index,party) in parties {self.parties[index]=party;}
         for (index,location) in locations {self.locations[index]=location;}
         for (index,water) in waters {self.waters[index]=water;}
@@ -866,9 +856,8 @@ mod census {
 
     macro_rules! world_fields {
         ($callback:ident!($($head:tt)*)) => { $callback!($($head)*
-            continuations, company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture,
-            live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
-            external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp,
+            continuations, company_work, work, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits,
+            crimes, violence, moments, seed, content_fp, battle_fp,
             time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue,
             chronicle, chronicle_keeping, services, registries, fame_totals, fame_days, fame_start_days, goal_events,
             career_events, wedding_events, fights, fight_count, expeditions, expedition_count, told, outings, propagation,
@@ -960,7 +949,7 @@ mod census {
 
     fn detached(mut copy: World) -> World {
         macro_rules! own { ($($field:ident),*) => { $(copy.$field = copy.$field.iter().cloned().collect();)* } }
-        own!(continuations, players, wallet_debits, external_consent, encounter_owners, fame_totals, fame_days, fame_start_days, goal_events, career_events);
+        own!(continuations, players, wallet_debits, fame_totals, fame_days, fame_start_days, goal_events, career_events);
         copy.chronicle = copy.chronicle.detached();
         copy.queue = copy.queue.iter().map(|(due, event)| (*due, event.clone())).collect();
         copy.services = copy.services.detached();
@@ -1205,7 +1194,7 @@ mod tests {
         for id in 0..3 {
             world.fights.push(crate::bridge::FightRecord {id:FightId(id),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,players:Vec::new(),
                 setup:a2_battle::Setup {opening:None,seed:0,limits:a2_battle::Limits {max_events:1,max_ticks:1},arena:a2_battle::Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new()},
-                result:crate::bridge::FightResult::Defeated,events:Vec::new(),significance:1,digest:[0;32],choices:Vec::new(),boundaries:Vec::new(),rewards:Vec::new()});
+                result:crate::bridge::FightResult::Defeated,events:Vec::new(),significance:1,digest:[0;32],choices:Vec::new(),rewards:Vec::new()});
         }
         world.fight_count=3;
         let mut updating=world.company_copy_for(PlayerId(1));
