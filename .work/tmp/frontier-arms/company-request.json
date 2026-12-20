@@ -1,0 +1,19 @@
+{
+  "digest": "a98678337d90f5b1d4098da5f8189602097daa4c2b8ab2e0c336e3cf60fc7e0f",
+  "resolved": {
+    "barrier": false,
+    "day_cap": 90,
+    "format": 1,
+    "metrics": "full",
+    "profile_digest": null,
+    "release_id": "116da16437622868539ba7fdf47d48ccfcb32bb82c992ec9d19d469d6de3af4d",
+    "requested_workers": 3,
+    "runtime_binary_digest": "757d0553b4dd6fccb4c141da30cbf6d9edfeada43ad1334335129ebe39197b62",
+    "seal_after_days": 2,
+    "seeds": [
+      "3",
+      "4",
+      "5"
+    ]
+  }
+}

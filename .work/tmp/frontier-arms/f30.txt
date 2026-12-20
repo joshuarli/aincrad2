@@ -1,0 +1,2653 @@
+{
+  "time": 73385,
+  "learner": 1395,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73448,
+  "learner": 1403,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73455,
+  "learner": 5085,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73486,
+  "learner": 4915,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73491,
+  "learner": 2408,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73500,
+  "learner": 2260,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73500,
+  "learner": 895,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73500,
+  "learner": 2230,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73500,
+  "learner": 5257,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73505,
+  "learner": 6484,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73506,
+  "learner": 3405,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73520,
+  "learner": 3536,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73520,
+  "learner": 2811,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73540,
+  "learner": 5351,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73550,
+  "learner": 428,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73575,
+  "learner": 467,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73585,
+  "learner": 4763,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73620,
+  "learner": 4924,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73625,
+  "learner": 504,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73635,
+  "learner": 983,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73640,
+  "learner": 497,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73650,
+  "learner": 6626,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73666,
+  "learner": 1036,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73685,
+  "learner": 1250,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73720,
+  "learner": 2949,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73745,
+  "learner": 6588,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73750,
+  "learner": 2857,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73751,
+  "learner": 2841,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73751,
+  "learner": 8274,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73811,
+  "learner": 8591,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73827,
+  "learner": 2418,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73840,
+  "learner": 4201,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73850,
+  "learner": 3220,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73850,
+  "learner": 1279,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73850,
+  "learner": 7728,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73852,
+  "learner": 580,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73860,
+  "learner": 7827,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73860,
+  "learner": 2071,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73865,
+  "learner": 6705,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73880,
+  "learner": 2762,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73880,
+  "learner": 7846,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73905,
+  "learner": 5377,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73925,
+  "learner": 2538,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 73961,
+  "learner": 7658,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74026,
+  "learner": 4892,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74026,
+  "learner": 5177,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74030,
+  "learner": 8160,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74061,
+  "learner": 1271,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74061,
+  "learner": 2249,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74100,
+  "learner": 6298,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74100,
+  "learner": 7678,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74100,
+  "learner": 8991,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74100,
+  "learner": 964,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74101,
+  "learner": 947,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74105,
+  "learner": 8260,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74110,
+  "learner": 928,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74110,
+  "learner": 9693,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74115,
+  "learner": 2322,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74116,
+  "learner": 164,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74130,
+  "learner": 5809,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74139,
+  "learner": 3396,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74151,
+  "learner": 8818,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74151,
+  "learner": 1157,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74176,
+  "learner": 2106,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74265,
+  "learner": 5087,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74265,
+  "learner": 8857,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74273,
+  "learner": 3304,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74286,
+  "learner": 2938,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74309,
+  "learner": 3139,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74350,
+  "learner": 2261,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74386,
+  "learner": 391,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74483,
+  "learner": 9401,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74501,
+  "learner": 579,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74501,
+  "learner": 781,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74626,
+  "learner": 5549,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74661,
+  "learner": 3434,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74661,
+  "learner": 1783,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74742,
+  "learner": 6429,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74805,
+  "learner": 588,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74902,
+  "learner": 5009,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74933,
+  "learner": 8676,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74947,
+  "learner": 243,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74975,
+  "learner": 4327,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 74986,
+  "learner": 6941,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75059,
+  "learner": 7049,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75338,
+  "learner": 5698,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75353,
+  "learner": 1739,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75385,
+  "learner": 9660,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75430,
+  "learner": 6607,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75446,
+  "learner": 5219,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75515,
+  "learner": 2717,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75550,
+  "learner": 6532,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75695,
+  "learner": 1618,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75706,
+  "learner": 2781,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 75779,
+  "learner": 3879,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76050,
+  "learner": 5117,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76147,
+  "learner": 9873,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76205,
+  "learner": 297,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 430,
+  "source": {
+    "Told": 6298
+  },
+  "hops": 1
+}
+{
+  "time": 76205,
+  "learner": 468,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 489,
+  "source": {
+    "Told": 6298
+  },
+  "hops": 1
+}
+{
+  "time": 76205,
+  "learner": 9603,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6298
+  },
+  "hops": 1
+}
+{
+  "time": 76233,
+  "learner": 297,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76298,
+  "learner": 4417,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76329,
+  "learner": 2927,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76380,
+  "learner": 468,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76380,
+  "learner": 8062,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 469,
+  "source": {
+    "Told": 6298
+  },
+  "hops": 1
+}
+{
+  "time": 76556,
+  "learner": 9603,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 76623,
+  "learner": 9501,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 77800,
+  "learner": 634,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 504,
+  "source": {
+    "Told": 497
+  },
+  "hops": 1
+}
+{
+  "time": 77800,
+  "learner": 3797,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 497
+  },
+  "hops": 1
+}
+{
+  "time": 77800,
+  "learner": 8224,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 497
+  },
+  "hops": 1
+}
+{
+  "time": 79240,
+  "learner": 4564,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 486,
+  "source": {
+    "Told": 164
+  },
+  "hops": 1
+}
+{
+  "time": 79380,
+  "learner": 4433,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 316,
+  "source": {
+    "Told": 634
+  },
+  "hops": 2
+}
+{
+  "time": 79411,
+  "learner": 4433,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 8857
+  },
+  "hops": 1
+}
+{
+  "time": 79960,
+  "learner": 1785,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 164
+  },
+  "hops": 1
+}
+{
+  "time": 79971,
+  "learner": 634,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 497
+  },
+  "hops": 1
+}
+{
+  "time": 79971,
+  "learner": 4564,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 164
+  },
+  "hops": 1
+}
+{
+  "time": 80331,
+  "learner": 4433,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 588
+  },
+  "hops": 1
+}
+{
+  "time": 82720,
+  "learner": 3184,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 544,
+  "source": {
+    "Told": 6484
+  },
+  "hops": 1
+}
+{
+  "time": 84235,
+  "learner": 1647,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 291,
+  "source": {
+    "Told": 3184
+  },
+  "hops": 2
+}
+{
+  "time": 85025,
+  "learner": 3184,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6484
+  },
+  "hops": 1
+}
+{
+  "time": 85122,
+  "learner": 3184,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 5009
+  },
+  "hops": 1
+}
+{
+  "time": 85225,
+  "learner": 3184,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 85350,
+  "learner": 3184,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 85777,
+  "learner": 4605,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 3184
+  },
+  "hops": 2
+}
+{
+  "time": 85777,
+  "learner": 1647,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 338,
+  "source": {
+    "Told": 3184
+  },
+  "hops": 2
+}
+{
+  "time": 85857,
+  "learner": 4605,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 5009
+  },
+  "hops": 1
+}
+{
+  "time": 87195,
+  "learner": 9162,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 88015,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6941
+  },
+  "hops": 1
+}
+{
+  "time": 88015,
+  "learner": 1523,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6941
+  },
+  "hops": 1
+}
+{
+  "time": 88015,
+  "learner": 8041,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6941
+  },
+  "hops": 1
+}
+{
+  "time": 88420,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 473,
+  "source": {
+    "Told": 6941
+  },
+  "hops": 1
+}
+{
+  "time": 88810,
+  "learner": 4605,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 88821,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 6941
+  },
+  "hops": 1
+}
+{
+  "time": 89170,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 89170,
+  "learner": 1523,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 89170,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 89170,
+  "learner": 8041,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 4915
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 1523,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 4605,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 8041,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 89550,
+  "learner": 1207,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 828,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 90675,
+  "learner": 868,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 391,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 90720,
+  "learner": 3867,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 91071,
+  "learner": 376,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 3797
+  },
+  "hops": 2
+}
+{
+  "time": 91071,
+  "learner": 868,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 91080,
+  "learner": 376,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 91080,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 91080,
+  "learner": 8041,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 91791,
+  "learner": 5074,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 240,
+  "source": {
+    "Told": 3797
+  },
+  "hops": 2
+}
+{
+  "time": 91910,
+  "learner": 5074,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 3184
+  },
+  "hops": 2
+}
+{
+  "time": 91950,
+  "learner": 5074,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 8676
+  },
+  "hops": 1
+}
+{
+  "time": 92522,
+  "learner": 868,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 92522,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 92522,
+  "learner": 5074,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 92882,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 92886,
+  "learner": 9520,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 563,
+  "source": {
+    "Told": 5117
+  },
+  "hops": 1
+}
+{
+  "time": 93246,
+  "learner": 1261,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 5117
+  },
+  "hops": 1
+}
+{
+  "time": 93602,
+  "learner": 1261,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 93632,
+  "learner": 868,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 93632,
+  "learner": 875,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 93632,
+  "learner": 1261,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 93632,
+  "learner": 5074,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 94270,
+  "learner": 1658,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 257,
+  "source": {
+    "Told": 1261
+  },
+  "hops": 2
+}
+{
+  "time": 94320,
+  "learner": 1658,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 94352,
+  "learner": 1523,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 94352,
+  "learner": 1523,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 94352,
+  "learner": 8041,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 94475,
+  "learner": 1246,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 567,
+  "source": {
+    "Told": 868
+  },
+  "hops": 2
+}
+{
+  "time": 94475,
+  "learner": 5645,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 438,
+  "source": {
+    "Told": 868
+  },
+  "hops": 2
+}
+{
+  "time": 95070,
+  "learner": 376,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 95070,
+  "learner": 1658,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 95070,
+  "learner": 9804,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 95332,
+  "learner": 376,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 95332,
+  "learner": 1658,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 95332,
+  "learner": 4072,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2106
+  },
+  "hops": 1
+}
+{
+  "time": 96840,
+  "learner": 7907,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 393,
+  "source": {
+    "Told": 2538
+  },
+  "hops": 1
+}
+{
+  "time": 100116,
+  "learner": 1374,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 299,
+  "source": {
+    "Told": 868
+  },
+  "hops": 2
+}
+{
+  "time": 100170,
+  "learner": 1374,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 5219
+  },
+  "hops": 1
+}
+{
+  "time": 101825,
+  "learner": 1699,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 3797
+  },
+  "hops": 2
+}
+{
+  "time": 101880,
+  "learner": 1699,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 3536
+  },
+  "hops": 1
+}
+{
+  "time": 103320,
+  "learner": 1374,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 3536
+  },
+  "hops": 1
+}
+{
+  "time": 103580,
+  "learner": 1699,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 103580,
+  "learner": 6499,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 396,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 103740,
+  "learner": 6499,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 739,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 103770,
+  "learner": 1374,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 630,
+  "source": {
+    "Told": 2762
+  },
+  "hops": 1
+}
+{
+  "time": 104355,
+  "learner": 348,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}
+{
+  "time": 110200,
+  "learner": 6499,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 739,
+  "source": {
+    "Told": 2260
+  },
+  "hops": 1
+}
+{
+  "time": 116022,
+  "learner": 8387,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 530,
+  "source": {
+    "Told": 6499
+  },
+  "hops": 2
+}
+{
+  "time": 116520,
+  "learner": 3466,
+  "key": {
+    "kind": 26,
+    "a": 30,
+    "b": 0
+  },
+  "value": 1,
+  "confidence": 1000,
+  "source": "Observed",
+  "hops": 0
+}

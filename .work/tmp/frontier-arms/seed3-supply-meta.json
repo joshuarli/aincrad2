@@ -1,0 +1,195 @@
+{
+  "run_mode": "serial",
+  "format": 31,
+  "seed": 3,
+  "content_fingerprint": "7ae934a21d947d4150c188e36a3106d74aa49a61463ed03d3ab515c7aab50ef5",
+  "battle_fingerprint": "0173d4e62f4cabc5fbbb630552b8301d7e3ae97ab9ab8793927092b8c0e52084",
+  "code": "950dec9931913dcdb83084e0ed8acc03b7ab465bd4a4a2318ff426f601e6e97f",
+  "players": 10000,
+  "day_cap": 90,
+  "end_reason": "Stalled",
+  "final_hash": "a6e442cd9dc0972f2259e898a5dd96bf61ef64774e7447ac3275c30b171752b5",
+  "elapsed_micros": 1036402693,
+  "floors": [
+    {
+      "floor": 1,
+      "boss": "Illfang the Kobold Lord",
+      "minute": 3590,
+      "day": 3,
+      "hash": "40469569677bcf8253ae075c2ed7cd22d809a5ddae6877999b5d8c5a54249f53",
+      "checkpoint": "e76b7820c1de0ee8466f5b940258dc46fceea1dc64e654f48653374b4ae315af"
+    },
+    {
+      "floor": 2,
+      "boss": "Asterius The Taurus King",
+      "minute": 8580,
+      "day": 6,
+      "hash": "cc8b4a89be9da2cc5f8b161867c93a69d068a6b6766abe7c42eedc37a8638177",
+      "checkpoint": "aa093cd6ccb1d7b298f5200c85a79e7a2ba8c622ad2958a285f3fe548f01ef63"
+    },
+    {
+      "floor": 3,
+      "boss": "Nerius The Evil Treant",
+      "minute": 11908,
+      "day": 9,
+      "hash": "2356375ed017a9ab1057b99c9a0fd37337dea503eed1c3e91438c68f2039ee7b",
+      "checkpoint": "ee5eb1d3703a35363522a6715ff96c13ebdb1618709f369f88462607cf4b1209"
+    },
+    {
+      "floor": 4,
+      "boss": "Wythege The Hippocampus",
+      "minute": 16463,
+      "day": 12,
+      "hash": "1a44d977bc74a19cd2743de43d8eed77fc7aa6ba3d260bd6bd4bff3cdd06a57f",
+      "checkpoint": "8cb28d4f47941d1e05108a242a9a1db78bb220402066dc422075854dae108ef7"
+    },
+    {
+      "floor": 5,
+      "boss": "Fuscus The Vacant Colossus",
+      "minute": 20675,
+      "day": 15,
+      "hash": "2c49d612c740d09c55f2c6f749042fa81e589a158ed17764e7a8d584e6b1820b",
+      "checkpoint": "a3560fa529702bae4e3f6e13fdecc44f3eae393b11e2771c6cf8719e103db8be"
+    },
+    {
+      "floor": 6,
+      "boss": "The Irrational Cube",
+      "minute": 26135,
+      "day": 18,
+      "hash": "85f31f756b4015dc5e1bc0df7e4384f49200dc4cbeb2f4a3cb2a3902bafe74ea",
+      "checkpoint": "e9e2d61d8b1253b1da1633a00a14cb507b415610e1442cb65ff037596b8e367e"
+    },
+    {
+      "floor": 7,
+      "boss": "Aghiera The Igneous Wyrm",
+      "minute": 31470,
+      "day": 22,
+      "hash": "ad0d00cb75d36e6cb20d61cb11c3ad5b087ae569f86ea5790412b769e7740a41",
+      "checkpoint": "3638d0bcb454acea01e77ab4d9f249fef1cb13c2f0f78b6179b038c4eb2e56aa"
+    },
+    {
+      "floor": 8,
+      "boss": "Orun The Canopy King",
+      "minute": 36225,
+      "day": 25,
+      "hash": "dcaeb74a9a5eb6e5154e07a554f7817d5236f1d61a2e6688195148d27eb6f7f5",
+      "checkpoint": "cbf0d8c3e0f76fb218a25270a3850a071401cc0391a320e8fd40fee8ea541241"
+    },
+    {
+      "floor": 9,
+      "boss": "Varang The Black Wyvern",
+      "minute": 41713,
+      "day": 29,
+      "hash": "ffc1b194c13cf935aa5f18a2323b22bfc0edeef7a96f4a149631ff62173310d7",
+      "checkpoint": "607c26bd7e604d05201b72fc66278df664f9c5ecea63f80870d2032853009434"
+    },
+    {
+      "floor": 10,
+      "boss": "Kagachi The Samurai Lord",
+      "minute": 45095,
+      "day": 32,
+      "hash": "3cbe2d990722d62facdcfb43145fd9933aed6596bc7235a8b695cdf5832fe7d2",
+      "checkpoint": "38c4024dbccec182cb2da96203f442c1a343a383ec08ab83949cc05cb4f8bac4"
+    },
+    {
+      "floor": 11,
+      "boss": "Gorley's Reeve",
+      "minute": 52010,
+      "day": 36,
+      "hash": "2af9c5f7dba14b5d0b9054bb5e7ef64aef4e2318755eb475423c4e9165965cd0",
+      "checkpoint": "db26c1ff57a923b7bad1397243ffe79cdc26da4e798ac702751abdd472aef281"
+    },
+    {
+      "floor": 12,
+      "boss": "The Hall Hob",
+      "minute": 57490,
+      "day": 40,
+      "hash": "97f26e313bb66c87c192b068bfd18b3dba1b9655fc4d10636ae709dd66f4998b",
+      "checkpoint": "702ec6c00e95fcde4ed04d286c689a39df7ab0d6d397f88c5100566657ec8949"
+    },
+    {
+      "floor": 13,
+      "boss": "The Roost Mother",
+      "minute": 61230,
+      "day": 43,
+      "hash": "51cf41e74714ddedf729dad62b56d3eeee4d161d34132ad4d7700f08129be1af",
+      "checkpoint": "c5ff781796a2a3c13abfed5dc64e59bb538548a068d30d0f568d2c4567aba384"
+    },
+    {
+      "floor": 14,
+      "boss": "The Great Sundew",
+      "minute": 64875,
+      "day": 45,
+      "hash": "dc4aac83f57972bf020b55728c2d8164b1075e81b8d012ae46f0ceea340d67df",
+      "checkpoint": "923a7eba101247a54970bd2a5a38ad75b692635368f804381b1f5a5ab30313d6"
+    },
+    {
+      "floor": 15,
+      "boss": "The Old Adder",
+      "minute": 70775,
+      "day": 49,
+      "hash": "5ab4b16723ca60510469cf94ef2c61d22131fb6c1688a2c0d4f0509f0c2cc1e5",
+      "checkpoint": "ba5e979fab0a938f51760109c3574d9a437b78e01dd938bcc02c34923d11e360"
+    },
+    {
+      "floor": 16,
+      "boss": "Pargeter's Scarecrow",
+      "minute": 76675,
+      "day": 53,
+      "hash": "66ba5d844d8705ce9999b5c79c87ecab3f039cb5f3005dd6c8fc7f3d4e50769c",
+      "checkpoint": "7aba225d2a839d7937a7654f86cebb3f3fd2621f43eefa848618a42ac18affe6"
+    },
+    {
+      "floor": 17,
+      "boss": "The Flowstone Beetle",
+      "minute": 82740,
+      "day": 58,
+      "hash": "1e25fd957f96b334f34a484f67a22218921ae731dd5670b304675d4f54f773cc",
+      "checkpoint": "95e4810b0ccd87b7599ffa709e645b7173f795b55fdae50f2c5edea2cde95620"
+    },
+    {
+      "floor": 18,
+      "boss": "Noon Monitor",
+      "minute": 89976,
+      "day": 63,
+      "hash": "c02c2b3b5da0e8183a1ecab7f390fefe42edd40c6d43b80ea12616362338ea5c",
+      "checkpoint": "a30572370c2e72dc50b84cb717764099593f8b4f43bbd6163b5580e41a46dc28"
+    },
+    {
+      "floor": 19,
+      "boss": "The Collier",
+      "minute": 104385,
+      "day": 73,
+      "hash": "fd8be17cc34cc1b9015f2c512e7adcf7c8591985adcdf871b78a7ae9f04f6ec0",
+      "checkpoint": "a033bfb0d80cebcbd9611d7ebaef8f946b74e36f62c7484fd8081e73c8c604ee"
+    }
+  ],
+  "release": {
+    "format": 1,
+    "release_id": "ad778e7af39acd745db62c7dbc24a954ff001936f69489138f6039ba8fed5ecc",
+    "manifest_digest": "1cff74c551652323788ee08e4e855ee2df77955aa681eaf236110ee76c45b03b",
+    "manifest_format": 1,
+    "execution": {
+      "engine": {
+        "engine_contract_version": 1,
+        "semantics_source_id": "11282c6972042d7e136a5645106fe3adab504fb3096d7013ae3d5de29a605fee",
+        "required_causal_features": [],
+        "supported_time_contract": "checked-u32-minutes-subminute-millis-v2"
+      },
+      "executable_digest": "950dec9931913dcdb83084e0ed8acc03b7ab465bd4a4a2318ff426f601e6e97f",
+      "target": "aarch64-apple-darwin",
+      "toolchain": "rustc 1.102.0-nightly (5b7b37aef 2026-11-08)",
+      "profile": "release",
+      "features": [
+        "authoring"
+      ]
+    },
+    "scenario": {
+      "run_mode": "serial",
+      "seed": 3,
+      "day_cap": 90,
+      "external_players": [],
+      "profile": null
+    }
+  }
+}

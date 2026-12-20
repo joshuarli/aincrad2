@@ -1,0 +1,158 @@
+Saved state at day 85 18:00 (minute 122400)
+Frontier: floor 21, The Lodge Mother (field boss) at The Held Water
+Requested preparation: 1 people of level 23 or above (raid-min-size=1, raid-min-level=23).
+First shortfall: ready people with the clear-boss goal — 0 available, 1 needed.
+Current preparation and retained milestones:
+  living people: 8872 / 1 met
+  people on the floor: 7 / 1 met
+  people at the requested level: 4 / 1 met
+  ready people with the clear-boss goal: 0 / 1 short
+  raid calls: 0 / 1 short
+  signers on the last call: 0 / 1 short
+  attendance met on the last call: 0 / 1 short
+  companies mustered: 0 / 1 short
+  living people at the boss place now: 0 / 1 short
+  boss attempts: 0 / 1 short
+  boss wins: 0 / 1 short
+  Among the people at the requested level on this floor: 0 have no activity, pending obligation or raid; 0 know a usable route to the boss place; 2 have injuries or less than full HP.
+  People at the requested level elsewhere: 1 on floor 20.
+Living people by level (level 17 or above, the ask less 6): 27.
+  By career: 16 frontliner, 1 medic, 10 scout.
+  All the living by career: 1083 angler (median level 2), 309 brewer (median level 3), 688 broker (median level 8), 133 carpenter (median level 2), 96 cook (median level 3), 1179 frontliner (median level 8), 1191 hunter (median level 5), 140 medic (median level 4), 1496 merchant (median level 3), 509 scout (median level 10), 460 smith (median level 4), 437 stalker (median level 2), 21 tailor (median level 4), 1130 townie (median level 3).
+  Waiting, by the plan they hold: 762 keep-a-stall, 693 hunt-and-sell, 481 party-hunt, 447 fish-the-best-water, 444 explore-frontier, 400 safe-tavern, 378 no plan, 309 tavern-company, 269 find-better-water, 257 safe-hunt.
+  No route to ground to train on: Dale [13], level 3, at Sazanka on floor 10, to Sunken Chapel on floor 4.
+  No route to ground to train on: Issin [17], level 4, at Sazanka on floor 10, to Sunken Chapel on floor 4.
+  No route to ground to train on: Yulier [32], level 7, at Colossus Labyrinth on floor 5, to Horned Gallery on floor 2.
+  No route to ground to train on: Hiroshi Kubo [42], level 5, at Rixio on floor 7, to South Pasture on floor 2.
+  No route to ground to train on: Tetsuo Yano [247], level 4, at Burrow Depths on floor 1, to Town Watch Beat on floor 1.
+  No route to ground to train on: Akari Narita [257], level 1, at Urbus on floor 2, to West Field on floor 1.
+  No route to ground to train on: Minato Yamada [396], level 5, at Frieven on floor 8, to Burrow Depths on floor 1.
+  No route to ground to train on: Riku Hashimoto [442], level 3, at Rixio on floor 7, to West Field on floor 1.
+  Goals held, angler: 11 with 0, 47 with 1, 1025 with 2.
+  Goals held, brewer: 9 with 0, 77 with 1, 223 with 2.
+  Goals held, broker: 11 with 0, 25 with 1, 40 with 2, 612 with 3.
+  Goals held, carpenter: 3 with 0, 7 with 1, 123 with 2.
+  Goals held, cook: 5 with 1, 11 with 2, 80 with 3.
+  Goals held, frontliner: 22 with 0, 42 with 1, 112 with 2, 1003 with 3.
+  Goals held, hunter: 118 with 0, 417 with 1, 656 with 2.
+  Goals held, medic: 3 with 0, 7 with 1, 38 with 2, 92 with 3.
+  Goals held, merchant: 94 with 0, 170 with 1, 1232 with 2.
+  Goals held, scout: 27 with 0, 26 with 1, 456 with 2.
+  Goals held, smith: 7 with 0, 7 with 1, 89 with 2, 357 with 3.
+  Goals held, stalker: 1 with 0, 12 with 1, 424 with 2.
+  Goals held, tailor: 5 with 1, 16 with 2.
+  Goals held, townie: 13 with 0, 35 with 1, 108 with 2, 974 with 3.
+  With no plan though ground to train on is open to them (292; goals held: 283 with 0, 7 with 1, 1 with 2, 1 with 3):
+  Rosalia [22]: level 4, floor 4, at Rovia, make, party 259987; merchant, goals , plan no plan; holds floor 20 boss to ask 22
+  Chika Yokoyama [515]: level 9, floor 6, at Stachion, rest, party 260131; broker, goals , plan no plan; holds floor 20 boss to ask 22
+  Emiko Ueno [1325]: level 11, floor 10, at Sazanka, wait; scout, goals , plan no plan; holds floor 20 boss to ask 22
+  Aoi Sakamoto [2652]: level 4, floor 2, at Urbus, wait; hunter, goals , plan no plan; holds floor 20 boss to ask 22
+  Yui Ueda [3888]: level 6, floor 2, at South Pasture, wait, party 258855; hunter, goals , plan no plan; holds floor 20 boss to ask 22
+  Yuka Oshima [5376]: level 7, floor 5, at Shiyaya, rest, party 260276; scout, goals , plan no plan; holds floor 20 boss to ask 22
+  Tomoya Okada [7240]: level 6, floor 1, at Town of Beginnings, wait; hunter, goals , plan no plan; holds floor 20 boss to ask 22
+  Sora Okabe [9409]: level 9, floor 6, at Stachion, wait, party 73599; frontliner, goals , plan no plan; holds floor 20 boss to ask 22
+  With no plan, the furthest their search for ground to train on got: 103 NoRoute, 58 NothingPays, 292 Open, 23 TooDangerous, 1 WorkedOutToday.
+  With no plan, by floor (people, mean level): floor 1 142 at 4, floor 2 68 at 4, floor 3 32 at 4, floor 4 51 at 4, floor 5 33 at 5, floor 6 29 at 5, floor 7 35 at 5, floor 8 14 at 5, floor 9 12 at 7, floor 10 14 at 6, floor 11 20 at 3, floor 12 4 at 4, floor 13 8 at 4, floor 14 2 at 5, floor 15 3 at 19, floor 19 1 at 6, floor 20 9 at 5.
+  Doing now, angler: 842 wait, 146 make, 66 fish, 18 relax, 5 idle, 3 resttoheal.
+  Doing now, brewer: 225 wait, 25 fish, 19 rest, 16 make, 8 hunt, 8 relax.
+  Doing now, broker: 373 wait, 141 resttoheal, 52 make, 48 travel, 22 rest, 21 relax.
+  Doing now, carpenter: 112 wait, 7 make, 5 relax, 4 travel, 3 fish, 1 idle.
+  Doing now, cook: 76 wait, 9 fish, 5 rest, 3 relax, 1 hunt, 1 keepcounter.
+  Doing now, frontliner: 363 hunt, 304 wait, 230 rest, 85 travel, 75 resttoheal, 47 forage.
+  Doing now, hunter: 810 wait, 95 rest, 70 travel, 45 make, 40 hunt, 30 relax.
+  Doing now, medic: 71 wait, 37 forage, 10 make, 7 rest, 4 hunt, 4 idle.
+  Doing now, merchant: 1088 wait, 103 fish, 98 make, 67 travel, 41 rest, 33 hunt.
+  Doing now, scout: 237 wait, 137 resttoheal, 53 make, 36 travel, 23 explore, 18 rest.
+  Doing now, smith: 272 wait, 64 hunt, 37 fish, 30 rest, 22 make, 17 relax.
+  Doing now, stalker: 372 wait, 19 stalk, 13 fish, 11 make, 10 travel, 6 relax.
+  Doing now, tailor: 11 wait, 6 fish, 2 hunt, 2 relax.
+  Doing now, townie: 711 wait, 130 rest, 97 forage, 48 fish, 46 make, 43 hunt.
+  Masaki Kondo [9885]: level 26, floor 21, at Pitchfall, wait, party 256745; frontliner, goals upgrade-weapon, plan self-upgrade; holds floor 21 boss to ask 23
+  Fumiko Sugiyama [1658]: level 25, floor 21, at Pitchfall, resttoheal, party 255806; frontliner, goals upgrade-weapon/level-up, plan hunt-best-zone; holds floor 21 boss to ask 23
+  Masaki Ueda [5113]: level 25, floor 20, at Dunstan's Glade, wait; frontliner, goals upgrade-weapon/level-up/clear-boss, plan organize-raid; holds floor 21 boss to ask 23
+  Yoko Okamoto [9516]: level 25, floor 21, at Pitchfall, rest; frontliner, goals upgrade-weapon/level-up, plan hunt-best-zone; holds floor 21 boss to ask 23
+  Mio Inagaki [7260]: level 24, floor 21, at Pitchfall, wait, party 258996; frontliner, goals upgrade-weapon, plan self-upgrade; holds floor 21 boss to ask 23
+  Yuka Kudo [67]: level 22, floor 19, at Ralberg, resttoheal; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Hiroto Fukuda [2366]: level 20, floor 15, at Fenwick's Stone, rest; frontliner, goals clear-boss/upgrade-weapon, plan gather-upgrade-materials; holds floor 16 boss to ask 17
+  Rika Mori [6810]: level 20, floor 15, at Fenwick's Stone, make; frontliner, goals clear-boss, plan no plan; holds floor 16 boss to ask 17
+  Riku Sakamoto [6459]: level 20, floor 15, at Fenwick's Stone, relax; frontliner, goals clear-boss/upgrade-weapon, plan gather-upgrade-materials; holds floor 16 boss to ask 17
+  Tetsuo Ono [7035]: level 20, floor 15, at Fenwick's Stone, make; frontliner, goals clear-boss/upgrade-weapon, plan gather-upgrade-materials; holds floor 16 boss to ask 17
+  Toru Hasegawa [2161]: level 20, floor 15, at Fenwick's Stone, resttoheal; frontliner, goals clear-boss, plan no plan; holds floor 16 boss to ask 17
+  Ren Ogawa [4846]: level 19, floor 4, at Sunken Chapel, forage; medic, goals stay-safe/keep-company/earn-col, plan hunt-and-sell; holds floor 20 boss to ask 22
+  Rin Yano [3047]: level 19, floor 17, at Stannard's Cellars, wait; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Ayaka Fukuda [7476]: level 18, floor 15, at Fenwick's Stone, resttoheal; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Misaki Takeda [6652]: level 18, floor 4, at Rovia, resttoheal; frontliner, goals upgrade-weapon/level-up, plan find-training-ground; holds floor 20 boss to ask 22
+  Shiori Kitamura [1572]: level 18, floor 17, at Stannard's Cellars, resttoheal; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Ayaka Noguchi [5076]: level 17, floor 13, at Harcourt's Cistern, hunt; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 20 boss to ask 22
+  Emi Harada [7747]: level 17, floor 15, at Jessop's Green, wait; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Jiro Ogawa [2825]: level 17, floor 6, at Stachion, make; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Kaede Nakamura [9810]: level 17, floor 13, at Venn's Yard, travel; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 20 boss to ask 22
+  Michiko Kaneko [9467]: level 17, floor 15, at Jessop's Green, wait; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 21 boss to ask 23
+  Mio Yano [2558]: level 17, floor 15, at Jessop's Green, wait; scout, goals sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Sora Ishii [1223]: level 17, floor 13, at Harcourt's Cistern, hunt, party 260732; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 21 boss to ask 23
+  Sota Mori [1088]: level 17, floor 15, at Jessop's Green, wait; scout, goals , plan no plan; holds floor 20 boss to ask 22
+  Toru Takahashi [4093]: level 17, floor 6, at Stachion, wait; scout, goals sell-knowledge, plan offer-facts-at-tavern; holds floor 20 boss to ask 22
+  Tsubasa Miyazaki [9839]: level 17, floor 2, at Urbus, wait, party 132473; frontliner, goals , plan no plan; holds floor 20 boss to ask 22
+  Tsubasa Oshima [7574]: level 17, floor 13, at Harcourt's Cistern, hunt; frontliner, goals upgrade-weapon/level-up/clear-boss, plan train-for-boss; holds floor 21 boss to ask 23
+A sample of the living, every 295th by id:
+  Agil [0]: level 5, floor 7, at Rixio, wait; townie, goals earn-col, plan sell-facts; holds floor 20 boss to ask 22
+  Eita Kato [416]: level 5, floor 14, at Wyke's Landing, make; merchant, goals trade-for-profit/earn-col, plan keep-a-stall; holds floor 20 boss to ask 22
+  Eita Sakamoto [761]: level 5, floor 1, at Horunka, rest; smith, goals upgrade-weapon/practice-craft/earn-col, plan gather-for-craft; holds floor 20 boss to ask 22
+  Emi Sato [1095]: level 9, floor 9, at Karn, wait; broker, goals keep-company/sell-knowledge/discover, plan explore-frontier; holds floor 20 boss to ask 22
+  Minato Yasuda [1446]: level 4, floor 1, at Town of Beginnings, wait, party 260826; hunter, goals earn-col/level-up, plan party-hunt; holds floor 20 boss to ask 22
+  Nanami Ono [1786]: level 5, floor 5, at Ash Hills, wait, party 260109; merchant, goals trade-for-profit/earn-col, plan hunt-and-sell; holds floor 20 boss to ask 22
+  Akari Hara [2116]: level 12, floor 8, at Frieven, make; scout, goals discover/sell-knowledge, plan explore-frontier; holds floor 20 boss to ask 22
+  Koharu Hayashi [2452]: level 2, floor 1, at Horunka, wait; townie, goals keep-company/stay-safe/earn-col, plan safe-tavern; holds floor 15 boss to ask 16
+  Takumi Yano [2783]: level 8, floor 5, at Colossus Labyrinth, explore; frontliner, goals upgrade-weapon/clear-boss/level-up, plan find-boss-training-ground; holds floor 20 boss to ask 22
+  Taro Takeda [3108]: level 2, floor 1, at Horunka, relax; carpenter, goals practice-craft/earn-col, plan practise-at-station; holds floor 10 boss to ask 10
+  Hayato Konishi [3437]: level 2, floor 1, at Horunka, wait; townie, goals keep-company/stay-safe/earn-col, plan safe-tavern; holds floor 19 boss to ask 20
+  Sakura Mori [3765]: level 9, floor 7, at Rixio, resttoheal; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 20 boss to ask 22
+  Daichi Goto [4097]: level 6, floor 19, at Thorne's Clamp, wait; hunter, goals level-up, plan no plan; holds floor 20 boss to ask 22
+  Shigeru Kitamura [4437]: level 2, floor 12, at Sedley's Cross, fish; merchant, goals trade-for-profit/earn-col, plan keep-a-stall; holds floor 20 boss to ask 22
+  Naoto Ogura [4760]: level 5, floor 3, at Zumfut, wait, party 257773; merchant, goals earn-col/trade-for-profit, plan keep-a-stall; holds floor 20 boss to ask 22
+  Osamu Tomita [5089]: level 3, floor 1, at Town of Beginnings, wait; townie, goals keep-company/stay-safe/earn-col, plan safe-hunt; holds floor 20 boss to ask 22
+  Hideo Mizuno [5419]: level 7, floor 4, at Sunken Chapel, hunt; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 21 boss to ask 23
+  Shigeru Miyazaki [5748]: level 4, floor 1, at West Field, forage; townie, goals keep-company/stay-safe/earn-col, plan safe-hunt; holds floor 20 boss to ask 22
+  Keiko Semba [6078]: level 4, floor 1, at Tolbana, wait, party 259112; scout, goals discover, plan no plan; holds floor 1 boss to ask 2
+  Jun Fukuda [6411]: level 2, floor 11, at Taft, wait; angler, goals keep-company/work-the-water, plan fish-the-best-water; holds floor 20 boss to ask 22
+  Haruto Saito [6731]: level 7, floor 4, at Canal Reach, hunt; smith, goals upgrade-weapon/earn-col, plan hunt-and-sell; holds floor 20 boss to ask 22
+  Kota Kamiya [7047]: level 2, floor 1, at Town of Beginnings, wait; stalker, goals keep-company/work-the-land, plan stalk-the-best-ground; holds floor 20 boss to ask 22
+  Risa Iwasaki [7370]: level 9, floor 6, at Cliff Road, hunt; frontliner, goals level-up/upgrade-weapon/clear-boss, plan train-for-boss; holds floor 20 boss to ask 22
+  Daiki Sakurai [7704]: level 8, floor 6, at Stachion, wait; merchant, goals trade-for-profit, plan keep-a-stall; holds floor 20 boss to ask 22
+  Misaki Inagaki [8030]: level 2, floor 1, at Town of Beginnings, wait; angler, goals work-the-water/keep-company, plan find-better-water; holds floor 20 boss to ask 22
+  Risa Ando [8359]: level 2, floor 1, at Horunka, wait; townie, goals keep-company/stay-safe/earn-col, plan safe-hunt; holds floor 20 boss to ask 22
+  Rin Mochizuki [8683]: level 7, floor 3, at Root Hall, hunt; frontliner, goals upgrade-weapon/clear-boss/level-up, plan train-for-boss; holds floor 21 boss to ask 23
+  Naoto Semba [8997]: level 2, floor 1, at Town of Beginnings, wait; angler, goals keep-company/work-the-water, plan fish-the-best-water; holds floor 20 boss to ask 22
+  Chika Nakano [9321]: level 4, floor 1, at East Hills, wait; hunter, goals earn-col/level-up, plan party-hunt; holds floor 20 boss to ask 22
+  Tetsuo Aoki [9645]: level 4, floor 4, at Rovia, wait; hunter, goals earn-col/level-up, plan party-hunt; holds floor 20 boss to ask 22
+Level and present-state readiness are planning guidance, not enforced signup or muster refusals. Goal holders may believe a different boss is the frontier.
+No raid call against this boss is retained.
+Evaluated gates for this boss, accumulated up to the saved minute:
+  boss-desired: not evaluated
+  boss-call-candidate: 3231 evaluated, 0 passed (0/1000); unknown-room 3231
+  boss-called: not evaluated
+  boss-signup-candidate: 259732 evaluated, 0 passed (0/1000); already-grouped 634; unknown-meeting 259098
+  boss-signup: not evaluated
+  boss-qualification: 3102 evaluated, 205 passed (66/1000); under-level 1267; already-grouped 429; utility 1201
+  boss-arrival: not evaluated
+  boss-muster: not evaluated
+  boss-room: not evaluated
+  boss-attempt: not evaluated
+  boss-win: not evaluated
+  boss-caller-present: not evaluated
+  boss-fight-ready: not evaluated
+Campaign-wide boss gates, including evaluations without a boss identity:
+  boss-desired: 17945 evaluated, 17945 passed (1000/1000)
+  boss-call-candidate: 10001243 evaluated, 28178 passed (2/1000); not-allowed-here 72267; unknown-route 10203; boss-fallen 2; under-level 12284; busy-promise 7607; already-grouped 5192; unknown-room 9803660; duplicate 61850
+  boss-called: 7668 evaluated, 644 passed (83/1000); not-allowed-here 6; invalid-params 5; boss-fallen 7013
+  boss-signup-candidate: 13890405 evaluated, 584612 passed (42/1000); unknown-route 8773; busy-promise 5005; late 477449; already-grouped 33696; unknown-meeting 12713769; distrusted 62339; duplicate 4421; dead 341
+  boss-signup: 5348 evaluated, 3277 passed (612/1000); target-unavailable 1540; invalid-params 531
+  boss-qualification: 12044077 evaluated, 1171517 passed (97/1000); under-level 4271269; already-grouped 1702376; utility 4898915
+  boss-arrival: 1487 evaluated, 933 passed (627/1000); another-floor 15; late 19; busy 513; already-grouped 7
+  boss-muster: 305 evaluated, 155 passed (508/1000); too-few-signed 94; too-few-present 56
+  boss-room: 79 evaluated, 79 passed (1000/1000)
+  boss-attempt: 44 evaluated, 44 passed (1000/1000)
+  boss-win: 44 evaluated, 39 passed (886/1000); fled 2; wiped-out 3
+  boss-caller-present: 305 evaluated, 297 passed (973/1000); caller-absent 8
+  boss-fight-ready: 253 evaluated, 44 passed (173/1000); not-allowed-here 52; boss-engaged 157
+Each denominator counts evaluations of that gate. Present-state checks describe now; recorded outcomes describe what happened. Refusal tallies cannot identify which candidate received each reason, and a no-show outcome alone does not distinguish absence, an activity or another raid.

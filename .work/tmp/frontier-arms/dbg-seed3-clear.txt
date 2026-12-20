@@ -1,0 +1,312 @@
+A	Explore	-6	solo	1317	8	0	1317
+A	Explore	-6	group	335	1	0	335
+A	Explore	-5	solo	669	10	0	669
+A	Explore	-5	group	150	0	0	150
+A	Explore	-4	solo	743	7	0	743
+A	Explore	-4	group	168	0	0	168
+A	Explore	-3	solo	3541	77	0	3541
+A	Explore	-3	group	781	3	0	781
+A	Explore	-2	solo	7965	192	3769110	279
+A	Explore	-2	group	1358	11	304211	514
+A	Explore	-1	solo	7678	179	8240585	331
+A	Explore	-1	group	1302	9	592013	298
+A	Explore	0	solo	3047	82	5011281	163
+A	Explore	0	group	631	5	349834	88
+A	Explore	1	solo	454	17	802538	34
+A	Explore	1	group	203	1	149530	8
+A	Explore	2	solo	17	3	52978	3
+A	Explore	2	group	2	0	1872	0
+A	Explore	3	solo	2	1	3408	1
+A	Forage	-6	solo	26	0	0	26
+A	Forage	-5	solo	290	0	0	290
+A	Forage	-4	solo	1042	0	0	1042
+A	Forage	-3	solo	13294	1	0	13294
+A	Forage	-2	solo	7917	2	1202457	10
+A	Forage	-1	solo	3040	3	1138827	22
+A	Forage	0	solo	1602	3	1107561	8
+A	Forage	1	solo	81	2	115918	2
+A	Forage	2	solo	1	0	1899	0
+A	Hunt	-6	solo	170	0	0	170
+A	Hunt	-6	group	41	0	0	41
+A	Hunt	-5	solo	328	0	0	328
+A	Hunt	-5	group	90	0	0	90
+A	Hunt	-4	solo	1717	0	0	1717
+A	Hunt	-4	group	554	0	0	554
+A	Hunt	-3	solo	11262	7	0	11262
+A	Hunt	-3	group	4330	0	0	4330
+A	Hunt	-2	solo	15442	39	3510705	61
+A	Hunt	-2	group	7138	2	821561	1311
+A	Hunt	-1	solo	8054	45	4057865	163
+A	Hunt	-1	group	6529	2	1280920	692
+A	Hunt	0	solo	4304	18	3929417	145
+A	Hunt	0	group	4680	6	1432416	391
+A	Hunt	1	solo	597	6	902733	30
+A	Hunt	1	group	303	2	179287	14
+A	Hunt	2	solo	14	3	30711	3
+A	Hunt	2	group	8	0	4448	0
+A	Hunt	3	group	1	0	847	0
+A	Hunt	4	group	4	0	1733	1
+A	Travel	-6	solo	896	6	0	896
+A	Travel	-6	group	62	1	0	62
+A	Travel	-5	solo	324	3	0	324
+A	Travel	-5	group	36	0	0	36
+A	Travel	-4	solo	1423	1	0	1423
+A	Travel	-4	group	60	0	0	60
+A	Travel	-3	solo	4050	1	0	4050
+A	Travel	-3	group	266	0	0	266
+A	Travel	-2	solo	6075	26	1344632	286
+A	Travel	-2	group	668	0	84179	160
+A	Travel	-1	solo	7203	72	4627928	147
+A	Travel	-1	group	770	0	260117	54
+A	Travel	0	solo	5645	107	6629199	190
+A	Travel	0	group	842	1	456237	26
+A	Travel	1	solo	3192	19	3977105	66
+A	Travel	1	group	1451	0	1049850	6
+A	Travel	2	solo	163	5	310028	10
+A	Travel	2	group	81	0	81647	0
+A	Travel	3	solo	4	2	13138	2
+A	Travel	4	solo	4	2	23865	2
+A	Travel	4	group	2	1	344	1
+L	0	Explore	-1	414	0	110775
+L	0	Explore	0	1120	0	666622
+L	0	Explore	1	357	0	317350
+L	0	Explore	2	9	1	14016
+L	0	Explore	3	1	1	0
+L	0	Forage	-1	2102	0	659742
+L	0	Forage	0	1451	0	915352
+L	0	Forage	1	49	0	54114
+L	0	Forage	2	1	0	1899
+L	0	Hunt	-1	5478	0	1101066
+L	0	Hunt	0	6680	2	2787487
+L	0	Hunt	1	551	0	440249
+L	0	Hunt	2	6	2	1442
+L	0	Hunt	4	2	0	1208
+L	0	Travel	-1	189	0	56701
+L	0	Travel	0	1401	0	893325
+L	0	Travel	1	3899	0	3962610
+L	0	Travel	2	198	1	296121
+L	0	Travel	3	2	2	0
+L	0	Travel	4	3	2	3561
+L	3	Explore	-4	45	0	0
+L	3	Explore	-3	485	0	0
+L	3	Explore	-2	1010	0	126802
+L	3	Explore	-1	1526	3	567611
+L	3	Explore	0	833	10	677269
+L	3	Explore	1	167	8	185551
+L	3	Explore	2	5	1	7658
+L	3	Explore	3	1	0	3408
+L	3	Forage	-4	917	0	0
+L	3	Forage	-3	13078	0	0
+L	3	Forage	-2	7396	0	1001034
+L	3	Forage	-1	702	0	273624
+L	3	Forage	0	93	0	90479
+L	3	Forage	1	15	1	22818
+L	3	Hunt	-4	1514	0	0
+L	3	Hunt	-3	5933	0	0
+L	3	Hunt	-2	11847	0	1391364
+L	3	Hunt	-1	5485	0	1804882
+L	3	Hunt	0	1290	2	1006876
+L	3	Hunt	1	198	4	225248
+L	3	Hunt	2	14	1	29441
+L	3	Hunt	3	1	0	847
+L	3	Hunt	4	2	0	525
+L	3	Travel	-4	260	0	0
+L	3	Travel	-3	2120	0	0
+L	3	Travel	-2	2325	0	292985
+L	3	Travel	-1	2816	2	1123520
+L	3	Travel	0	2939	5	2608526
+L	3	Travel	1	624	4	756956
+L	3	Travel	2	41	4	69817
+L	3	Travel	3	1	0	5775
+L	6	Explore	-6	16	0	0
+L	6	Explore	-5	63	0	0
+L	6	Explore	-4	333	0	0
+L	6	Explore	-3	1216	1	0
+L	6	Explore	-2	2530	3	482072
+L	6	Explore	-1	2015	16	1148471
+L	6	Explore	0	501	11	630928
+L	6	Explore	1	38	3	71273
+L	6	Explore	2	2	1	3351
+L	6	Forage	-6	18	0	0
+L	6	Forage	-5	289	0	0
+L	6	Forage	-4	83	0	0
+L	6	Forage	-3	82	0	0
+L	6	Forage	-2	392	0	80332
+L	6	Forage	-1	161	1	89631
+L	6	Forage	0	46	2	58762
+L	6	Forage	1	15	1	30327
+L	6	Hunt	-6	173	0	0
+L	6	Hunt	-5	386	0	0
+L	6	Hunt	-4	144	0	0
+L	6	Hunt	-3	4721	1	0
+L	6	Hunt	-2	6411	3	1283213
+L	6	Hunt	-1	2415	5	1311797
+L	6	Hunt	0	556	6	697239
+L	6	Hunt	1	70	4	133169
+L	6	Hunt	2	2	0	4276
+L	6	Travel	-6	75	0	0
+L	6	Travel	-5	129	0	0
+L	6	Travel	-4	1093	0	0
+L	6	Travel	-3	1672	1	0
+L	6	Travel	-2	3245	5	654513
+L	6	Travel	-1	3196	23	1831614
+L	6	Travel	0	1347	64	1824811
+L	6	Travel	1	89	14	180959
+L	6	Travel	2	3	0	11658
+L	6	Travel	3	1	0	7363
+L	6	Travel	4	3	1	20648
+L	9	Explore	-6	184	0	0
+L	9	Explore	-5	148	0	0
+L	9	Explore	-4	165	0	0
+L	9	Explore	-3	686	1	0
+L	9	Explore	-2	2060	24	636674
+L	9	Explore	-1	2477	80	2138111
+L	9	Explore	0	578	52	1081950
+L	9	Explore	1	53	6	161170
+L	9	Forage	-6	3	0	0
+L	9	Forage	-4	29	0	0
+L	9	Forage	-3	69	0	0
+L	9	Forage	-2	43	0	12773
+L	9	Forage	-1	35	2	29934
+L	9	Forage	0	4	1	6945
+L	9	Forage	1	1	0	3397
+L	9	Hunt	-6	14	0	0
+L	9	Hunt	-5	5	0	0
+L	9	Hunt	-4	80	0	0
+L	9	Hunt	-3	3084	2	0
+L	9	Hunt	-2	3017	22	861595
+L	9	Hunt	-1	767	34	581464
+L	9	Hunt	0	222	14	449730
+L	9	Hunt	1	27	0	94449
+L	9	Travel	-6	238	0	0
+L	9	Travel	-5	84	0	0
+L	9	Travel	-4	60	0	0
+L	9	Travel	-3	410	0	0
+L	9	Travel	-2	760	11	231903
+L	9	Travel	-1	1424	43	1242361
+L	9	Travel	0	570	38	999421
+L	9	Travel	1	22	1	82634
+L	9	Travel	2	1	0	5002
+L	12	Explore	-6	1284	4	0
+L	12	Explore	-5	527	4	0
+L	12	Explore	-4	332	5	0
+L	12	Explore	-3	798	33	0
+L	12	Explore	-2	1467	54	670437
+L	12	Explore	-1	1088	46	1414833
+L	12	Explore	0	351	4	1019984
+L	12	Explore	1	30	0	139785
+L	12	Explore	2	3	0	29825
+L	12	Forage	-3	8	0	0
+L	12	Forage	-2	11	0	5636
+L	12	Forage	-1	15	0	21726
+L	12	Forage	0	3	0	9555
+L	12	Forage	1	1	0	5262
+L	12	Hunt	-6	8	0	0
+L	12	Hunt	-5	19	0	0
+L	12	Hunt	-4	14	0	0
+L	12	Hunt	-3	864	4	0
+L	12	Hunt	-2	803	16	327382
+L	12	Hunt	-1	188	7	181978
+L	12	Hunt	0	70	0	177218
+L	12	Hunt	1	29	0	112032
+L	12	Travel	-6	588	5	0
+L	12	Travel	-5	137	3	0
+L	12	Travel	-4	65	1	0
+L	12	Travel	-3	56	0	0
+L	12	Travel	-2	250	9	106746
+L	12	Travel	-1	157	4	220001
+L	12	Travel	0	152	0	432138
+L	12	Travel	1	8	0	34594
+L	12	Travel	2	1	0	9077
+L	15	Explore	-6	143	3	0
+L	15	Explore	-5	80	6	0
+L	15	Explore	-4	22	2	0
+L	15	Explore	-3	671	28	0
+L	15	Explore	-2	1129	49	768956
+L	15	Explore	-1	905	23	1664522
+L	15	Explore	0	209	7	757972
+L	15	Explore	1	8	0	27618
+L	15	Forage	-3	17	0	0
+L	15	Forage	-2	21	0	17521
+L	15	Forage	-1	8	0	19797
+L	15	Forage	0	5	0	26468
+L	15	Hunt	-6	15	0	0
+L	15	Hunt	-5	3	0	0
+L	15	Hunt	-4	213	0	0
+L	15	Hunt	-3	348	0	0
+L	15	Hunt	-2	211	0	150345
+L	15	Hunt	-1	188	0	156832
+L	15	Hunt	0	162	0	203390
+L	15	Hunt	1	23	0	49620
+L	15	Travel	-6	49	1	0
+L	15	Travel	-5	10	0	0
+L	15	Travel	-4	4	0	0
+L	15	Travel	-3	28	0	0
+L	15	Travel	-2	114	1	78553
+L	15	Travel	-1	168	0	331436
+L	15	Travel	0	77	1	320290
+L	15	Travel	1	1	0	9202
+L	18	Explore	-6	17	2	0
+L	18	Explore	-4	6	0	0
+L	18	Explore	-3	164	5	0
+L	18	Explore	-2	779	47	843831
+L	18	Explore	-1	459	14	1305204
+L	18	Explore	0	70	1	364054
+L	18	Explore	1	2	0	28039
+L	18	Forage	-6	2	0	0
+L	18	Forage	-5	1	0	0
+L	18	Forage	-4	3	0	0
+L	18	Forage	-3	5	0	0
+L	18	Forage	-2	16	0	19513
+L	18	Forage	-1	12	0	26782
+L	18	Hunt	-6	1	0	0
+L	18	Hunt	-5	2	0	0
+L	18	Hunt	-4	273	0	0
+L	18	Hunt	-3	541	0	0
+L	18	Hunt	-2	253	0	251655
+L	18	Hunt	-1	48	1	122239
+L	18	Hunt	0	1	0	6358
+L	18	Travel	-6	7	1	0
+L	18	Travel	-3	7	0	0
+L	18	Travel	-2	32	0	35389
+L	18	Travel	-1	15	0	49929
+L	18	Travel	0	1	0	6925
+L	21	Explore	-6	8	0	0
+L	21	Explore	-5	1	0	0
+L	21	Explore	-4	4	0	0
+L	21	Explore	-3	282	11	0
+L	21	Explore	-2	296	18	434361
+L	21	Explore	-1	64	5	280939
+L	21	Explore	0	12	0	146021
+L	21	Explore	1	1	0	21282
+L	21	Forage	-6	3	0	0
+L	21	Forage	-3	21	1	0
+L	21	Forage	-2	32	2	50036
+L	21	Forage	-1	4	0	10628
+L	21	Hunt	-4	30	0	0
+L	21	Hunt	-3	94	0	0
+L	21	Hunt	-2	35	0	59362
+L	21	Hunt	-1	11	0	55120
+L	21	Hunt	0	3	0	33535
+L	21	Hunt	1	2	0	27253
+L	21	Travel	-6	1	0	0
+L	21	Travel	-4	1	0	0
+L	21	Travel	-3	22	0	0
+L	21	Travel	-2	17	0	28722
+L	21	Travel	-1	8	0	32483
+L	24	Explore	-4	4	0	0
+L	24	Explore	-3	20	1	0
+L	24	Explore	-2	52	8	110188
+L	24	Explore	-1	32	1	202132
+L	24	Explore	0	4	2	16315
+L	24	Explore	1	1	1	0
+L	24	Forage	-4	10	0	0
+L	24	Forage	-3	14	0	0
+L	24	Forage	-2	6	0	15612
+L	24	Forage	-1	1	0	6963
+L	24	Hunt	-5	3	0	0
+L	24	Hunt	-4	3	0	0
+L	24	Hunt	-3	7	0	0
+L	24	Hunt	-2	3	0	7350
+L	24	Hunt	-1	3	0	23407
+L	24	Travel	-3	1	0	0
