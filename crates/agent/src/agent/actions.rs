@@ -1193,6 +1193,7 @@ pub fn decide_with_evidence_view(view: &AgentView<'_>, content: &Content) -> (Tu
 }
 
 pub fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted(view,content,Some(diagnostics)),content,true)}
+pub fn decide_counted_view_cached(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies,cache:&DeliberationCache)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted_cached(view,content,Some(diagnostics),cache),content,true)}
 
 #[cfg(test)]
 mod raid_preparation_tests {

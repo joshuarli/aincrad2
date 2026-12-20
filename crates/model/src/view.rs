@@ -168,7 +168,9 @@ impl std::fmt::Debug for MapView<'_> {
 }
 
 /// How surely a stored belief is recalled by a mind that retrieves `retrieval_share` of what it holds.
+#[inline]
 fn recalled(confidence: Permille, retrieval_share: Permille) -> Permille {
+    if retrieval_share == Permille::ONE { return confidence; }
     Permille::new(a2_base::fixed::mul_div(i64::from(confidence.get()),i64::from(retrieval_share.get()),1000) as i32)
 }
 
@@ -200,19 +202,30 @@ impl Beliefs<'_> {
         }
     }
 
+    pub fn any_outline_of(&self, fact: &FactRef, mut pred: impl FnMut(&BeliefOutline) -> bool) -> bool {
+        match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs.iter().any(|held| held.fact == *fact && pred(&BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence })),
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => beliefs.binary_search_by_key(&crate::state::FactKey::from(fact), |held| held.key).ok().is_some_and(|at| {
+                let held = &beliefs[at];
+                pred(&BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) })
+            }),
+        }
+    }
+
     /// Native facts of one kind are contiguous in key order. Owned observations
     /// keep their supplied order, including duplicate keys.
     pub fn of_kind(&self, kind: FactKindId) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {
         let (start, end) = match self.source {
             BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
-            BeliefProjection::Borrowed { beliefs, .. } => (
-                beliefs.partition_point(|held| held.key.kind < kind),
-                beliefs.partition_point(|held| held.key.kind <= kind),
-            ),
+            BeliefProjection::Borrowed { beliefs, .. } => {
+                let start = beliefs.partition_point(|held| held.key.kind < kind);
+                let end = start + beliefs[start..].partition_point(|held| held.key.kind <= kind);
+                (start, end)
+            },
         };
         (start..end).filter(move |&index| match self.source {
             BeliefProjection::Owned(beliefs) => beliefs[index].fact.kind == kind,
-            BeliefProjection::Borrowed { beliefs, .. } => beliefs[index].key.kind == kind,
+            BeliefProjection::Borrowed { .. } => true,
         }).map(|index| self.get(index).expect("belief index is in bounds"))
     }
 
@@ -222,10 +235,11 @@ impl Beliefs<'_> {
     pub fn of_subject(&self, kind: FactKindId, a: u32) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {
         let (start, end) = match self.source {
             BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
-            BeliefProjection::Borrowed { beliefs, .. } => (
-                beliefs.partition_point(|held| (held.key.kind, held.key.a) < (kind, a)),
-                beliefs.partition_point(|held| (held.key.kind, held.key.a) <= (kind, a)),
-            ),
+            BeliefProjection::Borrowed { beliefs, .. } => {
+                let start = beliefs.partition_point(|held| (held.key.kind, held.key.a) < (kind, a));
+                let end = start + beliefs[start..].partition_point(|held| (held.key.kind, held.key.a) <= (kind, a));
+                (start, end)
+            },
         };
         (start..end).filter(move |&index| match self.source {
             BeliefProjection::Owned(beliefs) => beliefs[index].fact.kind == kind && beliefs[index].fact.a == a,
@@ -290,14 +304,15 @@ impl Beliefs<'_> {
     pub fn outlines_of_kind(&self, kind: FactKindId) -> impl DoubleEndedIterator<Item = BeliefOutline> + '_ {
         let (start, end) = match self.source {
             BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
-            BeliefProjection::Borrowed { beliefs, .. } => (
-                beliefs.partition_point(|held| held.key.kind < kind),
-                beliefs.partition_point(|held| held.key.kind <= kind),
-            ),
+            BeliefProjection::Borrowed { beliefs, .. } => {
+                let start = beliefs.partition_point(|held| held.key.kind < kind);
+                let end = start + beliefs[start..].partition_point(|held| held.key.kind <= kind);
+                (start, end)
+            },
         };
         (start..end).filter_map(move |index| match self.source {
             BeliefProjection::Owned(beliefs) => { let held = &beliefs[index]; (held.fact.kind == kind).then(|| BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence }) },
-            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => { let held = &beliefs[index]; (held.key.kind == kind).then(|| BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) }) },
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => { let held = &beliefs[index]; Some(BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) }) },
         })
     }
 

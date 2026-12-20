@@ -351,7 +351,7 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
 }
 
 pub(super) fn safe_town(view: &Deliberation, content: &Content, tavern: bool) -> Option<LocationId> {
-    *view.safe_town[usize::from(tavern)].get_or_init(|| {
+    *view.cache().safe_town[usize::from(tavern)].get_or_init(|| {
         view.known_locations(content).iter().map(|id| &content.locations[id.index()]).filter(|l| !content.is_retired(l.id) && l.safe && (!tavern || !l.tavern_sessions.is_empty() && !turned_away(view, content, l.id)))
             .filter_map(|l| route(view, content, l.id).map(|(_, distance)| (i64::from(distance) - if tavern { standing_pull(view, content, l.id) } else { 0 }, l.id)))
             .min().map(|(_, id)| id)

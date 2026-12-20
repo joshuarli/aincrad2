@@ -133,7 +133,7 @@ fn plain_bed(view: &AgentView<'_>, content: &Content) -> u32 {
 pub(in crate::agent) fn means(view: &Deliberation, content: &Content) -> Means {
     // The purse, the place and the pack are fixed for one deliberation, so one answer serves it.
     view.same_pack(content);
-    *view.means.get_or_init(|| reckon_means(view, content))
+    *view.cache().means.get_or_init(|| reckon_means(view, content))
 }
 fn reckon_means(view: &AgentView<'_>, content: &Content) -> Means {
     let day = &content.leisure.day;

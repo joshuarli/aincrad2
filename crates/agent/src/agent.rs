@@ -47,8 +47,8 @@ pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
 pub use routes::{willing_to_party_view,can_announce_raid,standing_boss,forget_last_routes};
 pub use scoring::input;
-pub use careers::{review_in_view,review_counted_in_view};
-pub use actions::decide_counted_view;
+pub use careers::{review_in_view,review_counted_in_view,review_counted_in_view_cached};
+pub use actions::{decide_counted_view,decide_counted_view_cached};
 pub use methods::has_bindable_method_view;
 pub use social::reply_evidence_view;
 pub use presumption::{presumes_fact,presumes_incident,presumes_viewer_fact};
@@ -122,6 +122,24 @@ struct HeldFloorDanger { floor: u8, lowest: i32 }
 /// that place, do I know it exists, how dangerous do I believe it is, where would I
 /// train. Each answer depends only on the observation and the pack, and both are
 /// borrowed here for as long as the answers are kept, so nothing kept can go stale and
+/// Mind-independent caches shared across review, offer matching, and decision on one view.
+#[derive(Default)]
+pub struct DeliberationCache {
+    diagnostic_boss: OnceCell<Option<BossId>>,
+    routes: OnceCell<std::rc::Rc<routes::RouteTable>>,
+    known: OnceCell<Vec<LocationId>>,
+    danger_baseline: OnceCell<Vec<HeldFloorDanger>>,
+    risks: std::cell::RefCell<Vec<(LocationId, i32)>>,
+    pub(in crate::agent) safe_town: [OnceCell<Option<LocationId>>; 2],
+    pub(in crate::agent) means: OnceCell<life::Means>,
+    stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
+}
+
+enum CacheRef<'a> {
+    Owned(Box<DeliberationCache>),
+    Borrowed(&'a DeliberationCache),
+}
+
 /// nothing has to be invalidated. It is working memory for one call: never stored, never
 /// part of any state, and it reads nothing an observation does not hold.
 pub struct Deliberation<'a, 'v> {
@@ -131,27 +149,12 @@ pub struct Deliberation<'a, 'v> {
     /// Set while a question already answered once for this decision is asked again, so the
     /// second asking is not counted as a second consideration.
     uncounted:std::cell::Cell<bool>,
-    diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
-    routes: OnceCell<std::rc::Rc<routes::RouteTable>>,
-    /// The places the person knows, ascending.
-    known: OnceCell<Vec<LocationId>>,
-    /// The lowest positive danger believed of the wilderness on each floor the
-    /// person holds any of: what an unknown destination is judged from.
-    danger_baseline: OnceCell<Vec<HeldFloorDanger>>,
-    /// The risk already reckoned for a place this deliberation asked about.
-    risks: std::cell::RefCell<Vec<(LocationId,i32)>>,
+    cache: CacheRef<'a>,
     frontier: OnceCell<Option<LocationId>>,
     training_zone: OnceCell<Option<LocationId>>,
     /// By whether the safest zone was asked for.
     hunting_zone: [OnceCell<Option<LocationId>>; 2],
-    /// By whether the town must hold tavern sessions.
-    safe_town: [OnceCell<Option<LocationId>>; 2],
-    /// What the purse allows, asked by most of daily life.
-    means: OnceCell<life::Means>,
-    /// The person's own stats already reckoned, by stat and base. A deliberation asks few,
-    /// so they are kept in place; past that bound a stat is simply reckoned again.
-    stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
     /// The next recipe worth making that only its stocks hold back, once asked.
     fuel_recipe: OnceCell<Option<a2_base::ids::RecipeId>>,
     /// The keys the person's craft would have them hold, once asked.
@@ -165,28 +168,40 @@ pub struct Deliberation<'a, 'v> {
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
+    #[inline]
+    pub(in crate::agent) fn cache(&self) -> &DeliberationCache {
+        match &self.cache {
+            CacheRef::Owned(cache) => cache,
+            CacheRef::Borrowed(cache) => cache,
+        }
+    }
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
-        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), danger_baseline: OnceCell::new(), risks: std::cell::RefCell::new(Vec::new()),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()),
+        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Owned(Box::default()),
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
             fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], wares: OnceCell::new() }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
+    pub fn counted_cached(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>,cache:&'a DeliberationCache)->Self {
+        Deliberation { observation, diagnostics, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Borrowed(cache),
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
+            fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], wares: OnceCell::new() }
+    }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
     /// Asks again what the decision has already asked, leaving the tallies as the first asking left them.
     pub(crate) fn uncounted<T>(&self,ask:impl FnOnce()->T)->T {let before=self.uncounted.replace(true);let answer=ask();self.uncounted.set(before);answer}
     // Diagnostic attribution asks for the same subjective front for many candidates.
     // The view and pack are borrowed for this call, so one answer remains valid.
-    fn diagnostic_boss(&self,content:&Content)->Option<BossId> {self.same_pack(content);*self.diagnostic_boss.get_or_init(||standing_boss(self,content).map(|boss|boss.id))}
+    fn diagnostic_boss(&self,content:&Content)->Option<BossId> {self.same_pack(content);*self.cache().diagnostic_boss.get_or_init(||standing_boss(self,content).map(|boss|boss.id))}
     fn binding_option<T>(&self,value:Option<T>,reason:crate::instrumentation::Reason)->Option<T> {if value.is_none()&&self.binding_refusal.get().is_none() {self.binding_refusal.set(Some(reason));}value}
     fn binding_none<T>(&self,reason:crate::instrumentation::Reason)->Option<T> {self.binding_refusal.set(Some(reason));None}
     #[inline]
     pub(crate) fn gate(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,allowed:bool,reason:crate::instrumentation::Reason)->bool {self.note(stage,boss,if allowed {Ok(())} else {Err(reason)});allowed}
     /// Answers are kept for the pack the deliberation was opened with and no other.
     fn same_pack(&self, content: &Content) { assert!(std::ptr::eq(self.content, content), "a deliberation answers for one pack"); }
-    fn shortest_routes(&self, content: &Content) -> &routes::RouteTable { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
+    fn shortest_routes(&self, content: &Content) -> &routes::RouteTable { self.same_pack(content); self.cache().routes.get_or_init(|| shortest_routes(self.observation, content)) }
     /// The places the person knows, ascending, for a selector that must choose among them.
-    fn known_locations(&self, content: &Content) -> &[LocationId] { self.same_pack(content); self.known.get_or_init(|| known_location_list(self.observation, content)) }
+    fn known_locations(&self, content: &Content) -> &[LocationId] { self.same_pack(content); self.cache().known.get_or_init(|| known_location_list(self.observation, content)) }
     /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
     /// strain it reads are the deliberation's own and do not change while it lasts.
     /// `craft::fuel_wanted`, reckoned once for the deliberation.
@@ -213,17 +228,19 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn has_wares(&self) -> bool { *self.wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
         self.same_pack(content);
-        if let Some(&(_, _, value)) = self.stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }
+        let stats = &self.cache().stats;
+        if let Some(&(_, _, value)) = stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }
         let value = self.observation.stat(content, stat, base);
-        let _ = self.stats.borrow_mut().try_push((stat, base, value));
+        let _ = stats.borrow_mut().try_push((stat, base, value));
         value
     }
     /// The risk of a place this deliberation has already reckoned, or a fresh reckoning kept for the next ask.
     fn risk_cached(&self, content: &Content, location: LocationId, reckon: impl FnOnce() -> i32) -> i32 {
         self.same_pack(content);
-        if let Some((_, risk)) = self.risks.borrow().iter().find(|(at, _)| *at == location) { return *risk; }
+        let risks = &self.cache().risks;
+        if let Some((_, risk)) = risks.borrow().iter().find(|(at, _)| *at == location) { return *risk; }
         let risk = reckon();
-        self.risks.borrow_mut().push((location, risk));
+        risks.borrow_mut().push((location, risk));
         risk
     }
     /// What an unknown wilderness place on `floor` is judged from: the lowest positive danger
@@ -231,12 +248,12 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     /// a level more for each floor past the one above that, else the person's own level.
     fn danger_baseline(&self, content: &Content, floor: u8) -> i32 {
         self.same_pack(content);
-        let held = self.danger_baseline.get_or_init(|| {
+        let held = self.cache().danger_baseline.get_or_init(|| {
             let mut held: Vec<HeldFloorDanger> = Vec::new();
             let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return held; };
             let threshold = content.tuning.assumption_confidence;
             let mut last = None;
-            for belief in self.beliefs.of_kind(kind).filter(|belief| belief.fact.b == 0).filter(|belief| {
+            for belief in self.beliefs.outlines_of_kind(kind).filter(|belief| belief.fact.b == 0).filter(|belief| {
                 if last == Some(belief.fact.a) { return false; }
                 last = Some(belief.fact.a);
                 true
@@ -261,7 +278,7 @@ impl<'v> std::ops::Deref for Deliberation<'_, 'v> {
 }
 
 fn assumptions_valid(view: &AgentView<'_>, intention: &IntentionStatus) -> bool {
-    intention.assumptions.iter().all(|a| view.beliefs.of_subject(a.fact.kind, a.fact.a).any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
+    intention.assumptions.iter().all(|a| view.beliefs.any_outline_of(&a.fact, |b| b.value == a.value && b.confidence >= a.confidence_min))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

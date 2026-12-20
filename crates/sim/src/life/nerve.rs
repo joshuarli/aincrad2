@@ -25,6 +25,7 @@ impl World {
     pub fn nerve_level(&self,id:PlayerId)->u8 {
         if self.content.nerve.levels.is_empty() {return 0;}
         let player=&self.players[id.index()];
+        if player.nerve.stress==0 {return 0;}
         let traits=player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied().filter(|(kind,_)|self.content.runtime.trait_modifies_steadiness(*kind));
         let conditions=player.conditions.iter().filter(|held|self.content.runtime.condition_modifies_steadiness(held.kind)).map(|held|(held.kind,held.grade));
         a2_model::reckon::nerve_level_of(&self.content,traits,conditions,player.nerve.stress)

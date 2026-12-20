@@ -325,8 +325,13 @@ pub fn review_with_transitions_view(view: &AgentView<'_>, content: &Content) -> 
 pub fn review_in_view(observation:&mut AgentView<'_>,content:&Content)->(MindStatus,ReviewCause,Vec<GoalTransition>) {review_counted_in_view(observation,content,None)}
 
 pub fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
+    let cache = DeliberationCache::default();
+    review_counted_in_view_cached(observation, content, diagnostics, &cache)
+}
+
+pub fn review_counted_in_view_cached(observation: &mut AgentView<'_>, content: &Content,diagnostics:Option<&crate::instrumentation::DecisionTallies>, cache: &DeliberationCache) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
     crate::allocation::phase(crate::allocation::Phase::Review, || {
-    let (mind, mut cause, transitions, finishing_discovery, at) = match reviewed_goals(&Deliberation::counted(observation, content,diagnostics), content) {
+    let (mind, mut cause, transitions, finishing_discovery, at) = match reviewed_goals(&Deliberation::counted_cached(observation, content, diagnostics, cache), content) {
         Goals::Reviewed { mind, cause, transitions, finishing_discovery, at } => (mind, cause, transitions, finishing_discovery, at),
         Goals::Settled(mind, cause, transitions) => return (mind, cause, transitions),
     };
@@ -336,7 +341,7 @@ pub fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content
     let keep_intention = observation.mind.intention.as_ref().is_some_and(|intention| finishing_discovery || at < intention.protected_until);
     if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::MethodRetention,None,if keep_intention {Err(crate::instrumentation::Reason::Protected)}else{Ok(())});}
     let chosen = if keep_intention { None } else {
-        let reviewed = Deliberation::counted(observation, content,diagnostics);
+        let reviewed = Deliberation::counted_cached(observation, content, diagnostics, cache);
         let minimum_utility = reviewed.mind.intention.as_ref()
             .map(|intention| intention.utility + i32::from(content.tuning.method_margin));
         best_method_candidate(&reviewed, content, minimum_utility).and_then(|(best, steps)| {
@@ -352,12 +357,12 @@ pub fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content
         observation.mind.intention = Some(intention);
     }
     if let Some(mut intention) = observation.mind.intention.take() {
-        let reviewed = Deliberation::counted(observation, content,diagnostics);
+        let reviewed = Deliberation::counted_cached(observation, content, diagnostics, cache);
         materialize(&reviewed, content, &mut intention);
         if intention.started == at {
             let mut reasons:Vec<_> = intention.reasons.iter().cloned().collect();
             reasons.extend(intention.assumptions.iter().filter_map(|a| {
-                let belief = reviewed.beliefs.of(&a.fact)?;
+                let belief = reviewed.beliefs.outline_of(&a.fact)?;
                 let reference = ReasonRef::Belief(a.fact.clone());
                 if intention.reasons.iter().any(|r| r.reference == reference) { return None; }
                 Some(Reason { reference, weight: i32::from(belief.confidence.get()) })

@@ -8,16 +8,53 @@ use crate::World;
 
 pub(crate) fn drawn_positions(count:usize,quota:usize,rng:impl FnOnce()->a2_base::rng::Pcg32)->Vec<usize> {
     if count<=quota {return (0..count).collect();}
+    if quota==0 {return Vec::new();}
     let mut rng=rng();
     let total=u32::try_from(count).expect("drawn company fits");
-    let mut swapped:Vec<(usize,usize)>=Vec::with_capacity(2*quota);
-    let at=|swapped:&[(usize,usize)],slot:usize|swapped.iter().rev().find(|(held,_)|*held==slot).map_or(slot,|(_,position)|*position);
-    for slot in 0..quota {
-        let selected=usize::try_from(rng.range(u32::try_from(slot).expect("drawn slot fits"),total)).expect("draw fits");
-        let (here,there)=(at(&swapped,slot),at(&swapped,selected));
-        swapped.push((slot,there));swapped.push((selected,here));
+    let mut result=Vec::with_capacity(quota);
+    if quota<=64 {
+        let mut displaced=[(0usize,0usize);64];
+        let mut len=0usize;
+        for slot in 0..quota {
+            let selected=usize::try_from(rng.range(u32::try_from(slot).expect("drawn slot fits"),total)).expect("draw fits");
+            let here=if let Some(pos)=displaced[..len].iter().position(|(k,_)|*k==slot) {
+                let val=displaced[pos].1;
+                len-=1;
+                displaced[pos]=displaced[len];
+                val
+            } else {slot};
+            if selected==slot {
+                result.push(here);
+            } else if let Some(pos)=displaced[..len].iter().position(|(k,_)|*k==selected) {
+                let there=displaced[pos].1;
+                displaced[pos].1=here;
+                result.push(there);
+            } else {
+                displaced[len]=(selected,here);
+                len+=1;
+                result.push(selected);
+            }
+        }
+    } else {
+        let mut displaced:Vec<(usize,usize)>=Vec::with_capacity(quota);
+        for slot in 0..quota {
+            let selected=usize::try_from(rng.range(u32::try_from(slot).expect("drawn slot fits"),total)).expect("draw fits");
+            let here=if let Some(pos)=displaced.iter().position(|(k,_)|*k==slot) {
+                displaced.swap_remove(pos).1
+            } else {slot};
+            if selected==slot {
+                result.push(here);
+            } else if let Some(pos)=displaced.iter().position(|(k,_)|*k==selected) {
+                let there=displaced[pos].1;
+                displaced[pos].1=here;
+                result.push(there);
+            } else {
+                displaced.push((selected,here));
+                result.push(selected);
+            }
+        }
     }
-    (0..quota).map(|slot|at(&swapped,slot)).collect()
+    result
 }
 
 impl World {
@@ -468,8 +505,8 @@ impl World {
     pub(crate) fn offer_opportunities_view(&self,view:&crate::view::AgentView<'_>)->Vec<Opportunity> {
         crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).map(|offer|self.offered_in_words(offer)).collect()
     }
-    pub(crate) fn counted_offer_opportunities_view(&self,view:&crate::view::AgentView<'_>,diagnostics:&crate::instrumentation::DecisionTallies)->Vec<Opportunity> {
-        crate::storylet::offers_counted_view(view,&self.content,self.seed,diagnostics).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).map(|offer|self.offered_in_words(offer)).collect()
+    pub(crate) fn counted_offer_opportunities_view_cached(&self,view:&crate::view::AgentView<'_>,diagnostics:&crate::instrumentation::DecisionTallies,cache:&crate::agent::DeliberationCache)->Vec<Opportunity> {
+        crate::storylet::offers_counted_view_cached(view,&self.content,self.seed,diagnostics,cache).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).map(|offer|self.offered_in_words(offer)).collect()
     }
     /// An offer as it is shown: its description is the words of the template its storylet presents itself as,
     /// or that template's name where the world has no words.

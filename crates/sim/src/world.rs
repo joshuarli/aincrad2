@@ -531,7 +531,8 @@ impl World {
             let before_review=watching.then(||crate::decision_corpus::materialize(&view));
             let old_career=view.mind.career;
             let old_intention=view.mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
-            let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
+            let cache=crate::agent::DeliberationCache::default();
+            let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view_cached(&mut view,&self.content,Some(&diagnostics),&cache);
             // Review restores the prior subjective mind and perception, so career
             // evidence can be read here without copying the view at every wake.
             let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_for_change_view(&view,&self.content,*career,&view.mind,crate::agent::recent_career_shock(&view)))}else{None};
@@ -597,10 +598,10 @@ impl World {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
             let mut view=self.borrow_frozen_projection(player,&projection,held.into_status());
-            let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
+            let opportunities=self.counted_offer_opportunities_view_cached(&view,&diagnostics,&cache);view.set_opportunities(opportunities);
             let observed=before_review.map(|before|(before,crate::decision_corpus::materialize(&view)));
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
-            let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
+            let (turn,uses)=crate::agent::decide_counted_view_cached(&view,&self.content,&diagnostics,&cache);
             let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::has_bindable_method_view(&view,&self.content))}else{false};
             let opportunities=view.opportunities.into_owned();
             let reviewed_mind=view.mind;

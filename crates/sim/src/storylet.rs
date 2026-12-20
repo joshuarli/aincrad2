@@ -429,7 +429,8 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
 }
 
 struct OfferExpansion<'a> {
-    matches: Vec<Opportunity>,
+    matches: &'a mut Vec<Opportunity>,
+    matches_start: usize,
     count: usize,
     claimed: Option<&'a Act>,
     description: &'a str,
@@ -438,7 +439,7 @@ struct OfferExpansion<'a> {
 
 impl OfferExpansion<'_> {
     fn finished(&self) -> bool {
-        self.count >= MATCHES_PER_STORYLET || (self.claimed.is_some() && !self.matches.is_empty())
+        self.count >= MATCHES_PER_STORYLET || (self.claimed.is_some() && self.matches.len() > self.matches_start)
     }
 }
 
@@ -466,35 +467,42 @@ fn expand(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast:
 
 /// Cooldowns are filtered by the resolver after matching; history never supplies a predicate.
 pub(crate) fn offers_view(view: &AgentView<'_>, content: &Content, seed: u64) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true,None)
+    match_storylets(view, content, seed, content.storylets.iter(), None, &|_| true, None, None)
 }
 
 pub fn raid_signup_offers_before_cooldown(observation: &a2_protocol::Observation, content: &Content, seed: u64) -> Vec<Opportunity> {
     let storylets = content.storylets.iter().filter(|storylet| storylet.offer == Some(OfferKind::RaidSignup));
-    match_storylets(&AgentView::from_observation(observation), content, seed, storylets, None, &|_| true, None)
+    match_storylets(&AgentView::from_observation(observation), content, seed, storylets, None, &|_| true, None, None)
 }
 
 /// Validation repeats only the claimed offer's matching against the current view.
 pub(crate) fn offers_for_storylet_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId) -> Vec<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true,None)
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), None, &|_| true, None, None)
 }
 
 // Validation keeps the same successful-cast budget as a complete expansion and
 // materializes only matching acts, returning the first available cast in ascending ID order.
 pub(crate) fn matching_offer_view(view: &AgentView<'_>, content: &Content, seed: u64, storylet: StoryletId, act: &Act, available: impl Fn(&Opportunity) -> bool) -> Option<Opportunity> {
-    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available,None).into_iter().next()
+    match_storylets(view, content, seed, content.storylets.get(storylet.index()).into_iter(), Some(act), &available, None, None).into_iter().next()
 }
 
-pub(crate) fn offers_counted_view(view:&AgentView<'_>,content:&Content,seed:u64,diagnostics:&crate::instrumentation::DecisionTallies)->Vec<Opportunity> {match_storylets(view,content,seed,content.storylets.iter(),None,&|_|true,Some(diagnostics))}
+pub(crate) fn offers_counted_view_cached(view:&AgentView<'_>,content:&Content,seed:u64,diagnostics:&crate::instrumentation::DecisionTallies,cache:&crate::agent::DeliberationCache)->Vec<Opportunity> {
+    match_storylets(view,content,seed,content.storylets.iter(),None,&|_|true,Some(diagnostics),Some(cache))
+}
 
-fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Vec<Opportunity> {
+fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool, diagnostics: Option<&crate::instrumentation::DecisionTallies>, cache: Option<&crate::agent::DeliberationCache>) -> Vec<Opportunity> {
     crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
     let selectors: [OnceCell<Vec<&PlayerId>>; 6] = std::array::from_fn(|_| OnceCell::new());
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
-    let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
+    let considered = match cache {
+        Some(cache) => crate::agent::Deliberation::counted_cached(view, content, diagnostics, cache),
+        None => crate::agent::Deliberation::counted(view, content, diagnostics),
+    };
     let offer_facts: [OnceCell<OfferFacts>; 3] = std::array::from_fn(|_| OnceCell::new());
+    let mut roles_buf: Vec<Vec<&PlayerId>> = Vec::new();
+    let mut cast_buf: Vec<PlayerId> = Vec::with_capacity(4);
     for storylet in storylets.filter(|storylet| !content.is_retired(storylet.id)) {
         let runtime = content.runtime.storylet(storylet.id);
         if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index,diagnostics)) { continue; }
@@ -507,7 +515,10 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         }
         if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferConsideration,None,if allowed {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});}
         if !allowed {continue;}
-        let roles: Vec<Vec<&PlayerId>> = runtime.roles.iter().map(|role| {
+        let role_count = runtime.roles.len();
+        if roles_buf.len() < role_count { roles_buf.resize_with(role_count, Vec::new); }
+        let mut partners = true;
+        for (slot_idx, role) in runtime.roles.iter().enumerate() {
             let slot = match role.selector {
                 Selector::NearbyPlayer => 0,
                 Selector::Friend => 1,
@@ -517,22 +528,30 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
                 Selector::ImpressionSubject => 5,
                 unknown => panic!("unsupported offer role selector {}", unknown.name()),
             };
-            selectors[slot].get_or_init(|| index.candidates(role.selector, seed))
-                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index,diagnostics))
-                    // The actor holds each impression the role asks for of this candidate.
-                    && role.impressions.iter().all(|wanted| a2_model::impression::held_of(view.me.impressions, **player).iter().any(|held| held.impression == *wanted))).collect()
-        }).collect();
-        let partners=roles.iter().all(|role|!role.is_empty());
+            let target_buf = &mut roles_buf[slot_idx];
+            target_buf.clear();
+            let candidates = selectors[slot].get_or_init(|| index.candidates(role.selector, seed));
+            for &player in candidates {
+                if role.requires.iter().all(|&name| predicate(view, content, name, *player, &index, diagnostics))
+                    && role.impressions.iter().all(|wanted| a2_model::impression::held_of(view.me.impressions, *player).iter().any(|held| held.impression == *wanted))
+                {
+                    target_buf.push(player);
+                }
+            }
+            if target_buf.is_empty() { partners = false; break; }
+        }
         if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferPartners,None,if partners {Ok(())}else{Err(crate::instrumentation::Reason::TargetUnavailable)});}
         if !partners {continue;}
         // An offer matched here names its presentation; the world puts it into words when it is shown.
         let description = storylet.present.as_str();
-        let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
+        let matches_start = result.len();
+        let mut expansion = OfferExpansion { matches: &mut result, matches_start, count: 0, claimed, description, available };
         // Every storylet of one offer kind reads the same facts from the same view.
         let slot = match storylet.offer { Some(OfferKind::ShareFacts) => 0, Some(OfferKind::SellFact) => 1, _ => 2 };
         let facts = offer_facts[slot].get_or_init(|| OfferFacts::for_storylet(view, content, storylet));
-        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, facts, &roles);
-        result.extend(expansion.matches);
+        cast_buf.clear();
+        cast_buf.push(view.me.id);
+        expand(view, content, storylet, &mut cast_buf, &mut expansion, facts, &roles_buf[..role_count]);
     }
     result.sort_by(|left, right| left.storylet.cmp(&right.storylet)
         .then_with(|| left.cast.cmp(&right.cast)));
