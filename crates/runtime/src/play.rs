@@ -362,7 +362,8 @@ pub fn offers(view:&Observation,content:&Content,now:SimTime,name:&dyn Fn(Player
         if content.locations[here.index()].safe {offer("treat:town".into(),Domain::Daily,"see the town's healer".into(),action(Action::Treat {patient:view.me.id,care:Care::Town}),None,None,None);}
     }
     if let Some(inn)=&view.here.inn {offer("rest:inn".into(),Domain::Daily,"sleep six hours at the inn".into(),action(Action::RestToHeal {hours:6}),Some(inn.fee),Some(360),None);}
-    offer("rest".into(),Domain::Daily,"rest six hours".into(),action(Action::Rest {hours:6}),None,Some(360),None);
+    let camps=content.locations[here.index()].kind==a2_content::LocationKind::Labyrinth;
+    offer("rest".into(),Domain::Daily,if camps {"camp here six hours"} else {"rest six hours"}.into(),action(Action::Rest {hours:6}),None,Some(360),None);
     offer("wait".into(),Domain::Daily,"wait an hour".into(),action(Action::Wait {minutes:60}),None,Some(60),None);
     for entry in &view.me.inventory {if let Some(item)=entry.item&&matches!(content.items[entry.kind.index()].kind,ItemKind::Weapon|ItemKind::Armor)&&!view.me.weapon.iter().chain(view.me.armor.iter()).any(|held|held.item==item) {
         offer(format!("equip:{}",item.0),Domain::Gear,format!("equip {} +{}",content.items[entry.kind.index()].name,entry.plus),act(Act::Equip {item}),None,Some(1),None);

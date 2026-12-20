@@ -47,6 +47,16 @@ fn looking_changes_nothing_and_a_stale_choice_is_refused() {
     assert_eq!(play.digest(),held,"a refused choice leaves the world as it was");
 }
 #[test]
+fn a_night_in_the_labyrinth_is_offered_as_a_camp() {
+    let label=|kind:a2_content::LocationKind|{
+        let mut world=world(51);
+        world.players[0].body.location=world.content.locations.iter().find(|place|place.kind==kind).unwrap().id;
+        Play::new(world,PlayerId(0)).unwrap().decision().unwrap().offers.into_iter().find(|offer|offer.key=="rest").unwrap().label
+    };
+    assert_eq!(label(a2_content::LocationKind::Labyrinth),"camp here six hours");
+    assert_eq!(label(a2_content::LocationKind::Field),"rest six hours");
+}
+#[test]
 fn news_is_what_reached_the_person_and_offers_the_raids_called_beside_them() {
     use crate::news::{News,news};
     use a2_content::runtime::FactName;
