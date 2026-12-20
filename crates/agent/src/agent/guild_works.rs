@@ -99,7 +99,7 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
 
     #[test] fn marshals_and_captains_do_not_muster_members_to_a_boss_they_know_fallen() {
         use a2_protocol::*;
-        for (rank,known) in [GuildRank::Officer,GuildRank::Captain].into_iter().flat_map(|rank|[(rank,0),(rank,1)]) {
+        for (rank,known) in [(GuildRank::Officer,0),(GuildRank::Officer,1),(GuildRank::Captain,0),(GuildRank::Captain,1)] {
             let (mut content,mut actor,fallen)=boss_aim_coordinator(rank);
             actor.beliefs.push(BeliefStatus {retained_confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),evidence:Default::default(),fact:FactRef {kind:fallen,a:known,b:0},value:1,confidence:Permille::new(i32::from(content.tuning.assumption_confidence)),..super::super::fixtures::zone_belief(0,0)});
             let held=subjective(&actor,&mut content);let mut chosen=Vec::new();

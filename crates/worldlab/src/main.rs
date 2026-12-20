@@ -673,6 +673,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             positionals(values,[])?;
             if policy.is_none()&&(check||seeds.is_some()||options.output.is_some()) {return Err("--check, --seeds and --output belong to --policy".into());}
             if policy.is_some()&&load.is_some() {return Err("--policy starts its own games and takes no --load".into());}
+            if makings&&(sheet.is_some()||policy.is_some()||load.is_some()||player.is_some()||json) {return Err("--makings only prints what a sheet can hold; it goes with none of --sheet, --load, --policy, --as and --json".into());}
             if sheet.is_some()&&(policy.is_some()||load.is_some()) {return Err("--sheet makes the person of a new game; it goes with neither --load nor --policy".into());}
             let held=match &seeds {Some(held)=>self::seeds(held).map_err(|error|error.to_string())?,None=>vec![options.seed]};
             Cmd::Game(game::Options {person:player.unwrap_or_else(||"0".to_owned()),load,sheet,makings,json,policy,seeds:held,check,run:options})
@@ -2972,7 +2973,7 @@ mod tests {
         assert!(error(&["run","--seed","abc"]).contains("'abc' for --seed"));
         assert!(error(&["run","--day-cap"]).contains("--day-cap"));
         assert!(error(&["play"]).contains("--as"));
-        assert!(error(&["game","--check"]).contains("--policy"));assert!(error(&["game","--policy","all","--load","g"]).contains("--load"));assert!(error(&["game","--sheet","s","--load","g"]).contains("--sheet"));
+        assert!(error(&["game","--check"]).contains("--policy"));assert!(error(&["game","--policy","all","--load","g"]).contains("--load"));assert!(error(&["game","--sheet","s","--load","g"]).contains("--sheet"));assert!(error(&["game","--makings","--load","g"]).contains("--makings"));
         let Cmd::Game(game)=command(&["game","--policy","random","--seeds","1..3","--as","4"]) else {panic!("not game")};assert_eq!((game.person.as_str(),game.seeds),("4",vec![1,2,3]));
         assert!(error(&["item","r","x"]).contains("'x'"));
         assert!(error(&["rel","r","a"]).contains("<B>"));

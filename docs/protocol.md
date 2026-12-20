@@ -537,4 +537,4 @@ beyond that.
 | Knowledge | none | read, tell, write and copy guides | bought rumours |
 
 Missing, rather than only unoffered: a name, a gender and a temperament of the player's own choosing
-(a new person keeps those of the place they take), and camping as its own choice inside a dungeon.
+(a new person keeps those of the place they take). A rest taken in a labyrinth is a camp, and is offered as one.
