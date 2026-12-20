@@ -1178,6 +1178,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut tuning=if world.barrier_enabled() {None}else {options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?};
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();
+    unmeasured(a2_sim::agent::forget_last_routes);
     stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
@@ -1247,6 +1248,8 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     unmeasured(||drop(weekly));
     Ok((world,recognised,elapsed,recognition,peak,day100,stages))
     };
+    // What a run allocates must not depend on the run before it, nor on whether it is being saved.
+    a2_sim::agent::forget_last_routes();
     #[cfg(feature="allocation-audit")]
     let (result,allocations)=a2_allocation_audit::measure_run(simulate);
     #[cfg(not(feature="allocation-audit"))]
@@ -2600,7 +2603,7 @@ mod tests {
     #[cfg(feature="memory-audit")]
     fn memory_audit_replays_exact_saved_world_and_writes_separate_peak_evidence() {
         let root=std::env::temp_dir().join(format!("a2-memory-audit-cli-{}",std::process::id()));
-        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
+        let options=RunOptions {chronicle:a2_sim::world::ChronicleKeeping::Whole,release:None,development_variant:None,seed:3,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(12),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None,profile_digest:None,barrier:false};
         let normal=run(&options).unwrap();let original=fs::read(root.join("meta.json")).unwrap();
         let saved=storage::load(&root).unwrap();
         let (replayed,audited)=audit_saved_memory(&saved).unwrap();

@@ -45,7 +45,7 @@ pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,r
 pub use careers::{raid_review_probe,pursue,PursuitState,PursuitStep};
 pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
-pub use routes::{willing_to_party_view,can_announce_raid,standing_boss};
+pub use routes::{willing_to_party_view,can_announce_raid,standing_boss,forget_last_routes};
 pub use scoring::input;
 pub use careers::{review_in_view,review_counted_in_view};
 pub use actions::decide_counted_view;

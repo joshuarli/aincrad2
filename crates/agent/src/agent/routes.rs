@@ -88,6 +88,14 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> std::r
 struct RouteQuestion {start:LocationId,col:u32,places:usize,gathered:Vec<KnownWay>}
 thread_local! {static LAST_ROUTES:std::cell::RefCell<Option<(RouteQuestion,std::rc::Rc<RouteTable>)>>=const {std::cell::RefCell::new(None)};}
 
+/// Forgets the last route question, so that what a measured run costs does not depend on the
+/// run before it on the same thread.
+pub fn forget_last_routes() {LAST_ROUTES.set(None);}
+
+/// Asks on an observer's behalf, leaving the last route question as it was: what is only
+/// watched costs what it would have cost unwatched.
+pub(super) fn aside<R>(watch:impl FnOnce()->R)->R {let held=LAST_ROUTES.take();let seen=watch();LAST_ROUTES.set(held);seen}
+
 fn never_dungeon(view:&AgentView<'_>,content:&Content)->bool {
     view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon))
 }

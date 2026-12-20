@@ -809,7 +809,7 @@ impl World {
         let Some(pending)=self.pending.clone() else {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};};
         if pending.player!=player {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         self.daily_review(player);
-        if self.tuning_trace.is_some() {let bindable=crate::tuning_trace::observer(||crate::agent::trace_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content).methods.iter().any(|row|row.allowed));self.tuning_decision_made(player,bindable);}
+        if self.tuning_trace.is_some() {let bindable=crate::tuning_trace::observer(||crate::agent::has_bindable_method_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content));self.tuning_decision_made(player,bindable);}
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
         // What the turn rests on is read from the view its chooser was shown, before the turn changes anything:
         // the reading a person's own decision is given. Only going somewhere or working a place rests on a belief.
