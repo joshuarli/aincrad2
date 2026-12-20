@@ -21,6 +21,55 @@ deliver a thin typed session and one end-to-end expedition on a small real world
 expand action coverage and population. Use existing resolvers, pack, runtime and replay.
 The December 19 handoff remains the simulation resume point, not a serial gate.
 
+### Priorities set by the owner, 2026-12-20
+
+1. **Execution modes.** Delete obsolete runtime machinery instead of repairing it. *Done:* the live
+   session mode (`GameSession`, live encounters, `session run`) is gone; worlds kept their chronicle and
+   propagation byte for byte on seeds 1 and 42. *Next:* barrier mode, which changes behaviour and is slower than serial.
+2. **A complete high-level player contract.** A future client must not build low-level turns or hold
+   gameplay rules. *Open:* guild founding, offices, votes, orders and treasury; reconciliation, romance and
+   negotiation; formations, support and skills; rumours; a person's name, gender and temperament.
+3. **Expeditions first:** preparation, doctrine, companions, recovery and retreat before secondary systems.
+   *Done:* named expeditions that can be resumed, camped on and turned back from ([protocol](protocol.md) §9).
+4. **Play it.** Run the nine built-in players on real worlds, read the transcripts and improve from them.
+5. **Contract tests** for stale choices, blocked offers, limits, interruptions, isolation, saves and endings.
+6. **Performance of play** at 100, 1,000 and 10,000 people: decision latency, memory, save size, start.
+7. **Natural progression** continues on its own toward floor 100.
+8. The opt-in world HTML stays, off the headless path.
+9. Close AINC-13 only with evidence.
+
+No graphical work, multiplayer, orchestration frameworks or speculative abstractions. Keep the shared host light:
+one simulation at a time, one seed before three, and builds at low priority with three jobs.
+
+**How playing went.** Nine built-in players, seeds 1 to 3, 100 people, 30 days
+(`worldlab game --policy all --seeds 1..3 --players 100 --day-cap 30 -o DIR`):
+
+| | First contract | With expeditions |
+|---|---:|---:|
+| Stops for someone's proposal | 1,179 | 127 |
+| Refused choices | 412 | 96 |
+| Stops at the spending limit | 319 | 26 |
+| Decisions a day, median and range, without the random player | 4.5, 1.5 to 16 | 4.4, 1.1 to 8 |
+| Organizers' level at day 30 | 4 | 7 to 10 |
+| Alive at the end | 26 of 27 | 19 of 27 |
+
+Seven of the eight dead were at the front, exploring or reckless; the eighth played at random. Still dull: a
+follower only waits for days on end, and traders and crafters repeat one goal a day.
+
+**Where the front stands.** 10,000 people, 35 floors, 90 days, seeds 3, 4 and 5:
+
+| Arm | Floors cleared | Deaths |
+|---|---|---|
+| Bosses before a fallen one are held to have fallen | 20, 19, 19 | 1,178, 1,113, 1,087 |
+| and remedies sold on low floors | 19, 21, 20 | 2,673, 2,685, 2,532 |
+| and news at the gates | 20, 20, 22 | 2,628, 2,569, 2,509 |
+| supply, packs weighed from one creature up to two levels | 19, 19, 19 | 2,194, 2,109, 2,085 |
+
+The boss-knowledge correction removed a false belief but did not move the front. About three deaths in five come on floors 8 to
+10, mostly people exploring alone who meet two to four creatures, and leaders stop hunting once their raid is ready.
+Two further arms lost ground and were dropped: more trust between raiders, and packs weighed up to three levels (18 floors).
+The supply change waits on `campaign/low-floor-supply`.
+
 ### C0. Scope cleanup (complete)
 
 Measured against [`5d808356`](https://github.com/joshuarli/aincrad2/tree/5d808356), the pinned
@@ -42,7 +91,7 @@ archive of everything removed:
 - **Failed, also on the base:** five tests outside the routine gates (AINC-13 in [TODO](../TODO.md)).
 - **Kept on purpose:** the saved-run HTML renderer, with its templates, assets and search test;
   barrier mode ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path));
-  the policy replay commands; and `session run` and `session verify`.
+  and the policy replay commands.
 
 ### Natural progression resume (2026-12-19 evidence)
 

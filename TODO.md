@@ -49,4 +49,3 @@ Next: 15
 - **Recommendation:** Establish whether gross allocation counts depend on state retained between runs in one process, then compare only counters that are deterministic. Give the memory audit a fixture that holds a fight. Decide the barrier test with the mode itself ([D226](docs/DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)).
 - **Fix with:** root-cause
 - **Effort:** M
-

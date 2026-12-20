@@ -395,20 +395,41 @@ the world validates; the layer has no rules, reads no world truth and consents f
 | `save()`, `restore()`, `digest()` | Keeps, takes up and identifies a game at any point, including between two `advance` calls. |
 | `ending()` | The person's death, or the world's end. A game that is over refuses every choice. |
 
-**Intents.** `Do` is one turn. `Pursue` works toward a goal by the person's own methods,
-within hours and a spending limit. `Follow` goes with the party's leader. A pursuit holds
-its plan across interruptions and takes only routine acts unasked: trade, gear, remedies,
-quests, invitations and answers to routine needs. Promises, quarrels, crimes, partings and
-guild rule stay with the player. A purchase over the limit is left out of the turn.
+**Intents.**
 
-**Why time stops** (`Stop`): the turn ended or was refused, the goal was reached, given up
-or ran out of time or money, someone wants an answer, a new wound, failing nerve, a fight
-fought by hand wants a move, the party is gone, or the game is over. An invitation to a
-second party does not interrupt.
+| Intent | What it sets the person to do |
+|---|---|
+| `Expedition` | Pack by their own habits, go to wild ground they know, hunt it, search it or only reach it, and come back to safety when the hours have passed. |
+| `Pursue` | Work toward a goal by their own methods, within hours and a spending limit. |
+| `Follow` | Go with the party's leader. |
+| `Resume`, `TurnBack` | Go on with what was interrupted, or make for the nearest safety. |
+| `Answer` | Accept or refuse someone, then go on with what they interrupted. |
+| `Heed` | Say whose proposals may interrupt: anyone's, those of friends, party and guild (the default), or nobody's. The others wait for the next decision. |
+| `Do` | One turn. What it interrupted can still be resumed. |
 
-**Offers** are built from the `Observation` and the public pack. Danger is `Safe`,
-`Believed` with its confidence and source, or `Unknown`; what the person does not know is
-never hinted at. An offer says what plainly blocks it, such as its price. Anything else
+A pursuit or expedition holds its plan, its deadline and its spending limit across interruptions,
+and takes only routine acts unasked: trade, gear, remedies, quests, invitations and answers to
+routine needs. Promises, quarrels, crimes, partings and guild rule stay with the player. A
+purchase over the limit is left out of the turn. After 24 turns in a row that take no time it
+stops as `Stuck`.
+
+**Why time stops** (`Stop`): the turn ended or was refused; the goal was reached, given up
+or ran out of time or money; the expedition arrived, finished its search, lost its way or came
+home; someone heeded wants an answer; a new wound, failing nerve or exhaustion; a companion on
+an expedition is hurt or gone; a fight fought by hand wants a move; someone else leads the person
+now, or no longer does; or the game is over. Only what has grown worse since the person last
+chose to go on stops them again. An invitation to a second party does not interrupt.
+
+**Underway and told.** `Decision::underway` holds what was interrupted: its aim, deadline,
+spending left and a tally of fights, damage, experience and money. `Progress::told` holds the
+journal entries the person came to know of while time passed.
+
+**Offers** are built from the `Observation` and the public pack. `Decision::focus` names up to
+eight of them, most pressing first: an answer, going on or turning back, care, rest, company, the
+ground that suits the person, and their goals. Danger is `Safe`, `Believed` with its confidence,
+source and what winning there is still worth to someone of the person's level, or `Unknown`; what
+the person does not know is never hinted at. Someone led by another can only follow, wait, ask to
+turn back or leave, and every other offer says so. An offer says what plainly blocks it, such as its price. Anything else
 the world refuses, and the `Step` carries the failure.
 
 **The command.** `worldlab game` plays in words; `--makings` prints what a character sheet can hold
@@ -428,13 +449,13 @@ beyond that.
 
 | Domain | Offered by name | Within a pursuit | Only as a written turn |
 |---|---|---|---|
-| Daily life | rest, inn, wait, treat own wounds, town healer | relax, fish, garden, medic care | picnic, treats, keepsakes, moments |
+| Daily life | rest, inn, wait, a remedy, care for wounds by oneself, the town or a medic | relax, fish, garden | picnic, treats, keepsakes, moments |
 | Economy | buy, sell | trade, stocks, quests, craft, repair, commission, pay, menus, orders | counters, taverns, rumours, songs, stalls |
 | Social life | accept or refuse any proposal, the openings the world shows | meet, tell, hang out | loans, dates, marriage, reconciliation and other proposals unless shown as an opening; accusations, crimes |
-| Party and guild | invite, leave, follow, ask a raid's caller for a place | raid call and signup | founding, offices, policy, votes, orders, purse |
-| Exploration | travel, explore | light, stow, forage, stalk | ask to turn back |
-| Combat | hunt, the floor's boss, retreat share, moves by hand | gear, belt, skills | doctrine, formations, support |
+| Party and guild | invite, leave, follow, ask to turn back, tend a companion, ask a raid's caller for a place | raid call and signup | founding, offices, policy, votes, orders, purse |
+| Exploration | expeditions to hunt, search or reach a place; travel, explore, camp in a labyrinth | pack, light, stow, forage, stalk | none |
+| Combat | hunt, the floor's boss, when to fall back, when to drink, whom to fight, moves by hand | gear, belt, skills | doctrine, formations, support |
 | Knowledge | none | read, tell, write and copy guides | bought rumours |
 
 Missing, rather than only unoffered: a name, a gender and a temperament of the player's own choosing
-(a new person keeps those of the place they take). A rest taken in a labyrinth is a camp, and is offered as one.
+(a new person keeps those of the place they take).
