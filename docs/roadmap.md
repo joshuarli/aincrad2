@@ -2,6 +2,25 @@
 
 ## Status
 
+**Paused 2026-12-20** while the owner is away. No run, lane or worktree is in flight and nothing is needed from
+`.work/`. Queue item 1 landed: barrier mode is deleted, and guild life, love, rumours, skills and companion care are in the
+player contract. Resume at queue item 2. From a fresh clone or an emptied checkout:
+
+```sh
+git clone https://github.com/joshuarli/aincrad2.git && cd aincrad2
+scripts/setup-dev          # rustup, the pinned nightly and locked crates; no other input is needed
+make quick && make determinism
+cargo build --locked --profile iteration -p a2-worldlab   # target/iteration/worldlab
+```
+
+- **Branches.** Parked branches named below are on origin. A clone that fetches only `main` needs
+  `git fetch origin <branch>:<branch>` first. `campaign/low-floor-supply` (`02c702e6`) waits on queue item 11: its one unlanded
+  commit, `804c0904`, stocks floors 2 to 10, more than doubles deaths and does not move the front. Retry it with a change that
+  makes low floors survivable.
+- **Evidence.** `archive/aincrad2-scratch-20261220` holds the per-seed metrics and funnel reports behind the
+  [frontier arms](#priorities-set-by-the-owner-2026-12-20). No checkpoint was kept; item 2 makes the first one for item 4.
+- **Known red.** AINC-13 in [TODO](../TODO.md), outside the routine gates.
+
 **To resume:** "resume the roadmap" means work the [queue](#queue) below from its first open item, under the
 [resume procedure](#resume-procedure), toward the [goals](#goals). That instruction authorizes the queue,
 its experiments within the [limits](#limits), and integration to main; it needs no further plan or approval.
@@ -67,7 +86,6 @@ Desktop figures never establish S2, S6 or S8 for a phone; record the device when
 
 | | Work | Done when |
 |---|---|---|
-| 1 | **Finish what is in flight.** Delete barrier mode (`lane/retire-barrier`); complete guild life, love, rumours and skills in the player contract (`g1-player-contract`). Both had uncommitted work on 2026-12-20. | Both are on main, `make quick` and `make determinism` pass, and the barrier deletion left the hashes of seeds 1 and 42 unchanged. Barrier's half of AINC-13 is closed. |
 | 2 | **Measure today's engine once.** On one frozen main: 100, 500 and 1,000 people on ten floors, a 10,000-person early window, and `Play` at 100 and 1,000. The mature window is the last days of one saved 35-floor run capped at day 75, kept as item 4's first checkpoint. Time both profiles; `time-from --tuning` with `settle-full-every 0` gives the reference from the same checkpoint. Split CPU by view, review, offers, decision, apply, events, fights, history and measurement with the `allocation-audit` phases; count decisions, events and allocations. | S1, S2, S6, S8 and S9 hold real baselines, and the 14 to 81 s spread is explained as host, floors, late-world state or regression. If it is a regression, fixing it goes ahead of item 5. Budget: 4 CPU-hours. |
 | 3 | **Name the profiles.** Reference is the shipped pack with `patch tuning { settle-full-every 0; }`; production is the pack as shipped. Express each as an overlay, since the pack fingerprint already carries its identity into runs, checkpoints, replays and saves; add a recorded field only for a setting content cannot hold. Fix one standard R0 set (the `synthetic_late` fixtures, recruitment, raid assembly, trade, healing) and one standard R1 world. | One name selects each in `batch`, `world` and `game`; outputs print it; a checkpoint refuses the wrong one unless the fork is explicit. S9 is met. Production against reference is measured on eight paired 500-person seeds and from one 10,000-person checkpoint. |
 | 4 | **Fork instead of rerunning.** A saved run writes its histories only when it ends, so a killed run loses its checkpoints. Make the last complete checkpoint restorable, then build one library of exact checkpoints: an early town, a spread society, the floor 19 to 22 front. | A killed run resumes to the hash of an unbroken one, and a frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
@@ -159,10 +177,11 @@ The simulation campaign above leads. These order the rest, and describe what it 
 
 1. **Execution modes.** Delete obsolete runtime machinery instead of repairing it. *Done:* the live
    session mode (`GameSession`, live encounters, `session run`) is gone; worlds kept their chronicle and
-   propagation byte for byte on seeds 1 and 42. *Next:* barrier mode, which changes behaviour and is slower than serial.
+   propagation byte for byte on seeds 1 and 42. Barrier mode is gone too: chronicle, propagation, fights and metrics
+   held on both seeds, and the final hashes moved only with save format 86 (seed 1 `4bcfe23d`, seed 42 `b52c67d2`).
 2. **A complete high-level player contract.** A future client must not build low-level turns or hold
-   gameplay rules. *Open:* guild founding, offices, votes, orders and treasury; reconciliation, romance and
-   negotiation; formations, support and skills; rumours; a person's name, gender and temperament.
+   gameplay rules. *Done:* guild life, love and quarrels, rumours, skills and care for companions are offered by name.
+   *Open:* negotiation over prices; a person's name, gender and temperament.
 3. **Expeditions first:** preparation, doctrine, companions, recovery and retreat before secondary systems.
    *Done:* named expeditions that can be resumed, camped on and turned back from ([protocol](protocol.md) §9).
 4. **Play it.** Run the nine built-in players on real worlds, read the transcripts and improve from them.
@@ -224,8 +243,7 @@ archive of everything removed:
   and `check --docs`, a clean build without presentation, `verify`, session run and verify,
   `play`, text inspection, and an opt-in `history` export byte-identical to the old build's.
 - **Failed, also on the base:** five tests outside the routine gates (AINC-13 in [TODO](../TODO.md)).
-- **Kept on purpose:** the saved-run HTML renderer, with its templates, assets and search test;
-  barrier mode ([D226](DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path));
+- **Kept on purpose:** the saved-run HTML renderer, with its templates, assets and search test,
   and the policy replay commands.
 
 ### Natural progression evidence

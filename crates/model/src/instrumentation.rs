@@ -63,8 +63,7 @@ impl Rows {
 /// Dense global enum counts and one sparse table per authored boss. Storage is
 /// bounded by enum sizes and the pack's boss count, independently of run duration.
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct Tallies {all:Vec<u64>,pub bosses:Vec<Rows>,
-}
+pub struct Tallies {all:Vec<u64>,pub bosses:Vec<Rows>}
 impl Tallies {
     pub fn new(bosses:usize)->Self {Self {all:vec![0;KEY_COUNT],bosses:vec![Rows::default();bosses]}}
     pub fn count(&self,stage:Stage)->GateCounts {

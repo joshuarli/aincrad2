@@ -41,11 +41,11 @@ Next: 15
 - **Effort:** M
 - **Design:** docs/rfc/AINC-12-bundled-fact-prices.md
 
-### AINC-13 · P3 · Five tests fail on the single-player baseline outside the routine gates
+### AINC-13 · P3 · Tests fail on the single-player baseline outside the routine gates
 
 - **Area:** Verification
-- **Where:** `crates/sim/src/barrier.rs:1489`, `crates/worldlab/src/main.rs:2478`, `crates/worldlab/src/main.rs:2508`, `crates/worldlab/src/main.rs:2587`, `crates/worldlab/src/experiments.rs:364`
-- **Problem:** `cargo test --profile iteration-test --workspace --all-features` fails these at `5d808356` and after the scope cleanup. The parked barrier mode's delayed tell never reaches the inbox. With the audit features on, gross allocation counts differ between identical runs, and the memory-audit fixture ends without an open fight. The screen and ablation tests pass without the audit features.
-- **Recommendation:** Establish whether gross allocation counts depend on state retained between runs in one process, then compare only counters that are deterministic. Give the memory audit a fixture that holds a fight. Decide the barrier test with the mode itself ([D226](docs/DECISIONS.md#d226--close-the-streaming-world-campaign-on-the-serial-path)).
+- **Where:** `crates/worldlab/src/main.rs:2344`, `crates/worldlab/src/main.rs:2365`, `crates/worldlab/src/main.rs:2460`, `crates/worldlab/src/experiments.rs:358`, `crates/analysis/src/why.rs:398`
+- **Problem:** `cargo test --profile iteration-test --workspace --all-features` fails the four `worldlab` tests at `5d808356` and after the scope cleanup. With the audit features on, gross allocation counts differ between identical runs, and the memory-audit fixture ends without an open fight. The screen and ablation tests pass without the audit features. Separately, `cargo test -p a2-analysis --lib why::tests::every_death` fails at `c62c933d` without any feature: one death matches no cause and no declared unknown cause (value 151). When that began is not established.
+- **Recommendation:** Establish whether gross allocation counts depend on state retained between runs in one process, then compare only counters that are deterministic. Give the memory audit a fixture that holds a fight. Find which cause of death 151 lacks a story before changing the assertion.
 - **Fix with:** root-cause
 - **Effort:** M
