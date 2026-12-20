@@ -52,7 +52,8 @@ travel, hunt or explore episode). Onto the map: the place and the ways out in pl
 each known person's relationship: that they were seen here and now, and at the Monument of Life
 that the dead are dead. As beliefs at confidence 1000: `zone-danger`, `zone-material` (after
 hunting or exploring), `quest-available`, `vendor-price` of what they have a use for,
-`boss-fallen` for a fall they see, the tavern's standing and guild, and their own `player-skill`.
+`boss-fallen` for a fall they see (in a safe place, also every fall below a floor the hub's open
+gates lead to), the tavern's standing and guild, and their own `player-skill`.
 Hidden routes are found only by exploring ([agents.md §3](agents.md#3-skills-three-slots)).
 
 ### Who learns of an event
