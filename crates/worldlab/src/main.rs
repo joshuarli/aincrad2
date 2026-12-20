@@ -207,9 +207,10 @@ Commands:
       Time seed 42 at each population over every built floor; writes the bench JSON (see Other defaults).
   play --as <PLAYER> [--json] [RUN OPTIONS]
       Control one character through the text client inside a separate offline run; --json prints the observation as the protocol carries it.
-  game [--as <PERSON>] [--json] [--load <SAVE>] [--policy <NAME|all> [--seeds <SEEDS>] [--check]] [RUN OPTIONS]
+  game [--as <PERSON>] [--sheet <FILE>|--makings] [--json] [--load <SAVE>] [--policy <NAME|all> [--seeds <SEEDS>] [--check]] [RUN OPTIONS]
       Play one person's life: each decision shows what is offered, and time moves only when you choose (person 0
-      by default). --json carries decisions out and choices in as JSON lines. --load takes up a game kept with
+      by default). --sheet starts that person from a character sheet of your own, as JSON; --makings prints what
+      one can hold and costs. --json carries decisions out and choices in as JSON lines. --load takes up a game kept with
       save, under the same content options. --policy lets built-in players (frontliner, organizer, merchant, crafter, explorer, cautious,
       reckless, adaptive, random) live to the day cap and reports each game; --check replays each from its
       choices, and -o DIR keeps the transcripts.
@@ -478,7 +479,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut packet,mut no_render,mut no_decisions,mut explain,mut assets,mut frame,mut read_all,mut per_kind,mut dump)=
         (false,false,false,None::<u32>,None::<PathBuf>,None::<String>,false,false,None::<PathBuf>);
     let mut raid_trace=false;
-    let (mut load,mut policy,mut check)=(None::<PathBuf>,None::<String>,false);
+    let (mut load,mut policy,mut check)=(None::<PathBuf>,None::<String>,false);let (mut sheet,mut makings)=(None::<PathBuf>,false);
     let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"barrier-plan"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play"|"game");
@@ -562,6 +563,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("as") if matches!(name.as_str(),"play"|"game")=>player=Some(text(&mut parser)?),
             Long("load") if name=="game"=>load=Some(path(&mut parser)?),
             Long("policy") if name=="game"=>policy=Some(text(&mut parser)?),
+            Long("sheet") if name=="game"=>sheet=Some(path(&mut parser)?),
+            Long("makings") if name=="game"=>makings=true,
             Long("check") if name=="game"=>check=true,
             Long("json") if matches!(name.as_str(),"play"|"game"|"trait-value"|"health"|"prose")=>json=true,
             arg=>return Err(arg.unexpected().into()),
@@ -670,8 +673,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             positionals(values,[])?;
             if policy.is_none()&&(check||seeds.is_some()||options.output.is_some()) {return Err("--check, --seeds and --output belong to --policy".into());}
             if policy.is_some()&&load.is_some() {return Err("--policy starts its own games and takes no --load".into());}
+            if sheet.is_some()&&(policy.is_some()||load.is_some()) {return Err("--sheet makes the person of a new game; it goes with neither --load nor --policy".into());}
             let held=match &seeds {Some(held)=>self::seeds(held).map_err(|error|error.to_string())?,None=>vec![options.seed]};
-            Cmd::Game(game::Options {person:player.unwrap_or_else(||"0".to_owned()),load,json,policy,seeds:held,check,run:options})
+            Cmd::Game(game::Options {person:player.unwrap_or_else(||"0".to_owned()),load,sheet,makings,json,policy,seeds:held,check,run:options})
         }
         other=>unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -2968,7 +2972,7 @@ mod tests {
         assert!(error(&["run","--seed","abc"]).contains("'abc' for --seed"));
         assert!(error(&["run","--day-cap"]).contains("--day-cap"));
         assert!(error(&["play"]).contains("--as"));
-        assert!(error(&["game","--check"]).contains("--policy"));assert!(error(&["game","--policy","all","--load","g"]).contains("--load"));
+        assert!(error(&["game","--check"]).contains("--policy"));assert!(error(&["game","--policy","all","--load","g"]).contains("--load"));assert!(error(&["game","--sheet","s","--load","g"]).contains("--sheet"));
         let Cmd::Game(game)=command(&["game","--policy","random","--seeds","1..3","--as","4"]) else {panic!("not game")};assert_eq!((game.person.as_str(),game.seeds),("4",vec![1,2,3]));
         assert!(error(&["item","r","x"]).contains("'x'"));
         assert!(error(&["rel","r","a"]).contains("<B>"));

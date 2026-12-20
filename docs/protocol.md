@@ -485,6 +485,7 @@ the world validates; the layer has no rules, reads no world truth and consents f
 | Call | What it does |
 |---|---|
 | `Play::new(world, person)` | Hands a living person to a player as the world made them. |
+| `birth::makings(content)`, `Birth::sheet(content)` | What a character sheet can hold and what it costs, and a sheet of the player's own by name. It is held to the rules and the points of a dealt one; natures and earned traits cannot be chosen. `World::new_shared_given` starts a world with it. |
 | `observe()` | Their `Observation` (§2). Costs no time and no randomness. |
 | `news()` | What has reached them of the realm: how far the front has come, raids called for a time still ahead, bosses that drove companies back, and which of the people they knew are dead. Each says when they heard it, how sure they are and from whom. It reads only their own beliefs, so it can be late or wrong. |
 | `decision()` | A `Decision`: its `revision`, why time stopped, and the `Offer`s open now. Asking changes nothing. |
@@ -510,7 +511,9 @@ second party does not interrupt.
 never hinted at. An offer says what plainly blocks it, such as its price. Anything else
 the world refuses, and the `Step` carries the failure.
 
-**The command.** `worldlab game` plays in words; `--json` writes one reply a line and
+**The command.** `worldlab game` plays in words; `--makings` prints what a character sheet can hold
+and `--sheet FILE` starts a new person from one
+(`{"background":"high-schooler","age":17,"comfort-food":"ramen","traits":{"hardy":2}}`); `--json` writes one reply a line and
 reads one request a line (`{"take":{"revision":0,"key":"hunt"}}`,
 `{"choose":{"revision":0,"intent":…}}`, `"observe"`, `"news"`, `"history"`, `{"save":PATH}`,
 `"quit"`). `--policy` lets built-in players use the same contract and reports survival,
@@ -533,5 +536,5 @@ beyond that.
 | Combat | hunt, the floor's boss, retreat share, moves by hand | gear, belt, skills | doctrine, formations, support |
 | Knowledge | none | read, tell, write and copy guides | bought rumours |
 
-Missing, rather than only unoffered: choosing who a new person is, and camping as its own
-choice inside a dungeon.
+Missing, rather than only unoffered: a name, a gender and a temperament of the player's own choosing
+(a new person keeps those of the place they take), and camping as its own choice inside a dungeon.
