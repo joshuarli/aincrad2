@@ -76,7 +76,8 @@ pub fn run(options:&Options)->Result<()> {
     let mut play=if let Some(path)=&options.load {Play::restore(packs.content(),packs.battle(),&std::fs::read(path)?)?.told_in(Arc::clone(packs.telling()))} else {
         let mut world=fresh(options.run.seed);let who=person(&world)?;
         if let Some(path)=&options.sheet {
-            let sheet=serde_json::from_slice::<a2_runtime::birth::Birth>(&std::fs::read(path)?).map_err(|error|error.to_string()).and_then(|birth|birth.sheet(packs.content())).map_err(|error|format!("{}: {error}",path.display()))?;
+            let sheet=std::fs::read(path).map_err(|error|error.to_string()).and_then(|bytes|serde_json::from_slice::<a2_runtime::birth::Birth>(&bytes).map_err(|error|error.to_string()))
+                .and_then(|birth|birth.sheet(packs.content())).map_err(|error|format!("{}: {error}",path.display()))?;
             world=World::new_shared_given(Arc::clone(packs.content()),Arc::clone(packs.battle()),options.run.seed,&[(who,sheet)])?.told_in(Arc::clone(packs.telling()));
         }
         Play::new(world,who)?
@@ -85,8 +86,20 @@ pub fn run(options:&Options)->Result<()> {
 }
 
 fn line(reply:&Reply)->Result<()> {let mut out=io::stdout().lock();serde_json::to_writer(&mut out,reply)?;out.write_all(b"\n")?;out.flush()?;Ok(())}
-/// Keeps a game whole: an interrupted save leaves the one before it.
-fn save(play:&Play,path:&Path)->Result<()> {let mut part=path.as_os_str().to_owned();part.push(".part");std::fs::write(&part,play.save())?;std::fs::rename(&part,path)?;Ok(())}
+/// Keeps a game whole: a save that fails or is interrupted leaves the one before it.
+fn save(play:&Play,path:&Path)->Result<()> {
+    let mut part=path.as_os_str().to_owned();part.push(".part");let part=PathBuf::from(part);
+    let kept=keep(&part,path,&play.save());
+    if kept.is_err() {let _=std::fs::remove_file(&part);}
+    kept.map_err(|error|format!("{} could not be saved: {error}",path.display()).into())
+}
+fn keep(part:&Path,path:&Path,bytes:&[u8])->io::Result<()> {
+    if let Err(error)=std::fs::remove_file(part)&&error.kind()!=io::ErrorKind::NotFound {return Err(error);}
+    let mut file=std::fs::OpenOptions::new().write(true).create_new(true).open(part)?;
+    file.write_all(bytes)?;file.sync_all()?;std::fs::rename(part,path)?;
+    let folder=path.parent().filter(|folder|!folder.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    std::fs::File::open(folder)?.sync_all()
+}
 fn over(play:&Play)->Option<Reply<'static>> {play.ending().map(|ending|Reply::Over {ending,digest:a2_sim::world::hex(&play.digest())})}
 
 fn converse(play:&mut Play,until:SimTime)->Result<()> {
@@ -374,6 +387,19 @@ mod tests {
             assert_eq!(report.replayed,Some(true),"{}",persona.name);assert!(report.decisions>0&&report.decisions<300,"{}: {} decisions",persona.name,report.decisions);
             assert!(report.ending.is_some()||report.days_milli>=3000,"{} stopped short",persona.name);
         }
+    }
+    #[test]
+    fn a_save_replaces_the_game_before_it_whole_and_a_failed_one_leaves_it() {
+        let world=World::new_shared(Arc::new(crate::test_support::content().clone()),Arc::clone(&crate::tests::battle_rules().pack),2);
+        let play=Play::new(world,PlayerId(0)).unwrap();
+        let folder=std::env::temp_dir().join(format!("a2-game-save-{}",std::process::id()));std::fs::create_dir_all(&folder).unwrap();
+        let path=folder.join("game");std::fs::write(&path,b"older").unwrap();std::fs::write(folder.join("game.part"),b"left by a stopped save").unwrap();
+        save(&play,&path).unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(),play.save());assert!(!folder.join("game.part").exists());
+        let taken=folder.join("taken");std::fs::create_dir_all(taken.join("inside")).unwrap();
+        assert!(save(&play,&taken).unwrap_err().to_string().contains("could not be saved"));
+        assert!(taken.join("inside").exists()&&!folder.join("taken.part").exists());
+        std::fs::remove_dir_all(&folder).unwrap();
     }
     #[test]
     fn help_names_every_built_in_player() {for persona in PERSONAS {assert!(crate::HELP.contains(persona.name),"{}",persona.name);}}

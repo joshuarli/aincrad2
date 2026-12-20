@@ -14,11 +14,12 @@ pub struct Birth {pub background:String,pub age:u8,pub comfort_food:String,#[ser
 pub struct Makings {pub budget:u8,pub most_given_back:i32,pub backgrounds:Vec<Background>,pub comfort_foods:Vec<String>,pub traits:Vec<Trait>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize)]
 #[serde(rename_all="kebab-case")]
-pub struct Background {pub name:String,pub ages:(u8,u8),pub cost:i32,pub brings:BTreeMap<String,u8>}
+pub struct Background {pub name:String,pub youngest:u8,pub oldest:u8,pub cost:i32,pub brings:BTreeMap<String,u8>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize)]
 #[serde(rename_all="kebab-case")]
-pub struct Trait {pub name:String,pub family:&'static str,pub about:String,pub costs:[i32;5],pub opposite:Option<String>}
+pub struct Trait {pub name:String,#[serde(serialize_with="family_name")] pub family:TraitFamily,pub about:String,pub costs:[i32;5],pub opposite:Option<String>}
 
+fn family_name<S:serde::Serializer>(family:&TraitFamily,to:S)->Result<S::Ok,S::Error> {to.serialize_str(family.name())}
 /// Whether points can buy a trait or be had back for it. Temperament and natures are dealt, and the rest is earned.
 fn chosen(definition:&TraitDef)->bool {
     definition.weight!=0&&matches!(definition.family,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping|TraitFamily::Flaw|TraitFamily::Fear)
@@ -26,8 +27,8 @@ fn chosen(definition:&TraitDef)->bool {
 pub fn makings(content:&Content)->Makings {
     let name=|kind:a2_base::ids::TraitId|content.traits[kind.index()].name.clone();let budget=content.population.sheet_budget;
     Makings {budget,most_given_back:a2_content::sheet::refund_cap(content,budget),comfort_foods:content.comfort_foods.clone(),
-        backgrounds:content.backgrounds.iter().map(|held|Background {name:held.name.clone(),ages:(held.age_min,held.age_max),cost:i32::from(held.cost),brings:held.grants.iter().map(|(kind,level)|(name(*kind),*level)).collect()}).collect(),
-        traits:content.traits.iter().filter(|held|chosen(held)).map(|held|Trait {name:held.name.clone(),family:held.family.name(),about:held.describe.clone(),costs:[1,2,3,4,5].map(|level|held.cost(level)),opposite:held.opposite.map(name)}).collect()}
+        backgrounds:content.backgrounds.iter().map(|held|Background {name:held.name.clone(),youngest:held.age_min,oldest:held.age_max,cost:i32::from(held.cost),brings:held.grants.iter().map(|(kind,level)|(name(*kind),*level)).collect()}).collect(),
+        traits:content.traits.iter().filter(|held|chosen(held)).map(|held|Trait {name:held.name.clone(),family:held.family,about:held.describe.clone(),costs:[1,2,3,4,5].map(|level|held.cost(level)),opposite:held.opposite.map(name)}).collect()}
 }
 impl Birth {
     /// The sheet this names, held to the rules and the budget of a dealt one.
