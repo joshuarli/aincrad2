@@ -8,15 +8,26 @@ use a2_protocol::Presumed;
 /// arriving. A limit of zero keeps nothing.
 pub fn presume(ring:&mut Vec<Presumed>,entry:Presumed,limit:usize) {
     if limit==0 {ring.clear();return;}
-    match ring.binary_search_by_key(&entry.key(),Presumed::key) {
+    let key=entry.key();
+    match ring.binary_search_by_key(&key,Presumed::key) {
         Ok(at)=>{ring[at]=entry;}
-        Err(_)=>{
-            while ring.len()>=limit {
-                let oldest=ring.iter().enumerate().min_by_key(|(_,held)|(held.when,held.key())).map(|(at,_)|at).expect("a full ring holds something");
-                if (entry.when,entry.key())<=(ring[oldest].when,ring[oldest].key()) {return;}
-                ring.remove(oldest);
+        Err(insert_at)=>{
+            if ring.len()==limit {
+                // `ring` is ascending by key, so the earliest entry with minimum `when` also has the lowest key.
+                let oldest=ring.iter().enumerate().min_by_key(|(_,held)|held.when).map(|(at,_)|at).expect("a full ring holds something");
+                if (entry.when,key)<=(ring[oldest].when,ring[oldest].key()) {return;}
+                ring[oldest]=entry;
+                if insert_at<=oldest {ring[insert_at..=oldest].rotate_right(1);} else {ring[oldest..insert_at].rotate_left(1);}
+                return;
             }
-            let at=ring.binary_search_by_key(&entry.key(),Presumed::key).expect_err("the entry is not held");
+            let mut evicted=false;
+            while ring.len()>=limit {
+                let oldest=ring.iter().enumerate().min_by_key(|(_,held)|held.when).map(|(at,_)|at).expect("a full ring holds something");
+                if (entry.when,key)<=(ring[oldest].when,ring[oldest].key()) {return;}
+                ring.remove(oldest);
+                evicted=true;
+            }
+            let at=if evicted {ring.binary_search_by_key(&key,Presumed::key).expect_err("the entry is not held")} else {insert_at};
             if ring.len()==ring.capacity() {ring.reserve_exact(1);}
             ring.insert(at,entry);
         }

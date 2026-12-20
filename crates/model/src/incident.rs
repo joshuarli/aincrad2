@@ -33,15 +33,6 @@ pub struct Keeping<'a> {pub limit:usize,pub kinds:&'a [IncidentDef],pub today:u3
 impl Keeping<'_> {
     /// An act done to the holder or to a friend of theirs is the last they let go.
     fn close(&self,incident:&Incident)->bool {incident.target.is_some_and(|target|target==self.holder||crate::state::befriended(self.relations,target))}
-    /// Ascending in the order incidents go: those not close before those close, then the lowest of
-    /// confidence times the kind's weight times freshness, then the oldest learned, then the key.
-    fn order(&self,incident:&Incident)->(bool,i64,a2_base::SimTime,IncidentKey) {
-        const FRESHNESS:[u16;32]=[1000,500,333,250,200,166,142,125,111,100,90,83,76,71,66,62,58,55,52,50,47,45,43,41,40,38,37,35,34,33,32,31];
-        let age=self.today.saturating_sub(incident.day);
-        let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {i64::from(f)} else {1000/(i64::from(age)+1)};
-        let worth=i64::from(incident.confidence.get())*i64::from(self.kinds[incident.kind.index()].weight)*freshness;
-        (self.close(incident),worth,incident.learned,incident.key())
-    }
 }
 
 /// Ascending by key. Beside each incident, and never shown to a controller, is the chronicle
@@ -115,30 +106,93 @@ impl IncidentStore {
                 self.held[at]=incoming;
                 if repeated {Kept::Repeated} else {Kept::Supported}
             },
-            Err(_)=>{
+            Err(insert_at)=>{
                 // Room is made before the arrival is put in, so a full store never grows past its bound.
                 let kind=key.0;
+                let mut evicted=false;
                 if let Some(cap)=keeping.kinds[kind.index()].cap {
                     let start=self.held.partition_point(|held|held.kind<kind);
-                    let end=self.held.partition_point(|held|held.kind<=kind);
-                    if end-start>=usize::from(cap) && !self.make_room(start..end,&incoming,keeping,let_go) {return Kept::Dropped;}
+                    let end=start+self.held[start..].partition_point(|held|held.kind<=kind);
+                    if end-start>=usize::from(cap) {
+                        if self.held.len()<=keeping.limit {
+                            let Some(gone)=self.find_victim(start..end,&incoming,keeping) else {return Kept::Dropped;};
+                            let_go(&self.held[gone]);
+                            self.replace_and_rotate(gone,insert_at,incoming,learned_event);
+                            return Kept::New;
+                        }
+                        if !self.make_room(start..end,&incoming,keeping,let_go) {return Kept::Dropped;}
+                        evicted=true;
+                    }
                 }
-                while self.held.len()>=keeping.limit {if !self.make_room(0..self.held.len(),&incoming,keeping,let_go) {return Kept::Dropped;}}
+                if !evicted && self.held.len()==keeping.limit {
+                    let Some(gone)=self.find_victim(0..self.held.len(),&incoming,keeping) else {return Kept::Dropped;};
+                    let_go(&self.held[gone]);
+                    self.replace_and_rotate(gone,insert_at,incoming,learned_event);
+                    return Kept::New;
+                }
+                while self.held.len()>=keeping.limit {
+                    if !self.make_room(0..self.held.len(),&incoming,keeping,let_go) {return Kept::Dropped;}
+                    evicted=true;
+                }
                 if self.held.len()==self.held.capacity() {
                     let more=(keeping.limit-self.held.len()).min(self.held.len().max(4));
                     self.held.reserve_exact(more);self.learned_events.reserve_exact(more);
                 }
-                let at=self.slot(key).expect_err("a new incident is not held");
+                let at=if evicted {self.slot(key).expect_err("a new incident is not held")} else {insert_at};
                 self.held.insert(at,incoming);self.learned_events.insert(at,learned_event);
                 Kept::New
             },
         }
     }
+    fn replace_and_rotate(&mut self,gone:usize,insert_at:usize,incoming:Incident,learned_event:Option<EventId>) {
+        self.held[gone]=incoming;
+        self.learned_events[gone]=learned_event;
+        if insert_at<=gone {
+            self.held[insert_at..=gone].rotate_right(1);
+            self.learned_events[insert_at..=gone].rotate_right(1);
+        } else {
+            self.held[gone..insert_at].rotate_left(1);
+            self.learned_events[gone..insert_at].rotate_left(1);
+        }
+    }
+    /// Finds the first-to-go incident in `range`, returning `None` if `incoming` itself would go first.
+    /// Defers `befriended` binary searches whenever `(worth, learned)` is already dominated by a non-close victim.
+    fn find_victim(&self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>)->Option<usize> {
+        const FRESHNESS:[u16;32]=[1000,500,333,250,200,166,142,125,111,100,90,83,76,71,66,62,58,55,52,50,47,45,43,41,40,38,37,35,34,33,32,31];
+        let worth_of=|incident:&Incident|->i64 {
+            let age=keeping.today.saturating_sub(incident.day);
+            let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {i64::from(f)} else {1000/(i64::from(age)+1)};
+            i64::from(incident.confidence.get())*i64::from(keeping.kinds[incident.kind.index()].weight)*freshness
+        };
+        let mut best:Option<(usize,bool,i64,a2_base::SimTime)>=None;
+        for at in range {
+            let item=&self.held[at];
+            let worth=worth_of(item);
+            match best {
+                None=>{best=Some((at,keeping.close(item),worth,item.learned));}
+                Some((_,false,best_worth,best_learned))=>{
+                    // `self.held` is ascending by key, so ties on `(worth, learned)` favor the earlier index.
+                    if (worth,item.learned)<(best_worth,best_learned)&&!keeping.close(item) {
+                        best=Some((at,false,worth,item.learned));
+                    }
+                }
+                Some((_,true,best_worth,best_learned))=>{
+                    let close=keeping.close(item);
+                    if !close||(worth,item.learned)<(best_worth,best_learned) {
+                        best=Some((at,close,worth,item.learned));
+                    }
+                }
+            }
+        }
+        let (gone,gone_close,gone_worth,gone_learned)=best.expect("a full store holds something");
+        let inc_close=keeping.close(incoming);
+        if (inc_close,worth_of(incoming),incoming.learned,incoming.key())<(gone_close,gone_worth,gone_learned,self.held[gone].key()) {return None;}
+        Some(gone)
+    }
     /// Lets go of the first to go among the incidents in `range` and the arrival. False when
     /// that is the arrival itself, which is then not taken in.
     fn make_room(&mut self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>,let_go:&mut dyn FnMut(&Incident))->bool {
-        let (gone,gone_order)=range.map(|at|(at,keeping.order(&self.held[at]))).min_by_key(|&(_,order)|order).expect("a full store holds something");
-        if keeping.order(incoming)<gone_order {return false;}
+        let Some(gone)=self.find_victim(range,incoming,keeping) else {return false;};
         let_go(&self.held[gone]);
         self.learned_events.remove(gone);self.held.remove(gone);true
     }

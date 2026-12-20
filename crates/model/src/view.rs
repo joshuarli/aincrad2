@@ -561,6 +561,25 @@ impl Inventory<'_> {
             InventoryProjection::Borrowed {stacks,..}=>u32::from(stacks.get(&kind).copied().unwrap_or(0)),
         }
     }
+    /// Iterates only unique item instances, skipping stackable item kinds on borrowed views.
+    pub fn unique_iter(&self) -> impl Iterator<Item = InventoryEntry> + '_ {
+        let mut cursor = 0;
+        std::iter::from_fn(move || match self.source {
+            InventoryProjection::Owned(entries) => {
+                while let Some(entry) = entries.get(cursor) {
+                    cursor += 1;
+                    if entry.item.is_some() { return Some(entry.clone()); }
+                }
+                None
+            }
+            InventoryProjection::Borrowed { unique, items, .. } => {
+                let id = *unique.get(cursor)?;
+                cursor += 1;
+                let item = &items[id.index()];
+                Some(InventoryEntry { item: Some(id), kind: item.kind, qty: 1, plus: item.plus, durability: item.durability, grade: item.grade })
+            }
+        })
+    }
     pub fn iter(&self) -> impl Iterator<Item = InventoryEntry> + '_ {
         let mut cursor=0;
         let mut stacks=match self.source {InventoryProjection::Borrowed {stacks,..}=>Some(stacks.iter()),_=>None};

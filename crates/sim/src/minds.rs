@@ -50,15 +50,12 @@ impl World {
         if witnessed.len()<=8 {
             for (holder,held) in witnessed {
                 let what=PresumedWhat::Incident {incident:held.clone()};
-                let key=what.key();
                 let edges=&mut self.players[holder.index()].relations;
                 if edges.is_empty() {continue;}
                 for (other,_) in witnessed {
                     if other==holder {continue;}
                     let Some(at)=tie(edges,*other) else {continue;};
-                    let ring=&mut edges[at].presumed;
-                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
-                    presume(ring,Presumed {what:what.clone(),when},limit);
+                    presume(&mut edges[at].presumed,Presumed {what:what.clone(),when},limit);
                 }
             }
             return;
@@ -69,21 +66,33 @@ impl World {
             let edges=&mut self.players[holder.index()].relations;
             if edges.is_empty() {continue;}
             let what=PresumedWhat::Incident {incident:held.clone()};
-            let key=what.key();
-            if edges.len()<=ids.len() {
+            if edges.len()*4>=ids.len()&&ids.len()*4>=edges.len() {
+                // Both `edges` (by `to`) and `ids` are sorted: linear two-pointer intersection.
+                let (mut ei,mut ii)=(0,0);
+                while ei<edges.len()&&ii<ids.len() {
+                    let edge_to=edges[ei].to;
+                    let target=ids[ii];
+                    match edge_to.cmp(&target) {
+                        std::cmp::Ordering::Less=>ei+=1,
+                        std::cmp::Ordering::Greater=>ii+=1,
+                        std::cmp::Ordering::Equal=>{
+                            if edge_to!=*holder {
+                                presume(&mut edges[ei].presumed,Presumed {what:what.clone(),when},limit);
+                            }
+                            ei+=1;ii+=1;
+                        }
+                    }
+                }
+            } else if edges.len()<=ids.len() {
                 for edge in edges.iter_mut() {
                     if edge.to==*holder||ids.binary_search(&edge.to).is_err() {continue;}
-                    let ring=&mut edge.presumed;
-                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
-                    presume(ring,Presumed {what:what.clone(),when},limit);
+                    presume(&mut edge.presumed,Presumed {what:what.clone(),when},limit);
                 }
             } else {
                 for &other in &ids {
                     if other==*holder {continue;}
                     let Some(at)=tie(edges,other) else {continue;};
-                    let ring=&mut edges[at].presumed;
-                    if ring.iter().any(|entry|entry.key()==key&&entry.when==when) {continue;}
-                    presume(ring,Presumed {what:what.clone(),when},limit);
+                    presume(&mut edges[at].presumed,Presumed {what:what.clone(),when},limit);
                 }
             }
         }

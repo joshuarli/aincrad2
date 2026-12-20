@@ -506,14 +506,26 @@ fn equip_owned_weapon(view:&AgentView<'_>,content:&Content,acts:&mut Vec<Act>) {
 }
 
 fn equip_owned_armor(view:&AgentView<'_>,content:&Content,acts:&mut Vec<Act>) {
+    if acts.len()>=MAX_ACTS_PER_TURN {return;}
+    let mut best:[Option<(u16,ItemId,ItemKindId)>;5]=[None;5];
+    let mut has_any=false;
+    for entry in view.me.inventory.unique_iter() {
+        if content.is_retired(entry.kind) {continue;}
+        let def=&content.items[entry.kind.index()];
+        let Some(slot)=def.armor_slot else {continue;};
+        if !equipment_works(content,entry.kind,entry.durability) {continue;}
+        let item=entry.item.expect("unique_iter yields unique items");
+        let idx=slot.index();
+        let better=best[idx].is_none_or(|(best_def,best_id,_)|(std::cmp::Reverse(def.defense),item)<(std::cmp::Reverse(best_def),best_id));
+        if better {best[idx]=Some((def.defense,item,entry.kind));has_any=true;}
+    }
+    if !has_any {return;}
     for &slot in a2_base::ArmorSlot::ALL {
         if acts.len()>=MAX_ACTS_PER_TURN {break;}
-        if acts.iter().any(|act|matches!(act,Act::Equip {item} if view.me.inventory.iter().any(|entry|entry.item==Some(*item)&&content.items[entry.kind.index()].armor_slot==Some(slot)))) {continue;}
-        if let Some(best)=view.me.inventory.iter().filter(|entry|entry.item.is_some()&&!content.is_retired(entry.kind)
-            &&content.items[entry.kind.index()].armor_slot==Some(slot)&&equipment_works(content,entry.kind,entry.durability))
-            .min_by_key(|entry|(std::cmp::Reverse(content.items[entry.kind.index()].defense),entry.item))
-            &&view.me.armor.get(slot).is_none_or(|held|!equipment_works(content,held.kind,held.durability)||content.items[best.kind.index()].defense>content.items[held.kind.index()].defense) {
-            acts.push(Act::Equip {item:best.item.expect("filtered unique armor")});
+        let Some((best_def,best_item,_))=best[slot.index()] else {continue;};
+        if acts.iter().any(|act|matches!(act,Act::Equip {item} if view.me.inventory.unique_iter().any(|entry|entry.item==Some(*item)&&content.items[entry.kind.index()].armor_slot==Some(slot)))) {continue;}
+        if view.me.armor.get(slot).is_none_or(|held|!equipment_works(content,held.kind,held.durability)||best_def>content.items[held.kind.index()].defense) {
+            acts.push(Act::Equip {item:best_item});
         }
     }
 }
@@ -566,7 +578,7 @@ fn buy_better_weapon(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,acti
     let Some(affordable)=passing_purchase_budget(view,content,acts,action) else {return;};
     let own=own_weapon_type(view,content);
     let held=view.me.weapon.as_ref().map_or(0,|weapon|weapon_attack(content,weapon.kind,weapon.plus,weapon.durability));
-    let held=view.me.inventory.iter().filter(|entry|entry.item.is_some()&&content.items[entry.kind.index()].kind==ItemKind::Weapon&&content.items[entry.kind.index()].weapon_type==own)
+    let held=view.me.inventory.unique_iter().filter(|entry|content.items[entry.kind.index()].kind==ItemKind::Weapon&&content.items[entry.kind.index()].weapon_type==own)
         .map(|entry|weapon_attack(content,entry.kind,entry.plus,entry.durability)).max().unwrap_or(0).max(held);
     let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |stock|(vendor.vendor,stock)))
         .filter(|(_,stock)| {
