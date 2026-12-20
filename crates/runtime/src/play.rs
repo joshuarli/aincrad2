@@ -71,7 +71,7 @@ pub enum Stop {
     Shaken,
     Tired,
     Fight,
-    /// A member of the party on an expedition is hurt.
+    /// A member of the party is hurt, on an expedition or while following.
     CompanionHurt {who:PlayerId},
     /// Someone who set out on the expedition is no longer of the party.
     CompanionLost {who:PlayerId},
@@ -205,7 +205,7 @@ impl Play {
         if self.state.course.is_some() {return Err(Refusal::Busy);}
         let actor=self.state.actor;let view=self.observe();
         let underway=self.state.held.as_ref().map(|held|Underway {aim:held.aim.clone(),until:held.until,spend_left:held.allowance.saturating_sub(self.debits()),tally:held.tally});
-        let sight=crate::offers::Sight {view:&view,content:&self.world.content,now:self.now(),underway:underway.as_ref(),heed:self.state.heed,name:&|id|self.world.player_name(id).to_owned(),tend:&|patient,care|self.world.start_treat(actor,patient,care).ok()};
+        let sight=crate::offers::Sight {view:&view,content:&self.world.content,now:self.now(),underway:underway.as_ref(),heed:self.state.heed,name:&|id|self.world.player_name(id).to_owned(),fact:&|fact|self.world.fact_words(fact.into()),tend:&|patient,care|self.world.start_treat(actor,patient,care).ok()};
         let offers=crate::offers::offers(&sight);let focus=crate::offers::focus(&sight,&self.state.why,&offers);
         Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),underway,heed:self.state.heed,focus,offers})
     }
@@ -315,9 +315,9 @@ impl Play {
         let (was,is)=(&pursuit.state,condition(view,content));
         if is.wounds>was.wounds||is.wounded&&!was.wounded {return Some(Stop::Wounded);}
         if is.shaken&&!was.shaken {return Some(Stop::Shaken);}
+        if expedition||pursuit.aim==Aim::Follow {if let Some(who)=is.hurt.iter().find(|who|!was.hurt.contains(who)) {return Some(Stop::CompanionHurt {who:*who});}}
         if expedition {
             if let Some(who)=was.company.iter().find(|who|!is.company.contains(who)) {return Some(Stop::CompanionLost {who:*who});}
-            if let Some(who)=is.hurt.iter().find(|who|!was.hurt.contains(who)) {return Some(Stop::CompanionHurt {who:*who});}
             if is.tired&&!was.tired&&!content.locations[view.here.location.index()].safe {return Some(Stop::Tired);}
             if let Some(failure)=failure {return Some(Stop::Refused {failure});}
         }else if now>=pursuit.until {return Some(Stop::TimeUp);}
@@ -422,7 +422,7 @@ fn condition(view:&Observation,content:&Content)->Condition {
 fn kept(aim:&Aim,stop:&Stop)->bool {
     match stop {
         Stop::Over {..}|Stop::Home|Stop::PartyOver|Stop::Led|Stop::Achieved=>false,
-        Stop::Proposal {..}|Stop::Wounded|Stop::Shaken|Stop::Fight=>true,
+        Stop::Proposal {..}|Stop::Wounded|Stop::Shaken|Stop::CompanionHurt {..}|Stop::Fight=>true,
         _=>matches!(aim,Aim::Expedition {..}),
     }
 }

@@ -301,22 +301,26 @@ enum Risk {Cautious,Steady,Bold}
 impl Risk {const fn offer(self)->&'static str {match self {Self::Cautious=>"risk:cautious",Self::Steady=>"risk:steady",Self::Bold=>"risk:bold"}}}
 /// How a built-in player plays. It sees only what the contract shows any player.
 /// `field` is the work of their expeditions, taken in turn with their goals.
-struct Persona {name:&'static str,goals:&'static [GoalName],field:Option<Work>,company:bool,risk:Risk,rest_below:u32,chance:bool}
+struct Persona {name:&'static str,goals:&'static [GoalName],field:Option<Work>,company:bool,risk:Risk,rest_below:u32,chance:bool,
+    /// Whether they found and run a guild.
+    leads:bool}
 const PERSONAS:&[Persona]=&[
-    Persona {name:"frontliner",goals:&[GoalName::LevelUp,GoalName::ClearBoss,GoalName::UpgradeWeapon],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"organizer",goals:&[GoalName::KeepCompany,GoalName::LevelUp,GoalName::SellKnowledge],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"merchant",goals:&[GoalName::TradeForProfit,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false},
-    Persona {name:"crafter",goals:&[GoalName::PracticeCraft,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false},
-    Persona {name:"explorer",goals:&[GoalName::Discover,GoalName::LevelUp],field:Some(Work::Search),company:false,risk:Risk::Steady,rest_below:500,chance:false},
-    Persona {name:"cautious",goals:&[GoalName::StaySafe,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:800,chance:false},
-    Persona {name:"reckless",goals:&[GoalName::ClearBoss,GoalName::LevelUp],field:Some(Work::Hunt),company:true,risk:Risk::Bold,rest_below:150,chance:false},
-    Persona {name:"adaptive",goals:&[GoalName::LevelUp,GoalName::UpgradeWeapon,GoalName::EarnCol,GoalName::Discover],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:600,chance:false},
-    Persona {name:"random",goals:&[],field:None,company:false,risk:Risk::Steady,rest_below:0,chance:true},
+    Persona {name:"frontliner",goals:&[GoalName::LevelUp,GoalName::ClearBoss,GoalName::UpgradeWeapon],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false,leads:false},
+    Persona {name:"organizer",goals:&[GoalName::KeepCompany,GoalName::LevelUp,GoalName::SellKnowledge],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:500,chance:false,leads:true},
+    Persona {name:"merchant",goals:&[GoalName::TradeForProfit,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false,leads:false},
+    Persona {name:"crafter",goals:&[GoalName::PracticeCraft,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:600,chance:false,leads:false},
+    Persona {name:"explorer",goals:&[GoalName::Discover,GoalName::LevelUp],field:Some(Work::Search),company:false,risk:Risk::Steady,rest_below:500,chance:false,leads:false},
+    Persona {name:"cautious",goals:&[GoalName::StaySafe,GoalName::EarnCol],field:None,company:false,risk:Risk::Cautious,rest_below:800,chance:false,leads:false},
+    Persona {name:"reckless",goals:&[GoalName::ClearBoss,GoalName::LevelUp],field:Some(Work::Hunt),company:true,risk:Risk::Bold,rest_below:150,chance:false,leads:false},
+    Persona {name:"adaptive",goals:&[GoalName::LevelUp,GoalName::UpgradeWeapon,GoalName::EarnCol,GoalName::Discover],field:Some(Work::Hunt),company:true,risk:Risk::Steady,rest_below:600,chance:false,leads:false},
+    Persona {name:"random",goals:&[],field:None,company:false,risk:Risk::Steady,rest_below:0,chance:true,leads:false},
 ];
 #[derive(Default)]
 struct Habits {goal:usize,tended:u32,seen:SimTime,idle:usize,
     /// Whether the last thing begun was an expedition.
-    out:bool,asked:u32}
+    out:bool,asked:u32,
+    /// What they did for the guild today, so nothing is asked twice a day.
+    led:(u32,std::collections::BTreeSet<String>)}
 impl Persona {
     fn choose(&self,view:&Observation,decision:&Decision,content:&a2_content::Content,habits:&mut Habits,seed:u64)->Intent {
         let open:Vec<_>=decision.offers.iter().filter(|offer|offer.blocked.is_none()).collect();
@@ -341,7 +345,7 @@ impl Persona {
         if let Some(Aim::Expedition {turned,..})=decision.underway.as_ref().map(|underway|&underway.aim) {
             if hurt&&habits.tended<3 {
                 habits.tended+=1;
-                if let Some(care)=decision.focus.iter().find(|key|["treat:","tend:","use:"].iter().any(|care|key.starts_with(care))).and_then(|key|find(key)) {return care;}
+                if let Some(care)=decision.focus.iter().find(|key|["aid:","treat:","tend:","use:"].iter().any(|care|key.starts_with(care))).and_then(|key|find(key)) {return care;}
                 if let Some(camp)=find("rest") {return camp;}
             }
             habits.tended=0;
@@ -360,6 +364,11 @@ impl Persona {
         let led=view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id);
         if led&&self.company&&!matches!(decision.why,Stop::PartyOver) {if let Some(follow)=find("follow") {return follow;}}
         if led&&!self.company {if let Some(leave)=find("leave-party") {return leave;}}
+        if self.leads {
+            let today=decision.at.day();if habits.led.0!=today {habits.led=(today,Default::default());}
+            let deeds=["vote:against","register-guild:council","raise-guild","appoint:marshal:","appoint:recruiter:","recruit:","found-band:","aim:boss","seek-backing:","stand-for-leader","give-purse"];
+            if habits.led.1.len()<3&&let Some(deed)=deeds.iter().find_map(|deed|open.iter().find(|offer|offer.key.starts_with(deed)&&!habits.led.1.contains(&offer.key))) {habits.led.1.insert(deed.key.clone());return deed.intent.clone();}
+        }
         let pick=|prefix:&str|decision.focus.iter().find(|key|key.starts_with(prefix)).and_then(|key|find(key));
         if self.company&&self.field.is_some()&&!habits.out&&view.me.party.is_none()&&habits.asked<2 {
             habits.asked+=1;

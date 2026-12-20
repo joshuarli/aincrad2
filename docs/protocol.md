@@ -451,11 +451,12 @@ beyond that.
 |---|---|---|---|
 | Daily life | rest, inn, wait, a remedy, care for wounds by oneself, the town or a medic | relax, fish, garden | picnic, treats, keepsakes, moments |
 | Economy | buy, sell | trade, stocks, quests, craft, repair, commission, pay, menus, orders | counters, taverns, rumours, songs, stalls |
-| Social life | accept or refuse any proposal, the openings the world shows | meet, tell, hang out | loans, dates, marriage, reconciliation and other proposals unless shown as an opening; accusations, crimes |
-| Party and guild | invite, leave, follow, ask to turn back, tend a companion, ask a raid's caller for a place | raid call and signup | founding, offices, policy, votes, orders, purse |
+| Social life | accept or refuse any proposal, the openings the world shows; ask for friendship, a bout, a date, marriage or a talk after a quarrel; give food, confide, confront, confess, deny, forgive, separate | meet, tell, hang out | loans, lessons, outings and homes unless shown as an opening; crimes |
+| Party | invite, leave, follow, ask to turn back, tend a companion or use a remedy on them, ask a raid's caller for a place | raid call and signup | none |
+| Guild | found, recruit, register, raise, appoint, name an heir, let go, dues, loot, admission, aims, orders to come or how to fight, the purse, backing, votes, leave | none | squads, halls, works, standards, pacts, mergers, schisms, the store |
 | Exploration | expeditions to hunt, search or reach a place; travel, explore, camp in a labyrinth | pack, light, stow, forage, stalk | none |
-| Combat | hunt, the floor's boss, when to fall back, when to drink, whom to fight, moves by hand | gear, belt, skills | doctrine, formations, support |
-| Knowledge | none | read, tell, write and copy guides | bought rumours |
+| Combat | hunt, the floor's boss, when to fall back, when to drink, whom to fight, which skills to carry, moves by hand | gear, belt, skills | none |
+| Knowledge | rumours for sale | read, tell, write and copy guides | songs, reviews |
 
 Missing, rather than only unoffered: a name, a gender and a temperament of the player's own choosing
 (a new person keeps those of the place they take).
