@@ -14,7 +14,6 @@ mod experiments;
 mod release_experiments;
 use release_experiments::screen::{Screen,InvalidState};
 mod json_seed;
-mod session_host;
 #[cfg(feature="authoring")]
 mod exercise;
 mod health;
@@ -112,10 +111,6 @@ Commands:
       Execute a frozen experiment bundle offline into a new directory.
   experiment report <BUNDLE> <OUTPUT>
       Check retained experiment outputs and rebuild their machine-readable evidence.json.
-  session run <SCENARIO.json> --release <PATH> -o <OUTPUT>
-      Run a scripted controller session against a release and archive it.
-  session verify <ARCHIVE>
-      Verify an archived session by replaying it against its retained release.
   summary <RUN>
       Print a saved run's headline metrics.
   diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]
@@ -258,8 +253,6 @@ Examples:
   worldlab experiment freeze experiments/plan.json -o dist/bundle
   worldlab experiment run dist/bundle -o runs/experiment
   worldlab experiment report dist/bundle runs/experiment
-  worldlab session run experiments/session.json --release dist/local.a2 -o runs/session
-  worldlab session verify runs/session
   worldlab summary runs/seed-1
   worldlab diagnose-from runs/seed-1 30 10 --boss-draws 64
   worldlab policy-capture --control dist/main-control runs/seed-1 day:30 43200 44640 12 target/corpus --players 3,5
@@ -307,7 +300,7 @@ Examples:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play","game"];
+const COMMANDS:&[&str]=&["run","world","barrier-plan","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","time-from","diagnose-from","play","game"];
 
 /// `run`, `world` and `batch` hold their chronicle's old events sealed while they simulate.
 const SEALED_RUN:a2_sim::world::ChronicleKeeping=a2_sim::world::ChronicleKeeping::Seal {days:a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS};
@@ -357,8 +350,6 @@ enum Cmd {
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
-    SessionRun {scenario:PathBuf,release:PathBuf,output:PathBuf},
-    SessionVerify {archive:PathBuf},
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
@@ -486,7 +477,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         match arg {
             Short('h')|Long("help")=>return Ok(Parsed::Help),
             Value(value)=>values.push(value),
-            Long("release") if runs||name=="session"=>options.release=Some(path(&mut parser)?),
+            Long("release") if runs=>options.release=Some(path(&mut parser)?),
             Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
@@ -513,7 +504,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("workers") if name=="barrier-plan"=>workers=Some(text(&mut parser)?),
             Long("census") if name=="barrier-plan"=>census=true,
             Long("barrier") if matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep")=>options.barrier=true,
-            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
+            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"packet")=>options.output=Some(path(&mut parser)?),
             #[cfg(feature="presentation")]
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep"|"game")=>seeds=Some(text(&mut parser)?),
@@ -572,7 +563,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     }
     if options.release.is_some() {
         if let Some(flag)=source_flags.first() {return Err(format!("--release conflicts with {flag}").into());}
-        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"game"|"session") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
+        if !matches!(name.as_str(),"run"|"world"|"batch"|"play"|"game") {return Err(format!("--release conflicts with the source authoring command {name}").into());}
     }
     #[cfg(not(feature="authoring"))]
     {
@@ -607,14 +598,6 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             } else {let [action,input]=positionals(values,["ACTION","PLAN|BUNDLE"])?;(action,input,required(options.output,"--output")?)};
             if !matches!(action.as_str(),"freeze"|"run"|"report") {return Err("experiment action must be freeze, run or report".into());}
             Cmd::Experiment {action,input:input.into(),output}
-        }
-        "session"=>{
-            let [action,input]=positionals(values,["ACTION","SCENARIO|ARCHIVE"])?;
-            match action.as_str() {
-                "run"=>Cmd::SessionRun {scenario:input.into(),release:required(options.release,"--release")?,output:required(options.output,"--output")?},
-                "verify"=>{if options.release.is_some()||options.output.is_some() {return Err("session verify reads the archived release and takes no run options".into());}Cmd::SessionVerify {archive:input.into()}},
-                _=>return Err("session action must be run or verify".into()),
-            }
         }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
         "diagnose-from"=>{let [run,start,days]=positionals(values,["RUN","DAY|floor:N","DAYS"])?;
@@ -838,8 +821,6 @@ fn execute(cmd:Cmd)->Result<()> {
         },
         Cmd::Health {root,json}=>health::show(&root,json)?,
         Cmd::Experiment {action,input,output}=>match action.as_str() {"freeze"=>release_experiments::freeze(&input,&output)?,"run"=>release_experiments::run(&input,&output)?,"report"=>release_experiments::report(&input,&output)?,_=>unreachable!("validated experiment action")},
-        Cmd::SessionRun {scenario,release,output}=>session_host::run(&scenario,&release,&output)?,
-        Cmd::SessionVerify {archive}=>session_host::verify(&archive)?,
         #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }

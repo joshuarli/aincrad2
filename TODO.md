@@ -50,11 +50,3 @@ Next: 15
 - **Fix with:** root-cause
 - **Effort:** M
 
-### AINC-14 · P2 · A live session can admit a body to two encounters and panic
-
-- **Area:** Live sessions
-- **Where:** `crates/sim/src/encounters.rs:411`, `crates/runtime/src/lib.rs:519`
-- **Problem:** `GameSession` over the shipped pack on seed 51, with nobody controlled, panics at minute 1088 with "body already belongs to an encounter" when advanced one work unit at a time. Seeds 1 and 2 reach day 3. Live mode keeps fights open while the world moves on, so a second episode can reach someone still fighting. `worldlab game` and every batch command run the lockstep and are unaffected; `session run` is exposed.
-- **Recommendation:** Find which admission misses the open encounter (group travel, a joined party and walking into a place are the candidates) and defer or refuse it there. Add the seed as a session regression.
-- **Fix with:** root-cause
-- **Effort:** M

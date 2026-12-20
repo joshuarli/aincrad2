@@ -64,12 +64,12 @@ test: ## Rust unit/property tests
 
 QUICK_TESTS := \
 	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \
-	physics_tests::bounded_occurrences_and_restarts_preserve_the_complete_fight \
+	physics_tests::restarting_from_a_snapshot_at_every_choice_preserves_the_complete_fight \
 	runtime::tests::raid_fact_shapes_reject_old_keys_wrong_values_and_wrong_truth \
 	tests::scheduler_order_and_generation_cancel_stale_wakes \
 	tests::invalid_act_has_no_effect_and_later_acts_continue \
 	tests::external_lockstep_retry_and_snapshot_replay_preserve_hash \
-	tests::checkpoint_and_work_batches_preserve_complete_execution \
+	play::tests::an_expedition_plays_the_same_saved_batched_or_replayed \
 	combat::tests::exponential_progression_spends_each_boundary_and_preserves_total_xp \
 	guild_admin_tests::guild_cohesion_membership_decisions_match_native_and_owned_observations \
 	guilds::tests::purse_and_policy_verbs_enforce_authority_and_conserve_col \

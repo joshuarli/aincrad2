@@ -17,7 +17,7 @@ formats and versions are in [STRUCTURE.md](STRUCTURE.md).
   saturated additions. The clock width does not remove narrower calendar or
   lifetime-counter limits; [NUMERIC-ENVELOPE.md](NUMERIC-ENVELOPE.md) records those.
 - `SimInstant { minute, subminute_millis }` (fraction below 60,000) is the fine instant
-  used by live sessions; conversion is checked.
+  used where a duel or assault settles inside a minute; conversion is checked.
 
 Decisions happen at three timescales, but only the first is scheduled:
 
@@ -130,26 +130,6 @@ choice, the question is put to the controller and the episode is ended again fro
 start once it is answered, with every earlier choice replayed. How an encounter becomes a
 fight is in [BATTLE.md](BATTLE.md) section 9.
 
-### Live sessions and fine time
-
-`a2_runtime::GameSession` is the transport-free execution root: it owns the `World` plus
-pending normalized inputs, control generations, bounded plans and decision
-opportunities. Hosts submit ordered normalized inputs and a permitted simulation
-horizon.
-
-- A battle tick spans `battle_tick_millis` (calibration, 1,000). CPU time and renderer speed never determine that conversion.
-  Wall time outside a session never advances it.
-- Live encounters retain the battle engine state and explicit episode continuations for
-  hunting, travel, exposed gathering, stalking, and dungeon alarms and lairs; duels and
-  assaults use the same retained owner through a typed settlement context. The bridge
-  translates and settles; the engine owns mutable combat body and equipment while
-  participants are engaged. Fine battle work interleaves with world events; whole-episode
-  replay is only the laboratory mode. On a hostile interruption, safe rest earns only its
-  elapsed recovery; unfinished atomic work is cancelled, its paid costs stay spent and
-  its old wake is invalidated.
-
-Inputs, plans, checkpoints and encounter ownership are in [protocol.md](protocol.md) section 9.
-
 ### Why event-driven
 
 An agent hunting for three hours costs nothing for three hours. Decisions happen only
@@ -169,7 +149,7 @@ the definition; the groups are:
 | Per content entity (index = content ID) | `locations`, `bosses`, `floors`, `market` (recent player-trade prices), `traps`, `rooms`, `waters`, `chests`, `dwellings`, `moments`, `game`, `garden`, `taverns`, `songs`, `batches`, `lots`, `apprenticeships`, `cook_offs`, `patronage`, `weather` and its history |
 | Scheduling and history | `queue`, `decision_queue`, `chronicle`, `goal_events`, `career_events`, `wedding_events`, `fights`, `expeditions`/`told`/`outings`, `registries`, `propagation`, `storylet_cooldowns`, `input_log`, `pending`, `pending_battle`/`battle_inputs`, `ended` |
 | Conservation and measurement | `money_initial`/`money_sources`/`money_sinks`, `tallies`, `ledger`, `work`, `combat_metrics`, `misinformation_metrics`: passive, never read by controllers |
-| Live execution | `active_encounters`, `live_episodes`, `encounter_owners`, `encounter_boundaries`, the scheduler decision guard, `wallet_debits`, `external_consent` |
+| Resolver guards | the scheduler decision guard, `wallet_debits` |
 | Crime and renown | `crimes`, `violence`, the daily fame totals and series |
 | Not saved (`serde(skip)`) | `content`, `battle`, `telling` (shared `Arc` packs; the telling pack's words are decided on by nothing and hashed by nothing), `links`, `traces`, `trace_player`/`traced`, the opt-in tuning trace, the decision scratch |
 
@@ -690,8 +670,6 @@ the next table.
 | Cognition metrics | sorted duration-frequency vector (distinct completed intention durations, serialized as the former map), a daily persistence vector (grows with run length), the current day's intention vector. Causal snapshot state, never controller input |
 | Renown backing | deed counts 4 B per authored kind (allocated on first deed), floors where the person read their own posted name 1 B each, per-town publication receipts 8 B each |
 | Armor, wealth, identity | no heap |
-| Live session control | per retained player: a `Control`, a current opportunity slot, queued intentions with turn buffers, an observed-debit watermark and the world's gross-debit counter (8 B each), and a consent projection. Plans are bounded to 5 activity categories, 64 destinations, 32 exact instant acts, 32 commitments and 64 resource ceilings. `GameSession::resident_state_bytes` counts all of it, including future inputs and decision/input logs, separately from the world's census |
-| Live encounters | engine snapshot bytes, participant and choice buffers, typed boundaries, admission setup, wound origins and boss preparation, counted by the world census. Each retained encounter adds an 8 B fine causal frontier, each nerve source link an 8 B delivery instant, each typed boundary receipt a 4 B processed-occurrence watermark. Finished execution state is released after its completion wake |
 | Active battle readings | per fighter, a 24 B handle of 36 B `TrackedIntent` rows bounded by active opponents × at most 256 action clocks; controllers receive only the reading. Resolved fights discard it |
 
 ### World-owned state (counted in the bound, not per player)

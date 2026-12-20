@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=84;
+pub const SAVE_FORMAT:u32=85;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -31,41 +31,17 @@ const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
 
-/// A projection of current session permission used when another actor launches group work.
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ExternalConsent {pub expires:a2_base::SimInstant,pub activities:Vec<a2_protocol::ActivityCategory>,pub commitments:Vec<CommitmentId>,pub spending_remaining:u32}
-
-#[derive(Clone, Debug, Default)]
-pub(crate) struct BattleSnapshotCache(pub(crate) Option<CachedBattleSnapshots>);
-#[derive(Clone, Debug)]
-pub(crate) struct CachedBattleSnapshots {snapshots:a2_battle::engine::BattleSnapshots,fingerprint:[u8;32]}
-impl BattleSnapshotCache {
-    fn new(pack:Arc<BattlePack>,fingerprint:[u8;32])->Self {Self(Some(CachedBattleSnapshots {snapshots:a2_battle::engine::BattleSnapshots::new(pack),fingerprint}))}
-}
-impl PartialEq for BattleSnapshotCache {fn eq(&self,_other:&Self)->bool {true}}
-impl Eq for BattleSnapshotCache {}
-
 use crate::by_person::ByPerson;
 use crate::shared::Shared;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
     #[serde(skip)] pub(crate) company_work:Option<Box<crate::company_effects::CompanyWork>>,
-    #[serde(skip)] pub(crate) battle_snapshots:BattleSnapshotCache,
-    #[serde(skip)] pub(crate) encounter_reads:crate::encounters::EncounterReads,
     pub work:Shared<crate::bridge::work::Work>,
-    pub active_encounters:Shared<Vec<crate::encounters::ActiveEncounter>>,
-    pub live_episodes:Shared<Vec<crate::encounters::EpisodeContinuation>>,
-    pub episode_transitions:Shared<Vec<crate::lifecycle::EpisodeTransition>>,
-    pub lifecycle_capture:bool,
-    pub live_encounters:bool, pub battle_tick_millis:u16,
     /// The same-minute decision guard persists across bounded scheduler yields.
     pub scheduler_minute:SimTime, pub scheduler_decided:u32,
     pub scheduler_watched:Vec<(PlayerId,Option<Turn>)>,
     /// Gross resolver debits keep spending ceilings independent of same-turn credits.
     pub wallet_debits:ByPerson<u64>,
-    pub external_consent:ByPerson<Option<ExternalConsent>>,
-    pub encounter_owners:ByPerson<Option<crate::encounters::EncounterBinding>>,
-    pub encounter_boundaries:Shared<Vec<crate::encounters::PendingBoundary>>,
     pub crimes:Shared<crate::crime::CrimeState>,
     pub violence:Shared<crate::violence::ViolenceState>,
     pub moments:Shared<Vec<crate::life::whimsy::MomentState>>,
@@ -180,17 +156,7 @@ const WATCHED_DECISIONS_EACH:usize=4;
 /// How many of those deciders the stop names.
 const LIVELOCK_NAMED:usize=8;
 impl World {
-    fn replay_pack_fingerprint(&self)->[u8;32] {
-        if let Some(cache)=self.battle_snapshots.0.as_ref().filter(|cache|cache.snapshots.uses(&self.battle)) {cache.fingerprint}
-        else {self.battle.fingerprint()}
-    }
-
-    pub(crate) fn battle_snapshots(&self)->a2_battle::engine::BattleSnapshots {
-        match &self.battle_snapshots.0 {
-            Some(cache) if cache.snapshots.uses(&self.battle)=>cache.snapshots.clone(),
-            _=>a2_battle::engine::BattleSnapshots::new(self.battle.clone()),
-        }
-    }
+    fn replay_pack_fingerprint(&self)->[u8;32] {self.battle.fingerprint()}
 
     /// Saved gate counts plus reusable native working allocation, including spare
     /// capacity. Working counts are cleared before the allocation is returned here.
@@ -227,8 +193,7 @@ impl World {
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
-        let battle_snapshots=BattleSnapshotCache::new(battle.clone(),battle_fp);
-        let mut world=Self {continuations:Default::default(),company_work:None,presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),encounter_reads:Default::default(),battle_snapshots,active_encounters:Shared::from(Vec::new()),live_episodes:Shared::from(Vec::new()),episode_transitions:Shared::from(Vec::new()),lifecycle_capture:false,live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),external_consent:vec![None;usize::from(content.population.count)].into(),encounter_owners:vec![None;usize::from(content.population.count)].into(),encounter_boundaries:Shared::from(Vec::new()),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
+        let mut world=Self {continuations:Default::default(),company_work:None,presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
             players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Shared::from(Vec::new()),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
@@ -316,21 +281,12 @@ impl World {
     pub fn goal_events(&self)->&ByPerson<[Option<(GoalKindId,EventId)>;3]> {&self.goal_events}
     pub fn career_events(&self)->&ByPerson<Option<EventId>> {&self.career_events}
     pub fn wedding_events(&self)->&[EventId] {&self.wedding_events}
-    pub fn enable_lifecycle_capture(&mut self) {self.lifecycle_capture=true;}
-    pub fn take_episode_transitions(&mut self)->Vec<crate::lifecycle::EpisodeTransition> {std::mem::take(&mut self.episode_transitions)}
-    pub(crate) fn episode_ended(&mut self,player:PlayerId,activity:&crate::state::Activity,end:crate::tuning_trace::EpisodeEnd,evidence:Option<a2_protocol::ActionOutcome>) {
-        let outcome=match end {
-            crate::tuning_trace::EpisodeEnd::Completed=>Some(crate::lifecycle::EpisodeTransitionOutcome::Completed {evidence:evidence.expect("completed activity carries its resolver evidence")}),
-            crate::tuning_trace::EpisodeEnd::Interrupted=>Some(crate::lifecycle::EpisodeTransitionOutcome::Interrupted),
-            crate::tuning_trace::EpisodeEnd::Death=>Some(crate::lifecycle::EpisodeTransitionOutcome::Death),
-            crate::tuning_trace::EpisodeEnd::Censored=>None,
-        };
-        if self.lifecycle_capture&&let Some(outcome)=outcome {self.episode_transitions.push(crate::lifecycle::EpisodeTransition {player,episode:activity.id,outcome});}
+    pub(crate) fn episode_ended(&mut self,player:PlayerId,activity:&crate::state::Activity,end:crate::tuning_trace::EpisodeEnd) {
         if end!=crate::tuning_trace::EpisodeEnd::Completed {self.release_unfought_boss(player,activity);}
         self.tuning_episode_ended(player,activity,end);
     }
     pub(crate) fn current_episode_ended(&mut self,player:PlayerId,end:crate::tuning_trace::EpisodeEnd) {
-        if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end,None);}
+        if let Some(activity)=self.players[player.index()].activity.clone() {self.episode_ended(player,&activity,end);}
     }
     /// Seals the chronicle's events older than `days` days every `days` days, from the second such stretch on: every event
     /// stays in the history, compressed, and only those of a kind rare enough to tell and those the state of the world still
@@ -376,7 +332,7 @@ impl World {
         world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.battle_snapshots=BattleSnapshotCache::new(world.battle.clone(),world.battle_fp);world.links=Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=Shared::from(crate::bridge::Links::new(&world.content,&world.battle));
         world.services=crate::service_log::ServiceLog::rebuilt(world.chronicle.iter(),&world.content.runtime,world.time);
         world.guild_deed_totals=Shared::from(world.counted_guild_deeds());
         world.made_best=world.best_work();
@@ -384,8 +340,7 @@ impl World {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
         }
-        if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len()||world.encounter_owners.len()!=world.players.len() {return Err("actor-indexed resolver state cardinality differs".into());}
-        if world.episode_transitions.iter().any(|transition|transition.player.index()>=world.players.len()) {return Err("episode transition actor identity violated".into());}
+        if world.wallet_debits.len()!=world.players.len() {return Err("actor-indexed resolver state cardinality differs".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
         if world.continuations.len()>world.players.len() {return Err("suspended turn actor is outside the population".into());}
         if world.barrier.inbox.iter().any(|(person,_)|person.index()>=world.players.len()) {return Err("an inboxed write is for someone outside the population".into());}
@@ -398,32 +353,12 @@ impl World {
         }else if world.continuations.iter().any(Option::is_some)||world.barrier.decisions_at.is_some()||!world.barrier.inbox.is_empty() {
             return Err("serial snapshots cannot hold suspended barrier turns".into());
         }
-        world.validate_invariants()?;world.validate_live_encounters()?;
+        world.validate_invariants()?;
         // Readers of a restored world ask after open commitments; list them once, not per question.
         world.live_commitments.refresh(&world.standing.commitments);
         world.live_commitments.refresh_raid_calls(&world.standing.commitments);world.standing.commitments.size_decoded_cache(world.players.len());
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
-    /// Group authority never grants a leader permission to begin new danger for an absent controller.
-    pub fn group_activity_authorized(&self,leader:PlayerId,action:&Action)->bool {
-        if !self.live_encounters {return true;}
-        let category=a2_protocol::ActivityCategory::of(action);
-        if !matches!(category,a2_protocol::ActivityCategory::Combat|a2_protocol::ActivityCategory::Travel)&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}) {return true;}
-        self.group_members(leader).iter().all(|member|{
-            if *member==leader||!matches!(self.players[member.index()].controller,Controller::External(_)) {return true;}
-            let fee=match action {Action::Rest {..}|Action::RestToHeal {..}=>self.lodging_quote(&self.players[member.index()]).map_or(0,|quote|quote.fee),Action::Travel {to}=>self.content.hub_travel_fee(self.players[member.index()].body.location,*to).unwrap_or(0),_=>0};
-            if category==a2_protocol::ActivityCategory::Rest&&fee==0 {return true;}
-            let Some(consent)=&self.external_consent[member.index()] else {return false;};
-            if fee>consent.spending_remaining {return false;}
-
-            if consent.expires<=self.time.into()||!consent.activities.contains(&category) {return false;}
-            if matches!(action,Action::FightBoss) {
-                let Some(boss)=self.content.bosses.iter().find(|boss|boss.location==self.players[leader.index()].body.location) else {return false;};
-                return consent.commitments.iter().any(|id|self.standing.commitments.get(id.index()).is_some_and(|commitment|matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup {boss:authorized} if authorized==boss.id)&&commitment.recipient==*member&&matches!(commitment.phase,CPhase::Open|CPhase::Proposed)));
-            }
-            true
-        })
-    }
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
     pub fn pending_decision(&self)->Option<&PendingDecision>{self.pending.as_ref()}
     pub fn pending_battle(&self)->Option<&PendingBattle>{self.pending_battle.as_ref()}
@@ -584,8 +519,7 @@ impl World {
     pub(crate) fn wake_player(&mut self,player:PlayerId,generation:u32,time:SimTime,event_seq:u64)->bool {
         if self.players[player.index()].wake_gen!=generation {return false;}
         let completed=self.players[player.index()].activity.is_some();
-        if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
-        if !self.live_encounters&&completed&&self.fights_may_wait(player) {
+        if completed&&self.fights_may_wait(player) {
             let mut trial=self.clone();trial.complete_episode(player);
             if let Some(waiting)=trial.pending_battle.take() {
                 if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();return true;}
@@ -1086,8 +1020,7 @@ impl World {
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
             if let Some(activity)=&p.activity {
-                let nominal=self.live_episodes.iter().find(|continuation|continuation.activity.id==activity.id).map_or(activity,|continuation|&continuation.activity);
-                let minutes=nominal.ends.0.checked_sub(nominal.started.0).ok_or("activity ends before it starts")?;
+                let minutes=activity.ends.0.checked_sub(activity.started.0).ok_or("activity ends before it starts")?;
                 if !matches!(activity.action,Action::Make {..})&&minutes>u32::from(self.content.tuning.max_episode_minutes) {
                     return Err("activity exceeds the episode minute limit".into());
                 }
@@ -1200,15 +1133,13 @@ mod replay_pack_identity_tests {
     }
 
     #[test]
-    fn replay_pack_fingerprint_tracks_replacement_and_cache_absence() {
+    fn replay_pack_fingerprint_tracks_replacement() {
         let content=crate::tests::empty_content("test");
         let mut world=World::new(&content,&BattlePack::default(),3);
         assert_eq!(world.replay_pack_fingerprint(),world.battle_fp);
         std::sync::Arc::make_mut(&mut world.battle).rules.nerve_ticks_per_minute^=1;
         let current=world.battle.fingerprint();
         assert_ne!(current,world.battle_fp);
-        assert_eq!(world.replay_pack_fingerprint(),current);
-        world.battle_snapshots.0=None;
         assert_eq!(world.replay_pack_fingerprint(),current);
     }
 }

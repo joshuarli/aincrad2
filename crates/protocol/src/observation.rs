@@ -1094,6 +1094,13 @@ mod reference_tests {
     }
 
     #[test]
+    fn the_full_observation_fixture_roundtrips_through_rust_types() {
+        let full_value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/full-observation-v50.json")).unwrap();
+        let full:Observation=serde_json::from_value(full_value.clone()).unwrap();
+        assert_eq!(serde_json::to_value(full).unwrap(),full_value);
+    }
+
+    #[test]
     fn observation_references_are_bare_ids_on_the_wire() {
         let party = PartyStatus { id: PartyId(7), suspended: false, leader: PlayerId(1), members: vec![PlayerId(1), PlayerId(2)], next_action: None };
         let json = serde_json::json!({"id":7,"suspended":false,"leader":1,"members":[1,2],"next_action":null});

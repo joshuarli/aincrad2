@@ -3,10 +3,10 @@
 Both source and artifact inputs become a validated complete release ([RELEASE-FORMAT.md](RELEASE-FORMAT.md))
 before a world is created. The source path calls Cardinal's `compile_release`
 ([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)); the artifact path reads only the artifact's retained
-verified bytes. Session and experiment commands that take releases are described in
+verified bytes. Experiment commands that take releases are described in
 [worldlab.md](worldlab.md).
 
-`run`, `world`, `batch`, `play` and `session` accept `--release PATH`. It conflicts with `--content`,
+`run`, `world`, `batch` and `play` accept `--release PATH`. It conflicts with `--content`,
 `--battle-content`, `--battle-text`, `--overlay`, `--profile`, `--players` and `--floors` (even when a
 value equals its default) and with every source authoring command (`exercise`, `probe`, `ablate`,
 `sweep`, `matrix`, `bench`). Seeds, output, horizon and instrumentation remain run options; population

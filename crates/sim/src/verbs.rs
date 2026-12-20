@@ -113,7 +113,7 @@ impl World {
         while let Some((index,act))=acts.next() {
             let first_effect=self.company_effect_count();
             if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
-            if self.violence.pending.is_some()||self.encounter_for(id).is_some()||!self.players[id.index()].is_alive() {return report;}
+            if self.violence.pending.is_some()||!self.players[id.index()].is_alive() {return report;}
             if self.company_operation_deferred_since(id,first_effect) {
                 self.suspend_company_turn(id,Turn {acts:acts.map(|(_,act)|act).collect(),action:turn.action},crate::company_effects::TurnScope::Ordinary);
                 return report;
@@ -433,9 +433,6 @@ impl World {
     pub(crate) fn group_members(&self,id:PlayerId)->Vec<PlayerId>{if let Some(raid)=self.players[id.index()].raid && self.raids[raid.index()].active{return self.raids[raid.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}
         if let Some(party)=self.players[id.index()].party && self.parties[party.index()].active&&!self.parties[party.index()].suspended{return self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}vec![id]}
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
-        if self.encounter_for(id).is_some() {return Err(Failure::NotAllowedHere);}
-        if !self.group_activity_authorized(id,&action) {return Err(Failure::NotAllowedHere);}
-        if self.live_encounters&&matches!(action,Action::Hunt {..}|Action::Travel {..}|Action::Explore|Action::FightBoss)&&self.group_members(id).iter().any(|member|self.encounter_for(*member).is_some()||self.players[member.index()].activity.is_some()) {return Err(Failure::NotAllowedHere);}
         if let Action::Relationship {commitment}=action {return self.start_romantic(id,commitment);}
         if self.players[id.index()].romance.episode.is_some()&&!matches!(action,Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
@@ -561,13 +558,12 @@ impl World {
         else if safe {for &member in &members {self.expedition_home(member);}}
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted,None);}
+            if let Some(prior)=self.players[member.index()].activity.clone() {self.episode_ended(*member,&prior,EpisodeEnd::Interrupted);}
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
         for &member in &members {self.activity_changed(member);}
         for &member in &members {self.begin_shift(member,&action,duration);}
         if matches!(action,Action::Treat {care:a2_protocol::Care::Medic {..},..}) {self.medic_course_started(&members);}
         for &member in &members {self.tuning_episode_started(member);}
-        self.begin_live_episode(id);
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.range((ends,0)..=(ends,u64::MAX)).any(|(_,event)|matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
@@ -612,7 +608,6 @@ impl World {
     /// Sleep restores fatigue and vitality according to the time spent and the bed.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
         for &member in members {
-            if self.encounter_for(member).is_some() {continue;}
             if !self.players[member.index()].is_alive() {continue;}
             let before=self.players[member.index()].body.hp;
             let minutes=minutes.checked_sub(self.blocked_rest_minutes(member,minutes)).expect("blocked rest is within the episode");
@@ -629,21 +624,6 @@ impl World {
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
             self.awaken_after_vitality_recovery(member,before);
         }
-    }
-    /// Combat interrupts unfinished atomic work. Rest earned before admission is
-    /// applied once; the old completion cannot later heal or produce an output.
-    pub(crate) fn interrupt_activity_for_live_combat(&mut self,id:PlayerId) {
-        let Some(activity)=self.players[id.index()].activity.clone() else {return;};
-        let elapsed=self.time.0.checked_sub(activity.started.0).expect("activity precedes encounter admission");
-        if matches!(activity.action,Action::Rest {..}|Action::RestToHeal {..}) {
-            self.rest(&[id],elapsed);self.slept(&[id],elapsed);
-            if matches!(activity.action,Action::RestToHeal {..}) {self.convalesce(id,elapsed);}
-        }
-        self.current_episode_ended(id,EpisodeEnd::Interrupted);
-        self.players[id.index()].activity=None;self.activity_changed(id);
-        self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
-        self.decision_queue.retain(|player|*player!=id);
-        self.tuning_activity_state(id);
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
@@ -685,7 +665,6 @@ impl World {
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillGain {time:self.time,player:id,skill,before,after,source,practice_minutes});}
     }
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
-        if self.defer_live_episode_completion(id) {return;}
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         if self.company_work.is_some()&&match &activity.action {
             Action::Relationship {..}|Action::CareForSpouse=>true,
@@ -693,10 +672,9 @@ impl World {
             Action::Confide {to}=>self.is_outsider(*to),
             _=>false,
         } {self.defer_effect(crate::company_effects::Effect::CompleteEpisode {person:id});return;}
-        if let Some(episode)=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id&&episode.finished_work.is_some()).cloned() {return self.finish_episode(id,activity,episode.finished_work.expect("completed work recorded"),episode.wins,episode.before);}
         if let Action::Relationship {commitment}=activity.action {self.complete_romantic(commitment);return;}
-        let members:Vec<_>=self.picnic_members(id,&activity.action).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();let minutes=self.live_work_minutes(activity.id).unwrap_or(self.time.0-activity.started.0);
-        let before:Vec<_>=self.live_episodes.iter().find(|episode|episode.activity.id==activity.id).map_or_else(||members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(self.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect(),|episode|episode.before.clone());
+        let members:Vec<_>=self.picnic_members(id,&activity.action).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();let minutes=self.time.0-activity.started.0;
+        let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(self.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
@@ -749,7 +727,7 @@ impl World {
                 let result=self.complete_copy_guide(id,item);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
             },
             Action::HangOut {slot}=>self.gossip(location,slot),
-            Action::FightBoss=>if self.live_episode_outcome(activity.id).is_none() {self.attempt_boss(id,activity.id);},
+            Action::FightBoss=>{self.attempt_boss(id,activity.id);},
             Action::Wait {..}=>{},
             Action::BattleMove {..}=>unreachable!("a move in a fight is never an episode"),
             Action::Make {recipe,item,patient,commission}=>{let result=self.complete_make(id,recipe,item,patient,commission);if result.is_ok() {self.tuning_recipe_used(id,recipe);}self.tallies.note(crate::instrumentation::Stage::MakingOutput,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
@@ -784,14 +762,7 @@ impl World {
         self.record(receipt,self.players[id.index()].body.location);Ok(())
     }
     fn finish_episode(&mut self,id:PlayerId,activity:Activity,minutes:u32,wins:u16,before:Vec<EpisodeBefore>) {
-        if self.defer_live_episode_completion(id) {
-            let continuation=self.live_episodes.iter_mut().find(|episode|episode.activity.id==activity.id).expect("interrupted activity continuation exists");
-            continuation.finished_work=Some(minutes);return;
-        }
         let before:Vec<_>=before.into_iter().filter(|prior|self.players[prior.id.index()].activity.as_ref().is_some_and(|held|held.id==activity.id)).collect();
-        let reported_minutes=if self.live_episode_outcome(activity.id).is_some() {self.time.0-activity.started.0} else {minutes};
-        self.live_episodes.retain(|episode|episode.activity.id!=activity.id);
-        self.active_encounters.retain(|encounter|encounter.id.episode!=activity.id);
         let members:Vec<_>=before.iter().map(|p|p.id).collect();
         // Instant fares were charged before the activity began. Include that
         // payment in the outcome even though completion took no elapsed time.
@@ -805,10 +776,10 @@ impl World {
             // Both sets are in key order, so one walk through each finds what is new or changed.
             let mut held=prior.beliefs.iter().peekable();
             let learned=p.beliefs.iter().filter(|b|{while held.next_if(|(key,_)|*key<b.key).is_some() {} held.peek().is_none_or(|&&(key,value)|(key,value)!=(b.key,b.value))}).map(|b|self.belief_status(b)).collect();
-            let outcome=ActionOutcome {action:activity.action.clone(),minutes:reported_minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle.range(usize::try_from(prior.event_start).expect("chronicle fits")..).filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
+            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle.range(usize::try_from(prior.event_start).expect("chronicle fits")..).filter(|event|self.event_known(event,member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            self.players[member.index()].last_outcome=Some(outcome.clone());
-            self.episode_ended(member,&activity,EpisodeEnd::Completed,Some(outcome));
+            self.players[member.index()].last_outcome=Some(outcome);
+            self.episode_ended(member,&activity,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;self.activity_changed(member);self.tuning_activity_state(member);self.tuning_nerve_state(member);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         }
@@ -929,30 +900,27 @@ mod tests {
         for resolve in [false,true] {
             let content=crate::tests::fixture();
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-            world.queue.clear();world.enable_lifecycle_capture();world.live_encounters=true;
+            world.queue.clear();
             let activity=Activity {id:EpisodeId(0),action:Action::Rest {hours:1},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None};
             for player in world.players.iter_mut().take(2) {player.activity=Some(activity.clone());player.body.hp=100;player.body.fatigue=600;}
             let before=(0..2).map(|raw|{let id=PlayerId(raw);let p=&world.players[id.index()];EpisodeBefore {id,event_start:u32::try_from(world.chronicle.len()).unwrap(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
             world.time=SimTime(60);
             let replacement=Activity {id:EpisodeId(1),action:Action::Hunt {hours:2},started:world.time,ends:SimTime(180),attribution:Default::default(),expedition:None};
             world.players[1].activity=Some(replacement.clone());world.next_episode=2;
-            world.begin_live_episode(PlayerId(1));
             let generation=world.players[1].wake_gen;
             world.schedule(replacement.ends,EventKind::Wake {player:PlayerId(1),generation});
-            let continuation=world.live_episodes.clone();let queue=world.queue.clone();
+            let queue=world.queue.clone();
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
             for player in world.players.iter_mut().take(2) {player.party=Some(PartyId(0));}
             let replacement_player=world.players[1].clone();
             if resolve {world.complete_episode(PlayerId(0));} else {world.finish_episode(PlayerId(0),activity,60,0,before);}
             assert_eq!(world.players[1].activity,Some(replacement));
             assert_eq!(world.players[1],replacement_player);
-            assert_eq!(world.live_episodes,continuation);assert_eq!(world.queue,queue);
+            assert_eq!(world.queue,queue);
             assert!(world.players[0].activity.is_none());
             assert_eq!(world.players[0].last_outcome.as_ref().unwrap().minutes,60);
             if resolve {assert!(world.players[0].body.hp>100);assert!(world.players[0].body.fatigue<600);}
             assert_eq!(world.decision_queue,vec![PlayerId(0)]);
-            let transitions=world.take_episode_transitions();
-            assert_eq!(transitions.len(),1);assert_eq!(transitions[0].player,PlayerId(0));assert_eq!(transitions[0].episode,EpisodeId(0));
         }
     }
 

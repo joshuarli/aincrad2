@@ -47,7 +47,7 @@ every seed succeeds. Under `--profile exercise` seeds run one at a time so their
 with the lone-seed budget. Release timing should use one worker on a quiet host. Memory and the
 shared-world design are in [PERF.md](PERF.md).
 
-## Releases, experiments and sessions
+## Releases and experiments
 
 `worldlab experiment freeze PLAN.json -o BUNDLE` freezes identified releases, the consumer
 executable and a complete digested experiment request; `experiment run BUNDLE -o OUTPUT` executes
@@ -143,25 +143,6 @@ the simulation. Daily counts use the floor-22 boss's authored level gate and inc
 it. XP, deaths and travel arrivals give worldwide and on-frontier supply at midnight. A timed episode must
 cover midnight to give an activity; a travel episode distinguishes origin from destination. Checkpoint points
 add current injuries and held plans.
-
-`worldlab session run SCENARIO.json --release PATH -o OUTPUT` drives the runtime `GameSession`, in virtual
-simulation time. A strict scenario has `format: 1`, a canonical unsigned decimal-string `seed` (`"42"`), `horizon` (minute and
-subminute milliseconds), a positive `work_budget` and an explicit `inputs` array of normalized authoritative inputs with
-positive increasing orders and a required `after` causal work ordinal (`0` for upfront inputs). The work budget changes how
-often the host yields, never causal order, and inputs may remain queued beyond the horizon.
-[`session-delay.json`](../experiments/session-delay.json) takes control of two actors, leaves one silent and sends the other
-an invalid opportunity after a delay (it needs a release with two or more people):
-
-```sh
-worldlab session run experiments/session-delay.json --release dist/baseline.a2 -o sessions/delay
-worldlab session verify sessions/delay
-```
-
-An archive holds `session.json`, the copied release, `scenario.json`, `initial.bin`, `final.bin` and `outcomes.json`, bound to
-the release, engine, recorded executable, scenario digest, committed instant and the initial and final session digests.
-`session verify` recreates the initial state and input trace, restores and continues the initial checkpoint, and restores the
-final checkpoint; all three must agree on the complete digest and input outcomes. An archive verifies with a compatible
-source-free consumer, and a paused scenario may commit before its horizon.
 
 ## Campaign health and experiment matrices
 
@@ -301,7 +282,7 @@ the `policy-*` commands answer it too; an unknown command or option is a usage e
 - Simulate: `run` (prints the final world hash), `world` (save the run, optionally render it), `probe`
   (campaign smoke), `exercise` (campaign counters and budgets), `batch` (progression screen by default, see §6), `play` (the text client; `--json` prints
   the observation as the protocol carries it, [protocol.md §8](protocol.md#8-the-text-client-worldlab-play)).
-- Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
+- Releases: `experiment freeze|run|report` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
   `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `episodes`, `player`, `chronicle`,
   `item`, `fact`, `incident`, `packet`, `rel`, `stories`, `why`, `trace`.

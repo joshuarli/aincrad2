@@ -20,67 +20,7 @@ pub const TRIGGER_DEPTH: u8 = 4;
 /// Reactions one combatant may make on a single tick.
 pub const REACTIONS_PER_TICK: u8 = 2;
 
-#[derive(Clone,Debug,PartialEq,Eq)]
-pub struct UpcomingChoice {pub clock:u8,pub generation:u32,pub ready_tick:u32,pub view:CombatView}
-
 struct Admission {observations:bool,error:Option<String>}
-
-/// A scheduler may stop between occurrences without changing combat phase order.
-/// A yield retains the next occurrence and does not advance the battle clock.
-pub enum BoundedStep {
-    Need(ChoiceRequest),
-    Done(Box<Outcome>),
-    Yield {processed:u32,next_tick:Option<u32>},
-}
-
-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-pub enum BoundaryEvent {CarriedStatus {actor:ActorId,status:StatusId,stacks:u8},RejectedIntent {actor:ActorId,ability:AbilityId},MedicalDeath {actor:ActorId},PartDestroyed {actor:ActorId,part:PartId},Ground {state:u8,present:bool},Attribute {actor:ActorId,attribute:AttributeId,value:i32},FeltStress {actor:ActorId,delta:i32}}
-
-#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
-pub struct BoundaryReceipt {pub tick:u32,pub event_watermark:u32,pub occurrence_watermark:u32,pub event:BoundaryEvent}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct BattleSnapshots {
-    pack: std::sync::Arc<BattlePack>,
-    fingerprint: [u8; 32],
-}
-
-#[derive(Debug)]
-pub struct BattleSnapshotRead {
-    over: bool,
-    due_tick: u32,
-    consumed: Vec<Vec<(crate::ItemRef,u16)>>,
-}
-
-impl BattleSnapshotRead {
-    pub fn is_over(&self)->bool {self.over}
-    pub fn due_tick(&self)->u32 {self.due_tick}
-    pub fn consumed(&self,actor:ActorId)->Result<&[(crate::ItemRef,u16)],String> {
-        self.consumed.get(actor.index()).map(Vec::as_slice).ok_or_else(||"snapshot actor is unknown".into())
-    }
-    pub fn resident_state_bytes(&self)->u64 {
-        u64::try_from(std::mem::size_of::<Self>()+self.consumed.capacity()*std::mem::size_of::<Vec<(crate::ItemRef,u16)>>()+self.consumed.iter().map(|items|items.capacity()*std::mem::size_of::<(crate::ItemRef,u16)>()).sum::<usize>()).expect("snapshot projection bytes fit")
-    }
-}
-
-impl BattleSnapshots {
-    pub fn new(pack: std::sync::Arc<BattlePack>) -> Self {
-        let fingerprint = pack.fingerprint();
-        Self { pack, fingerprint }
-    }
-
-    pub fn uses(&self, pack: &std::sync::Arc<BattlePack>) -> bool {
-        std::sync::Arc::ptr_eq(&self.pack, pack)
-    }
-
-    pub fn try_restore(&self, bytes: &[u8]) -> Result<Battle<'_>, String> {
-        Battle::restore_identified(&self.pack, self.fingerprint, bytes)
-    }
-    pub fn read(&self,bytes:&[u8])->Result<BattleSnapshotRead,String> {
-        let engine=self.try_restore(bytes)?;
-        Ok(BattleSnapshotRead {over:engine.is_over(),due_tick:engine.next_tick().unwrap_or(engine.now()),consumed:engine.st.actors.iter().map(|actor|actor.items.iter().filter(|item|item.2>0).map(|item|(item.0,item.2)).collect()).collect()})
-    }
-}
 
 pub struct Battle<'p> {
     admission:Option<Admission>,
@@ -463,16 +403,8 @@ impl<'p> Battle<'p> {
 
     /// Runs occurrences until a choice is needed or the battle is over.
     fn pump(&mut self) {
-        self.pump_through(u32::MAX,u32::MAX);
-    }
-
-    fn pump_through(&mut self,horizon:u32,budget:u32)->u32 {
-        let mut processed=0;
         while !self.st.over && self.st.pending.is_none() {
-            if processed==budget {break;}
-            if self.st.queue.peek().is_some_and(|Reverse(occ)|occ.tick>horizon) {break;}
             let Some(Reverse(occ)) = self.st.queue.pop() else { self.finish_battle(true); break; };
-            processed+=1;
             if occ.tick > self.st.limits.max_ticks || self.st.next_event >= self.st.limits.max_events { self.finish_battle(true); break; }
             debug_assert!(occ.tick >= self.st.now, "time never regresses");
             self.st.now = occ.tick;
@@ -501,86 +433,6 @@ impl<'p> Battle<'p> {
             self.cancel_invalid_work();
             self.check_end();
         }
-        processed
-    }
-
-    /// Runs only occurrences at or before `horizon`, at most `budget` of them.
-    /// Decisions retain the engine's original phase and same-tick ordering.
-    pub fn advance_through(&mut self,horizon:u32,budget:u32)->BoundedStep {
-        let processed=self.pump_through(horizon,budget);
-        if self.st.over {return BoundedStep::Done(Box::new(self.outcome()));}
-        if self.st.pending.is_some() {return match self.advance() {Step::Need(request)=>BoundedStep::Need(request),Step::Done(_)=>unreachable!("pending battle is not over")};}
-        BoundedStep::Yield {processed,next_tick:self.next_tick()}
-    }
-
-    /// Pending decisions are due at the current tick; otherwise the next occurrence
-    /// remains in the same total order used by unbounded execution.
-    pub fn next_tick(&self)->Option<u32> {
-        if self.st.over {None} else if self.st.pending.is_some() {Some(self.st.now)} else {self.st.queue.peek().map(|Reverse(occ)|occ.tick)}
-    }
-
-    /// While combat runs, occurrences leave the queue only through pumping.
-    /// This position distinguishes silent work which emits no battle event.
-    pub fn occurrence_watermark(&self)->u32 {
-        assert!(!self.st.over,"terminal queue clearing has no running occurrence watermark");
-        self.st.seq.checked_sub(u32::try_from(self.st.queue.len()).expect("combat queue length fits its sequence domain")).expect("combat queue exceeds its issued occurrence sequence")
-    }
-
-    /// A world-owned condition changes only after earlier combat work has run.
-    /// Zero stacks expires it through the ordinary status triggers.
-    pub fn apply_boundary(&mut self,tick:u32,event:BoundaryEvent)->Result<(),String> {
-        if self.st.over||tick<self.st.now||self.next_tick().is_some_and(|next|next<tick) {return Err("encounter boundary is outside the current combat frontier".into());}
-        if let BoundaryEvent::RejectedIntent {actor,ability}=event {
-            if self.index_of(actor).is_none()||ability.index()>=self.pack.abilities.len() {return Err("unknown rejected encounter intent".into());}
-            self.st.now=tick;self.emit(EventKind::IntentRejected {actor,ability},None);return Ok(());
-        }
-        if let BoundaryEvent::MedicalDeath {actor}=event {
-            let actor=self.index_of(actor).ok_or("unknown encounter actor")?;
-            self.st.now=tick;self.st.actors[actor].last_attacker=None;self.st.actors[actor].last_origin=None;
-            self.die(actor,self.st.root);self.check_end();return Ok(());
-        }
-        if let BoundaryEvent::PartDestroyed {actor,part}=event {
-            let actor=self.index_of(actor).ok_or("unknown encounter actor")?;
-            if part.index()>=self.st.actors[actor].parts.len() {return Err("unknown encounter body part".into());}
-            self.st.now=tick;self.set_condition(actor,part.index(),Condition::Gone,None,self.st.root,0);self.settle(self.st.root);self.check_end();return Ok(());
-        }
-        if let BoundaryEvent::Ground {state,present}=event {
-            if usize::from(state)>=self.pack.zone_tags.len() {return Err("unknown encounter ground state".into());}
-            self.st.now=tick;for band in 0..self.st.bands {self.set_zone_state(band,state,present,self.st.root);}return Ok(());
-        }
-        if let BoundaryEvent::Attribute {actor,attribute,value}=event {
-            let actor=self.index_of(actor).ok_or("unknown encounter actor")?;
-            if attribute.index()>=self.pack.attributes.len() {return Err("unknown encounter attribute".into());}
-            self.st.now=tick;self.st.actors[actor].attributes[attribute.index()]=value;self.st.actors[actor].dirty=true;
-            self.refresh(actor);self.settle(self.st.root);self.check_end();return Ok(());
-        }
-        if let BoundaryEvent::FeltStress {actor,delta}=event {
-            let actor=self.index_of(actor).ok_or("unknown encounter actor")?;
-            let gauge=self.pack.core.stress.ok_or("encounter has no stress gauge")?;
-            self.st.now=tick;
-            if delta>0&&u64::from(tick)<self.st.actors[actor].nerve_reprieve_until {return Ok(());}
-            // This amount has already passed the world's personal strain calculation.
-            // Apply it once, while combat still owns crossing tests and their effects.
-            let state=&mut self.st.actors[actor].gauges[gauge.index()];
-            if !state.present {return Err("encounter actor has no stress gauge".into());}
-            let from=state.cur;let to=i32::try_from((i64::from(from)+i64::from(delta)).clamp(0,i64::from(state.max))).expect("bounded stress");state.cur=to;
-            if from!=to {
-                let changed=self.emit(EventKind::GaugeChanged {actor:self.st.actors[actor].id,gauge,from,to},Some(self.st.root));
-                self.st.stress.push(crate::setup::StressChange {actor:self.st.actors[actor].id,delta:to-from,cause:changed,tick});
-                self.nerve_crossing(actor,from,to,changed);self.gauge_thresholds(actor,gauge,changed);
-            }
-            self.settle(self.st.root);self.check_end();return Ok(());
-        }
-        let BoundaryEvent::CarriedStatus {actor,status,stacks}=event else {unreachable!("rejected intent handled above")};
-        let actor=self.index_of(actor).ok_or("unknown encounter actor")?;
-        if status.index()>=self.pack.statuses.len() {return Err("unknown encounter status".into());}
-        self.st.now=tick;
-        while let Some(index)=self.st.actors[actor].statuses.iter().position(|known|known.status==status&&known.scope==crate::state::ControlScope::Body) {
-            self.remove_status(actor,index,self.st.root);
-        }
-        if stacks>0 {self.apply_status(actor,crate::statuses::Applying {status,scope:crate::state::ControlScope::Body,owner:None,ticks:0,stacks,by:None,held:true,carried:true},self.st.root);}
-        self.settle(self.st.root);self.check_end();
-        Ok(())
     }
 
     pub fn advance(&mut self) -> Step {
@@ -594,24 +446,6 @@ impl<'p> Battle<'p> {
         let request = ChoiceRequest { actor: self.st.actors[usize::from(actor)].id, view: view.clone(), deadline_tick: self.st.now };
         self.scratch = view;
         Step::Need(request)
-    }
-
-    pub fn upcoming_choice(&self,actor:ActorId)->Option<UpcomingChoice> {
-        if self.st.over {return None;}
-        let index=self.index_of(actor)?;let fighter=&self.st.actors[index];
-        if fighter.life!=LifeState::Active {return None;}
-        let (ready_tick,clock)=if let Some((_,clock))=self.st.pending.filter(|(pending,_)|usize::from(*pending)==index) {
-            (self.st.now,clock)
-        } else {
-            self.st.queue.iter().filter_map(|Reverse(occurrence)|match occurrence.what {
-                What::Ready {actor,clock,generation} if usize::from(actor)==index&&fighter.clocks[usize::from(clock)].generation==generation=>Some((occurrence.tick,clock)),
-                _=>None,
-            }).min()?
-        };
-        let state=&fighter.clocks[usize::from(clock)];
-        if state.part.is_some_and(|part|crate::stats::effective(self.pack,&self.pack.bodies[fighter.body.index()],&fighter.parts,part.index())>=Condition::Crippled) {return None;}
-        let mut view=CombatView::default();self.build_view(index,clock,&mut view,&mut Vec::new());
-        Some(UpcomingChoice {clock,generation:state.generation,ready_tick,view})
     }
 
     pub fn submit(&mut self, actor: ActorId, intent: ActionIntent) -> Result<(), Reject> {
@@ -699,10 +533,7 @@ impl<'p> Battle<'p> {
         postcard::to_extend(&self.st,bytes).expect("battle state serializes")
     }
     pub fn try_restore(pack: &'p BattlePack, bytes: &[u8]) -> Result<Battle<'p>, String> {
-        Self::restore_identified(pack,pack.fingerprint(),bytes)
-    }
-
-    fn restore_identified(pack: &'p BattlePack,fingerprint:[u8;32],bytes:&[u8])->Result<Battle<'p>,String> {
+        let fingerprint=pack.fingerprint();
         if bytes.get(..8)!=Some(&b"A2BS\x02\x00\x00\x00"[..]) {return Err("invalid or incompatible battle snapshot header".into());}
         if bytes.get(8..40)!=Some(fingerprint.as_slice()) {return Err("battle snapshot content mismatch".into());}
         let st:State=postcard::from_bytes(&bytes[40..]).map_err(|error|error.to_string())?;
@@ -1415,49 +1246,3 @@ mod tide_tests;
 #[cfg(test)]
 #[path="acceptance_tests.rs"]
 mod acceptance_tests;
-
-#[cfg(test)]
-mod snapshot_identity_tests {
-    use super::*;
-
-    #[test]
-    fn snapshot_decoder_retains_its_immutable_pack_identity() {
-        let mut pack=std::sync::Arc::new(BattlePack::default());
-        let snapshots=BattleSnapshots::new(pack.clone());
-        let original=pack.fingerprint();
-        assert!(snapshots.uses(&pack));
-        std::sync::Arc::make_mut(&mut pack).tags.push("changed".into());
-        assert!(!snapshots.uses(&pack));
-        assert_eq!(snapshots.fingerprint,original);
-        let mut frame=b"A2BS\x02\x00\x00\x00".to_vec();
-        frame.extend_from_slice(&pack.fingerprint());
-        assert_eq!(snapshots.try_restore(&frame).err().unwrap(),"battle snapshot content mismatch");
-        assert_eq!(snapshots.try_restore(b"bad").err().unwrap(),"invalid or incompatible battle snapshot header");
-    }
-}
-
-#[cfg(test)]
-mod upcoming_choice_tests {
-    use super::*;
-
-    #[test]
-    fn upcoming_choice_uses_only_current_knowledge_without_executing_occurrences() {
-        let (pack,setup)=super::privacy_tests::fixture(true);
-        let mut battle=Battle::new(&pack,&setup,Recorder::Log);let mut doctrine=crate::Doctrine::new(&pack);
-        let upcoming=loop {
-            if let Some(upcoming)=battle.upcoming_choice(ActorId(0))&&upcoming.ready_tick>battle.now() {break upcoming;}
-            match battle.advance_through(u32::MAX,1) {
-                BoundedStep::Need(request)=>{use crate::Decider;let intent=doctrine.choose(&request.view);battle.submit(request.actor,intent).unwrap();},
-                BoundedStep::Yield {..}=>{},BoundedStep::Done(_)=>panic!("fixture ended before recovery"),
-            }
-        };
-        let before=battle.snapshot();
-        assert_eq!(upcoming.view.now,battle.now());assert!(upcoming.ready_tick>upcoming.view.now);
-        assert!(upcoming.view.enemies.iter().all(|enemy|!enemy.visible&&enemy.distance==u8::MAX));
-        for _ in 0..3 {assert_eq!(battle.upcoming_choice(ActorId(0)).unwrap(),upcoming);assert_eq!(battle.snapshot(),before);}
-        let mut expected=CombatView::default();battle.build_view(0,upcoming.clock,&mut expected,&mut Vec::new());assert_eq!(upcoming.view,expected);
-        let mut changed=Battle::try_restore(&pack,&before).unwrap();
-        changed.st.actors[1].gauges[0].cur=1;
-        assert_eq!(changed.upcoming_choice(ActorId(0)).unwrap(),upcoming);
-    }
-}

@@ -847,7 +847,7 @@ part of a raid and social events, each weighted by `retain` in the bridge block.
 dropped, the number of ordinary kept fights is bounded by `retained-fights` (least
 significant first, oldest on a tie), and every boss attempt, won or lost, is kept for good
 and counts against nothing. A kept fight stores what went into it, not what happened: its
-`Setup`, the choices made in it, the boundary receipts of a live encounter, the digest
+`Setup`, the choices made in it, the digest
 of its end and the rewards the world paid. The Log and Trace come from resolving it again
 when someone looks, and `validate_fights` resolves every kept fight and compares the end
 digest. The world resolves every fight with `Recorder::Off`; the history report's fight sheet is
@@ -866,14 +866,7 @@ depends on nothing of the engine), and the answer is a turn whose one action is
 The rule reads the policy, never the kind of controller, and a test fails if the engine
 names one (`the_engine_never_names_a_kind_of_controller`).
 
-Two execution paths share the engine. *Live sessions* (`a2-runtime`) retain an
-`ActiveEncounter` per fight (engine snapshot, participants, fine-time frontier and
-boundary receipts). The runtime owns queued intentions, bound to an encounter and its
-scheduled readiness clock. Sessions step the encounter with
-`Battle::advance_through(horizon, budget)`, settle it exactly once, and use doctrine
-when no valid intention arrives in time, so an absent controller never pauses the world (see *Live sessions and fine
-time* in `docs/architecture.md`). *Legacy lockstep* (the `worldlab play` laboratory)
-tries the ending episode on a copy of the world and, when a fight stops for want of a
+The `worldlab play` laboratory tries the ending episode on a copy of the world and, when a fight stops for want of a
 choice, asks and replays the episode's earlier choices (`Chosen`).
 
 To try it: `worldlab play --as <player>`, `set-policy` with every `Policy` field and
@@ -1066,25 +1059,13 @@ The source is the definition; long field lists live in one file and are not repe
 `resolve(pack, setup, deciders, recorder) -> Outcome` (`engine.rs`) is the whole fight.
 `Battle` is its resumable form: `advance` returns `Step::Need(ChoiceRequest)` or
 `Step::Done(Box<Outcome>)`, `submit` answers a request, `run` drives a `Deciders`,
-`snapshot`/`restore`, `try_new`/`try_restore` and `advance_through(horizon, budget)`.
+`snapshot`/`restore` and `try_new`/`try_restore`.
 `Recorder` is `Off` (no Log, no Trace), `Log` or `Full` (both).
 
 A fight is reproduced from its pack, its `Setup` and the intents submitted. A snapshot
 carries everything later decisions read: the event queue, what each combatant knows, the
 habits it has watched and what it was told. Use `try_new`, `Setup::validate` and
 `try_restore` at untrusted boundaries; an incompatible frame fails explicitly.
-
-`BattleSnapshots` binds repeated decoding to an owned immutable pack and its verified
-fingerprint. `BattleSnapshotRead` projects timing and consumed supplies from a fully
-validated frame. Retained encounters reuse these projections only while both the exact
-frame bytes and pack identity match. Native caches are omitted from snapshots and world
-equality; their owned allocations enter the world census.
-
-`Battle::upcoming_choice(actor)` returns the actor's scheduled clock, generation and
-readiness tick with a view built from current knowledge. It executes no occurrences.
-`World::advance_encounters_with_intents` accepts transient runtime candidates and
-returns actual consumption results after ordinary boundary handling and native submit.
-The no-candidate `advance_encounters_through` path retains doctrine behavior.
 
 `Setup` (`setup.rs`) is everything that enters: the seed, structural `Limits`, the `Arena`
 (zones, number of bands), sides (objective and orders), combatants and a `script` of

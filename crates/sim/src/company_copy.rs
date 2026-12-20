@@ -6,27 +6,16 @@ impl World {
     /// and every other copy where it can be, so a copy costs little until it writes.
     pub fn company_copy(&mut self) -> World {
         let World {
-            continuations, company_work, battle_snapshots, encounter_reads, work, active_encounters, live_episodes, episode_transitions, lifecycle_capture, live_encounters, battle_tick_millis, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits, external_consent, encounter_owners, encounter_boundaries, crimes, violence, moments, seed, content_fp, battle_fp, time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue, chronicle, chronicle_keeping, services, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events, fights, fight_count, expeditions, expedition_count, told, outings, propagation, storylet_cooldowns, ended, input_log, pending, pending_battle, battle_inputs, decision_queue, next_episode, money_initial, money_sources, money_sinks, tallies, ledger, tuning_trace, decision_scratch, barrier, live_commitments, chartered, guild_deed_totals, presence, wanted_board, episode_company, pending_wakes, replay_checks, waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns, weather, apprenticeships, songs, weather_history, weather_day, traps, rooms, first_made, made_best, lots, garden, cook_offs, patronage, trace_player, traced, traces, content, battle, telling, links
+            continuations, company_work, work, scheduler_minute, scheduler_decided, scheduler_watched, wallet_debits, crimes, violence, moments, seed, content_fp, battle_fp, time, seq, groups, players, items, parties, raids, standing, marriages, locations, bosses, floors, market, queue, chronicle, chronicle_keeping, services, registries, fame_totals, fame_days, fame_start_days, goal_events, career_events, wedding_events, fights, fight_count, expeditions, expedition_count, told, outings, propagation, storylet_cooldowns, ended, input_log, pending, pending_battle, battle_inputs, decision_queue, next_episode, money_initial, money_sources, money_sinks, tallies, ledger, tuning_trace, decision_scratch, barrier, live_commitments, chartered, guild_deed_totals, presence, wanted_board, episode_company, pending_wakes, replay_checks, waiting_parties, combat_metrics, misinformation_metrics, waters, game, chests, batches, dwellings, taverns, weather, apprenticeships, songs, weather_history, weather_day, traps, rooms, first_made, made_best, lots, garden, cook_offs, patronage, trace_player, traced, traces, content, battle, telling, links
         } = self;
         World {
             continuations:continuations.copy(),
             company_work:company_work.clone(),
-            battle_snapshots:battle_snapshots.clone(),
-            encounter_reads:encounter_reads.clone(),
             work:work.clone(),
-            active_encounters:active_encounters.clone(),
-            live_episodes:live_episodes.clone(),
-            episode_transitions:episode_transitions.clone(),
-            lifecycle_capture:lifecycle_capture.clone(),
-            live_encounters:live_encounters.clone(),
-            battle_tick_millis:battle_tick_millis.clone(),
             scheduler_minute:scheduler_minute.clone(),
             scheduler_decided:scheduler_decided.clone(),
             scheduler_watched:scheduler_watched.clone(),
             wallet_debits:wallet_debits.copy(),
-            external_consent:external_consent.copy(),
-            encounter_owners:encounter_owners.copy(),
-            encounter_boundaries:encounter_boundaries.clone(),
             crimes:crimes.clone(),
             violence:violence.clone(),
             moments:moments.clone(),
@@ -120,5 +109,5 @@ impl World {
         }
     }
     /// Owns everything this world shares again, once every copy of it is gone.
-    pub fn settle_copies(&mut self) { self.ledger.settle(); self.propagation.settle(); self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.external_consent.settle(); self.encounter_owners.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
+    pub fn settle_copies(&mut self) { self.ledger.settle(); self.propagation.settle(); self.continuations.settle(); self.queue.settle(); self.services.settle(); self.chronicle.settle(); self.wallet_debits.settle(); self.players.settle(); self.fame_totals.settle(); self.fame_days.settle(); self.fame_start_days.settle(); self.goal_events.settle(); self.career_events.settle(); }
 }

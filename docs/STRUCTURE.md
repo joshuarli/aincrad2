@@ -9,7 +9,7 @@ checklists.
 1. **Rust defines every cross-boundary type**, once (`a2-protocol` for controllers).
    Nobody hand-writes a mirror type.
 2. **Every boundary is versioned.** The protocol, each pack format, the save format,
-   the session format, the release format and the run format have a version constant,
+   the release format and the run format have a version constant,
    checked at load time with a clear error.
 3. **Crates are boundaries, not folders.** A crate exists to separate a dependency set
    or a contract; otherwise it is a module of `sim`.
@@ -40,7 +40,7 @@ aincrad2/
 │   ├── model/            a2-model            shared state, subjective views, pure reckonings
 │   ├── agent/            a2-agent            deterministic decisions over model views
 │   ├── sim/              a2-sim              world, scheduler, resolvers, bridge
-│   ├── runtime/          a2-runtime          transport-free sessions and complete causal checkpoints
+│   ├── runtime/          a2-runtime          transport-free player contract, news and character creation
 │   ├── analysis/         a2-analysis         chronicle queries, biographies, metrics (read-only)
 │   ├── story/            a2-story            bounded patterns over typed chronicle events
 │   ├── battle/           a2-battle           battle engine: pack types, rules, doctrine AI (never sees World)
@@ -77,7 +77,7 @@ Each crate's `Cargo.toml` is the only list of its dependencies. What is a contra
 | `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats`), wall clock, unkeyed randomness or free threads (`make lint-banned`). `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `battle` also ban `HashMap`/`HashSet`; read-side indexes elsewhere may use `hashbrown` with explicitly ordered output. Overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
 | Production edges from `agent` cannot reach `sim`; `model` reaches neither `agent` nor `sim`. `battlelab check` resolves all features over `cargo metadata` and walks normal and build edges only, so a dev-dependency used for test fixtures does not open the boundary | decision code reads only model views |
 | `battle` and `battle-text` never reach `sim`, `content`, `cardinal` or `kdl`; their allowed dependency lists are fixed in the same check | the engine is independent of the world |
-| `runtime` has a fixed allowed dependency list in the same check; it reaches neither `cardinal` nor `worldlab`, and no network runtime | a session is transport-free; persistence stores session state and ordered inputs, not a second inventory or health model |
+| `runtime` has a fixed allowed dependency list in the same check; it reaches neither `cardinal` nor `worldlab`, and no network runtime | the player contract is transport-free; a saved game stores the world and the person's course, not a second inventory or health model |
 | `sim` may depend only on `base`, `content`, `model`, `agent`, `protocol`, `battle` and the serialization, hashing and snapshot-compression (`zstd`) crates (plus `a2-allocation-audit` behind a default-off feature); additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | `protocol` depends only on `base` and `serde` | importable by anything, including out-of-process tools |
 | The world reaches the battle engine only through `crates/sim/src/bridge.rs`, which hands the engine one `Deciders` per fight; the engine never names a kind of controller | fights cannot treat the human differently |
@@ -106,7 +106,6 @@ from loading against different compiled content.
 | Content identity | `content/{ids,battle.ids,text.ids}.lock` | KDL, dense source-order IDs | content fingerprint |
 | World snapshot | `crates/sim` | postcard behind magic `A2SV` | `SAVE_FORMAT` |
 | Saved chronicle (lossless dictionary encoding with a compressed payload) | `crates/analysis` | versioned `A2CH` envelope | `CODEC_VERSION` |
-| Session checkpoint | `crates/runtime` | postcard behind magic `A2GS` | `SESSION_FORMAT` |
 | Saved game (one person's course and the world around it) | `crates/runtime` | postcard behind magic `A2PL` | `PLAY_FORMAT` |
 | Release artifact (`release.json`, recipe, calibration, six packs) | `crates/release` + Cardinal producer | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
 | Run directory (`meta.json`, snapshots, input log, retained release) | `crates/worldlab` | postcard and JSON | `RUN_FORMAT` |

@@ -186,7 +186,6 @@ impl World {
     pub(crate) fn release_unfought_boss(&mut self,player:PlayerId,activity:&crate::state::Activity) {
         if !matches!(activity.action,a2_protocol::Action::FightBoss) {return;}
         let Some(boss)=self.bosses.iter().position(|state|state.engaged_by==Some(player)) else {return;};
-        if self.active_encounters.iter().any(|encounter|encounter.id.episode==activity.id&&!encounter.settled) {return;}
         if self.players.iter().any(|other|other.id!=player&&other.is_alive()&&other.activity.as_ref().is_some_and(|held|held.id==activity.id)) {return;}
         let boss=self.content.bosses[boss].id;
         self.bosses[boss.index()].engaged_by=None;
@@ -377,18 +376,6 @@ pub(crate) mod tests {
         (0..200).find_map(|episode|{let mut trial=world.clone();trial.attempt_boss(PlayerId(0),EpisodeId(episode));wanted(&trial).then_some(trial)}).expect("some seeded attempt ends as asked")
     }
     pub(crate) fn cleared(world:&World)->bool {matches!(world.ended,Some(EndReason::FloorCleared {..}))}
-
-    #[test]
-    fn live_boss_settlement_keeps_the_frontier_realm_running() {
-        let mut world=chamber(3);company(&mut world);world.queue.clear();world.live_encounters=true;
-        std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=60;world.content_fp=world.content.fingerprint();
-        for player in &mut world.players {player.body.level=100;player.policy.retreat_below=Permille::ZERO;player.activity=Some(Activity {id:EpisodeId(0),action:Action::FightBoss,started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
-        world.next_episode=1;world.begin_live_episode(PlayerId(0));let content=world.content.clone();let pack=world.battle.clone();
-        while let Some(next)=world.next_encounter_instant() {world.advance_encounters_through(next,1).unwrap();world=World::restore(&content,&pack,&world.snapshot()).unwrap();}
-        assert!(world.bosses[LORD.index()].fallen.is_some());assert_eq!(world.bosses[LORD.index()].hp,0);assert_eq!(world.bosses[LORD.index()].engaged_by,None);
-        assert_eq!(events(&world,"boss-cleared").len(),1);assert_eq!(events(&world,"last-attack").len(),1);assert_eq!(world.ended,None,"securing the live frontier leaves its inhabitants running");
-        let settled=world.hash();assert_eq!(world.advance_encounters_through(SimTime(60).into(),100).unwrap(),0);assert_eq!(world.hash(),settled);
-    }
 
     /// Everyone here hunting as one party under the first of them.
     pub(crate) fn company(world:&mut World) {
@@ -641,7 +628,7 @@ pub(crate) mod tests {
         world.schedule(SimTime(60),EventKind::BossReset {boss:LORD});
         let fight=Turn {acts:Vec::new(),action:Action::FightBoss};
         assert_eq!(world.apply(PlayerId(0),fight.clone()).action_failure,None);
-        world.interrupt_activity_for_live_combat(PlayerId(0));
+        world.current_episode_ended(PlayerId(0),crate::tuning_trace::EpisodeEnd::Interrupted);world.players[0].activity=None;world.players[0].wake_gen+=1;
         assert_eq!(world.bosses[0].engaged_by,None,"nobody is fighting the boss once the attempt is cut off");
         let recovered=SimTime(world.time.0+u32::from(world.content.tuning.boss_reset_minutes));
         world.run_until(recovered);
@@ -658,7 +645,7 @@ pub(crate) mod tests {
         let fight=Turn {acts:Vec::new(),action:Action::FightBoss};
         assert_eq!(world.apply(PlayerId(0),fight).action_failure,None);
         assert!(world.players[1].activity.as_ref().is_some_and(|held|matches!(held.action,Action::FightBoss)));
-        world.interrupt_activity_for_live_combat(PlayerId(0));
+        world.current_episode_ended(PlayerId(0),crate::tuning_trace::EpisodeEnd::Interrupted);world.players[0].activity=None;world.players[0].wake_gen+=1;
         assert_eq!(world.bosses[0].engaged_by,Some(PlayerId(0)),"the rest of the party are still at the attempt");
     }
 

@@ -3,7 +3,6 @@
 //! `Outcome` back as what the fight left on the people who were in it.
 
 mod nerve;
-pub(crate) use nerve::{NervePublication,NerveSource};
 mod guilds;
 
 use a2_content::runtime::*;
@@ -268,7 +267,6 @@ pub struct FightRecord {
     /// The choices made in it by whoever chose for themself, in the order they were made.
     /// Everyone else fought by habit, which needs no record.
     pub choices:Vec<(ActorId,a2_battle::ActionIntent)>,
-    pub boundaries:Vec<a2_battle::engine::BoundaryReceipt>,
     /// XP and loot actually awarded after the fight, ordered by recipient.
     pub rewards:Vec<FightReward>,
 }
@@ -325,29 +323,6 @@ impl a2_battle::Decider for Chosen<'_> {
 impl FightRecord {
     /// The fight again, from what went into it and the choices made in it.
     pub fn resolve(&self,pack:&BattlePack,recorder:a2_battle::Recorder)->a2_battle::Outcome {
-        if !self.boundaries.is_empty() {
-            let mut engine=a2_battle::Battle::new(pack,&self.setup,recorder);
-            let mut choosers:Vec<_>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
-            let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
-            let mut next=0;
-            loop {
-                if let Some(boundary)=self.boundaries.get(next) {
-                    assert!(engine.state().next_event<=boundary.event_watermark,"encounter boundary follows an exact event frontier");
-                    let occurrences=engine.occurrence_watermark();assert!(occurrences<=boundary.occurrence_watermark,"encounter boundary follows an exact occurrence frontier");
-                    // Silent native work can share the receipt's event watermark.
-                    // Finish earlier ticks before injecting the recorded boundary.
-                    if engine.state().next_event==boundary.event_watermark&&occurrences==boundary.occurrence_watermark&&engine.next_tick().is_none_or(|tick|tick>=boundary.tick) {engine.apply_boundary(boundary.tick,boundary.event.clone()).expect("retained encounter boundary is valid");next+=1;continue;}
-                }
-                match engine.advance_through(u32::MAX,1) {
-                    a2_battle::engine::BoundedStep::Need(request)=>{
-                        let intent=a2_battle::Deciders::decider(&mut deciders,request.actor).choose(&request.view);
-                        engine.submit(request.actor,intent).expect("retained encounter intent is legal");
-                    },
-                    a2_battle::engine::BoundedStep::Done(outcome)=>{assert_eq!(next,self.boundaries.len(),"all encounter boundaries were applied");assert!(deciders.waiting.is_none(),"retained encounter holds every submitted choice");return *outcome;},
-                    a2_battle::engine::BoundedStep::Yield {..}=>{},
-                }
-            }
-        }
         if self.choices.is_empty() {return crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(pack,&self.setup,&mut a2_battle::Doctrine::new(pack),recorder));}
         let mut choosers:Vec<ActorId>=self.choices.iter().map(|(actor,_)|*actor).collect();choosers.sort();choosers.dedup();
         let mut deciders=Chosen::new(pack,&choosers,self.choices.iter().cloned());
@@ -716,7 +691,6 @@ impl World {
         let (now,fade)=(self.time,i64::from(self.bridge().stress_fade.max(0)));
         for raw in 0..self.players.len() {
             let id=self.players[raw].id;
-            if self.encounter_for(id).is_some() {continue;}
             // Someone who mourns, or wants what they have come to depend on, does not settle.
             let (mending,easing)=(self.rate(id,Stat::MendingRate),if self.stress_held(id) {0} else {self.rate(id,Stat::StressFade)});
             let pack=&self.battle;
@@ -802,7 +776,7 @@ impl World {
             // The result is the first of the two's: they landed the blow, or broke off, or neither did.
             let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
             if self.tuning_trace.is_some() {self.tuning_duel(id,Some(episode),&pair,location,&outcome,winner);}
-            self.retain_fight(FightRecord {boundaries:Vec::new(),id,started:self.time,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
+            self.retain_fight(FightRecord {id,started:self.time,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
         }
         if !kept&&self.tuning_trace.is_some() {self.tuning_duel(id,None,&pair,location,&outcome,winner);}
         Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
@@ -926,7 +900,7 @@ impl ReplayKeys {
         *hasher.finalize().as_bytes()
     }
     /// What `FightRecord::resolve` and `Setup::validate` read, and the end the fight must reach.
-    fn fight_key(&mut self,fight:&FightRecord)->[u8;32] {self.key(&(&fight.setup,&fight.choices,&fight.boundaries,&fight.digest))}
+    fn fight_key(&mut self,fight:&FightRecord)->[u8;32] {self.key(&(&fight.setup,&fight.choices,&fight.digest))}
     /// A work bout's replay reads nothing outside its record and the pack.
     pub(crate) fn work_key(&mut self,record:&work::Record)->[u8;32] {self.key(record)}
 }

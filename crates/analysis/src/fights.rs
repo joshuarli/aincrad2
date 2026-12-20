@@ -317,7 +317,7 @@ mod tests {
         let survivors=original.carryover.iter().take(players.len()).any(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed));
         let won=survivors&&original.results.iter().any(|(side,result)|*side==a2_battle::SideId(0)&&*result==a2_battle::SideResult::Won);
         let result=if won {FightResult::Won}else if !survivors {FightResult::Defeated}else if original.stalled {FightResult::Stalemate}else {FightResult::Fled};
-        let fight=FightRecord {boundaries:Vec::new(),id:FightId(0),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result,events:Vec::new(),significance:1,digest:original.state_digest,choices:Vec::new(),rewards:Vec::new()};
+        let fight=FightRecord {id:FightId(0),started:SimTime::ZERO,time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result,events:Vec::new(),significance:1,digest:original.state_digest,choices:Vec::new(),rewards:Vec::new()};
         let bytes=postcard::to_allocvec(&fight).unwrap();let saved:FightRecord=postcard::from_bytes(&bytes).unwrap();
         let full=replay(&pack,&saved);let logged=saved.resolve(&pack,Recorder::Log);
         assert_eq!(saved,fight);assert_eq!(full.state_digest,fight.digest);assert_eq!(logged.state_digest,fight.digest);
@@ -390,7 +390,7 @@ mod tests {
         let mut world=crate::test_run::told_world(&content,&pack,1);
         let players=vec![PlayerId(0),PlayerId(1)];let monster=content.monsters[0].id;
         let setup=world.encounter_setup(&players,monster,1,EpisodeId(0),0);
-        let mut fight=FightRecord {boundaries:Vec::new(),id:FightId(10),started:SimTime(10),time:SimTime(10),episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result:FightResult::Defeated,events:vec![],significance:1,digest:[0;32],choices:vec![],rewards:vec![]};
+        let mut fight=FightRecord {id:FightId(10),started:SimTime(10),time:SimTime(10),episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result:FightResult::Defeated,events:vec![],significance:1,digest:[0;32],choices:vec![],rewards:vec![]};
         fight.setup.combatants[0].injuries.push(a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:a2_battle::PartId(0),wound:None,severity:1,permanent:true,treated:false,prosthetic:None});
         world.fights=[(100,vec![PlayerId(0)]),(2,vec![PlayerId(0),PlayerId(0)]),(60,vec![PlayerId(1)])].into_iter().map(|(id,players)|{let mut previous=fight.clone();previous.id=FightId(id);previous.players=players;previous}).collect();
         world.players[1].life=Life::Dead {at:SimTime(40),event:EventId(0)};

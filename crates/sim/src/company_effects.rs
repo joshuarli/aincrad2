@@ -281,7 +281,7 @@ impl World {
         if let Some((stage,boss))=continuation.gate {self.tallies.note(stage,boss,Ok(()));}
     }
     pub(crate) fn continuation_interrupted(&self,person:PlayerId)->bool {
-        !self.players[person.index()].is_alive()||self.encounter_for(person).is_some()
+        !self.players[person.index()].is_alive()
             ||self.violence.pending.as_ref().is_some_and(|pending|pending.battle.pair.contains(&person))
     }
     /// Whether a write to `person` must wait: for someone outside the company a copy runs, and

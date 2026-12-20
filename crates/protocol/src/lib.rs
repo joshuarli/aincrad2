@@ -13,10 +13,6 @@
 //! - Bump [`PROTOCOL_VERSION`] on any breaking change.
 #![deny(clippy::float_arithmetic)]
 
-pub mod session;
-pub use session::*;
-pub mod lifecycle;
-pub use lifecycle::*;
 pub mod observation;
 pub mod turn;
 pub mod romance;
