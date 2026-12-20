@@ -595,9 +595,11 @@ impl World {
             // the next to go. It is answered from the few assumptions and the relationship
             // list directly, so a new fact costs no allocation and no set to build.
             let content=&self.content;let today=self.time.day();
+            let today_start_min=today.saturating_mul(a2_base::time::MINUTES_PER_DAY).saturating_sub(a2_base::time::T0_MINUTE_OF_DAY);
             let learner=&mut self.players[player.index()];
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
-            let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
+            let assumptions=mind.intention.as_ref().map(|intention|&intention.assumptions).filter(|a|!a.is_empty());
+            let pinned=|key:&FactKey|assumptions.is_some_and(|a|a.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
             let friend=|id:u32|a2_model::state::befriended(relations,PlayerId(id));
             if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{fame.remove(content,&beliefs[index]);beliefs.remove(index);}self.settle_fame(fame);return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
@@ -645,7 +647,8 @@ impl World {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b| {
                         let news=if Some(b.key.kind)==deed {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
-                        let age=today.saturating_sub(b.evidence.observed_at.unwrap_or(b.learned).day());
+                        let t=b.evidence.observed_at.unwrap_or(b.learned);
+                        let age=if t.0>=today_start_min {0} else {today.saturating_sub(t.day())};
                         let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {u64::from(f)} else {1000/(u64::from(age)+1)};
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },

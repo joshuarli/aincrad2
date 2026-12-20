@@ -513,21 +513,38 @@ fn scored_methods(view: &Deliberation, content: &Content) -> Vec<CandidateScore>
 
 struct PartlyScored {ceiling:i32,sum:i32,slot:u8,id:MethodId,weighed:u8}
 
-struct RankedMethods<'d,'a,'v> {view:&'d Deliberation<'a,'v>,content:&'d Content,partly:Vec<PartlyScored>,scored:Vec<CandidateScore>}
+struct RankedMethods<'d,'a,'v> {view:&'d Deliberation<'a,'v>,content:&'d Content,partly:Vec<PartlyScored>,scored:Vec<CandidateScore>,best_scored:Option<(usize,i32)>}
 
 impl<'d,'a,'v> RankedMethods<'d,'a,'v> {
-    fn new(view:&'d Deliberation<'a,'v>,content:&'d Content)->Self {
+    fn new(view:&'d Deliberation<'a,'v>,content:&'d Content,floor:Option<i32>)->Self {
         let mut partly=Vec::new();
+        let mut scored=Vec::new();
+        let mut ranked=RankedMethods {view,content,partly:Vec::new(),scored:Vec::new(),best_scored:None};
         for (slot,goal) in view.mind.goals.iter().enumerate() {
             if content.is_retired(goal.kind) {continue;}
+            let slot=u8::try_from(slot).expect("bounded goals");
             for &id in &content.goals[goal.kind.index()].methods {
                 if content.is_retired(id) {continue;}
-                partly.push(PartlyScored {ceiling:utility_ceiling(content,&content.methods[id.index()].considerations,goal.priority),sum:goal.priority,slot:u8::try_from(slot).expect("bounded goals"),id,weighed:0});
+                let considerations=&content.methods[id.index()].considerations;
+                if considerations.is_empty() {
+                    ranked.note(slot,Ok(()));
+                    scored.push(CandidateScore {id:id.0,goal:Some(slot),utility:goal.priority,allowed:true,terms:Vec::new()});
+                } else {
+                    let ceiling=utility_ceiling(content,considerations,goal.priority);
+                    if floor.is_none_or(|f|ceiling>f) {
+                        partly.push(PartlyScored {ceiling,sum:goal.priority,slot,id,weighed:0});
+                    }
+                }
             }
         }
-        let mut ranked=RankedMethods {view,content,partly,scored:Vec::new()};
-        while let Some(index)=ranked.partly.iter().position(|partly|content.methods[partly.id.index()].considerations.is_empty()) {ranked.settle(index);}
+        ranked.partly=partly;
+        ranked.scored=scored;
+        ranked.refresh_best_scored();
         ranked
+    }
+
+    fn refresh_best_scored(&mut self) {
+        self.best_scored=self.scored.iter().enumerate().min_by_key(|(_,c)|(std::cmp::Reverse(c.utility),c.id,c.goal)).map(|(index,c)|(index,c.utility));
     }
 
     fn note(&self,slot:u8,result:Result<(),crate::instrumentation::Reason>) {
@@ -555,17 +572,23 @@ impl<'d,'a,'v> RankedMethods<'d,'a,'v> {
     fn settle(&mut self,index:usize) {
         let PartlyScored {sum,slot,id,..}=self.partly.swap_remove(index);
         self.note(slot,Ok(()));
+        let pos=self.scored.len();
         self.scored.push(CandidateScore {id:id.0,goal:Some(slot),utility:sum,allowed:true,terms:Vec::new()});
+        let better=self.best_scored.is_none_or(|(best_idx,_)|{
+            let best=&self.scored[best_idx];
+            (std::cmp::Reverse(sum),id.0,Some(slot))<(std::cmp::Reverse(best.utility),best.id,best.goal)
+        });
+        if better {self.best_scored=Some((pos,sum));}
     }
 
     fn next(&mut self,floor:Option<i32>)->Option<CandidateScore> {
         loop {
-            let first=self.scored.iter().enumerate().min_by_key(|(_,c)|(std::cmp::Reverse(c.utility),c.id,c.goal)).map(|(index,c)|(index,c.utility));
+            let first=self.best_scored;
             let open=self.partly.iter().enumerate().max_by_key(|(_,partly)|partly.ceiling).map(|(index,partly)|(index,partly.ceiling))
                 .filter(|&(_,ceiling)|floor.is_none_or(|floor|ceiling>floor)&&first.is_none_or(|(_,utility)|ceiling>=utility));
             match (open,first) {
                 (Some((index,_)),_)=>self.weigh_next(index),
-                (None,Some((index,_)))=>return Some(self.scored.swap_remove(index)),
+                (None,Some((index,_)))=>{let chosen=self.scored.swap_remove(index);self.refresh_best_scored();return Some(chosen);},
                 (None,None)=>return None,
             }
         }
@@ -604,7 +627,7 @@ pub(super) fn method_candidates(view: &Deliberation, content: &Content) -> Vec<C
 /// Select the first viable candidate in the same score order without binding candidates
 /// that cannot outrank it. The winning bound steps are reused by the new intention.
 pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, minimum_utility: Option<i32>) -> Option<(CandidateScore, Vec<BoundStep>)> {
-    let mut candidates=RankedMethods::new(view,content);
+    let mut candidates=RankedMethods::new(view,content,minimum_utility);
     let rank=|candidate:&CandidateScore,result|{
         let goal=&view.mind.goals[usize::from(candidate.goal.expect("method candidate has a goal"))];
         let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};

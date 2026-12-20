@@ -17,11 +17,14 @@ impl World {
     /// bounds. Every way an incident reaches a person ends here. With no room for incidents at
     /// all nothing is kept, which is how a pack switches them off.
     pub(crate) fn hold_incident(&mut self,holder:PlayerId,incident:Incident,learned_event:Option<EventId>)->Kept {
+        self.hold_incident_hinted(holder,incident,learned_event,None)
+    }
+    pub(crate) fn hold_incident_hinted(&mut self,holder:PlayerId,incident:Incident,learned_event:Option<EventId>,known_counts:Option<bool>)->Kept {
         let content=&self.content;let today=self.time.day();
         let player=&mut self.players[holder.index()];
         let (incidents,relations)=(&mut player.incidents,&player.relations);
         let reading=a2_model::impression::Reading {impressions:&content.impressions,holder,friend:&|other|a2_model::state::befriended(relations,other),today,limit:usize::from(content.tuning.impression_limit)};
-        let mut counts=reading.could_count(&incident);
+        let mut counts=known_counts.unwrap_or_else(||reading.could_count(&incident));
         let kept=incidents.take_in_letting_go(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations},&mut |gone|counts|=reading.could_count(gone));
         if kept!=Kept::Dropped&&counts {self.read_impressions(holder);}
         kept
@@ -107,6 +110,8 @@ impl World {
                     (first,group)
                 },
             };
+            let kind_could_count=content.impressions.iter().flat_map(|def|std::iter::once(&def.count).chain(&def.unless).chain(&def.then)).any(|clause|clause.kinds.contains(&kind));
+            let lie_allowed=content.incidents[kind.index()].lie_allowed;
             let doer_iter=single_doer.into_iter().chain(group_doers);
             let now=self.time;
             for doer in doer_iter {
@@ -118,17 +123,14 @@ impl World {
                     let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
                     let incident=Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:now,status:IncidentStatus::Held};
                     if track_presumed {witnessed.push((holder,incident.reference()));}
-                    self.witness_incident(holder,incident,event);
+                    let key=incident.key();
+                    self.hold_incident_hinted(holder,incident,Some(event),if kind_could_count {None} else {Some(false)});
+                    if lie_allowed {
+                        for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
+                    }
                 }
                 if witnessed.len()>=2 {self.presume_from_witnessing(&witnessed);}
             }
-        }
-    }
-    pub(crate) fn witness_incident(&mut self,holder:PlayerId,incident:Incident,event:EventId) {
-        let key=incident.key();
-        self.hold_incident(holder,incident,Some(event));
-        if self.content.incidents[key.0.index()].lie_allowed {
-            for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
         }
     }
     /// Whether two incidents are the same act laid to different doers: the same kind, day and person it was
