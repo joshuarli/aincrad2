@@ -97,9 +97,11 @@ impl MedicineDef {
     /// what fouled it (1000 for nothing).
     pub fn infection_chance(&self, dressing: u8, days: u32, severity: u8, foul: u16) -> u16 {
         let at = usize::from(dressing).min(QUALITIES - 1);
-        let base = i64::from(self.chance[at]) + i64::from(self.rise[at]) * i64::from(days);
+        let base = i64::from(self.chance[at])
+            .checked_add(i64::from(self.rise[at]).checked_mul(i64::from(days)).expect("infection base overflows i64"))
+            .expect("infection base overflows i64");
         let grave = i64::from(self.severity_share[usize::from(severity.clamp(1, 3)) - 1]);
-        let weighted=base*grave;
+        let weighted = base.checked_mul(grave).expect("infection weighted value overflows i64");
         let foul=i64::from(foul);
         if foul==0 {return 0;}
         // Severity is checked first; certainty bounds the remaining fouling product.
