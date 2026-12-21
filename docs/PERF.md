@@ -472,3 +472,29 @@ world holds its own. Hence:
   reference run). A world that shared one chronicle by reference between its checkpoints would
   remove that and the replay's per-world prefix; it is a change to the world's type and not to
   the report.
+
+## Exact-engine baseline and optimization tranches (2026-12-20)
+
+Measured on an E2 Linux `x86_64` VM (Intel Xeon Platinum 8581C, 4 uncapped vCPUs, 15.13 GiB cgroup
+`memory.max`, Ubuntu 24.04.5 LTS, static `x86_64-unknown-linux-musl` `iteration` profile built with
+`nightly-2026-11-09` and `mold 3.0.0`, one simulation at a time, zero swap growth).
+
+Pre-optimization anchor: `256567132` (`worldlab-iter`). Candidate: `228bf24f4` (six exact-engine
+optimization commits `997b9f44d`, `2e573b330`, `75c522945`, `6a002cfd7`, `6dff3ea6f`, `d57513c7f`,
+plus randomized differential tests and `receipt.rs` cause-count order fix in `228bf24f4`).
+Reference runs apply `patch tuning { settle-full-every 0 }`. All runs are interleaved AB/BA pairs;
+sim-only user CPU subtracts the measured 10-floor KDL startup/compile floor (`INIT-10f`: 6 people,
+1 day: `1.23 s` anchor, `1.34 s` candidate).
+
+| Workload (10 floors, 15 days, seed 1) | Exact hash (16 hex) | Anchor `256567132` user (sim) | Candidate `228bf24f4` user (sim) | Sim-only delta | Peak RSS (anchor → cand) |
+|---|---|---:|---:|---:|---:|
+| `100p` production | `65480df74b3c2c6f` | `8.51 s` (`7.28 s`) | `6.90 s` (`5.56 s`) | −23.6% | `169 → 170 MiB` |
+| `100p` reference | `d711c381d4f10dd4` | `9.25 s` (`8.02 s`) | `8.39 s` (`7.05 s`) | −12.1% | `169 → 170 MiB` |
+| `500p` production (mean 2 pairs) | `e2adc247d09286ed` | `26.70 s` (`25.47 s`) | `25.05 s` (`23.71 s`) | −6.9% | `196 → 197 MiB` |
+| `500p` reference (mean 2 pairs) | `592d988c8cff44e7` | `35.11 s` (`33.88 s`) | `30.79 s` (`29.45 s`) | −13.1% | `226 → 226 MiB` |
+| `1,000p` production | `0a4496938fdb5362` | `44.13 s` (`42.90 s`) | `41.05 s` (`39.71 s`) | −7.4% | `279 → 282 MiB` |
+| `1,000p` reference | `34d9e022e50e7efc` | `69.37 s` (`68.14 s`) | `53.84 s` (`52.50 s`) | −23.0% | `328 → 322 MiB` |
+
+Every paired hash matched byte for byte. A seventh candidate tranche (`worldlab-opt10`, cached kind
+metadata in global belief eviction and borrowed `CandidateIndex` bypass) preserved all hashes but
+regressed reference CPU (`33.50 s` vs `31.00 s` mean user on `500p` ref) and was rejected.
