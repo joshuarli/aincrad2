@@ -305,16 +305,16 @@ impl World {
         assert!(has_value||value==0,"chronicle `{}` has an undeclared primary number",definition.name);
         assert!(!second_required||second.is_some(),"chronicle `{}` is missing its required second number",definition.name);
         assert!(second.is_none()||has_second,"chronicle `{}` has an undeclared second number",definition.name);
-        let mut count=0usize;
+        let count=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).count();
+        assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
+        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         for reason in reasons {
             match reason.reference {
                 ReasonRef::Event(prior)=>{
-                    count+=1;
                     assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name);
                 },
                 ReasonRef::Commitment(prior)=>{
-                    count+=1;
                     let valid=self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).filter(|receipt|receipt.index()<self.chronicle.len()).is_some_and(|receipt| {
                         if let Some(event)=self.chronicle.get(receipt.index()) {
                             event.id==receipt&&event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)
@@ -327,8 +327,6 @@ impl World {
                 _=>{},
             }
         }
-        assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
-        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
     }
 }
 

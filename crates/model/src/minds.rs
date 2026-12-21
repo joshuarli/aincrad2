@@ -66,4 +66,31 @@ mod tests {
         assert_eq!(held(&ring),[1,3],"the renewed entry outlasts the one that was older");
         presume(&mut ring,fact(4,0,50),0);assert!(ring.is_empty());
     }
+
+    #[test]
+    fn presume_matches_reference_across_randomized_sequences() {
+        let mut rng=a2_base::rng::Pcg32::new(0x5052_4553_554d_4501,1);
+        for case in 0..200 {
+            let limit=usize::try_from(rng.range(0,17)).unwrap();
+            let mut fast=Vec::new();
+            let mut reference:Vec<Presumed>=Vec::new();
+            for _ in 0..48 {
+                let entry=fact(rng.range(0,24),rng.range(0,10) as i32,rng.range(0,12)*10);
+                presume(&mut fast,entry.clone(),limit);
+                if limit==0 {
+                    reference.clear();
+                } else if let Some(at)=reference.iter().position(|h|h.key()==entry.key()) {
+                    reference[at]=entry;
+                } else {
+                    reference.push(entry);
+                    reference.sort_by_key(Presumed::key);
+                    while reference.len()>limit {
+                        let victim=reference.iter().enumerate().min_by_key(|(_,h)|(h.when,h.key())).map(|(i,_)|i).unwrap();
+                        reference.remove(victim);
+                    }
+                }
+                assert_eq!(fast,reference,"mismatch in case {case} limit={limit}");
+            }
+        }
+    }
 }

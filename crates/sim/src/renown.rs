@@ -839,4 +839,26 @@ mod tests {
         world.ledger.validate(&world.ledger_holdings()).unwrap();
 
     }
+
+    #[test]
+    fn fame_touch_deltas_match_full_recomputation_across_randomized_sequences() {
+        let mut world=world();
+        let deed=world.content.runtime.fact(FactName::Deed).expect("fixture has deed fact");
+        let deed_count=u32::try_from(world.content.deeds.len()).unwrap();
+        let n_players=u32::try_from(world.players.len()).unwrap();
+        let base_time=world.time.0;
+        let mut rng=a2_base::rng::Pcg32::new(0x4641_4d45_544f_5543,1);
+        for step in 0..120u32 {
+            let holder=PlayerId(rng.range(0,n_players));
+            let subject=PlayerId(rng.range(0,n_players));
+            let deed_id=rng.range(0,deed_count);
+            let value=rng.range(0,6) as i32;
+            let conf=Permille::new(rng.range(100,1001) as i32);
+            world.time=a2_base::SimTime(base_time+step*2);
+            let key=FactKey {kind:deed,a:subject.0,b:deed_id};
+            let belief=Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:conf,source:Source::Observed,hops:0,learned:world.time,contested:false};
+            world.learn_belief(holder,belief);
+            world.validate_fame_history().expect("incremental fame matches full recomputation");
+        }
+    }
 }

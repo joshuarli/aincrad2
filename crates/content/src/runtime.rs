@@ -1023,11 +1023,11 @@ impl RuntimeRefs {
         let mixed=self.mixed_to_order.as_ref()?;
         (self.mixed_to_order_table==items).then(|| mixed.get(item.index()).copied().flatten())
     }
-    /// The cooking recipes of a resolved pack that make a plain meal, in source order.
-    #[inline]
     /// Whether `recipe` is plain fare, if the pack has been resolved: `None` when it has not.
     #[inline]
     pub fn is_plain_fare(&self,recipe:RecipeId)->Option<bool> {self.plain_fare.as_ref().map(|flags|flags[recipe.index()])}
+    /// The cooking recipes of a resolved pack that make a plain meal, in source order.
+    #[inline]
     pub fn plain_cooking_recipes(&self) -> &[RecipeId] {
         self.plain_cooking_recipes.as_deref().expect("resolve content runtime before querying plain cooking recipes")
     }

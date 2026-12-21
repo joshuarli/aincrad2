@@ -832,6 +832,37 @@ mod tests {
         world.raids[0].active=false;
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(4)],"a suspended party cannot replace an inactive raid");
     }
+
+    #[test]
+    fn drawn_positions_matches_full_fisher_yates_across_randomized_draws() {
+        let mut meta=a2_base::rng::Pcg32::new(0x4452_4157_504f_5301,1);
+        for case in 0..250 {
+            let count=usize::try_from(meta.range(0,160)).unwrap();
+            let quota=match case%5 {
+                0=>0,
+                1=>usize::try_from(meta.range(1,16)).unwrap(),
+                2=>usize::try_from(meta.range(58,72)).unwrap(), // crosses stack/heap threshold 64
+                3=>count.saturating_add(3),
+                _=>usize::try_from(meta.range(0,160)).unwrap(),
+            };
+            let seed=u64::from(meta.range(0,u32::MAX))<<32 | u64::from(meta.range(0,u32::MAX));
+            let fast=drawn_positions(count,quota,||a2_base::rng::Pcg32::new(seed,1));
+            let reference=if count<=quota {
+                (0..count).collect::<Vec<_>>()
+            } else {
+                let mut pool:Vec<usize>=(0..count).collect();
+                let mut rng=a2_base::rng::Pcg32::new(seed,1);
+                let total=u32::try_from(count).unwrap();
+                for slot in 0..quota {
+                    let selected=usize::try_from(rng.range(u32::try_from(slot).unwrap(),total)).unwrap();
+                    pool.swap(slot,selected);
+                }
+                pool.truncate(quota);
+                pool
+            };
+            assert_eq!(fast,reference,"mismatch case={case} count={count} quota={quota}");
+        }
+    }
 }
 
 /// The strangers in someone's company in id order: listed, or everyone settled at a place less those passed over.

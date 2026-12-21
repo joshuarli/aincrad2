@@ -343,4 +343,91 @@ mod tests {
         assert!(reversed.validate(kinds.len()).unwrap_err().contains("key order"));
         store.learned_events.clear();assert!(store.validate(kinds.len()).unwrap_err().contains("disagree"));
     }
+
+    #[test]
+    fn take_in_letting_go_matches_reference_across_randomized_sequences() {
+        let kinds=kinds();
+        let mut rng=a2_base::rng::Pcg32::new(0x494e_4349_4445_4e54,1);
+        let ref_worth=|inc:&Incident,today:u32|->i64 {
+            let age=today.saturating_sub(inc.day);
+            let freshness=1000/(i64::from(age)+1);
+            i64::from(inc.confidence.get())*i64::from(kinds[inc.kind.index()].weight)*freshness
+        };
+        for case in 0..120 {
+            let limit=usize::try_from(rng.range(0,12)).unwrap();
+            let mut rels:Vec<Relationship>=(1..=8).filter(|_|rng.range(0,3)==0).map(|id|friend(PlayerId(id))).collect();
+            rels.sort_by_key(|r|r.to);
+            let mut fast=IncidentStore::default();
+            let mut ref_store=IncidentStore::default();
+            for step in 0..45u32 {
+                let today=10+step/5;
+                let keep=keeping(limit,&kinds,today,&rels);
+                let kind=u16::try_from(rng.range(0,3)).unwrap();
+                let doer=rng.range(1,9);
+                let target=match rng.range(0,5) {0=>None,1=>Some(HOLDER.0),_=>Some(rng.range(1,9))};
+                let day=today.saturating_sub(rng.range(0,8));
+                let root=rng.range(1,6);
+                let by=rng.range(1,6);
+                let minute=rng.range(0,10)*60;
+                let conf=rng.range(1,11) as i32 * 100;
+                let inc=told(kind,doer,target,day,root,by,minute,conf);
+                let ev=Some(EventId(step+1));
+                let mut fast_dropped=Vec::new();
+                let fast_kept=fast.take_in_letting_go(inc.clone(),ev,&keep,&mut |gone|fast_dropped.push(gone.key()));
+                // Straightforward reference: direct min_by_key with full tuple + remove/insert.
+                let mut ref_dropped=Vec::new();
+                let ref_kept=if keep.limit==0 {
+                    Kept::Dropped
+                } else if let Ok(at)=ref_store.slot(inc.key()) {
+                    let prev=ref_store.held[at].clone();
+                    let kept=ref_store.take_in(inc.clone(),ev,&keep);
+                    let _=prev;
+                    kept
+                } else {
+                    let mut dropped_incoming=false;
+                    let kind_cap=kinds[inc.kind.index()].cap.map(usize::from);
+                    let ref_evict=|st:&mut IncidentStore,range:std::ops::Range<usize>,arr:&Incident,out:&mut Vec<IncidentKey>|->bool {
+                        let best=range.min_by_key(|&i| {
+                            let h=&st.held[i];
+                            (keep.close(h),ref_worth(h,today),h.learned,h.key())
+                        }).unwrap();
+                        let h=&st.held[best];
+                        if (keep.close(arr),ref_worth(arr,today),arr.learned,arr.key())<(keep.close(h),ref_worth(h,today),h.learned,h.key()) {
+                            return false;
+                        }
+                        out.push(h.key());
+                        st.held.remove(best);
+                        st.learned_events.remove(best);
+                        true
+                    };
+                    if let Some(cap)=kind_cap {
+                        loop {
+                            let start=ref_store.held.partition_point(|h|h.kind<inc.kind);
+                            let end=start+ref_store.held[start..].partition_point(|h|h.kind==inc.kind);
+                            if end-start<cap {break;}
+                            if !ref_evict(&mut ref_store,start..end,&inc,&mut ref_dropped) {dropped_incoming=true;break;}
+                        }
+                    }
+                    if !dropped_incoming {
+                        while ref_store.held.len()>=keep.limit {
+                            let len=ref_store.held.len();
+                            if !ref_evict(&mut ref_store,0..len,&inc,&mut ref_dropped) {dropped_incoming=true;break;}
+                        }
+                    }
+                    if dropped_incoming {
+                        Kept::Dropped
+                    } else {
+                        let at=ref_store.slot(inc.key()).unwrap_err();
+                        ref_store.held.insert(at,inc);
+                        ref_store.learned_events.insert(at,ev);
+                        Kept::New
+                    }
+                };
+                assert_eq!(fast_kept,ref_kept,"kept mismatch case={case} step={step}");
+                assert_eq!(fast_dropped,ref_dropped,"dropped mismatch case={case} step={step}");
+                assert_eq!(fast,ref_store,"store mismatch case={case} step={step}");
+                fast.validate(kinds.len()).unwrap();
+            }
+        }
+    }
 }

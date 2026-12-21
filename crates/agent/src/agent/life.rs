@@ -26,8 +26,7 @@
 //! them is hard up, which every part reads the same way: plain fare, the cheapest bed or
 //! none, nothing that has a fee, and work for their keep.
 
-use a2_base::ids::{ItemKindId, LocationId};
-use a2_base::Lodging;
+use a2_base::ids::ItemKindId;
 use a2_content::runtime::{ScaleName, TraitName};
 use a2_content::{Content, ItemKind, TemperamentEnd};
 use a2_protocol::{Care,Act, Action, BoundStep, CommitmentState, ObligationState, Proposal, MAX_ACTS_PER_TURN};
