@@ -229,6 +229,11 @@ impl Beliefs<'_> {
         }).map(|index| self.get(index).expect("belief index is in bounds"))
     }
 
+    #[inline]
+    pub fn is_sorted_by_key(&self) -> bool {
+        matches!(self.source, BeliefProjection::Borrowed { .. })
+    }
+
     /// The facts of one kind about one subject (first argument `a`). Native facts of one
     /// subject are contiguous in key order, so only they are projected; owned
     /// observations are filtered in their supplied order, duplicates included.

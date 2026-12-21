@@ -1175,10 +1175,30 @@ fn belief_uses(view: &Deliberation, content: &Content, action: &Action) -> Vec<D
             if let Some(danger) = belief_status(view, content, FactName::ZoneDanger, u32::from(actual.0), 0)
                 .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence) { used.push(danger); }
             else if content.runtime.input(consideration.id) == Input::BelievedFrontierDangerMinusRiskTolerance
-                && let Some(baseline) = content.locations.iter().filter(|location| !location.safe)
-                    .filter_map(|location| belief_status(view, content, FactName::ZoneDanger, u32::from(location.id.0), 0))
-                    .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
-                    .min_by_key(|belief| (belief.value, belief.fact.a)) { used.push(baseline); }
+                && let Some(kind) = fact_kind(content, FactName::ZoneDanger) {
+                    let threshold = content.tuning.assumption_confidence;
+                    let mut best: Option<BeliefStatus> = None;
+                    let mut seen_a: Vec<u32> = Vec::new();
+                    let sorted = view.beliefs.is_sorted_by_key();
+                    let mut last_a: Option<u32> = None;
+                    for belief in view.beliefs.of_kind(kind) {
+                        if belief.fact.b != 0 { continue; }
+                        if sorted {
+                            if last_a == Some(belief.fact.a) { continue; }
+                            last_a = Some(belief.fact.a);
+                        } else {
+                            if seen_a.contains(&belief.fact.a) { continue; }
+                            seen_a.push(belief.fact.a);
+                        }
+                        if belief.value <= 0 || belief.confidence.get() < threshold { continue; }
+                        let Some(loc) = usize::try_from(belief.fact.a).ok().and_then(|i| content.locations.get(i)) else { continue };
+                        if loc.safe { continue; }
+                        if best.as_ref().is_none_or(|b| (belief.value, belief.fact.a) < (b.value, b.fact.a)) {
+                            best = Some(belief);
+                        }
+                    }
+                    if let Some(baseline) = best { used.push(baseline); }
+                }
         }
     }
     used.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));

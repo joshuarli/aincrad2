@@ -18,32 +18,6 @@ pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, i
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
 }
 
-/// `knows_location_directly` for every location of the pack in one pass over the beliefs.
-pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> Vec<bool> {
-    let count = content.locations.len();
-    let mut known = vec![false; count];
-    let mut mark = |id: u32| if let Some(slot) = usize::try_from(id).ok().and_then(|index| known.get_mut(index)) { *slot = true; };
-    mark(u32::from(view.me.location.0));
-    for r in &view.here.routes { mark(u32::from(r.to.0)); }
-    // The map first: a place stood in, and the place at either end of a way on it, barred or not.
-    for place in view.map.places() { mark(u32::from(place.0)); }
-    for way in view.map.ways() { mark(u32::from(way.from.0)); mark(u32::from(way.to.0)); }
-    let threshold = content.tuning.assumption_confidence;
-    // Only the first belief about a place's existence speaks for it, as a lookup would find it.
-    if let Some(kind) = fact_kind(content, FactName::LocationExists) {
-        let mut answered = vec![false; count];
-        for b in view.beliefs.of_kind(kind).filter(|b| b.fact.b == 0) {
-            let Some(seen) = usize::try_from(b.fact.a).ok().and_then(|index| answered.get_mut(index)) else { continue };
-            if std::mem::replace(seen, true) { continue; }
-            if b.value != 0 && b.confidence.get() >= threshold { mark(b.fact.a); }
-        }
-    }
-    if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.outlines_of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
-    }
-    known
-}
-
 pub(super) fn zone_danger(view: &Deliberation, content: &Content, id: LocationId) -> Option<i32> {
     zone_danger_directly(view, content, id)
 }
@@ -55,7 +29,44 @@ pub(super) fn zone_danger_directly(view: &AgentView<'_>, content: &Content, id: 
 
 /// The places `knows_location_directly` finds, ascending, in one pass over the beliefs.
 pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<LocationId> {
-    known_locations_table(view,content).iter().enumerate().filter(|(_,known)|**known).filter_map(|(at,_)|u16::try_from(at).ok().map(LocationId)).collect()
+    let count = content.locations.len();
+    let mut known = Vec::with_capacity(16);
+    let mut push_id = |id: u32| {
+        if let Ok(raw) = u16::try_from(id) && usize::from(raw) < count {
+            known.push(LocationId(raw));
+        }
+    };
+    push_id(u32::from(view.me.location.0));
+    for r in &view.here.routes { push_id(u32::from(r.to.0)); }
+    for place in view.map.places() { push_id(u32::from(place.0)); }
+    for way in view.map.ways() { push_id(u32::from(way.from.0)); push_id(u32::from(way.to.0)); }
+    let threshold = content.tuning.assumption_confidence;
+    if let Some(kind) = fact_kind(content, FactName::LocationExists) {
+        if view.beliefs.is_sorted_by_key() {
+            let mut last_a: Option<u32> = None;
+            for b in view.beliefs.outlines_of_kind(kind).filter(|b| b.fact.b == 0) {
+                if last_a == Some(b.fact.a) { continue; }
+                last_a = Some(b.fact.a);
+                if b.value != 0 && b.confidence.get() >= threshold { push_id(b.fact.a); }
+            }
+        } else {
+            let mut answered: Vec<u32> = Vec::new();
+            for b in view.beliefs.outlines_of_kind(kind).filter(|b| b.fact.b == 0) {
+                if answered.contains(&b.fact.a) { continue; }
+                answered.push(b.fact.a);
+                if b.value != 0 && b.confidence.get() >= threshold { push_id(b.fact.a); }
+            }
+        }
+    }
+    if let Some(kind) = fact_kind(content, FactName::Route) {
+        for b in view.beliefs.outlines_of_kind(kind).filter(|b| route_belief_is_way(content, b.fact.a, b.fact.b, b.value) && b.confidence.get() >= threshold) {
+            push_id(b.fact.a);
+            push_id(b.fact.b);
+        }
+    }
+    known.sort_unstable();
+    known.dedup();
+    known
 }
 
 /// Route knowledge is read from perception, then the person's own map, then what they
@@ -752,8 +763,14 @@ pub(crate) fn raid_target(view: &Deliberation, content: &Content) -> Option<Boss
 /// Where a raid against `boss` would gather: the nearest safe place the caller knows on that boss's floor.
 pub(super) fn muster_town(view: &Deliberation, content: &Content, boss: BossId) -> Option<LocationId> {
     let floor = content.runtime.floor_of(content.bosses[boss.index()].location);
-    content.locations.iter().filter(|place| place.safe && !content.is_retired(place.id) && content.runtime.floor_of(place.id) == floor && knows_location(view, content, place.id))
-        .filter_map(|place| route(view, content, place.id).map(|(_, minutes)| (minutes, place.id))).min().map(|(_, place)| place)
+    if let Some(floor_def) = content.floors.iter().find(|f| f.number == floor) {
+        floor_def.locations.iter().map(|&id| &content.locations[id.index()])
+            .filter(|place| place.safe && !content.is_retired(place.id) && knows_location(view, content, place.id))
+            .filter_map(|place| route(view, content, place.id).map(|(_, minutes)| (minutes, place.id))).min().map(|(_, place)| place)
+    } else {
+        content.locations.iter().filter(|place| place.safe && !content.is_retired(place.id) && content.runtime.floor_of(place.id) == floor && knows_location(view, content, place.id))
+            .filter_map(|place| route(view, content, place.id).map(|(_, minutes)| (minutes, place.id))).min().map(|(_, place)| place)
+    }
 }
 
 /// The raid a person could still sign up to, of those called against a boss they do not hold fallen: which boss, whose call, and where it gathers.
@@ -847,9 +864,26 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
             let active = view.me.quests.iter().filter(|quest| quest.accepted && !quest.completed && wants_reward(view, content, quest.reward))
                 .filter_map(|quest| route(view, content, quest.location).map(|(_, minutes)| (minutes, quest.quest, quest.location))).min();
             if let Some((_, _, location)) = active { return Some(location); }
-            content.quests.iter().filter(|q| !content.is_retired(q.id) && wants_reward(view, content, q.reward) && knows_location(view, content, q.location) && (view.here.quest_givers.iter().any(|known| known.quest == q.id) || belief(view, content, FactName::QuestAvailable, u32::from(q.location.0), u32::from(q.id.0)).is_some_and(|b| b.value != 0)))
-            .filter_map(|q| route(view, content, q.location).map(|(_, distance)| (distance, q.location, q.id)))
-            .min().map(|(_, location, _)| location)
+            let mut best: Option<(u32, LocationId, QuestId)> = None;
+            let mut consider = |q: &a2_content::QuestDef| {
+                if content.is_retired(q.id) || !wants_reward(view, content, q.reward) || !knows_location(view, content, q.location) { return; }
+                if let Some((_, distance)) = route(view, content, q.location) {
+                    let cand = (distance, q.location, q.id);
+                    if best.is_none_or(|b| cand < b) { best = Some(cand); }
+                }
+            };
+            for known in &view.here.quest_givers {
+                if let Some(q) = content.quests.get(known.quest.index()) { consider(q); }
+            }
+            if let Some(kind) = fact_kind(content, FactName::QuestAvailable) {
+                for b in view.beliefs.outlines_of_kind(kind) {
+                    if b.value == 0 { continue; }
+                    if let Ok(qid) = u16::try_from(b.fact.b) && let Some(q) = content.quests.get(usize::from(qid)) && u32::from(q.location.0) == b.fact.a {
+                        consider(q);
+                    }
+                }
+            }
+            best.map(|(_, location, _)| location)
         },
         Selector::FriendToAccompany => {
             let id = friend(view)?;
