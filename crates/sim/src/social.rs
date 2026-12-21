@@ -583,7 +583,20 @@ impl World {
         let mut fame=self.fame_touch(player);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
-        let fast_replace=existing.is_some()&&incoming.confidence.get()>=floor&&has_room&&(self.players[player.index()].beliefs.len()<=usize::from(cap)||{let (s,e)=kind_range(&self.players[player.index()].beliefs);e-s<=usize::from(cap)});
+        let fast_replace=existing.is_some_and(|index|incoming.confidence.get()>=floor&&has_room&&{
+            let beliefs=&self.players[player.index()].beliefs;
+            let c=usize::from(cap);
+            if beliefs.len()<=c {true}
+            else if index>=c&&beliefs[index-c].key.kind==kind_id {false}
+            else if beliefs.get(index+c).is_some_and(|b|b.key.kind==kind_id) {false}
+            else {
+                let low=index.saturating_sub(c);
+                let high=(index+c).min(beliefs.len());
+                let s=low+beliefs[low..index].partition_point(|b|b.key.kind<kind_id);
+                let e=index+1+beliefs[index+1..high].partition_point(|b|b.key.kind==kind_id);
+                e-s<=c
+            }
+        });
         if fast_replace {
             let index=existing.expect("fast_replace requires existing");
             let content=&self.content;
@@ -1235,7 +1248,8 @@ impl World {
 
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
         let (who,boss,others,return_item)={
-            let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
+            let mut reader=self.standing.commitments.reader();
+            let c=reader.get(id.index()).expect("commitment ID is valid");
             if c.obligations[index].status!=OStatus::Pending {return;}
             assert!(status!=OStatus::Pending);
             let who=c.obligations[index].who;
@@ -1277,33 +1291,57 @@ impl World {
         }
         if rule.is_none()&&matches!(status,OStatus::Broken(_)) {let delta=self.content.runtime.rel_rule(RelRuleName::CommitmentBroken).map_or(0,|id|self.content.rel_rules[id.index()].trust);for &other in &others {if let Some(at)=self.ensure_relationship(other,who) {let tie=&mut self.players[other.index()].relations[at];tie.routine_broken=tie.routine_broken.saturating_add(1);tie.reliability[3]=Signed::new(i32::from(tie.reliability[3])+i32::from(delta)).get();}}}
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));self.witness_incidents(event,&[other]);if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
-        let all_done=self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().all(|o|o.status!=OStatus::Pending);
+        let all_done=self.standing.commitments.reader().get(id.index()).expect("commitment ID is valid").obligations.iter().all(|o|o.status!=OStatus::Pending);
         if all_done {self.standing.commitments.get_mut(id.index()).expect("terminal commitment remains mutable").phase=CPhase::Closed;}
     }
 
     pub(crate) fn open_commitment(&mut self,id:CommitmentId) {
         if !self.standing.commitments.is_open(id.index()).expect("commitment ID is valid") {return;}
-        let c=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
-        if matches!(c.proposal,Proposal::RaidSignup {..}) {
-            let grace=self.content.commitment_kinds[self.content.runtime.commitment(CommitmentName::RaidSignUp).expect("raid commitment kind exists")].grace_minutes;
-            let formation=c.window.start.plus_minutes(u32::from(grace)).min(c.window.end);
-            if self.time<formation {self.schedule(formation,EventKind::CommitmentWindowOpen {id});return;}
-            self.form_raid(id);return;
-        }
-        match c.proposal {Proposal::GuildAttackOrder {..}=>{self.accept_guild_attack_order(id);return;},Proposal::GuildBacking {..}=>{self.guild_accept_backing(id);return;},Proposal::GuildPact {..}=>{self.guild_accept_pact(id);return;},Proposal::GuildMerger {..}=>{self.guild_accept_merger(id);return;},_=>{}}
-        if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
-        if let Proposal::Friend=c.proposal {
-            for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
-                let evidence=self.companionship_evidence(a,b);let event=self.record_weighed(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,a,evidence,Vec::new());
-                self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
-                self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
-                // What was done to a friend counts toward some impressions, and this person is one now.
-                self.read_impressions(a);
+        let action={
+            let mut reader=self.standing.commitments.reader();
+            let c=reader.get(id.index()).expect("commitment ID is valid");
+            match c.proposal {
+                Proposal::RaidSignup {..}=>0u8,
+                Proposal::GuildAttackOrder {..}=>1,
+                Proposal::GuildBacking {..}=>2,
+                Proposal::GuildPact {..}=>3,
+                Proposal::GuildMerger {..}=>4,
+                Proposal::Membership=>5,
+                Proposal::Friend=>6,
+                _=>7,
             }
-            self.exchange_news(c.created_by,c.recipient);
-            for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}return;
+        };
+        match action {
+            0=>{
+                let window=self.standing.commitments.reader().get(id.index()).expect("commitment ID is valid").window.clone();
+                let grace=self.content.commitment_kinds[self.content.runtime.commitment(CommitmentName::RaidSignUp).expect("raid commitment kind exists")].grace_minutes;
+                let formation=window.start.plus_minutes(u32::from(grace)).min(window.end);
+                if self.time<formation {self.schedule(formation,EventKind::CommitmentWindowOpen {id});return;}
+                self.form_raid(id);
+            }
+            1=>self.accept_guild_attack_order(id),
+            2=>self.guild_accept_backing(id),
+            3=>self.guild_accept_pact(id),
+            4=>self.guild_accept_merger(id),
+            5=>self.accept_membership(id),
+            6=>{
+                let (created_by,recipient,ob_len)={
+                    let mut reader=self.standing.commitments.reader();
+                    let c=reader.get(id.index()).expect("commitment ID is valid");
+                    (c.created_by,c.recipient,c.obligations.len())
+                };
+                for (a,b) in [(created_by,recipient),(recipient,created_by)] {
+                    let evidence=self.companionship_evidence(a,b);let event=self.record_weighed(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,a,evidence,Vec::new());
+                    self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
+                    self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
+                    // What was done to a friend counts toward some impressions, and this person is one now.
+                    self.read_impressions(a);
+                }
+                self.exchange_news(created_by,recipient);
+                for i in 0..ob_len {self.terminal_obligation(id,i,OStatus::Met);}
+            }
+            _=>self.settle_one(id),
         }
-        self.settle_one(id);
     }
 
     pub(crate) fn settle_commitments(&mut self,player:PlayerId) {
@@ -1476,8 +1514,10 @@ impl World {
     // the offer would go out again at once and wake the one who refused it, who could
     // answer and offer back in the same minute for as long as both kept refusing.
     fn required_commitment_refs(&self,player:PlayerId)->BTreeSet<CommitmentId> {
-        let p=&self.players[player.index()];p.standing.commitments.iter().copied().filter(|id|{
-            let commitment=&self.standing.commitments.get(id.index()).expect("commitment ID is valid");
+        let p=&self.players[player.index()];
+        let mut reader=self.standing.commitments.reader();
+        p.standing.commitments.iter().copied().filter(|id|{
+            let commitment=reader.get(id.index()).expect("commitment ID is valid");
             matches!(commitment.phase,CPhase::Proposed|CPhase::Open)
                 ||commitment.phase==CPhase::Refused&&commitment.created_by==player&&self.time<commitment.window.end
                 ||p.mind.intention.as_ref().is_some_and(|intention|intention.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Attend {commitment} if commitment==id)))

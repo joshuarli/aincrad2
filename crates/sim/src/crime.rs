@@ -455,11 +455,17 @@ impl World {
             let kind=self.content.runtime.fact(FactName::Bounty);
             attended.iter().copied().filter_map(|other| {
                 let marked=self.players[other.index()].renown.mark;if marked==Mark::Clear {return None;}
-                let bounty=person.beliefs.iter().filter(|held|Some(held.key.kind)==kind&&held.key.a==other.0).map(|held|held.value.max(0) as u32).max().unwrap_or(0);
+                let bounty=kind.map_or(0,|kind|{
+                    let subject=(kind,other.0);
+                    let beliefs=&person.beliefs;
+                    let start=beliefs.partition_point(|held|(held.key.kind,held.key.a)<subject);
+                    let end=start+beliefs[start..].partition_point(|held|(held.key.kind,held.key.a)==subject);
+                    beliefs[start..end].iter().map(|held|held.value.max(0) as u32).max().unwrap_or(0)
+                });
                 Some(WantedEntry {person:other,mark:marked,bounty})
             }).collect()
         };
-        let mut thefts=Vec::new();
+        let mut thefts=Vec::with_capacity(attended.len());
         for &other in attended {if other==id||!self.players[other.index()].is_alive() {continue;}
             // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),good:Good::Item {item}});}

@@ -27,10 +27,11 @@ fn is_fish(content: &Content, kind: ItemKindId) -> bool { content.fish.iter().an
 /// How many of a kind the person has by them, in the pantry or carried loose.
 fn held(view: &Deliberation, kind: ItemKindId) -> u32 {
     view.me.larder.pantry.iter().filter(|entry| entry.kind == kind).map(|entry| u32::from(entry.qty)).sum::<u32>()
-        + view.me.inventory.iter().filter(|entry| entry.kind == kind).map(|entry| u32::from(entry.qty)).sum::<u32>()
+        + view.me.inventory.stacks(kind)
+        + view.me.inventory.unique_iter().filter(|entry| entry.kind == kind).count() as u32
 }
 fn rod_holds(view: &Deliberation, content: &Content, fish: ItemKindId) -> bool {
-    !wants_a_rod(content, fish) || content.tools.iter().any(|tool| tool.kind == ToolKind::Rod && tool.opens.contains(&fish) && view.me.inventory.iter().any(|entry| entry.kind == tool.item))
+    !wants_a_rod(content, fish) || content.tools.iter().any(|tool| tool.kind == ToolKind::Rod && tool.opens.contains(&fish) && (view.me.inventory.stacks(tool.item) > 0 || view.me.inventory.unique_iter().any(|entry| entry.kind == tool.item)))
 }
 /// The longest a line is worked at one go, in hours.
 fn bout_hours(content: &Content) -> u8 {
@@ -242,8 +243,10 @@ pub(in crate::agent) fn bait_wanted(view: &Deliberation, content: &Content, kind
 fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
     let angler = content.runtime.career(CareerName::Angler)?;
     let on_a_shelf = |kind: ItemKindId| view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind));
-    let bait = view.me.larder.pantry.iter().filter(|entry| !on_a_shelf(entry.kind)
-        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == Some(FoodGroup::Bait)) && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
+    let bait = view.me.larder.pantry.iter().filter(|entry| content.items[entry.kind.index()].kind == ItemKind::Ingredient
+        && content.ingredients.iter().any(|raw| raw.item == entry.kind && raw.group == Some(FoodGroup::Bait))
+        && !on_a_shelf(entry.kind)
+        && content.waters.iter().any(|water| water.catches.iter().any(|line| line.bait == Some(entry.kind)))).min_by_key(|entry| (entry.kind, entry.grade))?;
     let asked = |to: PlayerId| view.commitments.iter().any(|plan| plan.proposer == view.me.id && plan.recipient == to && matches!(plan.proposal, Proposal::Exchange { .. }) && matches!(plan.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active));
     let buyer = view.here.players.iter().map(|seen| seen.player).filter(|player| *player != view.me.id && !asked(*player)
         && occupation_of(view, *player) == Some(angler)).min()?;
@@ -308,7 +311,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
             // What was promised to someone is kept for them.
             if super::wants::promised(view, entry.kind) > 0 { continue; }
             // What is carried loose of a kind is what a sale of that kind would take.
-            if view.me.inventory.iter().any(|loose| loose.kind == entry.kind) { continue; }
+            if view.me.inventory.stacks(entry.kind) > 0 || view.me.inventory.unique_iter().any(|loose| loose.kind == entry.kind) { continue; }
             let worth = i64::from(graded_worth(content, entry.kind, entry.grade)) * i64::from(entry.qty);
             match sold.last_mut() { Some(lot) if lot.0 == entry.kind => { lot.1 += u32::from(entry.qty); lot.2 += worth; }, _ => sold.push((entry.kind, u32::from(entry.qty), worth)) }
         }

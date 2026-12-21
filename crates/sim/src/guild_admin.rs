@@ -452,11 +452,15 @@ impl crate::World {
         let person=&self.players[who.index()];let mut commitments=person.standing.commitments.clone();
         if let Some(member)=person.group {
             commitments.push(member.commitment);
-            commitments.extend(self.groups[member.group.index()].guild.backing_promises.iter().copied().filter(|promise| {
-                let agreement=&self.standing.commitments.get(promise.index()).expect("commitment ID is valid");agreement.created_by==who||agreement.recipient==who
-            }));
+            let backing=&self.groups[member.group.index()].guild.backing_promises;
+            if !backing.is_empty() {
+                let mut reader=self.standing.commitments.reader();
+                commitments.extend(backing.iter().copied().filter(|promise| {
+                    let agreement=reader.get(promise.index()).expect("commitment ID is valid");agreement.created_by==who||agreement.recipient==who
+                }));
+            }
         }
-        commitments.sort();commitments.dedup();commitments
+        commitments.sort_unstable();commitments.dedup();commitments
     }
 }
 
