@@ -218,7 +218,7 @@ RUN OPTIONS (run, world, batch, ablate, sweep, play and game):
   --floors <N>                   Highest floor to build and run to; floors the manifest leaves unbuilt are built when the tree holds them [default: the manifest's floors]
   --overlay <OVERLAY>            May be given more than once
   --day-cap <DAYS>               [default: 365]
-  --profile exercise            Authored campaign overlay and defaults
+  --profile NAME                Named run profile: production, reference or exercise
   -o, --output <OUTPUT>
 
 world-only option:
@@ -336,7 +336,7 @@ enum Cmd {
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
-    TimeFrom { run:PathBuf, day:u32, days:u32, tuning:Option<PathBuf> },
+    TimeFrom { run:PathBuf, day:Option<u32>, days:u32, tuning:Option<PathBuf> },
     DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, tuning:Option<PathBuf>, raid_trace:bool, boss_draws:Option<boss_draws::DrawCount> },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
@@ -586,11 +586,14 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Cmd::Experiment {action,input:input.into(),output}
         }
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
-        "diagnose-from"=>{let [run,start,days]=positionals(values,["RUN","DAY|floor:N","DAYS"])?;
-            let checkpoint=if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
+        "diagnose-from"=>{let [run,start,days]=positionals(values,["RUN","DAY|floor:N|latest","DAYS"])?;
+            let checkpoint=if start=="latest" {continuation::Checkpoint::Latest}
+                else if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
                 else {continuation::Checkpoint::Day(number(&start,"DAY")?)};
             Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace,boss_draws}}
-        "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY","DAYS"])?;Cmd::TimeFrom {run:run.into(),day:number(&day,"DAY")?,days:number(&days,"DAYS")?,tuning:tuning_from}}
+        "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY|latest","DAYS"])?;
+            let day=if day=="latest" {None} else {Some(number(&day,"DAY")?)};
+            Cmd::TimeFrom {run:run.into(),day,days:number(&days,"DAYS")?,tuning:tuning_from}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
@@ -989,8 +992,9 @@ fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2
 }
 /// Times `days` days of simulation from a saved run's checkpoint at the end of `day`, under
 /// this build, and prints the simulated days, the elapsed time and the final hash.
-fn time_from(run:&std::path::Path,day:u32,days:u32,tuning:Option<&std::path::Path>)->Result<()> {
+fn time_from(run:&std::path::Path,day:Option<u32>,days:u32,tuning:Option<&std::path::Path>)->Result<()> {
     if days==0 {return Err("DAYS must be positive".into());}
+    let day=match day {Some(day)=>day,None=>storage::latest_restorable_day(run)?};
     let mut world=storage::restore_day_for_timing(run,day)?;
     if let Some(dir)=tuning {graft_tuning(&mut world,dir)?;}
     let until=day.checked_add(days).and_then(|end|end.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the timed days exceed simulation time")?;
@@ -1092,6 +1096,7 @@ fn load_input(options:&RunOptions)->Result<a2_release::LoadedRelease> {
         },&engine)?,
     };
     eprintln!("Release {}",release.id().hex());
+    if let Some(profile)=&options.profile {eprintln!("Profile {profile}");}
     Ok(release)
 }
 /// Development experiments may construct a causal variant before freezing all six packs.
@@ -1169,7 +1174,11 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         // A due checkpoint validates the same state itself.
         if !(options.output.is_some()&&storage::daily_snapshot_due(day,&world)) {timed(&mut stages.validation,||unmeasured(||world.validate_invariants().map_err(|error|InvalidState(format!("day {day}: {error}")))))?;}
         peak.sample(&world);
-        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}"))))?;}}
+        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {timed(&mut stages.snapshot_submit,||unmeasured(|| -> Result<()> {
+            checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}"))?;
+            if day==1||day%5==0 {storage::write_histories(root,&world).map_err(|error|format!("day {day} histories: {error}"))?;}
+            Ok(())
+        }))?;}}
         if let Some(weekly)=&mut weekly {timed(&mut stages.weekly,||unmeasured(|| weekly.sample_if_due(&world)))?;}
         if let Some(tuning)=&mut tuning {timed(&mut stages.tuning,||unmeasured(|| tuning.sample(&mut world)))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}

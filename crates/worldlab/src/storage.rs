@@ -556,13 +556,45 @@ fn write_chronicle(root:&Path,world:&World)->Result<()> {
     a2_analysis::chronicle_storage::write(world.chronicle.held(..),&world.content_fp,file)?;
     fs::rename(&partial,&path)?;Ok(())
 }
+fn write_propagation(root:&Path,world:&World)->Result<()> {
+    let (path,partial)=(root.join("propagation.bin"),root.join(format!("propagation.bin.{}",std::process::id())));
+    write_binary(&partial,&world.propagation)?;
+    fs::rename(&partial,&path)?;Ok(())
+}
 pub fn write_histories(root:&Path,world:&World)->Result<()> {
     std::thread::scope(|scope| {
-        let propagation=scope.spawn(|| write_binary(&root.join("propagation.bin"),&world.propagation).map_err(|error|error.to_string()));
+        let propagation=scope.spawn(|| write_propagation(root,world).map_err(|error|error.to_string()));
         let chronicle=write_chronicle(root,world);
         let propagation=propagation.join().expect("propagation writer panicked");
         chronicle?;propagation?;Ok(())
     })
+}
+
+/// Returns the latest daily checkpoint in `root/snapshots/dNNN.bin` whose history prefix is
+/// covered by the on-disk `chronicle.bin` and `propagation.bin`, allowing an interrupted run
+/// without `meta.json` to be restored cleanly.
+pub fn latest_restorable_day(root:&Path)->Result<u32> {
+    let release=a2_release::inspect(&root.join("release"))?;
+    let content=release.packs().content();
+    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
+    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    let mut days=Vec::new();
+    for entry in fs::read_dir(root.join("snapshots"))? {
+        let name=entry?.file_name();
+        let Some(text)=name.to_str() else {continue;};
+        let Some(rest)=text.strip_prefix('d').and_then(|s|s.strip_suffix(".bin")) else {continue;};
+        if let Ok(day)=rest.parse::<u32>() {if day>0 {days.push(day);}}
+    }
+    days.sort_unstable();
+    for day in days.into_iter().rev() {
+        let path=root.join(format!("snapshots/d{day:03}.bin"));
+        if let Ok(Some(head))=read_checkpoint_head(&path)
+            && usize::try_from(head.chronicle_len).ok().is_some_and(|n|n<=chronicle.len())
+            && usize::try_from(head.propagation_len).ok().is_some_and(|n|n<=propagation.len()) {
+            return Ok(day);
+        }
+    }
+    Err("no restorable daily checkpoint found".into())
 }
 
 /// Completes a saved run whose histories are not yet written. `meta.final_hash` must be
@@ -1247,5 +1279,32 @@ mod snapshot_tests {
         assert!(finish(&saved.root,&meta,&mut changed).is_err());
         assert_eq!(load(&saved.root).unwrap().world.hash(),saved.world.hash(),"a missing current checkpoint must not overwrite the last valid snapshot");
         fs::remove_dir_all(saved.root).unwrap();
+    }
+
+    #[test]
+    fn interrupted_run_restores_latest_checkpoint_to_unbroken_hash() {
+        let root=std::env::temp_dir().join(format!("a2-interrupted-test-{}",std::process::id()));
+        let _=fs::remove_dir_all(&root);
+        let release=crate::test_support::quiet_release();
+        let content=release.packs().content();
+        let battle=release.packs().battle();
+        let mut unbroken=World::new_shared(content.clone(),battle.clone(),23).told_in(release.packs().telling().clone());
+        create_release(&root,release,&unbroken).unwrap();
+        let mut checkpoints=CheckpointWriter::default();
+        // Simulate day 1, write checkpoint + atomic histories, then simulate an abrupt kill (no meta.json, no final.bin).
+        unbroken.run_until(SimTime(1440));
+        checkpoints.submit(&root.join("snapshots/d001.bin"),&mut unbroken).unwrap();
+        checkpoints.finish().unwrap();
+        write_histories(&root,&unbroken).unwrap();
+        assert!(!root.join("meta.json").exists());
+        // Continue unbroken world to day 3.
+        unbroken.run_until(SimTime(3*1440));
+        // Restore from the interrupted directory and advance to day 3.
+        let day=latest_restorable_day(&root).unwrap();
+        assert_eq!(day,1);
+        let mut resumed=restore_day_for_timing(&root,day).unwrap();
+        resumed.run_until(SimTime(3*1440));
+        assert_eq!(resumed.hash(),unbroken.hash(),"resumed interrupted run matches unbroken hash");
+        fs::remove_dir_all(&root).unwrap();
     }
 }

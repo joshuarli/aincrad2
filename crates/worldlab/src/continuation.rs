@@ -9,6 +9,7 @@ const DAY: u32 = a2_base::time::MINUTES_PER_DAY;
 pub(super) enum Checkpoint {
     Day(u32),
     Floor(u8),
+    Latest,
 }
 
 fn raid_sample(world:&World,boss:BossId,cohort:&[PlayerId])->serde_json::Value {
@@ -118,6 +119,14 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
             world
         }
         Checkpoint::Floor(floor)=>storage::restore_floor_for_timing(root,floor)?,
+        Checkpoint::Latest=>{
+            let day=storage::latest_restorable_day(root)?;
+            let expected=day.checked_mul(DAY).ok_or("the diagnostic days exceed simulation time")?;
+            window_end(expected,days)?;
+            let world=storage::restore_day_for_timing(root,day)?;
+            if world.time.0!=expected {return Err("checkpoint is not at the expected day boundary".into());}
+            world
+        }
     };
     let checkpoint_minute=world.time.0;
     let end=window_end(checkpoint_minute,days)?;
@@ -158,7 +167,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
         Some((floor.number,at.0))
     }).collect();
     let mut report=serde_json::json!({"format":1,"command":"diagnose-from","run":root,"checkpoint_day":checkpoint_minute/DAY,
-        "checkpoint_floor":match checkpoint {Checkpoint::Floor(floor)=>Some(floor),Checkpoint::Day(_)=>None},
+        "checkpoint_floor":match checkpoint {Checkpoint::Floor(floor)=>Some(floor),Checkpoint::Day(_)|Checkpoint::Latest=>None},
         "checkpoint_minute":checkpoint_minute,"requested_end_minute":end,"checkpoint_hash":checkpoint_hash,"seed":world.seed.to_string(),
         "executable_blake3":storage::code_identity()?,"content_fingerprint":content_fingerprint,"battle_fingerprint":a2_sim::world::hex(&world.battle_fp),"tuning":tuning,
         "cohort_rule":"living scouts and brokers within six levels of the checkpoint frontier ask; fixed before continuation, including later deaths",

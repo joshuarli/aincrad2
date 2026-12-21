@@ -1,0 +1,4 @@
+// Reference profile: full exact cognition with settlement approximation disabled.
+patch tuning {
+    settle-full-every 0
+}

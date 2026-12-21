@@ -54,13 +54,33 @@ fn profile()->Result<Profile> {
     if profile.budgets.len()!=required.len()||required.iter().any(|name|!profile.budgets.iter().any(|budget|budget.name==*name)) {return Err("exercise needs exactly the six documented performance budgets".into());}
     Ok(profile)
 }
+#[cfg(not(test))]
+const REFERENCE_PROFILE_PATH:&str="experiments/reference-profile.kdl";
+#[cfg(test)]
+const REFERENCE_PROFILE_PATH:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/../../experiments/reference-profile.kdl");
+
 pub(super) fn apply_profile(options:&mut RunOptions,explicit_cap:bool)->Result<()> {
-    if options.profile.as_deref()!=Some("exercise") {return Err("the supported run profile is exercise".into());}
-    let profile=profile()?;
-    options.profile_digest=Some(profile.digest);
-    if !explicit_cap {options.day_cap=profile.day_cap;}
-    if options.floors.is_none() {options.floors=Some(profile.floors);}
-    options.overlay.insert(0,profile.overlay);Ok(())
+    match options.profile.as_deref() {
+        Some("production")=>{
+            options.profile_digest=None;
+            Ok(())
+        }
+        Some("reference")=>{
+            let source=fs::read_to_string(REFERENCE_PROFILE_PATH)?;
+            options.profile_digest=Some(a2_release::Digest::of(source.as_bytes()));
+            options.overlay.insert(0,PathBuf::from(REFERENCE_PROFILE_PATH));
+            Ok(())
+        }
+        Some("exercise")=>{
+            let profile=profile()?;
+            options.profile_digest=Some(profile.digest);
+            if !explicit_cap {options.day_cap=profile.day_cap;}
+            if options.floors.is_none() {options.floors=Some(profile.floors);}
+            options.overlay.insert(0,profile.overlay);
+            Ok(())
+        }
+        _=>Err("supported run profiles are production, reference and exercise".into()),
+    }
 }
 pub(super) fn apply_probe(options:&mut RunOptions,explicit_cap:bool)->Result<()> {
     if !explicit_cap {options.day_cap=profile()?.probe_day_cap;}Ok(())
