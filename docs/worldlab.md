@@ -663,7 +663,7 @@ resume are outside the contract.
 kinds that happen more often than once in a hundred days for each person are compressed into sealed segments and
 leave the resident log, unless the world's state still names them. Nothing is lost: the hash, snapshots, checkpoint
 digests and the saved history read the sealed events back, and a sealed run's final hash equals a whole one's. A full-metrics batch
-unseals the chronicle after the simulation to measure its metrics and recognise its stories; `world` and `run` leave
+reads sealed segments to measure its metrics and recognise its stories; `world` and `run` leave
 the stories to `history`, which recognises them on load and keeps `story-log.bin` and `observations.json` bound to its
 build and the run's final hash.
 
