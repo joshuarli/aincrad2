@@ -260,7 +260,7 @@ impl Beliefs<'_> {
                     // A printed book has no author among the people of the world: what was read in one was read with their own eyes.
                     Source::Book(item) => items[item.index()].author.map_or(BeliefSource::Observed, |author| BeliefSource::Guide { author, item }),
                 };
-                Some(BeliefStatus {retained_confidence:belief.confidence,evidence:belief.evidence.clone(), fact: belief.key.into(), value: belief.value, confidence:recalled(belief.confidence, retrieval_share), source, learned: belief.learned, last_confirmed: belief.evidence.observed_at.unwrap_or(belief.learned), hops: belief.hops })
+                Some(BeliefStatus {retained_confidence:belief.confidence,evidence:belief.evidence.to_status(), fact: belief.key.into(), value: belief.value, confidence:recalled(belief.confidence, retrieval_share), source, learned: belief.learned, last_confirmed: belief.evidence.observed_at().unwrap_or(belief.learned), hops: belief.hops })
             }
         }
     }

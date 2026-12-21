@@ -468,7 +468,7 @@ impl World {
         let fame_before=self.held_fame(id);
         while self.players[id.index()].beliefs.len()>limit {
             let player=&self.players[id.index()];
-            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&a2_model::state::befriended(&player.relations,PlayerId(belief.key.a)))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at.unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
+            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&a2_model::state::befriended(&player.relations,PlayerId(belief.key.a)))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at().unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
             self.players[id.index()].beliefs.remove(victim);
         }
         self.update_held_fame(id,fame_before);
@@ -500,10 +500,11 @@ impl World {
         incoming.learned_event=causes.first().copied();
         let delivered=incoming.value;
         let mut first_learning_stands=false;
-        if incoming.source==Source::Observed && incoming.evidence.known_origin.is_none() {
-            incoming.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:player,at:incoming.learned});
-            incoming.evidence.observed_at=Some(incoming.learned);
-            incoming.origin=incoming.evidence.known_origin;
+        if incoming.source==Source::Observed && incoming.evidence.known_origin().is_none() {
+            let own=Some(a2_protocol::EvidenceId {actor:player,at:incoming.learned});
+            incoming.evidence.set_known_origin(own);
+            incoming.evidence.set_observed_at(Some(incoming.learned));
+            incoming.origin=own;
         }
         if incoming.confidence.get()<floor{return;}
         // Each kind occupies one sorted range of the memory: the held key is looked for directly,
@@ -512,12 +513,12 @@ impl World {
         let search=existing_hint.unwrap_or_else(||self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key));
         let existing=search.ok();
         let mut misinformation=None;
-        let receipt=incoming.evidence.received;
+        let receipt=incoming.evidence.received();
         // An unchanged repeat delivery with matching receipt teaches nothing new.
         // Decide from the held belief so no copy is made only to discard it.
         if let Some(i)=existing {
             let old=&self.players[player.index()].beliefs[i];
-            if old.value==incoming.value && receipt.is_some() && (old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return;}
+            if old.value==incoming.value && let Some(r)=receipt && (old.evidence.received()==Some(r)||old.evidence.has_prior_receipt(r)) {return;}
             if old.value!=incoming.value && incoming.source==Source::Observed && !matches!(old.source,Source::Told(_)) {
                 incoming.contested=true;
             } else {
@@ -530,22 +531,24 @@ impl World {
                     &&matches!(incoming.source,Source::Told(owner) if owner.0==incoming.key.b)
                     &&(old.source==Source::Observed||(old.source==incoming.source&&old.hops==1))&&incoming.hops==1&&incoming.learned>=old.learned;
                 if old.value==incoming.value {
-                    let origin=incoming.evidence.known_origin;
-                    let repeated=origin.is_some_and(|origin|old.evidence.known_origin==Some(origin)||old.evidence.support.contains(&Some(origin))||old.evidence.support.iter().all(Option::is_some))
+                    let origin=incoming.evidence.known_origin();
+                    let repeated=origin.is_some_and(|origin|old.evidence.known_origin()==Some(origin)||old.evidence.has_support(origin)||old.evidence.support_full())
                         ||(origin.is_none()&&old.source==incoming.source);
-                    let evidence=incoming.evidence.clone();
+                    let inc_observed_at=incoming.evidence.observed_at();
+                    let inc_observed_rem=incoming.evidence.observed_remainder;
+                    let inc_known_origin=origin;
                     incoming.evidence=old.evidence.clone();
-                    if old.evidence.received.is_some()&&old.evidence.received!=receipt {incoming.evidence.prior_receipts.rotate_left(1);incoming.evidence.prior_receipts[3]=old.evidence.received;}
-                    incoming.evidence.received=receipt;
+                    if let Some(prev)=old.evidence.received() && Some(prev)!=receipt {incoming.evidence.push_prior_receipt(prev);}
+                    incoming.evidence.set_received(receipt);
                     incoming.evidence.repetitions=incoming.evidence.repetitions.saturating_add(1);
-                    if let Some(origin)=origin && !repeated {if let Some(slot)=incoming.evidence.support.iter().position(Option::is_none) {incoming.evidence.support[slot]=Some(origin);}}
-                    if evidence.observed_at.is_some() {incoming.evidence.observed_at=evidence.observed_at;incoming.evidence.observed_remainder=evidence.observed_remainder;}
+                    if let Some(origin)=origin && !repeated {incoming.evidence.push_support(origin);}
+                    if inc_observed_at.is_some() {incoming.evidence.set_observed_at(inc_observed_at);incoming.evidence.observed_remainder=inc_observed_rem;}
                     incoming.confidence=if repeated {old.confidence.max(incoming.confidence)}else{Permille::new(i32::from(old.confidence.get())+mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000) as i32)};
                     // Reinforcement increases confidence without renewing the selected source's
                     // receipt time. Direct observation alone refreshes same-day contradiction protection.
                     if source_rank(&old)<source_rank(&incoming)||(source_rank(&old)==source_rank(&incoming)&&incoming.source!=Source::Observed) {incoming.source=old.source.clone();incoming.hops=old.hops;incoming.learned=old.learned;}
-                    if incoming.source==old.source&&incoming.learned==old.learned {incoming.evidence.known_origin=old.evidence.known_origin;incoming.origin=old.origin;}
-                    else {incoming.evidence.known_origin=evidence.known_origin;}
+                    if incoming.source==old.source&&incoming.learned==old.learned {incoming.evidence.set_known_origin(old.evidence.known_origin());incoming.origin=old.origin;}
+                    else {incoming.evidence.set_known_origin(inc_known_origin);}
                     incoming.contested|=old.contested;
                     // Hearing or seeing again what is already held teaches nothing: the first learning stands.
                     first_learning_stands=old.learned_event.is_some();
@@ -557,7 +560,7 @@ impl World {
                         misinformation=Some((teller,event,old.confidence));
                     }
                     incoming.contested=true;
-                } else if !owner_revised_notice && old.source==Source::Observed && old.evidence.observed_at.is_some_and(|at|at>=incoming.learned) {
+                } else if !owner_revised_notice && old.source==Source::Observed && old.evidence.observed_at().is_some_and(|at|at>=incoming.learned) {
                     let mut retained=old;retained.contested=true;incoming=retained;
                 } else if !owner_revised_notice {
                     let losing=old.confidence.min(incoming.confidence);
@@ -660,7 +663,7 @@ impl World {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b| {
                         let news=if Some(b.key.kind)==deed {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
-                        let t=b.evidence.observed_at.unwrap_or(b.learned);
+                        let t=b.evidence.observed_at().unwrap_or(b.learned);
                         let age=if t.0>=today_start_min {0} else {today.saturating_sub(t.day())};
                         let freshness=if let Some(&f)=FRESHNESS.get(age as usize) {u64::from(f)} else {1000/(u64::from(age)+1)};
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
@@ -885,11 +888,12 @@ impl World {
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
         if from==to {return;}
         if belief.source==Source::Observed&&belief.origin.is_none() {
-            belief.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
-            belief.evidence.observed_at=Some(belief.learned);belief.origin=belief.evidence.known_origin;
+            let own=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
+            belief.evidence.set_known_origin(own);
+            belief.evidence.set_observed_at(Some(belief.learned));belief.origin=own;
         }
         belief.evidence.observed_remainder=0;
-        belief.evidence.received=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
+        belief.evidence.set_received(Some(a2_protocol::EvidenceId {actor:from,at:belief.learned}));
         belief.confidence=self.told_confidence(from,to,belief.confidence);
         if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed)&&belief.key.a==from.0 {belief.confidence=belief.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
@@ -1999,7 +2003,7 @@ impl World {
                 let index=attendees.binary_search(&speaker).expect("conversation speaker attended");
                 if !ordered[index] {
                     let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[index]);
-                    originals[index].sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.evidence.observed_at.unwrap_or(fact.learned))),fact.key));
+                    originals[index].sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.evidence.observed_at().unwrap_or(fact.learned))),fact.key));
                     ordered[index]=true;
                 }
                 let share=self.players[speaker.index()].policy.share.clone();
@@ -2660,7 +2664,7 @@ mod tests {
             w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
             w.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
-            let mut incoming=known(1,2,2,confidence);incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.known_origin=incoming.origin;incoming.evidence.observed_at=Some(incoming.learned);
+            let mut incoming=known(1,2,2,confidence);incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.set_known_origin(incoming.origin);incoming.evidence.set_observed_at(Some(incoming.learned));
             w.learn(PlayerId(0),incoming.clone());
             assert_eq!(w.players[0].beliefs,vec![before,known(1,0,0,1),known(1,1,0,1),if confidence==50{known(1,2,1,200)}else{Belief {learned_event:w.chronicle.last().map(|event|event.id),..incoming}},after]);
         }
@@ -2694,7 +2698,7 @@ mod tests {
             if let Some(friend)=friend {w.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
             let mut assumptions=Vec::new();for (pinned,key) in [(pin_incoming,incoming.key),(pin_held,FactKey {kind:FactKindId(1),a:0,b:0})] {if pinned {assumptions.push(a2_protocol::AssumptionStatus {fact:key.into(),value:1,confidence_min:Permille::ZERO});}}
             if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();}
-            incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.known_origin=incoming.origin;incoming.evidence.observed_at=Some(incoming.learned);let mut expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
+            incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.set_known_origin(incoming.origin);incoming.evidence.set_observed_at(Some(incoming.learned));let mut expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
             // A kept fact of a followed kind names the learning this delivery records.
             for kept in expected.iter_mut().filter(|b|b.key==incoming.key) {kept.learned_event=Some(EventId(u32::try_from(events).unwrap()));}
             w.learn(PlayerId(0),incoming);assert_eq!(w.players[0].beliefs,expected);assert_eq!(w.players[0].beliefs.capacity(),4);assert_eq!(w.propagation.len(),propagation+learned);assert_eq!(w.chronicle.len(),events+learned);
@@ -2886,7 +2890,7 @@ mod tests {
         for (a,b) in pairs {
             let event=w.record(Receipt::Conversation {speaker:a,partner:b},location);
             for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_facts) {
-                let scorer=crate::topics::TopicScorer::new(&w.content,&contexts[&speaker]);let mut topics=originals[&speaker].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.evidence.observed_at.unwrap_or(fact.learned))),fact.key));
+                let scorer=crate::topics::TopicScorer::new(&w.content,&contexts[&speaker]);let mut topics=originals[&speaker].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.evidence.observed_at().unwrap_or(fact.learned))),fact.key));
                 let share=w.players[speaker.index()].policy.share.clone();
                 for fact in topics.into_iter().filter(|f| {
                     !crate::life::larder::withheld(&w.content,&share,f)

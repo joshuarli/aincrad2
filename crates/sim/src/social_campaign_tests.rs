@@ -25,7 +25,7 @@ fn hidden_auditor_origin_does_not_affect_subjective_learning() {
         world.learn(PlayerId(0),claim);
     }
     assert_eq!(first.observe(PlayerId(0)),second.observe(PlayerId(0)));
-    assert_eq!(first.players[0].beliefs[0].evidence.known_origin,None);
+    assert_eq!(first.players[0].beliefs[0].evidence.known_origin(),None);
 }
 #[test]
 fn later_observation_updates_accuracy_without_dishonesty_or_betrayal() {
@@ -40,7 +40,7 @@ fn report_delivery_does_not_refresh_original_observation_age() {
     let mut world=fixture();for p in &mut world.players {p.beliefs.clear();}
     world.learn(PlayerId(0),belief(7,700,Source::Observed));let original=world.players[0].beliefs[0].clone();
     world.time=SimTime(3000);world.tell_fact(PlayerId(0),PlayerId(1),original);
-    let held=&world.players[1].beliefs[0];assert_eq!(held.learned,SimTime(3000));assert_eq!(held.evidence.observed_at,Some(SimTime::ZERO));
+    let held=&world.players[1].beliefs[0];assert_eq!(held.learned,SimTime(3000));assert_eq!(held.evidence.observed_at(),Some(SimTime::ZERO));
 }
 #[test]
 fn maximum_loyalty_does_not_zero_negative_integrity_evidence() {

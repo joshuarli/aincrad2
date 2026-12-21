@@ -81,7 +81,7 @@ impl World {
             let event = (first > 0).then(|| self.record(Receipt::SongSung { maker: song.maker, subject: song.subject, deed: song.deed, heard_first: i32::from(first) }, location));
             for (listener, _) in listeners {
                 let account = song.account();
-                let evidence = EvidenceStatus { known_origin: Some(account), received: Some(account), ..EvidenceStatus::default() };
+                let evidence = EvidenceStatus { known_origin: Some(account), received: Some(account), ..EvidenceStatus::default() }.into();
                 let heard = Belief { learned_event: None, origin: Some(account), evidence, key, value: song.value, confidence, source: Source::Told(song.maker), hops: song.hops.saturating_add(1), learned: self.time, contested: false };
                 self.learn_with_causes(listener, heard, event.as_slice());
             }

@@ -320,7 +320,7 @@ impl World {
                 && !self.presumes(keeper, drinker, &a2_protocol::PresumedWhat::Fact { fact: a2_protocol::FactRef::from(fact.key), value: fact.value })).collect();
         let context = crate::topics::TopicContext::of_player(&self.players[keeper.index()], self.time);
         let scorer = crate::topics::TopicScorer::new(&self.content, &context);
-        sayable.sort_by_cached_key(|fact| (std::cmp::Reverse(scorer.score(&fact.key.into(), fact.value, fact.evidence.observed_at.unwrap_or(fact.learned))), fact.key));
+        sayable.sort_by_cached_key(|fact| (std::cmp::Reverse(scorer.score(&fact.key.into(), fact.value, fact.evidence.observed_at().unwrap_or(fact.learned))), fact.key));
         for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) {
             let (key, value) = (fact.key, fact.value);
             self.tell_fact(keeper, drinker, fact);

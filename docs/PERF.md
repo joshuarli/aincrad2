@@ -498,3 +498,28 @@ sim-only user CPU subtracts the measured 10-floor KDL startup/compile floor (`IN
 Every paired hash matched byte for byte. A seventh candidate tranche (`worldlab-opt10`, cached kind
 metadata in global belief eviction and borrowed `CandidateIndex` bypass) preserved all hashes but
 regressed reference CPU (`33.50 s` vs `31.00 s` mean user on `500p` ref) and was rejected.
+
+## Memory architecture audit and 10,000-person mobile budget (2026-12-20)
+
+Measured on the same E2 VM via `--features memory-audit` (`500p`, `10f`, `15d`, `reference`, seed 1),
+`memory_architecture_audit` (`100p`, `10f`, `10d`, shipped pack), and `Play` (`worldlab game --policy cautious --check`):
+
+- **Owned-state attribution (`500p`, `10f`, `15d`, `reference`, before `StoredEvidence`)**:
+  - `peak_allocation_bound_bytes`: `58.20 MiB` (`116.4 KiB/person` excluding chronicle)
+    - `players_bytes`: `36.22 MiB` (`72.44 KiB/p`, **62.2%** of owned state)
+    - `commitments_bytes`: `8.00 MiB` (`16.01 KiB/p`, **13.8%**: `5.50 MiB` storage, `2.50 MiB` details)
+    - `content_bytes`: `4.80 MiB` (fixed for 10f; ~15–20 MiB projected for 100f)
+    - `unclassified_bytes`: `4.52 MiB` (`9.04 KiB/p`, **7.8%**)
+    - `propagation_bytes`: `4.15 MiB` (`8.30 KiB/p`, **7.1%**)
+    - `fights_bytes`: `0.52 MiB` (**0.9%**)
+- **Per-player breakdown (`100p`, `10f`, `10d`, shipped pack)**:
+  - Before `StoredEvidence`: `62,869 B/p` total — `beliefs` `33,629 B/p` (**53.5%**, `Belief=188 B`, `EvidenceStatus=136 B`, 64% empty `prior_receipts`/`support`), `relations` `10,652 B/p` (**16.9%**, `Relationship=128 B` + `presumed`/`memories`), `incidents` `7,242 B/p` (**11.5%**, `Incident=176 B`, 86% empty trails), inline `Player` `5,447 B/p` (`4,256 B` struct), 7 `BTreeMap` bounds `2,593 B/p`, rest `3,306 B/p`.
+  - After `StoredEvidence` (`Belief`: `188 B → 96 B`, `40 B` inline + `Option<Arc<EvidenceTrail>>` spilled only when non-empty, exact `EvidenceStatus` wire serialization): `beliefs` dropped `33,629 → 21,096 B/p` (**−37.3%**), total `players_bytes` dropped `62,869 → 50,336 B/p` (**−19.9%**).
+  - Interleaved AB/BA `500p` (`10f`, `15d`, seed 1): production `31.20 → 30.45 s` (**−2.4%** CPU) and RSS `196.9 → 188.9 MiB` (**−8.0 MiB**); reference `41.44 → 39.16 s` (**−5.5%** CPU) and RSS `224.2 → 212.2 MiB` (**−12.1 MiB**), with byte-identical hashes (`e2adc247d09286ed`, `592d988c8cff44e7`).
+- **Batch measurement & `Play` RSS**:
+  - AINC-9 sealed-segment batch measurement (`8fa731490`) cut `500p, 10f, 20d` `batch --screen` peak RSS from `380.4 → 304.4 MiB` (**−20.0%**) with 7,965/7,965 non-timing metrics and 26/26 story patterns identical.
+  - `Play` (`cautious --check`): `100p, 3f, 10d` = `153.4 MiB` RSS, `5.8 MiB` save; `1,000p, 10f, 5d` = `424.4 MiB` RSS, `23.0 MiB` save (both replay-verified).
+- **Path to S6 (`< 300 MiB` at 10,000 people)**:
+  - Compact `EvidenceStatus` on `Belief` (landed: saves ~125–300 MiB at 10,000p) and `Incident` (next: saves ~40–100 MiB).
+  - Cold-boxing sparse `Player` subsystems (`4,256 B → ~1.5 KiB`: saves ~28 MiB) and flat-vec sparse maps for empty drift `BTreeMap`s (~20 MiB).
+  - Disk-paged / bounded sealed segments for `chronicle` and `propagation` in `Play` so resident memory stays flat with run length.

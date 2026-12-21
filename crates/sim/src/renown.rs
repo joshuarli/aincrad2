@@ -354,7 +354,7 @@ impl World {
             let advance=if every_u32==1 {i32::try_from(units).expect("observed increment fits")} else {i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,every_i64)).expect("observed increment fits")};
             if witness==person&&i64::from(count)==previous {continue;}
             let value=if witness==person {count}else{known.checked_add(advance).expect("known deeds fit")};
-            let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=if every_u32==1 {0} else {units%every_u32};
+            let mut evidence=a2_model::state::StoredEvidence::default();evidence.observed_remainder=if every_u32==1 {0} else {units%every_u32};
             self.learn_belief_with_causes_at(witness,Belief {learned_event:None,origin:None,evidence,key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event],Some(search));
         }
         if self.players[person.index()].group.is_some()&&self.content.runtime.fact(FactName::GuildDeed).is_some() {

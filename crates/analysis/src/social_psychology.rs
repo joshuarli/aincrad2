@@ -79,7 +79,7 @@ impl<'a> Accumulator<'a> {
             values.insert(format!("{prefix}.supported_losses"),people.iter().map(|p|p.nerve.course.losses.iter().filter(|l|l.supported.is_some()).count() as i64).sum());
             values.insert(format!("{prefix}.active_losses"),people.iter().map(|p|p.nerve.course.losses.iter().filter(|l|l.acute_until>world.time.day()).count() as i64).sum());
             values.insert(format!("{prefix}.same_value_repetitions"),people.iter().flat_map(|p|&p.beliefs).map(|b|i64::from(b.evidence.repetitions)).sum());
-            values.insert(format!("{prefix}.known_source_beliefs"),people.iter().flat_map(|p|&p.beliefs).filter(|b|b.evidence.known_origin.is_some()).count() as i64);
+            values.insert(format!("{prefix}.known_source_beliefs"),people.iter().flat_map(|p|&p.beliefs).filter(|b|b.evidence.known_origin().is_some()).count() as i64);
             values.insert(format!("{prefix}.domain_divergent_ties"),people.iter().flat_map(|p|&p.relations).filter(|t|t.reliability.iter().any(|v|*v!=t.trust.get())).count() as i64);
             values.insert(format!("{prefix}.isolated"),people.iter().filter(|p|!p.relations.iter().any(|t|!t.dead&&t.friend)).count() as i64);
         }
@@ -156,7 +156,7 @@ pub(crate) fn measure(world:&World,content:&Content)->BTreeMap<String,i64> {
         values.insert(format!("{prefix}.supported_losses"),people.iter().map(|p|p.nerve.course.losses.iter().filter(|l|l.supported.is_some()).count() as i64).sum());
         values.insert(format!("{prefix}.active_losses"),people.iter().map(|p|p.nerve.course.losses.iter().filter(|l|l.acute_until>world.time.day()).count() as i64).sum());
         values.insert(format!("{prefix}.same_value_repetitions"),people.iter().flat_map(|p|&p.beliefs).map(|b|i64::from(b.evidence.repetitions)).sum());
-        values.insert(format!("{prefix}.known_source_beliefs"),people.iter().flat_map(|p|&p.beliefs).filter(|b|b.evidence.known_origin.is_some()).count() as i64);
+        values.insert(format!("{prefix}.known_source_beliefs"),people.iter().flat_map(|p|&p.beliefs).filter(|b|b.evidence.known_origin().is_some()).count() as i64);
         values.insert(format!("{prefix}.domain_divergent_ties"),people.iter().flat_map(|p|&p.relations).filter(|t|t.reliability.iter().any(|v|*v!=t.trust.get())).count() as i64);
         values.insert(format!("{prefix}.isolated"),people.iter().filter(|p|!p.relations.iter().any(|t|!t.dead&&t.friend)).count() as i64);
     }

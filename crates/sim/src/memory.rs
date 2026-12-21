@@ -275,7 +275,7 @@ fn player_backing(player: &Player) -> u64 {
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
         + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
         + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
-        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + incidents.backing() + vec_backing(impressions)
+        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + beliefs.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>() + incidents.backing() + vec_backing(impressions)
         + table(relations, |relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
         + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
@@ -1667,5 +1667,60 @@ mod tests {
         let settled = state_allocation_bound(&world);
         let page = u64::try_from(size_of::<Commitment>() * COMMITMENT_PAGE_RECORDS).unwrap();
         assert!(audit.peak_bytes.saturating_sub(settled) >= page, "peak {} settled {settled} page {page} validation {valid:?}", audit.peak_bytes);
+    }
+
+    #[test]
+    #[ignore]
+    fn memory_architecture_audit() {
+        use a2_model::state::{Belief, Relationship};
+        use a2_protocol::{EvidenceId, EvidenceStatus, Incident};
+        use crate::state::{Commitment, ChronicleEvent};
+        println!("=== STRUCT SIZES (bytes) ===");
+        println!("  Player={} Belief={} EvidenceStatus={} Option<EvidenceId>={} Incident={} Relationship={} Commitment={} ChronicleEvent={}",
+            size_of::<Player>(), size_of::<Belief>(), size_of::<EvidenceStatus>(), size_of::<Option<EvidenceId>>(),
+            size_of::<Incident>(), size_of::<Relationship>(), size_of::<Commitment>(), size_of::<ChronicleEvent>());
+        let dir = std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content"));
+        let release = a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {
+            world: dir.clone(), battle: dir.clone(), narration: dir, overlays: Vec::new(),
+            players: Some(100), floors: Some(10), calibration: None,
+        }, &a2_release::EngineDescriptor::current()).unwrap();
+        let packs = release.packs();
+        let mut world = World::new_shared(packs.content().clone(), packs.battle().clone(), 1);
+        world.run_until(a2_base::SimTime(10 * a2_base::time::MINUTES_PER_DAY));
+        let n = world.players.len() as u64;
+        let inline_players = vec_backing(&world.players);
+        let mut beliefs_b = 0u64; let mut beliefs_cnt = 0u64; let mut beliefs_empty_trail = 0u64;
+        let mut incidents_b = 0u64; let mut incidents_cnt = 0u64; let mut incidents_empty_trail = 0u64;
+        let mut rels_b = 0u64; let mut rels_cnt = 0u64; let mut rels_mem_b = 0u64; let mut rels_pres_b = 0u64;
+        let mut btrees_b = 0u64; let mut mind_b = 0u64; let mut cog_b = 0u64; let mut map_b = 0u64; let mut life_b = 0u64; let mut days_b = 0u64;
+        for p in &world.players {
+            beliefs_b += vec_backing(&p.beliefs) + p.beliefs.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>();
+            beliefs_cnt += p.beliefs.len() as u64;
+            beliefs_empty_trail += p.beliefs.iter().filter(|b| !b.evidence.has_trail()).count() as u64;
+            incidents_b += p.incidents.backing();
+            incidents_cnt += p.incidents.held().len() as u64;
+            incidents_empty_trail += p.incidents.held().iter().filter(|i| i.evidence.prior_receipts == [None; 4] && i.evidence.support == [None; 4]).count() as u64;
+            rels_b += vec_backing(&p.relations);
+            rels_cnt += p.relations.len() as u64;
+            for r in &p.relations { rels_mem_b += vec_backing(&r.memories); rels_pres_b += vec_backing(&r.presumed); }
+            btrees_b += tree_backing(&p.inventory) + tree_backing(&p.proficiency) + tree_backing(&p.traits)
+                + tree_backing(&p.base_traits) + tree_backing(&p.trait_drift) + tree_backing(&p.pending_drift) + tree_backing(&p.drift_week);
+            mind_b += mind_backing(&p.mind);
+            cog_b += cognition_backing(&p.cognition);
+            map_b += p.map.backing();
+            life_b += p.making.backing() + p.larder.backing() + p.home.backing() + p.nerve.leisure.backing() + p.apothecary.backing();
+            days_b += vec_backing(&p.days);
+        }
+        let players_total = players_allocation(&world.players);
+        let accounted = inline_players + beliefs_b + incidents_b + rels_b + rels_mem_b + rels_pres_b + btrees_b + mind_b + cog_b + map_b + life_b + days_b;
+        println!("=== FIXTURE {}p 10d PLAYER BREAKDOWN (bytes/player) ===", n);
+        println!("  players_total={} ({}/p)", players_total, players_total / n);
+        println!("  inline_Player={} ({}/p)", inline_players, inline_players / n);
+        println!("  beliefs={} ({}/p, avg_cnt={}, empty_trail={}%)", beliefs_b, beliefs_b / n, beliefs_cnt / n, if beliefs_cnt > 0 { beliefs_empty_trail * 100 / beliefs_cnt } else { 100 });
+        println!("  incidents={} ({}/p, avg_cnt={}, empty_trail={}%)", incidents_b, incidents_b / n, incidents_cnt / n, if incidents_cnt > 0 { incidents_empty_trail * 100 / incidents_cnt } else { 100 });
+        println!("  relations_vec={} ({}/p, avg_cnt={}) memories={} ({}/p) presumed={} ({}/p)", rels_b, rels_b / n, rels_cnt / n, rels_mem_b, rels_mem_b / n, rels_pres_b, rels_pres_b / n);
+        println!("  7_btrees_bound={} ({}/p)", btrees_b, btrees_b / n);
+        println!("  mind={} ({}/p) cognition={} ({}/p) map={} ({}/p) life={} ({}/p) days={} ({}/p)", mind_b, mind_b / n, cog_b, cog_b / n, map_b, map_b / n, life_b, life_b / n, days_b, days_b / n);
+        println!("  rest_of_player={} ({}/p)", players_total.saturating_sub(accounted), players_total.saturating_sub(accounted) / n);
     }
 }

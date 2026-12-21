@@ -258,7 +258,7 @@ fn full_guild_pool()->(World,Vec<FactRef>) {
     world.learn(PlayerId(0),crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey::from(&fact),value:7,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
     let original=world.players[0].beliefs.clone();world.time=SimTime(60);world.pool_guild_facts(PlayerId(0),&[fact]).unwrap();
     world.consult_guild_pool(PlayerId(0)).unwrap();assert_eq!(world.players[0].beliefs,original);
-    world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs[0].evidence.known_origin,original[0].evidence.known_origin);
-    assert_eq!(world.players[1].beliefs[0].evidence.observed_at,Some(SimTime::ZERO));
+    world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs[0].evidence.known_origin(),original[0].evidence.known_origin());
+    assert_eq!(world.players[1].beliefs[0].evidence.observed_at(),Some(SimTime::ZERO));
     let held=world.players[1].beliefs.clone();world.time=SimTime(120);world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs,held);
 }
