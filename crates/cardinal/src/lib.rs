@@ -104,8 +104,9 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&
     // Validate the original resolved declarations before applying nonneutral controls.
     if *calibration!=global_calibration::Calibration::default() { compile_tables(dir,&nodes,&placed,&ids,policy)?; }
     calibrator.world(&mut nodes)?;
+    let effective=source::by_name(&nodes);
     for (_,source) in &mut placed {
-        if let Some(effective)=nodes.iter().find(|effective|effective.category()==source.category()&&effective.name().ok()==source.name().ok()) { *source=effective.clone(); }
+        if let Some(effective)=effective.get(&(source.category(),source.name().ok())) { *source=(*effective).clone(); }
     }
     sources.push(SourceFile {path:calibrate::SOURCE_PATH.to_owned(),blake3:calibration_stamp});
     let mut pack=compile_tables(dir,&nodes,&placed,&ids,policy)?;

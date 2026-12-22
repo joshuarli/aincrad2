@@ -521,11 +521,13 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let (keys,ingredients,fish,dishes,drinks,books)=held!(keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];
     let called=|id:ItemKindId|item(id).name.as_str();
+    let mut named=hashbrown::HashMap::<&str,&ItemKindDef>::with_capacity(pack.items.len());
+    for def in &pack.items {named.entry(def.name.as_str()).or_insert(def);}
     for source in nodes.iter().filter(|source|owns(source.category())) {
         let name=source.name()?;
         let refuse=|message:String|Err(source.error(format!("{} {name}: {message}",source.category())));
         // The item a declaration is keyed by, where it is keyed by one, and the kinds of item its table is for.
-        let own=pack.items.iter().find(|def|def.name==name);
+        let own=named.get(name).copied();
         let fits=|kinds:&[ItemKind]|own.is_some_and(|def|kinds.contains(&def.kind));
         let kinds:&[ItemKind]=match source.category() {
             "material"=>&[ItemKind::Material],"remedy"|"dressing"=>&[ItemKind::Consumable],"key"=>&[ItemKind::Key],"ingredient"=>&[ItemKind::Ingredient],"fish"=>&[ItemKind::Ingredient,ItemKind::Key],"dish"=>&[ItemKind::Food],"tool"=>&[ItemKind::Tool],"furnishing"=>&[ItemKind::Furnishing],"book"=>&[ItemKind::Book],

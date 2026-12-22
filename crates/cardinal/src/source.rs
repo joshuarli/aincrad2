@@ -23,6 +23,13 @@ impl Entities {
     pub fn declare(&mut self,source:&SourceNode)->bool {self.0.insert((source.category().to_owned(),source.name().ok().map(str::to_owned)))}
 }
 
+/// The first declaration of each category and name, for a caller with many to look up.
+pub(crate) fn by_name(nodes:&[SourceNode])->hashbrown::HashMap<(&str,Option<&str>),&SourceNode> {
+    let mut found=hashbrown::HashMap::with_capacity(nodes.len());
+    for source in nodes {found.entry((source.category(),source.name().ok())).or_insert(source);}
+    found
+}
+
 pub(crate) struct SourceText { pub blake3:[u8;32], pub text:String, pub nodes:Vec<SourceNode> }
 
 #[derive(Default)]
