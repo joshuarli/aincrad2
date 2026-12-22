@@ -12,6 +12,10 @@ pub(super) enum Checkpoint {
     Latest,
 }
 
+/// A history of at most this many events is unpacked once for `--measure`, which goes over it some twenty times. One world is held
+/// here and not a batch of them, so this is above the batch's own limit.
+const OPENED_TO_MEASURE:usize=1<<20;
+
 /// What a report adds beyond its daily rows.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct Extra {pub raid_trace:bool,pub measure:bool}
@@ -187,7 +191,10 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,ext
             "methods":world.content.methods.iter().map(|m|(&m.id,&m.name)).collect::<Vec<_>>(),
             "considerations":world.content.considerations.iter().map(|c|(&c.id,&c.name)).collect::<Vec<_>>(),"samples":raid_samples});
     }
-    if measure&&valid {report["metrics"]=serde_json::to_value(metrics::measure(&world,&world.content).values)?;}
+    if measure&&valid {
+        if world.chronicle.len()<=OPENED_TO_MEASURE {world.chronicle.unseal();}
+        report["metrics"]=serde_json::to_value(metrics::measure(&world,&world.content).values)?;
+    }
     if let Some(draws)=boss_draws.filter(|_|valid) {report["boss_draws"]=draws.score(&world)?;}
     print_json(&report)?;
     if !valid {return Err("diagnostic continuation invalid".into());}Ok(())

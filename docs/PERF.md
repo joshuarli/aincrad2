@@ -762,6 +762,9 @@ where the control is the mean of three near-equal arms and four worlds say littl
 People still promise less, since they decide less, and have made fewer friends for it. Whether it predicts what a change does is for the
 seeds kept back, 301 to 308.
 
+`diagnose-from --measure` also unpacks a history of up to a million events once instead of some twenty times: such a run, 8 days of a
+500-person world grown to day 20, takes 16.4 s of CPU in place of 19.3 and 402 MB in place of 326, with every metric the same.
+
 **Tried and dropped.** One lived day in seven again, now that promises are cheap: no faster on those worlds (24.7 against 24.5 s a run) and levels
 fall to 368. A lived day from 06:00 to 06:00 in place of midnight to midnight, which the text above said and the code never did: 12 percent dearer, for the
 night that nobody has reason to live.
