@@ -29,3 +29,6 @@ for the better. Fewer than five clear effects is *not tested*, which is not trus
 reported and decide nothing.
 
 `scripts/trust.sh` runs the arms one at a time, keeps every finished one, and prints the table.
+
+**Results.** `results-20261222.tsv`: `scripts/trust.sh OUT experiments/accelerated-profile.kdl` on E2, read in
+[PERF](../../docs/PERF.md#the-accelerated-profile-2026-12-22).

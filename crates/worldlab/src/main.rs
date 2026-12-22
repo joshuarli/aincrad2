@@ -113,8 +113,8 @@ Commands:
   diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace]
                 [--boss-draws <N>]
       Emit a validated continuation of a saved run's checkpoint as JSON. latest is the last day an interrupted run
-      can be restored to. --tuning takes only the tuning and curves of the pack at DIR; --profile production or
-      reference names how it settles, which must be how the run did unless --fork is given; --raid-trace adds the
+      can be restored to. --tuning takes only the tuning and curves of the pack at DIR; --profile production,
+      reference or accelerated names how it settles, which must be how the run did unless --fork is given; --raid-trace adds the
       raid trace; --boss-draws replays N alternate boss draws (64 to 256).
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
       Replay a saved checkpoint and export a bounded corpus of the agents' decisions; --players samples only those players.
@@ -222,7 +222,7 @@ RUN OPTIONS (run, world, batch, ablate, sweep, play and game):
   --floors <N>                   Highest floor to build and run to; floors the manifest leaves unbuilt are built when the tree holds them [default: the manifest's floors]
   --overlay <OVERLAY>            May be given more than once
   --day-cap <DAYS>               [default: 365]
-  --profile NAME                Named run profile: production, reference or exercise
+  --profile NAME                Named run profile: production, reference, accelerated or exercise
   -o, --output <OUTPUT>
 
 world-only option:

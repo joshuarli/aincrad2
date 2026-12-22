@@ -286,6 +286,7 @@ default the highest in the pack); `--overlay` (repeatable; [content-cardinal.md
 |---|---|---|
 | `production` | The pack as shipped, which settles a routine day in one step (`settle-full-every 480`) | The world the game runs |
 | `reference` | The shipped pack under `experiments/reference-profile.kdl` (`settle-full-every 0`): every decision made in full | Judging a candidate or a cheaper profile |
+| `accelerated` | The shipped pack under `experiments/accelerated-profile.kdl` (`settle-full-every 1440`): a routine day decided once a day, and mail answered without thinking the day over | Ranking candidates by progression, economy and promises kept, where it [passed the trust rule](PERF.md#the-accelerated-profile-2026-12-22). Not levels, deaths or careers themselves |
 | `exercise` | Overlay, floors and day cap from `experiments/exercise-profile.kdl`; an explicit `--floors` or `--day-cap` wins | The campaign's timing budgets |
 
 A profile is what its pack says, so a checkpoint, a save and a replay carry theirs in the pack

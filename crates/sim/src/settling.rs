@@ -13,6 +13,8 @@ const MORNING:u32=6*MINUTES_PER_HOUR;
 const EVENING:u32=21*MINUTES_PER_HOUR;
 const WAKE_BEFORE_COMMITMENT:u32=MINUTES_PER_HOUR;
 const SHORTEST_WAIT:u32=30;
+/// From this many minutes between full decisions a world is accelerated: mail no longer makes someone waiting think their day over.
+pub const ACCELERATED:u16=1440;
 
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct Settling {
@@ -24,7 +26,8 @@ impl World {
     /// Credits a settled stretch that has ended and, while the person may still be settled, passes
     /// their next stretch: a wait by day, a rest by night. None leaves the turn to be decided in full.
     pub(crate) fn settle(&mut self,player:PlayerId)->Option<Turn> {
-        if let Some(since)=self.players[player.index()].settling.settled_since.take() {self.credit_settled(player,self.time.0-since.0);}
+        let since=self.players[player.index()].settling.settled_since.take();
+        if let Some(since)=since {self.credit_settled(player,self.time.0-since.0);}
         let settled=self.settled_action(player).and_then(|action|{
             let by_day=matches!(action,Action::Wait {..});
             let turn=Turn {acts:Vec::new(),action};
@@ -32,7 +35,7 @@ impl World {
                 if by_day {self.players[player.index()].settling.settled_since=Some(self.time);}
                 turn
             })
-        });
+        }).or_else(||self.wait_on(player,since.is_some()));
         if settled.is_none() {self.players[player.index()].settling.last_decided=Some(self.time);}
         settled
     }
@@ -63,6 +66,31 @@ impl World {
         let minutes=until.saturating_sub(self.time.0).min(u32::from(self.content.tuning.max_episode_minutes));
         if night {(minutes>=MINUTES_PER_HOUR).then(||Action::Rest {hours:u8::try_from(minutes/MINUTES_PER_HOUR).expect("a night's rest fits")})}
         else {(minutes>=SHORTEST_WAIT).then(||Action::Wait {minutes:u16::try_from(minutes).expect("a day's wait fits")})}
+    }
+
+    /// Takes up a wait that mail to someone of the company cut short, for as long as it had to run, once whoever got
+    /// the mail has answered it. None when that is not what woke them, or the layer is not accelerated.
+    fn wait_on(&mut self,player:PlayerId,settled:bool)->Option<Turn> {
+        let every=self.content.tuning.settle_full_every;
+        let person=&self.players[player.index()];
+        if every<ACCELERATED||person.settling.last_decided.is_none_or(|at|self.time.0-at.0>=u32::from(every)) {return None;}
+        if person.nerve.course.collapse_until.max(person.nerve.course.wandering_until)>self.time.day()||person.romance.episode.is_some() {return None;}
+        let outcome=person.last_outcome.as_ref()?;
+        let Action::Wait {minutes}=outcome.action else {return None;};
+        let left=u32::from(minutes).checked_sub(outcome.minutes).filter(|&left|left>0)?;
+        let mail=|who:PlayerId|self.players[who.index()].standing.inbox.last().is_some_and(|id|{let message=&self.standing.messages[id.index()];!message.read&&message.created==self.time});
+        let (own,company)=(mail(player),self.group_members(player).into_iter().any(mail));
+        if !own&&!company {return None;}
+        let wait=Action::Wait {minutes:u16::try_from(left).expect("part of a wait fits")};
+        let turn=if person.standing.inbox.is_empty() {Turn {acts:Vec::new(),action:wait.clone()}} else {
+            let mind=person.mind.status();let mut diagnostics=self.decision_scratch.take();
+            let turn=crate::agent::answer_counted_view(&self.observe_view_minding(player,mind),&self.content,&diagnostics,wait.clone());
+            self.tallies.merge(&mut diagnostics);self.decision_scratch.put(diagnostics);turn
+        };
+        self.apply(player,turn.clone()).action_failure.is_none().then(||{
+            if settled&&turn.action==wait {self.players[player.index()].settling.settled_since=Some(self.time);}
+            turn
+        })
     }
 
     fn credit_settled(&mut self,player:PlayerId,minutes:u32) {
@@ -152,5 +180,61 @@ mod tests {
             assert_eq!(world.settle(PlayerId(0)),None,"{why}");
             assert_eq!(world.players[0].settling.last_decided,Some(world.time),"{why}: a full decision is taken now");
         }
+    }
+
+    /// Someone who has waited ten of sixty minutes when an offer to meet, one they turn down or take up, wakes them.
+    fn interrupted(every:u16)->World {
+        let mut world=settled_world(None);
+        std::sync::Arc::make_mut(&mut world.content).tuning.settle_full_every=every;
+        world.queue.clear();world.decision_queue.clear();
+        for person in &mut world.players {person.activity=None;}
+        assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        world.time=SimTime(world.time.0+10);
+        let window=a2_protocol::Window {start:SimTime(world.time.0+300),end:SimTime(world.time.0+400)};
+        world.propose(PlayerId(1),PlayerId(0),Proposal::Meet {at:LocationId(0),window},None).unwrap();
+        assert!(world.players[0].activity.is_none(),"the offer ends the wait");
+        world
+    }
+
+    #[test]
+    fn in_an_accelerated_world_mail_is_answered_and_the_wait_goes_on() {
+        let mut world=interrupted(ACCELERATED);let decided=world.players[0].settling.last_decided;
+        let turn=world.settle(PlayerId(0)).expect("the mail is answered without a full decision");
+        let accepted=turn.acts.iter().any(|act|matches!(act,a2_protocol::Act::Reply {accept:true,..}));
+        assert!(turn.acts.iter().any(|act|matches!(act,a2_protocol::Act::Reply {..})));
+        if !accepted {assert_eq!(turn.action,Action::Wait {minutes:50},"the rest of the wait");}
+        assert!(world.players[0].standing.inbox.is_empty());assert!(world.players[0].activity.is_some());
+        assert_eq!(world.players[0].settling.last_decided,decided,"no full decision was taken");
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn only_mail_that_has_just_come_lets_a_wait_go_on() {
+        assert_eq!(interrupted(ACCELERATED-1).settle(PlayerId(0)),None,"the shipped layer decides anew");
+        let excluded:[(&str,fn(&mut World));4]=[
+            ("the mail came earlier",|world|world.time=SimTime(world.time.0+1)),
+            ("the full decision is due",|world|world.players[0].settling.last_decided=Some(SimTime(world.time.0-u32::from(ACCELERATED)))),
+            ("they were not waiting",|world|world.players[0].last_outcome.as_mut().unwrap().action=Action::Explore),
+            ("the wait had run its length",|world|world.players[0].last_outcome.as_mut().unwrap().minutes=60),
+        ];
+        for (why,exclude) in excluded {let mut world=interrupted(ACCELERATED);exclude(&mut world);assert_eq!(world.settle(PlayerId(0)),None,"{why}");}
+    }
+
+    #[test]
+    fn a_company_takes_up_its_shared_wait_again() {
+        let mut world=settled_world(None);
+        std::sync::Arc::make_mut(&mut world.content).tuning.settle_full_every=ACCELERATED;
+        world.queue.clear();world.decision_queue.clear();
+        for person in &mut world.players {person.activity=None;}
+        world.join_party(PlayerId(1),PlayerId(0)).unwrap();world.queue.clear();
+        assert!(world.apply(PlayerId(1),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        world.time=SimTime(world.time.0+10);
+        let window=a2_protocol::Window {start:SimTime(world.time.0+300),end:SimTime(world.time.0+400)};
+        world.propose(PlayerId(1),PlayerId(0),Proposal::Meet {at:LocationId(0),window},None).unwrap();
+        assert_eq!(world.settle(PlayerId(1)).map(|turn|turn.action),Some(Action::Wait {minutes:50}),"the leader had no mail and waits on");
+        assert!(world.settle(PlayerId(0)).is_some(),"the member answers");
+        let shared=world.players[1].activity.as_ref().unwrap().id;
+        assert_eq!(world.players[0].activity.as_ref().unwrap().id,shared);
+        world.validate_invariants().unwrap();
     }
 }

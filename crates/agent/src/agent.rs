@@ -48,7 +48,7 @@ pub use life::Candidate;
 pub use routes::{willing_to_party_view,can_announce_raid,standing_boss,forget_last_routes};
 pub use scoring::input;
 pub use careers::{review_in_view,review_counted_in_view,review_counted_in_view_cached};
-pub use actions::{decide_counted_view,decide_counted_view_cached};
+pub use actions::{answer_counted_view,decide_counted_view,decide_counted_view_cached};
 pub use methods::has_bindable_method_view;
 pub use social::reply_evidence_view;
 pub use presumption::{presumes_fact,presumes_incident,presumes_viewer_fact};

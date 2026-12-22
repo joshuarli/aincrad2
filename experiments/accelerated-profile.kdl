@@ -1,0 +1,4 @@
+// Accelerated profile: a routine day decided in full once a day, and mail answered without thinking the day over.
+patch tuning {
+    settle-full-every 1440
+}

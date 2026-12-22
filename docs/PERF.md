@@ -624,3 +624,44 @@ events sealed, so each pass decoded them again: 43 percent of the reading. A chr
 opened once for them; a longer one is still read a stretch at a time. `batch --screen --profile production`, 500 people, 10
 floors, 20 days, seed 1 (`3a392cf8b3d31d14`), two AB/BA pairs: 4.97 to 2.27 s of 47, with equal metrics, and 326 against
 273 MiB of peak memory.
+
+## The accelerated profile (2026-12-22)
+
+`--profile accelerated` differs from production in two ways. A routine day is decided in full once a day instead of every
+eight hours (`settle-full-every 1440`). And someone whose wait is cut short by mail, to them or their company, answers it and
+waits out the rest instead of thinking their day over (`World::wait_on`). Only this profile does the second, so production
+and reference keep their hashes. On seeds 1 and 2 it took 4 to 9 percent off a run that already settled by the day.
+
+**What it costs and shifts.** E2, 500 people, 10 floors, 15 days, seeds 201 to 208, `batch --screen`; paired differences from
+the reference with 95 percent intervals. Builds and tests ran beside part of the reference runs, so read the times as rough.
+
+| | Reference | Production | Accelerated |
+|---|---:|---:|---:|
+| Simulation time a world | 38.5 s | 27.7 s (−28%) | 21.6 s (−44%) |
+| Full decisions | 106,395 | −24% | −47% |
+| Levels held by the living | 2,158 | −106 ± 53 (−5%) | −360 ± 39 (−17%) |
+| Deaths | 8.4 | +0.6 ± 4.2 | −1.9 ± 2.9 |
+| Money held | 1,851,169 | −136,805 ± 221,643 | −67,257 ± 137,857 |
+| Promises kept | 12,894 | −2,999 ± 526 (−23%) | −5,891 ± 311 (−46%) |
+| Career changes, permille | 1,032 | 0 ± 9 | −12 ± 8 |
+
+Its levels and promises are therefore wrong by themselves. Only a difference between two accelerated arms means anything.
+
+**Does it predict what a change does?** 15 interventions on those eight seeds under both profiles, by the
+[rule](../experiments/trust/README.md) written first (`5c98d10c4`; every arm in `experiments/trust/results-20261222.tsv`):
+
+| Domain | Clear on the reference | Same direction | False promotions | Verdict |
+|---|---:|---:|---:|---|
+| Progression (levels) | 5 | 5 | 0 | **Trusted** |
+| Economy (money held) | 5 | 5 | 0 | **Trusted** |
+| Commitments (promises kept) | 5 | 5 | 0 | **Trusted** |
+| Mortality (deaths) | 2 | 2 | 0 | Not tested |
+| Careers (changes) | 2 | 2 | 0 | Not tested |
+
+- Trust is thin outside progression: each domain has exactly the five clear effects the rule asks for. With 70 comparisons
+  three or four pass as clear by chance, and `offers-easy` on money and `hp-more` on promises barely do.
+- It sees small effects poorly, and can see one that is not there: `xp-less` cost promises clearly (−793 ± 393) under it and
+  not on the reference (+154 ± 277). So a candidate it ranks still needs its reference pair.
+- About 8 deaths a world are too few to test mortality at 500 people in 15 days. That needs more deaths, not more arms.
+- **S3's tenth is out of reach this way.** With no decisions at all, about 30 percent of a 500-person run would remain: fights,
+  witnesses, daily reviews and events. Only a day settled for a town together (D217) removes those.

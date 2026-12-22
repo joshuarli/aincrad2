@@ -8,6 +8,7 @@ pub mod renown;
 mod incidents;
 mod presence;
 mod settling;
+pub use settling::ACCELERATED as ACCELERATED_SETTLING;
 mod service_log;
 mod impressions;
 mod minds;

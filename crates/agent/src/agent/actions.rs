@@ -1226,6 +1226,13 @@ pub fn decide_with_evidence_view(view: &AgentView<'_>, content: &Content) -> (Tu
 
 pub fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted(view,content,Some(diagnostics)),content,true)}
 pub fn decide_counted_view_cached(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies,cache:&DeliberationCache)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted_cached(view,content,Some(diagnostics),cache),content,true)}
+/// The turn of someone who only answers their mail and then goes on with `wait`. Whoever takes something on looks
+/// at their day again a minute later, unless what they joined has them wait for it.
+pub fn answer_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies,wait:Action)->Turn {
+    let mut turn=finish_turn(&Deliberation::counted(view,content,Some(diagnostics)),content,Vec::new(),wait.clone());
+    if turn.action==wait&&turn.acts.iter().any(|act|matches!(act,Act::Reply {accept:true,..})) {turn.action=Action::Wait {minutes:1};}
+    turn
+}
 
 #[cfg(test)]
 mod raid_preparation_tests {

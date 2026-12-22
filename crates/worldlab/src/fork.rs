@@ -3,19 +3,23 @@
 //! no name has to be trusted. A continuation under another one is a fork and must say so.
 use super::*;
 
-/// Every routine day decided in full; the only setting that tells the two profiles apart.
+/// Every routine day decided in full. This one setting tells the profiles apart.
 const REFERENCE_SETTLING:u16=0;
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Profile {Production,Reference}
+pub(super) enum Profile {Production,Reference,Accelerated}
 impl Profile {
-    pub(super) fn of(content:&Content)->Self {if content.tuning.settle_full_every==REFERENCE_SETTLING {Self::Reference} else {Self::Production}}
-    pub(super) const fn name(self)->&'static str {match self {Self::Production=>"production",Self::Reference=>"reference"}}
+    pub(super) fn of(content:&Content)->Self {
+        match content.tuning.settle_full_every {REFERENCE_SETTLING=>Self::Reference,a2_sim::ACCELERATED_SETTLING.. =>Self::Accelerated,_=>Self::Production}
+    }
+    pub(super) const fn name(self)->&'static str {match self {Self::Production=>"production",Self::Reference=>"reference",Self::Accelerated=>"accelerated"}}
+    /// How a pack of the profile settles, where the profile alone says it.
+    const fn settling(self)->Option<u16> {match self {Self::Production=>None,Self::Reference=>Some(REFERENCE_SETTLING),Self::Accelerated=>Some(a2_sim::ACCELERATED_SETTLING)}}
 }
 impl std::str::FromStr for Profile {
     type Err=String;
     fn from_str(given:&str)->std::result::Result<Self,String> {
-        match given {"production"=>Ok(Self::Production),"reference"=>Ok(Self::Reference),_=>Err("a continuation's profile is production or reference".into())}
+        match given {"production"=>Ok(Self::Production),"reference"=>Ok(Self::Reference),"accelerated"=>Ok(Self::Accelerated),_=>Err("a continuation's profile is production, reference or accelerated".into())}
     }
 }
 
@@ -36,8 +40,8 @@ impl Fork {
     pub(super) fn apply(&self,world:&mut World)->Result<Settling> {
         let (saved,saved_full_every)=(Profile::of(&world.content),world.content.tuning.settle_full_every);
         if let Some(dir)=&self.tuning {graft_tuning(world,dir)?;}
-        if self.profile==Some(Profile::Reference)&&world.content.tuning.settle_full_every!=REFERENCE_SETTLING {
-            Arc::make_mut(&mut world.content).tuning.settle_full_every=REFERENCE_SETTLING;
+        if let Some(asked)=self.profile&&asked!=Profile::of(&world.content)&&let Some(every)=asked.settling() {
+            Arc::make_mut(&mut world.content).tuning.settle_full_every=every;
             world.content_fp=world.content.fingerprint();
         }
         let (profile,full_every)=(Profile::of(&world.content),world.content.tuning.settle_full_every);
@@ -63,7 +67,7 @@ mod tests {
     fn a_checkpoint_keeps_its_profile_unless_the_fork_is_explicit() {
         let shipped_every=test_support::content().tuning.settle_full_every;assert_ne!(shipped_every,REFERENCE_SETTLING);
         // Naming the profile a run has, or none, changes nothing of it.
-        for (every,profile) in [(shipped_every,Profile::Production),(REFERENCE_SETTLING,Profile::Reference)] {for named in [None,Some(profile)] {
+        for (every,profile) in [(shipped_every,Profile::Production),(REFERENCE_SETTLING,Profile::Reference),(a2_sim::ACCELERATED_SETTLING,Profile::Accelerated)] {for named in [None,Some(profile)] {
             let mut same=world(every);let before=same.hash();
             let settling=Fork {profile:named,..Fork::default()}.apply(&mut same).unwrap();
             assert_eq!((same.hash(),settling.profile,settling.full_every),(before,profile,every));
@@ -75,6 +79,9 @@ mod tests {
         let settling=Fork {profile:Some(Profile::Reference),explicit:true,..Fork::default()}.apply(&mut forked).unwrap();
         assert_eq!((settling.profile,settling.saved,forked.content.tuning.settle_full_every),(Profile::Reference,Profile::Production,REFERENCE_SETTLING));
         assert_eq!(forked.content_fp,forked.content.fingerprint());forked.validate_invariants().unwrap();
+        let mut cheap=world(REFERENCE_SETTLING);
+        let settling=Fork {profile:Some(Profile::Accelerated),explicit:true,..Fork::default()}.apply(&mut cheap).unwrap();
+        assert_eq!((settling.profile,settling.saved,settling.full_every),(Profile::Accelerated,Profile::Reference,a2_sim::ACCELERATED_SETTLING));
         // The shipped tuning would quietly make a reference run settle.
         let tuning=Some(shipped());
         let refused=Fork {tuning:tuning.clone(),..Fork::default()}.apply(&mut world(REFERENCE_SETTLING)).unwrap_err().to_string();
