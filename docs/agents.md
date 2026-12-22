@@ -462,10 +462,13 @@ at each wake, for a heuristic player (an external player gets only the daily rev
     and are credited their career's settled day for the minutes waited when they wake; by night
     they rest. A message, an attack or the due full decision wakes them to decide as below
   town day? only from `settle-full-every 1440`, the accelerated profile: a floor behind the front lives one day
-    in four in full and is settled for the others, 06:00 to 06:00. Then company, a level above the fields, the
+    in four in full and is settled for the others, midnight to midnight. Then company, a level above the fields, the
     last full decision and unread mail do not matter: mail is answered, the day's meal eaten and the wait gone on
-    with. Whoever is badly hurt, infected, broken in nerve, in a romance episode, planning the way up or outside
-    the town still decides as below
+    with. A promise falling due that asks only for being there, or for col or goods in hand, is kept by rule: they
+    go to a safe place one road away on the floor, or stay where it is to be, until its time is over; its own act
+    then happens as ever. A settled day credits the career's whole measured day over the hours from 06:00 to
+    21:00, its xp scaled by what a level costs by now. Whoever is badly hurt, infected, broken in nerve, in a
+    romance episode, planning the way up, outside the town or owing more than that still decides as below
   waiting on? only in the accelerated profile: someone whose wait was cut
     short by mail to them or their company answers it and waits out the rest. Whoever takes
     something on decides in full a minute later, unless what they joined has them wait

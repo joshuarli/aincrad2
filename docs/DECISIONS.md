@@ -1873,8 +1873,8 @@ people 0.83 to 0.68 ms a player-day, since the front floor holds most of the pop
 paired 500-person seeds hold deaths, clear days and careers. Its second form, in the accelerated profile alone (2026-12-22): a floor behind the front lives one day in four in
 full, together, and is settled for the others, with company and mail no longer keeping anyone back, while wounds,
 promises falling due, a way up, raids and boss goals still do. It halves a grown world's time and shifts levels,
-money and promises, so production does not take it ([PERF](PERF.md#town-days-2026-12-22)). Settling a town's
-promises among its people is the next form. *Reversed by* a census showing a smaller unit pays, or by the
+money and promises, so production does not take it ([PERF](PERF.md#town-days-2026-12-22)). Its third form (2026-12-22) keeps, by rule, a promise that asks only for being there, with the ordinary act and its ties when both are
+([PERF](PERF.md#promises-kept-by-rule-2026-12-22)): 0.46 of the reference over the checkpoint library. *Reversed by* a census showing a smaller unit pays, or by the
 screen.
 
 ### D218 — Put the battle expansion ahead of the speed work

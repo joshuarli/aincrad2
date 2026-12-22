@@ -686,7 +686,7 @@ So in an accelerated world each floor behind the front now lives one day in four
 is settled for the other three (`World::town_day`). On a settled day people answer mail, eat, rest and earn their career's
 measured day. Company, a level above the fields and unread mail no longer hold them back. These still do: a wound, an
 infection, a nerve break, a romance in progress, a way up to a higher floor, a raid, a boss goal, a promise falling due, and
-being outside the town. Production and reference take none of this and keep their hashes.
+being outside the town. Production and reference take none of this and keep their hashes. (Promises changed [later](#promises-kept-by-rule-2026-12-22).)
 
 | | Reference | Before | Town days |
 |---|---:|---:|---:|
@@ -729,6 +729,42 @@ people for a promise that is only proposed: slower (36.1 s over the library), as
 
 **What is left**, on `spread` day 40: the lived days 40 percent, promises falling due 16, the front 14, people outside 12.
 A settled day costs about a fourteenth of a lived one.
+
+### Promises kept by rule (2026-12-22)
+
+Counted by what kept people deciding on a settled day, the promises were nearly all of the kind that asks only for being there: a
+meeting, a party invitation or a meal, half of them not yet answered. Such a promise is now kept without a decision
+(`World::kept_by_rule`): the person goes to the place, if it is safe and one road away on their floor, or stays at it until its time is over.
+What the promise does when both are there, and what comes of not turning up, are the ordinary rules, so the deeds and ties stay each
+person's own. One that asks for goods or col they lack, or for more than being there, or that leads out of the town, is decided as before.
+Two faults came to light. An offer they said yes to and could not take up was accepted again each minute. And a settled day credited a
+career's measured day by the minutes of 24 hours though only the 15 waking ones were waited, at the xp of level 1 however high the level.
+
+| Checkpoint library, wall time, one core, mean of 2 | Reference | Town days | With promises by rule |
+|---|---:|---:|---:|
+| `town` 3, 7, 10 for 2 days | 6.06 s | 4.62 s | 4.00 s |
+| `spread` 20, 40 for 2 days | 13.66 s | 6.89 s | 4.77 s |
+| `front` 60 for a day | 6.89 s | 3.82 s | 3.51 s |
+| All | 26.61 s | 15.33 s (0.58) | **12.28 s (0.46)** |
+
+`spread` 40 is now at 0.28. On the four tuning worlds (500 people, 20 floors, seeds 11 to 14, days 20 to 28), against the reference,
+where the control is the mean of three near-equal arms and four worlds say little about small differences:
+
+| | Reference | Town days | With promises by rule |
+|---|---:|---:|---:|
+| Days left when floors fell, summed | 8.8 | 8.8 | 9.1 |
+| Raiders at musters | 133 | 126 | 129 |
+| Deaths | 49 | 45 | 47 |
+| Promises kept, whole run | 23,309 | 20,432 | 19,491 |
+| Friendships | 569 | 511 | 494 |
+| Levels gained | 437 | 364 | 396 |
+
+People still promise less, since they decide less, and have made fewer friends for it. Whether it predicts what a change does is for the
+seeds kept back, 301 to 308.
+
+**Tried and dropped.** One lived day in seven again, now that promises are cheap: no faster on those worlds (24.7 against 24.5 s a run) and levels
+fall to 368. A lived day from 06:00 to 06:00 in place of midnight to midnight, which the text above said and the code never did: 12 percent dearer, for the
+night that nobody has reason to live.
 
 ## The copy routine, qualified on its own (2026-12-22)
 

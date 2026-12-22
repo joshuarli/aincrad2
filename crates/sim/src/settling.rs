@@ -1,11 +1,11 @@
 //! The day of someone in town whom nothing reaches, passed without deciding it.
 use a2_base::{Permille,SimTime};
-use a2_base::ids::PlayerId;
+use a2_base::ids::{LocationId,PlayerId};
 use a2_base::time::MINUTES_PER_HOUR;
 use a2_content::runtime::GoalName;
 use a2_protocol::{Action,Proposal,Turn};
 use serde::{Deserialize,Serialize};
-use crate::state::CPhase;
+use crate::state::{CPhase,Commitment,Duty,OStatus};
 use crate::tuning_trace::{SkillLearningSource,TuningEvent};
 use crate::World;
 
@@ -29,6 +29,9 @@ pub struct Settling {
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
 enum TownDay {Lived,Settled}
 
+/// How a promise falling due is kept without thinking about it.
+enum Kept {Going(LocationId),There(SimTime)}
+
 impl World {
     /// Credits a settled stretch that has ended and, while the person may still be settled, passes
     /// their next stretch: a wait by day, a rest by night. None leaves the turn to be decided in full.
@@ -38,7 +41,7 @@ impl World {
         let town=self.town_day(player);
         let settled=self.settled_action(player,town).and_then(|action|{
             let by_day=matches!(action,Action::Wait {..});
-            let turn=if town.is_none()||self.players[player.index()].standing.inbox.is_empty() {Turn {acts:Vec::new(),action:action.clone()}} else {self.answered(player,action.clone())};
+            let turn=if town.is_none()||self.players[player.index()].standing.inbox.is_empty()||self.just_answered(player) {Turn {acts:Vec::new(),action:action.clone()}} else {self.answered(player,action.clone())};
             if town==Some(TownDay::Settled) {self.board(player);}
             self.apply(player,turn.clone()).action_failure.is_none().then(||{
                 if by_day&&turn.action==action {self.players[player.index()].settling.settled_since=Some(self.time);}
@@ -54,8 +57,8 @@ impl World {
         if self.content.tuning.settle_full_every<ACCELERATED {return None;}
         let floor=self.content.runtime.floor_of(self.players[player.index()].body.location);
         if floor>=self.front() {return None;}
-        // A day of the town goes from one morning to the next.
-        let day=self.time.0.checked_sub(MORNING)?/a2_base::time::MINUTES_PER_DAY;
+        // From midnight to midnight: a settled night runs on into the morning of a lived day, and whoever is up at the end of one goes to bed.
+        let day=self.time.day().checked_sub(1)?;
         Some(if (day+u32::from(floor)).is_multiple_of(TOWN_CYCLE) {TownDay::Lived} else {TownDay::Settled})
     }
     /// The first floor whose boss stands.
@@ -75,6 +78,10 @@ impl World {
         if self.players[player.index()].larder.ate_today {return;}
         let Some(fed)=self.content.fare.as_ref().map(|fare|fare.fed) else {return;};
         self.players[player.index()].larder.ate_today=true;self.apply_condition(player,fed,1);
+    }
+    /// Whether someone has just said yes to something and it could not be: they leave it rather than say so again each minute.
+    fn just_answered(&self,player:PlayerId)->bool {
+        self.players[player.index()].last_outcome.as_ref().is_some_and(|last|matches!(last.action,Action::Wait {minutes:1})&&last.minutes==1)
     }
     /// A turn that only answers what someone was sent and then goes on with `action`.
     fn answered(&mut self,player:PlayerId,action:Action)->Turn {
@@ -106,11 +113,38 @@ impl World {
         let mut until=self.time.0+ends;
         for id in &person.standing.commitments {
             let promise=self.standing.commitments.get(id.index()).expect("commitment ID is valid");
-            if matches!(promise.phase,CPhase::Open|CPhase::Proposed)&&!matches!(promise.proposal,Proposal::Membership) {until=until.min(promise.window.start.0.saturating_sub(WAKE_BEFORE_COMMITMENT));}
+            if !matches!(promise.phase,CPhase::Open|CPhase::Proposed)||matches!(promise.proposal,Proposal::Membership) {continue;}
+            let wakes=promise.window.start.0.saturating_sub(WAKE_BEFORE_COMMITMENT);
+            if !town||wakes>self.time.0 {until=until.min(wakes);continue;}
+            match self.kept_by_rule(player,&promise)? {
+                Kept::Going(to)=>return Some(Action::Travel {to}),
+                Kept::There(over)=>until=until.min(over.0.max(self.time.0+1)),
+            }
         }
         let minutes=until.saturating_sub(self.time.0).min(u32::from(self.content.tuning.max_episode_minutes));
+        if town&&minutes<MINUTES_PER_HOUR {return Some(Action::Wait {minutes:u16::try_from(minutes).expect("part of an hour fits")});}
         if night {(minutes>=MINUTES_PER_HOUR).then(||Action::Rest {hours:u8::try_from(minutes/MINUTES_PER_HOUR).expect("a night's rest fits")})}
         else {(minutes>=SHORTEST_WAIT).then(||Action::Wait {minutes:u16::try_from(minutes).expect("a day's wait fits")})}
+    }
+
+    /// What a promise falling due asks of someone on a settled day, when being there is all that is left for them to do:
+    /// to go to the place, one road away and safe, or to stay at it until the time is over. None when it asks for more.
+    fn kept_by_rule(&self,player:PlayerId,promise:&Commitment)->Option<Kept> {
+        let here=self.players[player.index()].body.location;
+        if promise.phase==CPhase::Proposed {return Some(Kept::There(promise.window.end));}
+        if crate::relationships::romantic(&promise.proposal)||!promise.obligations.iter().filter(|duty|duty.who==player&&duty.status==OStatus::Pending).all(|duty|match &duty.duty {
+            Duty::BePresent=>true,
+            Duty::Pay(due)=>self.players[player.index()].wallet>=*due,
+            Duty::Give(bundle)=>self.validate_bundle(player,&self.order_goods(promise,player,bundle)).is_ok(),
+            _=>false,
+        }) {return None;}
+        match promise.location {
+            Some(at) if at!=here=>{
+                let place=&self.content.locations[at.index()];
+                (place.safe&&self.content.runtime.floor_of(at)==self.content.runtime.floor_of(here)&&self.edge_between(here,at).is_some_and(|road|!road.hidden)).then_some(Kept::Going(at))
+            },
+            _=>Some(Kept::There(promise.window.end)),
+        }
     }
 
     /// Takes up a wait that mail to someone of the company cut short, for as long as it had to run, once whoever got
@@ -138,8 +172,13 @@ impl World {
         let person=&self.players[player.index()];
         let Some(career)=person.mind.career else {return;};
         let Some(rates)=self.content.careers[career.index()].settled.clone() else {return;};
-        let share=|per_day:u16|u32::try_from(a2_base::fixed::mul_div(i64::from(per_day),i64::from(minutes),i64::from(a2_base::time::MINUTES_PER_DAY))).expect("a settled credit fits");
-        let (xp,col,skill)=(share(rates.xp),share(rates.col),share(rates.skill));
+        // A settled town's day is credited whole over its waking hours, and what it taught at what a level costs by now.
+        let town=self.content.tuning.settle_full_every>=ACCELERATED&&self.content.runtime.floor_of(person.body.location)<self.front();
+        let (day,level)=if town {(EVENING-MORNING,person.body.level)} else {(a2_base::time::MINUTES_PER_DAY,1)};
+        let share=|per_day:u16|u32::try_from(a2_base::fixed::mul_div(i64::from(per_day),i64::from(minutes),i64::from(day))).expect("a settled credit fits");
+        let cost=|level:u8|i64::from(self.content.tuning.xp_to_next(level));
+        let xp=u32::try_from(a2_base::fixed::mul_div(i64::from(share(rates.xp)),cost(level),cost(1).max(1))).expect("a settled credit fits");
+        let (col,skill)=(share(rates.col),share(rates.skill));
         if xp>0 {self.gain_xp(player,xp);}
         if col>0 {
             let wallet=&mut self.players[player.index()].wallet;*wallet=wallet.checked_add(col).expect("wallet fits");
@@ -279,7 +318,7 @@ mod tests {
         world.validate_invariants().unwrap();
     }
 
-    /// An accelerated world whose front is floor 2, with everyone in the town of floor 1 at noon of `day`.
+    /// An accelerated world whose front is floor 2, with everyone in the town of floor 1 at noon of `day`, the first of them 1.
     fn town_behind_the_front(day:u32)->World {
         use a2_base::ids::BossId;
         let mut content=crate::tests::fixture();
@@ -292,19 +331,23 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
         world.bosses[0].fallen=Some((world.time,PlayerId(1)));
         world.queue.clear();world.decision_queue.clear();
-        world.time=SimTime(day*a2_base::time::MINUTES_PER_DAY+12*MINUTES_PER_HOUR);
+        world.time=SimTime(day*a2_base::time::MINUTES_PER_DAY+12*MINUTES_PER_HOUR-a2_base::time::T0_MINUTE_OF_DAY);
         for person in &mut world.players {person.mind.career=Some(CareerId(0));person.activity=None;}
         world
     }
 
     #[test]
     fn a_town_behind_the_front_lives_one_day_in_four_and_is_settled_for_the_rest() {
-        let settled:Vec<bool>=(0..8).map(|day|town_behind_the_front(day).settle(PlayerId(0)).is_some()).collect();
+        let settled:Vec<bool>=(1..9).map(|day|town_behind_the_front(day).settle(PlayerId(0)).is_some()).collect();
         assert_eq!(settled,[true,true,true,false,true,true,true,false]);
-        let mut production=town_behind_the_front(0);std::sync::Arc::make_mut(&mut production.content).tuning.settle_full_every=480;
+        for (hours,lived) in [(11,false),(12,true),(35,true),(36,false)] {
+            let mut world=town_behind_the_front(3);world.time=SimTime(world.time.0+hours*MINUTES_PER_HOUR);
+            assert_eq!(world.town_day(PlayerId(0)),Some(if lived {TownDay::Lived} else {TownDay::Settled}),"{hours} hours after noon");
+        }
+        let mut production=town_behind_the_front(1);std::sync::Arc::make_mut(&mut production.content).tuning.settle_full_every=480;
         assert_eq!(production.settle(PlayerId(0)),None,"only an accelerated world settles towns");
         // Neither having outgrown the fields, nor company, nor a long time since the last full decision is a reason to live the day.
-        let mut world=town_behind_the_front(0);world.players[0].body.level=40;world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        let mut world=town_behind_the_front(1);world.players[0].body.level=40;world.join_party(PlayerId(0),PlayerId(1)).unwrap();
         assert_eq!(world.settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Wait {minutes:u16::try_from((EVENING-12*MINUTES_PER_HOUR).min(u32::from(world.content.tuning.max_episode_minutes))).unwrap()}));
         assert!(world.settle(PlayerId(1)).is_some(),"and so does whoever is with them");
     }
@@ -317,6 +360,67 @@ mod tests {
             ("a broken nerve",|world|world.players[0].nerve.course.collapse_until=world.time.day()+1),
             ("no settled day",|world|std::sync::Arc::make_mut(&mut world.content).careers[0].settled=None),
         ];
-        for (why,change) in reasons {let mut world=town_behind_the_front(0);change(&mut world);assert_eq!(world.settle(PlayerId(0)),None,"{why}");}
+        for (why,change) in reasons {let mut world=town_behind_the_front(1);change(&mut world);assert_eq!(world.settle(PlayerId(0)),None,"{why}");}
+    }
+
+    /// Someone of a settled town with an accepted promise to meet at `at` whose time has come.
+    fn due_to_meet(at:LocationId,safe:bool)->World {
+        let mut world=town_behind_the_front(1);
+        std::sync::Arc::make_mut(&mut world.content).locations[1].safe=safe;
+        let window=a2_protocol::Window {start:world.time,end:SimTime(world.time.0+90)};
+        world.propose(PlayerId(1),PlayerId(0),Proposal::Meet {at,window},None).unwrap();
+        // The other is out when it is agreed, or it would be kept at once.
+        world.players[1].body.location=LocationId(1);
+        let message=*world.players[0].standing.inbox.last().unwrap();world.reply(PlayerId(0),message,true).unwrap();
+        world.queue.clear();world.decision_queue.clear();
+        for person in &mut world.players {person.activity=None;}
+        world
+    }
+
+    #[test]
+    fn a_promise_to_be_somewhere_is_kept_on_a_settled_day_without_deciding() {
+        assert_eq!(due_to_meet(LocationId(0),true).settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Wait {minutes:90}),"they are there and wait for the other until it is over");
+        assert_eq!(due_to_meet(LocationId(1),true).settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Travel {to:LocationId(1)}),"they go where they said they would be");
+        assert_eq!(due_to_meet(LocationId(1),false).settle(PlayerId(0)),None,"a way out of the town is decided");
+    }
+
+    #[test]
+    fn a_promise_that_asks_for_more_than_being_there_is_decided() {
+        let mut world=due_to_meet(LocationId(0),true);
+        let id=*world.players[0].standing.commitments.last().unwrap();
+        world.standing.commitments.get_mut(id.index()).unwrap().obligations.push(crate::state::Obligation {who:PlayerId(0),duty:Duty::Pay(u32::MAX),status:OStatus::Pending});
+        assert_eq!(world.settle(PlayerId(0)),None);
+    }
+
+    #[test]
+    fn a_yes_that_could_not_be_is_not_said_again_each_minute() {
+        let mut world=town_behind_the_front(1);
+        let window=a2_protocol::Window {start:SimTime(world.time.0+300),end:SimTime(world.time.0+400)};
+        world.propose(PlayerId(1),PlayerId(0),Proposal::Meet {at:LocationId(0),window},None).unwrap();
+        world.queue.clear();for person in &mut world.players {person.activity=None;}
+        world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:1}});
+        world.time=SimTime(world.time.0+1);world.complete_episode(PlayerId(0));
+        let turn=world.settle(PlayerId(0)).unwrap();
+        assert!(turn.acts.is_empty()&&!world.players[0].standing.inbox.is_empty());
+        assert!(matches!(turn.action,Action::Wait {minutes} if minutes>1));
+    }
+
+    #[test]
+    fn a_settled_town_day_is_credited_whole_by_evening_at_what_a_level_costs() {
+        for level in [1,5] {
+            let mut world=town_behind_the_front(1);
+            std::sync::Arc::make_mut(&mut world.content).careers[0].settled=Some(SettledDay {xp:40,col:30,skill:0,at_the_front:false});
+            world.players[0].body.level=level;world.players[0].body.xp=0;let wallet=world.players[0].wallet;
+            let tuning=&world.content.tuning;let gain=40*tuning.xp_to_next(level)/tuning.xp_to_next(1);
+            world.credit_settled(PlayerId(0),EVENING-MORNING);
+            assert_eq!((world.players[0].body.xp,world.players[0].wallet),(gain,wallet+30),"level {level}");
+        }
+    }
+
+    #[test]
+    fn the_last_minutes_of_a_settled_day_are_waited_out() {
+        let mut world=town_behind_the_front(1);
+        world.time=SimTime(world.time.0+EVENING-12*MINUTES_PER_HOUR-10);
+        assert_eq!(world.settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Wait {minutes:10}));
     }
 }
