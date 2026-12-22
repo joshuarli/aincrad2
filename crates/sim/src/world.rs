@@ -262,7 +262,7 @@ impl World {
         let name=authored.map_or(generated_name,|member|member.handle);
         let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
         self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-            policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:self.content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),impressions:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),settling:Default::default(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
+            policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:self.content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Default::default(),incidents:Default::default(),impressions:Vec::new(),relations:Default::default(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content).into(),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),settling:Default::default(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
         self.goal_events.push([None;3]);self.career_events.push(None);
         self.standing.commitments.size_decoded_cache(self.players.len());
         let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -290,6 +290,13 @@ impl World {
     pub fn seal_chronicle_older_than(&mut self,days:u32)->Result<(),String> {
         if days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
         self.chronicle_keeping=ChronicleKeeping::Seal {days};Ok(())
+    }
+    /// Puts to sleep what the dead knew, felt, did and saw. Whoever still asks for any of it wakes it, until the next day.
+    pub fn rest_the_dead(&mut self) {
+        let pages=self.chronicle.pages().clone();
+        for person in self.players.iter_mut().filter(|person|!person.is_alive()) {
+            person.beliefs.sleep(&pages);person.incidents.sleep(&pages);person.relations.sleep(&pages);person.map.sleep(&pages);
+        }
     }
     pub fn seal_chronicle_when_due(&mut self) {
         let ChronicleKeeping::Seal {days:window}=self.chronicle_keeping else {return;};
@@ -740,6 +747,7 @@ impl World {
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.seal_chronicle_when_due();
+        self.rest_the_dead();
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
         self.crime_day();
@@ -771,11 +779,11 @@ impl World {
         self.players[id.index()].last_review_day=day;self.mark_day(id);self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
         let fame_before=self.held_fame(id);
         let p=&mut self.players[id.index()];p.wealth_history.rotate_left(1);p.wealth_history[6]=p.wallet;
-        for belief in &mut p.beliefs {let decay=if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed) {self.content.deeds[belief.key.b as usize].decay_per_day} else {self.content.facts[belief.key.kind.index()].decay_per_day};belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
+        for belief in p.beliefs.iter_mut() {let decay=if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed) {self.content.deeds[belief.key.b as usize].decay_per_day} else {self.content.facts[belief.key.kind.index()].decay_per_day};belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
         let assumptions=p.mind.intention.as_ref().map(|i|&i.assumptions);
         p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||assumptions.is_some_and(|assumptions|assumptions.iter().any(|a|FactKey::from(&a.fact)==b.key))||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
         let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).and_then(|id|p.traits.get(&id)).copied().unwrap_or(Permille::ZERO);
-        for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
+        for relation in p.relations.iter_mut() {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
         self.update_held_fame(id,fame_before);
 
     }
@@ -896,8 +904,9 @@ impl World {
                 || grounds.iter().any(|ground|ground.location.index()>=self.content.locations.len() || ground.day>self.time.day()) {
                 return Err("invalid subjective training-ground memory".into());
             }
-            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
-            person.incidents.validate(self.content.incidents.len())?;
+            if person.beliefs.awake().into_iter().flatten().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
+            // What sleeps was valid when it was last awake, and has not changed.
+            if let Some(incidents)=person.incidents.awake() {incidents.validate(self.content.incidents.len())?;}
             if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
             a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
             let presumed_limit=usize::from(self.content.tuning.presumed_limit);
@@ -1080,6 +1089,29 @@ pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";le
 
 #[cfg(test)]
 mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn a_world_hashes_as_the_bytes_of_its_snapshot(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.hash(),*blake3::hash(&w.snapshot()).as_bytes());let wide:Vec<(u64,String)>=(0..40_000u64).map(|i|(i.wrapping_mul(0x9e37_79b9_7f4a_7c15),"x".repeat(usize::try_from(i%7).unwrap()))).collect();let bytes=postcard::to_allocvec(&wide).unwrap();assert!(bytes.len()>3*SNAPSHOT_HASH_CHUNK,"the bytes span several chunks");assert_eq!(postcard::serialize_with_flavor::<_,_,_>(&wide,SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::new()}).unwrap(),blake3::hash(&bytes));}#[test]fn a_snapshot_is_as_long_as_counted(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));assert_eq!(w.snapshot_len(),w.snapshot().len());assert_eq!(encoded_len(&w.chronicle),postcard::to_allocvec(&w.chronicle).unwrap().len());}#[test]fn pending_wakes_answer_as_the_queue_does(){let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");let (c,battle)=(a2_cardinal::compile(&directory).unwrap(),a2_cardinal::battle::compile_battle(&directory).unwrap());let mut w=World::new(&c,&battle,9);assert!(!w.players.is_empty());for day in 1..=3u32 {w.run_until(SimTime(day*1440));assert_eq!(w.pending_wakes.tracked,w.queue.len());for person in &w.players {let generation=person.wake_gen;let walked=w.queue.iter().any(|((at,_),event)|*at>=w.time&&matches!(event,EventKind::Wake {player,generation:held} if *player==person.id&&*held==generation));assert_eq!(w.wake_pending(person.id,generation),walked);}}let restored=World::restore(&c,&battle,&w.snapshot()).unwrap();assert_eq!(restored.pending_wakes.tracked,restored.queue.len());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+
+#[cfg(test)]
+mod rest_tests {
+    use super::*;
+    use crate::state::{Belief,FactKey,Life,Source};
+
+    #[test]
+    fn the_dead_rest_until_somebody_asks_and_the_world_is_the_same() {
+        let content=crate::tests::fixture();
+        let mut world=World::new(&content,&BattlePack::default(),3);
+        for person in &mut world.players {for a in 0..64 {
+            person.beliefs.push(Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        }}
+        world.players[0].life=Life::Dead {at:world.time,event:EventId(0)};
+        let (hash,held)=(world.hash(),crate::memory::state_allocation_bound(&world));
+        world.rest_the_dead();
+        assert!(world.players[0].beliefs.is_asleep()&&!world.players[1].beliefs.is_asleep(),"only the dead");
+        assert!(crate::memory::state_allocation_bound(&world)<held);
+        assert_eq!(world.hash(),hash);
+        assert!(world.players[0].beliefs.is_asleep(),"neither the count nor the hash wakes them");
+        assert_eq!((world.players[0].beliefs[63].key.a,world.hash()),(63,hash));
+    }
+}
 
 #[cfg(test)]
 mod replay_pack_identity_tests {

@@ -306,7 +306,7 @@ mod tests {
         let mut world=world();let boss=world.content.bosses.iter().find(|boss|!boss.field&&!world.content.is_retired(boss.id)).unwrap().clone();
         let floor=world.content.runtime.floor_of(boss.location);
         let start=world.content.locations.iter().find(|location|world.content.runtime.floor_of(location.id)==floor&&location.id!=boss.location).unwrap().id;
-        for player in &mut world.players {player.body.level=u8::try_from(boss.raid_min_level).unwrap();player.body.location=start;player.map=a2_sim::map::Map::default();player.beliefs.clear();}
+        for player in &mut world.players {player.body.level=u8::try_from(boss.raid_min_level).unwrap();player.body.location=start;player.map=a2_sim::map::Map::default().into();player.beliefs.clear();}
         world.locations[boss.location.index()].discovered=true;
         let recorder=Recorder::new(&world);let report=recorder.report();
         let row=report["bosses"].as_array().unwrap().iter().find(|row|row["boss_id"]==json!(boss.id)).unwrap();
@@ -318,7 +318,7 @@ mod tests {
         let mut world=world();let boss=world.content.bosses[world.content.floors[0].boss.unwrap().index()].clone();
         // Level 1 is the least a person has, and below what the lord asks.
         assert!(boss.raid_min_level>1);
-        for player in &mut world.players {player.body.level=1;player.map=a2_sim::map::Map::default();player.beliefs.clear();}
+        for player in &mut world.players {player.body.level=1;player.map=a2_sim::map::Map::default().into();player.beliefs.clear();}
         world.players[0].body.location=boss.location;
         for index in [1,2,3] {world.players[index].body.level=u8::try_from(boss.raid_min_level).unwrap();}
         world.players[3].life=a2_sim::Life::Dead {at:SimTime::ZERO,event:EventId(0)};

@@ -331,7 +331,7 @@ mod tests {
     fn marker_knowledge_hidden_place_knowledge_is_subjective_and_confident() {
         let mut world=World::new(crate::test_support::content(),&a2_battle::BattlePack::default(),1);
         let place=world.content.locations.iter().find(|place|place.hidden&&!world.content.is_retired(place.id)).unwrap().id;
-        let player=PlayerId(0);world.players[0].map=a2_sim::map::Map::default();world.players[0].beliefs.clear();world.locations[place.index()].discovered=true;
+        let player=PlayerId(0);world.players[0].map=a2_sim::map::Map::default().into();world.players[0].beliefs.clear();world.locations[place.index()].discovered=true;
         assert!(!knows_place(&world,player,place),"global discovery does not give an actor knowledge");
         let kind=world.content.runtime.fact(FactName::LocationExists).unwrap();let threshold=world.content.tuning.assumption_confidence;
         world.players[0].beliefs.push(a2_sim::Belief {learned_event:None,evidence:Default::default(),key:a2_sim::FactKey {kind,a:u32::from(place.0),b:0},value:1,

@@ -101,7 +101,7 @@ fn mapped_guild_knowledge()->(World,Vec<FactRef>) {
         let mut definition=content.facts[0].clone();definition.id=FactKindId(content.facts.len() as u16);definition.name=name.into();definition.args=args;definition.value=value;content.facts.push(definition);
     }
     content.resolve_runtime().unwrap();
-    world.players[1].map=crate::map::Map::new(&world.content);
+    world.players[1].map=crate::map::Map::new(&world.content).into();
     let facts=vec![FactRef {kind:FactKindId(1),a:1,b:0},FactRef {kind:FactKindId(2),a:0,b:1}];
     assert!(world.players[0].beliefs.is_empty());
     assert!(facts.iter().all(|fact|world.knowledge_of(PlayerId(0),&crate::state::FactKey::from(fact)).is_some()));

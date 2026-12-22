@@ -98,7 +98,7 @@ fn paired_hidden_worlds_preserve_observation_and_decision_after_restore() {
         let mut world=World::new_shared(std::sync::Arc::new(content),base.battle.clone(),71);
         for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
         let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
-        world.players[1].beliefs=vec![crate::state::Belief {learned_event:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:0,b:0},value:rumor,confidence:a2_base::Permille::ONE,source:crate::state::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false}];
+        world.players[1].beliefs=vec![crate::state::Belief {learned_event:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:0,b:0},value:rumor,confidence:a2_base::Permille::ONE,source:crate::state::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false}].into();
         world
     };
     let worlds=[make_world(0,700),make_world(1,-700)];

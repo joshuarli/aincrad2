@@ -835,7 +835,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let (start,smith)=(saved.content.population.start,saved.content.careers[0].id);
     // The second player knows the first: what they do, where they were last seen, and that they are dead.
     saved.world.players[1].relations=vec![a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
-        seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}];
+        seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}].into();
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
     // Of the people they know, the ones they know best are named once; where they were seen and the map of where they have stood are no part of the sheet.

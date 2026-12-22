@@ -1397,8 +1397,8 @@ impl World {
                 // An order of something gathered is met by as good as was asked, or better.
                 let (give,want)=(&self.order_goods(&c,c.created_by,give),&self.order_goods(&c,c.recipient,want));
                 if self.validate_bundle(c.created_by,give).is_err()||self.validate_bundle(c.recipient,want).is_err()||!self.bundle_fits(c.recipient,give,Some(want))||!self.bundle_fits(c.created_by,want,Some(give))||!self.cooked_hand_over_ok(c.created_by,c.recipient,give)||!self.cooked_hand_over_ok(c.recipient,c.created_by,want){return;}
-                let offered=if give.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.created_by.index()].beliefs.clone()} else {Vec::new()};
-                let requested=if want.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.recipient.index()].beliefs.clone()} else {Vec::new()};
+                let offered=if give.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.created_by.index()].beliefs.to_vec()} else {Vec::new()};
+                let requested=if want.goods.iter().any(|g|matches!(g,Good::Fact {..})) {self.players[c.recipient.index()].beliefs.to_vec()} else {Vec::new()};
                 let (gave,wanted)=(self.debit_bundle(c.created_by,give),self.debit_bundle(c.recipient,want));
                 self.credit_bundle(c.created_by,c.recipient,give,&offered,&gave,id);self.credit_bundle(c.recipient,c.created_by,want,&requested,&wanted,id);
                 for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}
@@ -2676,7 +2676,7 @@ mod tests {
     #[test]
     fn full_belief_set_evicts_before_inserting_without_spare_capacity_growth() {
         let mut content=fixture().content.as_ref().clone();content.population.count=33;content.names=(0..33).map(|id|format!("Player {id}")).collect();content.tuning.belief_limit=128;
-        let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.players[0].beliefs=Vec::with_capacity(128);
+        let mut w=World::new(&content,&a2_battle::BattlePack::default(),1);w.players[0].beliefs=Vec::with_capacity(128).into();
         for key in 0..128 {let mut known=belief(1,1000,Source::Observed);known.key=FactKey {kind:FactKindId(1),a:key/4,b:key%4};w.learn(PlayerId(0),known);}
         let retained=w.players[0].beliefs.clone();let propagation=w.propagation.len();let events=w.chronicle.len();
         let mut weakest=belief(1,1,Source::Told(PlayerId(1)));weakest.key=FactKey {kind:FactKindId(1),a:32,b:0};w.learn(PlayerId(0),weakest);
@@ -2727,7 +2727,7 @@ mod tests {
             let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).facts[1].cap=3;
             let known=|kind,a,b,confidence|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
             let before=known(0,0,0,1);let after=known(2,0,0,1);
-            w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
+            w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()].into();
             w.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
             let mut incoming=known(1,2,2,confidence);incoming.evidence=StoredEvidence::seen(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});
@@ -2754,10 +2754,10 @@ mod tests {
                     (u64::from(b.confidence.get())*u64::from(w.content.facts[b.key.kind.index()].news.get())*freshness,b.learned,b.key)
                 }).map(|(index,_)|index).unwrap();retained.remove(victim);
             }
-            retained
+            retained.into_inner()
         }
         for (cap,confidence,pin_incoming,pin_held,friend) in [(3,1000,false,false,None),(3,1,false,false,None),(1,1000,false,true,Some(PlayerId(1))),(1,1,true,false,Some(PlayerId(1))),(1,1,true,true,Some(PlayerId(1))),(4,1000,true,true,Some(PlayerId(1)))] {
-            let mut w=fixture();w.players[0].beliefs=Vec::with_capacity(4);std::sync::Arc::make_mut(&mut w.content).tuning.belief_limit=4;std::sync::Arc::make_mut(&mut w.content).facts[1].cap=cap;
+            let mut w=fixture();w.players[0].beliefs=Vec::with_capacity(4).into();std::sync::Arc::make_mut(&mut w.content).tuning.belief_limit=4;std::sync::Arc::make_mut(&mut w.content).facts[1].cap=cap;
             for subject in 0..3 {let mut held=belief(1,100*(subject as i32+1),Source::Observed);held.key=FactKey {kind:FactKindId(1),a:subject,b:0};w.players[0].beliefs.push(held);}
             w.players[0].beliefs.push(belief(1,400,Source::Observed));w.players[0].beliefs.sort_by_key(|b|b.key);
             let mut incoming=belief(1,confidence,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:2,b:1};
@@ -3664,7 +3664,7 @@ mod tests {
     fn paid_knowledge_sales_count_transactions_not_gifts_assets_or_failed_attempts_and_reset_by_week() {
         let mut w=fixture();let key=FactKey {kind:FactKindId(0),a:0,b:0};let second=FactKey {kind:FactKindId(0),a:1,b:0};let mut known=belief(3,1000,Source::Observed);known.key=second;w.learn(PlayerId(0),known);
         let fact=Good::Fact {fact:key.into()};exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone()]},Bundle {goods:Vec::new()});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="fact-sold"));
-        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1, weapon_type: None, armor_slot:None});w.ledger.items.push(Default::default());let gifted=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Item {item:gifted}]},Bundle {goods:vec![Good::Col {amount:0}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="guide-sold"));let guide=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);w.items[guide.index()].facts=w.players[0].beliefs.clone();
+        std::sync::Arc::make_mut(&mut w.content).items.push(ItemKindDef {id:ItemKindId(2),name:"Guide".into(),kind:ItemKind::Guide, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1, weapon_type: None, armor_slot:None});w.ledger.items.push(Default::default());let gifted=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);exchange_at_next_minute(&mut w,Bundle {goods:vec![Good::Item {item:gifted}]},Bundle {goods:vec![Good::Col {amount:0}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);assert!(!w.chronicle.iter().any(|e|w.content.chronicle_kinds[e.kind.index()].name=="guide-sold"));let guide=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);w.items[guide.index()].facts=w.players[0].beliefs.to_vec();
         exchange_at_next_minute(&mut w,Bundle {goods:vec![fact.clone(),Good::Fact {fact:second.into()},Good::Item {item:guide}]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);assert_eq!(w.observe(PlayerId(1)).me.knowledge_sales_this_week,0);assert_eq!(w.items[guide.index()].owner,ItemOwner::Player(PlayerId(1)));
         let start=w.time.plus_minutes(1);w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![fact.clone()]},want:Bundle {goods:vec![Good::Col {amount:20}]},at:LocationId(0),window:Window {start,end:start.plus_minutes(30)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let wallet=w.players[1].wallet;w.players[1].wallet=0;w.money_sinks+=u64::from(wallet);w.time=start;w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);w.players[1].wallet=wallet;w.money_sinks-=u64::from(wallet);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);w.settle_commitments(PlayerId(0));assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,2);
         w.time=SimTime(7*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,0);exchange_at_next_minute(&mut w,Bundle {goods:vec![fact]},Bundle {goods:vec![Good::Col {amount:10}]});assert_eq!(w.observe(PlayerId(0)).me.knowledge_sales_this_week,1);

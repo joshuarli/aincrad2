@@ -900,8 +900,8 @@ mod tests {
         let mut unseen=content.locations[1].clone();unseen.id=LocationId(2);unseen.name="Unseen".into();content.locations.push(unseen);
         content.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
-        world.players[0].map=crate::map::Map::default();world.players[0].map.stand_in(LocationId(0));
-        world.players[0].beliefs=vec![crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}];
+        world.players[0].map=crate::map::Map::default().into();world.players[0].map.stand_in(LocationId(0));
+        world.players[0].beliefs=vec![crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}].into();
         for from in 0..3 {for to in 0..3 {
             let expected=if from==to {Some(0)}else if from<2&&to<2 {Some(20)}else{None};
             assert_eq!(world.believed_travel(PlayerId(0),LocationId(from),LocationId(to)),expected);

@@ -610,7 +610,7 @@ fn bar_with_a_regular(regular: bool) -> (World, PlayerId, PlayerId, ItemKindId) 
     world.players[P.index()].slots[1] = Some(mixing);
     world.players[P.index()].proficiency.insert(mixing, a2_base::Permille::new(200));
     world.players[P.index()].beliefs.clear();
-    world.players[P.index()].map = crate::map::Map::new(&world.content);
+    world.players[P.index()].map = crate::map::Map::new(&world.content).into();
     let ale = kind(&world.content, "Small Beer");
     give(&mut world, P, "Small Beer", 3, 6);
     act(&mut world, P, Act::OpenCounter { kind: CounterKind::Bar, menu: menu(ale, 3) }).unwrap();

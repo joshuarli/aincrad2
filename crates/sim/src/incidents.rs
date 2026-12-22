@@ -302,7 +302,7 @@ mod tests {
         let held=seen(&mut world,teller,"stole",PlayerId(3),Some(PlayerId(4)));
         // A fact the teller is as sure of, said in the same breath.
         let danger=crate::state::FactKey {kind:world.content.runtime.fact(FactName::ZoneDanger).unwrap(),a:u32::from(world.content.locations.iter().find(|place|!place.safe).unwrap().id.0),b:0};
-        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,evidence:Default::default(),key:danger,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}];
+        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,evidence:Default::default(),key:danger,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}].into();
         let report=world.apply(teller,Turn {acts:vec![Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:danger.into(),value:None}],incidents:vec![as_held(&held)],via:None}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
         let told=world.players[hearer.index()].incidents.get(held.key()).expect("the hearer holds what they were told").clone();

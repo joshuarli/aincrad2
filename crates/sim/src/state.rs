@@ -7,7 +7,7 @@ use a2_protocol::{Action, Failure, Policy, Proposal, Turn};
 use serde::ser::SerializeSeq;
 use serde::{Deserialize, Serialize};
 pub use a2_model::state::*;
-use a2_model::pages::{Page,Pages};
+use a2_model::pages::{Dormant,Page,Pages};
 pub use crate::fighting::FightingCarry;
 pub use crate::social::{CommitmentHistory, CommitmentStore, Standing};
 
@@ -107,15 +107,15 @@ pub struct Player {
     pub knowledge_sales:KnowledgeSales,
     pub renown:crate::renown::Renown,
     pub romance:crate::relationships::Romance,
-    pub beliefs:Vec<Belief>,
+    pub beliefs:Dormant<Vec<Belief>>,
     /// The particular acts they hold of people, in key order.
-    pub incidents:a2_model::incident::IncidentStore,
+    pub incidents:Dormant<a2_model::incident::IncidentStore>,
     /// What those incidents add up to, kept as they were last read: ascending by whom each
     /// impression is of and then by impression. It is read again whenever the incidents or the day change.
     pub impressions:Vec<a2_protocol::Impression>,
-    pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
+    pub relations:Dormant<Vec<Relationship>>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
-    pub map:crate::map::Map,
+    pub map:Dormant<crate::map::Map>,
     pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,
     pub episode_damage:u32, pub episode_remedies:u16,
     pub whimsy:a2_model::whimsy::Whimsy,

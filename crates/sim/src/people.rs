@@ -19,7 +19,7 @@ impl World {
         // The list is taken out while the people on it are looked at, and put back as it was.
         let mut relations=std::mem::take(&mut self.players[player.index()].relations);
         let mut losses=Vec::new();
-        for edge in &mut relations {
+        for edge in relations.iter_mut() {
             let other=&self.players[edge.to.index()];
             if !other.is_alive() {if monument&&!edge.dead {edge.dead=true;losses.push(edge.to);}} else if other.body.location==location {edge.seen=seen;}
         }
@@ -69,7 +69,7 @@ impl World {
         }
         // Both lists ascend by whom they are of, so those on both are met in one pass.
         let mut theirs=to.relations.iter().map(|edge|edge.to).peekable();
-        for edge in &from.relations {
+        for edge in from.relations.iter() {
             while theirs.next_if(|known|*known<edge.to).is_some() {}
             if theirs.peek()!=Some(&edge.to)||edge.to==hearer {continue;}
             let told=if deaths_only {News {about:edge.to,seen:None,dead:edge.dead,occupation:None}} else {News {about:edge.to,seen:edge.seen,dead:edge.dead,occupation:edge.occupation}};

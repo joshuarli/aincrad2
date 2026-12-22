@@ -170,7 +170,7 @@ mod tests {
         let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
         let memories=[30,-200,-80].map(|magnitude|crate::state::Memory {kind:MemoryKindId(0),event:world.record(crate::receipt::Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0)),day:0,magnitude,commitment:None}).to_vec();
         let grudge=memories[1].event;
-        world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}].into();
         world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
         // The slot is the reason; what the slot held when the theft was done is the cause.
         assert_eq!(event_of(&world,"stole").reasons,vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:1},weight:-200},Reason {reference:ReasonRef::Event(grudge),weight:-200}]);
@@ -211,7 +211,7 @@ mod tests {
         let mut world=world();
         let vain=world.content.runtime.trait_kind(Vain).unwrap();world.players[0].sheet.hold(vain,1);
         let memories=[30,-80,-200,-80].map(|magnitude|crate::state::Memory {kind:MemoryKindId(0),event:EventId(0),day:0,magnitude,commitment:None}).to_vec();
-        world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}].into();
         let reasons=world.challenge_evidence(PlayerId(0),PlayerId(1));
         assert_eq!(reasons,vec![Reason {reference:ReasonRef::Trait(vain),weight:1000},Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:2},weight:-200}]);
         assert!(world.challenge_evidence(PlayerId(1),PlayerId(0)).is_empty());

@@ -621,14 +621,21 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
   checkpoint are the same bytes, and CPU is 77.9 s for 76.2, one run each. Most of what is left at that size does not grow: about 90 MB
   is there before the first day (the program, the packs, the codex).
 
+- **What the dead knew, asleep.** 302 of these 1,000 are dead and kept 42 KB each of beliefs, incidents, ties and places seen.
+  Taking those away for a day showed that nothing reads the beliefs or the places, and next to nothing the rest. They are now
+  packed when the day turns (`World::rest_the_dead`) and opened again by whoever does ask, so no reader has to know
+  (`a2_model::pages::Dormant`). The world falls from 102 to 91.8 MB, the next days of `town` 3 and 10, `spread` 20 and 40 and `front` 60
+  keep their hashes, and CPU is the same: medians 6.60 s against 6.76 on `spread` 20 for 2 days (6 pairs), 11.44 against 11.38
+  on `front` 60 (3 pairs).
+
 **A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
-60 holds 95 KB and 28 more of sealed chronicle, and no 10,000-person world has been measured since, so this is a plan and not a
+60 held 95 KB and 28 more of sealed chronicle before those last two changes, and no 10,000-person world has been measured since, so this is a plan and not a
 result:
 
 | KB a person | Day 60, 1,000 people | Budget | What it takes |
 |---|---:|---:|---|
-| Beliefs | 19.6 | 10 | 14 KB is the 64 bytes of each of 225. Three people in ten are dead and nobody asks for theirs: seal those, then those not read in a week |
-| Relationships, memories, what others are presumed to know | 16.2 | 6 | 62 ties, each with 2 memories and 4 presumed facts; the same sealing |
+| Beliefs | 19.6, now 13.7 | 10 | The dead's are packed. Then the living's not read in a week, which first needs a decision not to read them all |
+| Relationships, memories, what others are presumed to know | 16.2, now 12.3 | 6 | 62 ties, each with 2 memories and 4 presumed facts; the same |
 | Propagation | 15.6 | 0 | Done for a saved run: on its disk |
 | Chronicle, sealed | 27.9 | 0 | Done for a saved run: on its disk |
 | `Player` itself | 4.3 | 3 | Rare parts behind a pointer |

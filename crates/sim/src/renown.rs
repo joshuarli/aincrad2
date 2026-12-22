@@ -376,7 +376,7 @@ impl World {
             // Each name still forms a checked subtotal before joining the board.
             let holders:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&floor.map_or(holder.body.location==town,|floor|floor.locations.contains(&holder.body.location))).map(|holder| {
                 let mut deeds=std::collections::BTreeMap::<PlayerId,Vec<&Belief>>::new();
-                for belief in &holder.beliefs {
+                for belief in holder.beliefs.iter() {
                     if belief.key.kind==kind {deeds.entry(PlayerId(belief.key.a)).or_default().push(belief);}
                 }
                 deeds
@@ -428,7 +428,7 @@ impl World {
         for holder in &mut self.players {
             if !holder.is_alive() {continue;}
             let own=a2_model::renown::name(&self.content,holder.id,holder.beliefs.iter().map(status));
-            for edge in &mut holder.relations {
+            for edge in holder.relations.iter_mut() {
                 let rival=a2_model::renown::name(&self.content,edge.to,holder.beliefs.iter().map(status));
                 if own.weight>0&&rival.weight>own.weight&&rival.weight>=rules.cost_threshold {edge.affinity=a2_base::Signed::new(i32::from(edge.affinity.get())-i32::from(rules.envy));}
             }
@@ -669,9 +669,9 @@ mod tests {
         content.renown.board_size=2;
         let held=|person:u32,deed:u32,value,confidence|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
         world.players[0].body.location=town;world.players[1].body.location=field;world.players[2].body.location=remote;
-        world.players[0].beliefs=vec![held(1,1,3,1000),held(0,0,2,500),held(0,1,3,1000),held(0,0,4,500),held(1,0,3,1000),held(0,0,99,0),held(2,0,-3,1000),Belief {key:FactKey {kind:luck,a:0,b:0},..held(0,0,100,1000)}];
-        world.players[1].beliefs=vec![held(0,1,1,333),held(0,0,1,333)];
-        world.players[2].beliefs=vec![held(2,1,5,1000)];
+        world.players[0].beliefs=vec![held(1,1,3,1000),held(0,0,2,500),held(0,1,3,1000),held(0,0,4,500),held(1,0,3,1000),held(0,0,99,0),held(2,0,-3,1000),Belief {key:FactKey {kind:luck,a:0,b:0},..held(0,0,100,1000)}].into();
+        world.players[1].beliefs=vec![held(0,1,1,333),held(0,0,1,333)].into();
+        world.players[2].beliefs=vec![held(2,1,5,1000)].into();
         let first=world.players[0].beliefs.iter().find(|belief|belief.key==FactKey {kind,a:0,b:0}).unwrap();
         assert_eq!(first.value,2);
         assert_eq!(a2_model::renown::name(&world.content,PlayerId(0),world.players[0].beliefs.iter().map(status)),a2_model::renown::Name {weight:36,standing:-5});
@@ -703,8 +703,8 @@ mod tests {
         content.deeds[0].weight=1;content.deeds[0].regard=30000;
         content.deeds[1].weight=1;content.deeds[1].regard=-30000;
         let held=|deed:u32,value|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false};
-        world.players[0].beliefs=vec![held(0,47_000_000),held(1,13_000_000)];
-        world.players[1].beliefs=vec![held(0,50_000_000),held(1,50_000_000)];
+        world.players[0].beliefs=vec![held(0,47_000_000),held(1,13_000_000)].into();
+        world.players[1].beliefs=vec![held(0,50_000_000),held(1,50_000_000)].into();
         world.players[2].beliefs.clear();
         let expected=scalar_registry_boards(&world);
         world.post_registries();assert_eq!(world.registries,crate::shared::Shared::from(expected));
@@ -721,7 +721,7 @@ mod tests {
         for confidence in [0,1,333,1000] {for duplicate in [false,true] {
             for holder in &mut world.players {
                 let held=|person,deed,value|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
-                holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),held(4,0,7),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}];
+                holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),held(4,0,7),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}].into();
                 if duplicate {holder.beliefs.push(held(0,0,4));}
                 holder.beliefs.sort_by_key(|belief|belief.key);
             }
@@ -748,13 +748,13 @@ mod tests {
         let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
         for (weight,regard,count,two_deeds) in [(u16::MAX,0,i32::MAX,false),(1,30000,100_000_000,false),(1,30000,50_000_000,true)] {
             {let content=std::sync::Arc::make_mut(&mut world.content);for deed in &mut content.deeds[..2] {deed.weight=weight;deed.regard=regard;}}
-            world.players[0].beliefs=vec![held(0,count)];if two_deeds {world.players[0].beliefs.push(held(1,count));}
+            world.players[0].beliefs=vec![held(0,count)].into();if two_deeds {world.players[0].beliefs.push(held(1,count));}
             let expected=std::panic::catch_unwind(||a2_model::renown::name(&world.content,PlayerId(0),world.players[0].beliefs.iter().map(status))).map_err(message);
             let actual=std::panic::catch_unwind(||world.held_name(PlayerId(0),PlayerId(0))).map_err(message);
             assert!(expected.is_err());assert_eq!(actual,expected);
         }
         {let deed=&mut std::sync::Arc::make_mut(&mut world.content).deeds[0];deed.weight=1;deed.regard=0;}
-        for holder in &mut world.players {holder.beliefs=vec![held(0,1_500_000_000)];}
+        for holder in &mut world.players {holder.beliefs=vec![held(0,1_500_000_000)].into();}
         let expected:u64=world.players.iter().map(|holder|u64::from(a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight)).sum();
         assert!(expected>u64::from(u32::MAX),"three holders of a billion and a half each make a fame past thirty-two bits");
         assert_eq!(world.counted_fame(PlayerId(0)),expected);

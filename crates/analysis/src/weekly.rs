@@ -94,7 +94,7 @@ mod tests {
         }
         world.players[10].body.location=second.locations[0];
         world.players[11].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};world.players[11].wallet=1_000_000;
-        world.players[0].beliefs=vec![belief.clone()];world.players[1].beliefs=vec![belief.clone();3];world.players[11].beliefs=vec![belief;20];
+        world.players[0].beliefs=vec![belief.clone()].into();world.players[1].beliefs=vec![belief.clone();3].into();world.players[11].beliefs=vec![belief;20].into();
         world.players[0].home.dwelling=Some(DwellingId(0));world.players[1].body.hp-=1;
         let fed=world.content.fare.as_ref().unwrap().fed;
         let infection=world.content.medicine.stages[0];

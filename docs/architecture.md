@@ -506,7 +506,8 @@ flat `Vec<PropagationRecord>` sequence, so snapshots and `propagation.bin` keep 
 existing postcard bytes. A run that is saved keeps the closed stretches of
 both in a file of its own on the run's disk and only their places in memory
 (`World::keep_history_in`, `a2_model::pages`); the file has no name once open, so nothing is left of it. A world whose
-host gives it no store keeps them in memory, with the same bytes and hashes. The in-memory field's Rust type changes. A daily, final or floor
+host gives it no store keeps them in memory, with the same bytes and hashes. What the dead knew, did, felt and
+saw is packed the same way as the day turns (`World::rest_the_dead`): a `Dormant` part of a person reads as itself, opening when asked. The in-memory field's Rust type changes. A daily, final or floor
 checkpoint (`A2C2`) is a head (the world's
 `SAVE_FORMAT`; for each history, its length at that moment and the BLAKE3 digest of its
 items' postcard encodings, one after another; the BLAKE3 digest of the body) followed by

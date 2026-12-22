@@ -518,8 +518,8 @@ mod tests {
         let mut base=shipped();let (learner,provider)=(PlayerId(0),PlayerId(1));
         let kind=base.content.runtime.fact(a2_content::runtime::FactName::Route).unwrap();let key=crate::FactKey {kind,a:0,b:1};let other=crate::FactKey {kind,a:1,b:0};
         let learned=SimTime(100);base.time=SimTime(200);
-        base.players[learner.index()].map=crate::map::Map::new(&base.content);
-        base.players[learner.index()].beliefs=vec![crate::Belief {learned_event:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Told(provider),hops:1,learned,contested:false}];
+        base.players[learner.index()].map=crate::map::Map::new(&base.content).into();
+        base.players[learner.index()].beliefs=vec![crate::Belief {learned_event:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Told(provider),hops:1,learned,contested:false}].into();
         assert_eq!(base.knowledge_of(learner,&key).unwrap().source,crate::Source::Told(provider),"the fixture uses a heard route rather than one already observed on the map");
         let learned_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-learned").unwrap().id;
         let sold_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-sold").unwrap().id;

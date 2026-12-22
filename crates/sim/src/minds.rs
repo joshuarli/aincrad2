@@ -168,7 +168,7 @@ mod tests {
     fn a_telling_is_presumed_held_by_the_teller_and_the_told_once_they_know_each_other() {
         let mut world=town_world();let (teller,hearer,stranger)=strangers(&world);
         let key=danger(&world);
-        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,evidence:Default::default(),key,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}];
+        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,evidence:Default::default(),key,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}].into();
         let report=world.apply(teller,Turn {acts:vec![Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
         let expected=vec![a2_protocol::Presumed {what:PresumedWhat::Fact {fact:FactRef::from(key),value:3},when:world.time}];

@@ -276,6 +276,10 @@ fn tree_node_bound(entries: usize) -> usize {
     1 + usize::try_from(a2_base::fixed::mul_div(remaining, 1, 5)).expect("tree node count fits usize")
 }
 
+/// What part of a person that may sleep holds: packed, awake or, read since it was last put to sleep, both.
+fn dormant_backing<T: serde::Serialize + serde::de::DeserializeOwned>(part: &crate::pages::Dormant<T>, awake: impl Fn(&T) -> u64) -> u64 {
+    part.awake().map_or(0, awake) + u64::try_from(part.packed_bytes()).expect("packed state fits")
+}
 fn player_backing(player: &Player) -> u64 { player_parts(player).iter().map(|(_, bytes)| bytes).sum() }
 
 fn player_parts(player: &Player) -> [(&'static str, u64); 13] {
@@ -289,16 +293,16 @@ fn player_parts(player: &Player) -> [(&'static str, u64); 13] {
         whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
     [
-        ("beliefs", vec_backing(beliefs) + beliefs.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>()),
-        ("incidents", incidents.backing() + vec_backing(impressions)),
-        ("relationships", vec_backing(relations)),
-        ("relationship memories", relations.iter().map(|relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed)).sum()),
+        ("beliefs", dormant_backing(beliefs, |held| vec_backing(held) + held.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>())),
+        ("incidents", dormant_backing(incidents, |held| held.backing()) + vec_backing(impressions)),
+        ("relationships", dormant_backing(relations, vec_backing)),
+        ("relationship memories", relations.awake().into_iter().flatten().map(|relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed)).sum()),
         ("maps", tree_backing(inventory) + tree_backing(proficiency) + tree_backing(traits) + tree_backing(base_traits)
             + tree_backing(trait_drift) + tree_backing(pending_drift) + tree_backing(drift_week) + drift_week.values().map(drift_week_backing).sum::<u64>()),
         ("mind", mind_backing(mind)),
         ("cognition", cognition_backing(cognition)),
         ("days", vec_backing(days)),
-        ("places", map.backing() + vec_backing(rewarded_discoveries) + vec_backing(explored_locations)),
+        ("places", dormant_backing(map, |held| held.backing()) + vec_backing(rewarded_discoveries) + vec_backing(explored_locations)),
         ("commitments and inbox", vec_backing(commitments) + vec_backing(inbox)),
         ("renown and romance", vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
             + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)),
@@ -1178,7 +1182,7 @@ mod tests {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=vec![Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}].into();
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
@@ -1462,7 +1466,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4256,272,376,36,144,120,2,6,4,8,20),"a native player is 4,256 B inline, including the 16 B of settled-day times, the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles, and the shelves count ammunition kinds beside remedies; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4320,272,376,36,144,120,2,6,4,8,20),"a native player is 4,256 B inline, including the 16 B of settled-day times, the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles, and the shelves count ammunition kinds beside remedies; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

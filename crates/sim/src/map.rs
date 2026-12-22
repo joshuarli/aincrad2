@@ -183,7 +183,7 @@ mod tests {
         content.retired.push(a2_content::RetiredId::Edge(retired_edge));
         content.resolve_runtime().unwrap();
         world.content_fp=content.fingerprint();world.content=std::sync::Arc::new(content);
-        world.players[ME.index()].map=crate::map::Map::new(&world.content);
+        world.players[ME.index()].map=crate::map::Map::new(&world.content).into();
         world.players[ME.index()].map.draw(ROAD,true);
 
         for location in [TOWN,FIELD,HOLLOW,UPPER] {

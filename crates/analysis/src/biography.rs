@@ -2300,7 +2300,7 @@ mod tests {
     fn mourning_three_people_names_the_closest_without_a_total() {
         let (content,mut world)=fixture();
         let edge=|to:u32,friend:bool,familiarity:i32|a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(to),familiarity:a2_base::Permille::new(familiarity),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend,last_contact:0,memories:vec![],seen:None,dead:true,occupation:None};
-        world.players[0].relations=vec![edge(1,false,900),edge(2,true,300),edge(3,false,100)];
+        world.players[0].relations=vec![edge(1,false,900),edge(2,true,300),edge(3,false,100)].into();
         for (day,dead) in [(1u32,1u32),(2,2),(3,3)] {
             world.chronicle.push(recorded(&content,day-1,day*1440,"grief",&[0,dead],0));
         }

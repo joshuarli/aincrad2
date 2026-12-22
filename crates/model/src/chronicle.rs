@@ -150,6 +150,8 @@ impl ChronicleLog {
     pub fn is_sealed(&self) -> bool { matches!(self.past, Past::Sealed(_)) && self.first_recent > 0 }
     /// The bytes of sealed stretches that are in memory.
     pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.resident()).sum(), _ => 0 } }
+    /// Where sealed stretches are kept.
+    pub fn pages(&self) -> &Pages { &self.pages }
     /// Keeps the sealed stretches, those there are and those to come, in `pages`.
     pub fn keep_in(&mut self, pages: &Pages) {
         self.pages = pages.clone();

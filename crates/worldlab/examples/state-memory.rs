@@ -9,7 +9,9 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 fn main() -> a2_worldlab::Result<()> {
     let arguments: Vec<_> = std::env::args().skip(1).collect();
     let [run, day] = &arguments[..] else { return Err("usage: state-memory RUN DAY".into()); };
-    let world = storage::restore_day_for_timing(std::path::Path::new(run), day.parse()?)?;
+    let mut world = storage::restore_day_for_timing(std::path::Path::new(run), day.parse()?)?;
+    // As a run would hold it the morning after.
+    world.rest_the_dead();
     let people = u64::try_from(world.players.len())?;
     let line = |name: &str, bytes: u64| println!("{name:<24} {bytes:>12} {:>9} a person", bytes / people);
     let mut players = 0;
