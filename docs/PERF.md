@@ -618,3 +618,9 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
 | Everything else in the world | 12.0 | 3 | Parties, expeditions and fights that are over |
 
 Beliefs decide it: nothing else brings 10,000 people under 300 MiB while they are held as they are.
+
+**Reading a screen's results.** The full screen's metrics go over the chronicle some twenty times, and a run holds its old
+events sealed, so each pass decoded them again: 43 percent of the reading. A chronicle of at most 524,288 events is now
+opened once for them; a longer one is still read a stretch at a time. `batch --screen --profile production`, 500 people, 10
+floors, 20 days, seed 1 (`3a392cf8b3d31d14`), two AB/BA pairs: 4.97 to 2.27 s of 47, with equal metrics, and 326 against
+273 MiB of peak memory.

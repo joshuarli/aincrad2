@@ -1706,6 +1706,9 @@ fn batch_release_kernel(seeds:&[u64],options:&RunOptions,release:&a2_release::Lo
     Ok(rows)
 }
 const CONCURRENT_MEASUREMENTS:usize=2;
+/// The metrics go over the chronicle some twenty times. One of at most this many events is decoded for them once, and a
+/// longer one, which would outweigh its world, is decoded a stretch at a time on every pass.
+const EVENTS_MEASURED_WHOLE:usize=1<<19;
 struct MeasuringSlots {free:std::sync::Mutex<usize>,freed:std::sync::Condvar}
 struct MeasuringSlot<'a>(&'a MeasuringSlots);
 impl MeasuringSlots {
@@ -1720,6 +1723,7 @@ impl Drop for MeasuringSlot<'_> {
 }
 fn measure_batch_run(mut run:MeasuredRun,seed:u64,release:&a2_release::LoadedRelease,scope:ScreenMetrics)->Result<(BatchRow,String)> {
     let extraction = Instant::now();
+    if scope==ScreenMetrics::Full&&run.world.chronicle.len()<=EVENTS_MEASURED_WHOLE {run.world.chronicle.unseal();}
     let (measured,patterns)=match scope {
         ScreenMetrics::Progression=>{
             let mut measured=metrics::measure_progression(&run.world,&run.world.content);
