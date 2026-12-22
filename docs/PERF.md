@@ -549,3 +549,20 @@ the battle and text packs. Looking the name up instead (`source::Entities`), has
 
 `crates/cardinal/src/calibrate.rs` and `crates/base/src/calibration.rs` are hashed into every pack's calibration
 stamp: any edit to either, tests included, moves every hash without changing the world.
+
+The repeated names in placed declarations and in life rules are now looked up too (`c06aa9d72`, whose subject line is
+wrong: it is a `perf(cardinal)` change). 100 floors then start in 7.4 to 8.7 s. A run from a compiled `--release` skips the
+compiler altogether: 0.77 s and 156 MiB against 230 MiB for the same hash, so repeated runs of one pack should use one.
+
+**What a mature world holds.** `cargo run --example state-memory -- RUN DAY` over that checkpoint (1,000 people, day 60):
+
+| Bytes a person | | | |
+|---|---:|---|---:|
+| Commitments | 33,982 | Relationships | 8,003 |
+| Beliefs | 32,851 | Relationship memories | 8,195 |
+| Propagation, compressed | 29,823 | Incidents and impressions | 4,655 |
+| `Player` itself, with spare capacity | 8,375 | Seven maps | 2,605 |
+| Everything else of a person | 3,814 | The world in all, packs included | 177,397 |
+
+- `Incident.evidence` is now a `StoredEvidence`, as a belief's is: 176 to 80 bytes, the wire format and hashes unchanged, CPU
+  unchanged (24.95 against 24.45 s for the continuation above, within noise).

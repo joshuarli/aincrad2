@@ -17,215 +17,7 @@ impl From<&a2_protocol::FactRef> for FactKey { fn from(f:&a2_protocol::FactRef)-
 impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {kind:f.kind,a:f.a,b:f.b} } }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Source { Observed, Told(PlayerId), Book(ItemId), Registry(LocationId) }
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-struct EvidenceTrail {
-    prior_receipts: [a2_protocol::EvidenceId; 4],
-    support: [a2_protocol::EvidenceId; 4],
-    /// Bits 0..4: `prior_receipts[i]` present; bits 4..8: `support[i]` present.
-    mask: u8,
-}
-impl EvidenceTrail {
-    const ZERO_ID: a2_protocol::EvidenceId = a2_protocol::EvidenceId { actor: PlayerId(0), at: SimTime(0) };
-    fn empty() -> Self { Self { prior_receipts: [Self::ZERO_ID; 4], support: [Self::ZERO_ID; 4], mask: 0 } }
-}
-
-/// Compact in-memory representation of [`a2_protocol::EvidenceStatus`] (40 bytes inline vs 136 bytes).
-/// Spills the rarely-populated `prior_receipts` and `support` arrays to a heap block only when non-empty,
-/// while serializing and deserializing with the exact wire layout of `EvidenceStatus`.
-#[derive(Clone, Debug)]
-pub struct StoredEvidence {
-    known_origin: a2_protocol::EvidenceId,
-    received: a2_protocol::EvidenceId,
-    observed_at: SimTime,
-    pub observed_remainder: u32,
-    pub repetitions: u16,
-    flags: u8,
-    trail: Option<std::sync::Arc<EvidenceTrail>>,
-}
-impl Default for StoredEvidence {
-    #[inline]
-    fn default() -> Self {
-        Self {
-            known_origin: EvidenceTrail::ZERO_ID,
-            received: EvidenceTrail::ZERO_ID,
-            observed_at: SimTime(0),
-            observed_remainder: 0,
-            repetitions: 0,
-            flags: 0,
-            trail: None,
-        }
-    }
-}
-impl PartialEq for StoredEvidence {
-    #[inline]
-    fn eq(&self, other: &Self) -> bool {
-        self.flags == other.flags
-            && self.repetitions == other.repetitions
-            && self.observed_remainder == other.observed_remainder
-            && ((self.flags & 1) == 0 || self.known_origin == other.known_origin)
-            && ((self.flags & 2) == 0 || self.received == other.received)
-            && ((self.flags & 4) == 0 || self.observed_at == other.observed_at)
-            && match (&self.trail, &other.trail) {
-                (None, None) => true,
-                (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b) || (a.mask == b.mask
-                    && (0..4).all(|i| ((a.mask >> i) & 1) == 0 || a.prior_receipts[i] == b.prior_receipts[i])
-                    && (0..4).all(|i| ((a.mask >> (i + 4)) & 1) == 0 || a.support[i] == b.support[i])),
-                _ => false,
-            }
-    }
-}
-impl Eq for StoredEvidence {}
-impl StoredEvidence {
-    const HAS_ORIGIN: u8 = 1;
-    const HAS_RECEIVED: u8 = 2;
-    const HAS_OBSERVED: u8 = 4;
-
-    #[inline]
-    pub fn known_origin(&self) -> Option<a2_protocol::EvidenceId> {
-        ((self.flags & Self::HAS_ORIGIN) != 0).then_some(self.known_origin)
-    }
-    #[inline]
-    pub fn set_known_origin(&mut self, value: Option<a2_protocol::EvidenceId>) {
-        match value {
-            Some(v) => { self.known_origin = v; self.flags |= Self::HAS_ORIGIN; }
-            None => { self.known_origin = EvidenceTrail::ZERO_ID; self.flags &= !Self::HAS_ORIGIN; }
-        }
-    }
-    #[inline]
-    pub fn received(&self) -> Option<a2_protocol::EvidenceId> {
-        ((self.flags & Self::HAS_RECEIVED) != 0).then_some(self.received)
-    }
-    #[inline]
-    pub fn set_received(&mut self, value: Option<a2_protocol::EvidenceId>) {
-        match value {
-            Some(v) => { self.received = v; self.flags |= Self::HAS_RECEIVED; }
-            None => { self.received = EvidenceTrail::ZERO_ID; self.flags &= !Self::HAS_RECEIVED; }
-        }
-    }
-    #[inline]
-    pub fn observed_at(&self) -> Option<SimTime> {
-        ((self.flags & Self::HAS_OBSERVED) != 0).then_some(self.observed_at)
-    }
-    #[inline]
-    pub fn set_observed_at(&mut self, value: Option<SimTime>) {
-        match value {
-            Some(v) => { self.observed_at = v; self.flags |= Self::HAS_OBSERVED; }
-            None => { self.observed_at = SimTime(0); self.flags &= !Self::HAS_OBSERVED; }
-        }
-    }
-    #[inline]
-    pub fn has_prior_receipt(&self, receipt: a2_protocol::EvidenceId) -> bool {
-        let Some(trail) = self.trail.as_deref() else { return false; };
-        let m = trail.mask & 0x0f;
-        m != 0 && (0..4).any(|i| ((m >> i) & 1) != 0 && trail.prior_receipts[i] == receipt)
-    }
-    #[inline]
-    pub fn push_prior_receipt(&mut self, receipt: a2_protocol::EvidenceId) {
-        let trail = std::sync::Arc::make_mut(self.trail.get_or_insert_with(|| std::sync::Arc::new(EvidenceTrail::empty())));
-        trail.prior_receipts.rotate_left(1);
-        trail.prior_receipts[3] = receipt;
-        let prior_bits = ((trail.mask & 0x0f) >> 1) | 0x08;
-        trail.mask = (trail.mask & 0xf0) | prior_bits;
-    }
-    #[inline]
-    pub fn has_support(&self, origin: a2_protocol::EvidenceId) -> bool {
-        let Some(trail) = self.trail.as_deref() else { return false; };
-        let m = trail.mask >> 4;
-        m != 0 && (0..4).any(|i| ((m >> i) & 1) != 0 && trail.support[i] == origin)
-    }
-    #[inline]
-    pub fn support_full(&self) -> bool {
-        self.trail.as_deref().is_some_and(|t| (t.mask & 0xf0) == 0xf0)
-    }
-    #[inline]
-    pub fn push_support(&mut self, origin: a2_protocol::EvidenceId) {
-        let trail = std::sync::Arc::make_mut(self.trail.get_or_insert_with(|| std::sync::Arc::new(EvidenceTrail::empty())));
-        let s = trail.mask >> 4;
-        if let Some(slot) = (0..4).position(|i| ((s >> i) & 1) == 0) {
-            trail.support[slot] = origin;
-            trail.mask |= 1 << (slot + 4);
-        }
-    }
-    #[inline]
-    pub fn clear_support(&mut self) {
-        if let Some(arc) = self.trail.as_mut() {
-            if (arc.mask & 0x0f) == 0 {
-                self.trail = None;
-            } else {
-                let trail = std::sync::Arc::make_mut(arc);
-                trail.mask &= 0x0f;
-                trail.support = [EvidenceTrail::ZERO_ID; 4];
-            }
-        }
-    }
-    #[inline]
-    pub fn has_trail(&self) -> bool { self.trail.is_some() }
-    #[inline]
-    pub fn heap_bytes(&self) -> u64 {
-        if self.trail.is_some() { (std::mem::size_of::<EvidenceTrail>() + 2 * std::mem::size_of::<usize>()) as u64 } else { 0 }
-    }
-    pub fn to_status(&self) -> a2_protocol::EvidenceStatus {
-        let (prior_receipts, support) = match self.trail.as_deref() {
-            None => ([None; 4], [None; 4]),
-            Some(t) => (
-                std::array::from_fn(|i| (((t.mask >> i) & 1) != 0).then_some(t.prior_receipts[i])),
-                std::array::from_fn(|i| (((t.mask >> (i + 4)) & 1) != 0).then_some(t.support[i])),
-            ),
-        };
-        a2_protocol::EvidenceStatus {
-            known_origin: self.known_origin(),
-            observed_at: self.observed_at(),
-            received: self.received(),
-            prior_receipts,
-            support,
-            repetitions: self.repetitions,
-            observed_remainder: self.observed_remainder,
-        }
-    }
-    pub fn from_status(s: a2_protocol::EvidenceStatus) -> Self {
-        let mut out = Self {
-            observed_remainder: s.observed_remainder,
-            repetitions: s.repetitions,
-            ..Self::default()
-        };
-        out.set_known_origin(s.known_origin);
-        out.set_observed_at(s.observed_at);
-        out.set_received(s.received);
-        let mut mask = 0u8;
-        for i in 0..4 {
-            if s.prior_receipts[i].is_some() { mask |= 1 << i; }
-            if s.support[i].is_some() { mask |= 1 << (i + 4); }
-        }
-        if mask != 0 {
-            let mut trail = EvidenceTrail::empty();
-            trail.mask = mask;
-            for i in 0..4 {
-                if let Some(v) = s.prior_receipts[i] { trail.prior_receipts[i] = v; }
-                if let Some(v) = s.support[i] { trail.support[i] = v; }
-            }
-            out.trail = Some(std::sync::Arc::new(trail));
-        }
-        out
-    }
-}
-impl From<a2_protocol::EvidenceStatus> for StoredEvidence {
-    #[inline]
-    fn from(s: a2_protocol::EvidenceStatus) -> Self { Self::from_status(s) }
-}
-impl From<&StoredEvidence> for a2_protocol::EvidenceStatus {
-    #[inline]
-    fn from(s: &StoredEvidence) -> Self { s.to_status() }
-}
-impl Serialize for StoredEvidence {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        self.to_status().serialize(serializer)
-    }
-}
-impl<'de> Deserialize<'de> for StoredEvidence {
-    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        a2_protocol::EvidenceStatus::deserialize(deserializer).map(Self::from_status)
-    }
-}
+pub use a2_protocol::StoredEvidence;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Belief { pub origin:Option<a2_protocol::EvidenceId>, pub evidence:StoredEvidence, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool,
@@ -287,13 +79,14 @@ mod stored_evidence_tests {
     fn stored_evidence_matches_evidence_status_and_postcard_bytes() {
         assert!(std::mem::size_of::<StoredEvidence>() <= 40);
         assert!(std::mem::size_of::<Belief>() <= 96);
+        assert!(std::mem::size_of::<a2_protocol::Incident>() <= 88);
         let mut rng = a2_base::rng::Pcg32::new(0x5354_4f52_4544_4556, 1);
         for case in 0..200u32 {
             let mut fast = StoredEvidence::default();
             let mut reference = EvidenceStatus::default();
             for _ in 0..16 {
                 let id = EvidenceId { actor: PlayerId(rng.range(0, 50)), at: SimTime(rng.range(0, 10000)) };
-                match rng.range(0, 8) {
+                match rng.range(0, 9) {
                     0 => { fast.set_known_origin(Some(id)); reference.known_origin = Some(id); }
                     1 => { fast.set_known_origin(None); reference.known_origin = None; }
                     2 => { fast.set_received(Some(id)); reference.received = Some(id); }
@@ -308,6 +101,11 @@ mod stored_evidence_tests {
                         if let Some(slot) = reference.support.iter().position(Option::is_none) { reference.support[slot] = Some(id); }
                     }
                     6 => { fast.clear_support(); reference.support = [None; 4]; }
+                    7 => {
+                        let held = if rng.range(0, 2) == 0 { reference.support[1] } else { Some(id) };
+                        fast.replace_support(held, reference.received);
+                        if let Some(slot) = reference.support.iter().position(|root| *root == held) { reference.support[slot] = reference.received; }
+                    }
                     _ => {
                         let rem = rng.range(0, 500);
                         fast.observed_remainder = rem; reference.observed_remainder = rem;
@@ -318,6 +116,7 @@ mod stored_evidence_tests {
                 assert_eq!(fast.to_status(), reference, "status mismatch case={case}");
                 assert_eq!(fast.has_prior_receipt(id), reference.prior_receipts.contains(&Some(id)));
                 assert_eq!(fast.has_support(id), reference.support.contains(&Some(id)));
+                assert!(fast.support().eq(reference.support.iter().flatten().copied()));
                 assert_eq!(fast.support_full(), reference.support.iter().all(Option::is_some));
                 let fast_bytes = postcard::to_allocvec(&fast).unwrap();
                 let ref_bytes = postcard::to_allocvec(&reference).unwrap();

@@ -57,7 +57,7 @@ impl IncidentStore {
         self.held[at].status=status;true
     }
     /// The bytes the store's backing takes at its capacity.
-    pub fn backing(&self)->u64 {crate::vec_backing(&self.held)+crate::vec_backing(&self.learned_events)}
+    pub fn backing(&self)->u64 {crate::vec_backing(&self.held)+crate::vec_backing(&self.learned_events)+self.held.iter().map(|incident|incident.evidence.heap_bytes()).sum::<u64>()}
     /// What a restored store must satisfy before anything reads it.
     pub fn validate(&self,kinds:usize)->Result<(),String> {
         if self.held.len()!=self.learned_events.len() {return Err("an incident store's incidents and learning events disagree".into());}
@@ -78,24 +78,24 @@ impl IncidentStore {
         match self.slot(key) {
             Ok(at)=>{
                 let old=&self.held[at];
-                let receipt=incoming.evidence.received;
-                if receipt.is_some()&&(old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return Kept::Repeated;}
-                let root=incoming.evidence.known_origin;
-                let repeated=root.is_none_or(|root|old.evidence.known_origin==Some(root)||old.evidence.support.contains(&Some(root))||old.evidence.support.iter().all(Option::is_some));
+                let receipt=incoming.evidence.received();
+                if let Some(receipt)=receipt&&(old.evidence.received()==Some(receipt)||old.evidence.has_prior_receipt(receipt)) {return Kept::Repeated;}
+                let root=incoming.evidence.known_origin();
+                let repeated=root.is_none_or(|root|old.evidence.known_origin()==Some(root)||old.evidence.has_support(root)||old.evidence.support_full());
                 let mut evidence=old.evidence.clone();
-                if evidence.received.is_some()&&evidence.received!=receipt {evidence.prior_receipts.rotate_left(1);evidence.prior_receipts[3]=evidence.received;}
-                if receipt.is_some() {evidence.received=receipt;}
+                if let Some(received)=evidence.received()&&Some(received)!=receipt {evidence.push_prior_receipt(received);}
+                if receipt.is_some() {evidence.set_received(receipt);}
                 evidence.repetitions=evidence.repetitions.saturating_add(1);
-                if let Some(root)=root && !repeated {let slot=evidence.support.iter().position(Option::is_none).expect("an unrepeated root has a free slot");evidence.support[slot]=Some(root);}
+                if let Some(root)=root && !repeated {evidence.push_support(root);}
                 let confidence=if repeated {old.confidence.max(incoming.confidence)} else {Permille::new(i32::from(old.confidence.get())+i32::try_from(mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000)).expect("a confidence fits"))};
                 // Whoever stood nearer the act is the one the holder has it from. Coming nearer
                 // makes that arrival the learning; otherwise the first learning stands.
                 let nearer=incoming.source.distance()<old.source.distance();
                 let (status,place)=(old.status,old.place.or(incoming.place));
                 if nearer {
-                    if incoming.evidence.observed_at.is_some() {evidence.observed_at=incoming.evidence.observed_at;}
+                    if let Some(observed)=incoming.evidence.observed_at() {evidence.set_observed_at(Some(observed));}
                     // The old root is one of two now: it supports what the nearer one says.
-                    if !repeated {let old_root=evidence.known_origin;evidence.known_origin=root;if let Some(slot)=evidence.support.iter().position(|held|*held==root) {evidence.support[slot]=old_root;}}
+                    if !repeated {let old_root=evidence.known_origin();evidence.set_known_origin(root);evidence.replace_support(root,old_root);}
                     incoming.place=incoming.place.or(place);
                     self.learned_events[at]=learned_event.or(self.learned_events[at]);
                 } else {
@@ -214,7 +214,7 @@ mod tests {
     /// An incident as `root` saw it and passed it on, arriving from `by` at `minute`.
     fn told(kind:u16,doer:u32,target:Option<u32>,day:u32,root:u32,by:u32,minute:u32,confidence:i32)->Incident {
         let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:PlayerId(root),at:SimTime(day*1440)}),received:Some(EvidenceId {actor:PlayerId(by),at:SimTime(minute)}),..Default::default()};
-        Incident {kind:IncidentKindId(kind),doer:PlayerId(doer),target:target.map(PlayerId),day,place:None,source:IncidentSource::Told {by:PlayerId(by)},evidence,confidence:Permille::new(confidence),hops:1,learned:SimTime(minute),status:IncidentStatus::Held}
+        Incident {kind:IncidentKindId(kind),doer:PlayerId(doer),target:target.map(PlayerId),day,place:None,source:IncidentSource::Told {by:PlayerId(by)},evidence:evidence.into(),confidence:Permille::new(confidence),hops:1,learned:SimTime(minute),status:IncidentStatus::Held}
     }
     fn keeping<'a>(limit:usize,kinds:&'a [IncidentDef],today:u32,relations:&'a [Relationship])->Keeping<'a> {Keeping {limit,kinds,today,holder:HOLDER,relations}}
     fn keys(store:&IncidentStore)->Vec<IncidentKey> {store.held().iter().map(Incident::key).collect()}
@@ -230,17 +230,17 @@ mod tests {
         assert_eq!(store.take_in(told(0,5,Some(6),2,7,8,3100,500),Some(EventId(13)),&keeping),Kept::Repeated);
         let held=&store.held()[0];
         assert_eq!((store.len(),held.confidence,held.evidence.repetitions),(1,Permille::new(600),1));
-        assert_eq!(held.evidence.support,[None;4]);assert_eq!(held.source,IncidentSource::Told {by:PlayerId(7)});
-        assert_eq!(held.evidence.prior_receipts[3],Some(EvidenceId {actor:PlayerId(7),at:SimTime(3000)}));
+        assert_eq!(held.evidence.to_status().support,[None;4]);assert_eq!(held.source,IncidentSource::Told {by:PlayerId(7)});
+        assert_eq!(held.evidence.to_status().prior_receipts[3],Some(EvidenceId {actor:PlayerId(7),at:SimTime(3000)}));
         // A second root supports it: one incident still, surer, and the first learning stands.
         assert_eq!(store.take_in(told(0,5,Some(6),2,9,9,3200,500),Some(EventId(14)),&keeping),Kept::Supported);
         let held=&store.held()[0];
         assert_eq!((store.len(),held.confidence,held.learned),(1,Permille::new(800),SimTime(3000)));
-        assert_eq!(held.evidence.support[0],Some(EvidenceId {actor:PlayerId(9),at:SimTime(2*1440)}));
+        assert_eq!(held.evidence.to_status().support[0],Some(EvidenceId {actor:PlayerId(9),at:SimTime(2*1440)}));
         assert_eq!(store.learned_event(held.key()),Some(EventId(11)));
         // That root again, by anyone, supports nothing further.
         assert_eq!(store.take_in(told(0,5,Some(6),2,9,8,3300,900),None,&keeping),Kept::Repeated);
-        assert_eq!(store.held()[0].evidence.support.iter().flatten().count(),1);
+        assert_eq!(store.held()[0].evidence.to_status().support.iter().flatten().count(),1);
         // Another day, another target or another doer is another incident.
         for other in [told(0,5,Some(6),3,7,7,3400,600),told(0,5,None,2,7,7,3400,600),told(0,4,Some(6),2,7,7,3400,600)] {assert_eq!(store.take_in(other,None,&keeping),Kept::New);}
         assert_eq!(store.len(),4);store.validate(kinds.len()).unwrap();
@@ -251,11 +251,11 @@ mod tests {
         let kinds=kinds();let keeping=keeping(8,&kinds,2,&[]);let mut store=IncidentStore::default();
         store.take_in(told(0,5,None,2,7,7,3000,600),Some(EventId(11)),&keeping);
         let own=EvidenceId {actor:HOLDER,at:SimTime(3050)};
-        let seen=Incident {source:IncidentSource::Saw,hops:0,confidence:Permille::ONE,learned:SimTime(3050),place:Some(a2_base::ids::LocationId(4)),evidence:EvidenceStatus {known_origin:Some(own),observed_at:Some(SimTime(3050)),..Default::default()},..told(0,5,None,2,0,0,0,0)};
+        let seen=Incident {source:IncidentSource::Saw,hops:0,confidence:Permille::ONE,learned:SimTime(3050),place:Some(a2_base::ids::LocationId(4)),evidence:EvidenceStatus {known_origin:Some(own),observed_at:Some(SimTime(3050)),..Default::default()}.into(),..told(0,5,None,2,0,0,0,0)};
         assert_eq!(store.take_in(seen,Some(EventId(20)),&keeping),Kept::Supported);
         let held=&store.held()[0];
         assert_eq!((held.source,held.hops,held.confidence,held.learned,held.place),(IncidentSource::Saw,0,Permille::ONE,SimTime(3050),Some(a2_base::ids::LocationId(4))));
-        assert_eq!(held.evidence.known_origin,Some(own));assert_eq!(held.evidence.support[0],Some(EvidenceId {actor:PlayerId(7),at:SimTime(2*1440)}));
+        assert_eq!(held.evidence.known_origin(),Some(own));assert_eq!(held.evidence.to_status().support[0],Some(EvidenceId {actor:PlayerId(7),at:SimTime(2*1440)}));
         assert_eq!(store.learned_event(held.key()),Some(EventId(20)));
         // Being told afterwards does not make a witness a hearer.
         assert_eq!(store.take_in(told(0,5,None,2,9,9,3300,500),Some(EventId(30)),&keeping),Kept::Supported);

@@ -89,7 +89,7 @@ pub(crate) mod tests {
     pub(crate) fn first_hand(world:&mut World,holder:PlayerId,name:&str,doer:PlayerId,target:Option<PlayerId>,day:u32)->Incident {
         let source=if holder==doer||target==Some(holder) {IncidentSource::TookPart} else {IncidentSource::Saw};
         let incident=Incident {kind:incident_kind(world,name),doer,target,day,place:Some(world.players[holder.index()].body.location),source,
-            evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:Permille::ONE,hops:0,learned:world.time,status:IncidentStatus::Held};
+            evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:Permille::ONE,hops:0,learned:world.time,status:IncidentStatus::Held};
         world.hold_incident(holder,incident.clone(),None);incident
     }
     pub(crate) fn held(world:&World,holder:PlayerId)->Vec<(PlayerId,&str)> {world.players[holder.index()].impressions.iter().map(|held|(held.about,world.content.impressions[held.impression.index()].name.as_str())).collect()}
@@ -340,7 +340,7 @@ pub(crate) mod tests {
         world.move_clock(world.time.plus_minutes(5));
         for event in due {world.schedule(world.time,event);}
         let talk=world.record(Receipt::Conversation {speaker:THEM,partner:HOLDER},world.players[HOLDER.index()].body.location);
-        let own=Incident {kind:incident_kind(world,"broke-word"),doer:THEM,target:Some(HOLDER),day,place:None,source:IncidentSource::TookPart,evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:HOLDER,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:Permille::ONE,hops:0,learned:world.time,status:IncidentStatus::Held};
+        let own=Incident {kind:incident_kind(world,"broke-word"),doer:THEM,target:Some(HOLDER),day,place:None,source:IncidentSource::TookPart,evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:HOLDER,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:Permille::ONE,hops:0,learned:world.time,status:IncidentStatus::Held};
         world.hold_incident(HOLDER,own,Some(talk));
         for (from,to) in [(HOLDER,friend),(friend,HOLDER)] {let at=world.ensure_relationship(from,to).unwrap();world.players[from.index()].relations[at].friend=true;}
         world.read_impressions(HOLDER);

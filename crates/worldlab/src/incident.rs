@@ -52,7 +52,7 @@ pub(crate) fn trace(world:&World,content:&Content,holder:PlayerId,key:Key)->Opti
             IncidentSource::Told {by}=>{
                 if !chain.iter().any(|(seen,_)|*seen==by)&&world.players[by.index()].incidents.get(key).is_some() {at=by;continue;}
                 // A teller who stands as the root of something they do not hold either let it go or never held it.
-                let claimed=incident.evidence.known_origin.is_some_and(|origin|origin.actor==by);
+                let claimed=incident.evidence.known_origin().is_some_and(|origin|origin.actor==by);
                 match lie_behind(world,content,at,key,by).filter(|_|claimed) {
                     Some(lie)=>Root::Lie {liar:by,lie,holds:world.players[by.index()].incidents.held().iter().filter(|held|held.kind==key.0&&held.target==key.2&&held.day==key.3).map(|held|held.doer).collect()},
                     None=>Root::Lost {at:by},

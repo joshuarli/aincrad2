@@ -160,7 +160,7 @@ fn another_persons_incidents_are_unknown_to_a_bystander() {
     let observer=PlayerId(2);
     assert_blind(town_world(),observer,3,|world|{
         let stole=world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
-        let told=|doer:PlayerId,target:PlayerId,by:PlayerId,world:&World|a2_protocol::Incident {kind:stole,doer,target:Some(target),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Told {by},evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:by,at:world.time}),..Default::default()},confidence:a2_base::Permille::new(700),hops:1,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        let told=|doer:PlayerId,target:PlayerId,by:PlayerId,world:&World|a2_protocol::Incident {kind:stole,doer,target:Some(target),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Told {by},evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:by,at:world.time}),..Default::default()}.into(),confidence:a2_base::Permille::new(700),hops:1,learned:world.time,status:a2_protocol::IncidentStatus::Held};
         for (holder,doer,target,by) in [(PlayerId(5),observer,PlayerId(1),PlayerId(4)),(PlayerId(4),PlayerId(6),observer,PlayerId(5)),(PlayerId(1),observer,PlayerId(1),PlayerId(1))] {
             let incident=told(doer,target,by,world);
             assert_eq!(world.hold_incident(holder,incident,None),a2_model::incident::Kept::New);
@@ -308,7 +308,7 @@ fn that_a_hearer_disbelieved_a_told_incident_is_unknown_to_its_teller() {
     let (teller,hearer,thief,victim,framed)=(PlayerId(2),PlayerId(5),PlayerId(3),PlayerId(4),PlayerId(6));
     let stole=|world:&World|world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
     let saw=|world:&mut World,holder:PlayerId|{
-        let incident=a2_protocol::Incident {kind:stole(world),doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        let incident=a2_protocol::Incident {kind:stole(world),doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
         world.hold_incident(holder,incident.clone(),None);incident
     };
     let told_falsely=|hearer_saw:bool|{
@@ -335,7 +335,7 @@ fn another_persons_incidents_after_tellings_are_unknown_to_a_bystander_and_to_th
     let after_telling=|hearer_holds:usize|{
         let mut world=town_world();
         let kind=world.content.incidents.iter().find(|kind|kind.name=="attacked").unwrap().id;
-        let own=|holder:PlayerId,doer:PlayerId,world:&World|a2_protocol::Incident {kind,doer,target:Some(PlayerId(7)),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        let own=|holder:PlayerId,doer:PlayerId,world:&World|a2_protocol::Incident {kind,doer,target:Some(PlayerId(7)),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
         let said=own(teller,PlayerId(3),&world);world.hold_incident(teller,said.clone(),None);
         // What the hearer held beforehand differs: nothing, the same act, or acts of other people.
         for doer in [PlayerId(3),PlayerId(4),PlayerId(6)].into_iter().take(hearer_holds) {let held=own(hearer,doer,&world);world.hold_incident(hearer,held,None);}
@@ -365,7 +365,7 @@ fn that_a_hearer_later_saw_a_told_incident_to_be_false_is_unknown_to_its_teller_
     let theft=world.crimes.ledger[0].event;assert!(world.crimes.ledger[0].witnesses.is_empty(),"nobody noticed");
     // The teller holds the theft as the thief's and lays it at another's door.
     let stole=world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
-    let truth=a2_protocol::Incident {kind:stole,doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:teller,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+    let truth=a2_protocol::Incident {kind:stole,doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:teller,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
     world.hold_incident(teller,truth.clone(),None);
     let lie=a2_protocol::IncidentAssertion {incident:truth.reference(),doer:Some(framed)};
     let town=world.players[teller.index()].body.location;

@@ -259,7 +259,9 @@ fn tree_node_bound(entries: usize) -> usize {
     1 + usize::try_from(a2_base::fixed::mul_div(remaining, 1, 5)).expect("tree node count fits usize")
 }
 
-fn player_backing(player: &Player) -> u64 {
+fn player_backing(player: &Player) -> u64 { player_parts(player).iter().map(|(_, bytes)| bytes).sum() }
+
+fn player_parts(player: &Player) -> [(&'static str, u64); 13] {
     let Player {
         id: _, name: _, gender: _, controller: _, life: _, body: _, activity,
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {life:_,blood:_,stabilized_ticks:_,stabilization_checked:_,next_injury:_,injuries,build,equipment}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
@@ -269,25 +271,39 @@ fn player_backing(player: &Player) -> u64 {
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
-    activity.as_ref().map_or(0, activity_backing)
-        + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
-        + tree_backing(traits) + tree_backing(base_traits) + tree_backing(trait_drift)
-        + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
-        + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
-        + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
-        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + beliefs.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>() + incidents.backing() + vec_backing(impressions)
-        + table(relations, |relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed))
-        + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
-        + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
-        + vec_backing(explored_locations) + vec_backing(failures)
-        + mind_backing(mind) + last_outcome.as_ref().map_or(0, outcome_backing)
-        + cognition_backing(cognition)
-        + vec_backing(injuries) + build_backing(build) + vec_backing(equipment)
-        + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
-        + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.wakes)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
-        + counter.as_ref().map_or(0, crate::life::Counter::backing)
-        + vec_backing(days)
+    [
+        ("beliefs", vec_backing(beliefs) + beliefs.iter().map(|b| b.evidence.heap_bytes()).sum::<u64>()),
+        ("incidents", incidents.backing() + vec_backing(impressions)),
+        ("relationships", vec_backing(relations)),
+        ("relationship memories", relations.iter().map(|relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed)).sum()),
+        ("maps", tree_backing(inventory) + tree_backing(proficiency) + tree_backing(traits) + tree_backing(base_traits)
+            + tree_backing(trait_drift) + tree_backing(pending_drift) + tree_backing(drift_week) + drift_week.values().map(drift_week_backing).sum::<u64>()),
+        ("mind", mind_backing(mind)),
+        ("cognition", cognition_backing(cognition)),
+        ("days", vec_backing(days)),
+        ("places", map.backing() + vec_backing(rewarded_discoveries) + vec_backing(explored_locations)),
+        ("commitments and inbox", vec_backing(commitments) + vec_backing(inbox)),
+        ("renown and romance", vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
+            + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)),
+        ("life", making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.wakes)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
+            + counter.as_ref().map_or(0, crate::life::Counter::backing) + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)),
+        ("the rest", activity.as_ref().map_or(0, activity_backing) + vec_backing(unique_items) + knowledge_sales_backing(knowledge_sales)
+            + vec_backing(quests) + vec_backing(completed_quests) + vec_backing(failures) + last_outcome.as_ref().map_or(0, outcome_backing)
+            + vec_backing(injuries) + build_backing(build) + vec_backing(equipment)
+            + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)),
+    ]
+}
+
+/// What the living and the dead of a world hold, by kind, as `state_allocation_bound` counts it.
+pub fn players_breakdown(world: &World) -> Vec<(&'static str, u64)> {
+    let mut parts = vec![("inline", vec_backing(&world.players))];
+    for player in &world.players {
+        for (index, (name, bytes)) in player_parts(player).into_iter().enumerate() {
+            if parts.len() <= index + 1 { parts.push((name, 0)); }
+            parts[index + 1].1 += bytes;
+        }
+    }
+    parts
 }
 
 fn sheet_backing(sheet: &crate::sheet::Sheet) -> u64 {
@@ -1258,7 +1274,14 @@ mod tests {
         assert_eq!(store.len(),4,"the store is held to its bound");
         assert_eq!(state_allocation_bound(&world)-before,store.backing());
         assert_eq!(store.backing(),u64::try_from(4*(size_of::<Incident>()+size_of::<Option<EventId>>())).unwrap(),"a full store's backing is exactly its bound");
-        assert_eq!((size_of::<Incident>(),size_of::<Option<EventId>>(),size_of::<a2_model::incident::IncidentStore>()),(176,8,48),"an incident held is 176 B, 136 B of it evidence, and the event it was learned at 8 B");
+        assert_eq!((size_of::<Incident>(),size_of::<Option<EventId>>(),size_of::<a2_model::incident::IncidentStore>()),(80,8,48),"an incident held is 80 B, 40 B of it evidence, and the event it was learned at 8 B");
+        let mut heard=store.held()[0].clone();
+        heard.evidence=a2_protocol::EvidenceStatus {support:[Some(a2_protocol::EvidenceId {actor:PlayerId(3),at:SimTime(9)}),None,None,None],..Default::default()}.into();
+        let trail=heard.evidence.heap_bytes();assert!(trail>0,"who else said it is kept apart from the incident");
+        let mut store=a2_model::incident::IncidentStore::default();
+        store.take_in(heard,None,&a2_model::incident::Keeping {limit:4,kinds:&world.content.incidents,today:0,holder:PlayerId(0),relations:&[]});
+        assert_eq!(store.backing(),store.held().iter().map(|incident|incident.evidence.heap_bytes()).sum::<u64>()+u64::try_from(4*(size_of::<Incident>()+size_of::<Option<EventId>>())).unwrap());
+        assert_eq!(store.held()[0].evidence.heap_bytes(),trail);
     }
 
     #[test]
@@ -1699,7 +1722,7 @@ mod tests {
             beliefs_empty_trail += p.beliefs.iter().filter(|b| !b.evidence.has_trail()).count() as u64;
             incidents_b += p.incidents.backing();
             incidents_cnt += p.incidents.held().len() as u64;
-            incidents_empty_trail += p.incidents.held().iter().filter(|i| i.evidence.prior_receipts == [None; 4] && i.evidence.support == [None; 4]).count() as u64;
+            incidents_empty_trail += p.incidents.held().iter().filter(|i| !i.evidence.has_trail()).count() as u64;
             rels_b += vec_backing(&p.relations);
             rels_cnt += p.relations.len() as u64;
             for r in &p.relations { rels_mem_b += vec_backing(&r.memories); rels_pres_b += vec_backing(&r.presumed); }

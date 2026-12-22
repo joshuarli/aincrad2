@@ -631,7 +631,7 @@ mod tests {
     fn text_incident_inspection_shows_observed_claims_in_order_and_keeps_withdrawn_status() {
         let world=world();let mut view=world.observe(PlayerId(0));
         let kind=world.content.incidents.first().expect("the pack has an incident kind").id;
-        let incident=|doer,target,day,source,status|Incident {kind,doer,target,day,place:None,source,evidence:EvidenceStatus::default(),confidence:Permille::ONE,hops:0,learned:SimTime(50),status};
+        let incident=|doer,target,day,source,status|Incident {kind,doer,target,day,place:None,source,evidence:EvidenceStatus::default().into(),confidence:Permille::ONE,hops:0,learned:SimTime(50),status};
         view.me.incidents=vec![
             incident(PlayerId(3),Some(PlayerId(4)),12,IncidentSource::Saw,IncidentStatus::Held),
             incident(PlayerId(5),None,8,IncidentSource::Told {by:PlayerId(6)},IncidentStatus::Withdrawn),

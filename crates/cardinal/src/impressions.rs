@@ -150,7 +150,7 @@ fn case(source:&SourceNode,pack:&Content,about:ImpressionAbout,node:&Node)->Resu
         if confidence>1000 {return Err(source.error("fixture incident confidence= is 0..1000"));}
         let withdrawn=line.prop("withdrawn").map(|value|value.as_bool().ok_or_else(||source.error("fixture incident withdrawn= is boolean"))).transpose()?.unwrap_or(false);
         today=today.max(heard);
-        incidents.push(Incident {kind,doer,target,day,place:None,source:if told {IncidentSource::Told {by:PlayerId(FIRST_ROOT+root)}} else {first_hand},evidence,
+        incidents.push(Incident {kind,doer,target,day,place:None,source:if told {IncidentSource::Told {by:PlayerId(FIRST_ROOT+root)}} else {first_hand},evidence:evidence.into(),
             confidence:Permille::new(i32::try_from(confidence).expect("a confidence fits")),hops:u8::from(told),learned,status:if withdrawn {IncidentStatus::Withdrawn} else {IncidentStatus::Held}});
     }
     incidents.sort_by_key(Incident::key);

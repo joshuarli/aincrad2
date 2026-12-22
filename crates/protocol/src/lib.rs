@@ -25,6 +25,8 @@ pub use crime::*;
 pub use violence::*;
 pub mod counter;
 pub use counter::*;
+mod stored_evidence;
+pub use stored_evidence::StoredEvidence;
 pub mod incident;
 pub use incident::*;
 pub mod impression;

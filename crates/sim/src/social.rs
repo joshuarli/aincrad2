@@ -220,7 +220,7 @@ impl CommitmentStore {
     pub(crate) fn live_records(&self)->impl Iterator<Item=&Commitment> {
         self.pages.iter().filter_map(|page|match page {CommitmentPage::Live(records)=>Some(records.iter()),CommitmentPage::Sealed(_)=>None}).flatten()
     }
-    pub(crate) fn storage_backing_bytes(&self)->u64 {
+    pub fn storage_backing_bytes(&self)->u64 {
         let decoded=decoded_resident_bytes(&self.decoded.lock().expect("commitment page cache lock is not poisoned"));
         allocation_bytes(self.pages.capacity(),std::mem::size_of::<CommitmentPage>())
             +allocation_bytes(self.dirty.capacity(),std::mem::size_of::<u64>())
@@ -862,7 +862,7 @@ impl World {
         // its deed, a particular act the speaker laid to someone.
         let told_fact=self.knowledge_of(to,&key).is_some_and(|held|held.source==Source::Told(from));
         let charged=(Some(key.kind)==self.content.runtime.fact(FactName::Deed)).then(||u16::try_from(key.b).ok().map(DeedKindId)).flatten().filter(|deed|deed.index()<self.content.deeds.len());
-        let told_act=charged.is_some_and(|deed|self.players[to.index()].incidents.held().iter().any(|held|held.doer.0==key.a&&held.source==a2_protocol::IncidentSource::Told {by:from}&&self.content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin.is_some_and(|origin|origin.actor==from)));
+        let told_act=charged.is_some_and(|deed|self.players[to.index()].incidents.held().iter().any(|held|held.doer.0==key.a&&held.source==a2_protocol::IncidentSource::Told {by:from}&&self.content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin().is_some_and(|origin|origin.actor==from)));
         if !told_fact&&!told_act {return Err(Failure::InvalidParams);}
         let event=self.record(Receipt::FabricationAdmitted {speaker:from,listener:to,what:key},self.players[from.index()].body.location);
         // A delivered self-admission warrants a different judgment from mere inaccuracy.

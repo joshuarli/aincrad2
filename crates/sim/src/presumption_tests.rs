@@ -29,7 +29,7 @@ fn warned_and_wronged(world:&mut World)->(PlayerId,PlayerId) {
     world.move_clock(world.time.plus_minutes(5));
     for event in due {world.schedule(world.time,event);}
     let incident_kind=|name:&str|world.content.incidents.iter().find(|kind|kind.name==name).unwrap().id;
-    let own=a2_protocol::Incident {kind:incident_kind("broke-word"),doer:THEM,target:Some(HOLDER),day,place:None,source:a2_protocol::IncidentSource::TookPart,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:HOLDER,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+    let own=a2_protocol::Incident {kind:incident_kind("broke-word"),doer:THEM,target:Some(HOLDER),day,place:None,source:a2_protocol::IncidentSource::TookPart,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:HOLDER,at:world.time}),observed_at:Some(world.time),..Default::default()}.into(),confidence:Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
     world.hold_incident(HOLDER,own,None);
     for friend in [friend,other] {for (from,to) in [(HOLDER,friend),(friend,HOLDER)] {let at=world.ensure_relationship(from,to).unwrap();world.players[from.index()].relations[at].friend=true;}}
     world.read_impressions(HOLDER);

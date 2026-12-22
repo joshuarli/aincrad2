@@ -34,7 +34,7 @@ impl Reading<'_> {
     fn met(clause:&ImpressionCount,counted:&[&Incident])->bool {
         if counted.len()<usize::from(clause.at_least) {return false;}
         if clause.roots<=1 {return true;}
-        let mut roots:Vec<PlayerId>=counted.iter().flat_map(|incident|incident.evidence.known_origin.into_iter().chain(incident.evidence.support.iter().flatten().copied())).map(|root|root.actor).collect();
+        let mut roots:Vec<PlayerId>=counted.iter().flat_map(|incident|incident.evidence.known_origin().into_iter().chain(incident.evidence.support())).map(|root|root.actor).collect();
         roots.sort_unstable();roots.dedup();
         roots.len()>=usize::from(clause.roots)
     }
@@ -161,7 +161,7 @@ mod tests {
     fn incident(kind:IncidentKindId,doer:PlayerId,target:Option<PlayerId>,day:u32,root:Option<u32>)->Incident {
         let learned=SimTime(day*1440);
         let (source,origin,hops)=match root {None=>(if target==Some(HOLDER) {IncidentSource::TookPart} else {IncidentSource::Saw},HOLDER,0),Some(root)=>(IncidentSource::Told {by:PlayerId(root)},PlayerId(root),1)};
-        Incident {kind,doer,target,day,place:None,source,evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:origin,at:learned}),..Default::default()},confidence:Permille::new(if root.is_some() {700} else {1000}),hops,learned,status:IncidentStatus::Held}
+        Incident {kind,doer,target,day,place:None,source,evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:origin,at:learned}),..Default::default()}.into(),confidence:Permille::new(if root.is_some() {700} else {1000}),hops,learned,status:IncidentStatus::Held}
     }
     fn read(definitions:&[ImpressionDef],today:u32,limit:usize,mut incidents:Vec<Incident>)->Vec<Impression> {
         incidents.sort_by_key(Incident::key);
@@ -224,7 +224,7 @@ mod tests {
         assert!(read(&definitions,12,8,vec![told(STOLE,3,5),told(BROKE,4,5)]).is_empty(),"two acts on one person's word");
         assert_eq!(held(&read(&definitions,12,8,vec![told(STOLE,3,5),told(BROKE,4,6)])),[(1,0)]);
         // One act heard from two who each saw it is one incident: not enough of them, however well supported.
-        let mut twice=told(STOLE,3,5);twice.evidence.support[0]=Some(EvidenceId {actor:PlayerId(6),at:SimTime(0)});
+        let mut twice=told(STOLE,3,5);twice.evidence.push_support(EvidenceId {actor:PlayerId(6),at:SimTime(0)});
         assert!(read(&definitions,12,8,vec![twice.clone()]).is_empty());
         // Its second root counts as a root once another incident is held beside it.
         assert_eq!(held(&read(&definitions,12,8,vec![twice,told(BROKE,4,5)])),[(1,0)]);
