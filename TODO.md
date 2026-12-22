@@ -1,16 +1,6 @@
 Prefix: AINC
 Next: 15
 
-### AINC-9 · P2 · Batch measurement expands the sealed chronicle and copies it again for stories
-
-- **Area:** Simulation scaling
-- **Where:** `crates/worldlab/src/main.rs:1554-1567`, `crates/model/src/chronicle.rs:190-215`, `crates/analysis/src/stories.rs:128`, `crates/story/src/recognize.rs:536`
-- **Problem:** Full measurement, including --screen, unseals the full chronicle before metrics and story recognition. unseal collects owned events while the previous log remains alive; typed_events then constructs another full event representation for the story index. The existing backlog recorded a 3.3 GiB simulation / 8.6 GiB measurement peak for a 10,000-person, 20-floor, 100-day run; those historical measurements were not rerun and the current peak and proposed savings are unproven. The source path still scales its end-of-run working set with all events, limiting long screens even though simulation sealing and the per-batch two-measurement concurrency cap are implemented.
-- **Recommendation:** Make batch metrics and story recognition consume ChronicleLog::held segment by segment, retaining only the indices their consumers require and using bounded event lookup where necessary. Do not simply delete unseal while readers still use resident-only iteration, or drop story evidence to meet a memory target. Require identical semantic metrics, stories, event references and final hash against the existing path, then measure the end-of-run RSS and wall time under the shared worker budget before claiming savings.
-- **Fix with:** make-it-fast
-- **Effort:** L
-- **Design:** docs/rfc/AINC-9-stream-batch-evaluation.md
-
 ### AINC-10 · P3 · Roster diagnostic can credit a choice against a rival whose steps cannot bind
 
 - **Area:** Agent instrumentation

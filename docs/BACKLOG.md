@@ -12,10 +12,6 @@ Measured limits and the order of work are in [SCALING](SCALING.md); what is not 
 
 - **A smaller event.** Earlier sizing put events at 168 to 220 bytes (`Reason` carries a
   `String`), with 40 to 60 as the target; remeasure before choosing a representation.
-- **Batch measurement still expands the sealed chronicle.** `ChronicleLog` and simulation
-  sealing are implemented; metrics and story recognition still materialize the full history.
-  [AINC-9](rfc/AINC-9-stream-batch-evaluation.md) retains the earlier peak measurements,
-  reader constraints and equivalence requirements. Current worker limits remain in [AGENTS](../AGENTS.md#memory).
 - **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
   floor's places, items and recipes in the tables, and decisions walk them: with the same code a
   10,000-person ten-floor day on the hundred-floor content costs about six times the same day on

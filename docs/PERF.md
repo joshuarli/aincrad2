@@ -495,7 +495,14 @@ sim-only user CPU subtracts the measured 10-floor KDL startup/compile floor (`IN
 | `1,000p` production | `0a4496938fdb5362` | `44.13 s` (`42.90 s`) | `41.05 s` (`39.71 s`) | −7.4% | `279 → 282 MiB` |
 | `1,000p` reference | `34d9e022e50e7efc` | `69.37 s` (`68.14 s`) | `53.84 s` (`52.50 s`) | −23.0% | `328 → 322 MiB` |
 
-Every paired hash matched byte for byte. A seventh candidate tranche (`worldlab-opt10`, cached kind
+Every paired hash matched byte for byte. **A run's hash covers its overlays' paths and bytes.** The pack
+lists each source file with its digest and the world hash covers the pack's fingerprint, so two
+overlays that set the same value give different hashes. The reference hashes above belong to
+`--overlay .work/item2/ref-overlay.kdl` holding exactly `patch tuning {`, four spaces and
+`settle-full-every 0`, and `}`, each on its own line. `--profile reference` reads
+`experiments/reference-profile.kdl` and has its own hashes, under [2026-12-22](#second-e2-host-2026-12-22).
+
+A seventh candidate tranche (`worldlab-opt10`, cached kind
 metadata in global belief eviction and borrowed `CandidateIndex` bypass) preserved all hashes but
 regressed reference CPU (`33.50 s` vs `31.00 s` mean user on `500p` ref) and was rejected.
 
@@ -523,3 +530,22 @@ Measured on the same E2 VM via `--features memory-audit` (`500p`, `10f`, `15d`, 
   - Compact `EvidenceStatus` on `Belief` (landed: saves ~125–300 MiB at 10,000p) and `Incident` (next: saves ~40–100 MiB).
   - Cold-boxing sparse `Player` subsystems (`4,256 B → ~1.5 KiB`: saves ~28 MiB) and flat-vec sparse maps for empty drift `BTreeMap`s (~20 MiB).
   - Disk-paged / bounded sealed segments for `chronicle` and `propagation` in `Play` so resident memory stays flat with run length.
+
+## Second E2 host (2026-12-22)
+
+A fresh cloud VM: 4 vCPU Intel Xeon at 2.10 GHz (model 207), 15 GiB, no swap, Ubuntu 24.04, static musl
+`iteration` build with `nightly-2026-11-09` and Mold 3.0.0. Every hash recorded above was reproduced at
+`9641aed85`, so figures from the two hosts differ in speed and in nothing else. `--profile reference` hashes,
+seed 1, 10 floors, 15 days: 100 people `f61488c15abc793a`.
+
+**Hundred-floor startup.** `perf record` on 6 people, 100 floors, one day put about 55 percent of the time in the
+compiler's duplicate check, which read every earlier declaration for each new one, in the world pack and again in
+the battle and text packs. Looking the name up instead (`source::Entities`), hashes identical, single runs in AB/BA order:
+
+| 6 people, 1 day, seed 1 | `9641aed85` user | With the lookup |
+|---|---:|---:|
+| 100 floors (`3c1387e31a5fc077`) | 16.93 s | 9.62, 9.64 s (**−43%**) |
+| 10 floors (`2f535c506aa498f4`) | 1.47 s | 1.41 s |
+
+`crates/cardinal/src/calibrate.rs` and `crates/base/src/calibration.rs` are hashed into every pack's calibration
+stamp: any edit to either, tests included, moves every hash without changing the world.

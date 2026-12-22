@@ -1,6 +1,6 @@
 # AINC-9: Measure batches without expanding the whole chronicle
 
-Status: draft
+Status: landed 2026-12-21 in `8fa731490`
 
 ## Summary
 
@@ -75,9 +75,7 @@ with a 6.90 GiB measurement peak; adding goal collection matched at 6.85 GiB.
 The latest candidate also matched on that seed, with a 4.19 GiB simulation peak and
 6.85 GiB measurement peak, 52.5% below the whole-log measurement peak. This is one
 large seed, and its timing overlapped other work; it is not a speed gate.
-The [unaccepted batch switch](AINC-9-stream-batch-candidate.patch) preserves the
-tested implementation for the next iteration; it applies to the current tree but
-must not be promoted until the paired runtime gate passes.
+That candidate was a patch beside this document until it landed by hand; Git history keeps it.
 
 ## Design
 
@@ -155,4 +153,9 @@ dependent cache. Preserve correctness when the cache evicts a segment.
 
 ## Decision
 
-Pending. The simulation and measurement implementation is unchanged by this review.
+Landed. `measure_batch_run` recognises stories with `recognise_held` and reads metrics inside
+`a2_analysis::frozen::scoped`, so a batch no longer unseals its chronicle. The test
+`sealed_batch_reading_matches_the_whole_chronicle` is the equivalence oracle. At 500 people, ten
+floors and 20 days, peak resident size fell from 380.4 to 304.4 MiB with every non-timing metric and
+story equal ([PERF](../PERF.md)). The 10,000-person peak has not been measured since it landed, and
+sealed segments still stay in memory for the whole run.

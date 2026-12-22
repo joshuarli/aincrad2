@@ -280,8 +280,17 @@ with every source option);
 directories; all default to `content`); `--players`; `--floors` (highest built floor to run to,
 default the highest in the pack); `--overlay` (repeatable; [content-cardinal.md
 §8](content-cardinal.md#8-overlays-ab-experiments)); `--day-cap` (default 365); `-o`/`--output`.
-`--profile exercise` takes the overlay, floors and day cap from
-`experiments/exercise-profile.kdl` (an explicit `--floors` or `--day-cap` wins). `run` and `play`
+`--profile NAME` names the settings of a run, prints them on stderr and keeps the name with a saved one:
+
+| Profile | What it is | For |
+|---|---|---|
+| `production` | The pack as shipped, which settles a routine day in one step (`settle-full-every 480`) | The world the game runs |
+| `reference` | The shipped pack under `experiments/reference-profile.kdl` (`settle-full-every 0`): every decision made in full | Judging a candidate or a cheaper profile |
+| `exercise` | Overlay, floors and day cap from `experiments/exercise-profile.kdl`; an explicit `--floors` or `--day-cap` wins | The campaign's timing budgets |
+
+A profile is what its pack says, so a checkpoint, a save and a replay carry theirs in the pack
+fingerprint. The world hash covers that fingerprint, and the fingerprint covers the path and
+bytes of every overlay: compare hashes only between runs given the same overlay files. `run` and `play`
 save a run directory only when given `-o`; `world`, `batch`, `exercise`, `probe`, `ablate` and
 `sweep` require it, and the output directory must not exist. The battle pack must cover the world
 pack. An observer-pattern overlay (`pack "story"`) goes to the story compiler and out of the world
@@ -1479,7 +1488,7 @@ reference reports its chronicle kind, event and source; causal links are supplie
 to a receipt afterwards.
 ### Validated short continuations
 
-`worldlab diagnose-from RUN DAY DAYS [--tuning DIR]` restores the saved day checkpoint
+`worldlab diagnose-from RUN DAY|latest DAYS [--tuning DIR] [--profile NAME] [--fork]` restores the saved day checkpoint
 with its own release packs, then emits format-1 JSON containing the executable BLAKE3 digest,
 checkpoint state hash, pack fingerprints, decimal-string seed, initial invariant result,
 and each requested day's reached minute, hash, invariant verdict, deaths and transition counts.
@@ -1492,6 +1501,21 @@ contract; use a fresh batch to evaluate early terminal outcomes. As with `time-f
 `--tuning` replaces only tuning and curves; other saved content
 is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
 adoption decisions.
+
+**A continuation keeps the run's profile.** Both commands report the profile they ran and the one
+the checkpoint was made with, and refuse when the two settle differently. The shipped tuning
+settles, so `--tuning content` on a reference run is refused: `--profile reference --tuning content`
+keeps it a reference run, and `--fork` allows the change. `--profile reference --fork` on a
+production checkpoint measures one against the other from the same day without rerunning the days
+before it. A reference run does not say how production settles, so that fork also needs `--tuning`.
+`game --load` refuses a save made with another pack or profile.
+
+**An interrupted run.** `world` writes a checkpoint every day and its histories on day 1 and every
+fifth day, so a killed run can go on from the last day its histories cover: at most five days are
+lost. `latest` names that day, in both commands, for a run with or without its `meta.json`. The
+continuation reaches the same daily hashes as an unbroken run's; compare it with `diagnose-from`
+or `time-from` on the unbroken run and not with the final hash `world` prints, which also covers
+the end of the run.
 
 `worldlab diagnose-from RUN floor:N DAYS` verifies the retained floor checkpoint against
 the saved run and uses its exact minute as the start. Each reported boundary is 1,440

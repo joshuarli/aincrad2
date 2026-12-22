@@ -2,7 +2,17 @@
 
 ## Status
 
-**Updated 2026-12-21: see [the handoff](HANDOFF-2026-12-21.md)** for what landed since (exact-engine tranche 1, named profiles, restorable checkpoints, AINC-9, `StoredEvidence`, 100-floor scan removal), the open work and the preflight checklist. The note below is the 2026-12-20 pause.
+**Active 2026-12-22.** The campaign follows [the handoff](HANDOFF-2026-12-21.md) section 6 on a 15 GiB cloud host; its
+preflight passed with every recorded hash equal ([PERF](PERF.md#second-e2-host-2026-12-22)). Landed since
+2026-12-20: exact-engine tranche 1, named profiles in `run`, `world`, `batch` and `game`, checkpoints that survive a
+kill, a guard against continuing one under another profile, AINC-9, `StoredEvidence`, and hundred-floor startup cut by
+two fifths. **Next:** the checkpoint library of queue item 4, then the open parts of items 6, 5 and 7.
+
+**Waiting for a larger host** (24 GiB a worker, quiet): S1, S2, S6 and S8 at 10,000 people, the 35-floor window, and the
+floor 19 to 22 checkpoint: `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35
+--day-cap 90 -o <fresh path>`, about 97 CPU minutes, 2.5 GiB resident and 16 GiB of disk when last run.
+
+The note below is the 2026-12-20 pause.
 
 **Paused 2026-12-20** while the owner is away. No run, lane or worktree is in flight and nothing is needed from
 `.work/`. Queue item 1 landed: barrier mode is deleted, and guild life, love, rumours, skills and companion care are in the
@@ -52,7 +62,7 @@ seed, workload and host. A miss stays in the table; a target changes only by own
 | S4 | Correct verdicts per CPU-hour, over all candidates tried | About 2 CPU-hours a seed and arm at 35 floors and 90 days (estimated from S1), so 12 for a three-seed pair | 10× at first, 100× as the ambition |
 | S5 | Share of experiment CPU spent below the reference profile | Not tracked | About 90 percent |
 | S6 | Peak memory, 10,000-person simulation | 2.5 GiB at day 72; 4.24 GiB at day 90 over 100 floors | Under 300 MiB in production, and no growth with the length of the run |
-| S7 | Peak memory of measuring a run, against simulating it | 6.85 against 4.19 GiB with the parked AINC-9 candidate; 14.4 GiB without | At most 1.25× |
+| S7 | Peak memory of measuring a run, against simulating it | 6.85 against 4.19 GiB with the earlier AINC-9 candidate at 10,000 people. The landed one cut a 500-person, 10-floor, 20-day `batch --screen` from 380 to 304 MiB in all (`8fa731490`, E2); the ratio at 10,000 is unmeasured | At most 1.25× |
 | S8 | A long game's save | Unmeasured for `Play` | Under 250 MiB |
 | S9 | One mechanism fixture; one 100 to 500-person society experiment | E2 VM (`228bf24f4`, 10f, 15d, s1, `iteration` musl): `100p` prod `6.90 s` / ref `8.39 s`; `500p` prod `25.05 s` / ref `30.79 s` (down from `256567132`: `8.51/9.25 s` and `26.70/35.11 s`, hashes identical) | Under 5 s; under 5 minutes on one worker |
 
@@ -89,10 +99,10 @@ Desktop figures never establish S2, S6 or S8 for a phone; record the device when
 | | Work | Done when |
 |---|---|---|
 | 2 | **Measure today's engine once.** E2 half measured on `256567132` → `228bf24f4` (`100p`, `500p`, `1,000p` prod/ref in [PERF.md](PERF.md#exact-engine-baseline-and-optimization-tranches-2026-12-20)); mature 35-floor 10,000-person window remains reserved for a quiet larger host (E3). | S1, S2, S6, S8 and S9 hold real baselines, and the 14 to 81 s spread is explained as host, floors, late-world state or regression. If it is a regression, fixing it goes ahead of item 5. Budget: 4 CPU-hours. |
-| 3 | **Name the profiles.** Reference is the shipped pack with `patch tuning { settle-full-every 0; }`; production is the pack as shipped. Express each as an overlay, since the pack fingerprint already carries its identity into runs, checkpoints, replays and saves; add a recorded field only for a setting content cannot hold. Fix one standard R0 set (the `synthetic_late` fixtures, recruitment, raid assembly, trade, healing) and one standard R1 world. | One name selects each in `batch`, `world` and `game`; outputs print it; a checkpoint refuses the wrong one unless the fork is explicit. S9 is met. Production against reference is measured on eight paired 500-person seeds and from one 10,000-person checkpoint. |
-| 4 | **Fork instead of rerunning.** A saved run writes its histories only when it ends, so a killed run loses its checkpoints. Make the last complete checkpoint restorable, then build one library of exact checkpoints: an early town, a spread society, the floor 19 to 22 front. | A killed run resumes to the hash of an unbroken one, and a frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
+| 3 | **Name the profiles.** *Done:* `--profile production\|reference\|exercise` in `run`, `world`, `batch` and `game`; outputs print it; `time-from` and `diagnose-from` refuse to change how a checkpoint settles without `--fork`, and `game --load` refuses another pack. *Open:* one standard R0 set (the `synthetic_late` fixtures, recruitment, raid assembly, trade, healing) and one standard R1 world; production against reference. | S9 is met. Production against reference is measured on eight paired 500-person seeds and from one 10,000-person checkpoint. |
+| 4 | **Fork instead of rerunning.** *Done:* a `world` run killed on day 8 went on from day 5 to the daily hashes of an unbroken one, through day 30 (100 people, 5 floors, seed 7, reference). *Open:* one library of exact checkpoints: an early town, a spread society, the floor 19 to 22 front. | A frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
 | 5 | **Remove work from the exact engine.** Tranche 1 (`997b9f44d`–`228bf24f4`) cut `1,000p` reference sim CPU by 23.0% (`68.14 → 52.50 s`, hashes identical) via projection reuse, O(1) incremental fame deltas, `DeliberationCache`, `drawn_positions`, in-place incident/presume eviction, and zero-copy `CommitmentReader`. Next leads: content read per decision on a hundred-floor pack, views rebuilt with nothing changed, meal-on-reply, hot/cold state separation. | S1's target is met, or the three best remaining leads are each measured under 3 percent. |
-| 6 | **Measure runs as a stream.** Land AINC-9 from its [design](rfc/AINC-9-stream-batch-evaluation.md) and parked candidate; give progression and health screens incremental metrics; shrink the event ([backlog](BACKLOG.md#scaling-follow-ups)); stop history growing in memory in `Play`. | S7 is met with equal metrics, stories and hashes, and a reduced-history run lists what it cannot report. The candidate's 3.64 percent CPU cost is acceptable only if matched-budget throughput rises. |
+| 6 | **Measure runs as a stream.** *Done:* [AINC-9](rfc/AINC-9-stream-batch-evaluation.md) landed (`8fa731490`). *Open:* incremental metrics for the progression and health screens; a smaller event ([backlog](BACKLOG.md#scaling-follow-ups)); history that stops growing in memory in `Play`. | S7 is met with equal metrics, stories and hashes, and a reduced-history run lists what it cannot report. |
 | 7 | **Build the test of trust.** Collect paired interventions whose effect on the reference is known, under the [trust rule](#trusting-a-cheaper-profile). Start from recorded verdicts and rerun only those the engine has since changed. | At least 12 interventions with reference effects, covering progression, mortality, economy and social life, split into calibration and confirmation seeds. |
 | 8 | **Build the accelerated profile.** In order of measured size: wake a person for what changed instead of on a clock; answer routine messages without a full decision; settle a party behind the front; settle a town's day together ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)); simplify combat only if item 2 shows fights cost enough. | S3 is met in at least progression and economy, and the domains where it is not to be trusted are listed. |
 | 9 | **Make production adaptive.** Promote from item 8 only what passes as behaviour, under the [adaptive rules](#adaptive-resolution). | S2's qualification figure is met at 10,000 people, and the player policies still meet the same choices. |
@@ -301,8 +311,8 @@ For the frontier, use [progression screens](worldlab.md#6-batch-experiments) for
 native questions. AINC-7 and AINC-8 landed. Five paired 1,000-player runs
 matched on hash and 1,210 shared values. Median extraction fell from 4.94 s
 to 0.216 s and peak RSS from 361 to 232 MiB. Total CPU savings were within
-shared-host variation. Keep AINC-9 open for full measurement at scale and
-qualify throughput on a quiet host.
+shared-host variation. AINC-9 landed in `8fa731490`; its measurement at
+10,000 people and its throughput on a quiet host are still to be qualified.
 
 For guild resilience, [freeze both arms](../experiments/README.md) and prove
 the changed production turn before any expensive comparison. The B1 boundary
@@ -477,12 +487,6 @@ The [simulation campaign](#campaign-simulation-speed-and-fidelity) owns this wor
 - Reuse `experiments/bench.py` frozen identities and per-seed retention until its XSH
   replacement passes parity. Fix native result loss (AINC-7) in the owning path, not
   by creating a second scheduler. AINC-8: insufficient pairs are inconclusive.
-- Reassess AINC-9 using the retained candidate and parity oracle. Historical candidate
-  lowered one large diagnostic peak from 14.4 to 6.85 GiB, at a 3.64% median small-run
-  CPU penalty; these were different workloads and do not prove higher throughput.
-  Compare matched large-run RSS, end-to-end latency, and useful seeds per host-hour
-  under identical resource budgets. A modest CPU trade is admissible when throughput
-  materially improves; do not accept semantic regressions or silently omit evidence.
 - Keep diagnostic artifacts only as long as useful; retain compact reproducible
   identities, results and rejected hypotheses. Prefer checkpoint reuse under exact
   identity and sparse captures over daily full snapshots. Continue to bound resources.
