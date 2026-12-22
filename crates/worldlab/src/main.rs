@@ -1160,7 +1160,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         a2_sim::world::ChronicleKeeping::Whole=>{}
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
     }
-    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
+    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;storage::page_history(root,&mut world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();

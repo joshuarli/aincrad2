@@ -339,6 +339,9 @@ impl World {
         self.chronicle_keeping=ChronicleKeeping::Seal {days:MIN_CHRONICLE_WINDOW_DAYS};
         Ok(())
     }
+    /// Keeps the closed stretches of the event log and of who learned what in `pages`, those there are and those to come. The
+    /// world saves, hashes and goes on the same; only where they lie stays in memory.
+    pub fn keep_history_in(&mut self,pages:&crate::pages::Pages) {self.chronicle.keep_in(pages);self.propagation.keep_in(pages);}
     pub fn hash(&self)->[u8;32] {
         let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};
         hashed.hasher.update(&SNAPSHOT_MAGIC);hashed.hasher.update(&SAVE_FORMAT.to_le_bytes());

@@ -17,5 +17,8 @@ fn main() -> a2_worldlab::Result<()> {
     line("players in all", players);
     for (name, bytes) in a2_sim::memory::world_breakdown(&world) { line(name, bytes); }
     line("world in all", a2_sim::memory::state_allocation_bound(&world));
+    // The chronicle is counted apart: what of it is sealed grows with the length of a run, and what is open by a window of days.
+    line("chronicle, sealed", u64::try_from(world.chronicle.sealed_bytes())?);
+    line("chronicle, open events", u64::try_from(world.chronicle.resident())?);
     Ok(())
 }

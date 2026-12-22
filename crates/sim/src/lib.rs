@@ -56,6 +56,7 @@ mod consequences;
 mod fighting;
 pub mod sheet;
 pub mod life;
+pub use a2_model::pages;
 pub use world::World;
 pub use state::*;
 pub use sheet::Sheet;

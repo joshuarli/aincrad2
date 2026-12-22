@@ -1,5 +1,5 @@
 use std::fs;
-use std::io::{Read, Write};
+use std::io::{Read, Seek, Write};
 use std::path::{Path, PathBuf};
 
 use a2_analysis::floors::{self,Clear};
@@ -580,6 +580,31 @@ pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World
     crate::weekly::Writer::begin(root,world)?.finish(world,&world.hash())
 }
 
+/// The closed history of a world that is running, in a file of its own beside the run. The file is the process's alone: it has no
+/// name once it is open, so nothing is left of it however the run ends.
+struct PageFile {file:std::sync::Mutex<PageEnd>}
+struct PageEnd {file:fs::File,end:u64}
+impl a2_sim::pages::PageStore for PageFile {
+    fn put(&self,page:&[u8])->Option<u64> {
+        let mut held=self.file.lock().expect("a page file is never poisoned");let at=held.end;
+        held.file.seek(std::io::SeekFrom::Start(at)).and_then(|_|held.file.write_all(page)).ok()?;
+        held.end=at.checked_add(u64::try_from(page.len()).ok()?)?;Some(at)
+    }
+    fn get(&self,at:u64,len:usize)->Vec<u8> {
+        let mut held=self.file.lock().expect("a page file is never poisoned");let mut page=vec![0;len];
+        held.file.seek(std::io::SeekFrom::Start(at)).and_then(|_|held.file.read_exact(&mut page)).expect("a page of history reads back");
+        page
+    }
+}
+/// Has `world` keep its closed history in a file of `root`'s disk in place of memory.
+pub fn page_history(root:&Path,world:&mut World)->Result<()> {
+    let path=root.join(format!("history.pages.{}",std::process::id()));
+    let file=fs::OpenOptions::new().read(true).write(true).create_new(true).open(&path)?;
+    fs::remove_file(&path)?;
+    world.keep_history_in(&a2_sim::pages::Pages::new(PageFile {file:std::sync::Mutex::new(PageEnd {file,end:0})}));
+    Ok(())
+}
+
 /// Writes the run's two append-only histories, which every checkpoint holds a prefix of. It
 /// reads the world only, so it may run while other readers of the final world work.
 /// Writes the chronicle a frame at a time to a file beside its final name and moves it into place, so no whole-history
@@ -1044,6 +1069,22 @@ mod snapshot_tests {
         writer.finish().unwrap();
         assert!(days[0].2<days[2].2&&days[0].3<days[2].3,"the fixture's histories grow between checkpoints");
         (root,content,world,days)
+    }
+    #[test]
+    fn a_world_that_keeps_its_history_in_a_file_is_the_same_world_and_leaves_no_file() {
+        let (root,_,mut world,_)=peopled_checkpoints("paged");
+        // A closed stretch of each kind: the fixture is too small to close one itself.
+        while world.propagation.len()<5000 {let record=world.propagation.get(world.propagation.len()/2).unwrap();world.propagation.push(record);}
+        let upto=world.chronicle.len()/2;world.chronicle.seal(upto,|_|false);
+        let mut paged=world.clone();let (hash,held)=(world.hash(),(world.chronicle.sealed_bytes(),world.propagation.allocation_bytes()));
+        page_history(&root,&mut paged).unwrap();
+        assert!(held.0>0&&paged.chronicle.sealed_bytes()==0&&paged.propagation.allocation_bytes()<held.1);
+        assert!(fs::read_dir(&root).unwrap().all(|entry|!entry.unwrap().file_name().to_str().unwrap().contains("pages")),"nothing is left to clear up");
+        assert_eq!((paged.hash(),paged.snapshot()),(hash,world.snapshot()));
+        let copy=paged.clone();drop(paged);
+        assert_eq!(copy.hash(),hash,"a copy goes on reading the file");
+        write_histories(&root,&copy).unwrap();
+        let _=fs::remove_dir_all(&root);
     }
     #[test]
     fn checkpoints_keep_histories_out_and_restore_the_exact_world_from_the_run_histories() {

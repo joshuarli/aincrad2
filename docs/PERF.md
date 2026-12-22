@@ -613,14 +613,24 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
   All five checkpoints tried and their next days keep their hashes. CPU is unchanged: `time-from checkpoints/spread 20 4`,
   five interleaved pairs, median 16.6 against 16.7 s. The world falls from 116 to 102 MB.
 
+- **History that is closed, to disk.** The table leaves out the largest thing of all: the sealed chronicle, 27.9 MB here by day 60,
+  and with propagation the only part that grows for as long as a run does, 44 KB a person by then. A saved run now keeps both in an
+  unnamed file on its own disk and only their places in memory (`World::keep_history_in`). `world`, 1,000 people, 20 floors, 30 days,
+  seed 3, production, with `MIMALLOC_PURGE_DELAY=0` so that freed memory is not counted: 236 MB resident at the end for 253, 304 at
+  its peak for 320, and the same final hash (`6b9dc99b19ed492a`). At 500 people the saved chronicle, propagation and day 30
+  checkpoint are the same bytes, and CPU is 77.9 s for 76.2, one run each. Most of what is left at that size does not grow: about 90 MB
+  is there before the first day (the program, the packs, the codex).
+
 **A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
-60 holds 95 KB, and no 10,000-person world has been measured since, so this is a plan and not a result:
+60 holds 95 KB and 28 more of sealed chronicle, and no 10,000-person world has been measured since, so this is a plan and not a
+result:
 
 | KB a person | Day 60, 1,000 people | Budget | What it takes |
 |---|---:|---:|---|
 | Beliefs | 19.6 | 10 | 14 KB is the 64 bytes of each of 225. Three people in ten are dead and nobody asks for theirs: seal those, then those not read in a week |
 | Relationships, memories, what others are presumed to know | 16.2 | 6 | 62 ties, each with 2 memories and 4 presumed facts; the same sealing |
-| Propagation | 15.6 | 0 | On disk beside the save: only the reports read it |
+| Propagation | 15.6 | 0 | Done for a saved run: on its disk |
+| Chronicle, sealed | 27.9 | 0 | Done for a saved run: on its disk |
 | `Player` itself | 4.3 | 3 | Rare parts behind a pointer |
 | Commitments and messages | 16.7 | 4 | Seal messages with the page of their commitments; a smaller cache of opened pages |
 | Incidents, maps and the rest of a person | 11.0 | 4 | |

@@ -1,3 +1,4 @@
+use crate::pages::{Page, Pages};
 use crate::state::ChronicleEvent;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::borrow::Cow;
@@ -19,23 +20,25 @@ pub struct ChronicleLog {
     first_recent: usize,
     unresident: Vec<u64>,
     past: Past,
+    pages: Pages,
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 enum Past { #[default] Whole, Sealed(Vec<SealedSegment>), Frozen(Vec<Arc<[ChronicleEvent]>>) }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-struct SealedSegment { first: usize, events: usize, compressed: Arc<[u8]> }
+struct SealedSegment { first: usize, events: usize, compressed: Page }
 impl SealedSegment {
-    fn seal(events: &[ChronicleEvent]) -> Self {
+    fn seal(events: &[ChronicleEvent], pages: &Pages) -> Self {
         let raw = postcard::to_allocvec(events).expect("chronicle events serialize");
         let compressed = zstd::bulk::compress(&raw, SEALED_COMPRESSION_LEVEL).expect("chronicle events compress");
-        Self { first: events[0].id.index(), events: events.len(), compressed: compressed.into() }
+        Self { first: events[0].id.index(), events: events.len(), compressed: Page::new(compressed, pages) }
     }
     fn open(&self) -> Vec<ChronicleEvent> {
-        let size = zstd::decompressed_size(&self.compressed).expect("a sealed segment records its decompressed size");
+        let compressed = self.compressed.bytes();
+        let size = zstd::decompressed_size(&compressed).expect("a sealed segment records its decompressed size");
         let size = usize::try_from(size).expect("a sealed segment's decompressed size fits in memory");
-        let raw = zstd::bulk::decompress(&self.compressed, size).expect("a sealed segment decompresses");
+        let raw = zstd::bulk::decompress(&compressed, size).expect("a sealed segment decompresses");
         let events: Vec<ChronicleEvent> = postcard::from_bytes(&raw).expect("a sealed segment decodes");
         assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
         events
@@ -98,7 +101,7 @@ impl ChronicleLog {
                 let whole = (len / CHUNK_EVENTS).min(chunks.len());
                 let first_recent = whole * CHUNK_EVENTS;
                 let recent = self.events(first_recent, len).cloned().collect();
-                Self { kept: Vec::new(), recent, first_recent, unresident: Vec::new(), past: if whole == 0 { Past::Whole } else { Past::Frozen(chunks[..whole].to_vec()) } }
+                Self { first_recent, past: if whole == 0 { Past::Whole } else { Past::Frozen(chunks[..whole].to_vec()) }, ..Self::positional(recent) }
             }
             _ => self.held(..len).map(Cow::into_owned).collect(),
         }
@@ -145,7 +148,13 @@ impl ChronicleLog {
     pub fn first_recent(&self) -> usize { self.first_recent }
     /// Whether some events are held only sealed, so that by-reference readers see just those kept resident.
     pub fn is_sealed(&self) -> bool { matches!(self.past, Past::Sealed(_)) && self.first_recent > 0 }
-    pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.len()).sum(), _ => 0 } }
+    /// The bytes of sealed stretches that are in memory.
+    pub fn sealed_bytes(&self) -> usize { match &self.past { Past::Sealed(segments) => segments.iter().map(|segment| segment.compressed.resident()).sum(), _ => 0 } }
+    /// Keeps the sealed stretches, those there are and those to come, in `pages`.
+    pub fn keep_in(&mut self, pages: &Pages) {
+        self.pages = pages.clone();
+        if let Past::Sealed(segments) = &mut self.past { for segment in segments { segment.compressed.put_away(pages); } }
+    }
 
     /// Every event with an id in `ids`, in id order: resident ones borrowed, sealed ones decoded a segment at a time.
     pub fn held(&self, ids: impl RangeBounds<usize>) -> Held<'_> {
@@ -166,7 +175,7 @@ impl ChronicleLog {
     pub fn unseal(&mut self) {
         if !matches!(self.past, Past::Sealed(_)) { return; }
         let events = self.held(..).map(Cow::into_owned).collect();
-        *self = Self::positional(events);
+        *self = Self { pages: std::mem::take(&mut self.pages), ..Self::positional(events) };
     }
     /// A log of `events`, dense from id zero, holding all but its last partial chunk in frozen chunks.
     pub fn frozen(chunks: impl IntoIterator<Item = Vec<ChronicleEvent>>) -> Self {
@@ -188,7 +197,7 @@ impl ChronicleLog {
         let cut = upto.checked_sub(self.first_recent).expect("sealing moves forward");
         assert!(cut <= self.recent.len(), "sealing up to an event that was never recorded");
         let mut segments = match std::mem::take(&mut self.past) { Past::Whole => Vec::new(), Past::Sealed(segments) => segments, Past::Frozen(_) => unreachable!("thawed above") };
-        segments.extend(self.recent[..cut].chunks(CHUNK_EVENTS).map(SealedSegment::seal));
+        segments.extend(self.recent[..cut].chunks(CHUNK_EVENTS).map(|events| SealedSegment::seal(events, &self.pages)));
         self.past = Past::Sealed(segments);
         self.move_past(upto, keep);
     }
@@ -208,7 +217,7 @@ impl ChronicleLog {
         if let Past::Frozen(chunks) = std::mem::take(&mut self.past) {
             let mut events: Vec<ChronicleEvent> = chunks.iter().flat_map(|chunk| chunk.iter().cloned()).collect();
             events.append(&mut self.recent);
-            *self = Self::positional(events);
+            *self = Self { pages: std::mem::take(&mut self.pages), ..Self::positional(events) };
         }
     }
     fn thaw_last_if_tail_empty(&mut self) {
@@ -220,7 +229,7 @@ impl ChronicleLog {
         }
     }
 
-    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, unresident: Vec::new(), past: Past::Whole } }
+    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, unresident: Vec::new(), past: Past::Whole, pages: Pages::default() } }
 
     fn at(&self, index: usize) -> usize {
         index.checked_sub(self.first_recent).unwrap_or_else(|| panic!("event {index} was sealed out of the chronicle's resident events, which holds from {} on", self.first_recent))
@@ -398,20 +407,21 @@ mod tests {
 
     #[test]
     fn sealed_frames_reject_missing_size_and_damaged_data() {
-        let segment = SealedSegment::seal(&[event(0, 0), event(1, 1)]);
-        let raw = zstd::stream::decode_all(&*segment.compressed).unwrap();
+        let segment = SealedSegment::seal(&[event(0, 0), event(1, 1)], &Pages::default());
+        let raw = zstd::stream::decode_all(&*segment.compressed.bytes()).unwrap();
         let sizeless = zstd::stream::encode_all(raw.as_slice(), SEALED_COMPRESSION_LEVEL).unwrap();
         assert_eq!(zstd::decompressed_size(&sizeless), None);
         assert_eq!(zstd::stream::decode_all(sizeless.as_slice()).unwrap(), raw);
-        let open = |compressed: Vec<u8>| SealedSegment { compressed: compressed.into(), ..segment.clone() }.open();
+        let open = |compressed: Vec<u8>| SealedSegment { compressed: Page::new(compressed, &Pages::default()), ..segment.clone() }.open();
         assert!(std::panic::catch_unwind(|| open(sizeless)).is_err());
 
-        for end in 1..segment.compressed.len() {
-            let truncated = &segment.compressed[..end];
+        for end in 1..segment.compressed.resident() {
+            let bytes = segment.compressed.bytes();
+            let truncated = &bytes[..end];
             assert!(zstd::stream::decode_all(truncated).is_err(), "truncation at {end}");
             assert!(std::panic::catch_unwind(|| open(truncated.to_vec())).is_err(), "truncation at {end}");
         }
-        let mut corrupt = segment.compressed.to_vec();
+        let mut corrupt = segment.compressed.bytes().to_vec();
         corrupt[0] ^= 0xff;
         assert!(zstd::stream::decode_all(corrupt.as_slice()).is_err());
         assert!(std::panic::catch_unwind(|| open(corrupt)).is_err());
@@ -476,6 +486,17 @@ mod tests {
         let restored: ChronicleLog = postcard::from_bytes(&postcard::to_allocvec(&sealed).unwrap()).unwrap();
         assert_eq!(restored, whole);
         assert!(sealed.sealed_bytes() > 0);
+        // Kept elsewhere, by a store given before one stretch and after another, it is the same log with none of them in memory.
+        let store = Pages::new(crate::pages::tests::Shelf::with_room(usize::MAX));
+        let mut away = log(12);
+        away.seal(4, |event| event.id == EventId(1));
+        away.keep_in(&store);
+        away.seal(9, |_| false);
+        assert_eq!(away.sealed_bytes(), 0);
+        assert_eq!(away, sealed);
+        assert_eq!(postcard::to_allocvec(&away).unwrap(), postcard::to_allocvec(&whole).unwrap());
+        away.unseal();
+        assert_eq!(away, whole);
         let mut unsealed = sealed.clone();
         unsealed.unseal();
         assert_eq!(unsealed, whole);

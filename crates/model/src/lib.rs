@@ -2,6 +2,7 @@
 //! world: a crate that depends only on this one cannot name it.
 #![deny(clippy::float_arithmetic)]
 pub mod chronicle;
+pub mod pages;
 pub mod state;
 pub mod map;
 pub mod view;
