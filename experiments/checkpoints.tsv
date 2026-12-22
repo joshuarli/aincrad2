@@ -1,0 +1,19 @@
+# The checkpoint library's manifest: what `make checkpoints` makes under checkpoints/ and checks.
+#
+#   town     200 people in their first ten days; floors 1, 2 and 3 fall on days 3, 6 and 9
+#   spread   500 people; floor 6 falls on day 20 and floor 10 on day 37
+#   front    1,000 people; floor 8 falls on day 27 and floor 15 on day 56
+#
+# Tab-separated: name, profile, seed, players, floors, day cap, checkpoint day, then the first 16
+# digits of the pack's fingerprint, of the checkpoint's hash and of the hash one day later. Worlds
+# are made from content/ with those options and nothing else. Reference decides every routine day
+# in full, so a production question forks it: `diagnose-from --tuning content --fork`.
+# A new pack or a change of behaviour moves the rows: `scripts/checkpoints.sh --record` prints new
+# ones, and the commit that takes them says why they moved.
+town	reference	1	200	10	10	3	c2d0a44a70c4c44f	7aa85fea206f60c5	65c1b64020557b30
+town	reference	1	200	10	10	7	c2d0a44a70c4c44f	47463b9caf08e756	82c311199fd1356f
+town	reference	1	200	10	10	10	c2d0a44a70c4c44f	502185241a3c50a8	4d28c366ac6896da
+spread	reference	1	500	20	40	20	149d6bf9cf92c12d	7ca0deac2365c0ca	3c0ffa7de233a1b7
+spread	reference	1	500	20	40	40	149d6bf9cf92c12d	ebebe445b321cb1f	26f03ad5a463bf20
+front	reference	3	1000	35	60	30	44c32e85634a8319	87bd7786a615d28a	2eee848d012614ad
+front	reference	3	1000	35	60	60	44c32e85634a8319	6cc5350408964ea2	0e552eae129329ee

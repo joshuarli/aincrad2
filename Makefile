@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
 # A static musl target requires Cargo to build proc macros separately for the host.
-ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history refs,$(MAKECMDGOALS)),)
+ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
 MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
 ifneq ($(MUSL_HOST),)
 export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
@@ -21,7 +21,7 @@ endif
 ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
 
 .PHONY: help setup check lint lint-floats lint-banned test quick \
-        content battle-content battle-check determinism release run history probe exercise refs ci clean clean-runs clean-incremental
+        content battle-content battle-check determinism release run history probe exercise refs checkpoints ci clean clean-runs clean-incremental
 .PHONY: bench bench-list bench-check bench-plan bench-edit
 
 help: ## List targets
@@ -112,6 +112,9 @@ exercise: ## Three-seed campaign gate: named counters and the performance budget
 
 refs: ## Reference runs for lanes (seeds 1, 3, 5): runs/refN/{r1,r3,r5} and the program that made them (REF=N)
 	scripts/refs.sh $(REF)
+
+checkpoints: ## Make and check the saved worlds experiments restart from (WORLDS="town spread front")
+	scripts/checkpoints.sh $(WORLDS)
 
 # ── builds ────────────────────────────────────────────────────────────────────
 release: ## Freeze all six packs into an immutable artifact (RELEASE_OUT=dir, PLAYERS=n, FLOORS=n)

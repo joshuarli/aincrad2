@@ -1486,6 +1486,23 @@ Saved runs validate invariants at each day boundary before printing completion o
 validate state before writing, restore full snapshots against the same packs and require an identical hash. A bad causal
 reference reports its chronicle kind, event and source; causal links are supplied through the recorder rather than added
 to a receipt afterwards.
+### The checkpoint library
+
+`make checkpoints` makes three reference worlds under `checkpoints/` (git ignores it) and checks them: a town of 200, a
+spread society of 500 and a front of 1,000 people. `experiments/checkpoints.tsv` lists them with their options, the days
+kept, the pack's fingerprint, and the hash of each checkpoint and of the day after. `make checkpoints WORLDS=town` takes one
+world. On E2 the three take about 15 minutes to make, one at a time, and 400 MB; checking all seven checkpoints afterwards
+takes a minute. Each is an ordinary saved run without its other snapshots, so start an experiment from one instead of from
+minute zero:
+
+```sh
+worldlab diagnose-from checkpoints/front 60 2 --tuning candidate/   # a candidate's tuning, still reference
+worldlab time-from checkpoints/spread 40 1                          # what a day costs
+```
+
+A mismatch means behaviour or the pack changed. Find out which; then `scripts/checkpoints.sh --record` prints new rows
+for worlds made again from an empty `checkpoints/`.
+
 ### Validated short continuations
 
 `worldlab diagnose-from RUN DAY|latest DAYS [--tuning DIR] [--profile NAME] [--fork]` restores the saved day checkpoint
