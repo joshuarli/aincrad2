@@ -10,8 +10,8 @@ The fact-sale accounting gap is tracked by [AINC-12](rfc/AINC-12-bundled-fact-pr
 
 Measured limits and the order of work are in [SCALING](SCALING.md); what is not done:
 
-- **A smaller event.** Earlier sizing put events at 168 to 220 bytes (`Reason` carries a
-  `String`), with 40 to 60 as the target; remeasure before choosing a representation.
+- **A smaller event.** An event is 112 bytes (2026-12-22) with its reasons beside it, and old ones are
+  sealed at about 11 bytes in runs, restored worlds and played games. Only the last two days are held in full, so little is left to gain.
 - **Content a hundred-floor pack carries costs a ten-floor run.** The compiler keeps every built
   floor's places, items and recipes in the tables, and decisions walk them: with the same code a
   10,000-person ten-floor day on the hundred-floor content costs about six times the same day on

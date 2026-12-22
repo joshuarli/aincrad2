@@ -26,7 +26,21 @@ fn sealing_old_events_changes_nothing_the_world_does_or_remembers() {
     assert!(sealed.chronicle.resident() * 2 < whole.chronicle.len(), "{} of {} resident", sealed.chronicle.resident(), whole.chronicle.len());
     sealed.validate_invariants().unwrap();
     assert_eq!(sealed.hash(), whole.hash());
-    assert_eq!(World::restore(&sealed.content, &sealed.battle, &sealed.snapshot()).unwrap().hash(), whole.hash());
+    let mut restored = World::restore(&sealed.content, &sealed.battle, &sealed.snapshot()).unwrap();
+    restored.seal_chronicle_older_than(2).unwrap();
+    restored.seal_chronicle();
+    assert!(restored.chronicle.is_sealed(), "a world taken up again seals at once");
+    assert_eq!(restored.hash(), whole.hash());
+    // What a person can read of their life is all of it, however much of it is sealed.
+    for person in whole.players.iter().step_by(37).map(|person| person.id) {
+        let journal = whole.journal(person);
+        assert!(journal.iter().any(|entry| entry.time.day() < 10));
+        assert!(sealed.journal(person) == journal && restored.journal(person) == journal);
+        for day in [0, 5, 32, 34] {
+            let since: Vec<_> = journal.iter().filter(|entry| entry.time.day() >= day).cloned().collect();
+            assert!(sealed.journal_since(person, day) == since, "since day {day}");
+        }
+    }
 }
 
 #[test]

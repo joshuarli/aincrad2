@@ -189,7 +189,7 @@ fn narrate(play:&mut Play,until:SimTime)->Result<()> {
 
 fn recent(play:&Play,days:u32)->Vec<a2_protocol::JournalEntry> {
     let since=play.now().day().saturating_sub(days);
-    play.world().journal(play.actor()).into_iter().filter(|entry|entry.time.day()>=since).collect()
+    play.world().journal_since(play.actor(),since)
 }
 fn heard(news:&[News],world:&World)->String {
     let boss=|id:&BossId|{let boss=&world.content.bosses[id.index()];format!("{} on floor {}",boss.name,world.content.runtime.floor_of(boss.location))};let who=|id:&PlayerId|world.player_name(*id);

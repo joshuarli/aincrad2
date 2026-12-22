@@ -10,6 +10,7 @@ use a2_battle::BattlePack;
 use a2_content::Content;
 use a2_protocol::{Act,Action,ActionOutcome,Failure,FactRef,JournalEntry,MessageContent,MindStatus,Observation,Proposal,Turn};
 use a2_sim::World;
+use a2_sim::world::MIN_CHRONICLE_WINDOW_DAYS;
 pub use crate::offers::{Danger,Domain,Offer};
 
 pub const PLAY_FORMAT:u32=2;
@@ -176,6 +177,7 @@ impl Play {
     /// Gives `actor` to a player. The person, their body and their standing stay as the world made them.
     pub fn new(mut world:World,actor:PlayerId)->Result<Self,String> {
         world.setup_external(actor,0)?;
+        world.seal_chronicle_older_than(MIN_CHRONICLE_WINDOW_DAYS)?;
         let mut play=Self {state:State {actor,plan:None,revision:0,why:Stop::Begun,course:None,held:None,heed:Heed::Known,open:None,noticed:BTreeSet::new(),heard:0,log:Vec::new()},world};
         while play.world.pending_decision().is_none()&&play.ending().is_none() {play.pass(100_000)?;}
         play.state.heard=play.world.chronicle.len();
@@ -389,7 +391,9 @@ impl Play {
         let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));
         if version!=PLAY_FORMAT {return Err(format!("saved game format {version}, expected {PLAY_FORMAT}"));}
         let (state,world):(State,Vec<u8>)=postcard::from_bytes(&bytes[8..]).map_err(|error|error.to_string())?;
-        let world=World::restore(content,battle,&world)?;
+        let mut world=World::restore(content,battle,&world)?;
+        // A game long under way holds its old events compressed, as it did when it was saved.
+        world.seal_chronicle_older_than(MIN_CHRONICLE_WINDOW_DAYS)?;world.seal_chronicle();
         let person=world.players.get(state.actor.index()).ok_or("the played person is not in this world")?;
         if !matches!(person.controller,a2_sim::Controller::External(_)) {return Err("the saved game does not control its person".into());}
         Ok(Self {world,state})

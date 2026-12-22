@@ -219,6 +219,7 @@ impl World {
         let mut names:Vec<NameId>=(0..self.content.names.len()).map(|i|NameId(u16::try_from(i).expect("name fits"))).filter(|id|!self.content.is_retired(*id)&&!content.cast.iter().any(|member|member.handle==*id)).collect();
         let mut name_rng=stream(self.seed,RngTag::Names,0,0);for i in (1..names.len()).rev(){let j=name_rng.range(0,u32::try_from(i+1).expect("names fit")) as usize;names.swap(i,j);}
         assert!(names.len()>=usize::from(population.count),"population requires distinct names");
+        self.players.reserve_exact(usize::from(population.count));
         for raw in 0..u32::from(population.count) {self.spawn_person(PlayerId(raw),names[raw as usize],cast.get(raw as usize).copied(),given);}
         for (raw,member) in cast.iter().enumerate() {
             let mut friends:Vec<_>=member.friends.iter().filter_map(|friend|cast.iter().position(|other|other.id==*friend)).map(|at|PlayerId(u32::try_from(at).expect("players fit"))).collect();
@@ -293,7 +294,12 @@ impl World {
     pub fn seal_chronicle_when_due(&mut self) {
         let ChronicleKeeping::Seal {days:window}=self.chronicle_keeping else {return;};
         let today=self.time.day();
-        if today<2*window||today%window!=0 {return;}
+        if today>=2*window&&today%window==0 {self.seal_chronicle();}
+    }
+    /// Seals at once what is older than the window the world keeps its chronicle by.
+    pub fn seal_chronicle(&mut self) {
+        let ChronicleKeeping::Seal {days:window}=self.chronicle_keeping else {return;};
+        let today=self.time.day();
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
         if upto<=self.chronicle.first_recent() {return;}
         let held=self.events_named_before(upto);
@@ -351,6 +357,8 @@ impl World {
     }
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         world.pending_wakes=PendingWakes::of(&world.queue);
+        // Read one at a time, the people came with room for as many again, and nobody joins them.
+        world.players.shrink_to_fit();
         world.chartered=world.groups.iter().filter(|group|group.guild.level>0).map(|group|group.id).collect();
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}

@@ -481,12 +481,13 @@ impl World {
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {self.journal_from(player,0)}
     /// What the player knows of the events recorded since there were `from` of them.
     pub fn journal_from(&self,player:PlayerId,from:usize)->Vec<JournalEntry> {
-        self.chronicle.range(from..).filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
+        let mut causes=self.chronicle.reader();
+        self.chronicle.held(from..).filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{let event=event.as_ref();
             let kind=&self.content.chronicle_kinds[event.kind.index()];
             // A person's reasons are their own: only whoever an event is first of reads them.
             // A reason may point at the event that moved them; the pointer is an index into the whole record,
             // so it is shown only when the reader knows that event.
-            let reasons=if event.actors.first()==Some(&player){event.reasons.iter().filter(|reason|match &reason.reference {ReasonRef::Event(cause)=>self.event_known(&self.chronicle[cause.index()],player),_=>true}).cloned().collect()}else{Vec::new()};
+            let reasons=if event.actors.first()==Some(&player){event.reasons.iter().filter(|reason|match &reason.reference {ReasonRef::Event(cause)=>self.event_known(causes.get(cause.index()).expect("a recorded cause is held"),player),_=>true}).cloned().collect()}else{Vec::new()};
             let said:Vec<_>=reasons.iter().filter_map(|reason|self.journal_reason(reason)).collect();let words=self.event_words(event);
             let text=if said.is_empty() {Self::without_reasons(&words)} else {words.replace("{reasons}",&said.join(", "))};
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}: {text}",kind.name);
@@ -496,6 +497,13 @@ impl World {
     /// A kind's sentence as it is told when there are no reasons to give: the colon or the
     /// brackets that would have introduced them are gone with them.
     pub fn without_reasons(sentence:&str)->String {sentence.replace(" ({reasons})","").replace(": {reasons}","")}
+    /// What the player knows of the events since `day` began.
+    pub fn journal_since(&self,player:PlayerId,day:u32)->Vec<JournalEntry> {
+        // The first resident event of the day, unless the day began among the sealed ones.
+        let from=self.chronicle.partition_point(|event|event.time.day()<day);
+        let from=if self.chronicle.is_sealed()&&from==self.chronicle.first_recent() {0} else {from};
+        let mut told=self.journal_from(player,from);told.retain(|entry|entry.time.day()>=day);told
+    }
     pub(crate) fn offer_available(&self,offer:&Opportunity)->bool {
         let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
         self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)
