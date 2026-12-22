@@ -1870,8 +1870,11 @@ night's rest (`crates/sim/src/settling.rs`). It holds the screen and saves a thi
 ms a player-day, seed 3, 20 days); at 720 minutes floors 2 and 4 cleared later beyond the spread. Then the
 front floor too, for careers authored `at-the-front` (all but hunter, scout, broker and frontliner): at 10,000
 people 0.83 to 0.68 ms a player-day, since the front floor holds most of the population for a month; sixteen
-paired 500-person seeds hold deaths, clear days and careers. Settling a town's promises among its people is the
-next form. *Reversed by* a census showing a smaller unit pays, or by the
+paired 500-person seeds hold deaths, clear days and careers. Its second form, in the accelerated profile alone (2026-12-22): a floor behind the front lives one day in four in
+full, together, and is settled for the others, with company and mail no longer keeping anyone back, while wounds,
+promises falling due, a way up, raids and boss goals still do. It halves a grown world's time and shifts levels,
+money and promises, so production does not take it ([PERF](PERF.md#town-days-2026-12-22)). Settling a town's
+promises among its people is the next form. *Reversed by* a census showing a smaller unit pays, or by the
 screen.
 
 ### D218 — Put the battle expansion ahead of the speed work

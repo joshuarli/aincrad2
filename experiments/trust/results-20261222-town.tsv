@@ -1,0 +1,83 @@
+measure	change	reference	±	clear	accelerated	±	clear	agrees
+levels	careers-restless	0.1	50.5	-	8.6	60.7	-	-
+levels	careers-settled	-20.2	83.5	-	17.1	36.3	-	-
+levels	discovery-more	339.1	66.6	yes	316.8	74.8	yes	yes
+levels	healing-slower	-1.7	38.4	-	7.1	23.4	-	-
+levels	hp-less	-4.4	53.1	-	14.8	40.7	-	-
+levels	hp-more	22.2	40.4	-	1.3	30.9	-	-
+levels	offers-easy	-21.4	47.1	-	-4.1	60.9	-	-
+levels	offers-wary	-31.7	44.9	-	-20.3	57.9	-	-
+levels	services-cheap	-195.6	43.1	yes	-151.9	21.9	yes	yes
+levels	services-dear	-17.0	58.8	-	-27.6	56.1	-	-
+levels	skill-faster	-11.2	39.8	-	6.8	33.9	-	-
+levels	story-words	0.0	0.0	-	0.0	0.0	-	-
+levels	tired-sooner	-101.0	47.8	yes	-65.9	36.7	yes	yes
+levels	xp-less	-386.0	49.7	yes	-324.5	46.9	yes	yes
+levels	xp-more	235.8	51.6	yes	212.1	53.2	yes	yes
+deaths	careers-restless	0.1	2.6	-	-0.2	3.2	-	-
+deaths	careers-settled	1.9	6.2	-	1.0	3.4	-	-
+deaths	discovery-more	-3.6	4.4	-	-2.4	2.4	-	-
+deaths	healing-slower	-0.9	3.7	-	-0.1	1.2	-	-
+deaths	hp-less	0.9	3.1	-	-0.5	3.1	-	-
+deaths	hp-more	0.6	2.4	-	0.0	3.0	-	-
+deaths	offers-easy	0.0	4.2	-	0.0	2.8	-	-
+deaths	offers-wary	0.8	2.9	-	0.1	2.2	-	-
+deaths	services-cheap	-5.1	4.0	yes	-3.6	2.0	yes	yes
+deaths	services-dear	0.0	5.3	-	2.0	3.8	-	-
+deaths	skill-faster	2.1	3.0	-	0.5	2.2	-	-
+deaths	story-words	0.0	0.0	-	0.0	0.0	-	-
+deaths	tired-sooner	0.4	4.0	-	-1.1	2.0	-	-
+deaths	xp-less	6.9	5.7	yes	5.9	3.9	yes	yes
+deaths	xp-more	-2.8	3.0	-	-2.4	2.0	yes	-
+col	careers-restless	-107492.4	156518.3	-	195392.0	454943.3	-	-
+col	careers-settled	-56590.1	199264.0	-	217309.8	191477.5	yes	-
+col	discovery-more	121828.0	223389.2	-	226512.2	301149.9	-	-
+col	healing-slower	-80544.1	197488.7	-	49374.0	117059.6	-	-
+col	hp-less	18453.2	127864.8	-	112555.1	153590.3	-	-
+col	hp-more	-47508.4	129974.1	-	48653.8	212986.2	-	-
+col	offers-easy	-213687.4	152181.2	yes	40061.5	278089.6	-	NO
+col	offers-wary	-171401.4	140892.3	yes	3465.6	393431.8	-	NO
+col	services-cheap	-1212679.2	154338.4	yes	-961606.2	165666.5	yes	yes
+col	services-dear	-170236.0	218668.3	-	28795.4	275193.1	-	-
+col	skill-faster	-13364.4	222823.9	-	197605.8	145849.9	yes	-
+col	story-words	0.0	0.0	-	0.0	0.0	-	-
+col	tired-sooner	-360001.5	162217.0	yes	-221618.9	232863.2	-	yes
+col	xp-less	-243751.9	159328.3	yes	-128000.0	252639.0	-	yes
+col	xp-more	144357.9	155387.1	-	317500.4	236488.9	yes	-
+kept	careers-restless	-188.1	373.0	-	-106.6	389.4	-	-
+kept	careers-settled	-49.4	431.9	-	-176.1	256.3	-	-
+kept	discovery-more	-303.5	462.4	-	-208.2	396.6	-	-
+kept	healing-slower	-124.5	206.9	-	23.6	65.5	-	-
+kept	hp-less	-32.9	376.1	-	-196.6	156.6	yes	-
+kept	hp-more	-274.0	273.5	yes	34.9	333.6	-	NO
+kept	offers-easy	822.9	452.2	yes	459.9	470.8	-	yes
+kept	offers-wary	-1466.1	299.1	yes	-715.0	395.1	yes	yes
+kept	services-cheap	804.0	383.4	yes	719.1	372.4	yes	yes
+kept	services-dear	-62.6	474.0	-	170.8	349.9	-	-
+kept	skill-faster	-128.4	306.4	-	-15.6	332.0	-	-
+kept	story-words	0.0	0.0	-	0.0	0.0	-	-
+kept	tired-sooner	-1469.9	453.8	yes	-343.4	262.7	yes	yes
+kept	xp-less	154.0	277.1	-	53.8	281.3	-	-
+kept	xp-more	-251.1	299.4	-	-508.9	293.6	yes	-
+careers	careers-restless	34.0	11.3	yes	27.8	9.4	yes	yes
+careers	careers-settled	-12.2	8.0	yes	-6.8	6.6	yes	yes
+careers	discovery-more	-4.0	7.5	-	3.5	7.1	-	-
+careers	healing-slower	-2.5	9.9	-	1.5	3.1	-	-
+careers	hp-less	-3.8	6.3	-	5.0	5.4	-	-
+careers	hp-more	1.8	5.7	-	0.0	5.4	-	-
+careers	offers-easy	-2.5	5.3	-	3.5	7.0	-	-
+careers	offers-wary	-3.2	9.3	-	7.0	8.6	-	-
+careers	services-cheap	-5.5	7.3	-	2.5	6.2	-	-
+careers	services-dear	1.2	4.5	-	0.8	5.6	-	-
+careers	skill-faster	1.5	5.6	-	5.2	8.4	-	-
+careers	story-words	0.0	0.0	-	0.0	0.0	-	-
+careers	tired-sooner	-4.2	7.9	-	0.8	8.0	-	-
+careers	xp-less	-6.5	11.5	-	2.0	7.5	-	-
+careers	xp-more	-0.2	6.0	-	2.0	6.3	-	-
+
+levels: 5 clear effects, 5 agree, false promotions: none: trusted
+deaths: 2 clear effects, 2 agree, false promotions: none: not tested
+col: 5 clear effects, 3 agree, false promotions: none: NOT trusted
+kept: 5 clear effects, 4 agree, false promotions: none: trusted
+careers: 2 clear effects, 2 agree, false promotions: none: not tested
+simulation time a world: reference 40.7 s, accelerated 19.1 s

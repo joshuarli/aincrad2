@@ -16,11 +16,18 @@ const SHORTEST_WAIT:u32=30;
 /// From this many minutes between full decisions a world is accelerated: mail no longer makes someone waiting think their day over.
 pub const ACCELERATED:u16=1440;
 
+/// In an accelerated world a floor behind the front lives one day in this many in full, all its people on the same one,
+/// and is settled for the others.
+const TOWN_CYCLE:u32=4;
+
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct Settling {
     last_decided:Option<SimTime>,
     settled_since:Option<SimTime>,
 }
+
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+enum TownDay {Lived,Settled}
 
 impl World {
     /// Credits a settled stretch that has ended and, while the person may still be settled, passes
@@ -28,11 +35,13 @@ impl World {
     pub(crate) fn settle(&mut self,player:PlayerId)->Option<Turn> {
         let since=self.players[player.index()].settling.settled_since.take();
         if let Some(since)=since {self.credit_settled(player,self.time.0-since.0);}
-        let settled=self.settled_action(player).and_then(|action|{
+        let town=self.town_day(player);
+        let settled=self.settled_action(player,town).and_then(|action|{
             let by_day=matches!(action,Action::Wait {..});
-            let turn=Turn {acts:Vec::new(),action};
+            let turn=if town.is_none()||self.players[player.index()].standing.inbox.is_empty() {Turn {acts:Vec::new(),action:action.clone()}} else {self.answered(player,action.clone())};
+            if town==Some(TownDay::Settled) {self.board(player);}
             self.apply(player,turn.clone()).action_failure.is_none().then(||{
-                if by_day {self.players[player.index()].settling.settled_since=Some(self.time);}
+                if by_day&&turn.action==action {self.players[player.index()].settling.settled_since=Some(self.time);}
                 turn
             })
         }).or_else(||self.wait_on(player,since.is_some()));
@@ -40,21 +49,57 @@ impl World {
         settled
     }
 
-    fn settled_action(&self,player:PlayerId)->Option<Action> {
+    /// Whether the floor someone is on is behind the front of an accelerated world, and lives this day in full or is settled.
+    fn town_day(&self,player:PlayerId)->Option<TownDay> {
+        if self.content.tuning.settle_full_every<ACCELERATED {return None;}
+        let floor=self.content.runtime.floor_of(self.players[player.index()].body.location);
+        if floor>=self.front() {return None;}
+        // A day of the town goes from one morning to the next.
+        let day=self.time.0.checked_sub(MORNING)?/a2_base::time::MINUTES_PER_DAY;
+        Some(if (day+u32::from(floor)).is_multiple_of(TOWN_CYCLE) {TownDay::Lived} else {TownDay::Settled})
+    }
+    /// The first floor whose boss stands.
+    fn front(&self)->u8 {
+        self.content.floors.iter().find(|held|held.boss.is_none_or(|boss|self.bosses[boss.index()].fallen.is_none())).map_or(u8::MAX,|held|held.number)
+    }
+    /// Whether someone has their own reason to live a day their town is settled for: a wound to see to, or a way to go.
+    fn has_to_live(&self,player:PlayerId)->bool {
+        let person=&self.players[player.index()];
+        let floor=self.content.runtime.floor_of(person.body.location);
+        u64::from(person.body.hp)*2<u64::from(person.body.hp_max)||person.fighting.injuries.iter().any(|injury|injury.infected)
+            ||person.nerve.course.collapse_until.max(person.nerve.course.wandering_until)>self.time.day()||person.romance.episode.is_some()
+            ||person.mind.intention.as_ref().is_some_and(|plan|plan.steps.iter().any(|step|matches!(step,a2_protocol::BoundStep::Action(Action::Travel {to}) if self.content.runtime.floor_of(*to)>floor)))
+    }
+    /// What someone eats on a settled day, at the price their career's settled day already counts.
+    fn board(&mut self,player:PlayerId) {
+        if self.players[player.index()].larder.ate_today {return;}
+        let Some(fed)=self.content.fare.as_ref().map(|fare|fare.fed) else {return;};
+        self.players[player.index()].larder.ate_today=true;self.apply_condition(player,fed,1);
+    }
+    /// A turn that only answers what someone was sent and then goes on with `action`.
+    fn answered(&mut self,player:PlayerId,action:Action)->Turn {
+        let mind=self.players[player.index()].mind.status();let mut diagnostics=self.decision_scratch.take();
+        let turn=crate::agent::answer_counted_view(&self.observe_view_minding(player,mind),&self.content,&diagnostics,action);
+        self.tallies.merge(&mut diagnostics);self.decision_scratch.put(diagnostics);turn
+    }
+
+    fn settled_action(&self,player:PlayerId,town:Option<TownDay>)->Option<Action> {
         let every=u32::from(self.content.tuning.settle_full_every);
         let person=&self.players[player.index()];
-        if every==0||person.settling.last_decided.is_none_or(|at|self.time.0-at.0>=every) {return None;}
+        if every==0||town==Some(TownDay::Lived) {return None;}
+        let town=town.is_some();
+        if town&&self.has_to_live(player)||!town&&person.settling.last_decided.is_none_or(|at|self.time.0-at.0>=every) {return None;}
         let career=&self.content.careers[person.mind.career?.index()];
         let day=career.settled.as_ref()?;
         let location=person.body.location;
         let floor=self.content.runtime.floor_of(location);
         let fields_top=self.content.runtime.fields_top(floor,self.content.locations.len()).unwrap_or_else(||self.content.locations.iter().filter(|place|!place.safe&&self.content.runtime.floor_of(place.id)==floor).map(|place|place.level_max).max().unwrap_or(0));
         let goes_to_the_boss=person.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss));
-        let front=self.content.floors.iter().find(|held|held.boss.is_none_or(|boss|self.bosses[boss.index()].fallen.is_none())).map_or(u8::MAX,|held|held.number);
+        let front=self.front();
         if floor>=front&&!day.at_the_front {return None;}
-        if !self.content.locations[location.index()].safe||person.party.is_some()||person.raid.is_some()||goes_to_the_boss
-            ||u16::from(person.body.level)>u16::from(fields_top)
-            ||person.standing.inbox.iter().any(|id|!self.standing.messages[id.index()].read) {return None;}
+        if !self.content.locations[location.index()].safe||person.raid.is_some()||goes_to_the_boss {return None;}
+        if !town&&(person.party.is_some()||u16::from(person.body.level)>u16::from(fields_top)
+            ||person.standing.inbox.iter().any(|id|!self.standing.messages[id.index()].read)) {return None;}
         let minute=self.time.minute_of_day();
         let night=!(MORNING..EVENING).contains(&minute);
         let ends=if night {(MORNING+a2_base::time::MINUTES_PER_DAY-minute)%a2_base::time::MINUTES_PER_DAY} else {EVENING-minute};
@@ -82,11 +127,7 @@ impl World {
         let (own,company)=(mail(player),self.group_members(player).into_iter().any(mail));
         if !own&&!company {return None;}
         let wait=Action::Wait {minutes:u16::try_from(left).expect("part of a wait fits")};
-        let turn=if person.standing.inbox.is_empty() {Turn {acts:Vec::new(),action:wait.clone()}} else {
-            let mind=person.mind.status();let mut diagnostics=self.decision_scratch.take();
-            let turn=crate::agent::answer_counted_view(&self.observe_view_minding(player,mind),&self.content,&diagnostics,wait.clone());
-            self.tallies.merge(&mut diagnostics);self.decision_scratch.put(diagnostics);turn
-        };
+        let turn=if person.standing.inbox.is_empty() {Turn {acts:Vec::new(),action:wait.clone()}} else {self.answered(player,wait.clone())};
         self.apply(player,turn.clone()).action_failure.is_none().then(||{
             if settled&&turn.action==wait {self.players[player.index()].settling.settled_since=Some(self.time);}
             turn
@@ -236,5 +277,46 @@ mod tests {
         let shared=world.players[1].activity.as_ref().unwrap().id;
         assert_eq!(world.players[0].activity.as_ref().unwrap().id,shared);
         world.validate_invariants().unwrap();
+    }
+
+    /// An accelerated world whose front is floor 2, with everyone in the town of floor 1 at noon of `day`.
+    fn town_behind_the_front(day:u32)->World {
+        use a2_base::ids::BossId;
+        let mut content=crate::tests::fixture();
+        content.tuning.settle_full_every=ACCELERATED;
+        content.careers.push(CareerDef {id:CareerId(0),name:"keeper".into(),slot:None,goals:Vec::new(),considerations:Vec::new(),settled:Some(SettledDay {xp:0,col:0,skill:0,at_the_front:false})});
+        let floor=|number,locations,boss|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Lord".into(),location:LocationId(1),phases:Vec::new(),sentinel:a2_base::ids::MonsterId(0),reward:a2_base::ids::ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
+        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1)],Some(BossId(0))),floor(2,Vec::new(),None)];
+        content.resolve_runtime().unwrap();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+        world.bosses[0].fallen=Some((world.time,PlayerId(1)));
+        world.queue.clear();world.decision_queue.clear();
+        world.time=SimTime(day*a2_base::time::MINUTES_PER_DAY+12*MINUTES_PER_HOUR);
+        for person in &mut world.players {person.mind.career=Some(CareerId(0));person.activity=None;}
+        world
+    }
+
+    #[test]
+    fn a_town_behind_the_front_lives_one_day_in_four_and_is_settled_for_the_rest() {
+        let settled:Vec<bool>=(0..8).map(|day|town_behind_the_front(day).settle(PlayerId(0)).is_some()).collect();
+        assert_eq!(settled,[true,true,true,false,true,true,true,false]);
+        let mut production=town_behind_the_front(0);std::sync::Arc::make_mut(&mut production.content).tuning.settle_full_every=480;
+        assert_eq!(production.settle(PlayerId(0)),None,"only an accelerated world settles towns");
+        // Neither having outgrown the fields, nor company, nor a long time since the last full decision is a reason to live the day.
+        let mut world=town_behind_the_front(0);world.players[0].body.level=40;world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        assert_eq!(world.settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Wait {minutes:u16::try_from((EVENING-12*MINUTES_PER_HOUR).min(u32::from(world.content.tuning.max_episode_minutes))).unwrap()}));
+        assert!(world.settle(PlayerId(1)).is_some(),"and so does whoever is with them");
+    }
+
+    #[test]
+    fn who_has_a_reason_lives_the_day_their_town_is_settled_for() {
+        let reasons:[(&str,fn(&mut World));4]=[
+            ("badly hurt",|world|world.players[0].body.hp=world.players[0].body.hp_max/2-1),
+            ("out in a field",|world|world.players[0].body.location=LocationId(1)),
+            ("a broken nerve",|world|world.players[0].nerve.course.collapse_until=world.time.day()+1),
+            ("no settled day",|world|std::sync::Arc::make_mut(&mut world.content).careers[0].settled=None),
+        ];
+        for (why,change) in reasons {let mut world=town_behind_the_front(0);change(&mut world);assert_eq!(world.settle(PlayerId(0)),None,"{why}");}
     }
 }

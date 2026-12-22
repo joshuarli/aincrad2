@@ -665,3 +665,58 @@ Its levels and promises are therefore wrong by themselves. Only a difference bet
 - About 8 deaths a world are too few to test mortality at 500 people in 15 days. That needs more deaths, not more arms.
 - **S3's tenth is out of reach this way.** With no decisions at all, about 30 percent of a 500-person run would remain: fights,
   witnesses, daily reviews and events. Only a day settled for a town together (D217) removes those.
+
+### Town days (2026-12-22)
+
+**The profile above saved almost nothing in a grown world.** Over the seven worlds of the checkpoint library (one or two days
+from each checkpoint, seed 1, E2, interleaved runs) it took 55.5 s against the reference's 60.7. By wake, 75 to 85 percent of a
+grown world's time goes to people behind the front: a third or more to those alone in town, a sixth to those there in a party,
+a quarter to those out in the fields. Mail, company and outgrown fields kept nearly all of them deciding in full.
+
+So in an accelerated world each floor behind the front now lives one day in four in full, everyone there on the same day, and
+is settled for the other three (`World::town_day`). On a settled day people answer mail, eat, rest and earn their career's
+measured day. Company, a level above the fields and unread mail no longer hold them back. These still do: a wound, an
+infection, a nerve break, a romance in progress, a way up to a higher floor, a raid, a boss goal, a promise falling due, and
+being outside the town. Production and reference take none of this and keep their hashes.
+
+| | Reference | Before | Town days |
+|---|---:|---:|---:|
+| Checkpoint library | 60.7 s | 55.5 s | 31.7 s (0.52) |
+| 500 people, days 1 to 15, seeds 201 to 208, a world | 38.5 s | 21.6 s | 19.7 s (0.51) |
+
+What it shifts on those eight seeds, against the reference: levels −274 ± 57 (−13%), deaths −1.9 ± 3.8, money −367,296 ±
+217,832 (−20%), promises kept −7,064 ± 524 (−55%), career changes −14 ± 11 permille.
+
+What it does to a grown world, one run each, so only a first look:
+
+| Continued from | | Levels gained | Arrivals on a new floor | Deaths | Floors cleared, on day |
+|---|---|---:|---:|---:|---|
+| `town` 7, 10 days | Reference | 246 | 574 | 4 | 3 (8.9), 4 (12.7) |
+| | Town days | 235 | 647 | 5 | 3 (9.1), 4 (11.9), 5 (15.0) |
+| `spread` 20, 10 days | Reference | 618 | 1,896 | 55 | 7 (24), 8 (28) |
+| | Town days | 496 | 1,334 | 37 | 7 (25.4), 8 (28.3) |
+| `spread` 40, 8 days | Reference | 190 | 1,197 | 31 | 11 (42.8) |
+| | Town days | 133 | 645 | 13 | 11 (42.5) |
+
+The front keeps its pace. Behind it people move, risk and die less, so deaths in a grown world are not to be read from it.
+
+**The trust corpus again**, same rule, changes and seeds (`experiments/trust/results-20261222-town.tsv`). The reference arms
+are the ones above. Nothing was tuned on these seeds, but they had been looked at once for the earlier form, so this is a
+second look and not a first.
+
+| Domain | Clear on the reference | Same direction | False promotions | Verdict |
+|---|---:|---:|---:|---|
+| Progression (levels) | 5 | 5 | 0 | **Trusted** |
+| Commitments (promises kept) | 5 | 4 | 0 | **Trusted**, at the rule's edge |
+| Economy (money held) | 5 | 3 | 0 | **No longer trusted** |
+| Mortality (deaths) | 2 | 2 | 0 | Not tested |
+| Careers (changes) | 2 | 2 | 0 | Not tested |
+
+It misses the two small effects of proposal appetite on money. Summed levels are not how far the front gets: floor clears, raids
+and deaths need a test of their own, on grown worlds.
+
+**Tried and dropped.** One lived day in seven: 12 percent cheaper than one in four, with fewer promises and levels. Not waking
+people for a promise that is only proposed: slower (36.1 s over the library), as the mail it leaves unanswered costs more.
+
+**What is left**, on `spread` day 40: the lived days 40 percent, promises falling due 16, the front 14, people outside 12.
+A settled day costs about a fourteenth of a lived one.

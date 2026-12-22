@@ -32,3 +32,4 @@ reported and decide nothing.
 
 **Results.** `results-20261222.tsv`: `scripts/trust.sh OUT experiments/accelerated-profile.kdl` on E2, read in
 [PERF](../../docs/PERF.md#the-accelerated-profile-2026-12-22).
+`results-20261222-town.tsv`: the same for [town days](../../docs/PERF.md#town-days-2026-12-22), on the same reference arms.
