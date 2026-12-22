@@ -556,7 +556,8 @@ compiler altogether: 0.77 s and 156 MiB against 230 MiB for the same hash, so re
 
 **Copies in the static build.** musl's x86-64 `memcpy` and `memmove` use `rep movsq` and single-byte loops at every length.
 Encoding and decoding copy a few bytes at a time, so they took 10.3 percent of a simulated day and 44 percent of continuing a
-checkpoint. `crates/worldlab/native/copy.c` replaces both on that target only. macOS and arm64 keep their own.
+checkpoint. A routine of our own replaced both on that target only; `crabc-memory` has since taken its
+place ([below](#the-copy-routine-qualified-on-its-own-2026-12-22)). macOS and arm64 keep their own.
 
 | `--profile iteration`, user CPU, AB/BA | Before | After |
 |---|---:|---:|
@@ -731,7 +732,7 @@ A settled day costs about a fourteenth of a lived one.
 
 ## The copy routine, qualified on its own (2026-12-22)
 
-`crates/worldlab/native/copy.c` replaces musl's `memcpy` and `memmove` in the static x86-64 build. This asks whether it is right,
+`crates/worldlab/native/copy.c` replaced musl's `memcpy` and `memmove` in the static x86-64 build until this section. It asks whether it is right,
 what it is worth by size, and whether one shared routine would do instead. Compared with musl 1.2.5 as Rust ships it, crabc's
 owned routine (`joshuarli/crabc` `fefe681`, `libc/src/c_abi/x86_64/memory.rs`, SSE2 only) and glibc.
 
@@ -771,4 +772,9 @@ a 64-byte SSE2 block loop to 4,096 bytes, tried here, makes those copies 2 to 10
 **How other programs would use it.** The assembly in a small `no_std` crate, named once with `use … as _;`, replaces musl's pair in
 an ordinary static musl Rust binary: checked by disassembly, with no build script, C compiler or linker flag. This suits any
 static musl tool that copies small pieces; one that mostly copies large blocks gains little, since past 1 MB all are alike. On
-aarch64 musl's own routine is already the good one. `copy.c` stays until there is a shared crate to take its place.
+aarch64 musl's own routine is already the good one.
+
+**Done.** crabc now holds the block loop and the crate, `crabc-memory` (`joshuarli/crabc` `2f238667e`, its PR 64). `worldlab` names
+it at that revision, and `copy.c`, its build step and the `cc` dependency are gone. The binary's five memory routines are crabc's
+by disassembly, all six checkpoints tried keep the hash of their next day, and CPU is the same, interleaved, median: 5.87 s
+against 6.03 on `spread` 20 (5 pairs) and 16.72 against 16.76 on `front` 60 (3 pairs).

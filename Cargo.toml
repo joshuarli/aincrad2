@@ -47,6 +47,7 @@ lexopt = "0.3"
 # Presentation templates for history pages and battle narration.
 minijinja = { version = "3.0", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "debug"] }
 mimalloc = "0.1.52"
+crabc-memory = { git = "https://github.com/joshuarli/crabc", rev = "2f238667e9d18db947687f0b3c4252bdd5c987ed" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

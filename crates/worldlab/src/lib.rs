@@ -3,6 +3,9 @@
 /// acceptance evidence only from `release`.
 pub const BUILD_PROFILE: &str = env!("A2_BUILD_PROFILE");
 
+// Copies in the static x86-64 build: crabc's in place of musl's, which are slow for a few bytes.
+use crabc_memory as _;
+
 /// What the tool commands return: one line of text is all anyone does with an error.
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
@@ -29,7 +32,7 @@ mod build_profile;
 
 #[cfg(test)]
 mod copies {
-    //! The build may supply its own `memcpy` and `memmove` (`native/copy.c`).
+    //! The static x86-64 build takes its `memcpy` and `memmove` from `crabc-memory`.
     use std::hint::black_box;
 
     fn pattern(len: usize) -> Vec<u8> { (0..len).map(|at| (at * 31 + at / 256) as u8).collect() }

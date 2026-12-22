@@ -7,10 +7,10 @@ preflight passed with every recorded hash equal ([PERF](PERF.md#second-e2-host-2
 2026-12-20: exact-engine tranche 1, named profiles in `run`, `world`, `batch` and `game`, checkpoints that survive a
 kill, a guard against continuing one under another profile, AINC-9, `StoredEvidence`, and hundred-floor startup cut by
 two fifths. Since then: green CI, the checkpoint library
-(item 4), a faster copy routine (item 5), 102 MB in place of 177 for 1,000 people on day 60, and an accelerated profile judged by the
+(item 4), a faster copy routine, now crabc's shared one ([PERF](PERF.md#the-copy-routine-qualified-on-its-own-2026-12-22)) (item 5), 102 MB in place of 177 for 1,000 people on day 60, and an accelerated profile judged by the
 trust corpus (items 7 and 8). Town days (D217) then took it to 0.52 of the
 reference on grown worlds too. **Next:** a test of floor clears, raids, deaths and social effects on grown worlds with new kinds of
-change; settling more of a town together, for S3; one shared copy routine in place of our own ([qualified](PERF.md#the-copy-routine-qualified-on-its-own-2026-12-22): crabc's does as well); sealing beliefs nobody reads, the dead's first (302 of 1,000 by day 60 and they keep theirs), which is what S6 needs now that a belief's evidence is packed; the R0 and R1 sets of item 3.
+change; settling more of a town together, for S3; sealing beliefs nobody reads, the dead's first (302 of 1,000 by day 60 and they keep theirs), which is what S6 needs now that a belief's evidence is packed; the R0 and R1 sets of item 3.
 
 **Waiting for a larger host** (24 GiB a worker, quiet): S1, S2, S6 and S8 at 10,000 people, the 35-floor window, and the
 floor 19 to 22 checkpoint: `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35

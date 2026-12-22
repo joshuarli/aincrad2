@@ -19,6 +19,7 @@ allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
 
 [dependencies]
 a2-help.workspace = true
+crabc-memory.workspace = true
 hashbrown.workspace = true
 mimalloc.workspace = true
 a2-base.workspace = true
@@ -51,10 +52,6 @@ required-features = ["authoring"]
 [[example]]
 name = "report-timings"
 required-features = ["presentation"]
-
-# Builds native/copy.c for the static x86-64 target.
-[build-dependencies]
-cc = "1"
 
 [dev-dependencies]
 a2-cardinal.workspace = true
