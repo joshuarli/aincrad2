@@ -26,7 +26,7 @@ a2-allocation-audit = { workspace = true, optional = true }
 a2-protocol.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-postcard.workspace = true
+postcard = { workspace = true, features = ["use-std"] }
 blake3.workspace = true
 a2-content.workspace = true
 a2-sim.workspace = true
@@ -51,6 +51,10 @@ required-features = ["authoring"]
 [[example]]
 name = "report-timings"
 required-features = ["presentation"]
+
+# Builds native/copy.c for the static x86-64 target.
+[build-dependencies]
+cc = "1"
 
 [dev-dependencies]
 a2-cardinal.workspace = true

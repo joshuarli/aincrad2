@@ -114,16 +114,16 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,rai
         Checkpoint::Day(day)=>{
             let expected=day.checked_mul(DAY).ok_or("the diagnostic days exceed simulation time")?;
             window_end(expected,days)?;
-            let world=storage::restore_day_for_timing(root,day)?;
+            let world=storage::restore_day_to_run(root,day)?;
             if world.time.0!=expected {return Err("checkpoint is not at the requested day boundary".into());}
             world
         }
-        Checkpoint::Floor(floor)=>storage::restore_floor_for_timing(root,floor)?,
+        Checkpoint::Floor(floor)=>storage::restore_floor_to_run(root,floor)?,
         Checkpoint::Latest=>{
             let day=storage::latest_restorable_day(root)?;
             let expected=day.checked_mul(DAY).ok_or("the diagnostic days exceed simulation time")?;
             window_end(expected,days)?;
-            let world=storage::restore_day_for_timing(root,day)?;
+            let world=storage::restore_day_to_run(root,day)?;
             if world.time.0!=expected {return Err("checkpoint is not at the expected day boundary".into());}
             world
         }

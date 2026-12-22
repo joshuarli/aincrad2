@@ -554,6 +554,30 @@ The repeated names in placed declarations and in life rules are now looked up to
 wrong: it is a `perf(cardinal)` change). 100 floors then start in 7.4 to 8.7 s. A run from a compiled `--release` skips the
 compiler altogether: 0.77 s and 156 MiB against 230 MiB for the same hash, so repeated runs of one pack should use one.
 
+**Copies in the static build.** musl's x86-64 `memcpy` and `memmove` use `rep movsq` and single-byte loops at every length.
+Encoding and decoding copy a few bytes at a time, so they took 10.3 percent of a simulated day and 44 percent of continuing a
+checkpoint. `crates/worldlab/native/copy.c` replaces both on that target only. macOS and arm64 keep their own.
+
+| `--profile iteration`, user CPU, AB/BA | Before | After |
+|---|---:|---:|
+| `run`, 500 people, 10 floors, 15 days, seed 1, reference (`592d988c8cff44e7`), 4 pairs | 42.17 s (41.05–44.32) | 36.29 s (35.15–37.56), **−13.9%** |
+| `time-from` day 60 for a day, 1,000 people, 35 floors, seed 3, reference (`0e552eae129329ee`), 4 pairs | 25.40 s | 14.51 s, **−42.9%** |
+
+"Before" is `c06aa9d72` for the run, and the same with the smaller incidents below for the continuation.
+
+**Restoring a world to run on.** `time-from` and `diagnose-from` now read both histories a piece at a time, no further than
+the checkpoint, and hold the chronicle sealed as a run does: 2.46 million events held whole were the largest thing in memory.
+The same continuation, with the same hash:
+
+| 1,000 people, day 60 to 61 | User CPU | Peak RSS |
+|---|---:|---:|
+| `c06aa9d72` | 24.95 s | 1,163 MiB |
+| With the copies and streamed files | 14.51 s | 1,024 MiB |
+| With the chronicle sealed as it is read | 14.8 s | **552 MiB** |
+
+A simulated day is about 6.3 s of that. Hashing the world at the end is another 3.5 s, because the hash covers both histories.
+`scripts/checkpoints.sh` checks all seven library checkpoints, a day each, in 54 s.
+
 **What a mature world holds.** `cargo run --example state-memory -- RUN DAY` over that checkpoint (1,000 people, day 60):
 
 | Bytes a person | | | |
@@ -566,3 +590,6 @@ compiler altogether: 0.77 s and 156 MiB against 230 MiB for the same hash, so re
 
 - `Incident.evidence` is now a `StoredEvidence`, as a belief's is: 176 to 80 bytes, the wire format and hashes unchanged, CPU
   unchanged (24.95 against 24.45 s for the continuation above, within noise).
+- The chronicle is outside that table. A run seals its old events and so, now, does a restored world.
+- Saving a run built the propagation file in memory every fifth day, and loading read it whole. Both now stream, and a
+  checkpoint's body is written without a second copy.

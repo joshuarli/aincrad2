@@ -296,15 +296,42 @@ impl World {
         if today<2*window||today%window!=0 {return;}
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
         if upto<=self.chronicle.first_recent() {return;}
-        let mut held=a2_base::ids::events_held(||{encoded_len(self);});
-        held.retain(|id|(*id as usize)<upto);held.sort_unstable();held.dedup();
+        let held=self.events_named_before(upto);
         let mut seen=vec![0u64;self.content.chronicle_kinds.len()];
         for (kind,count) in self.chronicle.unresident_by_kind().iter().enumerate() {seen[kind]+=count;}
         for event in self.chronicle.iter() {seen[event.kind.index()]+=1;}
-        let person_days=u64::try_from(self.players.len()).expect("players fit")*u64::from(today.max(1));
-        let bulk:Vec<bool>=seen.iter().zip(&self.content.chronicle_kinds).map(|(count,kind)|count.saturating_mul(BULK_KIND_ONE_IN)>=person_days&&!SEARCHED_KINDS.contains(&kind.name.as_str())).collect();
+        let bulk=self.bulk_kinds(&self.content,&seen);
         let keep=|event:&ChronicleEvent|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok();
         self.chronicle.seal(upto,keep);
+    }
+    /// The ids before `upto` of the events the state of the world still names, ascending.
+    fn events_named_before(&self,upto:usize)->Vec<u32> {
+        let mut held=a2_base::ids::events_held(||{encoded_len(self);});
+        held.retain(|id|(*id as usize)<upto);held.sort_unstable();held.dedup();held
+    }
+    /// Which kinds have been `seen` too often to keep every event of them at hand, by kind index.
+    fn bulk_kinds(&self,content:&Content,seen:&[u64])->Vec<bool> {
+        let person_days=u64::try_from(self.players.len()).expect("players fit")*u64::from(self.time.day().max(1));
+        seen.iter().zip(&content.chronicle_kinds).map(|(count,kind)|count.saturating_mul(BULK_KIND_ONE_IN)>=person_days&&!SEARCHED_KINDS.contains(&kind.name.as_str())).collect()
+    }
+    /// Gives a world decoded without its chronicle that chronicle, a stretch of events at a time and dense from id zero, held
+    /// as a run that seals it by the shortest window holds it, and goes on holding it so. The whole of it is never resident at
+    /// once: the last week is, for what a restore reads back of it, and of older events those a seal would keep.
+    pub fn take_sealed_chronicle<E:From<String>>(&mut self,content:&Content,stretches:impl IntoIterator<Item=Result<Vec<ChronicleEvent>,E>>)->Result<(),E> {
+        assert!(self.chronicle.is_empty(),"a world is given its chronicle once");
+        let held=self.events_named_before(usize::MAX);
+        let recent=SimTime(self.time.0.saturating_sub(crate::service_log::REACH_MINUTES));
+        let mut seen=vec![0u64;content.chronicle_kinds.len()];
+        for stretch in stretches {
+            let stretch=stretch?;
+            for event in &stretch {*seen.get_mut(event.kind.index()).ok_or_else(||format!("chronicle event {} is of no known kind",event.id.0))?+=1;}
+            let bulk=self.bulk_kinds(content,&seen);
+            let upto=self.chronicle.len()+stretch.partition_point(|event|event.time<recent);
+            for event in stretch {self.chronicle.push(event);}
+            if upto>self.chronicle.first_recent() {self.chronicle.seal(upto,|event|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok());}
+        }
+        self.chronicle_keeping=ChronicleKeeping::Seal {days:MIN_CHRONICLE_WINDOW_DAYS};
+        Ok(())
     }
     pub fn hash(&self)->[u8;32] {
         let mut hashed=SnapshotHasher {hasher:blake3::Hasher::new(),pending:Vec::with_capacity(SNAPSHOT_HASH_CHUNK)};

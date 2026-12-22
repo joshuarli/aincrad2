@@ -31,7 +31,8 @@ cargo build --locked --profile iteration -p a2-worldlab   # target/iteration/wor
   makes low floors survivable.
 - **Evidence.** `archive/aincrad2-scratch-20261220` holds the per-seed metrics and funnel reports behind the
   [frontier arms](#priorities-set-by-the-owner-2026-12-20). No checkpoint was kept; item 2 makes the first one for item 4.
-- **Known red.** AINC-13 in [TODO](../TODO.md), outside the routine gates.
+- **Known red.** Nothing. AINC-13 closed on ci run 50967620544 (`629673f68`), the first green one: `make test` runs the whole workspace with
+  every feature, its four `worldlab` tests with it, and they passed on three further local runs. `every_death` was a real defect (`1da1d4f77`).
 
 **To resume:** "resume the roadmap" means work the [queue](#queue) below from its first open item, under the
 [resume procedure](#resume-procedure), toward the [goals](#goals). That instruction authorizes the queue,
@@ -100,8 +101,8 @@ Desktop figures never establish S2, S6 or S8 for a phone; record the device when
 |---|---|---|
 | 2 | **Measure today's engine once.** E2 half measured on `256567132` → `228bf24f4` (`100p`, `500p`, `1,000p` prod/ref in [PERF.md](PERF.md#exact-engine-baseline-and-optimization-tranches-2026-12-20)); mature 35-floor 10,000-person window remains reserved for a quiet larger host (E3). | S1, S2, S6, S8 and S9 hold real baselines, and the 14 to 81 s spread is explained as host, floors, late-world state or regression. If it is a regression, fixing it goes ahead of item 5. Budget: 4 CPU-hours. |
 | 3 | **Name the profiles.** *Done:* `--profile production\|reference\|exercise` in `run`, `world`, `batch` and `game`; outputs print it; `time-from` and `diagnose-from` refuse to change how a checkpoint settles without `--fork`, and `game --load` refuses another pack. *Open:* one standard R0 set (the `synthetic_late` fixtures, recruitment, raid assembly, trade, healing) and one standard R1 world; production against reference. | S9 is met. Production against reference is measured on eight paired 500-person seeds and from one 10,000-person checkpoint. |
-| 4 | **Fork instead of rerunning.** *Done:* a `world` run killed on day 8 went on from day 5 to the daily hashes of an unbroken one, through day 30 (100 people, 5 floors, seed 7, reference). *Open:* one library of exact checkpoints: an early town, a spread society, the floor 19 to 22 front. | A frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
-| 5 | **Remove work from the exact engine.** Tranche 1 (`997b9f44d`–`228bf24f4`) cut `1,000p` reference sim CPU by 23.0% (`68.14 → 52.50 s`, hashes identical) via projection reuse, O(1) incremental fame deltas, `DeliberationCache`, `drawn_positions`, in-place incident/presume eviction, and zero-copy `CommitmentReader`. Next leads: content read per decision on a hundred-floor pack, views rebuilt with nothing changed, meal-on-reply, hot/cold state separation. | S1's target is met, or the three best remaining leads are each measured under 3 percent. |
+| 4 | **Fork instead of rerunning.** *Done:* a `world` run killed on day 8 went on from day 5 to the daily hashes of an unbroken one, through day 30 (100 people, 5 floors, seed 7, reference). `make checkpoints` makes and checks a library of exact ones (`experiments/checkpoints.tsv`): a town, a spread society of 500, a front of 1,000. *Open:* the floor 19 to 22 front at 10,000 people, which needs a larger host. | A frontier question is answered with `diagnose-from` from a retained checkpoint without replaying the days before it. |
+| 5 | **Remove work from the exact engine.** Tranche 1 (`997b9f44d`–`228bf24f4`) cut `1,000p` reference sim CPU by 23.0% (`68.14 → 52.50 s`, hashes identical) via projection reuse, O(1) incremental fame deltas, `DeliberationCache`, `drawn_positions`, in-place incident/presume eviction, and zero-copy `CommitmentReader`. Tranche 2 so far (E2, 2026-12-22): a copy routine for the static build cut the `500p` reference run a further 13.9% ([PERF](PERF.md#second-e2-host-2026-12-22)). Next leads: content read per decision on a hundred-floor pack, views rebuilt with nothing changed, meal-on-reply, hot/cold state separation. | S1's target is met, or the three best remaining leads are each measured under 3 percent. |
 | 6 | **Measure runs as a stream.** *Done:* [AINC-9](rfc/AINC-9-stream-batch-evaluation.md) landed (`8fa731490`). *Open:* incremental metrics for the progression and health screens; a smaller event ([backlog](BACKLOG.md#scaling-follow-ups)); history that stops growing in memory in `Play`. | S7 is met with equal metrics, stories and hashes, and a reduced-history run lists what it cannot report. |
 | 7 | **Build the test of trust.** Collect paired interventions whose effect on the reference is known, under the [trust rule](#trusting-a-cheaper-profile). Start from recorded verdicts and rerun only those the engine has since changed. | At least 12 interventions with reference effects, covering progression, mortality, economy and social life, split into calibration and confirmation seeds. |
 | 8 | **Build the accelerated profile.** In order of measured size: wake a person for what changed instead of on a clock; answer routine messages without a full decision; settle a party behind the front; settle a town's day together ([D217](DECISIONS.md#d217--the-coarse-layer-settles-a-towns-day-together-not-one-persons)); simplify combat only if item 2 shows fights cost enough. | S3 is met in at least progression and economy, and the domains where it is not to be trusted are listed. |
@@ -201,7 +202,6 @@ The simulation campaign above leads. These order the rest, and describe what it 
 6. **Performance of play** at 100, 1,000 and 10,000 people: decision latency, memory, save size, start (queue item 10).
 7. **Natural progression** toward floor 100, by the campaign's cheaper experiments (queue item 11).
 8. The opt-in world HTML stays, off the headless path.
-9. Close AINC-13 only with evidence.
 
 No graphical work, multiplayer, orchestration frameworks or speculative abstractions. Keep the shared host light:
 the campaign's [limits](#limits) apply to all work.
@@ -254,7 +254,7 @@ archive of everything removed:
 - **Passed:** `make check`, `make quick`, `make bench-edit`, `make determinism`, `battlelab check`
   and `check --docs`, a clean build without presentation, `verify`, session run and verify,
   `play`, text inspection, and an opt-in `history` export byte-identical to the old build's.
-- **Failed, also on the base:** five tests outside the routine gates (AINC-13 in [TODO](../TODO.md)).
+- **Failed, also on the base:** five tests outside the routine gates (AINC-13, since closed).
 - **Kept on purpose:** the saved-run HTML renderer, with its templates, assets and search test,
   and the policy replay commands.
 

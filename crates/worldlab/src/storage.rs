@@ -1,5 +1,5 @@
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 
 use a2_analysis::floors::{self,Clear};
@@ -265,16 +265,37 @@ impl HistoryDigest {
 /// (with the digests of its prefixes already computed, when it is a shared world's), or the
 /// whole stored history handed over when the restored world is the one that ends it, which
 /// saves holding the history twice while the run loads.
-enum Prefix<'a> { Borrowed(&'a ChronicleLog,Option<&'a KnownDigests>), Whole(ChronicleLog,Option<&'a KnownDigests>) }
+///
+/// `Stored` is the file itself, for a world that is only to be run on: the prefix is read a frame
+/// at a time into a world that seals its old events, so it is never whole in memory.
+enum Prefix<'a> { Borrowed(&'a ChronicleLog,Option<&'a KnownDigests>), Whole(ChronicleLog,Option<&'a KnownDigests>), Stored(&'a [u8]) }
 impl Prefix<'_> {
+    fn give(self,world:&mut World,content:&Content,len:u32,digest:&[u8;32],what:&str)->Result<()> {
+        if let Prefix::Stored(file)=self {return give_stored(world,content,file,usize::try_from(len)?,digest,what);}
+        world.chronicle=self.prefix(len,digest,what)?;Ok(())
+    }
     fn prefix(self,len:u32,digest:&[u8;32],what:&str)->Result<ChronicleLog> {
         let len=usize::try_from(len)?;
         match self {
             Prefix::Borrowed(saved,known)=>{check_prefix(saved,known,len,digest,what)?;Ok(saved.prefix(len))}
             Prefix::Whole(saved,known) if saved.len()==len=>{check_digest(saved.held(..),known,digest,what)?;Ok(saved)}
             Prefix::Whole(..)=>Err(format!("final checkpoint does not use the complete stored {what}").into()),
+            Prefix::Stored(_)=>Err(format!("a stored {what} is read into its world").into()),
         }
     }
+}
+fn give_stored(world:&mut World,content:&Content,file:&[u8],len:usize,digest:&[u8;32],what:&str)->Result<()> {
+    let mut read=HistoryDigest::default();let mut frames=a2_analysis::chronicle_storage::frames(file,&content.fingerprint())?;
+    world.take_sealed_chronicle(content,std::iter::from_fn(|| {
+        if read.len>=len {return None;}
+        Some(match frames.next()? {
+            Ok(mut frame)=>{frame.truncate(len-read.len);let end=read.len+frame.len();read.extend(frame.iter(),end).map(|_|frame)},
+            Err(error)=>Err(error.into()),
+        })
+    }))?;
+    if read.len<len {return Err(format!("checkpoint {what} prefix exceeds the stored history").into());}
+    if read.hasher.finalize().as_bytes()!=digest {return Err(format!("checkpoint {what} prefix differs from the stored history").into());}
+    Ok(())
 }
 /// The first `len` events of a stored history, once they are shown to have the digest a
 /// checkpoint names, continuing from (and adding to) the digests already `known` for it.
@@ -286,7 +307,7 @@ fn check_digest<E:Serialize>(prefix:impl ExactSizeIterator<Item=E>,known:Option<
     if &digest_prefix(prefix,known)?!=digest {return Err(format!("checkpoint {what} prefix differs from the stored history").into());}
     Ok(())
 }
-enum PropagationPrefix<'a> {Borrowed(&'a PropagationHistory,Option<&'a KnownDigests>),Whole(PropagationHistory,Option<&'a KnownDigests>)}
+enum PropagationPrefix<'a> {Borrowed(&'a PropagationHistory,Option<&'a KnownDigests>),Whole(PropagationHistory,Option<&'a KnownDigests>),Stored(fs::File)}
 impl PropagationPrefix<'_> {
     fn prefix(self,len:u32,digest:&[u8;32],what:&str)->Result<PropagationHistory> {
         let len=usize::try_from(len)?;
@@ -294,6 +315,13 @@ impl PropagationPrefix<'_> {
             PropagationPrefix::Borrowed(saved,known)=>check_propagation_prefix(saved,known,len,digest,what),
             PropagationPrefix::Whole(saved,known) if saved.len()==len=>{check_propagation_prefix(&saved,known,len,digest,what)?;Ok(saved)},
             PropagationPrefix::Whole(..)=>Err(format!("final checkpoint does not use the complete stored {what}").into()),
+            // The digest is over the records' encodings, which are what the file holds.
+            PropagationPrefix::Stored(file)=>{
+                let mut hasher=blake3::Hasher::new();
+                let history=PropagationHistory::read_prefix(file,len,|bytes|{hasher.update(bytes);})?;
+                if hasher.finalize().as_bytes()!=digest {return Err(format!("checkpoint {what} prefix differs from the stored history").into());}
+                Ok(history)
+            }
         }
     }
 }
@@ -367,10 +395,10 @@ impl CheckpointWriter {
             let mut bytes=CHECKPOINT_MAGIC.to_vec();
             bytes=postcard::to_extend(&head,bytes).map_err(|error|format!("encoding checkpoint {}: {error}",path.display()))?;
             let digest=*blake3::hash(&bytes).as_bytes();
-            bytes.extend_from_slice(&body);
             // A kill mid-write must leave no checkpoint rather than part of one.
             let partial=path.with_extension("part");
-            fs::write(&partial,bytes).and_then(|()|fs::rename(&partial,&path)).map_err(|error|format!("writing checkpoint {}: {error}",path.display()))?;
+            let write=|| {let mut file=fs::File::create(&partial)?;file.write_all(&bytes)?;file.write_all(&body)?;fs::rename(&partial,&path)};
+            write().map_err(|error|format!("writing checkpoint {}: {error}",path.display()))?;
             Ok(digest)
         }));
         Ok(())
@@ -464,7 +492,7 @@ fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:
     let (mut world,tail):(World,&[u8])=postcard::take_from_bytes(body)?;
     if !tail.is_empty() {return Err("trailing bytes in checkpoint".into());}
     if !world.chronicle.is_empty()||!world.propagation.is_empty() {return Err("checkpoint duplicates the run's stored histories".into());}
-    world.chronicle=chronicle.prefix(head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?;
+    chronicle.give(&mut world,content,head.chronicle_len,&head.chronicle,"chronicle").map_err(|error|format!("{}: {error}",path.display()))?;
     world.propagation=propagation.prefix(head.propagation_len,&head.propagation,"propagation").map_err(|error|format!("{}: {error}",path.display()))?;
     Ok((World::restore_decoded(content,battle,world)?,digest))
 }
@@ -500,12 +528,16 @@ fn floor_meta(clear: &Clear, world: &World, checkpoint: CheckpointDigest) -> Flo
 pub fn read_binary<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> {
     postcard::from_bytes(&fs::read(path)?).map_err(Into::into)
 }
-/// `read_binary` that also refuses bytes after the value.
-fn read_exact_binary<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> {
-    let bytes=fs::read(path)?;
-    let (value,tail)=postcard::take_from_bytes(&bytes)?;
-    if !tail.is_empty() {return Err(format!("trailing bytes in {}",path.display()).into());}
-    Ok(value)
+/// The stored propagation records, decoded as they are read: the file of a long run is many times
+/// the compressed chunks it is held in. Refuses bytes after the last record.
+fn read_propagation(root:&Path)->Result<PropagationHistory> {
+    let path=root.join("propagation.bin");
+    let read=|| -> Result<PropagationHistory> {
+        let (history,(mut file,_))=postcard::from_io((std::io::BufReader::with_capacity(1<<16,fs::File::open(&path)?),&mut [0u8;64][..]))?;
+        if file.read(&mut [0])?!=0 {return Err("trailing bytes".into());}
+        Ok(history)
+    };
+    read().map_err(|error|format!("{}: {error}",path.display()).into())
 }
 
 /// Each input is length-prefixed so an interrupted or corrupt log fails at its frame.
@@ -560,7 +592,9 @@ fn write_chronicle(root:&Path,world:&World)->Result<()> {
 }
 fn write_propagation(root:&Path,world:&World)->Result<()> {
     let (path,partial)=(root.join("propagation.bin"),root.join(format!("propagation.bin.{}",std::process::id())));
-    write_binary(&partial,&world.propagation)?;
+    // Encoded straight into the file: whole, the encoding of a long run is larger than its world.
+    let mut file=postcard::to_io(&world.propagation,std::io::BufWriter::new(fs::File::create(&partial)?))?;
+    file.flush()?;
     fs::rename(&partial,&path)?;Ok(())
 }
 pub fn write_histories(root:&Path,world:&World)->Result<()> {
@@ -577,9 +611,10 @@ pub fn write_histories(root:&Path,world:&World)->Result<()> {
 /// without `meta.json` to be restored cleanly.
 pub fn latest_restorable_day(root:&Path)->Result<u32> {
     let release=a2_release::inspect(&root.join("release"))?;
-    let content=release.packs().content();
-    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
-    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    // Lengths decide here; restoring the day proves its prefixes by their digests.
+    let events=a2_analysis::chronicle_storage::frames(&fs::read(root.join("chronicle.bin"))?,&release.packs().content().fingerprint())?.total();
+    let mut start=Vec::new();fs::File::open(root.join("propagation.bin"))?.take(16).read_to_end(&mut start)?;
+    let (records,_)=PropagationHistory::stored_len(&start)?;
     let mut days=Vec::new();
     for entry in fs::read_dir(root.join("snapshots"))? {
         let name=entry?.file_name();
@@ -591,8 +626,8 @@ pub fn latest_restorable_day(root:&Path)->Result<u32> {
     for day in days.into_iter().rev() {
         let path=root.join(format!("snapshots/d{day:03}.bin"));
         if let Ok(Some(head))=read_checkpoint_head(&path)
-            && usize::try_from(head.chronicle_len).ok().is_some_and(|n|n<=chronicle.len())
-            && usize::try_from(head.propagation_len).ok().is_some_and(|n|n<=propagation.len()) {
+            && usize::try_from(head.chronicle_len).ok().is_some_and(|n|n<=events)
+            && u64::from(head.propagation_len)<=records {
             return Ok(day);
         }
     }
@@ -633,7 +668,7 @@ pub fn read_retained_checkpoints<R>(root:&Path,paths:&[PathBuf],mut read:impl Fn
     let release=a2_release::inspect(&root.join("release"))?;
     let packs=release.packs();
     let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&packs.content().fingerprint())?);
-    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    let propagation=read_propagation(root)?;
     let digests=HistoryDigests::default();
     paths.iter().map(|path| {
         let world=restore_snapshot_sharing(packs.content(),packs.battle(),path,&chronicle,&propagation,&digests)?
@@ -653,7 +688,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let content=packs.content().as_ref().clone();let battle=packs.battle().as_ref().clone();let text=packs.narration().as_ref().clone();
     let story=packs.story().as_ref().clone();let story_program=packs.story_program().as_ref().clone();let codex=packs.codex().as_ref().clone();let telling=packs.telling().clone();
     let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
-    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
+    let propagation=read_propagation(root)?;
     // The floors' checkpoints hold prefixes of the same histories. Digesting those prefixes on
     // the way to the whole lets one pass over each history serve the final world and every floor.
     // Only lengths are taken here; `load_floors` reads each floor and refuses one that is wrong.
@@ -802,10 +837,20 @@ pub fn restore_floor_for_timing(root:&Path,floor:u8)->Result<World> {
 fn restore_for_timing(root:&Path,path:&Path)->Result<World> {
     let release=a2_release::inspect(&root.join("release"))?;
     let packs=release.packs();
-    let (content,battle)=(packs.content().as_ref().clone(),packs.battle().as_ref().clone());
-    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?);
-    let propagation=read_exact_binary::<PropagationHistory>(&root.join("propagation.bin"))?;
-    let world=restore_snapshot_from(&content,&battle,path,Prefix::Borrowed(&chronicle,None),PropagationPrefix::Borrowed(&propagation,None))?;
+    let chronicle=ChronicleLog::frozen(a2_analysis::chronicle_storage::decode_frames(&fs::read(root.join("chronicle.bin"))?,&packs.content().fingerprint())?);
+    let propagation=read_propagation(root)?;
+    let world=restore_snapshot_from(packs.content(),packs.battle(),path,Prefix::Borrowed(&chronicle,None),PropagationPrefix::Borrowed(&propagation,None))?;
+    Ok(world.told_in(packs.telling().clone()))
+}
+/// `restore_day_for_timing` for a world that is only run on. Its chronicle is held as a run holds its own: every event is
+/// there and `held` reads it, but an old one of a common kind is not resident, so `iter`, `get` and indexing pass over it.
+/// The histories are read no further than the checkpoint, and never held whole.
+pub fn restore_day_to_run(root:&Path,day:u32)->Result<World> {restore_to_run(root,&root.join(format!("snapshots/d{day:03}.bin")))}
+pub fn restore_floor_to_run(root:&Path,floor:u8)->Result<World> {restore_to_run(root,&floor_path(root,floor))}
+fn restore_to_run(root:&Path,path:&Path)->Result<World> {
+    let release=a2_release::inspect(&root.join("release"))?;
+    let packs=release.packs();
+    let world=restore_snapshot_from(packs.content(),packs.battle(),path,Prefix::Stored(&fs::read(root.join("chronicle.bin"))?),PropagationPrefix::Stored(fs::File::open(root.join("propagation.bin"))?))?;
     Ok(world.told_in(packs.telling().clone()))
 }
 pub fn nearest_snapshot(run: &SavedRun, time: SimTime) -> Result<World> {
@@ -1252,7 +1297,7 @@ mod snapshot_tests {
         let decoded:World=postcard::from_bytes(body).unwrap();
         assert!(decoded.chronicle.is_empty()&&decoded.propagation.is_empty(),"final snapshots reference history instead of duplicating it");
         assert_eq!((head.chronicle_len as usize,head.propagation_len as usize),(world.chronicle.len(),world.propagation.len()));
-        assert_eq!(read_exact_binary::<PropagationHistory>(&root.join("propagation.bin")).unwrap(),world.propagation);
+        assert_eq!(read_propagation(&root).unwrap(),world.propagation);
         let mut wrong=shared.clone();wrong[5]^=1;fs::write(root.join("chronicle.bin"),wrong).unwrap();
         assert!(load(&root).err().unwrap().to_string().contains("fingerprint"));
         fs::write(root.join("chronicle.bin"),shared).unwrap();
@@ -1307,6 +1352,42 @@ mod snapshot_tests {
         let mut resumed=restore_day_for_timing(&root,day).unwrap();
         resumed.run_until(SimTime(3*1440));
         assert_eq!(resumed.hash(),unbroken.hash(),"resumed interrupted run matches unbroken hash");
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn a_world_restored_to_run_holds_its_old_events_sealed_and_goes_on_the_same() {
+        let root=std::env::temp_dir().join(format!("a2-sealed-restore-test-{}",std::process::id()));
+        let _=fs::remove_dir_all(&root);
+        // A world with people in it, so its first days hold events old enough to seal.
+        let shipped=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let release=&a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions {world:shipped.clone(),battle:shipped.clone(),narration:shipped,overlays:Vec::new(),players:Some(30),floors:None,calibration:None},&a2_release::EngineDescriptor::current()).unwrap();
+        let mut unbroken=World::new_shared(release.packs().content().clone(),release.packs().battle().clone(),29).told_in(release.packs().telling().clone());
+        create_release(&root,release,&unbroken).unwrap();
+        let day=|day:u32|SimTime(day*a2_base::time::MINUTES_PER_DAY);
+        unbroken.run_until(day(10));
+        write_checkpoint(&root.join("snapshots/d010.bin"),&mut unbroken).unwrap();
+        // The stored histories go on past the checkpoint, and only its prefix is taken.
+        unbroken.run_until(day(12));write_histories(&root,&unbroken).unwrap();
+        let mut whole=restore_day_for_timing(&root,10).unwrap();let mut sealed=restore_day_to_run(&root,10).unwrap();
+        assert_eq!(sealed.time,day(10));assert!(sealed.chronicle.is_sealed());assert!(sealed.chronicle.resident()<whole.chronicle.len());
+        assert!(sealed.chronicle.held(..).eq(whole.chronicle.held(..)));
+        assert_eq!(sealed.propagation,whole.propagation);
+        assert_eq!(sealed.hash(),whole.hash());sealed.validate_invariants().unwrap();
+        sealed.run_until(day(12));whole.run_until(day(12));
+        assert_eq!(sealed.hash(),unbroken.hash());assert_eq!(whole.hash(),unbroken.hash());
+
+        let refused=|name:&str,at_from_end:usize| {
+            let path=root.join(name);let good=fs::read(&path).unwrap();
+            let mut bad=good.clone();let at=bad.len()-at_from_end;bad[at]^=1;fs::write(&path,&bad).unwrap();
+            let refused=restore_day_to_run(&root,10).is_err();
+            fs::write(&path,good).unwrap();refused
+        };
+        let stored=fs::metadata(root.join("propagation.bin")).unwrap().len() as usize;
+        assert!(refused("propagation.bin",stored-12),"another propagation record");
+        let stored=fs::metadata(root.join("chronicle.bin")).unwrap().len() as usize;
+        assert!(refused("chronicle.bin",stored/2),"another event");
+        assert!(refused("chronicle.bin",stored-10),"another pack's chronicle");
         fs::remove_dir_all(&root).unwrap();
     }
 }

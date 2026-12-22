@@ -20,4 +20,16 @@ fn main() {
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("build output path"));
     let profile = build_profile::name(&out).expect("build profile directory");
     println!("cargo:rustc-env=A2_BUILD_PROFILE={profile}");
+    fast_copies();
+}
+
+/// Links `native/copy.c` where it replaces something slower: the other targets' C libraries
+/// choose their copies by length already. It uses the x86-64-v3 level the target is built for.
+fn fast_copies() {
+    println!("cargo:rerun-if-changed=native/copy.c");
+    let is = |name: &str, value: &str| std::env::var(name).is_ok_and(|found| found == value);
+    if !(is("CARGO_CFG_TARGET_ARCH", "x86_64") && is("CARGO_CFG_TARGET_ENV", "musl")) { return; }
+    cc::Build::new().file("native/copy.c").opt_level(3).flag("-march=x86-64-v3")
+        .flag("-fno-builtin").flag("-fno-tree-loop-distribute-patterns")
+        .link_lib_modifier("+whole-archive").compile("a2_copy");
 }

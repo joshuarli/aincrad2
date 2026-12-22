@@ -1002,7 +1002,7 @@ fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2
 fn time_from(run:&std::path::Path,day:Option<u32>,days:u32,fork:&fork::Fork)->Result<()> {
     if days==0 {return Err("DAYS must be positive".into());}
     let day=match day {Some(day)=>day,None=>storage::latest_restorable_day(run)?};
-    let mut world=storage::restore_day_for_timing(run,day)?;
+    let mut world=storage::restore_day_to_run(run,day)?;
     println!("{}",fork.apply(&mut world)?.line());
     let until=day.checked_add(days).and_then(|end|end.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the timed days exceed simulation time")?;
     let started=std::time::Instant::now();

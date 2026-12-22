@@ -308,6 +308,48 @@ impl PropagationHistory {
         for record in self.iter_from(shared)?.take(len-shared) {prefix.push(record);}
         Some(prefix)
     }
+    /// How many records the bytes `Serialize` wrote of a history say it holds, from the start of them, and where the first is.
+    pub fn stored_len(start:&[u8])->Result<(u64,usize),String> {
+        postcard::take_from_bytes(start).map(|(count,rest)|(count,start.len()-rest.len())).map_err(|error|format!("a stored propagation count: {error}"))
+    }
+    /// Reads the first `len` records of a history from the bytes `Serialize` wrote of it, and hands those records' bytes on in
+    /// order. The rest is not read.
+    pub fn read_prefix(stored:impl std::io::Read,len:usize,mut bytes_of:impl FnMut(&[u8]))->Result<Self,String> {
+        use std::io::Read;
+        const BLOCK:u64=1<<20;
+        // A record is ten variable-length integers of at most five bytes, a flag and two bytes.
+        const RECORD_BOUND:usize=64;
+        let decoding=|error:postcard::Error|format!("a stored propagation record: {error}");
+        let (mut stored,mut buffer,mut at)=(stored,Vec::new(),0usize);
+        let mut fill=|buffer:&mut Vec<u8>,at:&mut usize,wanted:usize|->Result<(),String> {
+            if buffer.len()-*at>=wanted {return Ok(());}
+            buffer.drain(..*at);*at=0;
+            while buffer.len()<wanted {
+                if stored.by_ref().take(BLOCK).read_to_end(buffer).map_err(|error|format!("reading stored propagation: {error}"))?==0 {break;}
+            }
+            Ok(())
+        };
+        fill(&mut buffer,&mut at,RECORD_BOUND)?;
+        let count;(count,at)=Self::stored_len(&buffer)?;
+        if u64::try_from(len).expect("length fits")>count {return Err(format!("a stored propagation history of {count} records has no first {len}"));}
+        let mut history=Self::default();
+        while history.len<len {
+            let records=(len-history.len).min(PROPAGATION_CHUNK_RECORDS);
+            fill(&mut buffer,&mut at,records*RECORD_BOUND)?;
+            let start=at;let mut decoded=Vec::with_capacity(if records<PROPAGATION_CHUNK_RECORDS {records} else {0});
+            for _ in 0..records {
+                let (record,rest)=postcard::take_from_bytes::<PropagationRecord>(&buffer[at..]).map_err(decoding)?;at=buffer.len()-rest.len();
+                if records<PROPAGATION_CHUNK_RECORDS {decoded.push(record);}
+            }
+            bytes_of(&buffer[start..at]);
+            if records<PROPAGATION_CHUNK_RECORDS {for record in decoded {history.push(record);}} else {
+                // A full chunk is these bytes behind their count.
+                let mut raw=postcard::to_allocvec(&records).expect("a record count serializes");raw.extend_from_slice(&buffer[start..at]);
+                std::sync::Arc::make_mut(&mut history.chunks).push(PropagationChunk::of(records,raw));history.len+=records;
+            }
+        }
+        Ok(history)
+    }
     pub fn allocation_bytes(&self)->u64 {
         let records=self.pending.capacity().checked_mul(std::mem::size_of::<PropagationRecord>()).expect("propagation allocation fits");
         let chunks=self.chunks.capacity().checked_mul(std::mem::size_of::<PropagationChunk>()).expect("propagation allocation fits");
@@ -319,10 +361,7 @@ impl PropagationHistory {
         if self.pending.is_empty() {return;}
         let pending=std::mem::take(&mut self.pending);
         let raw=postcard::to_allocvec(&pending).expect("propagation records serialize");
-        let decoded_bytes=raw.len();
-        let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
-        let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
-        std::sync::Arc::make_mut(&mut self.chunks).push(PropagationChunk {records:pending.len(),decoded_bytes,compressed,bytes:bytes.into()});
+        std::sync::Arc::make_mut(&mut self.chunks).push(PropagationChunk::of(pending.len(),raw));
     }
 }
 
@@ -405,6 +444,12 @@ impl Iterator for PropagationIterRev<'_> {
 impl ExactSizeIterator for PropagationIterRev<'_> {}
 
 impl PropagationChunk {
+    fn of(records:usize,raw:Vec<u8>)->Self {
+        let decoded_bytes=raw.len();
+        let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
+        let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
+        Self {records,decoded_bytes,compressed,bytes:bytes.into()}
+    }
     fn decode(&self)->Vec<PropagationRecord> {
         let bytes=if self.compressed {zstd::bulk::decompress(&self.bytes,self.decoded_bytes).expect("propagation chunk decompresses")} else {self.bytes.to_vec()};
         assert_eq!(bytes.len(),self.decoded_bytes,"propagation chunk keeps its decoded byte count");

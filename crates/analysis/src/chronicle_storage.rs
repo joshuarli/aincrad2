@@ -213,22 +213,41 @@ pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
     Ok(decode_frames(bytes,fingerprint)?.into_iter().flatten().collect())
 }
 /// `decode`, a frame at a time: each frame's events in their own list, every list but the last `FRAME_EVENTS` long.
-pub fn decode_frames(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<Vec<ChronicleEvent>>> {
+pub fn decode_frames(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<Vec<ChronicleEvent>>> {frames(bytes,fingerprint)?.collect()}
+/// `decode_frames`, each frame decoded when it is asked for. What is wrong with a frame, or with the file after the last,
+/// is the item that finds it, and nothing follows it.
+pub fn frames<'a>(bytes:&'a [u8],fingerprint:&[u8;32])->Result<Frames<'a>> {
     let mut input=Reader {remaining:bytes};
     if input.bytes(4)?!=MAGIC {return Err(invalid("invalid chronicle storage marker"));}
     if input.bytes(1)?[0]!=CODEC_VERSION {return Err(invalid("unsupported chronicle storage version; this run was saved by an older build"));}
     if input.bytes(32)?!=fingerprint {return Err(invalid("chronicle content fingerprint mismatch"));}
     let count=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes")) as usize;
-    let (mut frames,mut decoded)=(Vec::new(),0usize);
-    while decoded<count {
-        if frames.last().is_some_and(|frame:&Vec<ChronicleEvent>|frame.len()!=FRAME_EVENTS) {return Err(invalid("a chronicle frame before the last is not full"));}
-        let length=u32::from_le_bytes(input.bytes(4)?.try_into().expect("four bytes"));
-        let frame=decode_frame(&decompress_zstd(input.bytes(length as usize)?)?,decoded)?;
-        decoded+=frame.len();frames.push(frame);
+    Ok(Frames {input,count,decoded:0,partial:false,done:false})
+}
+pub struct Frames<'a> {input:Reader<'a>,count:usize,decoded:usize,partial:bool,done:bool}
+impl Frames<'_> {
+    /// How many events the file says it holds.
+    pub fn total(&self)->usize {self.count}
+    fn read(&mut self)->Result<Option<Vec<ChronicleEvent>>> {
+        if self.decoded>=self.count {
+            if self.decoded!=self.count {return Err(invalid("chronicle storage holds more events than its envelope says"));}
+            if !self.input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
+            return Ok(None);
+        }
+        if self.partial {return Err(invalid("a chronicle frame before the last is not full"));}
+        let length=u32::from_le_bytes(self.input.bytes(4)?.try_into().expect("four bytes"));
+        let frame=decode_frame(&decompress_zstd(self.input.bytes(length as usize)?)?,self.decoded)?;
+        self.decoded+=frame.len();self.partial=frame.len()!=FRAME_EVENTS;
+        Ok(Some(frame))
     }
-    if decoded!=count {return Err(invalid("chronicle storage holds more events than its envelope says"));}
-    if !input.remaining.is_empty() {return Err(invalid("trailing bytes in chronicle storage"));}
-    Ok(frames)
+}
+impl Iterator for Frames<'_> {
+    type Item=Result<Vec<ChronicleEvent>>;
+    fn next(&mut self)->Option<Self::Item> {
+        if self.done {return None;}
+        let frame=self.read().transpose();
+        self.done=!matches!(frame,Some(Ok(_)));frame
+    }
 }
 
 fn decode_frame(bytes:&[u8],expected_first:usize)->Result<Vec<ChronicleEvent>> {

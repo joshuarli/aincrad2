@@ -234,6 +234,7 @@ dependencies = [
  "a2-sim",
  "a2-story",
  "blake3",
+ "cc",
  "hashbrown",
  "lexopt",
  "mimalloc",
