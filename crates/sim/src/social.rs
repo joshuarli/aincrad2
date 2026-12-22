@@ -3,6 +3,7 @@ use crate::receipt::Receipt;
 use crate::tuning_trace::EpisodeEnd;
 use a2_content::runtime::*;
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ops::Deref;
 use std::sync::Arc;
@@ -43,6 +44,9 @@ pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Vec<M
 pub(crate) const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
 const COMMITMENT_PAGE_RESERVE:usize=64;
+/// How many commitments a page may still be waiting on and be sealed around them: one friendship or
+/// guild membership would otherwise hold the 255 meals and outings made beside it in full for good.
+const COMMITMENT_PAGE_PENDING:usize=16;
 pub(crate) const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
 const PEOPLE_PER_DECODED_PAGE:usize=20;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
@@ -50,8 +54,9 @@ const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 #[derive(Clone)]
 enum CommitmentPage {Live(Vec<Commitment>),Sealed(CommitmentChunk)}
 
+/// A page as it was when sealed, and by id those of it that were not settled then, as they are now.
 #[derive(Clone)]
-struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitments}
+struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitments,pending:Vec<Commitment>}
 
 #[derive(Clone)]
 enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
@@ -105,16 +110,16 @@ impl CommitmentStore {
     fn decoded_limit(&self)->usize {self.decoded_pages.max(COMMITMENT_DECODED_PAGE_CACHE)}
     pub fn is_empty(&self)->bool {self.len==0}
     fn open(&self)->impl Iterator<Item=&Commitment> {
-        self.pages.iter().flat_map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}).filter(|commitment|commitment.phase==CPhase::Open)
+        self.live_records().filter(|commitment|commitment.phase==CPhase::Open)
     }
     fn is_open(&self,index:usize)->Option<bool> {self.in_phase(index,|phase|*phase==CPhase::Open)}
-    /// Whether the commitment is proposed or open, read without decoding: a sealed page holds only settled ones.
+    /// Whether the commitment is proposed or open, read without decoding: a sealed page keeps apart those not settled.
     pub(crate) fn is_pending(&self,index:usize)->Option<bool> {self.in_phase(index,|phase|matches!(phase,CPhase::Proposed|CPhase::Open))}
     fn in_phase(&self,index:usize,live:impl Fn(&CPhase)->bool)->Option<bool> {
         if index>=self.len {return None;}
         match &self.pages[index/COMMITMENT_PAGE_RECORDS] {
             CommitmentPage::Live(records)=>Some(live(&records[index%COMMITMENT_PAGE_RECORDS].phase)),
-            CommitmentPage::Sealed(_)=>Some(false),
+            CommitmentPage::Sealed(chunk)=>Some(chunk.pending_at(index).is_some_and(|at|live(&chunk.pending[at].phase))),
         }
     }
     pub fn clear(&mut self) {*self=Self::default();}
@@ -129,7 +134,7 @@ impl CommitmentStore {
         if matches!(self.pages[page_index],CommitmentPage::Sealed(_)) {
             let page=std::mem::replace(&mut self.pages[page_index],CommitmentPage::Live(Vec::new()));
             let CommitmentPage::Sealed(chunk)=page else {unreachable!("only a sealed terminal page is reopened")};
-            self.pages[page_index]=CommitmentPage::Live(chunk.decode());
+            self.pages[page_index]=CommitmentPage::Live(chunk.whole());
         }
         let CommitmentPage::Live(records)=&mut self.pages[page_index] else {unreachable!("the appended commitment page is live")};
         if records.capacity()<COMMITMENT_PAGE_RECORDS {records.try_reserve_exact(COMMITMENT_PAGE_RECORDS-records.len()).expect("live commitment page fits memory");}
@@ -177,10 +182,16 @@ impl CommitmentStore {
     pub fn get_mut(&mut self,index:usize)->Option<&mut Commitment> {
         if index>=self.len{return None;}
         let page_index=index/COMMITMENT_PAGE_RECORDS;
-        if matches!(self.pages.get(page_index),Some(CommitmentPage::Live(_))) {self.invalidate_decoded_page(page_index);self.mark_dirty(page_index);}
-        let CommitmentPage::Live(records)=self.pages.get_mut(page_index)? else {return None;};
+        match &self.pages[page_index] {
+            CommitmentPage::Live(_)=>{self.invalidate_decoded_page(page_index);self.mark_dirty(page_index);},
+            CommitmentPage::Sealed(chunk)=>if chunk.pending_at(index).is_some() {self.mark_dirty(page_index);},
+        }
+        let record=match self.pages.get_mut(page_index)? {
+            CommitmentPage::Live(records)=>records.get_mut(index%COMMITMENT_PAGE_RECORDS)?,
+            CommitmentPage::Sealed(chunk)=>{let at=chunk.pending_at(index)?;&mut chunk.pending[at]},
+        };
         self.open_index.touched.push(u32::try_from(index).expect("commitment ID fits"));
-        records.get_mut(index%COMMITMENT_PAGE_RECORDS)
+        Some(record)
     }
     /// The other party to each open commitment `who` made or received, read after bringing the index up to date.
     /// Who `who` holds open commitments with, by the filed index; `file_touched` brings it up to date.
@@ -217,8 +228,9 @@ impl CommitmentStore {
     pub fn last_mut(&mut self)->Option<&mut Commitment> {self.len.checked_sub(1).and_then(|index|self.get_mut(index))}
     pub fn reader(&self)->CommitmentReader<'_> {CommitmentReader {store:self,cached:None}}
     pub fn iter(&self)->CommitmentIter<'_> {CommitmentIter {reader:self.reader(),front:0,back:self.len()}}
+    /// Every commitment held in full, by id: all that are not settled, and those settled on a page not yet sealed.
     pub(crate) fn live_records(&self)->impl Iterator<Item=&Commitment> {
-        self.pages.iter().filter_map(|page|match page {CommitmentPage::Live(records)=>Some(records.iter()),CommitmentPage::Sealed(_)=>None}).flatten()
+        self.pages.iter().flat_map(CommitmentPage::resident)
     }
     pub fn storage_backing_bytes(&self)->u64 {
         let decoded=decoded_resident_bytes(&self.decoded.lock().expect("commitment page cache lock is not poisoned"));
@@ -228,7 +240,7 @@ impl CommitmentStore {
             +self.open_index.backing_bytes()
             +self.pages.iter().map(|page|match page {
                 CommitmentPage::Live(records)=>allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>()),
-                CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.bytes().capacity(),1),
+                CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.bytes().capacity(),1)+allocation_bytes(chunk.pending.capacity(),std::mem::size_of::<Commitment>()),
             }).sum::<u64>()
             +decoded
     }
@@ -251,23 +263,25 @@ impl CommitmentStore {
             while bits!=0 {
                 let bit=bits.trailing_zeros() as usize;bits&=bits-1;
                 let page=word*64+bit;
-                if page>=eligible_pages||!self.is_terminal_page(page) {continue;}
-                self.seal_page(page);
+                if page<eligible_pages {self.seal_page(page);}
             }
         }
     }
-    fn is_terminal_page(&self,page:usize)->bool {
-        let Some(CommitmentPage::Live(records))=self.pages.get(page) else {return false;};
-        !records.is_empty()&&records.iter().all(|commitment|commitment.receipt.is_some()&&matches!(commitment.phase,CPhase::Refused|CPhase::Expired|CPhase::Closed))
-    }
+    /// Seals a page that waits on few enough commitments, and one sealed already when some it waited on are settled since.
     fn seal_page(&mut self,page:usize) {
-        let CommitmentPage::Live(records)=&self.pages[page] else {unreachable!("only a live page can be sealed")};
-        let mut raw=postcard::to_allocvec(&records).expect("commitment records serialize");
+        let records=match self.pages.get(page) {
+            Some(CommitmentPage::Live(records)) if !records.is_empty()&&records.iter().filter(|commitment|!settled(commitment)).count()<=COMMITMENT_PAGE_PENDING=>Cow::Borrowed(records),
+            Some(CommitmentPage::Sealed(chunk)) if chunk.pending.iter().any(settled)=>Cow::Owned(chunk.whole()),
+            _=>return,
+        };
+        let mut raw=postcard::to_allocvec(records.as_ref()).expect("commitment records serialize");
         let decoded_bytes=raw.len();
         let mut compressed=zstd::bulk::compress(&raw,COMMITMENT_COMPRESSION_LEVEL).expect("commitment page compresses");
         let encoded=if compressed.len()<raw.len() {compressed.shrink_to_fit();EncodedCommitments::Zstd(compressed)} else {raw.shrink_to_fit();EncodedCommitments::Postcard(raw)};
-        let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),decoded_bytes,encoded};
+        let mut pending:Vec<Commitment>=records.iter().filter(|commitment|!settled(commitment)).cloned().collect();pending.shrink_to_fit();
+        let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),decoded_bytes,encoded,pending};
         self.pages[page]=CommitmentPage::Sealed(chunk);
+        self.invalidate_decoded_page(page);
     }
     fn mark_dirty(&mut self,page:usize) {
         let word=page/64;let mask=1u64<<(page%64);
@@ -317,6 +331,7 @@ impl<'a> CommitmentReader<'a> {
         match self.store.pages.get(page)? {
             CommitmentPage::Live(records)=>Some(CommitmentRef {source:CommitmentRefSource::Live(records.get(offset)?)}),
             CommitmentPage::Sealed(chunk)=>{
+                if let Some(at)=chunk.pending_at(index) {return Some(CommitmentRef {source:CommitmentRefSource::Live(&chunk.pending[at])});}
                 if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=page) {self.cached=Some((page,self.store.decoded_page(page,chunk)));}
                 let records=&self.cached.as_ref().expect("commitment chunk was decoded").1;
                 Some(CommitmentRef {source:CommitmentRefSource::Sealed(Arc::clone(records),offset)})
@@ -347,7 +362,20 @@ impl<'a> IntoIterator for &'a CommitmentStore {
     fn into_iter(self)->Self::IntoIter {self.iter()}
 }
 
+/// Whether nothing more can happen to a commitment, so that it is read and never written.
+fn settled(commitment:&Commitment)->bool {commitment.receipt.is_some()&&matches!(commitment.phase,CPhase::Refused|CPhase::Expired|CPhase::Closed)}
+impl CommitmentPage {
+    fn resident(&self)->&[Commitment] {match self {Self::Live(records)=>records,Self::Sealed(chunk)=>&chunk.pending}}
+}
 impl CommitmentChunk {
+    /// Where the commitment of that index stands among those kept apart.
+    fn pending_at(&self,index:usize)->Option<usize> {self.pending.binary_search_by_key(&index,|commitment|commitment.id.index()).ok()}
+    /// Every record of the page as it is now.
+    fn whole(&self)->Vec<Commitment> {
+        let mut records=self.decode();
+        for commitment in &self.pending {records[commitment.id.index()%COMMITMENT_PAGE_RECORDS]=commitment.clone();}
+        records
+    }
     fn decode(&self)->Vec<Commitment> {
         let bytes=match &self.encoded {EncodedCommitments::Postcard(bytes)=>bytes.clone(),EncodedCommitments::Zstd(bytes)=>zstd::bulk::decompress(bytes,self.decoded_bytes).expect("commitment page decompresses")};
         assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");
@@ -363,7 +391,7 @@ impl EncodedCommitments {
 impl serde::Serialize for CommitmentStore {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
         use serde::ser::SerializeSeq;
-        if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.pages.iter().map(|page|match page {CommitmentPage::Live(records)=>records.as_slice(),CommitmentPage::Sealed(_)=>&[]}));}
+        if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.pages.iter().map(CommitmentPage::resident));}
         let mut sequence=serializer.serialize_seq(Some(self.len()))?;let mut reader=self.reader();
         for index in 0..self.len(){sequence.serialize_element(&reader.get(index).expect("commitment slot exists"))?;}
         sequence.end()
@@ -380,6 +408,8 @@ impl<'de> serde::Deserialize<'de> for CommitmentStore {
                 while let Some(record)=sequence.next_element::<Commitment>()? {
                     if record.id.index()!=store.len(){return Err(serde::de::Error::custom("commitment IDs are not dense and ordered"));}
                     store.push(record);
+                    // A long history is never all held in full, as it was not in the world that saved it.
+                    if store.len()%COMMITMENT_PAGE_RECORDS==COMMITMENT_MUTABLE_TAIL {store.seal_terminal();}
                 }
                 Ok(store)
             }
@@ -2155,6 +2185,46 @@ mod tests {
         let mut restored:CommitmentStore=postcard::from_bytes(&postcard::to_allocvec(&store).unwrap()).unwrap();
         assert_eq!(parties(&mut restored,5),vec![0,2]);assert_eq!(parties(&mut restored,3),vec![4]);
         restored.validate_open_index().unwrap();
+    }
+
+    #[test]
+    fn a_page_sealed_around_what_it_waits_on_reads_and_changes_as_a_flat_history() {
+        let mut flat:Vec<Commitment>=Vec::new();let mut store=CommitmentStore::default();
+        // A small congruential sequence: which record is touched, and how, repeats from run to run.
+        let mut state=1u32;let mut next=|bound:u32|{state=state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);(state>>8)%bound};
+        let settle=[CPhase::Refused,CPhase::Expired,CPhase::Closed];
+        for raw in 0..1500u32 {
+            // One in forty lasts; the second page has more of them than it may be sealed around.
+            let lasts=raw%40==7||(256..512).contains(&raw)&&raw%9==0;
+            let commitment=Commitment {
+                id:CommitmentId(raw),created:SimTime(raw),created_by:PlayerId(next(9)),recipient:PlayerId(9),proposal:Proposal::Friend,
+                window:Window {start:SimTime(0),end:SimTime(raw)},location:None,obligations:Vec::new(),
+                phase:if lasts {CPhase::Open} else {settle[next(3) as usize].clone()},via:None,receipt:Some(EventId(raw)),
+            };
+            flat.push(commitment.clone());store.push(commitment);
+            if raw%5==0 {
+                let at=next(raw+1) as usize;
+                if !settled(&flat[at]) {
+                    let phase=if next(4)==0 {CPhase::Closed} else {CPhase::Proposed};let location=Some(LocationId(u16::try_from(next(50)).unwrap()));
+                    for record in [&mut flat[at],store.get_mut(at).expect("one not settled can change")] {record.phase=phase.clone();record.location=location;}
+                }
+            }
+            if raw%37==0 {
+                store.seal_terminal();
+                assert!(store.iter().map(|record|record.to_owned_record()).eq(flat.iter().cloned()),"after {raw}");
+                assert!(store.open().eq(flat.iter().filter(|commitment|commitment.phase==CPhase::Open)));
+                for (index,commitment) in flat.iter().enumerate() {assert_eq!(store.is_pending(index),Some(matches!(commitment.phase,CPhase::Proposed|CPhase::Open)));}
+                store.validate_open_index().unwrap();
+            }
+        }
+        store.seal_all_terminal();
+        assert!(matches!(store.pages[0],CommitmentPage::Sealed(_)));assert!(matches!(store.pages[1],CommitmentPage::Live(_)),"too much of it lasts");
+        let late=CommitmentId(1500);let mut more=flat[0].clone();more.id=late;flat.push(more.clone());store.push(more);
+        assert_eq!(postcard::to_allocvec(&store).unwrap(),postcard::to_allocvec(&flat).unwrap());
+        for (index,commitment) in flat.iter_mut().enumerate() {if !settled(commitment) {commitment.phase=CPhase::Closed;store.get_mut(index).unwrap().phase=CPhase::Closed;}}
+        store.seal_all_terminal();
+        assert!(store.pages.iter().all(|page|page.resident().is_empty()));
+        assert!(store.iter().map(|record|record.to_owned_record()).eq(flat.iter().cloned()));
     }
 
     #[test]

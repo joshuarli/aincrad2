@@ -593,3 +593,8 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
 - The chronicle is outside that table. A run seals its old events and so, now, does a restored world.
 - Saving a run built the propagation file in memory every fifth day, and loading read it whole. Both now stream, and a
   checkpoint's body is written without a second copy.
+- **Commitments, 33,982 to 8,227 bytes a person.** A page of 256 was compressed only once all of it was settled, so one
+  guild membership kept 255 old meals and outings in full: 431 of 892 pages, 24 MB, never closed. A page is now sealed
+  around at most 16 that are not settled, and sealed again when they are. A restored history is sealed as it is read. The
+  world falls from 177 to 135 MB and `time-from` day 60 from 552 to 414 MiB (`0e552eae129329ee`), CPU unchanged. A
+  `run` of 1,000 people, 10 floors, 15 days (seed 1, production, `0a4496938fdb5362`) peaks at 231 MiB against 245.
