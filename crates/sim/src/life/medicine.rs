@@ -873,6 +873,10 @@ pub(crate) mod tests {
     fn a_dying_medic_finishes_treatment_before_the_condition() {
         let mut content=clinic_content(2);
         content.medicine.throws_off.fill(0);
+        // The patient wakes to a decision when the treatment ends.
+        for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed"] {
+            content.curves.push(CurveDef {id:CurveId(content.curves.len() as u16),name:name.into(),curve:a2_base::fixed::Curve::new(&[(0,0),(1000,0)]).unwrap()});
+        }
         let terminal=*content.medicine.stages.last().unwrap();
         let mut world=World::new(&content,battle_pack(),4);
         world.queue.clear();

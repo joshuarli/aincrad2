@@ -54,7 +54,7 @@ mod tests {
         let content=crate::tests::fixture();let battle=a2_battle::BattlePack::default();let mut world=crate::World::new(&content,&battle,7);world.queue.clear();world.players[0].controller=crate::Controller::External(0);
         let report=world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1000)}});
         assert_eq!(report.action_failure,Some(Failure::UnknownRoute));assert_eq!(world.tallies.count(Stage::ResolverAction).refused(Reason::UnknownRoute),1);
-        let restored=crate::World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(restored.tallies,world.tallies);assert_eq!(restored.hash(),world.hash());assert_eq!(crate::world::SAVE_FORMAT,85);
+        let restored=crate::World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(restored.tallies,world.tallies);assert_eq!(restored.hash(),world.hash());assert_eq!(crate::world::SAVE_FORMAT,86);
     }
     #[test]
     fn unknown_boss_input_records_rejection_without_boss_attribution() {

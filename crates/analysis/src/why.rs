@@ -235,6 +235,8 @@ pub fn death_cause(world:&World,content:&Content,player:PlayerId)->Option<DeathC
     // was of: that is the creature or the boss. A death outside a fight cites the event that tells what it was of.
     let cited:Vec<EventId>=record.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
     let value=record.value;
+    // Nobody knows what such a death was of: the fight it cites was not it, and neither was the decision that sent them there.
+    if usize::try_from(value).ok().and_then(|value|value.checked_sub(content.monsters.len()+content.bosses.len())).and_then(|outside|a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.get(outside))==Some(&"an unknown cause") {return Some(DeathCause::Unnamed);}
     let mut fought=|cause:&EventId|reader.get(cause.index()).filter(|known|known.id==*cause).is_some_and(|known|name(known)==Some(ChronicleName::FightFought));
     // A death the record gives a cause outside a fight (bleeding out after one, say) is of what that event tells, however many fights it cites.
     let outside=usize::try_from(value).is_ok_and(|value|value>=content.monsters.len()+content.bosses.len());
@@ -319,6 +321,21 @@ mod tests {
         assert_eq!(whole,Some(DeathCause::Monster(MonsterId(0))));
         world.chronicle.seal(1,|_|false);world.chronicle.seal(2,|_|false);
         assert_eq!(death_cause(&world,&content,PlayerId(0)),whole);
+    }
+
+    #[test]
+    fn a_death_of_an_unknown_cause_is_not_blamed_on_the_decision_it_cites() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=1;
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let event=|id:u32,kind:ChronicleName|ChronicleEvent {id:EventId(id),time:SimTime(id),kind:content.runtime.chronicle(kind).unwrap(),actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
+        let mut death=event(2,ChronicleName::Death);
+        for cited in [1,0] {death.reasons.push(a2_protocol::Reason {reference:ReasonRef::Event(EventId(cited)),weight:1000});}
+        let unknown=a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.iter().position(|cause|*cause=="an unknown cause").unwrap();
+        death.value=i32::try_from(content.monsters.len()+content.bosses.len()+unknown).unwrap();
+        world.chronicle=vec![event(0,ChronicleName::IntentionChange),event(1,ChronicleName::FightFought),death].into();
+        world.players[0].life=Life::Dead {at:SimTime(2),event:EventId(2)};
+        assert_eq!(death_cause(&world,&content,PlayerId(0)),Some(DeathCause::Unnamed));
     }
 
     #[test]

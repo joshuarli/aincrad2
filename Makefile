@@ -60,7 +60,7 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 	cargo xtask lint-banned
 
 test: ## Rust unit/property tests
-	cargo test --profile iteration-test --workspace --all-features
+	cargo test --profile iteration-test --workspace --all-features --no-fail-fast
 
 QUICK_TESTS := \
 	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \
