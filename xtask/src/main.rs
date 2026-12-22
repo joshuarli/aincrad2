@@ -309,7 +309,8 @@ mod tests {
         std::fs::create_dir(&directory).unwrap();
         let results = repeat_runs("seed", 4, |seed| {
             let mut command = Command::new("sh");
-            command.args(["-c", "if mkdir \"$1\"; then printf first; else printf second; fi", "repeat"])
+            // The shell's own exclusive create: some `mkdir` programs let both of two racing runs succeed.
+            command.args(["-c", "if (set -C; : > \"$1\"); then printf first; else printf second; fi", "repeat"])
                 .arg(directory.join(seed.to_string()));
             command
         });

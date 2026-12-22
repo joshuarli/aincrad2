@@ -291,8 +291,9 @@ fn stop_remaining_group(child: &mut Child, pid: u32) -> Result<(), String> {
 fn signal_group(pid: u32, signal: &str) {
     #[cfg(unix)]
     {
+        // Without `--`, procps reads the group as another option, signals nothing and exits 0.
         let group = format!("-{pid}");
-        let _ = Command::new("/bin/kill").args([signal, &group]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+        let _ = Command::new("/bin/kill").args([signal, "--", &group]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
     }
     #[cfg(not(unix))]
     {
@@ -304,7 +305,7 @@ fn group_exists(pid: u32) -> bool {
     #[cfg(unix)]
     {
         let group = format!("-{pid}");
-        Command::new("/bin/kill").args(["-0", &group]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        Command::new("/bin/kill").args(["-0", "--", &group]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
             .status().is_ok_and(|status| status.success())
     }
     #[cfg(not(unix))]
