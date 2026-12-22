@@ -1,0 +1,16 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, separated by ;
+xp-more	progression	encounter-xp 450
+xp-less	progression	encounter-xp 150
+discovery-more	progression	discovery-xp 320
+skill-faster	progression	combat-skill-gain 24
+hp-less	mortality	hp-base 80; hp-per-level 160
+hp-more	mortality	hp-base 240; hp-per-level 480
+tired-sooner	mortality	hunt-fatigue 400; rest-fatigue-per-hour 250
+healing-slower	mortality	rest-full-hp-minutes 480
+services-cheap	economy	gate-fee 0; npc-repair-fee 5; npc-upgrade-fee 15
+services-dear	economy	gate-fee 40; npc-repair-fee 80; npc-upgrade-fee 200
+offers-wary	commitments	proposal-threshold 600
+offers-easy	commitments	proposal-threshold 200
+careers-restless	careers	career-margin 50
+careers-settled	careers	career-margin 400
+story-words	none	significance-rarity-bonus 300
