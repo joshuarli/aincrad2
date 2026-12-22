@@ -19,11 +19,15 @@ jobs:
   ci:
     name: ci
     runs-on: ubuntu-26.04-arm
+    timeout-minutes: 90
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      # The runner image lacks Mold 3, which .cargo/config.toml links with, and the pinned nightly.
+      - name: setup
+        run: scripts/setup-dev
       - name: test
         run: make test
