@@ -15,6 +15,14 @@ impl SourceNode {
     pub fn name(&self)->Result<&str> { string(&self.node,0).filter(|name|!name.is_empty()).ok_or_else(||self.error("expected a nonempty entity name")) }
 }
 
+/// The entities a pack has declared so far, so a duplicate is found without reading every declaration again.
+#[derive(Default)]
+pub(crate) struct Entities(hashbrown::HashSet<(String,Option<String>)>);
+impl Entities {
+    /// Whether nothing of the same category and name was declared before.
+    pub fn declare(&mut self,source:&SourceNode)->bool {self.0.insert((source.category().to_owned(),source.name().ok().map(str::to_owned)))}
+}
+
 pub(crate) struct SourceText { pub blake3:[u8;32], pub text:String, pub nodes:Vec<SourceNode> }
 
 #[derive(Default)]

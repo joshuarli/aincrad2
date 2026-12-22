@@ -64,6 +64,7 @@ fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolic
 
 fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&global_calibration::Calibration)->Result<Content> {
     let mut nodes=Vec::new();
+    let mut entities=Entities::default();
     let mut sources=Vec::new();
     // What each floor's own files declare, kept until the declarations have ids.
     let mut placed=Vec::new();
@@ -72,12 +73,12 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&
             for source in file.nodes.iter().filter(|source|FLOOR_CATEGORIES.contains(&source.category())) {placed.push((floor,source.clone()));}
         }
         sources.push(SourceFile {path:file.path,blake3:file.blake3});
-        absorb(file.nodes,false,&mut nodes)?;
+        absorb_among(file.nodes,false,&mut nodes,&mut entities)?;
     }
     for path in overlays {
         if let Some(file)=source::read_overlay(path,source::Facet::World)? {
             sources.push(SourceFile {path:file.path,blake3:file.blake3});
-            absorb(file.nodes,true,&mut nodes)?;
+            absorb_among(file.nodes,true,&mut nodes,&mut entities)?;
         }
     }
     if let Some(source)=nodes.iter().find(|source|source.category()=="storylet"&&text(&source.node,"kind").as_deref()==Some("observe")) {
@@ -206,9 +207,18 @@ fn floors_table(dir:&Path,placed:&[(u8,SourceNode)],ids:&Ids,bosses:&[a2_content
     Ok(floors.into_values().collect())
 }
 
-/// Takes one file's declarations into the pack being read. An overlay may patch what
-/// is already there; a pack's own files only declare.
+/// `absorb_among` for a caller that reads one tree once. `calibrate.rs` uses it, and that file's bytes are part of every
+/// pack's calibration stamp, so its call keeps this shape.
+#[cfg(test)]
 fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Result<()> {
+    let mut entities=Entities::default();
+    for source in nodes.iter() {entities.declare(source);}
+    absorb_among(declared,overlay,nodes,&mut entities)
+}
+
+/// Takes one file's declarations into the pack being read. An overlay may patch what
+/// is already there; a pack's own files only declare. `entities` holds what `nodes` declare.
+fn absorb_among(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>,entities:&mut Entities)->Result<()> {
     for source in declared {
         let node=&source.node;
         if source.category()=="patch" {
@@ -244,7 +254,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             target.path=source.path;target.line=source.line;
         } else {
             if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"shelf"|"pages"|"briefing"|"chance-draw"|"renown"|"crime"|"violence") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) && !guilds::owns(source.category()) && !bands::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"commitment"|"fighting-style"|"chance-draw")) && !entities.declare(&source) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }

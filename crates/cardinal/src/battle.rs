@@ -376,12 +376,13 @@ pub(crate) type SourceHashes = Vec<(String, [u8; 32])>;
 /// Reads one facet of a pack directory into located top-level nodes.
 pub(crate) fn read_pack(dir: &Path, facet: Facet, categories: &[&str], singletons: &[&str]) -> Result<(Vec<SourceNode>, SourceHashes)> {
     let mut nodes: Vec<SourceNode> = Vec::new();
+    let mut entities = crate::source::Entities::default();
     let mut sources = Vec::new();
     for file in read_facet(dir, facet)? {
         sources.push((file.path, file.blake3));
         for source in file.nodes {
             if !categories.contains(&source.category()) && !singletons.contains(&source.category()) { return Err(source.error(format!("unknown category {}", source.category()))); }
-            if categories.contains(&source.category()) && nodes.iter().any(|existing| existing.category() == source.category() && existing.name().ok() == source.name().ok()) { return Err(source.error("duplicate entity")); }
+            if categories.contains(&source.category()) && !entities.declare(&source) { return Err(source.error("duplicate entity")); }
             nodes.push(source);
         }
     }
