@@ -67,3 +67,6 @@ the one unchanged run was a lucky one. The first corpus measured from a single r
 
 **Verdict.** The rule above, unchanged: five clear effects, four fifths in the same direction, no false promotion. Fewer friendships
 and fewer raiders count as worse. `scripts/trust-late.sh` runs it.
+
+**Results.** `results-20261222-late.tsv`: seeds 301 to 308, judged once, read in
+[PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). They are spent: a changed profile needs eight new ones.

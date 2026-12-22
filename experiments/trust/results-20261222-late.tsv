@@ -1,0 +1,87 @@
+measure	change	reference	±	clear	accelerated	±	clear	agrees
+clears	few-strangers	-1.6	1.1	yes	-1.8	0.9	yes	yes
+clears	forgetful	-0.2	1.0	-	0.5	0.3	yes	-
+clears	friends-hard	0.0	0.7	-	0.6	0.8	-	-
+clears	hunts-tire	-0.7	0.7	-	0.1	0.8	-	-
+clears	meeker-levels	-0.9	0.8	yes	0.0	0.9	-	NO
+clears	notice-days	-2.6	1.3	yes	-1.8	1.7	yes	yes
+clears	notice-long	-1.4	0.4	yes	-0.7	0.7	-	yes
+clears	notice-short	-0.4	0.6	-	0.2	0.8	-	-
+clears	offers-choosy	-1.1	0.7	yes	-0.1	0.6	-	yes
+clears	party-xp-flat	-0.3	0.9	-	-0.0	0.8	-	-
+clears	potions-late	-0.3	0.4	-	0.2	0.3	-	-
+clears	timid	-0.6	0.9	-	-0.0	1.0	-	-
+clears	wary-of-no	-1.1	1.1	-	0.1	0.6	-	-
+raiders	few-strangers	-18.3	4.5	yes	-16.8	10.7	yes	yes
+raiders	forgetful	2.9	10.2	-	-1.2	7.3	-	-
+raiders	friends-hard	-1.6	7.1	-	-1.2	6.5	-	-
+raiders	hunts-tire	-5.5	11.6	-	-5.7	11.0	-	-
+raiders	meeker-levels	3.5	16.3	-	-2.3	11.3	-	-
+raiders	notice-days	-14.7	6.2	yes	-15.5	8.5	yes	yes
+raiders	notice-long	2.4	12.2	-	-7.1	11.9	-	-
+raiders	notice-short	-7.6	8.8	-	-4.1	10.0	-	-
+raiders	offers-choosy	-1.3	7.9	-	-12.1	6.4	yes	-
+raiders	party-xp-flat	1.9	17.2	-	-0.1	12.4	-	-
+raiders	potions-late	-1.6	6.7	-	-0.7	7.4	-	-
+raiders	timid	5.2	13.6	-	2.9	11.1	-	-
+raiders	wary-of-no	7.8	22.2	-	-5.2	12.7	-	-
+deaths	few-strangers	-4.5	7.3	-	-2.7	2.6	yes	-
+deaths	forgetful	-2.6	7.4	-	0.5	7.0	-	-
+deaths	friends-hard	-2.7	5.1	-	0.3	2.0	-	-
+deaths	hunts-tire	-5.7	5.2	yes	0.5	5.0	-	NO
+deaths	meeker-levels	-8.8	6.3	yes	-4.5	5.6	-	yes
+deaths	notice-days	-13.5	5.6	yes	-8.5	4.3	yes	yes
+deaths	notice-long	-8.0	4.1	yes	-5.8	2.7	yes	yes
+deaths	notice-short	-4.7	5.0	-	0.2	3.5	-	-
+deaths	offers-choosy	-5.2	7.1	-	1.0	4.5	-	-
+deaths	party-xp-flat	-0.8	4.6	-	-0.7	4.8	-	-
+deaths	potions-late	-2.2	4.7	-	4.0	4.6	-	-
+deaths	timid	-4.5	5.6	-	1.6	4.9	-	-
+deaths	wary-of-no	-4.8	5.4	-	3.0	4.4	-	-
+kept	few-strangers	-110.5	144.6	-	-5.5	90.7	-	-
+kept	forgetful	-57.5	81.2	-	-96.5	191.2	-	-
+kept	friends-hard	-69.5	97.3	-	-95.5	142.1	-	-
+kept	hunts-tire	-164.9	83.0	yes	-107.8	188.1	-	yes
+kept	meeker-levels	217.5	97.1	yes	22.2	191.2	-	yes
+kept	notice-days	230.9	91.9	yes	170.8	157.5	yes	yes
+kept	notice-long	154.5	132.8	yes	61.4	133.3	-	yes
+kept	notice-short	118.6	110.1	yes	-55.6	214.9	-	NO
+kept	offers-choosy	-1103.5	146.9	yes	-818.0	255.0	yes	yes
+kept	party-xp-flat	123.5	73.4	yes	-32.9	99.7	-	NO
+kept	potions-late	52.7	91.6	-	43.0	162.9	-	-
+kept	timid	278.4	150.4	yes	-115.9	222.6	-	NO
+kept	wary-of-no	-146.9	143.4	yes	-80.1	136.3	-	yes
+friends	few-strangers	-33.4	6.3	yes	-10.2	1.3	yes	yes
+friends	forgetful	-60.3	5.3	yes	-25.2	5.4	yes	yes
+friends	friends-hard	-116.5	9.2	yes	-45.3	4.5	yes	yes
+friends	hunts-tire	-2.6	7.1	-	0.2	7.1	-	-
+friends	meeker-levels	3.7	9.1	-	1.3	6.3	-	-
+friends	notice-days	3.2	7.8	-	8.8	4.0	yes	-
+friends	notice-long	4.0	8.4	-	5.5	6.1	-	-
+friends	notice-short	3.5	6.5	-	-0.1	6.1	-	-
+friends	offers-choosy	26.9	10.3	yes	-0.2	9.5	-	NO
+friends	party-xp-flat	6.2	10.5	-	1.2	5.4	-	-
+friends	potions-late	1.6	6.1	-	5.8	9.7	-	-
+friends	timid	6.2	7.2	-	1.3	7.3	-	-
+friends	wary-of-no	-27.0	7.9	yes	-8.7	6.2	yes	yes
+levels	few-strangers	-5.4	18.8	-	-13.6	13.7	-	-
+levels	forgetful	-2.1	20.2	-	-0.8	9.3	-	-
+levels	friends-hard	6.8	13.5	-	6.9	9.0	-	-
+levels	hunts-tire	-17.5	11.2	yes	-9.6	14.2	-	yes
+levels	meeker-levels	-54.2	18.3	yes	-23.3	10.4	yes	yes
+levels	notice-days	-67.0	16.4	yes	-27.0	20.0	yes	yes
+levels	notice-long	-20.5	20.7	-	0.4	7.9	-	-
+levels	notice-short	1.8	9.9	-	5.4	6.2	-	-
+levels	offers-choosy	-29.0	23.1	yes	-19.0	11.8	yes	yes
+levels	party-xp-flat	-136.0	18.8	yes	-72.5	10.3	yes	yes
+levels	potions-late	3.4	12.2	-	0.3	10.6	-	-
+levels	timid	-29.8	13.2	yes	-22.7	11.9	yes	yes
+levels	wary-of-no	-14.2	12.5	yes	0.7	10.1	-	NO
+
+clears: 5 clear effects, 4 agree, false promotions: none: trusted
+raiders: 2 clear effects, 2 agree, false promotions: none: not tested
+deaths: 4 clear effects, 3 agree, false promotions: none: not tested
+kept: 9 clear effects, 6 agree, false promotions: none: NOT trusted
+friends: 5 clear effects, 4 agree, false promotions: none: trusted
+levels: 7 clear effects, 6 agree, false promotions: none: trusted
+simulation time a world: reference 56.8 s, accelerated 20.6 s

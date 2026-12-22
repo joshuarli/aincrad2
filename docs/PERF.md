@@ -779,6 +779,29 @@ where the control is the mean of three near-equal arms and four worlds say littl
 People still promise less, since they decide less, and have made fewer friends for it. Whether it predicts what a change does is for the
 seeds kept back, 301 to 308.
 
+**Does it predict what a change does to a grown world?** Judged once, with the profile fixed beforehand, on eight worlds nobody had looked
+at (seeds 301 to 308, 500 people, 20 floors, day 20 to 28), with 13 kinds of change the first corpus never used and the mean of three
+near-equal arms as control (`experiments/trust/results-20261222-late.tsv`, rule in `experiments/trust/README.md`):
+
+| Domain | Clear on the reference | Same direction | False promotions | Verdict |
+|---|---:|---:|---:|---|
+| Front (days left when floors fell) | 5 | 4 | 0 | **Trusted**, at the rule's edge |
+| Society (friendships) | 5 | 4 | 0 | **Trusted**, at the rule's edge |
+| Progression (levels gained) | 7 | 6 | 0 | **Trusted** |
+| Commitments (promises kept) | 9 | 6 | 0 | **Not trusted** |
+| Mortality (deaths) | 4 | 3 | 0 | Not tested |
+| Raids (people at musters) | 2 | 2 | 0 | Not tested |
+
+What it gets wrong is small beside its noise. On promises it finds the one large effect (choosier offers, −1,104 on the reference,
+−818 here) and misses three under 300 of 23,666. On floor clears it misses `meeker-levels` (−0.9 ± 0.8). No change that did clear
+harm came out clearly good. Its own bias is not small: 16 percent fewer promises kept, 18 percent fewer deaths, 15 percent fewer levels, 12
+percent fewer friendships and 7 percent less of the front, raiders equal. So it compares changes and does not state what a world is like. Effects also come out
+smaller than they are, about half on friendships and levels.
+
+This replaces the older verdict for grown worlds. Promises were trusted on young ones under the form before; money, careers and that
+corpus have not been judged again under this one. The accelerated arms took 23.7 s a world with restoring and measuring, against 43.3
+for the controls, timed beside other work and so only roughly.
+
 `diagnose-from --measure` also unpacks a history of up to a million events once instead of some twenty times: such a run, 8 days of a
 500-person world grown to day 20, takes 16.4 s of CPU in place of 19.3 and 402 MB in place of 326, with every metric the same.
 
