@@ -41,7 +41,7 @@ pub(super) fn raided()->SavedRun {
     let kind=saved.content.runtime.fact(a2_content::runtime::FactName::BossPattern).expect("the pack has boss patterns");
     for &person in &people {for (phase,confidence) in [(1u32,900),(2,600)] {
         let key=a2_sim::state::FactKey {kind,a:u32::from(boss.0),b:phase};
-        let belief=a2_sim::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:phases[0],confidence:Permille::new(confidence),source:a2_sim::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let belief=a2_sim::state::Belief {learned_event:None,evidence:Default::default(),key,value:phases[0],confidence:Permille::new(confidence),source:a2_sim::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
         let held=&mut saved.world.players[person.index()].beliefs;let at=held.partition_point(|held|held.key<key);held.insert(at,belief);
     }}
     let arrived=event(&mut saved,"travel-arrived",people.clone(),4500);

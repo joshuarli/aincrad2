@@ -322,7 +322,7 @@ mod tests {
             let distraction=condition(&mut content,"distraction",Some(ConditionSlot::Drink),60,false,vec![modifier(Stat::BeliefCapacity,ModifierKind::Flat,-1,false)],None);
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
             world.apply_condition(P,focus,1);assert_eq!(world.belief_limit(P),8);
-            world.players[0].beliefs=(0..8).map(|a|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+            world.players[0].beliefs=(0..8).map(|a|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
             match loss {
                 0=>world.run_until(SimTime(60)),
                 1=>{assert!(world.lift_condition(P,focus));},

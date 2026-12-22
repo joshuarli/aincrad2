@@ -62,7 +62,7 @@ impl World {
         self.players[id.index()].whimsy.last_moment=Some(self.time);
         self.apply_condition(id,def.condition,if first {self.content.whimsy.first_grade}else{self.content.whimsy.echo_grade});
         let kind=self.content.runtime.fact(FactName::MomentPlace).expect("moments need their place fact");
-        let belief=Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(def.id.0),b:0},value:i32::from(def.location.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false};
+        let belief=Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(def.id.0),b:0},value:i32::from(def.location.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false};
         self.learn(id,belief.clone());
         let mut item=None;
         if first&&let Some(keepsake)=def.keepsake {
@@ -349,7 +349,7 @@ mod tests {
         let collector=world.content.ways_of_life.iter().find(|def|def.way==Way::Collector).unwrap().clone();
         assert!(world.players[0].whimsy.ways.iter().any(|(kind,_)|*kind==collector.trait_kind));
         let limit=world.belief_limit(me);let kind=world.content.runtime.fact(FactName::MomentPlace).unwrap();
-        world.players[0].beliefs=(0..limit).map(|raw|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::try_from(raw).unwrap(),b:0},value:0,confidence:Permille::new(500),source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+        world.players[0].beliefs=(0..limit).map(|raw|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::try_from(raw).unwrap(),b:0},value:0,confidence:Permille::new(500),source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
         world.time=SimTime(u32::from(collector.fade_days)*1440);world.reckon_ways(me);
         assert!(world.belief_limit(me)<limit);
         assert_eq!(world.players[0].beliefs.len(),world.belief_limit(me));

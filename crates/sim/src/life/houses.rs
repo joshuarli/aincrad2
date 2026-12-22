@@ -67,7 +67,7 @@ impl World {
             for (from, to) in [(diner, keeper), (keeper, diner)] { self.relation_effect(from, to, RelRuleName::Regular, event, None); }
         }
         let (Some(kind), Some(dish)) = (self.content.runtime.fact(FactName::HomeDish), self.home_dish_of(diner)) else { return; };
-        self.learn(keeper, Belief { learned_event: None, origin: None, evidence: Default::default(), key: FactKey { kind, a: diner.0, b: 0 }, value: i32::from(dish.0), confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: self.time, contested: false });
+        self.learn(keeper, Belief { learned_event: None, evidence: Default::default(), key: FactKey { kind, a: diner.0, b: 0 }, value: i32::from(dish.0), confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: self.time, contested: false });
     }
 
     /// The dish of the pack nearest the food of home on someone's sheet: a cooked dish that is

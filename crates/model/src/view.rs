@@ -643,7 +643,7 @@ mod tests {
     use crate::state::{Belief, FactKey, Source};
 
     fn belief(kind: u16, a: u32, b: u32, confidence: i32) -> Belief {
-        Belief {learned_event:None, origin: None, evidence: Default::default(), key: FactKey { kind: FactKindId(kind), a, b }, value: 1, confidence: Permille::new(confidence), source: Source::Observed, hops: 0, learned: SimTime::ZERO, contested: false }
+        Belief {learned_event:None, evidence: Default::default(), key: FactKey { kind: FactKindId(kind), a, b }, value: 1, confidence: Permille::new(confidence), source: Source::Observed, hops: 0, learned: SimTime::ZERO, contested: false }
     }
 
     #[test]

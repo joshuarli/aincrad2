@@ -192,7 +192,7 @@ impl World {
         self.commit_proposal(from,to,Proposal::GuildBacking {challenger,bribe},(window,None,obligations),via)?;
         let event=self.guild_event(from,group,PoliticsEvent::Plot as u8,Some(to),0);
         let kind=self.content.runtime.fact(FactName::Plot).expect("guild politics requires its plot fact");
-        for who in [from,to] {self.learn_with_causes(who,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:group.0,b:challenger.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        for who in [from,to] {self.learn_with_causes(who,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:group.0,b:challenger.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         Ok(())
     }
 
@@ -610,7 +610,7 @@ mod tests {
         let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
         content.facts.push(a2_content::FactKindDef {id:kind,name:"guild-deed".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Deed],value:a2_content::FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:0,cap:64});
         content.deeds.push(a2_content::DeedDef {id:DeedKindId(0),name:"renowned-work".into(),describe:String::new(),witness:a2_content::DeedWitness::Actors,unit:a2_content::DeedUnit::Event,every:1,weight:100,regard:0,news:Permille::ONE,decay_per_day:0});content.resolve_runtime().unwrap();
-        world.players[0].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
+        world.players[0].beliefs.push(Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
         world.groups[0].guild.shelter=true;world.groups[0].guild.standards.push(GuildStandard::BloodOath);
         world.guild_review_shelter(GroupId(0),false,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,100);
         world.guild_review_shelter(GroupId(0),true,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,75);

@@ -44,7 +44,7 @@ impl World {
     /// What `player` now knows for having seen it: that `boss` has fallen.
     pub(crate) fn learn_fallen(&mut self,player:PlayerId,boss:BossId) {
         let Some(kind)=self.content.runtime.fact(FactName::BossFallen) else {return;};
-        self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.learn(player,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     /// What the survivors of a company `boss` turned back now know: that it asks more than
     /// the highest level among them, or among any company they saw it turn back before.
@@ -54,7 +54,7 @@ impl World {
         let Some(highest)=members.iter().map(|member|i32::from(self.players[member.index()].body.level)).max() else {return;};
         for &member in living {
             let held=self.players[member.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
-            self.learn_with_causes(member,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:highest.max(held),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[retreat]);
+            self.learn_with_causes(member,Belief {learned_event:None,evidence:Default::default(),key,value:highest.max(held),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[retreat]);
         }
     }
     /// The bosses whose fall is plain to anyone standing at `location`: one whose room this

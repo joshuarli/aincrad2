@@ -19,13 +19,29 @@ impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {k
 pub enum Source { Observed, Told(PlayerId), Book(ItemId), Registry(LocationId) }
 pub use a2_protocol::StoredEvidence;
 
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Belief { pub origin:Option<a2_protocol::EvidenceId>, pub evidence:StoredEvidence, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool,
+/// Its `evidence` also holds where it began ([`StoredEvidence::origin`]), which is saved as a field of its own.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct Belief { pub evidence:StoredEvidence, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool,
     /// The chronicle event at which the held value was taken in: the recorded learning of a fact
     /// kind the chronicle follows, otherwise the telling, talk or reading that delivered it, and
     /// nothing for what was simply seen. The simulation's bookkeeping for why a later act
-    /// happened; like `origin` it never reaches a controller.
+    /// happened; like the origin it never reaches a controller.
     pub learned_event:Option<EventId> }
+/// A belief as it is saved.
+#[derive(Serialize, Deserialize)]
+struct SavedBelief { origin:Option<a2_protocol::EvidenceId>, evidence:a2_protocol::EvidenceStatus, key:FactKey, value:i32, confidence:Permille, source:Source, hops:u8, learned:SimTime, contested:bool, learned_event:Option<EventId> }
+impl Serialize for Belief {
+    fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
+        let Self {evidence,key,value,confidence,source,hops,learned,contested,learned_event}=self;let (origin,evidence)=evidence.parts();
+        SavedBelief {origin,evidence,key:*key,value:*value,confidence:*confidence,source:source.clone(),hops:*hops,learned:*learned,contested:*contested,learned_event:*learned_event}.serialize(serializer)
+    }
+}
+impl<'de> Deserialize<'de> for Belief {
+    fn deserialize<D:serde::Deserializer<'de>>(deserializer:D)->Result<Self,D::Error> {
+        let SavedBelief {origin,evidence,key,value,confidence,source,hops,learned,contested,learned_event}=SavedBelief::deserialize(deserializer)?;
+        Ok(Self {evidence:StoredEvidence::of(origin,evidence),key,value,confidence,source,hops,learned,contested,learned_event})
+    }
+}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -77,43 +93,35 @@ mod stored_evidence_tests {
 
     #[test]
     fn stored_evidence_matches_evidence_status_and_postcard_bytes() {
-        assert!(std::mem::size_of::<StoredEvidence>() <= 40);
-        assert!(std::mem::size_of::<Belief>() <= 96);
-        assert!(std::mem::size_of::<a2_protocol::Incident>() <= 88);
+        assert_eq!(std::mem::size_of::<StoredEvidence>(), 24);
+        assert_eq!(std::mem::size_of::<Belief>(), 64);
+        assert!(std::mem::size_of::<a2_protocol::Incident>() <= 72);
         let mut rng = a2_base::rng::Pcg32::new(0x5354_4f52_4544_4556, 1);
-        for case in 0..200u32 {
+        for case in 0..400u32 {
             let mut fast = StoredEvidence::default();
             let mut reference = EvidenceStatus::default();
+            let mut origin = None;
             for _ in 0..16 {
-                let id = EvidenceId { actor: PlayerId(rng.range(0, 50)), at: SimTime(rng.range(0, 10000)) };
+                // Ids and times of every packed length.
+                let wide = |rng: &mut a2_base::rng::Pcg32| { let shift = rng.range(0, 32); (rng.next_u32() | 1 << 31) >> shift };
+                let id = EvidenceId { actor: PlayerId(wide(&mut rng).min(u32::MAX - 1)), at: SimTime(wide(&mut rng)) };
+                let slot = rng.range(0, 4) as usize;
                 match rng.range(0, 9) {
-                    0 => { fast.set_known_origin(Some(id)); reference.known_origin = Some(id); }
-                    1 => { fast.set_known_origin(None); reference.known_origin = None; }
-                    2 => { fast.set_received(Some(id)); reference.received = Some(id); }
-                    3 => { fast.set_observed_at(Some(id.at)); reference.observed_at = Some(id.at); }
-                    4 => {
-                        fast.push_prior_receipt(id);
-                        reference.prior_receipts.rotate_left(1);
-                        reference.prior_receipts[3] = Some(id);
-                    }
-                    5 => {
-                        fast.push_support(id);
-                        if let Some(slot) = reference.support.iter().position(Option::is_none) { reference.support[slot] = Some(id); }
-                    }
-                    6 => { fast.clear_support(); reference.support = [None; 4]; }
-                    7 => {
-                        let held = if rng.range(0, 2) == 0 { reference.support[1] } else { Some(id) };
-                        fast.replace_support(held, reference.received);
-                        if let Some(slot) = reference.support.iter().position(|root| *root == held) { reference.support[slot] = reference.received; }
-                    }
-                    _ => {
-                        let rem = rng.range(0, 500);
-                        fast.observed_remainder = rem; reference.observed_remainder = rem;
-                        fast.repetitions = fast.repetitions.saturating_add(1);
-                        reference.repetitions = reference.repetitions.saturating_add(1);
-                    }
+                    0 => { reference.known_origin = Some(id); reference.observed_at = Some(id.at); origin = Some(id); }
+                    1 => reference.known_origin = None,
+                    2 => reference.received = Some(id),
+                    3 => reference.observed_at = (slot > 0).then_some(id.at),
+                    4 => reference.push_prior_receipt(id),
+                    5 => reference.push_support(id),
+                    6 => reference.support[slot] = None,
+                    7 => origin = (slot > 0).then_some(id),
+                    _ => { reference.observed_remainder = id.at.0; reference.repetitions = id.at.0 as u16; }
                 }
-                assert_eq!(fast.to_status(), reference, "status mismatch case={case}");
+                fast.amend(|known, status| { *known = origin; *status = reference.clone(); });
+                assert_eq!(fast.parts(), (origin, reference.clone()), "case={case}");
+                assert_eq!((fast.origin(), fast.known_origin(), fast.observed_at(), fast.received()), (origin, reference.known_origin, reference.observed_at, reference.received));
+                assert_eq!((fast.repetitions(), fast.observed_remainder()), (reference.repetitions, reference.observed_remainder));
+                assert_eq!(fast.has_trail(), reference.support.iter().chain(&reference.prior_receipts).any(Option::is_some));
                 assert_eq!(fast.has_prior_receipt(id), reference.prior_receipts.contains(&Some(id)));
                 assert_eq!(fast.has_support(id), reference.support.contains(&Some(id)));
                 assert!(fast.support().eq(reference.support.iter().flatten().copied()));
@@ -122,7 +130,7 @@ mod stored_evidence_tests {
                 let ref_bytes = postcard::to_allocvec(&reference).unwrap();
                 assert_eq!(fast_bytes, ref_bytes, "wire mismatch case={case}");
                 let decoded: StoredEvidence = postcard::from_bytes(&ref_bytes).unwrap();
-                assert_eq!(decoded, fast);
+                assert_eq!(decoded, StoredEvidence::from_status(reference.clone()), "equal evidence is packed alike");
             }
         }
     }

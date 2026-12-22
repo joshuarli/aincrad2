@@ -59,7 +59,7 @@ fn a_duel_won_is_worth_the_losers_name_but_not_the_duels_they_have_won() {
     let duel_won=world.content.deeds.iter().find(|deed|deed.name=="duel-won").unwrap().id;
     let other=world.content.deeds.iter().find(|deed|deed.name!="duel-won"&&deed.weight>0).unwrap().id;
     let now=world.time;
-    let held=|deed:a2_base::ids::DeedKindId,value|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:1,b:u32::from(deed.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:now,contested:false};
+    let held=|deed:a2_base::ids::DeedKindId,value|Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:1,b:u32::from(deed.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:now,contested:false};
     world.players[0].beliefs.retain(|belief|belief.key.kind!=kind);
     world.players[0].beliefs.push(held(duel_won,1_000_000));world.players[0].beliefs.sort_by_key(|belief|belief.key);
     let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},world.players[0].body.location);
@@ -234,7 +234,7 @@ fn a_vengeful_attack_records_the_held_account_that_admitted_it() {
     world.players[0].relations.push(crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:friend,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
     world.players[friend.index()].body.hp=0;world.die(friend,at,&[],&[],&[],crate::state::DeathCause::Unknown);world.learn_death(actor,friend);
     let key=FactKey {kind:world.content.runtime.fact(FactName::PlayerKilled).unwrap(),a:friend.0,b:target.0};
-    world.learn_with_causes(actor,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Told(target),hops:1,learned:world.time,contested:false},&[]);
+    world.learn_with_causes(actor,Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Told(target),hops:1,learned:world.time,contested:false},&[]);
     let heard=world.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&actor)).unwrap().id;
     world.attack_player(actor,target,AttackSituation::Vengeance).unwrap();
     let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="attacked-player").unwrap();

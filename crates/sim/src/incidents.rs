@@ -43,10 +43,10 @@ impl World {
         if from==to {return;}
         if let Some(doer)=named {
             incident.doer=doer;incident.hops=0;incident.learned=self.time;incident.status=IncidentStatus::Held;
-            incident.evidence=Default::default();incident.evidence.set_known_origin(Some(EvidenceId {actor:from,at:self.time}));
+            incident.evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:from,at:self.time}),..Default::default()}.into();
         }
-        incident.evidence.observed_remainder=0;
-        incident.evidence.set_received(Some(EvidenceId {actor:from,at:incident.learned}));
+        let receipt=EvidenceId {actor:from,at:incident.learned};
+        incident.evidence.edit(|held|{held.observed_remainder=0;held.received=Some(receipt);});
         incident.confidence=self.told_confidence(from,to,incident.confidence);
         // Of an act of one's own that adds to a name, the word is a boast and is taken as one.
         if incident.doer==from&&self.content.incidents[incident.kind.index()].deed.is_some() {incident.confidence=incident.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
@@ -302,7 +302,7 @@ mod tests {
         let held=seen(&mut world,teller,"stole",PlayerId(3),Some(PlayerId(4)));
         // A fact the teller is as sure of, said in the same breath.
         let danger=crate::state::FactKey {kind:world.content.runtime.fact(FactName::ZoneDanger).unwrap(),a:u32::from(world.content.locations.iter().find(|place|!place.safe).unwrap().id.0),b:0};
-        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,origin:None,evidence:Default::default(),key:danger,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}];
+        world.players[teller.index()].beliefs=vec![Belief {learned_event:None,evidence:Default::default(),key:danger,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}];
         let report=world.apply(teller,Turn {acts:vec![Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:danger.into(),value:None}],incidents:vec![as_held(&held)],via:None}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
         let told=world.players[hearer.index()].incidents.get(held.key()).expect("the hearer holds what they were told").clone();
@@ -342,7 +342,7 @@ mod tests {
         assert!(tell(&mut world,relay,hearer,vec![as_held(&relayed)]).act_failures.is_empty());
         let second=world.players[hearer.index()].incidents.get(held.key()).unwrap().clone();
         assert_eq!(world.players[hearer.index()].incidents.len(),1);
-        assert_eq!((second.confidence,second.evidence.to_status().support,second.evidence.repetitions,second.source,second.hops),(first.confidence,[None;4],1,first.source,1));
+        assert_eq!((second.confidence,second.evidence.to_status().support,second.evidence.repetitions(),second.source,second.hops),(first.confidence,[None;4],1,first.source,1));
         // Someone else who saw it for themself is a second root, and the two support each other.
         world.time=world.time.plus_minutes(5);
         let own=seen(&mut world,other,"attacked",PlayerId(3),Some(PlayerId(4)));
@@ -585,7 +585,7 @@ mod tests {
         for hearer in [told,absent] {assert!(tell(&mut world,accuser,hearer,vec![as_held(&charge)]).act_failures.is_empty());}
         world.players[absent.index()].body.location=away;
         let deed=world.incident_deed_key(&charge).unwrap();
-        for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {learned_event:None,origin:None,evidence:Default::default(),key:deed,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {learned_event:None,evidence:Default::default(),key:deed,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
         world.accuse(accuser,accused,deed.into()).unwrap();
         assert_eq!(status_of(&world,told,charge.key()),Some(IncidentStatus::Held),"a posting withdraws nothing until it falls");
         let learned=events_of(&world,"incident-learned").len();
@@ -601,7 +601,7 @@ mod tests {
         let false_charge=(kind(&world,"falsely-accused"),accuser,Some(accused),world.time.day());
         for present in [accused,accuser,answerer,told,onlooker] {
             let held=world.players[present.index()].incidents.get(false_charge).unwrap_or_else(||panic!("{present:?} was there"));
-            assert_eq!((held.source,held.evidence.repetitions),(if present==accuser||present==accused {IncidentSource::TookPart} else {IncidentSource::Saw},0));
+            assert_eq!((held.source,held.evidence.repetitions()),(if present==accuser||present==accused {IncidentSource::TookPart} else {IncidentSource::Saw},0));
             assert_eq!(world.players[present.index()].incidents.learned_event(false_charge),Some(fell.id));
         }
         assert!(world.players[absent.index()].incidents.get(false_charge).is_none());

@@ -7,10 +7,10 @@ preflight passed with every recorded hash equal ([PERF](PERF.md#second-e2-host-2
 2026-12-20: exact-engine tranche 1, named profiles in `run`, `world`, `batch` and `game`, checkpoints that survive a
 kill, a guard against continuing one under another profile, AINC-9, `StoredEvidence`, and hundred-floor startup cut by
 two fifths. Since then: green CI, the checkpoint library
-(item 4), a faster copy routine (item 5), 116 MB in place of 177 for 1,000 people on day 60, and an accelerated profile judged by the
+(item 4), a faster copy routine (item 5), 102 MB in place of 177 for 1,000 people on day 60, and an accelerated profile judged by the
 trust corpus (items 7 and 8). Town days (D217) then took it to 0.52 of the
 reference on grown worlds too. **Next:** a test of floor clears, raids, deaths and social effects on grown worlds with new kinds of
-change; settling more of a town together, for S3; one shared copy routine in place of our own ([qualified](PERF.md#the-copy-routine-qualified-on-its-own-2026-12-22): crabc's does as well); sealing beliefs, which is what S6 needs; the R0 and R1 sets of item 3.
+change; settling more of a town together, for S3; one shared copy routine in place of our own ([qualified](PERF.md#the-copy-routine-qualified-on-its-own-2026-12-22): crabc's does as well); sealing beliefs nobody reads, the dead's first (302 of 1,000 by day 60 and they keep theirs), which is what S6 needs now that a belief's evidence is packed; the R0 and R1 sets of item 3.
 
 **Waiting for a larger host** (24 GiB a worker, quiet): S1, S2, S6 and S8 at 10,000 people, the 35-floor window, and the
 floor 19 to 22 checkpoint: `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35
@@ -66,7 +66,7 @@ seed, workload and host. A miss stays in the table; a target changes only by own
 | S3 | CPU of the accelerated profile against a matched reference run | 0.51 of the reference at 500 people (2026-12-22, seeds 201 to 208) and 0.52 over the checkpoint library, trusted in progression (levels) and commitments ([PERF](PERF.md#town-days-2026-12-22)) | At most 1/10, with the [trust rule](#trusting-a-cheaper-profile) passed in each domain it is used for |
 | S4 | Correct verdicts per CPU-hour, over all candidates tried | About 2 CPU-hours a seed and arm at 35 floors and 90 days (estimated from S1), so 12 for a three-seed pair | 10× at first, 100× as the ambition |
 | S5 | Share of experiment CPU spent below the reference profile | Not tracked | About 90 percent |
-| S6 | Peak memory, 10,000-person simulation | 2.5 GiB at day 72; 4.24 GiB at day 90 over 100 floors. At 1,000 people the state on day 60 fell from 177 to 116 MB (2026-12-22, [budget](PERF.md#second-e2-host-2026-12-22)); 10,000 not remeasured | Under 300 MiB in production, and no growth with the length of the run |
+| S6 | Peak memory, 10,000-person simulation | 2.5 GiB at day 72; 4.24 GiB at day 90 over 100 floors. At 1,000 people the state on day 60 fell from 177 to 102 MB (2026-12-22, [budget](PERF.md#second-e2-host-2026-12-22)); 10,000 not remeasured | Under 300 MiB in production, and no growth with the length of the run |
 | S7 | Peak memory of measuring a run, against simulating it | 6.85 against 4.19 GiB with the earlier AINC-9 candidate at 10,000 people. The landed one cut a 500-person, 10-floor, 20-day `batch --screen` from 380 to 304 MiB in all (`8fa731490`, E2); the ratio at 10,000 is unmeasured | At most 1.25× |
 | S8 | A long game's save | Unmeasured for `Play` | Under 250 MiB |
 | S9 | One mechanism fixture; one 100 to 500-person society experiment | E2 VM (`228bf24f4`, 10f, 15d, s1, `iteration` musl): `100p` prod `6.90 s` / ref `8.39 s`; `500p` prod `25.05 s` / ref `30.79 s` (down from `256567132`: `8.51/9.25 s` and `26.70/35.11 s`, hashes identical) | Under 5 s; under 5 minutes on one worker |

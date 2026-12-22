@@ -19,7 +19,7 @@ impl World {
             FactName::Route=>{let edge=self.edge_between(LocationId(u16::try_from(key.a).ok()?),LocationId(u16::try_from(key.b).ok()?))?;if !map.open(edge.id){return None;}i32::from(edge.minutes)},
             _=>return None,
         };
-        Some(Belief {learned_event:None,origin:None,evidence:Default::default(),key:*key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false})
+        Some(Belief {learned_event:None,evidence:Default::default(),key:*key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false})
     }
     /// What `player` holds of `key`, to say, sell or write down: what their map shows,
     /// or else what they believe.
@@ -37,7 +37,7 @@ impl World {
         let Ok(at)=beliefs.binary_search_by_key(&key,|belief|belief.key) else {return;};
         // A way seen barred contradicts only a belief that it can be walked.
         let agrees=beliefs[at].value==seen||seen==0&&beliefs[at].value<=0;
-        if !agrees {self.learn_belief(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:seen,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        if !agrees {self.learn_belief(player,Belief {learned_event:None,evidence:Default::default(),key,value:seen,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         let beliefs=&mut self.players[player.index()].beliefs;
         if let Ok(at)=beliefs.binary_search_by_key(&key,|belief|belief.key) {beliefs.remove(at);}
     }
@@ -133,7 +133,7 @@ mod tests {
         failure
     }
     fn route(a:LocationId,b:LocationId)->FactKey {FactKey {kind:ROUTE,a:u32::from(a.0),b:u32::from(b.0)}}
-    fn told(world:&World,key:FactKey,value:i32)->Belief {Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}}
+    fn told(world:&World,key:FactKey,value:i32)->Belief {Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}}
     fn believes(world:&World,who:PlayerId,key:FactKey)->Option<i32> {world.players[who.index()].beliefs.iter().find(|belief|belief.key==key).map(|belief|belief.value)}
     fn minutes_to(world:&World,who:PlayerId,to:LocationId)->Option<u32> {crate::agent::travel_minutes(&world.observe(who),&world.content,to)}
     /// More things heard than anyone can hold, each surer and newer than anything held before.

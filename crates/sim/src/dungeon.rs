@@ -49,7 +49,7 @@ impl World {
     }
     /// What someone has seen with their own eyes of a trap or a room.
     fn learn_dungeon(&mut self,player:PlayerId,name:FactName,subject:u16) {
-        if let Some(key)=self.dungeon_key(name,subject) {self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        if let Some(key)=self.dungeon_key(name,subject) {self.learn(player,Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
 
     /// A group has walked into a wild place: the traps set there, and what chance brings.

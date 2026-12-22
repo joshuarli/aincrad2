@@ -287,7 +287,7 @@ fn synthetic_guild(packs: &LoadedPacks, number: u8, seed: u64, size: u32) -> (Wo
     world.learn(LEADER, Belief {
         key, value: i32::from(boss.phases[0].pattern.0), confidence: Permille::ONE,
         source: Source::Observed, learned: SimTime::ZERO, hops: 0, contested: false,
-        learned_event: None, origin: None, evidence: Default::default(),
+        learned_event: None, evidence: Default::default(),
     });
     (world, boss.id)
 }

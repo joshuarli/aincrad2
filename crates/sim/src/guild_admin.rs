@@ -155,8 +155,8 @@ impl World {
             let source=match belief.source {BeliefSource::Told {source}=>source,_=>continue};
             // Reading one's own contribution supplies no new interpersonal evidence.
             if source==who {continue;}
-            let mut evidence=a2_model::state::StoredEvidence::from_status(belief.evidence.clone());evidence.set_received(Some(a2_protocol::EvidenceId {actor:source,at:belief.learned}));
-            self.learn(who,Belief {learned_event:None,origin:None,evidence,key:FactKey::from(&belief.fact),value:belief.value,confidence:a2_base::Permille::new(i32::from(belief.confidence.get())+extra),source:Source::Told(source),learned:self.time,hops:belief.hops.saturating_add(1),contested:false});
+            let evidence=a2_model::state::StoredEvidence::of(None,a2_protocol::EvidenceStatus {received:Some(a2_protocol::EvidenceId {actor:source,at:belief.learned}),..belief.evidence.clone()});
+            self.learn(who,Belief {learned_event:None,evidence,key:FactKey::from(&belief.fact),value:belief.value,confidence:a2_base::Permille::new(i32::from(belief.confidence.get())+extra),source:Source::Told(source),learned:self.time,hops:belief.hops.saturating_add(1),contested:false});
         }
         self.players[who.index()].group.as_mut().expect("pool member").knowledge_day=self.time.day();
         self.guild_event(who,group,7,None,i32::try_from(self.groups[group.index()].guild.pool.len()).expect("bounded pool"));Ok(())
@@ -332,12 +332,12 @@ impl crate::World {
         for &holder in witnesses {if self.players[holder.index()].is_alive(){
             let beliefs=&self.players[holder.index()].beliefs;
             let search=beliefs.binary_search_by_key(&key,|belief|belief.key);
-            let old=search.ok().map(|at|(beliefs[at].value,beliefs[at].evidence.observed_remainder));
+            let old=search.ok().map(|at|(beliefs[at].value,beliefs[at].evidence.observed_remainder()));
             let units=old.map_or(0,|(_,remainder)|remainder).checked_add(increment).expect("observed guild units fit");
             let advance=if every_u32==1 {i32::try_from(units).expect("observed guild increment fits")} else {i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,every_i64)).expect("observed guild increment fits")};
             let value=old.map_or(0,|(value,_)|value.max(0)).checked_add(advance).expect("known guild deeds fit");
-            let mut evidence=a2_model::state::StoredEvidence::default();evidence.observed_remainder=if every_u32==1 {0} else {units%every_u32};
-            self.learn_belief_with_causes_at(holder,Belief {learned_event:None,origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event],Some(search));}}
+            let evidence=a2_protocol::EvidenceStatus {observed_remainder:if every_u32==1 {0} else {units%every_u32},..Default::default()}.into();
+            self.learn_belief_with_causes_at(holder,Belief {learned_event:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event],Some(search));}}
     }
     pub(crate) fn guild_travel_fatigue(&mut self,who:PlayerId,minutes:u32,companions:&[PlayerId]) {
         let mut pace=i64::from(self.content.tuning.travel_fatigue);
@@ -489,7 +489,7 @@ impl crate::World {
         let key=FactKey {kind,a:group.0,b:other.0};
         for witness in audience {
             if self.players[witness.index()].is_alive() {
-                self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+                self.learn_with_causes(witness,Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
             }
         }
     }

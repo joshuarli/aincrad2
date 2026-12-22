@@ -224,7 +224,7 @@ mod tests {
         assert!(read(&definitions,12,8,vec![told(STOLE,3,5),told(BROKE,4,5)]).is_empty(),"two acts on one person's word");
         assert_eq!(held(&read(&definitions,12,8,vec![told(STOLE,3,5),told(BROKE,4,6)])),[(1,0)]);
         // One act heard from two who each saw it is one incident: not enough of them, however well supported.
-        let mut twice=told(STOLE,3,5);twice.evidence.push_support(EvidenceId {actor:PlayerId(6),at:SimTime(0)});
+        let mut twice=told(STOLE,3,5);twice.evidence.edit(|held|held.push_support(EvidenceId {actor:PlayerId(6),at:SimTime(0)}));
         assert!(read(&definitions,12,8,vec![twice.clone()]).is_empty());
         // Its second root counts as a root once another incident is held beside it.
         assert_eq!(held(&read(&definitions,12,8,vec![twice,told(BROKE,4,5)])),[(1,0)]);

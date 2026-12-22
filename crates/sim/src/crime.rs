@@ -41,7 +41,7 @@ impl World {
         for &witness in witnesses {
             // This is a personal lower bound, never the offender's private total.
             let value=if witness==person {value}else{self.knowledge_of(witness,&key).map_or(0,|held|held.value.max(0)).checked_add(1).expect("known deeds fit")};
-            self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+            self.learn_with_causes(witness,Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed_to(event,person,deed,1,witnesses);
         self.witness_incidents_by(event,witnesses,Some(person));
     }
@@ -327,7 +327,7 @@ impl World {
     fn paid_testimony(&mut self,id:PlayerId,key:FactKey,value:i32,event:EventId) {
         let at=self.players[id.index()].body.location;
         let listeners=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
-        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
+        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
     }
     pub fn can_tell_crime_fact(&self,person:PlayerId,key:FactKey)->bool {self.crimes.bribes.iter().all(|bribe|bribe.taker!=person||bribe.broken.is_some()||!matches!(&bribe.purpose,BribePurpose::Silence {fact} if FactKey::from(fact)==key))}
     pub fn break_silence(&mut self,person:PlayerId,key:FactKey) {
@@ -424,7 +424,7 @@ impl World {
             // Recognition reveals the current possession. An innocent buyer can be
             // suspected; the witness cannot see the previous carrier's secret act.
             let key=self.deed_key(carrier,"thief");let value=self.knowledge_of(witness,&key).map_or(1,|belief|belief.value.max(1));
-            self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(witness,Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
             self.witness_incidents(event,&[witness]);
         }
     }
@@ -443,7 +443,7 @@ impl World {
         for &(person,(amount,event)) in posted {
             let key=FactKey {kind,a:person.0,b:u32::from(at.0)};
             if self.knowledge_of(id,&key).is_some_and(|belief|belief.value==i32::try_from(amount).expect("board col fits")) {continue;}
-            self.learn_with_causes(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(id,Belief {learned_event:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {self.subjective_crime_among(id,&self.attended_players(&self.players[id.index()]))}

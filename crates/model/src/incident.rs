@@ -82,9 +82,9 @@ impl IncidentStore {
                 if let Some(receipt)=receipt&&(old.evidence.received()==Some(receipt)||old.evidence.has_prior_receipt(receipt)) {return Kept::Repeated;}
                 let root=incoming.evidence.known_origin();
                 let repeated=root.is_none_or(|root|old.evidence.known_origin()==Some(root)||old.evidence.has_support(root)||old.evidence.support_full());
-                let mut evidence=old.evidence.clone();
-                if let Some(received)=evidence.received()&&Some(received)!=receipt {evidence.push_prior_receipt(received);}
-                if receipt.is_some() {evidence.set_received(receipt);}
+                let mut evidence=old.evidence.to_status();
+                if let Some(received)=evidence.received&&Some(received)!=receipt {evidence.push_prior_receipt(received);}
+                if receipt.is_some() {evidence.received=receipt;}
                 evidence.repetitions=evidence.repetitions.saturating_add(1);
                 if let Some(root)=root && !repeated {evidence.push_support(root);}
                 let confidence=if repeated {old.confidence.max(incoming.confidence)} else {Permille::new(i32::from(old.confidence.get())+i32::try_from(mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000)).expect("a confidence fits"))};
@@ -93,16 +93,16 @@ impl IncidentStore {
                 let nearer=incoming.source.distance()<old.source.distance();
                 let (status,place)=(old.status,old.place.or(incoming.place));
                 if nearer {
-                    if let Some(observed)=incoming.evidence.observed_at() {evidence.set_observed_at(Some(observed));}
+                    if let Some(observed)=incoming.evidence.observed_at() {evidence.observed_at=Some(observed);}
                     // The old root is one of two now: it supports what the nearer one says.
-                    if !repeated {let old_root=evidence.known_origin();evidence.set_known_origin(root);evidence.replace_support(root,old_root);}
+                    if !repeated {let old_root=evidence.known_origin;evidence.known_origin=root;evidence.replace_support(root,old_root);}
                     incoming.place=incoming.place.or(place);
                     self.learned_events[at]=learned_event.or(self.learned_events[at]);
                 } else {
                     let old=&self.held[at];
                     incoming.source=old.source;incoming.hops=old.hops;incoming.learned=old.learned;incoming.place=place;
                 }
-                incoming.evidence=evidence;incoming.confidence=confidence;incoming.status=status;
+                incoming.evidence=evidence.into();incoming.confidence=confidence;incoming.status=status;
                 self.held[at]=incoming;
                 if repeated {Kept::Repeated} else {Kept::Supported}
             },
@@ -229,7 +229,7 @@ mod tests {
         // The same root by another mouth is the same word: counted as heard again, no surer.
         assert_eq!(store.take_in(told(0,5,Some(6),2,7,8,3100,500),Some(EventId(13)),&keeping),Kept::Repeated);
         let held=&store.held()[0];
-        assert_eq!((store.len(),held.confidence,held.evidence.repetitions),(1,Permille::new(600),1));
+        assert_eq!((store.len(),held.confidence,held.evidence.repetitions()),(1,Permille::new(600),1));
         assert_eq!(held.evidence.to_status().support,[None;4]);assert_eq!(held.source,IncidentSource::Told {by:PlayerId(7)});
         assert_eq!(held.evidence.to_status().prior_receipts[3],Some(EvidenceId {actor:PlayerId(7),at:SimTime(3000)}));
         // A second root supports it: one incident still, surer, and the first learning stands.

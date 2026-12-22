@@ -65,7 +65,7 @@ fn with_nothing_presumed_every_offer_and_turn_is_the_one_made_with_no_room_for_p
         let kind=world.content.runtime.fact(FactName::ZoneDanger).unwrap();
         for person in 0..8u32 {
             let at=world.time;
-            world.learn(PlayerId(person),crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:person%3,b:0},value:2,confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
+            world.learn(PlayerId(person),crate::state::Belief {learned_event:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:person%3,b:0},value:2,confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
         }
         world
     };

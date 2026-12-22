@@ -519,7 +519,7 @@ mod tests {
         let kind=base.content.runtime.fact(a2_content::runtime::FactName::Route).unwrap();let key=crate::FactKey {kind,a:0,b:1};let other=crate::FactKey {kind,a:1,b:0};
         let learned=SimTime(100);base.time=SimTime(200);
         base.players[learner.index()].map=crate::map::Map::new(&base.content);
-        base.players[learner.index()].beliefs=vec![crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Told(provider),hops:1,learned,contested:false}];
+        base.players[learner.index()].beliefs=vec![crate::Belief {learned_event:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Told(provider),hops:1,learned,contested:false}];
         assert_eq!(base.knowledge_of(learner,&key).unwrap().source,crate::Source::Told(provider),"the fixture uses a heard route rather than one already observed on the map");
         let learned_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-learned").unwrap().id;
         let sold_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-sold").unwrap().id;
@@ -639,7 +639,7 @@ mod tests {
         content.facts=vec![a2_content::FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![a2_content::FactType::Location,a2_content::FactType::Location],value:a2_content::FactType::Minutes,secrecy:a2_base::Permille::ZERO,news:a2_base::Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
         let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);let mut traced=plain.clone();traced.enable_tuning_trace().unwrap();
         let key=crate::FactKey {kind:FactKindId(0),a:0,b:1};
-        for world in [&mut plain,&mut traced] {world.tell_fact(PlayerId(1),PlayerId(0),crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
+        for world in [&mut plain,&mut traced] {world.tell_fact(PlayerId(1),PlayerId(0),crate::Belief {learned_event:None,evidence:Default::default(),key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
         assert!(!traced.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SupportUsed {..})),"being told a route is not using it");
         for world in [&mut plain,&mut traced] {assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure.is_none());}
         assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());

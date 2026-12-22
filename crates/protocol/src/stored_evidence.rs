@@ -1,209 +1,168 @@
-//! Evidence as a person keeps it: the common fields inline and the rare ones behind one pointer.
+//! Evidence as a person keeps it: where the claim began, and the rest packed only where there is any.
 use a2_base::{SimTime, ids::PlayerId};
 use serde::{Deserialize, Serialize};
 use crate::{EvidenceId, EvidenceStatus};
 
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-struct EvidenceTrail {
-    prior_receipts: [EvidenceId; 4],
-    support: [EvidenceId; 4],
-    /// Bits 0..4: `prior_receipts[i]` present; bits 4..8: `support[i]` present.
-    mask: u8,
-}
-impl EvidenceTrail {
-    const ZERO_ID: EvidenceId = EvidenceId { actor: PlayerId(0), at: SimTime(0) };
-    fn empty() -> Self { Self { prior_receipts: [Self::ZERO_ID; 4], support: [Self::ZERO_ID; 4], mask: 0 } }
-}
+/// No person has this id, so it stands for no known origin.
+const NOBODY: u32 = u32::MAX;
+const OBSERVED: u16 = 1;
+const RECEIVED: u16 = 2;
+const REPEATED: u16 = 4;
+const REMAINDER: u16 = 8;
+/// The holder's own account of the origin is another than the known one, or there is none beside a known one.
+const OTHER_ORIGIN: u16 = 16;
+const NO_ORIGIN: u16 = 32;
+/// Bits 8..12 are the held `prior_receipts` and bits 12..16 the held `support`.
+const TRAIL: u32 = 8;
 
-/// Compact in-memory representation of [`EvidenceStatus`] (40 bytes inline vs 136 bytes).
-/// Spills the rarely-populated `prior_receipts` and `support` arrays to a heap block only when non-empty,
-/// while serializing and deserializing with the exact wire layout of `EvidenceStatus`.
-#[derive(Clone, Debug)]
+/// [`EvidenceStatus`] in 24 bytes inline instead of 136.
+///
+/// Most of what a person believes they saw once themselves: it was observed at the minute its origin names and nothing
+/// else is on record. That is kept in the origin alone. Anything more is packed behind the pointer: two bytes of flags,
+/// then each number held in as many bytes as it needs. The packing is canonical, so equal evidence is equal bytes.
+/// It serializes exactly as [`EvidenceStatus`] does.
+///
+/// A belief also has an `origin`, which no controller is shown and which almost always is the known one. It is packed here
+/// when it is not, and [`StoredEvidence::of`] is the only way to give one.
+#[derive(Clone, PartialEq, Eq, Debug)]
 pub struct StoredEvidence {
-    known_origin: EvidenceId,
-    received: EvidenceId,
-    observed_at: SimTime,
-    pub observed_remainder: u32,
-    pub repetitions: u16,
-    flags: u8,
-    trail: Option<std::sync::Arc<EvidenceTrail>>,
+    actor: u32,
+    at: u32,
+    rest: Option<Box<[u8]>>,
 }
 impl Default for StoredEvidence {
     #[inline]
-    fn default() -> Self {
-        Self {
-            known_origin: EvidenceTrail::ZERO_ID,
-            received: EvidenceTrail::ZERO_ID,
-            observed_at: SimTime(0),
-            observed_remainder: 0,
-            repetitions: 0,
-            flags: 0,
-            trail: None,
-        }
-    }
+    fn default() -> Self { Self { actor: NOBODY, at: 0, rest: None } }
 }
-impl PartialEq for StoredEvidence {
-    #[inline]
-    fn eq(&self, other: &Self) -> bool {
-        self.flags == other.flags
-            && self.repetitions == other.repetitions
-            && self.observed_remainder == other.observed_remainder
-            && ((self.flags & 1) == 0 || self.known_origin == other.known_origin)
-            && ((self.flags & 2) == 0 || self.received == other.received)
-            && ((self.flags & 4) == 0 || self.observed_at == other.observed_at)
-            && match (&self.trail, &other.trail) {
-                (None, None) => true,
-                (Some(a), Some(b)) => std::sync::Arc::ptr_eq(a, b) || (a.mask == b.mask
-                    && (0..4).all(|i| ((a.mask >> i) & 1) == 0 || a.prior_receipts[i] == b.prior_receipts[i])
-                    && (0..4).all(|i| ((a.mask >> (i + 4)) & 1) == 0 || a.support[i] == b.support[i])),
-                _ => false,
-            }
-    }
-}
-impl Eq for StoredEvidence {}
-impl StoredEvidence {
-    const HAS_ORIGIN: u8 = 1;
-    const HAS_RECEIVED: u8 = 2;
-    const HAS_OBSERVED: u8 = 4;
 
+/// The packed part read one number at a time, in the order it was written.
+struct Reader<'a> { bytes: &'a [u8], flags: u16 }
+impl<'a> Reader<'a> {
+    fn new(rest: &'a [u8]) -> Self { Self { bytes: &rest[2..], flags: u16::from_le_bytes([rest[0], rest[1]]) } }
+    fn number(&mut self) -> u32 {
+        let mut value = 0;
+        for (index, byte) in self.bytes.iter().enumerate() {
+            value |= u32::from(byte & 0x7f) << (7 * index);
+            if byte & 0x80 == 0 { self.bytes = &self.bytes[index + 1..]; return value; }
+        }
+        unreachable!("packed evidence ends inside a number")
+    }
+    fn id(&mut self) -> EvidenceId { EvidenceId { actor: PlayerId(self.number()), at: SimTime(self.number()) } }
+    fn if_held<T>(&mut self, flag: u16, read: impl Fn(&mut Self) -> T) -> Option<T> { (self.flags & flag != 0).then(|| read(self)) }
+}
+struct Writer { bytes: [u8; 2 + 5 * 24], len: usize }
+impl Writer {
+    fn number(&mut self, mut value: u32) {
+        while value >= 0x80 { self.bytes[self.len] = value as u8 | 0x80; self.len += 1; value >>= 7; }
+        self.bytes[self.len] = value as u8;
+        self.len += 1;
+    }
+    fn id(&mut self, id: EvidenceId) { self.number(id.actor.0); self.number(id.at.0); }
+}
+
+impl StoredEvidence {
+    /// Evidence of what its origin saw at that minute, and nothing more.
+    #[inline]
+    pub fn seen(origin: EvidenceId) -> Self { Self { actor: origin.actor.0, at: origin.at.0, rest: None } }
     #[inline]
     pub fn known_origin(&self) -> Option<EvidenceId> {
-        ((self.flags & Self::HAS_ORIGIN) != 0).then_some(self.known_origin)
-    }
-    #[inline]
-    pub fn set_known_origin(&mut self, value: Option<EvidenceId>) {
-        match value {
-            Some(v) => { self.known_origin = v; self.flags |= Self::HAS_ORIGIN; }
-            None => { self.known_origin = EvidenceTrail::ZERO_ID; self.flags &= !Self::HAS_ORIGIN; }
-        }
-    }
-    #[inline]
-    pub fn received(&self) -> Option<EvidenceId> {
-        ((self.flags & Self::HAS_RECEIVED) != 0).then_some(self.received)
-    }
-    #[inline]
-    pub fn set_received(&mut self, value: Option<EvidenceId>) {
-        match value {
-            Some(v) => { self.received = v; self.flags |= Self::HAS_RECEIVED; }
-            None => { self.received = EvidenceTrail::ZERO_ID; self.flags &= !Self::HAS_RECEIVED; }
-        }
+        (self.actor != NOBODY).then_some(EvidenceId { actor: PlayerId(self.actor), at: SimTime(self.at) })
     }
     #[inline]
     pub fn observed_at(&self) -> Option<SimTime> {
-        ((self.flags & Self::HAS_OBSERVED) != 0).then_some(self.observed_at)
-    }
-    #[inline]
-    pub fn set_observed_at(&mut self, value: Option<SimTime>) {
-        match value {
-            Some(v) => { self.observed_at = v; self.flags |= Self::HAS_OBSERVED; }
-            None => { self.observed_at = SimTime(0); self.flags &= !Self::HAS_OBSERVED; }
+        match &self.rest {
+            None => self.known_origin().map(|origin| origin.at),
+            Some(rest) => Reader::new(rest).if_held(OBSERVED, |rest| SimTime(rest.number())),
         }
     }
+    /// Where the holder's belief began, whether or not they can name it to another.
     #[inline]
-    pub fn has_prior_receipt(&self, receipt: EvidenceId) -> bool {
-        let Some(trail) = self.trail.as_deref() else { return false; };
-        let m = trail.mask & 0x0f;
-        m != 0 && (0..4).any(|i| ((m >> i) & 1) != 0 && trail.prior_receipts[i] == receipt)
+    pub fn origin(&self) -> Option<EvidenceId> { if self.rest.is_none() { self.known_origin() } else { self.parts().0 } }
+    pub fn received(&self) -> Option<EvidenceId> {
+        let mut rest = Reader::new(self.rest.as_deref()?);
+        rest.if_held(OBSERVED, Reader::number);
+        rest.if_held(RECEIVED, Reader::id)
     }
-    #[inline]
-    pub fn push_prior_receipt(&mut self, receipt: EvidenceId) {
-        let trail = std::sync::Arc::make_mut(self.trail.get_or_insert_with(|| std::sync::Arc::new(EvidenceTrail::empty())));
-        trail.prior_receipts.rotate_left(1);
-        trail.prior_receipts[3] = receipt;
-        let prior_bits = ((trail.mask & 0x0f) >> 1) | 0x08;
-        trail.mask = (trail.mask & 0xf0) | prior_bits;
-    }
-    #[inline]
-    pub fn has_support(&self, origin: EvidenceId) -> bool {
-        let Some(trail) = self.trail.as_deref() else { return false; };
-        let m = trail.mask >> 4;
-        m != 0 && (0..4).any(|i| ((m >> i) & 1) != 0 && trail.support[i] == origin)
-    }
+    /// What of a count too small to show has been seen so far.
+    pub fn observed_remainder(&self) -> u32 { if self.rest.is_none() { 0 } else { self.to_status().observed_remainder } }
+    pub fn repetitions(&self) -> u16 { if self.rest.is_none() { 0 } else { self.to_status().repetitions } }
     /// The origins that support it, in slot order.
-    pub fn support(&self) -> impl Iterator<Item = EvidenceId> + '_ {
-        self.trail.as_deref().into_iter().flat_map(|trail| (0..4).filter(|i| ((trail.mask >> (i + 4)) & 1) != 0).map(|i| trail.support[i]))
+    pub fn support(&self) -> impl Iterator<Item = EvidenceId> + use<> {
+        (if self.has_trail() { self.to_status().support } else { [None; 4] }).into_iter().flatten()
     }
+    pub fn has_support(&self, origin: EvidenceId) -> bool { self.support().any(|held| held == origin) }
     #[inline]
-    pub fn support_full(&self) -> bool {
-        self.trail.as_deref().is_some_and(|t| (t.mask & 0xf0) == 0xf0)
+    pub fn support_full(&self) -> bool { self.rest.as_deref().is_some_and(|rest| rest[1] >> 4 == 0x0f) }
+    pub fn has_prior_receipt(&self, receipt: EvidenceId) -> bool { self.has_trail() && self.to_status().prior_receipts.contains(&Some(receipt)) }
+    /// Whether it holds earlier receipts or support.
+    #[inline]
+    pub fn has_trail(&self) -> bool { self.rest.as_deref().is_some_and(|rest| rest[1] != 0) }
+    /// What it takes beyond itself, by the allocator's steps of 16.
+    pub fn heap_bytes(&self) -> u64 { self.rest.as_ref().map_or(0, |rest| rest.len().next_multiple_of(16) as u64) }
+
+    pub fn to_status(&self) -> EvidenceStatus { self.parts().1 }
+    /// Its origin and the rest of it, unpacked.
+    pub fn parts(&self) -> (Option<EvidenceId>, EvidenceStatus) {
+        let known = self.known_origin();
+        let mut status = EvidenceStatus { known_origin: known, observed_at: known.map(|origin| origin.at), ..EvidenceStatus::default() };
+        let Some(rest) = self.rest.as_deref() else { return (known, status); };
+        let mut rest = Reader::new(rest);
+        status.observed_at = rest.if_held(OBSERVED, |rest| SimTime(rest.number()));
+        status.received = rest.if_held(RECEIVED, Reader::id);
+        status.repetitions = rest.if_held(REPEATED, Reader::number).unwrap_or(0) as u16;
+        status.observed_remainder = rest.if_held(REMAINDER, Reader::number).unwrap_or(0);
+        for (slot, held) in status.prior_receipts.iter_mut().chain(&mut status.support).enumerate() { *held = rest.if_held(1 << (TRAIL + slot as u32), Reader::id); }
+        let origin = if rest.flags & NO_ORIGIN != 0 { None } else { rest.if_held(OTHER_ORIGIN, Reader::id).or(known) };
+        (origin, status)
     }
-    #[inline]
-    pub fn push_support(&mut self, origin: EvidenceId) {
-        let trail = std::sync::Arc::make_mut(self.trail.get_or_insert_with(|| std::sync::Arc::new(EvidenceTrail::empty())));
-        let s = trail.mask >> 4;
-        if let Some(slot) = (0..4).position(|i| ((s >> i) & 1) == 0) {
-            trail.support[slot] = origin;
-            trail.mask |= 1 << (slot + 4);
+    /// Evidence whose origin is the known one.
+    pub fn from_status(status: EvidenceStatus) -> Self { Self::of(status.known_origin, status) }
+    pub fn of(origin: Option<EvidenceId>, status: EvidenceStatus) -> Self {
+        let EvidenceStatus { known_origin, observed_at, received, prior_receipts, support, repetitions, observed_remainder } = status;
+        debug_assert!(known_origin.is_none_or(|origin| origin.actor.0 != NOBODY));
+        let mut out = known_origin.map_or_else(Self::default, Self::seen);
+        let mut flags = 0;
+        let mut rest = Writer { bytes: [0; 2 + 5 * 24], len: 2 };
+        if let Some(at) = observed_at { flags |= OBSERVED; rest.number(at.0); }
+        if let Some(id) = received { flags |= RECEIVED; rest.id(id); }
+        if repetitions != 0 { flags |= REPEATED; rest.number(u32::from(repetitions)); }
+        if observed_remainder != 0 { flags |= REMAINDER; rest.number(observed_remainder); }
+        for (slot, held) in prior_receipts.into_iter().chain(support).enumerate() {
+            if let Some(id) = held { flags |= 1 << (TRAIL + slot as u32); rest.id(id); }
         }
+        if origin != known_origin { match origin { Some(id) => { flags |= OTHER_ORIGIN; rest.id(id); } None => flags |= NO_ORIGIN } }
+        if flags & !OBSERVED != 0 || observed_at != known_origin.map(|origin| origin.at) {
+            rest.bytes[..2].copy_from_slice(&flags.to_le_bytes());
+            out.rest = Some(rest.bytes[..rest.len].into());
+        }
+        out
+    }
+    /// Changes it unpacked and packs it again, its origin being the known one.
+    pub fn edit(&mut self, change: impl FnOnce(&mut EvidenceStatus)) {
+        let mut status = self.to_status();
+        change(&mut status);
+        *self = Self::from_status(status);
+    }
+    /// The same for a belief, whose origin may be another.
+    pub fn amend(&mut self, change: impl FnOnce(&mut Option<EvidenceId>, &mut EvidenceStatus)) {
+        let (mut origin, mut status) = self.parts();
+        change(&mut origin, &mut status);
+        *self = Self::of(origin, status);
+    }
+}
+impl EvidenceStatus {
+    /// Keeps the last four receipts before the present one.
+    pub fn push_prior_receipt(&mut self, receipt: EvidenceId) {
+        self.prior_receipts.rotate_left(1);
+        self.prior_receipts[3] = Some(receipt);
+    }
+    /// Keeps `origin` in the first free support slot, if there is one.
+    pub fn push_support(&mut self, origin: EvidenceId) {
+        if let Some(slot) = self.support.iter_mut().find(|slot| slot.is_none()) { *slot = Some(origin); }
     }
     /// Puts `now` in the first support slot that holds `held`, empty slots included, or changes nothing when none does.
     pub fn replace_support(&mut self, held: Option<EvidenceId>, now: Option<EvidenceId>) {
-        let mut status = self.to_status();
-        if let Some(slot) = status.support.iter().position(|root| *root == held) {
-            status.support[slot] = now;
-            *self = Self::from_status(status);
-        }
-    }
-    #[inline]
-    pub fn clear_support(&mut self) {
-        if let Some(arc) = self.trail.as_mut() {
-            if (arc.mask & 0x0f) == 0 {
-                self.trail = None;
-            } else {
-                let trail = std::sync::Arc::make_mut(arc);
-                trail.mask &= 0x0f;
-                trail.support = [EvidenceTrail::ZERO_ID; 4];
-            }
-        }
-    }
-    #[inline]
-    pub fn has_trail(&self) -> bool { self.trail.is_some() }
-    #[inline]
-    pub fn heap_bytes(&self) -> u64 {
-        if self.trail.is_some() { (size_of::<EvidenceTrail>() + 2 * size_of::<usize>()) as u64 } else { 0 }
-    }
-    pub fn to_status(&self) -> EvidenceStatus {
-        let (prior_receipts, support) = match self.trail.as_deref() {
-            None => ([None; 4], [None; 4]),
-            Some(t) => (
-                std::array::from_fn(|i| (((t.mask >> i) & 1) != 0).then_some(t.prior_receipts[i])),
-                std::array::from_fn(|i| (((t.mask >> (i + 4)) & 1) != 0).then_some(t.support[i])),
-            ),
-        };
-        EvidenceStatus {
-            known_origin: self.known_origin(),
-            observed_at: self.observed_at(),
-            received: self.received(),
-            prior_receipts,
-            support,
-            repetitions: self.repetitions,
-            observed_remainder: self.observed_remainder,
-        }
-    }
-    pub fn from_status(s: EvidenceStatus) -> Self {
-        let mut out = Self {
-            observed_remainder: s.observed_remainder,
-            repetitions: s.repetitions,
-            ..Self::default()
-        };
-        out.set_known_origin(s.known_origin);
-        out.set_observed_at(s.observed_at);
-        out.set_received(s.received);
-        let mut mask = 0u8;
-        for i in 0..4 {
-            if s.prior_receipts[i].is_some() { mask |= 1 << i; }
-            if s.support[i].is_some() { mask |= 1 << (i + 4); }
-        }
-        if mask != 0 {
-            let mut trail = EvidenceTrail::empty();
-            trail.mask = mask;
-            for i in 0..4 {
-                if let Some(v) = s.prior_receipts[i] { trail.prior_receipts[i] = v; }
-                if let Some(v) = s.support[i] { trail.support[i] = v; }
-            }
-            out.trail = Some(std::sync::Arc::new(trail));
-        }
-        out
+        if let Some(slot) = self.support.iter_mut().find(|root| **root == held) { *slot = now; }
     }
 }
 impl From<EvidenceStatus> for StoredEvidence {

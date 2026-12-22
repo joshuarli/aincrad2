@@ -106,11 +106,11 @@ impl World {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
         if self.harm_belief(id,double).is_some() {return;}
         let confidence=a2_base::Permille::new(i32::from(self.content.facts[kind.index()].floor));
-        self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:0,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.learn(id,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:0,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     pub(crate) fn learn_harm(&mut self,id:PlayerId,double:ItemKindId) {
         let Some(kind)=self.content.runtime.fact(FactName::IngredientHarm) else {return;};
-        self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.learn(id,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(double.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
     }
     pub(crate) fn gathered_named_find(&mut self,id:PlayerId,kind:ItemKindId) {
         let Some(find)=self.content.countryside.finds.iter().find(|find|find.item==kind) else {return;};

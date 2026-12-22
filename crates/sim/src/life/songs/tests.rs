@@ -11,7 +11,7 @@ fn deed(world: &World, name: &str) -> DeedKindId { world.content.deeds.iter().fi
 /// `holder` holds, as having seen it, that `subject` did `deed` once.
 fn witnessed(world: &mut World, holder: PlayerId, subject: PlayerId, deed: DeedKindId) {
     let key = world.song_key(subject, deed).unwrap();
-    world.learn(holder, Belief { learned_event: None, origin: None, evidence: Default::default(), key, value: 1, confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: world.time, contested: false });
+    world.learn(holder, Belief { learned_event: None, evidence: Default::default(), key, value: 1, confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: world.time, contested: false });
 }
 fn make(world: &mut World, maker: PlayerId, subject: PlayerId, deed: DeedKindId) -> Result<(), Failure> {
     world.players[maker.index()].activity = None;

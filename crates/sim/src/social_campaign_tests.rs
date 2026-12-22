@@ -15,13 +15,13 @@ fn recognized_same_origin_relays_are_not_independent_corroboration() {
     let before=world.players[2].beliefs[0].confidence;
     let relay=world.players[1].beliefs[0].clone();world.time=SimTime(10);world.tell_fact(PlayerId(1),PlayerId(2),relay);
     assert_eq!(world.players[2].beliefs[0].confidence,before);
-    assert_eq!(world.players[2].beliefs[0].evidence.repetitions,1);
+    assert_eq!(world.players[2].beliefs[0].evidence.repetitions(),1);
 }
 #[test]
 fn hidden_auditor_origin_does_not_affect_subjective_learning() {
     let mut first=fixture();for p in &mut first.players {p.beliefs.clear();}let mut second=first.clone();
     for (world,origin) in [(&mut first,PlayerId(0)),(&mut second,PlayerId(2))] {
-        let mut claim=belief(7,500,Source::Told(PlayerId(1)));claim.origin=Some(a2_protocol::EvidenceId {actor:origin,at:SimTime::ZERO});
+        let mut claim=belief(7,500,Source::Told(PlayerId(1)));claim.evidence=StoredEvidence::of(Some(a2_protocol::EvidenceId {actor:origin,at:SimTime::ZERO}),Default::default());
         world.learn(PlayerId(0),claim);
     }
     assert_eq!(first.observe(PlayerId(0)),second.observe(PlayerId(0)));
@@ -79,8 +79,8 @@ fn delivered_fabrication_admission_supplies_warrant_for_integrity_judgment() {
 #[test]
 fn official_known_revision_is_identical_on_each_side_of_midnight() {
     for minute in [1439,1441] {let mut world=fixture();let key=FactKey {kind:FactKindId(2),a:0,b:0};world.time=SimTime(minute);
-        world.learn(PlayerId(2),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:10,confidence:Permille::new(900),source:Source::Told(PlayerId(0)),hops:1,learned:SimTime(minute-1),contested:false});
-        world.learn(PlayerId(2),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:20,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
+        world.learn(PlayerId(2),Belief {learned_event:None,evidence:Default::default(),key,value:10,confidence:Permille::new(900),source:Source::Told(PlayerId(0)),hops:1,learned:SimTime(minute-1),contested:false});
+        world.learn(PlayerId(2),Belief {learned_event:None,evidence:Default::default(),key,value:20,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
         let held=world.knowledge_of(PlayerId(2),&key).unwrap();assert_eq!(held.value,20);assert!(!held.contested);assert_eq!(held.confidence,Permille::new(300));
     }
 }

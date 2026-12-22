@@ -121,7 +121,7 @@ fn tell_contact_fixture()->World {
     let mut c=fixture();c.tuning.hop_decay=1000;
     c.facts.push(FactKindDef {id:FactKindId(0),name:"news".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:40});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);
-    w.players[0].beliefs=(0..2).map(|location|crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:location,b:0},value:i32::try_from(location+1).unwrap(),confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}).collect();
+    w.players[0].beliefs=(0..2).map(|location|crate::state::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:location,b:0},value:i32::try_from(location+1).unwrap(),confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}).collect();
     w
 }
 
@@ -435,7 +435,7 @@ fn accepted_quest_requirements_remain_known_away_from_the_giver() {
 #[test]
 fn a_proposal_reveals_only_explicit_unique_goods_and_guide_fact_keys() {
     let mut c=fixture();let mut guide=c.items[0].clone();guide.id=ItemKindId(2);guide.name="Guide".into();guide.kind=ItemKind::Guide;c.items.push(guide);c.facts=vec![FactKindDef {id:FactKindId(0),name:"location-exists".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("location-exists".into()),track:false,floor:0,cap:256}];
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let guide=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let guide=w.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);let key=crate::FactKey {kind:FactKindId(0),a:1,b:0};w.items[guide.index()].author=Some(PlayerId(0));w.items[guide.index()].facts=vec![crate::Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:w.time,contested:false}];let private_weapon=w.create_item(ItemKindId(0),PlayerId(0), crate::ledger::Source::Birth);
     w.propose(PlayerId(0),PlayerId(1),Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item:guide}]},want:Bundle {goods:vec![Good::Col {amount:10}]},at:LocationId(0),window:Window {start:SimTime(10),end:SimTime(60)}},None).unwrap();
     let view=w.observe(PlayerId(1));assert_eq!(view.commitments[0].offered_items,vec![OfferedItem {item:guide,kind:ItemKindId(2),plus:0,durability:100,facts:vec![key.into()],author:Some(PlayerId(0))}]);assert!(!view.commitments[0].offered_items.iter().any(|item|item.item==private_weapon));assert!(!view.beliefs.iter().any(|belief|belief.fact==key.into()));assert_eq!(w.items[guide.index()].owner,crate::ItemOwner::Player(PlayerId(0)));
 }
@@ -551,7 +551,7 @@ fn false_route_plan_fixture()->Content {
 
 fn misinformed_route_world(content:&Content)->World {
     let mut world=World::new(content,&a2_battle::BattlePack::default(),3);
-    for (kind,a,b,value) in [(FactKindId(0),1,0,1),(FactKindId(1),0,1,20),(FactKindId(2),1,0,1)] {world.learn(PlayerId(0),crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a,b},value,confidence:Permille::ONE,source:crate::Source::Told(PlayerId(1)),hops:1,learned:SimTime::ZERO,contested:false});}world
+    for (kind,a,b,value) in [(FactKindId(0),1,0,1),(FactKindId(1),0,1,20),(FactKindId(2),1,0,1)] {world.learn(PlayerId(0),crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a,b},value,confidence:Permille::ONE,source:crate::Source::Told(PlayerId(1)),hops:1,learned:SimTime::ZERO,contested:false});}world
 }
 
 #[test]

@@ -1229,7 +1229,7 @@ mod tests {
         world.players[0].beliefs.reserve_exact(capacity + 10);
         let reserved = state_allocation_bound(&world);
         assert_eq!(reserved - before, u64::try_from(world.players[0].beliefs.capacity() - capacity).unwrap() * u64::try_from(std::mem::size_of::<Belief>()).unwrap());
-        world.players[0].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
+        world.players[0].beliefs.push(Belief {learned_event:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
         assert_eq!(state_allocation_bound(&world), reserved);
         let before = state_allocation_bound(&world);
         let capacity = world.players[0].rewarded_discoveries.capacity();
@@ -1291,7 +1291,7 @@ mod tests {
         assert_eq!(store.len(),4,"the store is held to its bound");
         assert_eq!(state_allocation_bound(&world)-before,store.backing());
         assert_eq!(store.backing(),u64::try_from(4*(size_of::<Incident>()+size_of::<Option<EventId>>())).unwrap(),"a full store's backing is exactly its bound");
-        assert_eq!((size_of::<Incident>(),size_of::<Option<EventId>>(),size_of::<a2_model::incident::IncidentStore>()),(80,8,48),"an incident held is 80 B, 40 B of it evidence, and the event it was learned at 8 B");
+        assert_eq!((size_of::<Incident>(),size_of::<Option<EventId>>(),size_of::<a2_model::incident::IncidentStore>()),(64,8,48),"an incident held is 64 B, 24 B of it evidence, and the event it was learned at 8 B");
         let mut heard=store.held()[0].clone();
         heard.evidence=a2_protocol::EvidenceStatus {support:[Some(a2_protocol::EvidenceId {actor:PlayerId(3),at:SimTime(9)}),None,None,None],..Default::default()}.into();
         let trail=heard.evidence.heap_bytes();assert!(trail>0,"who else said it is kept apart from the incident");
@@ -1473,8 +1473,8 @@ mod tests {
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
         eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
         assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(192,344,12,28,16,12));
-        // A belief is the largest thing a person holds many of; it keeps the evidence most beliefs lack behind one pointer.
-        assert_eq!((size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<Option<EventId>>()),(96,136,8));
+        // A belief is the largest thing a person holds many of; it keeps the evidence most beliefs lack packed behind one pointer.
+        assert_eq!((size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<Option<EventId>>()),(64,136,8));
     }
 
     #[test]

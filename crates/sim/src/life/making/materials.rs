@@ -247,7 +247,7 @@ impl World {
     pub(crate) fn remember_price(&mut self,id:PlayerId,location:LocationId,stock:Stock) {
         let Some(kind)=self.content.runtime.fact(FactName::StockPrice) else {return;};
         let key=FactKey {kind,a:u32::from(location.0),b:stock.index() as u32};
-        if let Some(value)=self.truth(&key) {self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        if let Some(value)=self.truth(&key) {self.learn(id,Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
 
     // ── Drops ───────────────────────────────────────────────────────────────
@@ -386,7 +386,7 @@ impl World {
         let key=FactKey {kind:fact,a:u32::from(kind.0),b:0};
         let Some(value)=self.truth(&key) else {return;};
         let hops=u8::from(source!=Source::Observed);
-        self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence,source,hops,learned:self.time,contested:false});
+        self.learn(id,Belief {learned_event:None,evidence:Default::default(),key,value,confidence,source,hops,learned:self.time,contested:false});
     }
     /// A town's smith says what the next tempering of a weapon asks for, and of a key it
     /// asks for, where one is to be had: each day, to whoever is in a town that has a
@@ -495,14 +495,14 @@ impl World {
                 // Someone who came for it learns better; nobody else learns that it ever was.
                 if believed==Some(1) {
                     self.record(Receipt::ChestEmpty {finder:id,chest:chest.id},location);
-                    self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                    self.learn(id,Belief {learned_event:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
                 }
                 continue;
             }
             let noticed=rng.roll(self,DrawKind::ChestNotice,id,Permille::new(i32::from(content.materials_rules.chest_notice)+i32::from(searching)));
             if believed!=Some(1)&&!noticed {continue;}
             if searching<chest.searching_min {
-                self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                self.learn(id,Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
                 continue;
             }
             self.chests[chest.id.index()].opened_by=Some(id);
@@ -516,7 +516,7 @@ impl World {
             for reward in &chest.items {self.hand_items(id,reward.item,reward.quantity,crate::ledger::Source::Found);}
             self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));self.note_group_earnings(id,chest.col);
             self.find_favourite_in_chest(id,&mut rng);
-            if believed.is_some() {self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+            if believed.is_some() {self.learn(id,Belief {learned_event:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         }
     }
     /// Now and then, whatever else a chest held, it also held a genuine dish of home: some

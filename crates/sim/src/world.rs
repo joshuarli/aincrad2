@@ -761,7 +761,7 @@ impl World {
     pub(crate) fn observe_own_skills(&mut self,id:PlayerId) {
         let Some(kind)=self.content.runtime.fact(FactName::PlayerSkill) else{return;};
         let skills:Vec<_>=self.players[id.index()].proficiency.iter().map(|(&skill,&value)|(skill,value)).collect();
-        for (skill,value) in skills {self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        for (skill,value) in skills {self.learn(id,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
     fn daily_review(&mut self,id:PlayerId) {
         let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
@@ -1193,7 +1193,7 @@ mod daily_fame_tests {
         world.sync_fame_fixture();world
     }
     fn heard(world:&World,person:u32,value:i32,confidence:i32)->Belief {
-        Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
+        Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
     }
     fn learn(world:&mut World,holder:u32,person:u32,value:i32,confidence:i32) {world.learn(PlayerId(holder),heard(world,person,value,confidence));}
     fn parity(world:&World) {
@@ -1239,7 +1239,7 @@ mod daily_fame_tests {
         let kind=world.content.runtime.fact(FactName::Reputation).unwrap();
         {let content=Arc::make_mut(&mut world.content);content.tuning.belief_limit=2;content.tuning.belief_capacity_step=0;content.facts[kind.index()].cap=32;}
         learn(&mut world,0,2,10,100);assert_eq!(world.fame(PlayerId(2)),7);
-        for person in [3,4] {world.learn(PlayerId(0),Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        for person in [3,4] {world.learn(PlayerId(0),Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
         parity(&world);assert_eq!(world.fame(PlayerId(2)),0);
         learn(&mut world,1,2,1,1000);learn(&mut world,1,3,1,500);
         Arc::make_mut(&mut world.content).tuning.belief_limit=1;world.trim_beliefs(PlayerId(1));parity(&world);

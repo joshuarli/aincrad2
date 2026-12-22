@@ -219,7 +219,7 @@ impl World {
         let Some(kind)=self.content.runtime.fact(FactName::TavernStanding) else {return;};
         let key=FactKey {kind,a:u32::from(self.content.towns[index].location.0),b:0};
         let value=i32::from(self.taverns[index].standing);
-        for &person in who {self.learn(person,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        for &person in who {self.learn(person,Belief {learned_event:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
     /// One more evening of `patron`'s at the house, counted once a day. A full crowd makes
     /// room by forgetting whoever has the fewest evenings and came least lately.

@@ -98,7 +98,7 @@ fn paired_hidden_worlds_preserve_observation_and_decision_after_restore() {
         let mut world=World::new_shared(std::sync::Arc::new(content),base.battle.clone(),71);
         for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
         let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
-        world.players[1].beliefs=vec![crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:0,b:0},value:rumor,confidence:a2_base::Permille::ONE,source:crate::state::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false}];
+        world.players[1].beliefs=vec![crate::state::Belief {learned_event:None,evidence:Default::default(),key:crate::state::FactKey {kind,a:0,b:0},value:rumor,confidence:a2_base::Permille::ONE,source:crate::state::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false}];
         world
     };
     let worlds=[make_world(0,700),make_world(1,-700)];
@@ -252,7 +252,7 @@ fn a_boss_pattern_known_to_someone_the_observer_has_no_relationship_with_is_unkn
     assert_blind(world,observer,3,|world|{
         let key=crate::state::FactKey {kind:pattern,a:u32::from(boss.0),b:1};
         let at=world.time;
-        world.learn(knower,crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
+        world.learn(knower,crate::state::Belief {learned_event:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
     });
 }
 
@@ -276,7 +276,7 @@ fn the_event_a_belief_was_learned_at_is_unknown_to_its_holder() {
     let mut world=town_world();let holder=PlayerId(2);
     let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
     let talk=world.record(crate::receipt::Receipt::Conversation {speaker:PlayerId(0),partner:holder},world.players[holder.index()].body.location);
-    world.learn_with_causes(holder,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:5,b:0},value:300,confidence:a2_base::Permille::new(800),source:crate::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false},&[talk]);
+    world.learn_with_causes(holder,crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a:5,b:0},value:300,confidence:a2_base::Permille::new(800),source:crate::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false},&[talk]);
     assert!(world.players[holder.index()].beliefs.iter().any(|belief|belief.learned_event.is_some()),"the belief is held with its learning");
     assert_blind(world,holder,3,|world|for belief in &mut world.players[2].beliefs {belief.learned_event=None;});
 }
@@ -288,14 +288,14 @@ fn that_a_hearer_found_a_told_fact_wrong_is_unknown_to_its_teller() {
     let mut world=town_world();let (teller,hearer)=(PlayerId(2),PlayerId(5));
     let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
     let key=crate::FactKey {kind,a:6,b:0};
-    world.learn(teller,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    world.learn(teller,crate::Belief {learned_event:None,evidence:Default::default(),key,value:300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
     let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:a2_protocol::Action::Rest {hours:1}});
     assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
     assert_eq!(world.knowledge_of(hearer,&key).map(|held|(held.value,held.hops)),Some((300,1)));
     let found_wrong=|world:&World|world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count();
     assert_blind(world,teller,3,|world|{
         // The hearer sees for themself that it is otherwise, while the teller is still about what they were doing.
-        let seen=crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:-300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
+        let seen=crate::Belief {learned_event:None,evidence:Default::default(),key,value:-300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
         world.learn(hearer,seen);
         assert_eq!(found_wrong(world),1,"the hearer found the teller wrong");
     });
@@ -398,7 +398,7 @@ fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
     world.announce_raid(PlayerId(0),boss,town,window).unwrap();
     for (name,value) in [(a2_content::runtime::FactName::RaidMeeting,600),(a2_content::runtime::FactName::RaidMeetingLocation,i32::from(town.0))] {
         let kind=world.content.runtime.fact(name).unwrap();
-        world.learn(observer,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:u32::from(boss.0),b:0},value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+        world.learn(observer,crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a:u32::from(boss.0),b:0},value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
     }
     let call=world.standing.commitments.iter().position(|held|matches!(held.proposal,a2_protocol::Proposal::RaidSignup {..})).expect("the call is a commitment");
     let seen=world.observe(observer);
@@ -491,7 +491,7 @@ fn that_a_hearer_lost_or_was_told_otherwise_of_a_told_fact_is_unknown_to_its_tel
     let mut world=town_world();
     let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
     let key=crate::FactKey {kind,a:6,b:0};
-    let hold=|value:i32,source:crate::Source,hops:u8,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source,hops,learned:world.time,contested:false};
+    let hold=|value:i32,source:crate::Source,hops:u8,world:&World|crate::Belief {learned_event:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source,hops,learned:world.time,contested:false};
     let said=hold(300,crate::Source::Observed,0,&world);world.learn(teller,said);
     let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:a2_protocol::Action::Rest {hours:1}});
     assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
@@ -514,7 +514,7 @@ fn a_boss_pattern_known_to_someone_the_holder_has_no_relationship_with_is_unknow
     let mut world=town_world();
     let kind=world.content.runtime.fact(a2_content::runtime::FactName::BossPattern).unwrap();
     let key=crate::FactKey {kind,a:0,b:1};
-    let hold=|value:i32,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
+    let hold=|value:i32,world:&World|crate::Belief {learned_event:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
     let own=hold(0,&world);world.learn(holder,own);
     assert!(world.players[holder.index()].relations.iter().all(|tie|tie.to!=stranger),"the holder has no relationship with them");
     assert_blind(world,holder,3,|world|{let known=hold(1,world);world.learn(stranger,known);});

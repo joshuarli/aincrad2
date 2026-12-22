@@ -218,7 +218,7 @@ impl World {
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&witnesses) {
-                    self.learn_with_causes(member,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[attempt]);
+                    self.learn_with_causes(member,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[attempt]);
                 }
             }
         }
@@ -364,7 +364,7 @@ pub(crate) mod tests {
         for player in 0..world.players.len() {
             for (phase,&pattern) in phases.iter().enumerate() {
                 let key=FactKey {kind:FactKindId(0),a:0,b:u32::try_from(phase+1).unwrap()};
-                world.learn(PlayerId(u32::try_from(player).unwrap()),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
+                world.learn(PlayerId(u32::try_from(player).unwrap()),Belief {learned_event:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
             }
         }
     }
@@ -390,7 +390,7 @@ pub(crate) mod tests {
         for player in &mut world.players {player.raid=Some(RaidId(0));}
         for member in members {for &(phase,pattern) in plan {
             let key=FactKey {kind:FactKindId(0),a:0,b:u32::from(phase)};
-            world.learn(member,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
+            world.learn(member,Belief {learned_event:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
         }}
     }
     pub(crate) const TRUE_PLAN:[(u16,i32);3]=[(1,0),(2,1),(3,2)];
@@ -527,7 +527,7 @@ pub(crate) mod tests {
         let after=attempt_where(&world,|world|!cleared(world)&&living(world)>0);
         for player in &after.players {assert_eq!(turned_back(&after,player),player.is_alive().then_some(3),"each survivor holds the higher of the two levels turned back");}
         let mut sure=world.clone();
-        for id in [PlayerId(0),PlayerId(1)] {sure.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(1),a:0,b:0},value:7,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
+        for id in [PlayerId(0),PlayerId(1)] {sure.learn(id,Belief {learned_event:None,evidence:Default::default(),key:FactKey {kind:FactKindId(1),a:0,b:0},value:7,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
         let after=attempt_where(&sure,|world|!cleared(world)&&living(world)>0);
         assert!(after.players.iter().filter(|player|player.is_alive()).all(|player|turned_back(&after,player)==Some(7)),"a lower company turned back does not unlearn a higher one");
     }

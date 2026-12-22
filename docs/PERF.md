@@ -604,12 +604,20 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
 - `state-memory` now lists the parts outside the people too. After both changes the largest are propagation 15.6 MB,
   messages 8.4, commitments 8.3, the packs 7.3 (once a process) and parties, one for every party ever formed, 4.3.
 
+- **Beliefs, 32,851 to 19,616 bytes a person.** Nearly nine in ten were seen once by their holder, at the minute they were
+  learned, and nothing else is on record: of 156,903 held by the living here, 89 percent name themselves and that minute as
+  their origin, and 59 percent hold nothing more. `StoredEvidence` now keeps the origin alone for those, in 24 bytes for 40, and
+  packs the rest behind it only where there is any, about 28 bytes in place of 80. A belief's own `origin` was equal to the
+  known one in all of them, so it is packed with the rest when it differs; a belief is 64 bytes for 96 and is saved as before.
+  All five checkpoints tried and their next days keep their hashes. CPU is unchanged: `time-from checkpoints/spread 20 4`,
+  five interleaved pairs, median 16.6 against 16.7 s. The world falls from 116 to 102 MB.
+
 **A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
-60 holds 109 KB, and no 10,000-person world has been measured since, so this is a plan and not a result:
+60 holds 95 KB, and no 10,000-person world has been measured since, so this is a plan and not a result:
 
 | KB a person | Day 60, 1,000 people | Budget | What it takes |
 |---|---:|---:|---|
-| Beliefs | 32.9 | 10 | Of 256 beliefs of 96 bytes, 97 also hold a trail of 64. Those not read in a week could be sealed as events are |
+| Beliefs | 19.6 | 10 | 14 KB is the 64 bytes of each of 225. Three people in ten are dead and nobody asks for theirs: seal those, then those not read in a week |
 | Relationships, memories, what others are presumed to know | 16.2 | 6 | 62 ties, each with 2 memories and 4 presumed facts; the same sealing |
 | Propagation | 15.6 | 0 | On disk beside the save: only the reports read it |
 | `Player` itself | 4.3 | 3 | Rare parts behind a pointer |

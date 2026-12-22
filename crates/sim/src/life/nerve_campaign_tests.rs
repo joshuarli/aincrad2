@@ -58,13 +58,13 @@ fn acquired_creature_fear_requires_accessible_evidence() {
     assert!(!world.nerve_eligible(P,&row));
     let monster=world.links.monster_fears.iter().position(|fears|fears.contains(&row.mark)).unwrap();
     let kind=world.content.runtime.fact(a2_content::runtime::FactName::MonsterTechnique).unwrap();
-    world.learn(P,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:monster as u32,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Told(Q),hops:1,learned:world.time,contested:false});
+    world.learn(P,crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a:monster as u32,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Told(Q),hops:1,learned:world.time,contested:false});
     assert!(world.nerve_eligible(P,&row));
 }
 #[test]
 fn temporary_retrieval_impairment_retains_evidence_and_recovers_access() {
     let mut world=world(false);let kind=world.content.runtime.fact(a2_content::runtime::FactName::MonsterTechnique).unwrap();
-    world.players[0].beliefs.clear();world.learn(P,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    world.players[0].beliefs.clear();world.learn(P,crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
     let retained=world.players[0].beliefs.clone();let before=world.retrieval_share(P);cross(&mut world,100);
     assert!(world.retrieval_share(P)<before);assert_eq!(world.players[0].beliefs,retained);
     let held=world.observe(P).beliefs.into_iter().find(|belief|belief.fact.kind==kind).unwrap();assert_eq!(held.retained_confidence,Permille::ONE);assert!(held.confidence<held.retained_confidence);
@@ -142,7 +142,7 @@ fn recovery_between_distinct_episodes_rearms_without_merging_their_causes() {
 fn snapshot_preserves_nonempty_evidence_loss_and_response_lifecycle_and_rejects_legacy() {
     let mut world=world(false);let dead=PlayerId(2);world.acquaint(P,dead).affinity=Signed::new(700);let at=world.players[dead.index()].body.location;
     world.players[dead.index()].body.hp=0;world.die(dead,at,&[],&[],&[],DeathCause::Unknown);world.learn_death(P,dead);cross(&mut world,21);
-    let kind=world.content.runtime.fact(a2_content::runtime::FactName::MonsterTechnique).unwrap();world.learn(P,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::MonsterTechnique).unwrap();world.learn(P,crate::Belief {learned_event:None,evidence:Default::default(),key:crate::FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
     world.players[0].nerve.course.support_available=false;
     let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.hash(),world.hash());assert_eq!(restored.observe(P),world.observe(P));
     let mut legacy=world.snapshot();legacy[4..8].copy_from_slice(&46u32.to_le_bytes());assert!(World::restore(&world.content,&world.battle,&legacy).unwrap_err().contains("snapshot format 46"));
