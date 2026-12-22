@@ -12,6 +12,10 @@ pub(super) enum Checkpoint {
     Latest,
 }
 
+/// What a report adds beyond its daily rows.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct Extra {pub raid_trace:bool,pub measure:bool}
+
 fn raid_sample(world:&World,boss:BossId,cohort:&[PlayerId])->serde_json::Value {
     let content=&world.content;
     let goal=content.runtime.goal(GoalName::ClearBoss);
@@ -107,7 +111,8 @@ fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)
     Ok((rows,valid))
 }
 
-pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,raid_trace:bool,draw_count:Option<boss_draws::DrawCount>)->Result<()> {
+pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,extra:Extra,draw_count:Option<boss_draws::DrawCount>)->Result<()> {
+    let Extra {raid_trace,measure}=extra;
     window_end(0,days)?;
     if raid_trace&&days>2 {return Err("--raid-trace supports at most two days".into());}
     let mut world=match checkpoint {
@@ -182,6 +187,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,rai
             "methods":world.content.methods.iter().map(|m|(&m.id,&m.name)).collect::<Vec<_>>(),
             "considerations":world.content.considerations.iter().map(|c|(&c.id,&c.name)).collect::<Vec<_>>(),"samples":raid_samples});
     }
+    if measure&&valid {report["metrics"]=serde_json::to_value(metrics::measure(&world,&world.content).values)?;}
     if let Some(draws)=boss_draws.filter(|_|valid) {report["boss_draws"]=draws.score(&world)?;}
     print_json(&report)?;
     if !valid {return Err("diagnostic continuation invalid".into());}Ok(())
@@ -215,13 +221,13 @@ mod tests {
     #[test]
     fn diagnostic_rejects_invalid_windows_before_loading() {
         for (day,days) in [(0,0),(u32::MAX,1),(0,u32::MAX)] {
-            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,&fork::Fork::default(),false,None).unwrap_err().to_string();
+            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,&fork::Fork::default(),Extra::default(),None).unwrap_err().to_string();
             assert!(error.contains("DAYS")||error.contains("exceed simulation time"),"{error}");
         }
     }
     #[test]
     fn diagnostic_command_preserves_positional_and_tuning_inputs() {
-        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,fork,raid_trace,..})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,fork,raid_trace,measure:true,..})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace","--measure"].map(OsString::from)).unwrap() else {panic!("wrong command");};
         assert_eq!((run,checkpoint,days,fork.tuning,raid_trace),(PathBuf::from("saved"),Checkpoint::Day(140),2,Some(PathBuf::from("candidate")),true));
     }
     #[test]

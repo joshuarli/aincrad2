@@ -110,12 +110,12 @@ Commands:
       Check retained experiment outputs and rebuild their machine-readable evidence.json.
   summary <RUN>
       Print a saved run's headline metrics.
-  diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace]
+  diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace] [--measure]
                 [--boss-draws <N>]
       Emit a validated continuation of a saved run's checkpoint as JSON. latest is the last day an interrupted run
       can be restored to. --tuning takes only the tuning and curves of the pack at DIR; --profile production,
       reference or accelerated names how it settles, which must be how the run did unless --fork is given; --raid-trace adds the
-      raid trace; --boss-draws replays N alternate boss draws (64 to 256).
+      raid trace; --measure adds the metrics of the world it ends in; --boss-draws replays N alternate boss draws (64 to 256).
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
       Replay a saved checkpoint and export a bounded corpus of the agents' decisions; --players samples only those players.
   policy-prefix --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
@@ -342,7 +342,7 @@ enum Cmd {
     Verify { run:PathBuf },
     Summary { run:PathBuf },
     TimeFrom { run:PathBuf, day:Option<u32>, days:u32, fork:fork::Fork },
-    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, fork:fork::Fork, raid_trace:bool, boss_draws:Option<boss_draws::DrawCount> },
+    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, fork:fork::Fork, raid_trace:bool, measure:bool, boss_draws:Option<boss_draws::DrawCount> },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -465,6 +465,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut packet,mut no_render,mut no_decisions,mut explain,mut assets,mut frame,mut read_all,mut per_kind,mut dump)=
         (false,false,false,None::<u32>,None::<PathBuf>,None::<String>,false,false,None::<PathBuf>);
     let mut raid_trace=false;
+    let mut measure=false;
     let (mut load,mut policy,mut check)=(None::<PathBuf>,None::<String>,false);let (mut sheet,mut makings)=(None::<PathBuf>,false);
     let mut boss_draws=None;
     while let Some(arg)=parser.next()? {
@@ -480,6 +481,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("profile") if name=="time-from"||name=="diagnose-from"=>fork.profile=Some(numeric(&mut parser,"--profile")?),
             Long("fork") if name=="time-from"||name=="diagnose-from"=>fork.explicit=true,
             Long("raid-trace") if name=="diagnose-from"=>raid_trace=true,
+            Long("measure") if name=="diagnose-from"=>measure=true,
             Long("boss-draws") if name=="diagnose-from"=>boss_draws=Some(numeric(&mut parser,"--boss-draws")?),
             Long("battle-content") if runs=>{source_flags.push("--battle-content");options.battle_content=path(&mut parser)?;},
             Long("battle-text") if runs=>{source_flags.push("--battle-text");options.battle_text=path(&mut parser)?;},
@@ -597,7 +599,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             let checkpoint=if start=="latest" {continuation::Checkpoint::Latest}
                 else if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
                 else {continuation::Checkpoint::Day(number(&start,"DAY")?)};
-            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,fork,raid_trace,boss_draws}}
+            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,fork,raid_trace,measure,boss_draws}}
         "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY|latest","DAYS"])?;
             let day=if day=="latest" {None} else {Some(number(&day,"DAY")?)};
             Cmd::TimeFrom {run:run.into(),day,days:number(&days,"DAYS")?,fork}}
@@ -815,7 +817,7 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::TimeFrom { run,day,days,fork } => time_from(&run,day,days,&fork)?,
-        Cmd::DiagnoseFrom { run,checkpoint,days,fork,raid_trace,boss_draws } => continuation::run(&run,checkpoint,days,&fork,raid_trace,boss_draws)?,
+        Cmd::DiagnoseFrom { run,checkpoint,days,fork,raid_trace,measure,boss_draws } => continuation::run(&run,checkpoint,days,&fork,continuation::Extra {raid_trace,measure},boss_draws)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};

@@ -286,7 +286,7 @@ default the highest in the pack); `--overlay` (repeatable; [content-cardinal.md
 |---|---|---|
 | `production` | The pack as shipped, which settles a routine day in one step (`settle-full-every 480`) | The world the game runs |
 | `reference` | The shipped pack under `experiments/reference-profile.kdl` (`settle-full-every 0`): every decision made in full | Judging a candidate or a cheaper profile |
-| `accelerated` | The shipped pack under `experiments/accelerated-profile.kdl` (`settle-full-every 1440`): a routine day decided once a day, and mail answered without thinking the day over | Ranking candidates by progression, economy and promises kept, where it [passed the trust rule](PERF.md#the-accelerated-profile-2026-12-22). Not levels, deaths or careers themselves |
+| `accelerated` | The shipped pack under `experiments/accelerated-profile.kdl` (`settle-full-every 1440`): a routine day decided once a day, mail answered without thinking the day over, and a town behind the front living one day in four in full | Ranking candidates by levels and promises kept, where it [passed the trust rule](PERF.md#town-days-2026-12-22). Not economy, deaths or careers, and no figure of its own |
 | `exercise` | Overlay, floors and day cap from `experiments/exercise-profile.kdl`; an explicit `--floors` or `--day-cap` wins | The campaign's timing budgets |
 
 A profile is what its pack says, so a checkpoint, a save and a replay carry theirs in the pack
@@ -1506,15 +1506,15 @@ for worlds made again from an empty `checkpoints/`.
 
 ### Validated short continuations
 
-`worldlab diagnose-from RUN DAY|latest DAYS [--tuning DIR] [--profile NAME] [--fork]` restores the saved day checkpoint
+`worldlab diagnose-from RUN DAY|latest DAYS [--tuning DIR] [--profile NAME] [--fork] [--measure]` restores the saved day checkpoint
 with its own release packs, then emits format-1 JSON containing the executable BLAKE3 digest,
 checkpoint state hash, pack fingerprints, decimal-string seed, initial invariant result,
 and each requested day's reached minute, hash, invariant verdict, deaths and transition counts.
 The counts are daily changes in passed signup requests, ascent arrivals, total personal
 explored locations and summed player levels; signup requests are not distinct signers,
 and level changes are not XP. The command returns an error after
-emitting an invalid verdict if a boundary fails validation or is not reached. It saves no
-run. A natural run end before the requested boundary is also incomplete under this exact-window
+emitting an invalid verdict if a boundary fails validation or is not reached. `--measure` adds the metrics of the world it
+ends in, those `batch` reports, under `metrics`. It saves no run. A natural run end before the requested boundary is also incomplete under this exact-window
 contract; use a fresh batch to evaluate early terminal outcomes. As with `time-from`,
 `--tuning` replaces only tuning and curves; other saved content
 is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
