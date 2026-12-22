@@ -209,7 +209,7 @@ pub struct PropagationRecord {
     pub time:SimTime, pub learner:PlayerId, pub value:i32, pub confidence:Permille, pub hops:u8,
     kind:FactKindId, a:u32, b:u32, source_kind:PropagationSourceKind, source_id:u32,
 }
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[repr(u8)]
 enum PropagationSourceKind {Observed,Told,Book,Registry}
 impl PropagationRecord {
@@ -336,17 +336,14 @@ impl PropagationHistory {
         while history.len<len {
             let records=(len-history.len).min(PROPAGATION_CHUNK_RECORDS);
             fill(&mut buffer,&mut at,records*RECORD_BOUND)?;
-            let start=at;let mut decoded=Vec::with_capacity(if records<PROPAGATION_CHUNK_RECORDS {records} else {0});
+            let start=at;let mut decoded=Vec::with_capacity(PROPAGATION_CHUNK_RECORDS);
             for _ in 0..records {
                 let (record,rest)=postcard::take_from_bytes::<PropagationRecord>(&buffer[at..]).map_err(decoding)?;at=buffer.len()-rest.len();
-                if records<PROPAGATION_CHUNK_RECORDS {decoded.push(record);}
+                decoded.push(record);
             }
             bytes_of(&buffer[start..at]);
-            if records<PROPAGATION_CHUNK_RECORDS {for record in decoded {history.push(record);}} else {
-                // A full chunk is these bytes behind their count.
-                let mut raw=postcard::to_allocvec(&records).expect("a record count serializes");raw.extend_from_slice(&buffer[start..at]);
-                std::sync::Arc::make_mut(&mut history.chunks).push(PropagationChunk::of(records,raw));history.len+=records;
-            }
+            history.pending=decoded;history.len+=records;
+            if records==PROPAGATION_CHUNK_RECORDS {history.seal_pending();}
         }
         Ok(history)
     }
@@ -360,8 +357,7 @@ impl PropagationHistory {
     fn seal_pending(&mut self) {
         if self.pending.is_empty() {return;}
         let pending=std::mem::take(&mut self.pending);
-        let raw=postcard::to_allocvec(&pending).expect("propagation records serialize");
-        std::sync::Arc::make_mut(&mut self.chunks).push(PropagationChunk::of(pending.len(),raw));
+        std::sync::Arc::make_mut(&mut self.chunks).push(PropagationChunk::of(&pending));
     }
 }
 
@@ -443,19 +439,37 @@ impl Iterator for PropagationIterRev<'_> {
 }
 impl ExactSizeIterator for PropagationIterRev<'_> {}
 
+/// A chunk's records as columns, each like with like, with each time as minutes since the one before.
+#[derive(Default,Serialize,Deserialize)]
+struct PropagationColumns {time:Vec<i64>,learner:Vec<PlayerId>,kind:Vec<FactKindId>,a:Vec<u32>,b:Vec<u32>,value:Vec<i32>,confidence:Vec<Permille>,source:Vec<PropagationSourceKind>,source_id:Vec<u32>,hops:Vec<u8>}
 impl PropagationChunk {
-    fn of(records:usize,raw:Vec<u8>)->Self {
+    fn of(records:&[PropagationRecord])->Self {
+        let mut columns=PropagationColumns::default();let mut before=0;
+        for record in records {
+            let time=i64::from(record.time.0);columns.time.push(time-before);before=time;
+            columns.learner.push(record.learner);columns.kind.push(record.kind);columns.a.push(record.a);columns.b.push(record.b);
+            columns.value.push(record.value);columns.confidence.push(record.confidence);
+            columns.source.push(record.source_kind);columns.source_id.push(record.source_id);columns.hops.push(record.hops);
+        }
+        let raw=postcard::to_allocvec(&columns).expect("propagation records serialize");
         let decoded_bytes=raw.len();
         let compressed=zstd::bulk::compress(&raw,PROPAGATION_COMPRESSION_LEVEL).expect("propagation records compress");
         let (bytes,compressed)=if compressed.len()<raw.len() {(compressed,true)} else {(raw,false)};
-        Self {records,decoded_bytes,compressed,bytes:bytes.into()}
+        Self {records:records.len(),decoded_bytes,compressed,bytes:bytes.into()}
     }
     fn decode(&self)->Vec<PropagationRecord> {
         let bytes=if self.compressed {zstd::bulk::decompress(&self.bytes,self.decoded_bytes).expect("propagation chunk decompresses")} else {self.bytes.to_vec()};
         assert_eq!(bytes.len(),self.decoded_bytes,"propagation chunk keeps its decoded byte count");
-        let records:Vec<PropagationRecord>=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
-        assert_eq!(records.len(),self.records,"propagation chunk keeps its record count");
-        records
+        let columns:PropagationColumns=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
+        assert_eq!(columns.time.len(),self.records,"propagation chunk keeps its record count");
+        let mut time=0;
+        (0..self.records).map(|at|{
+            time+=columns.time[at];
+            PropagationRecord {
+                time:SimTime(u32::try_from(time).expect("a propagation time fits")),learner:columns.learner[at],value:columns.value[at],confidence:columns.confidence[at],hops:columns.hops[at],
+                kind:columns.kind[at],a:columns.a[at],b:columns.b[at],source_kind:columns.source[at],source_id:columns.source_id[at],
+            }
+        }).collect()
     }
 }
 

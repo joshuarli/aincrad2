@@ -15,8 +15,7 @@ fn main() -> a2_worldlab::Result<()> {
     let mut players = 0;
     for (name, bytes) in a2_sim::memory::players_breakdown(&world) { players += bytes; line(name, bytes); }
     line("players in all", players);
-    line("propagation", world.propagation.allocation_bytes());
-    line("commitments", world.standing.commitments.storage_backing_bytes());
+    for (name, bytes) in a2_sim::memory::world_breakdown(&world) { line(name, bytes); }
     line("world in all", a2_sim::memory::state_allocation_bound(&world));
     Ok(())
 }

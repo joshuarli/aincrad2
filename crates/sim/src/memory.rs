@@ -117,6 +117,23 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + content_allocation(content, battle, telling, links)
 }
 
+/// What the largest parts of the state outside its people hold, by name; `state_allocation_bound` has the rest.
+pub fn world_breakdown(world: &World) -> [(&'static str, u64); 10] {
+    let standing = &world.standing;
+    [
+        ("propagation", world.propagation.allocation_bytes()),
+        ("commitments", commitments_allocation(&standing.commitments)),
+        ("messages", vec_backing(&standing.messages)),
+        ("items", table(&world.items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))),
+        ("parties", table(&world.parties, |party| vec_backing(&party.members) + vec_backing(&party.pending_members))),
+        ("fights", table(&world.fights, fight_backing)),
+        ("expeditions", rows(&world.expeditions, crate::expedition::Expedition::backing)),
+        ("tallies and ledger", world.tallies.backing() + world.ledger.backing()),
+        ("dwellings", vec_backing(&world.dwellings)),
+        ("packs", content_allocation(&world.content, &world.battle, &world.telling, &world.links)),
+    ]
+}
+
 #[cfg(feature = "memory-audit")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct StateAllocationBreakdown {

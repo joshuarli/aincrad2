@@ -598,3 +598,23 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
   around at most 16 that are not settled, and sealed again when they are. A restored history is sealed as it is read. The
   world falls from 177 to 135 MB and `time-from` day 60 from 552 to 414 MiB (`0e552eae129329ee`), CPU unchanged. A
   `run` of 1,000 people, 10 floors, 15 days (seed 1, production, `0a4496938fdb5362`) peaks at 231 MiB against 245.
+- **Propagation, 29,823 to 15,616 bytes a person.** The log of who learned what is written and never read by a running
+  world. Each stretch of 4,096 records is now kept as columns, like with like, before it is compressed. The saved form is
+  the same. The world falls to 120 MB, and to 116 once a restored one gives back the room for 1,000 more people it was read with.
+- `state-memory` now lists the parts outside the people too. After both changes the largest are propagation 15.6 MB,
+  messages 8.4, commitments 8.3, the packs 7.3 (once a process) and parties, one for every party ever formed, 4.3.
+
+**A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
+60 holds 109 KB, and no 10,000-person world has been measured since, so this is a plan and not a result:
+
+| KB a person | Day 60, 1,000 people | Budget | What it takes |
+|---|---:|---:|---|
+| Beliefs | 32.9 | 10 | Of 256 beliefs of 96 bytes, 97 also hold a trail of 64. Those not read in a week could be sealed as events are |
+| Relationships, memories, what others are presumed to know | 16.2 | 6 | 62 ties, each with 2 memories and 4 presumed facts; the same sealing |
+| Propagation | 15.6 | 0 | On disk beside the save: only the reports read it |
+| `Player` itself | 4.3 | 3 | Rare parts behind a pointer |
+| Commitments and messages | 16.7 | 4 | Seal messages with the page of their commitments; a smaller cache of opened pages |
+| Incidents, maps and the rest of a person | 11.0 | 4 | |
+| Everything else in the world | 12.0 | 3 | Parties, expeditions and fights that are over |
+
+Beliefs decide it: nothing else brings 10,000 people under 300 MiB while they are held as they are.
