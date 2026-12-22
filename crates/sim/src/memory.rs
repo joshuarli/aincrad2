@@ -81,7 +81,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + players_allocation(players)
         + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))
         + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
-        + table(parties, |party| {
+        + parties.backing(|party| {
             let crate::state::Party {id: _, leader: _, members, pending_members, active: _, suspended: _, hunts: _, loot_cursor: _} = party;
             vec_backing(members) + vec_backing(pending_members)
         })
@@ -97,7 +97,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + replay_checks.backing()
         + waiting_parties.backing()
         + observer_allocation_bound(world)
-        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
+        + vec_backing(marriages) + messages.backing(|_| 0) + vec_backing(locations) + table(bosses,|boss|vec_backing(&boss.contribution)+vec_backing(&boss.origins)+vec_backing(&boss.injuries)+vec_backing(&boss.gear)+vec_backing(&boss.extracted)+vec_backing(&boss.guards)+boss.guards.iter().map(a2_battle::CombatantSetup::heap_bytes).sum::<u64>()) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + vec_backing(game) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + crate::life::making::apprenticeship::terms_backing(apprenticeships) + vec_backing(songs) + vec_backing(first_made) + vec_backing(lots) + table(cook_offs, |cook_off| vec_backing(&cook_off.entries)) + crate::life::home::dwellings_backing(dwellings) + garden.backing() + table(taverns,crate::life::Tavern::backing) + patronage.backing()
         + table(market, vec_backing) + queue.backing() + tree_backing(storylet_cooldowns) + vec_backing(goal_events) + vec_backing(career_events) + vec_backing(wedding_events)
         + propagation.allocation_bytes()
@@ -123,9 +123,9 @@ pub fn world_breakdown(world: &World) -> [(&'static str, u64); 10] {
     [
         ("propagation", world.propagation.allocation_bytes()),
         ("commitments", commitments_allocation(&standing.commitments)),
-        ("messages", vec_backing(&standing.messages)),
+        ("messages", standing.messages.backing(|_| 0)),
         ("items", table(&world.items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))),
-        ("parties", table(&world.parties, |party| vec_backing(&party.members) + vec_backing(&party.pending_members))),
+        ("parties", world.parties.backing(|party| vec_backing(&party.members) + vec_backing(&party.pending_members))),
         ("fights", table(&world.fights, fight_backing)),
         ("expeditions", rows(&world.expeditions, crate::expedition::Expedition::backing)),
         ("tallies and ledger", world.tallies.backing() + world.ledger.backing()),
@@ -1169,7 +1169,7 @@ mod tests {
         let (_,report)=audit(||{capture(&world);world.join_party(PlayerId(0),PlayerId(1)).unwrap();capture(&world);});
         let after=state_allocation_bound(&world);
         assert!(report.peak_bytes>before&&report.peak_bytes>after);
-        let new_party=vec_backing(&world.parties)+bytes(1,size_of::<PlayerId>());
+        let new_party=world.parties.backing(|_|0)+bytes(1,size_of::<PlayerId>());
         let new_days=vec_backing(&world.players[1].cognition.days);
         assert_eq!(report.peak_bytes,before+new_party+new_days);
         assert_eq!(world.players[1].cognition.waking_minutes,10);

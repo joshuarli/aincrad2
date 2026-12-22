@@ -1,4 +1,5 @@
 //! Belief acquisition, communication, and obligations resolved against truth.
+use crate::pages::Ledger;
 use crate::receipt::Receipt;
 use crate::tuning_trace::EpisodeEnd;
 use a2_content::runtime::*;
@@ -39,7 +40,7 @@ pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
 
 /// The full promise and message histories, retaining dense IDs and the flat sequence encoding.
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
-pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Vec<Message>}
+pub struct CommitmentHistory {pub commitments:CommitmentStore,pub messages:Ledger<Message>}
 
 pub(crate) const COMMITMENT_PAGE_RECORDS:usize=256;
 const COMMITMENT_MUTABLE_TAIL:usize=64;
@@ -468,20 +469,20 @@ impl Eq for WaitingParties {}
 impl std::fmt::Debug for WaitingParties {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("WaitingParties")}}
 impl WaitingParties {
     /// Notes that someone was put waiting for `id`, dropping each listed party nobody waits for.
-    fn note(&mut self,parties:&[Party],id:PartyId) {
+    fn note(&mut self,parties:&Ledger<Party>,id:PartyId) {
         self.file(parties);
         if let Err(at)=self.ids.binary_search(&id) {self.ids.insert(at,id);}
     }
-    fn unfiled(&self,parties:&[Party])->bool {self.read<parties.len()}
-    fn file(&mut self,parties:&[Party]) {
+    fn unfiled(&self,parties:&Ledger<Party>)->bool {self.read<parties.len()}
+    fn file(&mut self,parties:&Ledger<Party>) {
         assert!(self.read<=parties.len(),"parties are only added to");
-        self.ids.extend(parties[self.read..].iter().map(|party|party.id));self.read=parties.len();
+        self.ids.extend((self.read..parties.len()).map(|at|parties[at].id));self.read=parties.len();
         self.ids.retain(|listed|!parties[listed.index()].pending_members.is_empty());
     }
     /// Every party of `parties` someone may be waiting to join.
-    fn listed<'a>(&'a self,parties:&'a [Party])->impl Iterator<Item=&'a Party>+'a {
+    fn listed<'a>(&'a self,parties:&'a Ledger<Party>)->impl Iterator<Item=&'a Party>+'a {
         assert!(self.read<=parties.len(),"parties are only added to");
-        self.ids.iter().map(|id|&parties[id.index()]).chain(&parties[self.read..])
+        self.ids.iter().map(|id|&parties[id.index()]).chain((self.read..parties.len()).map(|at|&parties[at]))
     }
     pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
 }
@@ -991,7 +992,7 @@ impl World {
             let id=self.standing.commitments.open().find(|c|c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
             // A refusal resolves this applicant's request for this call. Resending it
             // would wake waiting companions again without advancing the meeting.
-            if self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id) {return Err(Failure::InvalidParams);}
+            if self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.iter().any(|o|o.who==player)||self.messages_since(self.standing.commitments.get(id.index()).expect("commitment ID is valid").created).any(|m|m.from==player&&m.to==to&&m.commitment==id) {return Err(Failure::InvalidParams);}
             self.send_proposal_message(player,to,id);
             return Ok(());
         }
@@ -1108,13 +1109,12 @@ impl World {
     }
 
     /// The messages sent at or after `from`, in the order they were sent: none about a commitment precedes it.
-    pub(crate) fn messages_since(&self,from:a2_base::SimTime)->&[Message] {
-        let messages=&self.standing.messages;&messages[messages.partition_point(|message|message.created<from)..]
+    pub(crate) fn messages_since(&self,from:a2_base::SimTime)->impl Iterator<Item=&Message> {
+        self.standing.messages.since(move |message|message.created<from)
     }
     pub(crate) fn send_proposal_message(&mut self,from:PlayerId,to:PlayerId,commitment:CommitmentId) {
         let id=MessageId(u32::try_from(self.standing.messages.len()).expect("messages fit"));
         let appeal=i8::try_from(self.stat(from,Stat::Persuasion,0).clamp(i32::from(i8::MIN),i32::from(i8::MAX))).expect("clamped to fit");
-        crate::world::room_for_one(&mut self.standing.messages);
         self.standing.messages.push(Message {id,from,to,created:self.time,commitment,read:false,appeal});self.players[to.index()].standing.inbox.push(id);
         if let Some(episode)=self.players[to.index()].activity.as_ref().filter(|activity|matches!(activity.action,Action::Wait {..})&&!self.waiting_to_join(to)).map(|activity|activity.id) {
             let mut waiting:Vec<_>=self.group_members(to).into_iter().filter(|member|self.players[member.index()].activity.as_ref().is_some_and(|activity|activity.id==episode&&matches!(activity.action,Action::Wait {..}))).collect();
@@ -1455,7 +1455,7 @@ impl World {
         if crate::relationships::romantic(&due.proposal) {let player=due.created_by;if self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)&&activity.ends<=self.time) {self.complete_romantic(id);}else {self.interrupt_romantic(player,id);}return;}
         if due.phase==CPhase::Open&&let Proposal::GuildPact {group,..}=due.proposal {self.guild_stance_review(group);return;}
         if due.phase==CPhase::Open&&matches!(due.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}) {return;}
-        let pending:Vec<(MessageId,PlayerId)>=self.messages_since(due.created).iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
+        let pending:Vec<(MessageId,PlayerId)>=self.messages_since(due.created).filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
         for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
         if due.phase==CPhase::Proposed {
             // Nobody answered before the window closed. A reply is never due the one who proposed to themself.
@@ -2121,7 +2121,7 @@ mod tests {
         }).collect();
         let flat=FlatHistory {commitments:records.clone(),messages:Vec::new()};
         let flat_bytes=postcard::to_allocvec(&flat).unwrap();
-        let mut history=CommitmentHistory {commitments:records.iter().cloned().collect(),messages:Vec::new()};
+        let mut history=CommitmentHistory {commitments:records.iter().cloned().collect(),messages:Ledger::default()};
 
         assert_eq!(postcard::to_allocvec(&history).unwrap(),flat_bytes);
         history.commitments.seal_terminal();

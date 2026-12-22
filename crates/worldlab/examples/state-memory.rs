@@ -11,7 +11,7 @@ fn main() -> a2_worldlab::Result<()> {
     let [run, day] = &arguments[..] else { return Err("usage: state-memory RUN DAY".into()); };
     let mut world = storage::restore_day_for_timing(std::path::Path::new(run), day.parse()?)?;
     // As a run would hold it the morning after.
-    world.rest_the_dead();
+    world.rest_what_is_past();
     let people = u64::try_from(world.players.len())?;
     let line = |name: &str, bytes: u64| println!("{name:<24} {bytes:>12} {:>9} a person", bytes / people);
     let mut players = 0;

@@ -47,7 +47,7 @@ pub struct World {
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
     pub battle_fp:[u8;32], pub time:SimTime, pub seq:u64,
     pub groups:Shared<Vec<crate::guilds::Group>>,
-    pub players:PlayerTable, pub items:Shared<Vec<ItemInstance>>, pub parties:Shared<Vec<Party>>, pub raids:Shared<Vec<Raid>>,
+    pub players:PlayerTable, pub items:Shared<Vec<ItemInstance>>, pub parties:Shared<crate::pages::Ledger<Party>>, pub raids:Shared<Vec<Raid>>,
     pub standing:Shared<CommitmentHistory>,
     pub marriages:Shared<Vec<a2_protocol::MarriageStatus>>,
     pub locations:Shared<Vec<LocationState>>, pub bosses:Shared<Vec<BossState>>,
@@ -189,7 +189,7 @@ impl World {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let battle_fp=battle.fingerprint();
         let mut world=Self {presence:Default::default(),wanted_board:std::sync::OnceLock::from(std::sync::Arc::<[a2_protocol::WantedEntry]>::from(Vec::new())),guild_deed_totals:Shared::from(Vec::new()),episode_company:Default::default(),pending_wakes:Default::default(),scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)].into(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp,battle:battle.clone(),telling:Arc::default(),links:Shared::from(crate::bridge::Links::new(&content,&battle)),time:SimTime::ZERO,seq:0,
-            players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Shared::from(Vec::new()),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
+            players:PlayerTable::default(),items:Shared::from(Vec::new()),groups:Shared::from(Vec::new()),parties:Default::default(),raids:Shared::from(Vec::new()),standing:Shared::from(CommitmentHistory::default()),marriages:Shared::from(Vec::new()),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Shared::from(Self::first_floors(&content)),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()].into(),queue:Default::default(),chronicle:ChronicleLog::new(),chronicle_keeping:ChronicleKeeping::Whole,services:Default::default(),registries:Shared::from(Vec::new()),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],fame_start_days:vec![0;usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Shared::from(Vec::new()),fights:Shared::from(Vec::new()),fight_count:0,expeditions:Default::default(),expedition_count:0,told:Shared::from(Vec::new()),outings:Default::default(),propagation:PropagationHistory::default(),
@@ -291,9 +291,11 @@ impl World {
         if days<MIN_CHRONICLE_WINDOW_DAYS {return Err(format!("a chronicle window of {days} days is shorter than the {MIN_CHRONICLE_WINDOW_DAYS} the simulation looks back over"));}
         self.chronicle_keeping=ChronicleKeeping::Seal {days};Ok(())
     }
-    /// Puts to sleep what the dead knew, felt, did and saw. Whoever still asks for any of it wakes it, until the next day.
-    pub fn rest_the_dead(&mut self) {
+    /// Puts to sleep what the dead knew, felt, did and saw, and old mail and parties. Whoever still asks for any of it wakes it, until
+    /// the next day.
+    pub fn rest_what_is_past(&mut self) {
         let pages=self.chronicle.pages().clone();
+        self.standing.messages.rest(&pages);self.parties.rest(&pages);
         for person in self.players.iter_mut().filter(|person|!person.is_alive()) {
             person.beliefs.sleep(&pages);person.incidents.sleep(&pages);person.relations.sleep(&pages);person.map.sleep(&pages);
         }
@@ -747,7 +749,7 @@ impl World {
     fn day_start(&mut self) {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.seal_chronicle_when_due();
-        self.rest_the_dead();
+        self.rest_what_is_past();
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
         self.crime_day();
@@ -1036,7 +1038,8 @@ impl World {
             if let Some(id)=p.party && p.is_alive()&&!self.parties.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("party membership violated".into());}
             if let Some(id)=p.raid && p.is_alive()&&!self.raids.get(id.index()).is_some_and(|g|g.active&&g.members.contains(&p.id)){return Err("raid membership violated".into());}
         }
-        for (index,party) in self.parties.iter().enumerate() {
+        // A page that sleeps was valid when it was last awake, and has not changed.
+        for (index,party) in self.parties.awake() {
             if party.id.index()!=index||party.members.len()+party.pending_members.len()>6||party.members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.windows(2).any(|pair|pair[0]>=pair[1])||party.pending_members.iter().any(|id|party.members.contains(id)||id.index()>=self.players.len()) {return Err("party roster invariant violated".into());}
             if party.active&&!party.members.contains(&party.leader){return Err("party leader absent from roster".into());}
         }
@@ -1104,7 +1107,7 @@ mod rest_tests {
         }}
         world.players[0].life=Life::Dead {at:world.time,event:EventId(0)};
         let (hash,held)=(world.hash(),crate::memory::state_allocation_bound(&world));
-        world.rest_the_dead();
+        world.rest_what_is_past();
         assert!(world.players[0].beliefs.is_asleep()&&!world.players[1].beliefs.is_asleep(),"only the dead");
         assert!(crate::memory::state_allocation_bound(&world)<held);
         assert_eq!(world.hash(),hash);

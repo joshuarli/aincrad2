@@ -623,13 +623,21 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
 
 - **What the dead knew, asleep.** 302 of these 1,000 are dead and kept 42 KB each of beliefs, incidents, ties and places seen.
   Taking those away for a day showed that nothing reads the beliefs or the places, and next to nothing the rest. They are now
-  packed when the day turns (`World::rest_the_dead`) and opened again by whoever does ask, so no reader has to know
+  packed when the day turns (`World::rest_what_is_past`) and opened again by whoever does ask, so no reader has to know
   (`a2_model::pages::Dormant`). The world falls from 102 to 91.8 MB, the next days of `town` 3 and 10, `spread` 20 and 40 and `front` 60
   keep their hashes, and CPU is the same: medians 6.60 s against 6.76 on `spread` 20 for 2 days (6 pairs), 11.44 against 11.38
   on `front` 60 (3 pairs).
 
+- **Old mail and old parties, asleep.** Both are lists that only grow, and 1,000 people had 8.4 MB of messages and 4.3 MB of parties by
+  day 60, nearly all of it finished with. They are now a `Ledger` (`a2_model::pages`): pages of 1,024 records, all but the last two packed
+  when the day turns and opened for whoever asks. It is saved as the plain list it was. Two readers went over the whole of it every time
+  and no longer do: an offer of a raid looks only at mail since the raid was called, and the invariants look only at parties that are
+  awake, since a packed one has not changed. Messages fall to 2.0 MB, parties to 0.4 and the world from 91.8 to 81.4. The next days of
+  `town` 3 and 10, `spread` 20 and 40 and `front` 60 keep their hashes. CPU is the same within the noise: medians 6.68 s against 6.77 on
+  `spread` 20 for 2 days (6 pairs), 12.17 against 11.96 on `front` 60 (3 pairs, minima 11.49 and 11.68).
+
 **A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
-60 held 95 KB and 28 more of sealed chronicle before those last two changes, and no 10,000-person world has been measured since, so this is a plan and not a
+60 held 95 KB and 28 more of sealed chronicle before those last three changes, and no 10,000-person world has been measured since, so this is a plan and not a
 result:
 
 | KB a person | Day 60, 1,000 people | Budget | What it takes |
@@ -639,9 +647,9 @@ result:
 | Propagation | 15.6 | 0 | Done for a saved run: on its disk |
 | Chronicle, sealed | 27.9 | 0 | Done for a saved run: on its disk |
 | `Player` itself | 4.3 | 3 | Rare parts behind a pointer |
-| Commitments and messages | 16.7 | 4 | Seal messages with the page of their commitments; a smaller cache of opened pages |
+| Commitments and messages | 16.7, now 10.3 | 4 | Old messages are packed. Then a smaller cache of opened commitments |
 | Incidents, maps and the rest of a person | 11.0 | 4 | |
-| Everything else in the world | 12.0 | 3 | Parties, expeditions and fights that are over |
+| Everything else in the world | 12.0, now 8.1 | 3 | Old parties are packed. Then expeditions and fights that are over |
 
 Beliefs decide it: nothing else brings 10,000 people under 300 MiB while they are held as they are.
 
