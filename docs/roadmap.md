@@ -2,6 +2,8 @@
 
 ## Status
 
+**Updated 2026-12-21: see [the handoff](HANDOFF-2026-12-21.md)** for what landed since (exact-engine tranche 1, named profiles, restorable checkpoints, AINC-9, `StoredEvidence`, 100-floor scan removal), the open work and the preflight checklist. The note below is the 2026-12-20 pause.
+
 **Paused 2026-12-20** while the owner is away. No run, lane or worktree is in flight and nothing is needed from
 `.work/`. Queue item 1 landed: barrier mode is deleted, and guild life, love, rumours, skills and companion care are in the
 player contract. Resume at queue item 2. From a fresh clone or an emptied checkout:
