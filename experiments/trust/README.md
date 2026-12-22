@@ -33,3 +33,37 @@ reported and decide nothing.
 **Results.** `results-20261222.tsv`: `scripts/trust.sh OUT experiments/accelerated-profile.kdl` on E2, read in
 [PERF](../../docs/PERF.md#the-accelerated-profile-2026-12-22).
 `results-20261222-town.tsv`: the same for [town days](../../docs/PERF.md#town-days-2026-12-22), on the same reference arms.
+
+## Grown worlds
+
+Fifteen days from the first morning say little about a society that has grown, and summed levels are not how far the front
+gets. This second corpus judges the same profile on worlds 20 days old, with kinds of change the first one never used, by
+floors cleared, raids, deaths and what people are to one another. It was written before the first run it judges.
+
+**Worlds.** 500 people, 20 floors, grown to day 20 under the reference profile, then continued for 8 days by every arm. Every arm
+of a seed starts from the same world. Seeds 11 to 18 are for choosing changes and tuning the profile and are never judged; 301 to
+308 confirm.
+
+**Changes.** `interventions-late.tsv`: how much notice a raid gives, what a party's hunt is worth, how boldly and how tired people
+fight, when they drink a potion, how many strangers they notice, what makes a friend, how fast ties fade, and what they offer. They
+are the 13 that moved something on seeds 11 to 14 out of 32 tried. Four did nothing there or cannot be asked: `boss-reset-minutes`
+and `withhold-muster-briefing` change nothing while no raid fails, and a lower belief or relationship limit is not a world's to take
+up when people already hold more.
+
+**Control.** The mean of three arms: `unchanged`, and two whose change is too small to matter (`control-gate`,
+`control-repair`) but sets the run on another course. On seeds 11 to 14 nearly every change seemed to slow the front, because
+the one unchanged run was a lucky one. The first corpus measured from a single run and has that weakness.
+
+**Measures.**
+
+| Domain | Measure, over the 8 days |
+|---|---|
+| Front | `clears`: for each floor cleared, the days left when it fell, summed |
+| Raids | `raiders`: people who stood at the musters of floor-boss raids |
+| Mortality | `deaths` |
+| Commitments | `kept`: promises kept |
+| Society | `friends`: friendships at the end |
+| Progression | `levels`: levels gained |
+
+**Verdict.** The rule above, unchanged: five clear effects, four fifths in the same direction, no false promotion. Fewer friendships
+and fewer raiders count as worse. `scripts/trust-late.sh` runs it.

@@ -1,0 +1,16 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, separated by ;  `curve NAME X Y X Y ...` gives a curve new points
+control-gate	none	gate-fee 6
+control-repair	none	npc-repair-fee 21
+notice-short	raids	raid-notice-minutes 90
+notice-long	raids	raid-notice-minutes 1080
+notice-days	raids	raid-notice-minutes 2880
+party-xp-flat	raids	party-xp 1000 1000 1000 1000 1000 1000
+hunts-tire	mortality	emergency-hp 700; emergency-fatigue 500
+timid	mortality	curve risk-acceptance -300 700 0 200 200 0 400 0
+meeker-levels	mortality	curve risk-levels-by-boldness 0 0 1000 0
+potions-late	mortality	curve policy-retreat-by-boldness 0 100 1000 0; curve policy-potion-by-boldness 0 150 1000 50
+few-strangers	society	curve local-attention-strangers 0 6 1000 6
+friends-hard	society	curve friendship-eligibility 0 0 799 0 800 1000 1000 1000
+forgetful	society	relationship-familiarity-decay 20; relationship-trust-decay 20; relationship-affinity-decay 10
+wary-of-no	society	approach-floor 500
+offers-choosy	society	offer-threshold 700

@@ -68,33 +68,4 @@ for arm in "$out"/reference/* "$out"/accelerated/*; do
     }' "$arm/metrics.csv"
 done >"$out/worlds.tsv"
 
-awk -F'\t' '
-  function interval(profile, name, m,   n,s,d,sum,square) {
-    n=sum=square=0
-    for (s in seeds) if ((profile,name,s,m) in at && (profile,"unchanged",s,m) in at) {d=at[profile,name,s,m]-at[profile,"unchanged",s,m]; n++; sum+=d; square+=d*d}
-    found=n; mean=n?sum/n:0; error=n>1?sqrt((square-n*mean*mean)/(n-1)/n):0
-    limit=n in student?student[n]:2; clear=n>1&&mean!=0&&(mean<0?-mean:mean)>=limit*error
-  }
-  BEGIN {
-    split("levels deaths col kept careers", title, " "); worse[1]=-1; worse[2]=1; worse[3]=-1; worse[4]=-1; worse[5]=0
-    # Two-sided 95 percent points of the t distribution, by the number of pairs.
-    student[2]=12.706; student[3]=4.303; student[4]=3.182; student[5]=2.776; student[6]=2.571; student[7]=2.447; student[8]=2.365
-  }
-  {seeds[$3]; if (!($2 in known)) {known[$2]; names[++arms]=$2}; for (m=1;m<=5;m++) at[$1,$2,$3,m]=$(3+m); time[$1]+=$9; worlds[$1]++}
-  END {
-    print "measure\tchange\treference\t±\tclear\taccelerated\t±\tclear\tagrees"
-    for (m=1;m<=5;m++) {
-      tested=agree=0; promoted=""
-      for (a=1;a<=arms;a++) {
-        name=names[a]; if (name=="unchanged") continue
-        interval("reference",name,m); rm=mean; re=error*limit; rc=clear
-        interval("accelerated",name,m); same=(rm>0)==(mean>0)&&mean!=0
-        if (rc) {tested++; agree+=same; if (clear&&rm*worse[m]>0&&mean*worse[m]<0) promoted=promoted" "name}
-        printf "%s\t%s\t%.1f\t%.1f\t%s\t%.1f\t%.1f\t%s\t%s\n",title[m],name,rm,re,rc?"yes":"",mean,error*limit,clear?"yes":"",rc?(same?"yes":"NO"):""
-      }
-      verdict[m]=sprintf("%s: %d clear effects, %d agree, false promotions:%s: %s",title[m],tested,agree,promoted==""?" none":promoted, tested<5?"not tested":agree*5>=tested*4&&promoted==""?"trusted":"NOT trusted")
-    }
-    print ""
-    for (m=1;m<=5;m++) print verdict[m]
-    printf "simulation time a world: reference %.1f s, accelerated %.1f s\n",time["reference"]/worlds["reference"]/1e6,time["accelerated"]/worlds["accelerated"]/1e6
-  }' "$out/worlds.tsv" | tee "$out/verdict.tsv"
+awk -F'\t' -v titles="levels deaths col kept careers" -v worse="-1 1 -1 -1 0" -f scripts/trust.awk "$out/worlds.tsv" | tee "$out/verdict.tsv"
