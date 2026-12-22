@@ -70,3 +70,20 @@ and fewer raiders count as worse. `scripts/trust-late.sh` runs it.
 
 **Results.** `results-20261222-late.tsv`: seeds 301 to 308, judged once, read in
 [PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). They are spent: a changed profile needs eight new ones.
+
+### Raids and deaths
+
+The corpus above had two clear effects on raiders and four on deaths, which is too few to say anything. This one asks about those two and
+was written before the first run it judges, with the profile as it was judged there.
+
+**Worlds.** As above, seeds 401 to 412: twelve in place of eight, since both measures are noisy. The interval is still the 95
+percent one, which for twelve pairs is 2.201 standard errors.
+
+**Changes.** `interventions-raids.tsv`: the five of the corpus above that moved either measure, `notice-short`, which came near it, and four new ones that moved
+one on seeds 11 to 14 or came near it: raiders who do not wait to be ready (`half-ready`), more fear of a dungeon alone or in twos (`loners`), sleep that restores little
+(`sleepless`) and larger packs that are much more dangerous (`crowds-hard`). Eight others tried there and before did next to nothing to either.
+
+**Measures.** Those above and `money`, `ledger.col.held` at the end. The verdicts asked for are raiders and deaths. The other
+domains are printed too, and count as a second look at what was judged on seeds 301 to 308: one that fails here is no longer trusted, whatever it was there.
+
+`scripts/trust-late.sh OUT 401..412 --changes experiments/trust/interventions-raids.tsv` runs it.

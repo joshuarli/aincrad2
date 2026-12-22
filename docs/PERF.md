@@ -805,8 +805,9 @@ for the controls, timed beside other work and so only roughly.
 `diagnose-from --measure` also unpacks a history of up to a million events once instead of some twenty times: such a run, 8 days of a
 500-person world grown to day 20, takes 16.4 s of CPU in place of 19.3 and 402 MB in place of 326, with every metric the same.
 
-**Tried and dropped.** One lived day in seven again, now that promises are cheap: no faster on those worlds (24.7 against 24.5 s a run) and levels
-fall to 368. A lived day from 06:00 to 06:00 in place of midnight to midnight, which the text above said and the code never did: 12 percent dearer, for the
+**Tried and dropped.** One lived day in seven again, now that promises are cheap: no faster over those 8 days (24.7 against 24.5 s a run), though
+15 to 30 percent faster over 7 to 14 days of the checkpoint library, and further from the reference in every measure but friendships: levels fall to 368,
+deaths to 42, raiders to 122. Not worth it. A lived day from 06:00 to 06:00 in place of midnight to midnight, which the text above said and the code never did: 12 percent dearer, for the
 night that nobody has reason to live.
 
 ## The copy routine, qualified on its own (2026-12-22)

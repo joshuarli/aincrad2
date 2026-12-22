@@ -2,7 +2,7 @@
 # The trust corpus on grown worlds: does an accelerated run predict what a change does to floor clears, raids,
 # deaths and what people are to one another? The rule is experiments/trust/README.md's, under "Grown worlds".
 #
-#   scripts/trust-late.sh OUT SEEDS [--only NAME,NAME] [--reference-only]
+#   scripts/trust-late.sh OUT SEEDS [--changes FILE] [--only NAME,NAME] [--reference-only]
 #
 # SEEDS is a range such as 21..28. Each seed's world grows once under the reference profile, to OUT/worlds/SEED, and every
 # arm of both profiles continues that same world. A finished row is kept, with all its metrics beside it, so an interrupted call goes on where it stopped.
@@ -11,12 +11,13 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-usage() { echo "usage: scripts/trust-late.sh OUT A..B [--only NAME,NAME] [--reference-only]" >&2; exit 2; }
+usage() { echo "usage: scripts/trust-late.sh OUT A..B [--changes FILE] [--only NAME,NAME] [--reference-only]" >&2; exit 2; }
 [ $# -ge 2 ] && [[ $2 =~ ^([0-9]+)\.\.([0-9]+)$ ]] || usage
 out=$1 first=${BASH_REMATCH[1]} last=${BASH_REMATCH[2]}; shift 2
-only= profiles="reference accelerated"
+changes=experiments/trust/interventions-late.tsv only= profiles="reference accelerated"
 while [ $# -gt 0 ]; do
   case $1 in
+    --changes) changes=${2:-}; [ -f "$changes" ] || usage; shift 2;;
     --only) only=,${2:-},; shift 2 || usage;;
     --reference-only) profiles=reference; shift;;
     *) usage;;
@@ -66,7 +67,7 @@ pack() {
     END {for (k in left) {print "no such tuning: " k > "/dev/stderr"; exit 1}}' "content/$tuning" >"$pack/$tuning"
 }
 
-arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' experiments/trust/interventions-late.tsv)
+arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' "$changes")
 while IFS=$'\t' read -r name _ lines; do
   if [ -n "$only" ] && [ "$name" != unchanged ] && [[ "$only" != *",$name,"* ]]; then continue; fi
   made=
@@ -80,14 +81,14 @@ while IFS=$'\t' read -r name _ lines; do
       timeout 900 "$worldlab" diagnose-from "$out/worlds/$seed" "$grown" "$days" --profile "$profile" \
         --tuning "$out/packs/$name" --fork --measure </dev/null >"$out/answer.json"
       took=$((${EPOCHREALTIME/./}-began))
-      # Days each floor won in the window stood open; fighters at a boss's muster; deaths; promises kept; friendships; levels.
+      # Days each floor won in the window stood open; fighters at a boss's muster; deaths; promises kept; friendships; levels; money held.
       jq -r --arg profile "$profile" --arg name "$name" --arg seed "$seed" --argjson took "$took" '
         .requested_end_minute as $end | .checkpoint_minute as $start | .metrics as $m
         | def total(pattern): [$m | to_entries[] | select(.key | test(pattern)) | .value] | add // 0;
         [$profile, $name, $seed,
           ([.floor_clears[] | select(.[1]>=$start) | ($end-.[1])/1440] | add // 0),
           total("^climb\\.floor[0-9]+\\.boss\\.raid_members$"), $m.deaths, total("^commitments\\..*\\.kept$"), $m.friendships,
-          ([.days[].level_sum_change] | add), $took] | @tsv' "$out/answer.json" >"$row.part"
+          ([.days[].level_sum_change] | add), $m["ledger.col.held"], $took] | @tsv' "$out/answer.json" >"$row.part"
       jq -c .metrics "$out/answer.json" | gzip >"${row%.tsv}.json.gz"
       mv "$row.part" "$row"
     done
@@ -96,5 +97,5 @@ while IFS=$'\t' read -r name _ lines; do
 done <<<"$arms"
 
 cat "$out"/reference/*/*.tsv "$out"/accelerated/*/*.tsv 2>/dev/null >"$out/worlds.tsv" || true
-awk -F'\t' -v titles="clears raiders deaths kept friends levels" -v worse="-1 -1 1 -1 -1 -1" -f scripts/trust.awk \
+awk -F'\t' -v titles="clears raiders deaths kept friends levels money" -v worse="-1 -1 1 -1 -1 -1 -1" -f scripts/trust.awk \
   "$out/worlds.tsv" | tee "$out/verdict.tsv"

@@ -1,0 +1,13 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, as in interventions-late.tsv. For raids and deaths on grown worlds.
+control-gate	none	gate-fee 6
+control-repair	none	npc-repair-fee 21
+notice-short	raids	raid-notice-minutes 90
+notice-long	raids	raid-notice-minutes 1080
+notice-days	raids	raid-notice-minutes 2880
+half-ready	raids	curve readiness-needed 0 1000 1 1000; curve readiness-met 0 1000 1 1000
+sleepless	raids	rest-fatigue-per-hour 150
+few-strangers	raids	curve local-attention-strangers 0 6 1000 6
+loners	mortality	curve dungeon-caution-by-companions 0 4 1 3 2 2
+crowds-hard	mortality	encounter-group-danger-after 1; encounter-group-danger-cap 6
+hunts-tire	mortality	emergency-hp 700; emergency-fatigue 500
+meeker-levels	mortality	curve risk-levels-by-boldness 0 0 1000 0

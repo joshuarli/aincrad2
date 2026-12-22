@@ -15,6 +15,7 @@ BEGIN {
   measures=split(titles, title, " "); split(worse, bad, " ")
   # Two-sided 95 percent points of the t distribution, by the number of pairs.
   student[2]=12.706; student[3]=4.303; student[4]=3.182; student[5]=2.776; student[6]=2.571; student[7]=2.447; student[8]=2.365
+  student[9]=2.306; student[10]=2.262; student[11]=2.228; student[12]=2.201; student[13]=2.179; student[14]=2.160; student[15]=2.145; student[16]=2.131
 }
 {seeds[$3]; if (!($2 in known)) {known[$2]; names[++arms]=$2}; for (m=1;m<=measures;m++) {at[$1,$2,$3,m]=$(3+m); if ($2 ~ /^(unchanged$|control-)/) {control[$1,$3,m]+=$(3+m); controls[$1,$3,m]++}} time[$1]+=$(4+measures); worlds[$1]++}
 END {
@@ -26,7 +27,7 @@ END {
       interval("reference",name,m); rm=mean; re=error*limit; rc=clear
       interval("accelerated",name,m); same=(rm>0)==(mean>0)&&mean!=0
       if (rc) {tested++; agree+=same; if (clear&&rm*bad[m]>0&&mean*bad[m]<0) promoted=promoted" "name}
-      printf "%s\t%s\t%.1f\t%.1f\t%s\t%.1f\t%.1f\t%s\t%s\n",title[m],name,rm,re,rc?"yes":"",mean,error*limit,clear?"yes":"",rc?(same?"yes":"NO"):""
+      printf "%s\t%s\t%.1f\t%.1f\t%s\t%.1f\t%.1f\t%s\t%s\n",title[m],name,rm,re,rc?"yes":"-",mean,error*limit,clear?"yes":"-",rc?(same?"yes":"NO"):"-"
     }
     verdict[m]=sprintf("%s: %d clear effects, %d agree, false promotions:%s: %s",title[m],tested,agree,promoted==""?" none":promoted, tested<5?"not tested":agree*5>=tested*4&&promoted==""?"trusted":"NOT trusted")
   }
