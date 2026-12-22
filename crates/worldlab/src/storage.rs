@@ -368,7 +368,9 @@ impl CheckpointWriter {
             bytes=postcard::to_extend(&head,bytes).map_err(|error|format!("encoding checkpoint {}: {error}",path.display()))?;
             let digest=*blake3::hash(&bytes).as_bytes();
             bytes.extend_from_slice(&body);
-            fs::write(&path,bytes).map_err(|error|format!("writing checkpoint {}: {error}",path.display()))?;
+            // A kill mid-write must leave no checkpoint rather than part of one.
+            let partial=path.with_extension("part");
+            fs::write(&partial,bytes).and_then(|()|fs::rename(&partial,&path)).map_err(|error|format!("writing checkpoint {}: {error}",path.display()))?;
             Ok(digest)
         }));
         Ok(())

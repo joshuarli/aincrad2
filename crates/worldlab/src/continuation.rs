@@ -107,7 +107,7 @@ fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)
     Ok((rows,valid))
 }
 
-pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>,raid_trace:bool,draw_count:Option<boss_draws::DrawCount>)->Result<()> {
+pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,raid_trace:bool,draw_count:Option<boss_draws::DrawCount>)->Result<()> {
     window_end(0,days)?;
     if raid_trace&&days>2 {return Err("--raid-trace supports at most two days".into());}
     let mut world=match checkpoint {
@@ -148,7 +148,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
         &&player.mind.career.is_some_and(|career|["scout","broker"].contains(&world.content.careers[career.index()].name.as_str())))
         .map(|player|player.id).collect()).unwrap_or_default();
     let initial_frontier=if initial_error.is_none() {boss.map(|boss|frontier_exposure(&world,boss,&cohort))} else {None};
-    if let Some(dir)=tuning {graft_tuning(&mut world,dir)?;}
+    let settling=fork.apply(&mut world)?;
     let content_fingerprint=a2_sim::world::hex(&world.content_fp);
     let tuning_error=world.validate_invariants().err();
     let boss_draws=draw_count.map(|draws|boss_draws::BossDraws::start(&world,draws));
@@ -169,7 +169,8 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,tuning:Option<&Path>
     let mut report=serde_json::json!({"format":1,"command":"diagnose-from","run":root,"checkpoint_day":checkpoint_minute/DAY,
         "checkpoint_floor":match checkpoint {Checkpoint::Floor(floor)=>Some(floor),Checkpoint::Day(_)|Checkpoint::Latest=>None},
         "checkpoint_minute":checkpoint_minute,"requested_end_minute":end,"checkpoint_hash":checkpoint_hash,"seed":world.seed.to_string(),
-        "executable_blake3":storage::code_identity()?,"content_fingerprint":content_fingerprint,"battle_fingerprint":a2_sim::world::hex(&world.battle_fp),"tuning":tuning,
+        "executable_blake3":storage::code_identity()?,"content_fingerprint":content_fingerprint,"battle_fingerprint":a2_sim::world::hex(&world.battle_fp),"tuning":fork.tuning,"profile":settling.profile.name(),"settle_full_every":settling.full_every,
+        "checkpoint_profile":settling.saved.name(),"checkpoint_settle_full_every":settling.saved_full_every,
         "cohort_rule":"living scouts and brokers within six levels of the checkpoint frontier ask; fixed before continuation, including later deaths",
         "initial_frontier":initial_frontier,"final_frontier":if valid {boss.map(|boss|frontier_exposure(&world,boss,&cohort))} else {None},
         "initial_invariant_error":initial_error,"post_tuning_invariant_error":tuning_error,"days":rows,"floor_clears":clears,"valid":valid});
@@ -214,14 +215,14 @@ mod tests {
     #[test]
     fn diagnostic_rejects_invalid_windows_before_loading() {
         for (day,days) in [(0,0),(u32::MAX,1),(0,u32::MAX)] {
-            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,None,false,None).unwrap_err().to_string();
+            let error=run(Path::new("missing-run"),Checkpoint::Day(day),days,&fork::Fork::default(),false,None).unwrap_err().to_string();
             assert!(error.contains("DAYS")||error.contains("exceed simulation time"),"{error}");
         }
     }
     #[test]
     fn diagnostic_command_preserves_positional_and_tuning_inputs() {
-        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,tuning,raid_trace,..})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
-        assert_eq!((run,checkpoint,days,tuning,raid_trace),(PathBuf::from("saved"),Checkpoint::Day(140),2,Some(PathBuf::from("candidate")),true));
+        let Parsed::Command(Cmd::DiagnoseFrom {run,checkpoint,days,fork,raid_trace,..})=parse(["diagnose-from","saved","140","2","--tuning","candidate","--raid-trace"].map(OsString::from)).unwrap() else {panic!("wrong command");};
+        assert_eq!((run,checkpoint,days,fork.tuning,raid_trace),(PathBuf::from("saved"),Checkpoint::Day(140),2,Some(PathBuf::from("candidate")),true));
     }
     #[test]
     fn diagnostic_boss_draws_report_zero_and_reject_missing_fights() {

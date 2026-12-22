@@ -3,6 +3,7 @@
 
 mod boss_draws;
 mod continuation;
+mod fork;
 mod policy_lab;
 mod client;
 mod game;
@@ -109,9 +110,12 @@ Commands:
       Check retained experiment outputs and rebuild their machine-readable evidence.json.
   summary <RUN>
       Print a saved run's headline metrics.
-  diagnose-from <RUN> <DAY|floor:N> <DAYS> [--tuning <DIR>] [--raid-trace] [--boss-draws <N>]
-      Emit a validated continuation of a saved run's checkpoint as JSON. --tuning takes only the tuning and curves
-      of the pack at DIR; --raid-trace adds the raid trace; --boss-draws replays N alternate boss draws (64 to 256).
+  diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace]
+                [--boss-draws <N>]
+      Emit a validated continuation of a saved run's checkpoint as JSON. latest is the last day an interrupted run
+      can be restored to. --tuning takes only the tuning and curves of the pack at DIR; --profile production or
+      reference names how it settles, which must be how the run did unless --fork is given; --raid-trace adds the
+      raid trace; --boss-draws replays N alternate boss draws (64 to 256).
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
       Replay a saved checkpoint and export a bounded corpus of the agents' decisions; --players samples only those players.
   policy-prefix --historical <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT>
@@ -130,10 +134,10 @@ Commands:
       Bound daily level supply and inspect retained floor and activity snapshots.
   policy-capture-frontier --historical <RUN> <FLOOR> <NEW-OUTPUT-DIR>
       Capture a floor's frontier from a saved run into a new directory.
-  time-from <RUN> <DAY> <DAYS> [--tuning <DIR>]
-      Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with --tuning
-      taking only the tuning and curves of the pack at DIR. Prints the final hash and each floor whose boss fell
-      in them, saves nothing, and does not require the build that recorded the run.
+  time-from <RUN> <DAY|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork]
+      Restore a saved run's day checkpoint under this build and time DAYS more days of simulation, with latest,
+      --tuning, --profile and --fork as diagnose-from takes them. Prints the profile, the final hash and each
+      floor whose boss fell in them, saves nothing, and does not require the build that recorded the run.
   stuck <RUN> [--at <DAY>]
       List the people who are stuck at the end of the run or at a saved day.
   guilds <RUN>
@@ -259,6 +263,7 @@ Examples:
   worldlab policy-supply --historical runs/seed-1
   worldlab policy-capture-frontier --historical runs/seed-1 12 target/frontier
   worldlab time-from runs/seed-1 30 10 --tuning experiments/tuning
+  worldlab time-from runs/seed-1 latest 10 --profile reference --fork
   worldlab stuck runs/seed-1 --at 30
   worldlab guilds runs/seed-1
   worldlab weekly runs/seed-1
@@ -336,8 +341,8 @@ enum Cmd {
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
-    TimeFrom { run:PathBuf, day:Option<u32>, days:u32, tuning:Option<PathBuf> },
-    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, tuning:Option<PathBuf>, raid_trace:bool, boss_draws:Option<boss_draws::DrawCount> },
+    TimeFrom { run:PathBuf, day:Option<u32>, days:u32, fork:fork::Fork },
+    DiagnoseFrom { run:PathBuf, checkpoint:continuation::Checkpoint, days:u32, fork:fork::Fork, raid_trace:bool, boss_draws:Option<boss_draws::DrawCount> },
     Health { root:PathBuf, json:bool },
     Matrix { plan:PathBuf },
     Experiment {action:String,input:PathBuf,output:PathBuf},
@@ -455,7 +460,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);
     let mut page=WorldPage::default();
     let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);
-    let mut top=None::<usize>;let mut only=None;let mut tuning_from=None::<PathBuf>;
+    let mut top=None::<usize>;let mut only=None;let mut fork=fork::Fork::default();
     #[cfg(feature="presentation")]
     let (mut packet,mut no_render,mut no_decisions,mut explain,mut assets,mut frame,mut read_all,mut per_kind,mut dump)=
         (false,false,false,None::<u32>,None::<PathBuf>,None::<String>,false,false,None::<PathBuf>);
@@ -471,7 +476,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("seed") if runs=>options.seed=numeric(&mut parser,"--seed")?,
             Long("content") if name=="bench"=>bench_content=Some(path(&mut parser)?),
             Long("content") if runs=>{source_flags.push("--content");options.content=path(&mut parser)?;},
-            Long("tuning") if name=="time-from"||name=="diagnose-from"=>tuning_from=Some(path(&mut parser)?),
+            Long("tuning") if name=="time-from"||name=="diagnose-from"=>fork.tuning=Some(path(&mut parser)?),
+            Long("profile") if name=="time-from"||name=="diagnose-from"=>fork.profile=Some(numeric(&mut parser,"--profile")?),
+            Long("fork") if name=="time-from"||name=="diagnose-from"=>fork.explicit=true,
             Long("raid-trace") if name=="diagnose-from"=>raid_trace=true,
             Long("boss-draws") if name=="diagnose-from"=>boss_draws=Some(numeric(&mut parser,"--boss-draws")?),
             Long("battle-content") if runs=>{source_flags.push("--battle-content");options.battle_content=path(&mut parser)?;},
@@ -590,10 +597,10 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             let checkpoint=if start=="latest" {continuation::Checkpoint::Latest}
                 else if let Some(floor)=start.strip_prefix("floor:") {continuation::Checkpoint::Floor(number(floor,"floor")?)}
                 else {continuation::Checkpoint::Day(number(&start,"DAY")?)};
-            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,tuning:tuning_from,raid_trace,boss_draws}}
+            Cmd::DiagnoseFrom {run:run.into(),checkpoint,days:number(&days,"DAYS")?,fork,raid_trace,boss_draws}}
         "time-from"=>{let [run,day,days]=positionals(values,["RUN","DAY|latest","DAYS"])?;
             let day=if day=="latest" {None} else {Some(number(&day,"DAY")?)};
-            Cmd::TimeFrom {run:run.into(),day,days:number(&days,"DAYS")?,tuning:tuning_from}}
+            Cmd::TimeFrom {run:run.into(),day,days:number(&days,"DAYS")?,fork}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
@@ -807,8 +814,8 @@ fn execute(cmd:Cmd)->Result<()> {
         #[cfg(feature="authoring")]
         Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
-        Cmd::TimeFrom { run,day,days,tuning } => time_from(&run,day,days,tuning.as_deref())?,
-        Cmd::DiagnoseFrom { run,checkpoint,days,tuning,raid_trace,boss_draws } => continuation::run(&run,checkpoint,days,tuning.as_deref(),raid_trace,boss_draws)?,
+        Cmd::TimeFrom { run,day,days,fork } => time_from(&run,day,days,&fork)?,
+        Cmd::DiagnoseFrom { run,checkpoint,days,fork,raid_trace,boss_draws } => continuation::run(&run,checkpoint,days,&fork,raid_trace,boss_draws)?,
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};
@@ -992,11 +999,11 @@ fn story_bindings(saved:&SavedRun,bindings:&[String])->Result<BTreeMap<String,a2
 }
 /// Times `days` days of simulation from a saved run's checkpoint at the end of `day`, under
 /// this build, and prints the simulated days, the elapsed time and the final hash.
-fn time_from(run:&std::path::Path,day:Option<u32>,days:u32,tuning:Option<&std::path::Path>)->Result<()> {
+fn time_from(run:&std::path::Path,day:Option<u32>,days:u32,fork:&fork::Fork)->Result<()> {
     if days==0 {return Err("DAYS must be positive".into());}
     let day=match day {Some(day)=>day,None=>storage::latest_restorable_day(run)?};
     let mut world=storage::restore_day_for_timing(run,day)?;
-    if let Some(dir)=tuning {graft_tuning(&mut world,dir)?;}
+    println!("{}",fork.apply(&mut world)?.line());
     let until=day.checked_add(days).and_then(|end|end.checked_mul(a2_base::time::MINUTES_PER_DAY)).ok_or("the timed days exceed simulation time")?;
     let started=std::time::Instant::now();
     world.run_until(SimTime(until));
