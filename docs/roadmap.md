@@ -10,7 +10,7 @@ two fifths. Since then: green CI, the checkpoint library
 (item 4), a faster copy routine (item 5), 116 MB in place of 177 for 1,000 people on day 60, and an accelerated profile judged by the
 trust corpus (items 7 and 8). Town days (D217) then took it to 0.52 of the
 reference on grown worlds too. **Next:** a test of floor clears, raids, deaths and social effects on grown worlds with new kinds of
-change; settling more of a town together, for S3; the copy routine qualified for more than this program; sealing beliefs, which is what S6 needs; the R0 and R1 sets of item 3.
+change; settling more of a town together, for S3; one shared copy routine in place of our own ([qualified](PERF.md#the-copy-routine-qualified-on-its-own-2026-12-22): crabc's does as well); sealing beliefs, which is what S6 needs; the R0 and R1 sets of item 3.
 
 **Waiting for a larger host** (24 GiB a worker, quiet): S1, S2, S6 and S8 at 10,000 people, the 35-floor window, and the
 floor 19 to 22 checkpoint: `A2_WORKERS=1 worldlab world --no-history --progress --seed 3 --players 10000 --floors 35

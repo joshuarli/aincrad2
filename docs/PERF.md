@@ -720,3 +720,47 @@ people for a promise that is only proposed: slower (36.1 s over the library), as
 
 **What is left**, on `spread` day 40: the lived days 40 percent, promises falling due 16, the front 14, people outside 12.
 A settled day costs about a fourteenth of a lived one.
+
+## The copy routine, qualified on its own (2026-12-22)
+
+`crates/worldlab/native/copy.c` replaces musl's `memcpy` and `memmove` in the static x86-64 build. This asks whether it is right,
+what it is worth by size, and whether one shared routine would do instead. Compared with musl 1.2.5 as Rust ships it, crabc's
+owned routine (`joshuarli/crabc` `fefe681`, `libc/src/c_abi/x86_64/memory.rs`, SSE2 only) and glibc.
+
+**Correct.** Each ran 2,514,251 copies against a byte loop: every length to 1,200 and around each power of two to 65,536, flush
+against unreadable pages at both ends of source and target; 64 by 64 alignments; every overlap to 420 bytes; 900,000 random
+ones. All pass, with nothing written outside the target, the target returned and the direction flag clear. The harness catches
+a planted read one byte past the end and a planted forward-only overlap.
+
+**By size**, nanoseconds a copy at random offsets in 16 KB, best of nine, E2 (Xeon 2.1 GHz with FSRM):
+
+| Bytes | musl | crabc | crabc with a block loop | `copy.c` | glibc |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 51.8 | 1.8 | 1.9 | 1.6 | 2.1 |
+| 64 | 45.7 | 2.1 | 2.3 | 2.5 | 2.5 |
+| 65 | 46.9 | 28.3 | 3.1 | 2.6 | 2.4 |
+| 256 | 63.1 | 42.4 | 8.6 | 7.7 | 5.1 |
+| 1,024 | 80.0 | 59.4 | 21.5 | 17.3 | 10.7 |
+| 4,096 | 184.7 | 155.6 | 83.3 | 71.8 | 34.6 |
+| The simulation's own mix | 49.5 | 5.6 | 5.1 | 7.5 | 7.9 |
+
+A day of 500 people (`spread` 20) makes 63 million copies, 93 percent of them of 8 bytes or fewer. That is what musl's
+`rep movsq` start is worst at.
+
+**In the whole program**, CPU seconds, median of interleaved runs, the same binary but for the routine:
+
+| | musl | crabc | crabc with a block loop | `copy.c` |
+|---|---:|---:|---:|---:|
+| `time-from checkpoints/spread 20 1`, 6 runs | 7.43 | 5.28 | | 5.01 |
+| The same, a second set of 6 | | 5.60 | 5.75 | 5.49 |
+| `time-from checkpoints/front 60 1`, 4 runs | 24.89 | 13.51 | | 13.93 |
+
+The three replacements cannot be told apart here, so AVX2 earns nothing and there is no case for a routine of our own. What
+matters is to stop using musl's. crabc's is owned, documented and proven at guard pages already, needs no CPU feature beyond
+x86-64, and has musl's Arm routine on aarch64. Its one weakness is a cliff from 65 bytes, where it falls back to a `rep` start:
+a 64-byte SSE2 block loop to 4,096 bytes, tried here, makes those copies 2 to 10 times faster.
+
+**How other programs would use it.** The assembly in a small `no_std` crate, named once with `use … as _;`, replaces musl's pair in
+an ordinary static musl Rust binary: checked by disassembly, with no build script, C compiler or linker flag. This suits any
+static musl tool that copies small pieces; one that mostly copies large blocks gains little, since past 1 MB all are alike. On
+aarch64 musl's own routine is already the good one. `copy.c` stays until there is a shared crate to take its place.
