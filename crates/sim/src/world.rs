@@ -295,7 +295,7 @@ impl World {
     /// the next day.
     pub fn rest_what_is_past(&mut self) {
         let pages=self.chronicle.pages().clone();
-        self.standing.messages.rest(&pages);self.parties.rest(&pages);
+        self.standing.commitments.put_away(&pages);self.standing.messages.rest(&pages);self.parties.rest(&pages);
         for person in self.players.iter_mut().filter(|person|!person.is_alive()) {
             person.beliefs.sleep(&pages);person.incidents.sleep(&pages);person.relations.sleep(&pages);person.map.sleep(&pages);
         }

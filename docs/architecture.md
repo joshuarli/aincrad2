@@ -508,7 +508,7 @@ both in a file of its own on the run's disk and only their places in memory
 (`World::keep_history_in`, `a2_model::pages`); the file has no name once open, so nothing is left of it. A world whose
 host gives it no store keeps them in memory, with the same bytes and hashes. What the dead knew, did, felt and
 saw is packed the same way as the day turns (`World::rest_what_is_past`): a `Dormant` part of a person reads as itself, opening when asked. Old messages and parties sleep by the page in a
-`Ledger`, which is saved as a plain list. The in-memory field's Rust type changes. A daily, final or floor
+`Ledger`, which is saved as a plain list. Sealed pages of settled commitments go to the run's disk with the rest. The in-memory field's Rust type changes. A daily, final or floor
 checkpoint (`A2C2`) is a head (the world's
 `SAVE_FORMAT`; for each history, its length at that moment and the BLAKE3 digest of its
 items' postcard encodings, one after another; the BLAKE3 digest of the body) followed by

@@ -636,8 +636,16 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
   `town` 3 and 10, `spread` 20 and 40 and `front` 60 keep their hashes. CPU is the same within the noise: medians 6.68 s against 6.77 on
   `spread` 20 for 2 days (6 pairs), 12.17 against 11.96 on `front` 60 (3 pairs, minima 11.49 and 11.68).
 
+- **Old promises, to disk.** Of the 8.3 MB of commitments here, 4.2 are sealed pages, and they grow for as long as a run does. A page that
+  waits on nothing is never sealed again, so a saved run now moves it to its history file as the day turns
+  (`CommitmentStore::put_away`); a page still waiting stays, since it will be written again. A world with no store, as in the table, keeps them in
+  memory as before. The five next days above keep their hashes, a saved run (`world`, 300 people, 10 floors, 14 days, seed 3,
+  production) leaves the same checkpoints, chronicle and final hash, and CPU is no higher: medians 7.23 s against 7.60 on `spread` 20 for
+  2 days (5 pairs), 12.68 against 13.43 on `front` 60 (3 pairs), both within the noise. Another 3.6 MB is the 64 pages kept open.
+  Not taken: keeping 32, 16 or 8 of them saves 1.8, 2.7 or 3.2 MB, and `front` 60 then takes 4, 4 or 8% longer (median of 3).
+
 **A phone's budget for 10,000 people.** S6 asks for 300 MiB. With 10 MB for the packs that is 30 KB a person. A person on day
-60 held 95 KB and 28 more of sealed chronicle before those last three changes, and no 10,000-person world has been measured since, so this is a plan and not a
+60 held 95 KB and 28 more of sealed chronicle before those last four changes, and no 10,000-person world has been measured since, so this is a plan and not a
 result:
 
 | KB a person | Day 60, 1,000 people | Budget | What it takes |
@@ -647,7 +655,7 @@ result:
 | Propagation | 15.6 | 0 | Done for a saved run: on its disk |
 | Chronicle, sealed | 27.9 | 0 | Done for a saved run: on its disk |
 | `Player` itself | 4.3 | 3 | Rare parts behind a pointer |
-| Commitments and messages | 16.7, now 10.3 | 4 | Old messages are packed. Then a smaller cache of opened commitments |
+| Commitments and messages | 16.7, now 10.3 | 4 | Old messages are packed, and 4 KB of what is left goes to a saved run's disk. The 64 open pages do not grow with the run |
 | Incidents, maps and the rest of a person | 11.0 | 4 | |
 | Everything else in the world | 12.0, now 8.1 | 3 | Old parties are packed. Then expeditions and fights that are over |
 

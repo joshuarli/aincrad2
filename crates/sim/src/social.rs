@@ -1,5 +1,5 @@
 //! Belief acquisition, communication, and obligations resolved against truth.
-use crate::pages::Ledger;
+use crate::pages::{Ledger,Page,Pages};
 use crate::receipt::Receipt;
 use crate::tuning_trace::EpisodeEnd;
 use a2_content::runtime::*;
@@ -57,10 +57,7 @@ enum CommitmentPage {Live(Vec<Commitment>),Sealed(CommitmentChunk)}
 
 /// A page as it was when sealed, and by id those of it that were not settled then, as they are now.
 #[derive(Clone)]
-struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:EncodedCommitments,pending:Vec<Commitment>}
-
-#[derive(Clone)]
-enum EncodedCommitments {Postcard(Vec<u8>),Zstd(Vec<u8>)}
+struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:Page,pending:Vec<Commitment>}
 
 /// Every open commitment by who made and who received it, kept from the ids `push` and `get_mut` touch.
 #[derive(Clone,Default)]
@@ -241,7 +238,7 @@ impl CommitmentStore {
             +self.open_index.backing_bytes()
             +self.pages.iter().map(|page|match page {
                 CommitmentPage::Live(records)=>allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>()),
-                CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.bytes().capacity(),1)+allocation_bytes(chunk.pending.capacity(),std::mem::size_of::<Commitment>()),
+                CommitmentPage::Sealed(chunk)=>allocation_bytes(chunk.encoded.resident(),1)+allocation_bytes(chunk.pending.capacity(),std::mem::size_of::<Commitment>()),
             }).sum::<u64>()
             +decoded
     }
@@ -275,14 +272,18 @@ impl CommitmentStore {
             Some(CommitmentPage::Sealed(chunk)) if chunk.pending.iter().any(settled)=>Cow::Owned(chunk.whole()),
             _=>return,
         };
-        let mut raw=postcard::to_allocvec(records.as_ref()).expect("commitment records serialize");
+        let raw=postcard::to_allocvec(records.as_ref()).expect("commitment records serialize");
         let decoded_bytes=raw.len();
-        let mut compressed=zstd::bulk::compress(&raw,COMMITMENT_COMPRESSION_LEVEL).expect("commitment page compresses");
-        let encoded=if compressed.len()<raw.len() {compressed.shrink_to_fit();EncodedCommitments::Zstd(compressed)} else {raw.shrink_to_fit();EncodedCommitments::Postcard(raw)};
+        let compressed=zstd::bulk::compress(&raw,COMMITMENT_COMPRESSION_LEVEL).expect("commitment page compresses");
+        let encoded=Page::new(compressed,&Pages::default());
         let mut pending:Vec<Commitment>=records.iter().filter(|commitment|!settled(commitment)).cloned().collect();pending.shrink_to_fit();
         let chunk=CommitmentChunk {records:u16::try_from(records.len()).expect("commitment page size fits"),decoded_bytes,encoded,pending};
         self.pages[page]=CommitmentPage::Sealed(chunk);
         self.invalidate_decoded_page(page);
+    }
+    /// Moves to `pages` each sealed page that waits on nothing: it will not be sealed again.
+    pub(crate) fn put_away(&mut self,pages:&Pages) {
+        for page in &mut self.pages {if let CommitmentPage::Sealed(chunk)=page && chunk.pending.is_empty() {chunk.encoded.put_away(pages);}}
     }
     fn mark_dirty(&mut self,page:usize) {
         let word=page/64;let mask=1u64<<(page%64);
@@ -378,15 +379,11 @@ impl CommitmentChunk {
         records
     }
     fn decode(&self)->Vec<Commitment> {
-        let bytes=match &self.encoded {EncodedCommitments::Postcard(bytes)=>bytes.clone(),EncodedCommitments::Zstd(bytes)=>zstd::bulk::decompress(bytes,self.decoded_bytes).expect("commitment page decompresses")};
+        let bytes=zstd::bulk::decompress(&self.encoded.bytes(),self.decoded_bytes).expect("commitment page decompresses");
         assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");
         let records:Vec<Commitment>=postcard::from_bytes(&bytes).expect("commitment chunk decodes");
         assert_eq!(records.len(),usize::from(self.records),"commitment page keeps its record count");records
     }
-}
-
-impl EncodedCommitments {
-    fn bytes(&self)->&Vec<u8> {match self {Self::Postcard(bytes)|Self::Zstd(bytes)=>bytes}}
 }
 
 impl serde::Serialize for CommitmentStore {
@@ -2125,9 +2122,6 @@ mod tests {
 
         assert_eq!(postcard::to_allocvec(&history).unwrap(),flat_bytes);
         history.commitments.seal_terminal();
-        for page in &history.commitments.pages {
-            if let CommitmentPage::Sealed(chunk)=page {assert_eq!(chunk.encoded.bytes().capacity(),chunk.encoded.bytes().len());}
-        }
         assert_eq!(history.commitments.live_records().count(),records.len()-2*COMMITMENT_PAGE_RECORDS);
         assert!(history.commitments.get_mut(0).is_none());
         assert!(history.commitments.get_mut(2*COMMITMENT_PAGE_RECORDS).is_some());
@@ -2135,6 +2129,19 @@ mod tests {
         assert_eq!(history.commitments.iter().map(|record|record.to_owned_record()).collect::<Vec<_>>(),records);
         assert_eq!(history.commitments.iter().rev().map(|record|record.to_owned_record()).collect::<Vec<_>>(),records.iter().rev().cloned().collect::<Vec<_>>());
         assert_eq!(postcard::to_allocvec(&history).unwrap(),flat_bytes);
+
+        #[derive(Default)]
+        struct Shelf(std::sync::Mutex<Vec<Vec<u8>>>);
+        impl crate::pages::PageStore for Shelf {
+            fn put(&self,page:&[u8])->Option<u64> {let mut held=self.0.lock().unwrap();held.push(page.to_vec());Some(held.len() as u64-1)}
+            fn get(&self,at:u64,_:usize)->Vec<u8> {self.0.lock().unwrap()[usize::try_from(at).unwrap()].clone()}
+        }
+        let mut away=history.clone();away.commitments.put_away(&Pages::new(Shelf::default()));
+        for page in &away.commitments.pages {
+            if let CommitmentPage::Sealed(chunk)=page {assert_eq!(chunk.encoded.resident()==0,chunk.pending.is_empty(),"only what will not be sealed again goes");}
+        }
+        assert!(away.commitments.storage_backing_bytes()<history.commitments.storage_backing_bytes());
+        assert_eq!(postcard::to_allocvec(&away).unwrap(),flat_bytes);
 
         let restored:CommitmentHistory=postcard::from_bytes(&flat_bytes).unwrap();
         assert_eq!(restored.commitments.iter().map(|record|record.to_owned_record()).collect::<Vec<_>>(),records);
