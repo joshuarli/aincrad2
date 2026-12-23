@@ -43,7 +43,7 @@ pub fn good_for(content:&Content,kind:ItemKindId,qty:u16)->Good {
 /// the first town of the pack ordinarily charges.
 pub fn stock_worth(view:&AgentView<'_>,content:&Content,stock:Stock)->(u32,u32) {
     if let Some(market)=&view.here.life.market {return (market.buy[stock.index()],market.sell[stock.index()]);}
-    let remembered=content.runtime.fact(FactName::StockPrice).and_then(|kind|view.beliefs.iter().filter(|held|held.fact.kind==kind&&held.fact.b==stock.index() as u32).max_by_key(|held|(held.learned,held.fact.a)))
+    let remembered=content.runtime.fact(FactName::StockPrice).and_then(|kind|view.beliefs.outlines_of_kind(kind).filter(|held|held.fact.b==stock.index() as u32).max_by_key(|held|(held.learned,held.fact.a)))
         .and_then(|held|u32::try_from(held.value).ok());
     let charged=remembered.or_else(||content.stock_markets.first().map(|market|u32::from(market.prices[stock.index()]))).unwrap_or(0);
     (charged,u32::try_from(mul_div(i64::from(charged),1000-i64::from(content.materials_rules.stock_spread),1000)).expect("a price fits"))

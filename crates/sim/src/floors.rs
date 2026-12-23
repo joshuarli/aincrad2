@@ -17,7 +17,11 @@ impl World {
         let from_start=Some(Opening {at:SimTime::ZERO,by:None});
         content.floors.iter().map(|floor|if floor.number==start {FloorState {opened:from_start,reached:from_start}} else {FloorState::default()}).collect()
     }
-    fn floor_index(&self,number:u8)->Option<usize> {self.content.floors.iter().position(|floor|floor.number==number)}
+    /// Floors are numbered from one as they are held, but for a pack that leaves some out.
+    fn floor_index(&self,number:u8)->Option<usize> {
+        let floors=&self.content.floors;
+        usize::from(number).checked_sub(1).filter(|&index|floors.get(index).is_some_and(|floor|floor.number==number)).or_else(||floors.iter().position(|floor|floor.number==number))
+    }
     /// Whether a way can be walked now.
     pub(crate) fn edge_open(&self,edge:&EdgeDef)->bool {
         // A capped run keeps authored IDs and edges, but excludes upper floors from

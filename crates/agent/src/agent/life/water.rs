@@ -5,12 +5,12 @@
 use a2_base::fixed::{mul_div,mul_div_wide};
 use a2_base::ids::*;
 use a2_content::runtime::{CareerName, FactName, SkillName, VerbName};
-use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKind, ToolKind, WaterDef};
+use a2_content::{CatchDef, Content, FoodGroup, ItemKind, ItemRarity, LocationKind, ToolDef, ToolKind, WaterDef};
 use a2_protocol::{Act, Action, BoundStep, Bundle, CommitmentState, Good, IntentionStatus, Proposal};
 use super::{hours, means, outweighs, Candidate, Hours};
 use crate::agent::social::can_propose;
 use crate::agent::{belief, knows_location, leads_company, group_follower, occupation_of, risk, route, uncommitted_col, window, Deliberation};
-use a2_model::reckon::{bites_at, graded_worth, has_a_secret, wants_a_rod};
+use a2_model::reckon::{bites_at, graded_worth, has_a_secret};
 
 fn skill(view: &Deliberation, content: &Content, name: SkillName) -> Option<i32> {
     let id = content.runtime.skill(name)?;
@@ -30,8 +30,26 @@ fn held(view: &Deliberation, kind: ItemKindId) -> u32 {
         + view.me.inventory.stacks(kind)
         + view.me.inventory.unique_iter().filter(|entry| entry.kind == kind).count() as u32
 }
-fn rod_holds(view: &Deliberation, content: &Content, fish: ItemKindId) -> bool {
-    !wants_a_rod(content, fish) || content.tools.iter().any(|tool| tool.kind == ToolKind::Rod && tool.opens.contains(&fish) && (view.me.inventory.stacks(tool.item) > 0 || view.me.inventory.unique_iter().any(|entry| entry.kind == tool.item)))
+/// What a person brings to any water at all: how far their skill reaches, the rods there are and which they hold, and
+/// what a buyer gives them. Read once for however many waters are weighed.
+struct Tackle<'c> { reached: i32, rods: Vec<(&'c ToolDef, bool)>, shift: i64, skilled: i64, share: i64 }
+impl<'c> Tackle<'c> {
+    fn of(view: &Deliberation, content: &'c Content) -> Self {
+        let rules = &content.angling;
+        let reached = proficiency(view, content);
+        let rods: Vec<_> = content.tools.iter().filter(|tool| tool.kind == ToolKind::Rod)
+            .map(|tool| (tool, view.me.inventory.stacks(tool.item) > 0 || view.me.inventory.unique_iter().any(|entry| entry.kind == tool.item))).collect();
+        let shift = i64::from(rods.iter().filter(|(_, held)| *held).map(|(tool, _)| tool.grade_shift).max().unwrap_or(0));
+        let yielded = content.runtime.skill(SkillName::Fishing).map_or(1000, |skill| view.stat(content, a2_content::stats::Stat::Yield(skill), 1000).max(0));
+        let empty = i64::from(rules.empty_at_novice) - mul_div(i64::from(rules.empty_at_novice) - i64::from(rules.empty_at_master), i64::from(reached), 1000);
+        let share = (1000 + i64::from(view.stat(content, a2_content::stats::Stat::Haggle, 0)) * i64::from(content.tuning.haggle_step)).max(0);
+        Self { reached, rods, shift, skilled: mul_div(1000 - empty, i64::from(yielded), 1000).clamp(0, 1000), share }
+    }
+    /// Whether the person holds what this fish asks of a line: a rod that takes it, if any does.
+    fn holds(&self, fish: ItemKindId) -> bool {
+        let mut takes = self.rods.iter().filter(|(tool, _)| tool.opens.contains(&fish)).peekable();
+        takes.peek().is_none() || takes.any(|(_, held)| *held)
+    }
 }
 /// The longest a line is worked at one go, in hours.
 fn bout_hours(content: &Content) -> u8 {
@@ -60,39 +78,35 @@ fn knows_line(view: &Deliberation, content: &Content, water: &WaterDef, line: &C
         || belief(view, content, FactName::FishRises, u32::from(water.id.0), u32::from(line.fish.0)).is_some_and(|held| held.value != 0)
 }
 /// Whether this person could take a line's fish at `hour` under today's sky.
-fn within_reach(view: &Deliberation, content: &Content, line: &CatchDef, hour: u32) -> bool {
-    proficiency(view, content) >= i32::from(line.min_proficiency) && bites_at(line, hour)
+fn within_reach(view: &Deliberation, tackle: &Tackle<'_>, line: &CatchDef, hour: u32) -> bool {
+    tackle.reached >= i32::from(line.min_proficiency) && bites_at(line, hour)
         && line.weather.is_none_or(|wanted| wanted == view.here.life.weather)
-        && line.bait.is_none_or(|bait| held(view, bait) > 0) && rod_holds(view, content, line.fish)
+        && line.bait.is_none_or(|bait| held(view, bait) > 0) && tackle.holds(line.fish)
 }
 /// Expected net vendor col per hour, in thousandths, for catch lines known and
 /// reachable now. A local stock quote discounts bites; a remote water's current
 /// depletion is unknown, so its authored full stock is the planning estimate.
 /// Grade payouts round before expectations, as the actual vendor payment does.
-pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 {
+pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 { worth_with(view, content, &Tackle::of(view, content), water) }
+fn worth_with(view: &Deliberation, content: &Content, tackle: &Tackle<'_>, water: &WaterDef) -> i64 {
     let rules=&content.angling;
-    let reached=i64::from(proficiency(view,content));
-    let shift=content.tools.iter().filter(|tool|tool.kind==ToolKind::Rod&&view.me.inventory.iter().any(|held|held.kind==tool.item)).map(|tool|tool.grade_shift).max().unwrap_or(0);
-    let yielded=content.runtime.skill(SkillName::Fishing).map_or(1000,|skill|view.stat(content,a2_content::stats::Stat::Yield(skill),1000).max(0));
-    let empty=i64::from(rules.empty_at_novice)-mul_div(i64::from(rules.empty_at_novice)-i64::from(rules.empty_at_master),reached,1000);
-    let skilled=mul_div(1000-empty,i64::from(yielded),1000).clamp(0,1000);
+    let (reached,shift)=(i64::from(tackle.reached),tackle.shift);
     let stock=view.here.life.waters.iter().find(|seen|seen.water==water.id).map_or(water.stock_per_day,|seen|seen.stock).min(water.stock_per_day);
-    let bite=mul_div(skilled,i64::from(stock),i64::from(water.stock_per_day.max(1)));
+    let bite=mul_div(tackle.skilled,i64::from(stock),i64::from(water.stock_per_day.max(1)));
     let hour=view.time.minute_of_day/60;
     let (mut total,mut paid)=(0i64,0i64);
-    for line in water.catches.iter().filter(|line|knows_line(view,content,water,line)&&within_reach(view,content,line,hour)) {
+    for line in water.catches.iter().filter(|line|knows_line(view,content,water,line)&&within_reach(view,tackle,line,hour)) {
         let rarity=content.items[line.fish.index()].rarity as i64;
         let weight=i64::from(line.weight)*1000+mul_div(i64::from(line.weight)*i64::from(rules.rare_shift)*rarity,reached,1000);
-        let grade=u8::try_from((1+mul_div(reached-i64::from(line.min_proficiency),1,i64::from(rules.grade_step.max(1)))+i64::from(shift)).clamp(1,4)).expect("catch grade fits");
+        let grade=u8::try_from((1+mul_div(reached-i64::from(line.min_proficiency),1,i64::from(rules.grade_step.max(1)))+shift).clamp(1,4)).expect("catch grade fits");
         let cash=|grade|{
             let base=i64::from(graded_worth(content,line.fish,grade));
-            let share=(1000+i64::from(view.stat(content,a2_content::stats::Stat::Haggle,0))*i64::from(content.tuning.haggle_step)).max(0);
-            mul_div_wide(base,share,1000)
+            mul_div_wide(base,tackle.share,1000)
         };
         let mut worth=cash(grade)*(1000-i64::from(rules.grade_luck))+cash(grade+1)*i64::from(rules.grade_luck);
         if water.named_fish==Some(line.fish) {
             let strength=content.fish.iter().find(|fish|fish.item==line.fish).and_then(|fish|fish.strength).unwrap_or(0);
-            let hold=(i64::from(rules.contest_even)+reached+i64::from(shift)*i64::from(rules.rod_pull)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
+            let hold=(i64::from(rules.contest_even)+reached+shift*i64::from(rules.rod_pull)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
             for _ in 0..rules.contest_rounds {worth=mul_div_wide(worth,hold,1000);}
         }
         // Every bite consumes its bait, even when a named fish escapes.
@@ -105,21 +119,24 @@ pub(in crate::agent) fn hour_worth(view: &Deliberation, content: &Content, water
 /// Whether the great fish of a water could take this person's hook in the bout that
 /// begins now: they are good enough, the sky is right, the hook is baited, the line can
 /// hold it, and its hours come within the bout.
-fn named_within_reach(view: &Deliberation, content: &Content, water: &WaterDef) -> bool {
+fn named_within_reach(view: &Deliberation, content: &Content, tackle: &Tackle<'_>, water: &WaterDef) -> bool {
     let Some(line) = water.named_fish.and_then(|named| water.catches.iter().find(|line| line.fish == named)) else { return false; };
     let hour = view.time.minute_of_day / 60;
-    (0..=u32::from(bout_hours(content))).any(|ahead| within_reach(view, content, line, (hour + ahead) % 24))
+    (0..=u32::from(bout_hours(content))).any(|ahead| within_reach(view, tackle, line, (hour + ahead) % 24))
 }
 /// The water most worth going to now, counting the walk there against the bout. With
 /// `named` it is the nearest water whose great fish is within reach.
 pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Content, named: bool) -> Option<&'c WaterDef> {
     view.fishing_water(named, || {
         let bout = i64::from(bout_hours(content)) * 60;
-        content.waters.iter().filter(|water| knows_water(view, content, water) && risk(view, content, water.location) <= 0)
+        let tackle = Tackle::of(view, content);
+        content.waters.iter().filter(|water| knows_water(view, content, water))
             .filter_map(|water| {
+                // What the water is worth is asked before the way to it, which is dearer to find.
+                let worth = if named { i64::from(named_within_reach(view, content, &tackle, water)) } else { worth_with(view, content, &tackle, water) };
+                if worth <= 0 || risk(view, content, water.location) > 0 { return None; }
                 let walk = i64::from(route(view, content, water.location)?.1);
-                let worth = if named { i64::from(named_within_reach(view, content, water)) } else { hour_worth(view, content, water) };
-                (worth > 0).then(|| (mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
+                Some((mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
             }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water.id)
     }).map(|water| &content.waters[water.index()])
 }
@@ -134,9 +151,10 @@ pub(in crate::agent) fn working_water<'c>(view: &Deliberation, content: &'c Cont
 /// whatever hour it is within reach.
 pub(in crate::agent) fn fish_here(view: &Deliberation, content: &Content, named: bool) -> Option<Action> {
     if !named && hours(view, content) != Hours::Work { return None; }
+    let tackle = Tackle::of(view, content);
     view.here.life.waters.iter().filter(|seen| seen.stock > 0).map(|seen| &content.waters[seen.water.index()])
-        .filter(|water| if named {named_within_reach(view,content,water)} else {hour_worth(view,content,water)>0})
-        .max_by_key(|water| (hour_worth(view, content, water), std::cmp::Reverse(water.id)))
+        .filter(|water| if named {named_within_reach(view,content,&tackle,water)} else {worth_with(view,content,&tackle,water)>0})
+        .max_by_key(|water| (worth_with(view, content, &tackle, water), std::cmp::Reverse(water.id)))
         .map(|water| Action::Fish { water: water.id, hours: if named { bout_hours(content) } else { work_bout(view, content) } })
 }
 /// How many fish are in the pantry, and how many of them an angler would keep back for a cook.

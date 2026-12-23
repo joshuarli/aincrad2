@@ -822,7 +822,7 @@ impl World {
                 FactName::ZoneDanger=>keys.push(FactKey {kind,a:u32::from(location.0),b:0}),
                 FactName::ZoneMaterial=>if matches!(self.players[player.index()].activity.as_ref().map(|a|&a.action),Some(Action::Hunt {..}|Action::Explore)) && let Some(table)=self.content.locations[location.index()].encounter_table {for group in &self.content.encounter_tables[table.index()].groups {for drop in &self.content.monsters[group.monster.index()].drops {keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(drop.item.0)});}}},
                 FactName::BossFallen=>keys.extend(self.fallen_seen_from(location).into_iter().map(|boss|FactKey {kind,a:u32::from(boss.0),b:0})),
-                FactName::QuestAvailable=>for quest in &self.content.quests {if quest.location==location{keys.push(FactKey {kind,a:u32::from(location.0),b:u32::from(quest.id.0)});}},
+                FactName::QuestAvailable=>keys.extend(self.content.quests_at(location).iter().map(|quest|FactKey {kind,a:u32::from(location.0),b:u32::from(quest.0)})),
                 FactName::VendorPrice=>match self.content.runtime.vendors_at(location,self.content.vendors.len()) {
                     Some(here)=>if !here.is_empty() {self.price_keys(player,location,kind,&mut keys,here.iter().map(|id|&self.content.vendors[id.index()]))},
                     None=>if self.content.vendors.iter().any(|vendor|vendor.location==location) {self.price_keys(player,location,kind,&mut keys,self.content.vendors.iter().filter(|vendor|vendor.location==location))},
