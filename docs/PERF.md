@@ -889,6 +889,28 @@ four tuning worlds, mean of three near-equal arms, against the reference:
 | Friendships | 569 | 494 (−13%) | 450 (−21%) |
 | Levels gained | 437 | 396 (−9%) | 257 (−41%) |
 
+### Judged again after the pause between gates (2026-12-23)
+
+Engine `27640131a`, unchanged profile, 16 changes and two controls, twelve worlds of 500 people grown to day 20 and run for 8 days, judged once by
+the rule in [experiments/trust](../experiments/trust/README.md#after-the-pause-between-gates), written before. `results-20261223-gates.tsv` holds every effect.
+
+| Domain | Clear effects | Same direction | False promotions | Verdict |
+|---|---:|---:|---:|---|
+| Front | 8 | 8 | 0 | **Trusted** |
+| Mortality (deaths) | 5 | 5 | 0 | **Trusted** |
+| Progression (levels gained) | 10 | 10 | 0 | **Trusted** |
+| Economy (money held) | 7 | 7 | 0 | **Trusted** |
+| Society (friendships) | 7 | 5 | 0 | **No longer trusted** |
+| Commitments (promises kept) | 12 | 12 | 0 | Passed, still not trusted |
+| Raids (raiders) | 3 | 3 | 0 | Not tested |
+
+Friendships fail on two changes that touch them in passing: people who take only good offers make 22.4 ± 5.7 more friends on the reference and 1.5 ± 6.7 fewer here, and
+`meeker-levels` 6.9 ± 5.6 more against 0.8 ± 4.0 fewer. The changes aimed at friendship come out in the right direction at about half their size (`friends-hard` −111 against −45,
+`forgetful` −61 against −28), probably because most friendships form on days a town does not live in full here. Promises passed with all twelve; the page said beforehand that a pass here
+would not undo their failure on seeds 301 to 308, so it does not, and they need a corpus that says it may. Of four new changes meant for raiders only `doubting` moved them. One effect on money
+shows here and not on the reference: `offers-choosy` −307,000 ± 161,000 against 73,000 ± 217,000. In level the profile has 11 percent fewer deaths, 14 percent fewer levels, 12
+percent fewer friendships, 16 percent fewer promises kept, 23 percent less money and 4 percent less of the front, raiders 1 percent down.
+
 ## Reading less for each decision (2026-12-23)
 
 Profiled with frame pointers on `spread` 40 and `front` 60 and on fresh worlds of 300 people with 10 and with 100 floors. The same people for the
@@ -944,7 +966,8 @@ keeping someone company did the same. Now whoever a gate has just let out waits 
 
 Results change where it happened, so the checkpoint library was remade. Over the library's worlds the time is the same within noise. On four tuning worlds
 (seeds 11 to 14, three near-equal arms each, reference) clears go 8.8 to 8.4, raiders 133 to 129, deaths 49 to 49, promises kept 23,309 to 23,453, friendships 569 to 570 and
-levels 437 to 425: all within what the seeds alone move. The trust corpora above were judged on the engine before it, and are being asked again on it, on seeds 501 to 512.
+levels 437 to 425: all within what the seeds alone move. The trust corpora above were judged on the engine before it. They were
+[asked again](#judged-again-after-the-pause-between-gates-2026-12-23) on it, on seeds 501 to 512.
 
 Tried and not taken: having anglers count remote waters as empty as the fullest one here. It cured only the anglers (148 s), and beside the pause it adds nothing.
 

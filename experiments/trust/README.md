@@ -111,6 +111,9 @@ trusted on it.
 
 `scripts/trust-late.sh OUT 501..512 --changes experiments/trust/interventions-gates.tsv` runs it.
 
+**Results.** `results-20261223-gates.tsv`: judged once. Front, deaths, levels and money are trusted. Friendships are not: two of seven clear effects have the other sign, where the rule
+allows one. Raiders have three clear effects and stay untested. Promises passed, which was said above not to be enough. Seeds 501 to 512 are spent.
+
 ### Whether people change what they do
 
 The first corpus had two clear effects on careers. This one asks about careers alone and was written before the first run it judges.
