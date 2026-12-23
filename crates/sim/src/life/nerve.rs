@@ -104,7 +104,7 @@ impl World {
         self.tuning_nerve_state(id);
         let mut causes:Vec<_>=source.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
         if let Some(leader)=self.players[id.index()].nerve.course.ignored_by
-            &&let Some(pushed)=self.chronicle.iter().rev().find(|prior|content.runtime.chronicle_name(prior.kind)==Some(ChronicleName::PushedOn)&&prior.actors==[leader,id]).map(|prior|prior.id) {
+            &&let Some(pushed)=self.recorded(ChronicleName::PushedOn).rev().find(|prior|prior.actors==[leader,id]).map(|prior|prior.id) {
             causes.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(pushed),weight:1000});
         }
         let receipt=if held {Receipt::Held {who:id,entry:row.id,strain:cause}} else {Receipt::Broke {who:id,entry:row.id,strain:cause}};

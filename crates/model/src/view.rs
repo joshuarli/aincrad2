@@ -446,7 +446,7 @@ impl<'a> Memories<'a> {
             MemoryProjection::Borrowed { memories, content, chronicle } => {
                 let memory = &memories[index];
                 let kind = content.memory_kinds[memory.kind.index()].name.as_str();
-                MemoryView {class:content.runtime.memory_class(memory.kind), kind, event: memory.event, time: chronicle.get(memory.event.index()).expect("relationship memory references a recorded event").time, weight: memory.magnitude, text: kind }
+                MemoryView {class:content.runtime.memory_class(memory.kind), kind, event: memory.event, time: chronicle.time_of(memory.event.index()).expect("relationship memory references a recorded event"), weight: memory.magnitude, text: kind }
             }
         }
     }

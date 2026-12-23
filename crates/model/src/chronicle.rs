@@ -1,9 +1,10 @@
-use crate::pages::{Page, Pages};
+use crate::pages::{Ledger, Page, Pages};
 use crate::state::ChronicleEvent;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::borrow::Cow;
 use std::ops::{Bound, Index, RangeBounds};
 use std::sync::Arc;
+use a2_base::{ids::{ChronicleKindId, EventId}, SimTime};
 
 /// How many events a sealed segment, a frozen chunk and a stored chronicle frame hold, but for the last of a log.
 pub const CHUNK_EVENTS: usize = 65_536;
@@ -15,13 +16,43 @@ const SEALED_COMPRESSION_LEVEL: i32 = 3;
 /// its events before `first_recent` in frozen chunks that the logs of earlier moments of the same run share.
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 pub struct ChronicleLog {
-    kept: Vec<ChronicleEvent>,
+    kept: Kept,
     recent: Vec<ChronicleEvent>,
     first_recent: usize,
     unresident: Vec<u64>,
     past: Past,
     pages: Pages,
 }
+
+/// The events before `first_recent` that stay to be read by reference. Few ask for any of them, so all but the last sleep in pages
+/// between days; what finds one, its id, time and kind as it was sealed, is at hand.
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
+struct Kept { ids: Vec<EventId>, times: Vec<SimTime>, kinds: Vec<ChronicleKindId>, events: Ledger<ChronicleEvent> }
+impl Kept {
+    fn len(&self) -> usize { self.ids.len() }
+    fn push(&mut self, event: ChronicleEvent) { self.ids.push(event.id); self.times.push(event.time); self.kinds.push(event.kind); self.events.push(event); }
+    fn find(&self, index: usize) -> Option<usize> { self.ids.binary_search_by_key(&index, |id| id.index()).ok() }
+    fn iter(&self) -> KeptEvents<'_> { KeptEvents { events: Some(&self.events), front: 0, back: self.len() } }
+}
+#[derive(Clone, Copy, Default)]
+struct KeptEvents<'a> { events: Option<&'a Ledger<ChronicleEvent>>, front: usize, back: usize }
+impl<'a> Iterator for KeptEvents<'a> {
+    type Item = &'a ChronicleEvent;
+    fn next(&mut self) -> Option<&'a ChronicleEvent> {
+        if self.front == self.back { return None; }
+        self.front += 1;
+        self.events?.get(self.front - 1)
+    }
+    fn size_hint(&self) -> (usize, Option<usize>) { let len = self.back - self.front; (len, Some(len)) }
+}
+impl DoubleEndedIterator for KeptEvents<'_> {
+    fn next_back(&mut self) -> Option<Self::Item> {
+        if self.front == self.back { return None; }
+        self.back -= 1;
+        self.events?.get(self.back)
+    }
+}
+impl ExactSizeIterator for KeptEvents<'_> {}
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
 enum Past { #[default] Whole, Sealed(Vec<SealedSegment>), Frozen(Vec<Arc<[ChronicleEvent]>>) }
@@ -65,9 +96,14 @@ impl ChronicleLog {
             Some(at) => self.recent.get(at),
             None => match &self.past {
                 Past::Frozen(chunks) => Some(&chunks[index / CHUNK_EVENTS][index % CHUNK_EVENTS]),
-                _ => self.kept.binary_search_by_key(&index, |event| event.id.index()).ok().map(|at| &self.kept[at]),
+                _ => self.kept.find(index).map(|at| &self.kept.events[at]),
             },
         }
+    }
+    /// When a resident event happened. It opens nothing, so it is what to ask of an event that may be old.
+    pub fn time_of(&self, index: usize) -> Option<SimTime> {
+        if index < self.first_recent && !matches!(self.past, Past::Frozen(_)) { return self.kept.find(index).map(|at| self.kept.times[at]); }
+        self.get(index).map(|event| event.time)
     }
     pub fn last(&self) -> Option<&ChronicleEvent> { self.recent.last().or_else(|| match &self.past { Past::Frozen(chunks) => chunks.last().and_then(|chunk| chunk.last()), _ => None }) }
     pub fn last_mut(&mut self) -> Option<&mut ChronicleEvent> { self.thaw_last_if_tail_empty(); self.recent.last_mut() }
@@ -86,10 +122,33 @@ impl ChronicleLog {
     fn events(&self, start: usize, end: usize) -> Events<'_> {
         let tail = &self.recent[start.saturating_sub(self.first_recent).min(self.recent.len())..end.saturating_sub(self.first_recent).min(self.recent.len())];
         match &self.past {
-            Past::Frozen(chunks) => Events { kept: [].iter(), frozen: Chunked::of(chunks, start.min(self.first_recent), end.min(self.first_recent)), recent: tail.iter(), before_done: false },
+            Past::Frozen(chunks) => Events { kept: KeptEvents::default(), frozen: Chunked::of(chunks, start.min(self.first_recent), end.min(self.first_recent)), recent: tail.iter(), before_done: false },
             _ if start == 0 && end == self.len() => Events { kept: self.kept.iter(), frozen: Chunked::default(), recent: self.recent.iter(), before_done: false },
-            _ => Events { kept: [].iter(), frozen: Chunked::default(), recent: tail.iter(), before_done: false },
+            _ => Events { kept: KeptEvents::default(), frozen: Chunked::default(), recent: tail.iter(), before_done: false },
         }
+    }
+    /// The resident events of one kind, in id order. Where some are sealed, only pages that hold one of the kind are opened.
+    pub fn of_kind(&self, kind: ChronicleKindId) -> impl DoubleEndedIterator<Item = &ChronicleEvent> {
+        let kept = self.kept.kinds.iter().enumerate().filter(move |(_, held)| **held == kind).map(|(at, _)| &self.kept.events[at]);
+        let rest = Events { kept: KeptEvents::default(), ..self.iter() };
+        kept.chain(rest.filter(move |event| event.kind == kind))
+    }
+    /// How many events there are of each kind, by kind index.
+    pub fn count_by_kind(&self) -> Vec<u64> {
+        let mut counts = self.unresident.clone();
+        let rest = Events { kept: KeptEvents::default(), ..self.iter() };
+        for kind in self.kept.kinds.iter().copied().chain(rest.map(|event| event.kind)) {
+            if counts.len() <= kind.index() { counts.resize(kind.index() + 1, 0); }
+            counts[kind.index()] += 1;
+        }
+        counts
+    }
+    /// Puts the events kept from the sealed stretch to sleep, but for the last. Whoever reads one opens its page.
+    pub fn rest(&mut self) { self.kept.events.rest(&self.pages); }
+    /// The bytes in memory of the events held by reference.
+    pub fn resident_bytes(&self) -> u64 {
+        let beyond = |event: &ChronicleEvent| crate::vec_backing(&event.actors) + crate::vec_backing(&event.reasons);
+        crate::vec_backing(&self.kept.ids) + crate::vec_backing(&self.kept.times) + crate::vec_backing(&self.kept.kinds) + self.kept.events.backing(beyond) + crate::vec_backing(&self.recent) + self.recent.iter().map(beyond).sum::<u64>()
     }
     /// Whether the first `len` events of both logs are recorded and the same.
     pub fn prefix_eq(&self, other: &Self, len: usize) -> bool { len <= self.len() && len <= other.len() && self.held(..len).eq(other.held(..len)) }
@@ -109,9 +168,9 @@ impl ChronicleLog {
     /// Which log this is while it is borrowed: two logs alive at once never share one, and a log that grew has another.
     pub fn identity(&self) -> LogIdentity {
         let past = match &self.past { Past::Frozen(chunks) => chunks.as_ptr().cast(), Past::Sealed(segments) => segments.as_ptr().cast(), Past::Whole => std::ptr::null() };
-        LogIdentity { kept: self.kept.as_ptr(), recent: self.recent.as_ptr(), past, len: self.len() }
+        LogIdentity { kept: self.kept.ids.as_ptr(), recent: self.recent.as_ptr(), past, len: self.len() }
     }
-    pub fn iter_mut(&mut self) -> std::iter::Chain<std::slice::IterMut<'_, ChronicleEvent>, std::slice::IterMut<'_, ChronicleEvent>> { self.thaw(); self.kept.iter_mut().chain(self.recent.iter_mut()) }
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut ChronicleEvent> { self.thaw(); self.kept.events.iter_mut().chain(self.recent.iter_mut()) }
     pub fn truncate(&mut self, len: usize) {
         if len >= self.first_recent { self.recent.truncate(len - self.first_recent); return; }
         match &mut self.past {
@@ -144,7 +203,7 @@ impl ChronicleLog {
     pub fn sort_by_key<K: Ord>(&mut self, key: impl FnMut(&ChronicleEvent) -> K) { self.thaw(); self.recent.sort_by_key(key); }
 
     /// Whether the events kept resident from the sealed stretch are in id order and from before the recent ones.
-    pub fn kept_in_order(&self) -> bool { self.kept.windows(2).all(|pair| pair[0].id < pair[1].id) && self.kept.last().is_none_or(|last| last.id.index() < self.first_recent) }
+    pub fn kept_in_order(&self) -> bool { self.kept.ids.is_sorted_by(|one, next| one < next) && self.kept.ids.last().is_none_or(|last| last.index() < self.first_recent) }
     pub fn first_recent(&self) -> usize { self.first_recent }
     /// Whether some events are held only sealed, so that by-reference readers see just those kept resident.
     pub fn is_sealed(&self) -> bool { matches!(self.past, Past::Sealed(_)) && self.first_recent > 0 }
@@ -202,6 +261,7 @@ impl ChronicleLog {
         segments.extend(self.recent[..cut].chunks(CHUNK_EVENTS).map(|events| SealedSegment::seal(events, &self.pages)));
         self.past = Past::Sealed(segments);
         self.move_past(upto, keep);
+        self.rest();
     }
     fn move_past(&mut self, upto: usize, mut keep: impl FnMut(&ChronicleEvent) -> bool) {
         let cut = upto - self.first_recent;
@@ -231,7 +291,7 @@ impl ChronicleLog {
         }
     }
 
-    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Vec::new(), recent: events, first_recent: 0, unresident: Vec::new(), past: Past::Whole, pages: Pages::default() } }
+    fn positional(events: Vec<ChronicleEvent>) -> Self { Self { kept: Kept::default(), recent: events, first_recent: 0, unresident: Vec::new(), past: Past::Whole, pages: Pages::default() } }
 
     fn at(&self, index: usize) -> usize {
         index.checked_sub(self.first_recent).unwrap_or_else(|| panic!("event {index} was sealed out of the chronicle's resident events, which holds from {} on", self.first_recent))
@@ -262,7 +322,7 @@ impl ChronicleReader<'_> {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct LogIdentity { kept: *const ChronicleEvent, recent: *const ChronicleEvent, past: *const u8, len: usize }
+pub struct LogIdentity { kept: *const EventId, recent: *const ChronicleEvent, past: *const u8, len: usize }
 
 #[derive(Clone, Default)]
 struct Chunked<'a> { chunks: std::slice::Iter<'a, Arc<[ChronicleEvent]>>, front: std::slice::Iter<'a, ChronicleEvent>, back: std::slice::Iter<'a, ChronicleEvent>, len: usize }
@@ -296,7 +356,7 @@ impl DoubleEndedIterator for Chunked<'_> {
 
 /// The resident events of a log, in id order: those kept from a sealed stretch or held in frozen chunks, then the recent ones.
 #[derive(Clone, Default)]
-pub struct Events<'a> { kept: std::slice::Iter<'a, ChronicleEvent>, frozen: Chunked<'a>, recent: std::slice::Iter<'a, ChronicleEvent>, before_done: bool }
+pub struct Events<'a> { kept: KeptEvents<'a>, frozen: Chunked<'a>, recent: std::slice::Iter<'a, ChronicleEvent>, before_done: bool }
 impl<'a> Iterator for Events<'a> {
     type Item = &'a ChronicleEvent;
     fn next(&mut self) -> Option<&'a ChronicleEvent> {
@@ -363,7 +423,7 @@ impl std::ops::IndexMut<usize> for ChronicleLog {
             Some(at) => &mut self.recent[at],
             None => match &mut self.past {
                 Past::Frozen(chunks) => &mut Arc::make_mut(&mut chunks[index / CHUNK_EVENTS])[index % CHUNK_EVENTS],
-                _ => { let at = self.kept.binary_search_by_key(&index, |event| event.id.index()).unwrap_or_else(|_| panic!("event {index} was sealed out of the chronicle's resident events")); &mut self.kept[at] }
+                _ => { let at = self.kept.find(index).unwrap_or_else(|| panic!("event {index} was sealed out of the chronicle's resident events")); &mut self.kept.events[at] }
             },
         }
     }
@@ -551,6 +611,35 @@ mod tests {
         assert_eq!(log.range(6..8).map(|event| event.id.0).collect::<Vec<_>>(), [6, 7]);
         log.push(event(10, 0));
         assert_eq!((log.len(), log.last().map(|event| event.id)), (11, Some(EventId(10))));
+    }
+
+    #[test]
+    fn events_kept_from_a_sealed_stretch_sleep_until_one_is_read_and_say_when_they_were_without_waking() {
+        let whole = log(9000);
+        let mut sealed = whole.clone();
+        sealed.seal(4000, |event| event.id.0.is_multiple_of(2) || event.id.0 < 3);
+        sealed.seal(8000, |event| event.id.0.is_multiple_of(3));
+        let open = |log: &ChronicleLog| log.kept.events.awake().count();
+        assert!(sealed.kept.len() > 3000 && open(&sealed) < 2048, "{} of {} open", open(&sealed), sealed.kept.len());
+        let resting = open(&sealed);
+        for index in 0..whole.len() { assert!(sealed.time_of(index).is_none_or(|at| at == whole[index].time)); }
+        assert_eq!((0..8000).filter(|index| sealed.time_of(*index).is_some()).count(), sealed.kept.len());
+        assert_eq!(sealed.count_by_kind(), whole.count_by_kind());
+        assert!(sealed.kept_in_order());
+        assert_eq!(open(&sealed), resting, "none of that opens a page");
+        for kind in 0..3 {
+            let kind = ChronicleKindId(kind);
+            let held: Vec<_> = sealed.iter().filter(|event| event.kind == kind).collect();
+            assert_eq!(sealed.of_kind(kind).collect::<Vec<_>>(), held);
+            assert_eq!(sealed.of_kind(kind).rev().collect::<Vec<_>>(), held.into_iter().rev().collect::<Vec<_>>());
+        }
+        assert!(sealed.iter().all(|event| *event == whole[event.id.index()]));
+        assert_eq!(sealed.iter().len(), sealed.resident());
+        assert_eq!((sealed[2].id, sealed.get(5)), (EventId(2), None));
+        let bytes = sealed.resident_bytes();
+        sealed.rest();
+        assert!(open(&sealed) == resting && sealed.resident_bytes() < bytes);
+        assert!(sealed.held(..).map(Cow::into_owned).eq(whole.iter().cloned()));
     }
 
     #[test]

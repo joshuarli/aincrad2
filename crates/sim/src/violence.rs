@@ -122,7 +122,7 @@ impl World {
             }
         }
         if situation==AttackSituation::Defense {
-            if let Some(crime)=self.crimes.ledger.iter().rev().find(|crime|crime.thief==target&&crime.witnesses.contains(&person)&&self.chronicle[crime.event.index()].time==self.time) {return vec![Reason {reference:ReasonRef::Event(crime.event),weight:1000}];}
+            if let Some(crime)=self.crimes.ledger.iter().rev().find(|crime|crime.thief==target&&crime.witnesses.contains(&person)&&self.chronicle.time_of(crime.event.index())==Some(self.time)) {return vec![Reason {reference:ReasonRef::Event(crime.event),weight:1000}];}
         }
         match situation {
             AttackSituation::Evil=>self.content.runtime.trait_kind(TraitName::Evil).into_iter().map(|kind|Reason {reference:ReasonRef::Trait(kind),weight:1000}).collect(),

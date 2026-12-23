@@ -231,7 +231,7 @@ impl World {
         if let Some(commitment)=commitment {
             let mut commitments=self.standing.commitments.reader();
             let prior=commitments.get(commitment.index()).expect("commitment ID is valid").receipt;
-            if prior.is_none_or(|prior|self.chronicle.get(prior.index()).is_some_and(|known|(known.time,prior)>(self.time,id))) {
+            if prior.is_none_or(|prior|self.chronicle.time_of(prior.index()).is_some_and(|known|(known,prior)>(self.time,id))) {
                 self.standing.commitments.get_mut(commitment.index()).expect("an earlier receipt requires a mutable commitment").receipt=Some(id);
             }
         }
@@ -312,11 +312,14 @@ impl World {
         for reason in reasons {
             match reason.reference {
                 ReasonRef::Event(prior)=>{
-                    assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name);
+                    assert!(self.chronicle.time_of(prior.index()).is_some_and(|at|(at,prior)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name);
                 },
                 ReasonRef::Commitment(prior)=>{
                     let valid=self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).filter(|receipt|receipt.index()<self.chronicle.len()).is_some_and(|receipt| {
-                        if let Some(event)=self.chronicle.get(receipt.index()) {
+                        // One kept from the sealed stretch was read whole when it was recorded, and is not opened again for this.
+                        if receipt.index()<self.chronicle.first_recent()&&let Some(at)=self.chronicle.time_of(receipt.index()) {
+                            (at,receipt)<(self.time,id)
+                        } else if let Some(event)=self.chronicle.get(receipt.index()) {
                             event.id==receipt&&event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)
                         } else {
                             self.chronicle.held(receipt.index()..=receipt.index()).next().filter(|event|event.id==receipt).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id))

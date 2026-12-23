@@ -948,6 +948,20 @@ levels 437 to 425: all within what the seeds alone move. The trust corpora above
 
 Tried and not taken: having anglers count remote waters as empty as the fullest one here. It cured only the anglers (148 s), and beside the pause it adds nothing.
 
+**Old events kept open.** Weighed by taking the world apart field by field after a day from day 60, the largest part was one `state-memory` left out: the
+chronicle, 646 MB of the 1,178 asked for. 178 MB is its sealed stretch, which a saved run has on disk. The rest was 1.7 million old events that stay open
+because the state still names them or their kind is rare, at some 200 bytes each. They now sleep in pages of 1,024 between days (`Kept`), with the id, time and kind of
+each at hand. Most that woke them asked only when something happened, for a tie's memory or for the cause of a deed, and `ChronicleLog::time_of` answers that without
+opening one; `of_kind` opens only pages that hold the kind searched for. A crowded world also seals by the day in place of every second one.
+
+| 10,000 people, day 60 to 61, production, E2 | `27640131a` | After |
+|---|---:|---:|
+| Asked for at the end of the day | 1,178 MB | 832 MB |
+| Resident through the day | 1.34 to 1.43 GB | **1.00 to 1.08 GB** |
+
+Results and CPU are the same (`bdca2deac737`; `front` 60 `6db8b075e178`, 10.97 and 10.96 s against 11.77 and 10.22 s of CPU). Of the 832, the people are 365, the sealed
+chronicle 178, the rules and texts 73, commitments and messages 55 and propagation 47.
+
 **Running, not just restored.** The 81 MB of 1,000 people on day 60 is what the state holds as restored. After one day of running it is **85 MB**; before
 `f46189c70` the beliefs of the dead were unpacked again every night, so more of that saving was lost than this.
 

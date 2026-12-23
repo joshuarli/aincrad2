@@ -212,9 +212,9 @@ impl World {
     }
     /// The latest breach of faith between these two, which a participant in it tells from.
     fn breach_between(&self,accused:PlayerId,lover:PlayerId)->Option<EventId> {
-        self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)&&event.actors==[accused,lover]).map(|event|event.id)
+        self.recorded(a2_content::runtime::ChronicleName::FidelityBreached).rev().find(|event|event.actors==[accused,lover]).map(|event|event.id)
     }
-    fn actual_affair(&self,accused:PlayerId,lover:PlayerId)->bool {self.chronicle.iter().any(|event|self.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FidelityBreached)&&event.actors==[accused,lover])}
+    fn actual_affair(&self,accused:PlayerId,lover:PlayerId)->bool {self.breach_between(accused,lover).is_some()}
     pub(crate) fn tell_affair(&mut self,who:PlayerId,to:PlayerId,accused:PlayerId,lover:PlayerId,claim:bool)->Result<(),Failure> {
         if !self.social_can_talk(who,to)||!self.players.get(accused.index()).is_some_and(Player::is_alive)||lover.index()>=self.players.len(){return Err(Failure::TargetUnavailable);}
         let held=self.players[who.index()].romance.evidence.iter().find(|belief|belief.accused==accused&&belief.lover==lover).cloned().ok_or(Failure::InvalidParams)?;

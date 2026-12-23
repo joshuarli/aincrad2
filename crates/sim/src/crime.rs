@@ -1,6 +1,6 @@
 //! Theft is judged through testimony. Its objective ledger is for the reader alone.
 use a2_base::{ids::*,fixed::{mul_div,mul_div_wide},Permille};
-use a2_content::{runtime::FactName,LocationKind};
+use a2_content::{runtime::{ChronicleName,FactName},LocationKind};
 use a2_model::theft::{self,TheftTerms,TheftSight};
 use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,Proposal,Reason,ReasonRef,StoreTarget,TheftChoice,TheftTarget,WantedEntry,Window};
 use serde::{Deserialize,Serialize};
@@ -192,7 +192,7 @@ impl World {
         let witnesses=self.players_at(at).iter().map(|present|&self.players[present.index()]).filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect();
         self.steal_person_goods(id,from,&goods)?;self.record_theft(id,TheftTarget::Person(from),goods,witnesses,true);Ok(())
     }
-    pub fn caught_thief(&self,defender:PlayerId,thief:PlayerId)->bool {self.crimes.ledger.iter().rev().any(|crime|crime.thief==thief&&crime.witnesses.contains(&defender)&&self.chronicle[crime.event.index()].time==self.time)}
+    pub fn caught_thief(&self,defender:PlayerId,thief:PlayerId)->bool {self.crimes.ledger.iter().rev().any(|crime|crime.thief==thief&&crime.witnesses.contains(&defender)&&self.chronicle.time_of(crime.event.index())==Some(self.time))}
     pub fn witness_threat_allowed(&self,briber:PlayerId,witness:PlayerId)->bool {
         self.standing.commitments.iter().any(|promise|promise.created_by==briber&&promise.recipient==witness&&promise.phase==CPhase::Refused&&matches!(&promise.proposal,Proposal::Bribe {purpose:BribePurpose::Silence {fact},..} if fact.a==briber.0&&self.knowledge_of(witness,&FactKey::from(fact)).is_some()))
     }
@@ -259,7 +259,7 @@ impl World {
         for accuser in posted.accusers {self.teach_crime(event,accuser,"false-accuser",&witnesses);}
         if !self.crimes.postings.iter().any(|other|other.person==posted.person&&other.fell.is_none()&&other.penance.is_none())&&self.players[posted.person.index()].renown.mark==Mark::Orange {
             // An overturned posting clears only its own mark; an actual blow remains.
-            let cleared=self.chronicle.iter().rev().find(|event|event.actors.first()==Some(&posted.person)&&self.content.chronicle_kinds[event.kind.index()].name=="penance-done").map_or(a2_base::SimTime::ZERO,|event|event.time);
+            let cleared=self.recorded(ChronicleName::PenanceDone).rev().find(|event|event.actors.first()==Some(&posted.person)).map_or(a2_base::SimTime::ZERO,|event|event.time);
             let violence=self.violence.fights.iter().any(|fight|fight.time>=cleared&&matches!(fight.kind,crate::violence::ViolenceKind::Attack {attacker,exempt:false,..} if attacker==posted.person)&&fight.harmed[usize::from(fight.pair[0]==posted.person)]);
             if !violence {self.set_mark(posted.person,Mark::Clear);self.players[posted.person.index()].renown.restitution=0;}
         }
@@ -368,7 +368,7 @@ impl World {
     pub fn pay_crime_restitution(&mut self,id:PlayerId)->Result<(),Failure> {
         let amount=self.players[id.index()].renown.restitution;if amount==0 {return Ok(());}
         let victim=self.crimes.ledger.iter().rev().find(|crime|crime.thief==id&&!crime.witnesses.is_empty()).and_then(|crime|crime.victim)
-            .or_else(||self.chronicle.iter().rev().find(|event|event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="attacked-player").and_then(|event|event.actors.get(1).copied()))
+            .or_else(||self.recorded(ChronicleName::AttackedPlayer).rev().find(|event|event.actors.first()==Some(&id)).and_then(|event|event.actors.get(1).copied()))
             .or_else(||self.crimes.postings.iter().rev().find(|posting|posting.person==id&&posting.fell.is_none()&&posting.penance.is_none()).and_then(|posting|posting.accusers.first().copied())).ok_or(Failure::TargetUnavailable)?;
         if self.players[id.index()].wallet<amount {return Err(Failure::InsufficientCol);}
         let mut returned=std::collections::BTreeMap::new();

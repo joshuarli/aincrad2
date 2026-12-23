@@ -295,15 +295,19 @@ impl World {
     /// the next day.
     pub fn rest_what_is_past(&mut self) {
         let pages=self.chronicle.pages().clone();
-        self.standing.commitments.put_away(&pages);self.standing.messages.rest(&pages);self.parties.rest(&pages);
+        self.chronicle.rest();self.standing.commitments.put_away(&pages);self.standing.messages.rest(&pages);self.parties.rest(&pages);
         for person in self.players.iter_mut().filter(|person|!person.is_alive()) {
             person.beliefs.sleep(&pages);person.incidents.sleep(&pages);person.relations.sleep(&pages);person.map.sleep(&pages);
         }
     }
+    /// The events of one kind that the chronicle holds open, in id order.
+    pub(crate) fn recorded(&self,name:ChronicleName)->impl DoubleEndedIterator<Item=&ChronicleEvent> {self.content.runtime.chronicle(name).into_iter().flat_map(|kind|self.chronicle.of_kind(kind))}
     pub fn seal_chronicle_when_due(&mut self) {
         let ChronicleKeeping::Seal {days:window}=self.chronicle_keeping else {return;};
         let today=self.time.day();
-        if today>=2*window&&today%window==0 {self.seal_chronicle();}
+        // A crowded world fills whole segments in a day, and need not hold a second window open to have something to seal.
+        let crowded=self.chronicle.len()-self.chronicle.first_recent()>(usize::try_from(window).expect("days fit")+1)*a2_model::chronicle::CHUNK_EVENTS;
+        if today>=2*window&&(crowded||today%window==0) {self.seal_chronicle();}
     }
     /// Seals at once what is older than the window the world keeps its chronicle by.
     pub fn seal_chronicle(&mut self) {
@@ -312,9 +316,7 @@ impl World {
         let upto=self.chronicle.partition_point(|event|event.time.day()+window<today);
         if upto<=self.chronicle.first_recent() {return;}
         let held=self.events_named_before(upto);
-        let mut seen=vec![0u64;self.content.chronicle_kinds.len()];
-        for (kind,count) in self.chronicle.unresident_by_kind().iter().enumerate() {seen[kind]+=count;}
-        for event in self.chronicle.iter() {seen[event.kind.index()]+=1;}
+        let seen=self.chronicle.count_by_kind();
         let bulk=self.bulk_kinds(&self.content,&seen);
         let keep=|event:&ChronicleEvent|!bulk[event.kind.index()]||held.binary_search(&event.id.0).is_ok();
         self.chronicle.seal(upto,keep);
@@ -953,7 +955,7 @@ impl World {
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.get(prior.index()).is_none()||self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
+                    if !schema.caused||prior.index()>=index||!(self.chronicle.is_sealed()&&prior.index()<first_recent&&self.chronicle.time_of(prior.index()).is_none()||self.chronicle.time_of(prior.index()).is_some_and(|at|(at,*prior)<(event.time,event.id))) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;

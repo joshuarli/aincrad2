@@ -180,7 +180,7 @@ impl World {
                 for &member in &living {self.learn_dungeon(member,FactName::HiddenRoom,room.id.0);}
                 self.grow_skill(finder,SkillName::Searching,rules.practice,SkillLearningSource::HiddenRoom,None);
                 Some(event)
-            }else{self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RoomFound)&&event.location==location&&event.value==i32::from(room.id.0)).map(|event|event.id)};
+            }else{self.recorded(ChronicleName::RoomFound).rev().find(|event|event.location==location&&event.value==i32::from(room.id.0)).map(|event|event.id)};
             match room.holds {
                 RoomHolds::Quiet=>{},
                 RoomHolds::Nothing=>{},

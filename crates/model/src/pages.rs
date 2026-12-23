@@ -187,6 +187,7 @@ impl<T: Serialize + DeserializeOwned> Ledger<T> {
     pub fn get_mut(&mut self, index: usize) -> Option<&mut T> { self.pages.get_mut(index / LEDGER_PAGE)?.get_mut(index % LEDGER_PAGE) }
     pub fn last(&self) -> Option<&T> { self.pages.last()?.last() }
     pub fn iter(&self) -> std::iter::Flatten<std::slice::Iter<'_, Dormant<Vec<T>>>> { self.into_iter() }
+    pub fn iter_mut(&mut self) -> impl Iterator<Item = &mut T> { self.pages.iter_mut().flatten() }
     /// The records from the first that is not `before` on, in a ledger where those that are `before` all come first. It looks from
     /// the end, so what is older than that stays asleep.
     pub fn since(&self, before: impl Fn(&T) -> bool) -> impl Iterator<Item = &T> {

@@ -29,9 +29,12 @@ impl ServiceLog {
     pub fn since(&self, from: SimTime) -> impl Iterator<Item = &Service> {
         self.0[self.0.partition_point(|service| service.time < from)..].iter()
     }
-    pub fn rebuilt<'a>(events: impl Iterator<Item = &'a a2_model::state::ChronicleEvent>, runtime: &a2_content::runtime::RuntimeRefs, now: SimTime) -> Self {
+    pub fn rebuilt<'a>(events: impl DoubleEndedIterator<Item = &'a a2_model::state::ChronicleEvent>, runtime: &a2_content::runtime::RuntimeRefs, now: SimTime) -> Self {
         let from = now.0.saturating_sub(REACH_MINUTES);
-        Self(events.filter(|event| event.time.0 >= from).filter_map(|event| {
+        // From the end, so that nothing older than it reads back is asked for.
+        let mut reached: Vec<_> = events.rev().take_while(|event| event.time.0 >= from).collect();
+        reached.reverse();
+        Self(reached.into_iter().filter_map(|event| {
             let kind = runtime.chronicle_name(event.kind).filter(|kind| SERVED.contains(kind))?;
             Some(Service { time: event.time, location: event.location, kind, value: event.value, actors: event.actors.clone() })
         }).collect())
