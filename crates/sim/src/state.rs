@@ -465,7 +465,7 @@ impl PropagationChunk {
     }
     fn decode(&self)->Vec<PropagationRecord> {
         let stored=self.bytes.bytes();
-        let bytes=if self.compressed {zstd::bulk::decompress(&stored,self.decoded_bytes).expect("propagation chunk decompresses")} else {stored.into_owned()};
+        let bytes=if self.compressed {crate::pages::unzip(&stored,self.decoded_bytes)} else {stored.into_owned()};
         assert_eq!(bytes.len(),self.decoded_bytes,"propagation chunk keeps its decoded byte count");
         let columns:PropagationColumns=postcard::from_bytes(&bytes).expect("propagation chunk decodes");
         assert_eq!(columns.time.len(),self.records,"propagation chunk keeps its record count");

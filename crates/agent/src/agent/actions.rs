@@ -915,7 +915,7 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
         Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }
     } else {
         let fact = fact_kind(content, FactName::VendorPrice)?;
-        let destination = view.beliefs.of_kind(fact).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
+        let destination = view.beliefs.outlines_of_kind(fact).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let item = ItemKindId(u16::try_from(belief.fact.b).ok()?);
                 let price = u32::try_from(belief.value).ok()?;

@@ -88,6 +88,6 @@ domains are printed too, and count as a second look at what was judged on seeds 
 
 `scripts/trust-late.sh OUT 401..412 --changes experiments/trust/interventions-raids.tsv` runs it.
 
-**Results.** `results-20261222-raids.tsv`: judged once, read in [PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). Deaths and money are
-trusted, raiders still have too few clear effects (three), and nothing trusted before failed. Promises passed here and failed on seeds 301 to 308, and stay
+**Results.** `results-20261222-raids.tsv`: judged once, read in [PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). Deaths are trusted, though the profile
+missed the effect of `few-strangers` on them (−6.1 ± 5.6 on the reference, 0.1 ± 3.9 here); money is trusted at the rule's edge, with exactly five clear effects; raiders still have too few clear effects (three), and nothing trusted before failed. Promises passed here and failed on seeds 301 to 308, and stay
 untrusted: this page did not say beforehand that a pass undoes a failure. Seeds 401 to 412 are spent.

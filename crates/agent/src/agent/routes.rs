@@ -14,7 +14,7 @@ pub(super) fn knows_location(view: &Deliberation, content: &Content, id: Locatio
 pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> bool {
     id == view.me.location || view.here.routes.iter().any(|r| r.to == id) || view.map.shows(id)
         || belief(view, content, FactName::LocationExists, u32::from(id.0), 0).is_some_and(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence)
-        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.of_kind(kind).any(|belief| route_belief_is_way(content,belief.fact.a,belief.fact.b,belief.value)
+        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.outlines_of_kind(kind).any(|belief| route_belief_is_way(content,belief.fact.a,belief.fact.b,belief.value)
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
 }
 
@@ -376,7 +376,7 @@ pub(super) fn turned_away(view: &AgentView<'_>, content: &Content, location: Loc
     if location == view.me.location && let Some(tavern) = view.here.life.tavern.as_ref() { return tavern.barred; }
     let Some(own) = view.me.group.as_deref() else { return false; };
     let feuds = |group: u32| own.guild.stances.iter().any(|relation| relation.group.0 == group && relation.stance == a2_protocol::GuildStance::Feud && relation.until > now(view));
-    fact_kind(content, FactName::TavernGuild).is_some_and(|kind| view.beliefs.of_kind(kind).any(|held| held.fact.a == u32::from(location.0) && u32::try_from(held.value).is_ok_and(feuds)))
+    fact_kind(content, FactName::TavernGuild).is_some_and(|kind| view.beliefs.outlines_of_kind(kind).any(|held| held.fact.a == u32::from(location.0) && u32::try_from(held.value).is_ok_and(feuds)))
 }
 
 /// How many minutes further someone walks to a tavern for the standing they believe it
@@ -384,7 +384,7 @@ pub(super) fn turned_away(view: &AgentView<'_>, content: &Content, location: Loc
 /// house that stands worse than an unknown one is that much further away to them.
 pub(super) fn standing_pull(view: &AgentView<'_>, content: &Content, location: LocationId) -> i64 {
     let physics = content.world_physics;
-    let believed = fact_kind(content, FactName::TavernStanding).and_then(|kind| view.beliefs.of_kind(kind).find(|held| held.fact.a == u32::from(location.0)).map(|held| i64::from(held.value)));
+    let believed = fact_kind(content, FactName::TavernStanding).and_then(|kind| view.beliefs.outlines_of_kind(kind).find(|held| held.fact.a == u32::from(location.0)).map(|held| i64::from(held.value)));
     believed.map_or(0, |standing| mul_div(standing - i64::from(physics.tavern_standing_start), i64::from(physics.tavern_walk_per_standing), 100))
 }
 
@@ -563,7 +563,7 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
     // A key is had where the person has learned it comes from.
     if content.key(kind).is_some() && let Some(known) = belief(view, content, FactName::KeySource, u32::from(kind.0), 0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId)
         .filter(|location| location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
-    fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.of_kind(fact)
+    fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.outlines_of_kind(fact)
         .filter(|belief| yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
@@ -575,7 +575,7 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
 /// What a town is believed to charge for a unit of a stock: the price last carried away
 /// from it, or else what it ordinarily charges.
 fn town_price(view: &AgentView<'_>, content: &Content, town: LocationId, stock: a2_base::Stock) -> u32 {
-    fact_kind(content, FactName::StockPrice).and_then(|kind| view.beliefs.of(&FactRef {kind,a:u32::from(town.0),b:stock.index() as u32}))
+    fact_kind(content, FactName::StockPrice).and_then(|kind| view.beliefs.outline_of(&FactRef {kind,a:u32::from(town.0),b:stock.index() as u32}))
         .and_then(|held| u32::try_from(held.value).ok())
         .unwrap_or_else(|| content.stock_market(town).map_or(0, |market| u32::from(market.prices[stock.index()])))
 }
@@ -619,7 +619,7 @@ pub(super) fn known_page_vendor(view: &Deliberation, content: &Content) -> Optio
     let page = content.items.iter().find(|item| item.kind == ItemKind::Page && !content.is_retired(item.id))?.id;
     if view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|quote| quote.kind == page && quote.buy_price <= uncommitted_col(view))) { return Some(view.me.location); }
     let kind = fact_kind(content, FactName::VendorPrice)?;
-    view.beliefs.of_kind(kind).filter(|belief| belief.fact.b == u32::from(page.0) && belief.confidence.get() >= content.tuning.assumption_confidence)
+    view.beliefs.outlines_of_kind(kind).filter(|belief| belief.fact.b == u32::from(page.0) && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let price = u32::try_from(belief.value).ok()?;
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
@@ -651,7 +651,7 @@ pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(Lo
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
         .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
     if let Some(prices) = fact_kind(content, FactName::VendorPrice) {
-        supplies.extend(view.beliefs.of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
+        supplies.extend(view.beliefs.outlines_of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
                 if location == view.me.location { return None; }
@@ -682,7 +682,7 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
         .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
     if let Some(prices) = fact_kind(content, FactName::VendorPrice) {
-        supplies.extend(view.beliefs.of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
+        supplies.extend(view.beliefs.outlines_of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
                 if location == view.me.location { return None; }
@@ -725,7 +725,7 @@ pub(super) fn raid_attendance<'a>(view: &'a AgentView<'_>, boss: BossId) -> Opti
 /// How far up the front the observer holds the way to be clear: the furthest boss they hold
 /// to have fallen. Each bars the way to the next, so every one before it has fallen too.
 fn clear_to(view: &AgentView<'_>, content: &Content) -> Option<(u8, bool, BossId)> {
-    view.beliefs.of_kind(fact_kind(content, FactName::BossFallen)?)
+    view.beliefs.outlines_of_kind(fact_kind(content, FactName::BossFallen)?)
         .filter(|held| held.value != 0 && held.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|held| content.bosses.get(usize::try_from(held.fact.a).ok()?).map(|boss| content.runtime.front_rank(boss))).max()
 }

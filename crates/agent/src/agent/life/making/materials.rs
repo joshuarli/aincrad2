@@ -32,7 +32,7 @@ fn practises(view:&AgentView<'_>,content:&Content,player:PlayerId,craft:SkillId,
         ||occupation_of(view,player).is_some_and(|career|content.careers[career.index()].slot==Some(craft))
 }
 fn refused_me(view:&AgentView<'_>,player:PlayerId)->bool {
-    view.relationships.with(player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal))
+    view.relationships.with(player).is_some_and(|edge|edge.memories.any_class(|class| class.refused_my_proposal))
 }
 fn friend(view:&AgentView<'_>,player:PlayerId)->bool {view.relationships.is_friend(player)}
 fn open(commitment:&CommitmentStatus)->bool {matches!(commitment.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)}
@@ -328,7 +328,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// The chests this person believes are still to be opened.
 fn known_chests<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=&'a a2_content::ChestDef>+'a {
     let kind=fact_kind(content,FactName::ChestUnopened).filter(|_|!content.chests.is_empty());
-    kind.into_iter().flat_map(move |kind|view.beliefs.of_kind(kind)).filter(move |held|held.value==1&&held.confidence.get()>=content.tuning.assumption_confidence).filter_map(|held|content.chests.get(held.fact.a as usize))
+    kind.into_iter().flat_map(move |kind|view.beliefs.outlines_of_kind(kind)).filter(move |held|held.value==1&&held.confidence.get()>=content.tuning.assumption_confidence).filter_map(|held|content.chests.get(held.fact.a as usize))
 }
 /// A chest known of and within the person's skill is walked to and opened.
 fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {

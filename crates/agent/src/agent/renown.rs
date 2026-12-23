@@ -10,7 +10,7 @@ pub(super) fn nature(view:&AgentView<'_>,content:&Content,name:TraitName)->bool 
 pub(super) fn bribe_value(view:&AgentView<'_>,content:&Content,amount:u32,purpose:&BribePurpose)->i32 {
     if nature(view,content,TraitName::Selfless)||nature(view,content,TraitName::Vain) {return -i32::from(content.tuning.proposal_threshold);}
     if let BribePurpose::FalseWitness {fact,value}=purpose {
-        if *value<0||view.beliefs.of(fact).is_some_and(|held|held.value==*value) {return -i32::from(content.tuning.proposal_threshold);}
+        if *value<0||view.beliefs.outline_of(fact).is_some_and(|held|held.value==*value) {return -i32::from(content.tuning.proposal_threshold);}
     }
     let victim=match purpose {BribePurpose::Silence {fact}|BribePurpose::FalseWitness {fact,..}=>Some(PlayerId(fact.a)),_=>None};
     let regard=victim.map_or(0,|person|a2_model::renown::held(content,person,&view.beliefs).standing.max(0));
@@ -55,7 +55,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
         for other in &view.here.players {
             if other.level>view.me.level {continue;}
             let defense=attacked.is_some_and(|kind|view.beliefs.of_subject(kind,view.me.id.0).any(|held|held.value>0&&held.fact.b==other.player.0&&held.learned==now(view)));
-            let vengeance=killed.is_some_and(|kind|view.beliefs.of_kind(kind).any(|held|held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend)));
+            let vengeance=killed.is_some_and(|kind|view.beliefs.outlines_of_kind(kind).any(|held|held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend)));
             let bounty=other.mark!=Mark::Clear&&view.here.crime.wanted.iter().any(|wanted|wanted.person==other.player&&wanted.bounty>0);
             let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=content.agent_scoring.vengeance_nerve_level {Some(AttackSituation::Vengeance)} else if evil&&!view.here.crime.attempted_today&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
             if let Some(situation)=situation {acts.push(Act::AttackPlayer {target:other.player,situation});return;}
@@ -76,7 +76,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
     }
     if view.me.mark==Mark::Clear&&content.locations[view.me.location.index()].kind==a2_content::LocationKind::Town {
         if let Some(kind)=content.runtime.fact(FactName::Deed) {
-            if let Some(held)=view.beliefs.of_kind(kind).find(|held|held.fact.a!=view.me.id.0&&held.value>0&&!view.here.crime.accused.contains(&held.fact)&&u16::try_from(held.fact.b).ok().is_some_and(|id|content.crime.accusation_deeds.contains(&DeedKindId(id)))&&!view.here.crime.postings.iter().any(|posting|posting.person.0==held.fact.a)) {
+            if let Some(held)=view.beliefs.outlines_of_kind(kind).find(|held|held.fact.a!=view.me.id.0&&held.value>0&&!view.here.crime.accused.contains(&held.fact)&&u16::try_from(held.fact.b).ok().is_some_and(|id|content.crime.accusation_deeds.contains(&DeedKindId(id)))&&!view.here.crime.postings.iter().any(|posting|posting.person.0==held.fact.a)) {
                 acts.push(Act::Accuse {person:PlayerId(held.fact.a),fact:held.fact});return;
             }
         }

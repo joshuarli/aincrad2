@@ -368,8 +368,8 @@ fn hall_keeps(view: &AgentView<'_>, content: &Content, kind: a2_protocol::GuildW
 fn meals_remembered(view: &AgentView<'_>, person: PlayerId) -> Vec<(bool, EventId)> {
     use a2_content::runtime::MemoryName;
     let Some(tie) = view.relationships.with(person) else { return Vec::new(); };
-    let mut meals: Vec<(bool, EventId)> = tie.memories.iter().filter_map(|memory| {
-        if memory.kind == MemoryName::HostedMe.name() { Some((true, memory.event)) } else if memory.kind == MemoryName::HostedMeal.name() { Some((false, memory.event)) } else { None }
+    let mut meals: Vec<(bool, EventId)> = tie.memories.events().filter_map(|(kind, event)| {
+        if kind == MemoryName::HostedMe.name() { Some((true, event)) } else if kind == MemoryName::HostedMeal.name() { Some((false, event)) } else { None }
     }).collect();
     meals.sort_by_key(|(_, event)| *event);
     meals
@@ -430,7 +430,7 @@ fn table_friend(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let curve = &content.curves[content.runtime.curve(a2_content::runtime::CurveName::FriendshipEligibility)?.index()].curve;
     if needed == 0 { return None; }
     let friend = view.here.players.iter().map(|seen| seen.player).filter(|&player| player != view.me.id).find(|&player| {
-        view.relationships.with(player).is_some_and(|tie| !tie.friend && !tie.dead && curve.eval(i32::from(tie.familiarity.get())) > 0 && !tie.memories.iter().any(|memory| memory.class.refused_my_proposal))
+        view.relationships.with(player).is_some_and(|tie| !tie.friend && !tie.dead && curve.eval(i32::from(tie.familiarity.get())) > 0 && !tie.memories.any_class(|class| class.refused_my_proposal))
             && meals_remembered(view, player).len() >= needed && crate::agent::social::can_propose(view, content, player, &a2_protocol::Proposal::Friend)
     })?;
     Some(Candidate { score: i32::from(content.crafting.cook_urgency), acts: vec![Act::Propose { to: friend, proposal: a2_protocol::Proposal::Friend, via: None }], action: None })

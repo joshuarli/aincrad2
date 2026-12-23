@@ -732,6 +732,10 @@ pub struct RuntimeRefs {
     remedy_recipe_ids: Option<Vec<RecipeId>>,
     /// Skill groups include every recipe in source order; live eligibility is not cached.
     recipes_by_skill: Option<Vec<Vec<RecipeId>>>,
+    /// Of `recipes_by_skill`, what no book teaches, so that whoever has the skill may follow it.
+    trade_by_skill: Option<Vec<Vec<RecipeId>>>,
+    /// Of `recipes_by_skill`, what a book teaches and is not bespoke, by how hard it is.
+    taught_by_difficulty: Option<Vec<Vec<(u16, RecipeId)>>>,
     /// Every book contributes to recipe membership, regardless of availability or retirement.
     book_recipe_ids: Option<Vec<RecipeId>>,
     /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
@@ -753,6 +757,8 @@ pub struct RuntimeRefs {
     recipe_steps: Option<Vec<u8>>,
     /// The items that have a poisonous look-alike, by item: a find's double a person may mistake for it.
     poisonous_lookalikes: Option<Vec<bool>>,
+    /// By item, whether it is got from the country and not made: `Content::gathered`.
+    gathered: Option<Vec<bool>>,
     /// The ingredient rows of each food group, by group, in source order: what a recipe asking
     /// for any of a group may draw on.
     ingredients_by_group: Option<Vec<Vec<a2_base::ids::ItemKindId>>>,
@@ -849,7 +855,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
+        recipes_by_skill: None, trade_by_skill: None, taught_by_difficulty: None, book_recipe_ids: None, dish_positions: None, mixed_to_order: None, mixed_to_order_table: 0, hazard_positions: None, material_positions: None, nerve_strain: None, recipe_steps: None, poisonous_lookalikes: None, gathered: None, ingredients_by_group: None, ingredient_table: 0, waters_by_bait: None, bait_table: 0, waters_by_place: None, game_by_place: None, quests_by_place: None, errands_by_place: None, place_tables: (0,0,0,0,0), plain_cooking_recipes: None, plain_fare_recipes: None, plain_fare: None, cheapest_pack_meal: None, cheapest_safe_bunk: 0,
         book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
@@ -929,6 +935,14 @@ impl RuntimeRefs {
             bytes += backing(groups.capacity(), core::mem::size_of::<Vec<RecipeId>>());
             for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         }
+        if let Some(groups)=&self.trade_by_skill {
+            bytes += backing(groups.capacity(), core::mem::size_of::<Vec<RecipeId>>());
+            for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
+        }
+        if let Some(groups)=&self.taught_by_difficulty {
+            bytes += backing(groups.capacity(), core::mem::size_of::<Vec<(u16, RecipeId)>>());
+            for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<(u16, RecipeId)>());}
+        }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(mixed)=&self.mixed_to_order {bytes += backing(mixed.capacity(), core::mem::size_of::<Option<RecipeId>>());}
@@ -936,7 +950,7 @@ impl RuntimeRefs {
         if let Some(positions)=&self.material_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
         if let Some(strain)=&self.nerve_strain {bytes += backing(strain.capacity(), core::mem::size_of::<(i64,i64)>());}
         if let Some(steps)=&self.recipe_steps {bytes += backing(steps.capacity(), core::mem::size_of::<u8>());}
-        if let Some(items)=&self.poisonous_lookalikes {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
+        for items in [&self.poisonous_lookalikes,&self.gathered].into_iter().flatten() {bytes += backing(items.capacity(), core::mem::size_of::<bool>());}
         if let Some(groups)=&self.ingredients_by_group {
             bytes += backing(groups.capacity(), core::mem::size_of::<Vec<a2_base::ids::ItemKindId>>());
             for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<a2_base::ids::ItemKindId>());}
@@ -1002,6 +1016,16 @@ impl RuntimeRefs {
     #[inline]
     pub fn recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
         self.recipes_by_skill.as_ref().expect("resolve content runtime before querying craft recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
+    }
+    /// Those of `recipes_for_skill` that no book teaches, ascending.
+    #[inline]
+    pub fn trade_recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
+        self.trade_by_skill.as_ref().expect("resolve content runtime before querying trade recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
+    }
+    /// Those of `recipes_for_skill` that a book teaches and that are not bespoke, with how hard each is, the easiest first.
+    #[inline]
+    pub fn taught_recipes_by_difficulty(&self,skill:SkillId)->&[(u16,RecipeId)] {
+        self.taught_by_difficulty.as_ref().expect("resolve content runtime before querying taught recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
     }
     /// Whether a book teaches `recipe`, if the pack has been resolved: `None` when it has not.
     #[inline]
@@ -1079,6 +1103,12 @@ impl RuntimeRefs {
     pub fn poisonous_lookalike(&self,item:ItemKindId,items:usize)->Option<bool> {
         let flags=self.poisonous_lookalikes.as_ref()?;
         (flags.len()==items).then(|| flags.get(item.index()).copied().unwrap_or(false))
+    }
+    /// Whether `item` is gathered, if the pack was resolved against `items` items: `None` when the table cannot say.
+    #[inline]
+    pub fn gathered(&self,item:ItemKindId,items:usize)->Option<bool> {
+        let flags=self.gathered.as_ref()?;
+        (flags.len()==items).then(|| flags.get(item.index()).copied()).flatten()
     }
     /// The ingredient rows of a food group in a resolved pack, in source order: `None` when
     /// the pack has not been resolved.
@@ -1253,9 +1283,14 @@ impl Content {
         }
         runtime.remedy_positions=Some(remedy_positions);
         runtime.remedy_recipe_ids=Some(remedy_recipe_ids);
-        runtime.recipes_by_skill=Some(recipes_by_skill);
         let mut book_recipe_ids:Vec<_>=self.books.iter().flat_map(|book|book.teaches.iter().copied()).collect();
         book_recipe_ids.sort();book_recipe_ids.dedup();
+        runtime.trade_by_skill=Some(recipes_by_skill.iter().map(|ids|ids.iter().copied().filter(|id|book_recipe_ids.binary_search(id).is_err()).collect()).collect());
+        runtime.taught_by_difficulty=Some(recipes_by_skill.iter().map(|ids|{
+            let mut taught:Vec<_>=ids.iter().filter(|id|book_recipe_ids.binary_search(id).is_ok()).map(|id|&self.recipes[id.index()]).filter(|recipe|!self.bespoke(recipe)).map(|recipe|(recipe.difficulty,recipe.id)).collect();
+            taught.sort_unstable();taught
+        }).collect());
+        runtime.recipes_by_skill=Some(recipes_by_skill);
         runtime.book_recipe_ids=Some(book_recipe_ids);
         let mut dish_positions=vec![None;self.items.len()];
         for (index,dish) in self.dishes.iter().enumerate() {
@@ -1341,6 +1376,7 @@ impl Content {
             }
         }
         runtime.poisonous_lookalikes=Some(poisonous_lookalikes);
+        runtime.gathered=Some(self.items.iter().map(|item|self.gathered_by_rows(item.id)).collect());
         let mut temperings=vec![None;usize::from(u8::MAX)+1];
         for (index,recipe) in self.recipes.iter().enumerate() {
             if let crate::Made::Tempering {plus,..}=recipe.makes&&temperings[usize::from(plus)].is_none() {temperings[usize::from(plus)]=Some(u16::try_from(index).map_err(|_|"recipe position exceeds its id width".to_owned())?);}

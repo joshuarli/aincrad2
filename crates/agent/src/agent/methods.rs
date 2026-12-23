@@ -684,7 +684,7 @@ pub(super) fn assumptions<'s>(view: &AgentView<'_>, content: &Content, steps: im
         _ => false,
     };
     let kinds = (0..content.facts.len()).map(|index| FactKindId(u16::try_from(index).expect("fact kinds fit their id"))).filter(assumed);
-    let mut relevant: Vec<_> = kinds.flat_map(|kind| view.beliefs.of_kind(kind)).filter(|b| {
+    let mut relevant: Vec<_> = kinds.flat_map(|kind| view.beliefs.outlines_of_kind(kind)).filter(|b| {
         if b.confidence.get() < content.tuning.assumption_confidence { return false; }
         let name = content.runtime.fact_name(b.fact.kind);
         (fighting_boss && name == Some(FactName::BossPattern))

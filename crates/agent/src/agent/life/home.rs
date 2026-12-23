@@ -187,7 +187,7 @@ fn bed(view:&Deliberation,content:&Content)->Option<Candidate> {
 fn to_a_dead_friends_door(view:&Deliberation,content:&Content)->Option<Candidate> {
     let holder=content.runtime.fact(FactName::DwellingHolder)?;
     let close=|player:PlayerId|view.relationships.with(player).is_some_and(|tie|tie.friend&&tie.affinity>=content.household.heir_affinity);
-    let (_,to,_)=view.beliefs.of_kind(holder).filter_map(|held|{
+    let (_,to,_)=view.beliefs.outlines_of_kind(holder).filter_map(|held|{
         let friend=PlayerId(u32::try_from(held.value).ok()?);
         let place=content.dwellings.get(usize::try_from(held.fact.a).ok()?)?.location;
         if place==view.me.location||!close(friend)||!known_dead(view,friend) {return None;}

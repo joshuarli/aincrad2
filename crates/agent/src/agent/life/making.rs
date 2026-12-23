@@ -204,8 +204,8 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
     };
     let without_craft = craft_proficiency(view, cooking).is_none()
         && !view.me.making.handed_down.iter().any(|handed| content.recipes.get(handed.recipe.index()).is_some_and(|recipe| recipe.craft == cooking));
-    let offered = if without_craft { content.runtime.plain_fare_recipes() } else { content.runtime.recipes_for_skill(cooking) };
-    offered.iter().map(|id| &content.recipes[id.index()]).filter(|recipe| recipe.batch_days == 0 && wanted(recipe) && can_follow(view, content, recipe))
+    let plain = without_craft.then(|| content.runtime.plain_fare_recipes().iter().map(|id| &content.recipes[id.index()])).into_iter().flatten();
+    plain.chain((!without_craft).then(|| a2_model::craft::followed_recipes(view, content, cooking)).into_iter().flatten()).filter(|recipe| recipe.batch_days == 0 && wanted(recipe) && can_follow(view, content, recipe))
         .filter_map(|recipe| {
             let fee = u64::from(station_here(view, recipe.station)?);
             let speed = i64::from(view.stat(content, a2_content::stats::Stat::Speed(recipe.craft), 1000).max(1));

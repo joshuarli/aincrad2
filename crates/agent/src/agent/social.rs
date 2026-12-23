@@ -191,8 +191,8 @@ pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId,
             && (matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
                 || matches!(commitment.state, CommitmentState::Refused | CommitmentState::Broken)
                     && commitment.window.as_ref().is_some_and(|window| now(view) < window.end)))
-        && !view.relationships.with(to).is_some_and(|relationship| relationship.memories.iter()
-            .filter(|memory| memory.class.refused_my_proposal && now(view) < memory.time.plus_minutes(u32::from(content.tuning.max_episode_minutes)))
+        && !view.relationships.with(to).is_some_and(|relationship| relationship.memories.of_class(|class| class.refused_my_proposal)
+            .filter(|memory| now(view) < memory.time.plus_minutes(u32::from(content.tuning.max_episode_minutes)))
             .any(|memory| {
                 // Once an exact refusal is evicted, its memory no longer identifies
                 // the terms. Pause contact for one authored episode from the reply;

@@ -10,7 +10,7 @@ use a2_content::{ConsiderationArgument, Content, ItemKind, StepDef, StepOperator
 use a2_protocol::*;
 use serde::{Deserialize, Serialize};
 use std::cell::OnceCell;
-use crate::view::{AgentView, MemoryView};
+use crate::view::AgentView;
 use a2_model::stock::{bill_short, bulk_price, deals_in_bulk, good_for, stock_needed, stock_spare, stock_to_part_with, stock_worth};
 
 mod routes;
@@ -133,6 +133,20 @@ pub struct DeliberationCache {
     pub(in crate::agent) safe_town: [OnceCell<Option<LocationId>>; 2],
     pub(in crate::agent) means: OnceCell<life::Means>,
     stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
+    /// For the career the person came with, and for the one a review may leave them in.
+    craft: [OnceCell<CraftAnswers>; 2],
+}
+
+/// What a decision works out about the person's craft, each once asked. Of the person's mind it rests on their career alone:
+/// all else a review can change leaves these as they are.
+struct CraftAnswers {
+    career: Option<CareerId>,
+    /// The next recipe worth making that only its stocks hold back.
+    fuel_recipe: OnceCell<Option<a2_base::ids::RecipeId>>,
+    /// The keys the craft would have them hold.
+    keys: OnceCell<Vec<(a2_base::ids::ItemKindId, u16)>>,
+    /// Whether the person has made things or parts to spare to offer.
+    wares: OnceCell<bool>,
 }
 
 enum CacheRef<'a> {
@@ -155,16 +169,10 @@ pub struct Deliberation<'a, 'v> {
     training_zone: OnceCell<Option<LocationId>>,
     /// By whether the safest zone was asked for.
     hunting_zone: [OnceCell<Option<LocationId>>; 2],
-    /// The next recipe worth making that only its stocks hold back, once asked.
-    fuel_recipe: OnceCell<Option<a2_base::ids::RecipeId>>,
-    /// The keys the person's craft would have them hold, once asked.
-    craft_keys: OnceCell<Vec<(a2_base::ids::ItemKindId, u16)>>,
     /// Whether a water the person knows has a line they could work with each bait asked about.
     workable_baits: std::cell::RefCell<Vec<(a2_base::ids::ItemKindId, bool)>>,
     /// The water most worth a bout of fishing, by whether the great fish is what is sought, once asked.
     fishing_waters: [OnceCell<Option<a2_base::ids::WaterId>>; 2],
-    /// Whether the person has made things or parts to spare to offer, once asked.
-    wares: OnceCell<bool>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
@@ -178,13 +186,13 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Owned(Box::default()),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], wares: OnceCell::new() }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()] }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     pub fn counted_cached(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>,cache:&'a DeliberationCache)->Self {
         Deliberation { observation, diagnostics, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), content, cache: CacheRef::Borrowed(cache),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()],
-            fuel_recipe: OnceCell::new(), craft_keys: OnceCell::new(), workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()], wares: OnceCell::new() }
+            workable_baits: std::cell::RefCell::new(Vec::new()), fishing_waters: [OnceCell::new(), OnceCell::new()] }
     }
     #[inline]
     pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
@@ -204,13 +212,18 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     fn known_locations(&self, content: &Content) -> &[LocationId] { self.same_pack(content); self.cache().known.get_or_init(|| known_location_list(self.observation, content)) }
     /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
     /// strain it reads are the deliberation's own and do not change while it lasts.
-    /// `craft::fuel_wanted`, reckoned once for the deliberation.
-    pub(crate) fn fuel_wanted(&self) -> Option<&'a a2_content::RecipeDef> {
-        self.fuel_recipe.get_or_init(|| craft::fuel_wanted(self.observation, self.content).map(|recipe| recipe.id)).map(|recipe| &self.content.recipes[recipe.index()])
+    fn craft(&self) -> &CraftAnswers {
+        let career = self.observation.mind.career;
+        self.cache().craft.iter().map(|slot| slot.get_or_init(|| CraftAnswers { career, fuel_recipe: OnceCell::new(), keys: OnceCell::new(), wares: OnceCell::new() }))
+            .find(|held| held.career == career).expect("a decision knows a person in one career and at most one other")
     }
-    /// `craft::craft_keys`, reckoned once for the deliberation.
+    /// `craft::fuel_wanted`, reckoned once for the decision.
+    pub(crate) fn fuel_wanted(&self) -> Option<&'a a2_content::RecipeDef> {
+        self.craft().fuel_recipe.get_or_init(|| craft::fuel_wanted(self.observation, self.content).map(|recipe| recipe.id)).map(|recipe| &self.content.recipes[recipe.index()])
+    }
+    /// `craft::craft_keys`, reckoned once for the decision.
     pub(crate) fn craft_keys(&self) -> &[(a2_base::ids::ItemKindId, u16)] {
-        self.craft_keys.get_or_init(|| craft::craft_keys(self.observation, self.content))
+        self.craft().keys.get_or_init(|| craft::craft_keys(self.observation, self.content))
     }
     /// Whether a known water has a line taking `bait` that the person could work, reckoned
     /// once for each bait the deliberation asks about.
@@ -224,8 +237,8 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn fishing_water(&self, named: bool, reckon: impl FnOnce() -> Option<a2_base::ids::WaterId>) -> Option<a2_base::ids::WaterId> {
         *self.fishing_waters[usize::from(named)].get_or_init(reckon)
     }
-    /// `craft::has_wares`, reckoned once for the deliberation.
-    pub(crate) fn has_wares(&self) -> bool { *self.wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
+    /// `craft::has_wares`, reckoned once for the decision.
+    pub(crate) fn has_wares(&self) -> bool { *self.craft().wares.get_or_init(|| craft::has_wares(self.observation, self.content)) }
     pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
         self.same_pack(content);
         let stats = &self.cache().stats;

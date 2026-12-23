@@ -470,7 +470,10 @@ impl World {
             // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),good:Good::Item {item}});}
         }
-        for (raw,home) in self.dwellings.iter().enumerate() {
+        let here=self.content.runtime.dwellings_at(at,self.content.dwellings.len());
+        let all=here.is_none().then(||0..self.dwellings.len()).into_iter().flatten();
+        for raw in all.chain(here.into_iter().flatten().map(|id|id.index())) {
+            let home=&self.dwellings[raw];
             if home.store.is_empty() {continue;}
             let definition=&self.content.dwellings[raw];if definition.location!=at {continue;}
             let open=self.content.household.tenure(definition.rung).is_some_and(|tenure|tenure.entry==a2_content::Entry::Open);

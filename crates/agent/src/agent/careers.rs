@@ -1,16 +1,11 @@
 //! Career reviews, goal lifecycles and causal reasons.
 use super::*;
 
-// This memory records a death during shared combat. News that a friend died
-// elsewhere does not establish that the actor witnessed the death.
-pub(super) fn witnessed_death(memory: &MemoryView<'_>) -> bool {
-    memory.class.witnessed_death
-}
-
 pub fn recent_career_shock(view: &AgentView<'_>) -> Option<EventId> {
     let recent = |time: SimTime| time.day() >= view.mind.last_review_day.unwrap_or(view.time.day) && time.day() <= view.time.day;
-    let witnessed = view.relationships.iter().flat_map(|relationship| relationship.memories.iter())
-        .filter(|memory| recent(memory.time) && (witnessed_death(memory) || memory.class.broken || memory.class.betrayal))
+    // `witnessed_death` is a death during shared combat. News that a friend died elsewhere does not establish that the actor witnessed it.
+    let witnessed = view.relationships.iter().flat_map(|relationship| relationship.memories.of_class(|class| class.witnessed_death || class.broken || class.betrayal))
+        .filter(|memory| recent(memory.time))
         .map(|memory| (memory.time, memory.event));
     let own = view.mind.recent_shock.iter().filter(|shock| recent(shock.time)).map(|shock| (shock.time, shock.event));
     witnessed.chain(own).max_by_key(|(time, event)| (*time, std::cmp::Reverse(*event))).map(|(_, event)| event)
@@ -18,7 +13,7 @@ pub fn recent_career_shock(view: &AgentView<'_>) -> Option<EventId> {
 
 /// How many places the person knows are there: those their map shows, and those they hold to exist on someone's word.
 pub(super) fn known_locations(view: &AgentView<'_>, content: &Content) -> i32 {
-    let told = fact_kind(content, FactName::LocationExists).map_or(0, |kind| view.beliefs.of_kind(kind).filter(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence).count());
+    let told = fact_kind(content, FactName::LocationExists).map_or(0, |kind| view.beliefs.outlines_of_kind(kind).filter(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence).count());
     i32::try_from(view.map.shown().count() + told).expect("bounded knowledge")
 }
 
@@ -163,7 +158,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
                         if i64::from(market.value) > i64::from(quote.buy_price) { return false; }
                     }
                     if let Some(kind) = fact_kind(content, FactName::VendorPrice) {
-                        for source in view.beliefs.of_kind(kind).filter(|b| b.fact.b == u32::from(quote.kind.0)) {
+                        for source in view.beliefs.outlines_of_kind(kind).filter(|b| b.fact.b == u32::from(quote.kind.0)) {
                             compared = true;
                             if source.value >= 0 && i64::from(quote.sell_price) > i64::from(source.value) { return false; }
                         }
@@ -172,14 +167,14 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
             }
             // Bulk bought by the unit elsewhere is worth carrying here if this town pays more for it.
             if let (Some(market), Some(kind)) = (&view.here.life.market, fact_kind(content, FactName::StockPrice)) {
-                for source in view.beliefs.of_kind(kind).filter(|belief| belief.fact.a != u32::from(view.me.location.0)) {
+                for source in view.beliefs.outlines_of_kind(kind).filter(|belief| belief.fact.a != u32::from(view.me.location.0)) {
                     let Some(paid) = usize::try_from(source.fact.b).ok().and_then(|stock| market.sell.get(stock)) else { continue; };
                     compared = true;
                     if source.value >= 0 && i64::from(*paid) > i64::from(source.value) { return false; }
                 }
             }
             if let Some(kind) = fact_kind(content, FactName::MarketPrice) {
-                for market in view.beliefs.of_kind(kind) {
+                for market in view.beliefs.outlines_of_kind(kind) {
                     let Ok(raw) = u16::try_from(market.fact.a) else { continue; };
                     let Some(item) = content.items.get(usize::from(raw)) else { continue; };
                     if item.kind != ItemKind::Material { continue; }

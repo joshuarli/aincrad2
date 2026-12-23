@@ -238,7 +238,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let plot=acts.iter().filter_map(|act|if let Act::Reply {message,accept:false}=act {view.inbox.iter().find(|held|held.id==*message)}else{None})
             .filter_map(|message|if let a2_protocol::MessageContent::Proposal(Proposal::GuildBacking {challenger,..})=message.content {Some(challenger)}else{None})
             .filter(|challenger|regard(view,leader)>regard(view,*challenger))
-            .filter_map(|challenger|view.beliefs.of(&a2_protocol::FactRef {kind,a:group.group.0,b:challenger.0}).filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)).min_by_key(|belief|belief.fact.b);
+            .filter_map(|challenger|view.beliefs.outline_of(&a2_protocol::FactRef {kind,a:group.group.0,b:challenger.0}).filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)).min_by_key(|belief|belief.fact.b);
         if let Some(plot)=plot {acts.push(Act::Tell {to:leader,facts:vec![a2_protocol::Assertion {cite_source:true,fact:plot.fact,value:None}],incidents:Vec::new(),via:None});return;}
     }
     if let Some(meeting)=guild.meeting.as_ref().filter(|meeting|now(view)<meeting.until) {

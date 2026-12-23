@@ -628,6 +628,12 @@ A simulated day is about 6.3 s of that. Hashing the world at the end is another 
   keep their hashes, and CPU is the same: medians 6.60 s against 6.76 on `spread` 20 for 2 days (6 pairs), 11.44 against 11.38
   on `front` 60 (3 pairs).
 
+  *Corrected 2026-12-23.* That figure was taken just after they were packed. In a running world the same midnight woke the beliefs and
+  incidents of every one of them again: strain fades for everyone, which asked how many beliefs they hold, and impressions are read afresh for
+  everyone. So the world held 102 MB for the rest of the day, and paid for packing them anew each night. Both now read without waking
+  (`Dormant::count`, `Dormant::peek`), and of 303 dead all 303 still sleep at the end of a day (`front` 60 for 3 days), so the 91.8 MB and
+  what follows hold from here on.
+
 - **Old mail and old parties, asleep.** Both are lists that only grow, and 1,000 people had 8.4 MB of messages and 4.3 MB of parties by
   day 60, nearly all of it finished with. They are now a `Ledger` (`a2_model::pages`): pages of 1,024 records, all but the last two packed
   when the day turns and opened for whoever asks. It is saved as the plain list it was. Two readers went over the whole of it every time
@@ -826,7 +832,7 @@ raids or deaths, written down first (`experiments/trust/results-20261222-raids.t
 
 | Domain | Clear on the reference | Same direction | False promotions | Verdict |
 |---|---:|---:|---:|---|
-| Mortality (deaths) | 6 | 5 | 0 | **Trusted** |
+| Mortality (deaths) | 6 | 5 | 0 | **Trusted**, but blind to `few-strangers` |
 | Raids (people at musters) | 3 | 3 | 0 | Not tested: too few changes move it |
 | Economy (money held) | 5 | 5 | 0 | **Trusted**, at the rule's edge |
 | Front | 6 | 6 | 0 | Still trusted |
@@ -846,6 +852,61 @@ percent less of the front, with raiders 2 percent up. A run took 23.2 s with res
 15 to 30 percent faster over 7 to 14 days of the checkpoint library, and further from the reference in every measure but friendships: levels fall to 368,
 deaths to 42, raiders to 122. Not worth it. A lived day from 06:00 to 06:00 in place of midnight to midnight, which the text above said and the code never did: 12 percent dearer, for the
 night that nobody has reason to live.
+
+### How far this can go (2026-12-23)
+
+Where the accelerated profile's time goes was asked by switching parts of it off, in throwaway builds of the tree this section lands with (E2, one
+core, reference pack, seconds of simulation, the lower of two, `time-from` over the checkpoint library: 2 days each, `front` 1; tests ran beside it, so to within a tenth):
+
+| | Reference | Accelerated | No lived days | Nobody behind the front but boss hunters decides | Nobody behind the front decides |
+|---|---:|---:|---:|---:|---:|
+| `town` 3, 7, 10 | 5.06 | 2.66 | 1.49 | 1.76 | 0.84 |
+| `spread` 20, 40 | 8.50 | 2.99 | 2.63 | 1.78 | 1.13 |
+| `front` 60 | 5.58 | 2.45 | 1.93 | 0.92 | 0.73 |
+| All | 19.13 | 8.10 (**0.42**) | 6.05 (0.32) | 4.47 (0.23) | **2.70 (0.14)** |
+
+(The third and fourth columns also have no lived days. 0.42 against the 0.46 above: the faster decisions of the next section help this profile more.)
+
+**S3's tenth is out of reach with the front lived in full.** Even with every wound, promise, journey and boss hunt behind the front left alone, 0.14
+remains: the front's own people, their fights, and what follows from any act. Each step toward it takes away something people do: a quarter
+of what is left is the lived days, a fifth is those with a reason of their own to act, a fifth is the hunt for the boss.
+
+**Tried and dropped: thinking once on a lived day.** Deciding once and settling the rest of the day, as the profile did before towns were settled, makes
+accelerated runs four times faster (18.4 to 4.5 s over the library, 4 days each, `spread` 20 for 2). That is a tenth of the reference, and it is a different world. On the
+four tuning worlds, mean of three near-equal arms, against the reference:
+
+| | Reference | Accelerated | Thinking once |
+|---|---:|---:|---:|
+| Days left when floors fell | 8.8 | 9.1 (+3%) | 6.4 (−28%) |
+| Raiders at musters | 133 | 129 (−3%) | 110 (−17%) |
+| Deaths | 49 | 47 (−5%) | 20 (−60%) |
+| Promises kept, whole run | 23,309 | 19,491 (−16%) | 17,203 (−26%) |
+| Friendships | 569 | 494 (−13%) | 450 (−21%) |
+| Levels gained | 437 | 396 (−9%) | 257 (−41%) |
+
+## Reading less for each decision (2026-12-23)
+
+Profiled with frame pointers on `spread` 40 and `front` 60 and on fresh worlds of 300 people with 10 and with 100 floors. The same people for the
+same 8 days took 2.2 times the CPU with 100 floors, though none of them had left the first, because every decision went over all the pack holds. Nothing here changes a result:
+the next days of `town` 3, 7 and 10, `spread` 20 and 40 and `front` 60 and the runs below keep their hashes.
+
+- **Recipes.** A craft has 687 to 1,874 recipes in a hundred floors and books teach most of them. A maker now goes over what they know and
+  what no book teaches (4 to 888) in place of the craft, and what a decision works out about their craft is shared by its review, its offers and its choice.
+- **Beliefs and memories.** Choosing where to go or what to buy unpacked the evidence behind every belief it looked at and never read it. It now
+  reads outlines. Whether a tie holds a refusal or a betrayal no longer looks up when each memory happened.
+- **Commitments.** Inviting someone to share a home and the fall of a boss each decoded every promise ever made, to find those still open, which are held apart.
+- **Places.** Which bosses are plainly fallen and what can be stolen here went over every road and home there is; now those of the place.
+- **Decompressing** keeps one decompressor for the thread. Making one took about as long as a small page.
+
+| Reference, E2, `iteration` musl | `593c9bd3c` | After | |
+|---|---:|---:|---:|
+| Instructions, 100 people, 100 floors, days 3 to 5, seed 3 (`fc4625a596efb40d`) | 13.8 G | 10.7 G | −22% |
+| Seconds of simulation, `spread` 40 for 2 days, median of 4 | 4.98 | 4.47 | −10% |
+| Seconds of simulation, `front` 60 for a day, median of 3 | 5.85 | 5.18 | −11% |
+| CPU, `run`, 200 people, 100 floors, 8 days, seed 3, median of 4 | 19.7 s | 18.1 s | −8% |
+
+The host's speed moved by a quarter between runs, so the instructions, counted by `valgrind --tool=cachegrind`, are the surer figure. What is left is flat: on
+`spread` 40 no function has 3 percent of the simulation to itself.
 
 ## The copy routine, qualified on its own (2026-12-22)
 

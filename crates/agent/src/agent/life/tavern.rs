@@ -65,7 +65,7 @@ fn keep_the_night(view: &Deliberation, content: &Content, kept: &KeptTavern) -> 
 /// broken word. Most evenings first, at most `tab-patrons`, ascending as the act asks.
 fn credit_list(view: &Deliberation, content: &Content, kept: &KeptTavern) -> Vec<PlayerId> {
     let physics = content.world_physics;
-    let trusted = |patron: PlayerId| view.relationships.with(patron).is_some_and(|tie| tie.trust >= 0 && tie.reliability[3] >= 0 && !tie.memories.iter().any(|memory| memory.class.broken || memory.class.betrayal));
+    let trusted = |patron: PlayerId| view.relationships.with(patron).is_some_and(|tie| tie.trust >= 0 && tie.reliability[3] >= 0 && !tie.memories.any_class(|class| class.broken || class.betrayal));
     let mut let_run: Vec<PlayerId> = kept.regulars.iter().filter(|regular| regular.evenings >= physics.tavern_regular_evenings && !known_dead(view, regular.patron) && trusted(regular.patron))
         .take(usize::from(physics.tab_patrons)).map(|regular| regular.patron).collect();
     let_run.sort_unstable();

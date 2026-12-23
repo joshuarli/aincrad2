@@ -71,7 +71,7 @@ pub struct Dormant<T> {
     asleep: Option<Box<Asleep>>,
 }
 #[derive(Clone)]
-struct Asleep { packed: Page, unpacked: usize }
+struct Asleep { packed: Page, unpacked: usize, items: usize }
 
 const DORMANT_COMPRESSION_LEVEL: i32 = 3;
 /// Shorter than this, packing costs about what it saves.
@@ -84,7 +84,7 @@ impl<T: Serialize + DeserializeOwned> Dormant<T> {
             let raw = postcard::to_allocvec(open).expect("state serializes");
             if raw.len() < WORTH_PACKING { return; }
             let packed = zstd::bulk::compress(&raw, DORMANT_COMPRESSION_LEVEL).expect("state compresses");
-            self.asleep = Some(Box::new(Asleep { packed: Page::new(packed, pages), unpacked: raw.len() }));
+            self.asleep = Some(Box::new(Asleep { packed: Page::new(packed, pages), unpacked: raw.len(), items: leading_varint(&raw) }));
         }
         self.open.take();
     }
@@ -94,15 +94,37 @@ impl<T: Serialize + DeserializeOwned> Dormant<T> {
     /// It, if it is awake.
     pub fn awake(&self) -> Option<&T> { self.open.get() }
     /// It, unpacked for this reader alone if it sleeps.
-    fn peek(&self) -> Read<'_, T> { self.open.get().map_or_else(|| Read::Unpacked(self.unpack()), Read::Open) }
+    pub fn peek(&self) -> Read<'_, T> { self.open.get().map_or_else(|| Read::Unpacked(self.unpack()), Read::Open) }
     fn unpack(&self) -> T {
         let asleep = self.asleep.as_ref().expect("what is not open is packed");
-        let raw = zstd::bulk::decompress(&asleep.packed.bytes(), asleep.unpacked).expect("packed state unpacks");
+        let raw = unzip(&asleep.packed.bytes(), asleep.unpacked);
         postcard::from_bytes(&raw).expect("packed state decodes")
     }
     pub fn into_inner(mut self) -> T { self.open.take().unwrap_or_else(|| self.unpack()) }
 }
-enum Read<'a, T> { Open(&'a T), Unpacked(T) }
+/// What a [`Dormant`] holds, as one reader has it.
+pub enum Read<'a, T> { Open(&'a T), Unpacked(T) }
+impl<T> Deref for Read<'_, T> {
+    type Target = T;
+    fn deref(&self) -> &T { match self { Read::Open(open) => open, Read::Unpacked(open) => open } }
+}
+impl<X: Serialize + DeserializeOwned> Dormant<Vec<X>> {
+    /// How many it holds, without waking it.
+    pub fn count(&self) -> usize { self.open.get().map_or_else(|| self.asleep.as_ref().expect("what is not open is packed").items, Vec::len) }
+}
+/// The number a postcard encoding opens with, which for a list is how many it holds.
+fn leading_varint(raw: &[u8]) -> usize {
+    raw.iter().take(10).scan(false, |ended, byte| (!std::mem::replace(ended, byte & 0x80 == 0)).then_some(usize::from(byte & 0x7f)))
+        .enumerate().fold(0, |sum, (at, bits)| sum | bits.checked_shl(7 * u32::try_from(at).expect("ten bytes")).unwrap_or(0))
+}
+/// Unpacks what was compressed from `size` bytes, with one decompressor kept for the thread: making one costs about as much as a small page.
+///
+/// # Panics
+/// When the bytes are not a whole compressed page of at most that size.
+pub fn unzip(bytes: &[u8], size: usize) -> Vec<u8> {
+    thread_local! { static UNZIP: std::cell::RefCell<zstd::bulk::Decompressor<'static>> = std::cell::RefCell::new(zstd::bulk::Decompressor::new().expect("a decompressor is made")); }
+    UNZIP.with_borrow_mut(|unzip| unzip.decompress(bytes, size)).expect("a packed page unpacks")
+}
 impl<T> From<T> for Dormant<T> { fn from(value: T) -> Self { Self { open: OnceLock::from(value), asleep: None } } }
 impl<T: Default> Default for Dormant<T> { fn default() -> Self { T::default().into() } }
 impl<T: Serialize + DeserializeOwned> Deref for Dormant<T> {
@@ -136,7 +158,7 @@ impl<T: Serialize + DeserializeOwned + std::fmt::Debug> std::fmt::Debug for Dorm
 impl<T: Serialize + DeserializeOwned> Serialize for Dormant<T> {
     /// One asleep stays asleep: a world is saved and hashed without waking anybody.
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        match self.peek() { Read::Open(open) => open.serialize(serializer), Read::Unpacked(open) => open.serialize(serializer) }
+        self.peek().serialize(serializer)
     }
 }
 impl<'de, T: Deserialize<'de>> Deserialize<'de> for Dormant<T> {
@@ -212,10 +234,7 @@ impl<T: Serialize + DeserializeOwned> Serialize for Ledger<T> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut list = serializer.serialize_seq(Some(self.len))?;
         for page in &self.pages {
-            match page.peek() {
-                Read::Open(held) => for record in held { list.serialize_element(record)?; },
-                Read::Unpacked(held) => for record in &held { list.serialize_element(record)?; },
-            }
+            for record in page.peek().iter() { list.serialize_element(record)?; }
         }
         list.end()
     }

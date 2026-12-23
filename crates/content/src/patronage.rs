@@ -30,7 +30,8 @@ impl Content {
     /// Whether an ingredient is gathered rather than bought: a fish, something foraged or
     /// found in the countryside, game, or something grown. Only what is gathered can be asked
     /// of a gatherer before it exists, since only a gatherer can go and get it.
-    pub fn gathered(&self, item: ItemKindId) -> bool {
+    pub fn gathered(&self, item: ItemKindId) -> bool { self.runtime.gathered(item, self.items.len()).unwrap_or_else(|| self.gathered_by_rows(item)) }
+    pub(crate) fn gathered_by_rows(&self, item: ItemKindId) -> bool {
         self.fish.iter().any(|fish| fish.item == item)
             || self.ingredients.iter().any(|raw| raw.item == item && matches!(raw.from, Origin::Forage(_) | Origin::Find(_) | Origin::Game(_) | Origin::Garden))
             || self.countryside.finds.iter().any(|find| find.item == item)

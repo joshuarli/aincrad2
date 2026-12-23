@@ -426,7 +426,7 @@ impl World {
     }
     pub(crate) fn finish(&mut self,reason:EndReason) {
         if self.ended.is_some(){return;}
-        let invitations:Vec<_>=self.standing.commitments.iter().filter(|invitation|crate::relationships::romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)).map(|invitation|(invitation.created_by,invitation.id)).collect();
+        let invitations:Vec<_>=self.standing.commitments.live_records().filter(|invitation|crate::relationships::romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)).map(|invitation|(invitation.created_by,invitation.id)).collect();
         for (player,id) in invitations {self.interrupt_romantic(player,id);}
         let outstanding:Vec<_>=self.standing.commitments.iter().filter_map(|commitment| {
             let phase=commitment.phase.clone();
@@ -1112,7 +1112,9 @@ mod rest_tests {
         assert!(crate::memory::state_allocation_bound(&world)<held);
         assert_eq!(world.hash(),hash);
         assert!(world.players[0].beliefs.is_asleep(),"neither the count nor the hash wakes them");
-        assert_eq!((world.players[0].beliefs[63].key.a,world.hash()),(63,hash));
+        world.nerve_changed(PlayerId(0),0,None);world.read_impressions(PlayerId(0));
+        assert!(world.players[0].beliefs.is_asleep(),"nor does what every day asks of everyone");
+        assert_eq!((world.players[0].beliefs.count(),world.players[0].beliefs[63].key.a,world.hash()),(64,63,hash));
     }
 }
 

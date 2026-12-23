@@ -848,7 +848,7 @@ impl World {
         if state.tenants.contains(&to) {return Err(Failure::InvalidParams);}
         if state.tenants.len()+state.bequests.len()>=usize::from(def.beds) {return Err(Failure::TargetUnavailable);}
         let proposal=Proposal::Tenancy {dwelling};
-        if self.standing.commitments.iter().any(|held|held.created_by==from&&held.recipient==to&&held.proposal==proposal&&matches!(held.phase,CPhase::Proposed|CPhase::Open)) {return Err(Failure::InvalidParams);}
+        if self.standing.commitments.live_records().any(|held|held.created_by==from&&held.recipient==to&&held.proposal==proposal&&matches!(held.phase,CPhase::Proposed|CPhase::Open)) {return Err(Failure::InvalidParams);}
         let window=Window {start:self.time,end:self.time.plus_minutes(u32::from(self.content.tuning.max_episode_minutes))};
         if window.end<=self.time {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));

@@ -38,7 +38,7 @@ impl SealedSegment {
         let compressed = self.compressed.bytes();
         let size = zstd::decompressed_size(&compressed).expect("a sealed segment records its decompressed size");
         let size = usize::try_from(size).expect("a sealed segment's decompressed size fits in memory");
-        let raw = zstd::bulk::decompress(&compressed, size).expect("a sealed segment decompresses");
+        let raw = crate::pages::unzip(&compressed, size);
         let events: Vec<ChronicleEvent> = postcard::from_bytes(&raw).expect("a sealed segment decodes");
         assert_eq!(events.len(), self.events, "a sealed segment holds what was sealed");
         events

@@ -38,26 +38,43 @@ pub fn next_tempering<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<
     content.tempering(plus)
 }
 
+/// The recipes of a craft that the person knows or that no book teaches, ascending. A craft has
+/// hundreds of recipes in a pack of a hundred floors and most are taught by books, so this goes
+/// over what the person knows and what everyone may follow, never over the craft.
+pub fn followed_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content, craft: SkillId) -> impl Iterator<Item = &'a RecipeDef> + use<'a, 'v> {
+    let trade = content.runtime.trade_recipes_for_skill(craft);
+    let mut trade = trade.iter().copied().peekable();
+    let mut known = view.me.making.recipes.iter().copied().filter(move |id| content.recipes.get(id.index()).is_some_and(|recipe| recipe.craft == craft)).peekable();
+    std::iter::from_fn(move || {
+        let next = match (trade.peek(), known.peek()) { (Some(a), Some(b)) => *a.min(b), (Some(id), None) | (None, Some(id)) => *id, (None, None) => return None };
+        trade.next_if_eq(&next);
+        while known.next_if_eq(&next).is_some() {}
+        Some(&content.recipes[next.index()])
+    })
+}
+
 /// The recipes of the person's career's craft that they could follow for practice or for
-/// the stall: the ones they know, and with `untaught` the ones nobody taught them that
-/// their hand is far enough over to work out.
-pub fn craft_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content, untaught: bool) -> impl Iterator<Item = &'a RecipeDef> + use<'a, 'v> {
-    let craft = own_craft(view, content);
-    let proficiency = craft.and_then(|craft| craft_proficiency(view, craft));
-    let known = &view.me.making.recipes;
-    let (recipes,taught):(&[RecipeId],&[RecipeId])=match (craft,proficiency) {(Some(craft),Some(_))=>(content.runtime.recipes_for_skill(craft),content.runtime.book_taught_recipes()),_=>(&[],&[])};
-    recipes.iter().map(move |id|&content.recipes[id.index()]).filter(move |recipe| !content.bespoke(recipe))
-        .filter(move |recipe| {
-            let follows = known.binary_search(&recipe.id).is_ok() || taught.binary_search(&recipe.id).is_err();
-            if untaught { !follows && i32::from(proficiency.unwrap_or(0)) >= i32::from(recipe.difficulty) + i32::from(content.crafting.work_out_margin) } else { follows }
-        })
+/// the stall: the ones they know and the craft's own trade, but none that is bespoke.
+pub fn craft_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content) -> impl Iterator<Item = &'a RecipeDef> + use<'a, 'v> {
+    own_craft(view, content).filter(|craft| craft_proficiency(view, *craft).is_some()).into_iter()
+        .flat_map(move |craft| followed_recipes(view, content, craft)).filter(move |recipe| !content.bespoke(recipe))
+}
+
+/// The recipes of their career's craft that nobody taught the person and that their hand is
+/// far enough over to work out, and how many others nobody taught them.
+pub fn recipes_to_work_out<'a>(view: &AgentView<'_>, content: &'a Content) -> (Vec<&'a RecipeDef>, u32) {
+    let Some((craft, proficiency)) = own_craft(view, content).and_then(|craft| craft_proficiency(view, craft).map(|proficiency| (craft, proficiency))) else { return (Vec::new(), 0); };
+    let taught = content.runtime.taught_recipes_by_difficulty(craft);
+    let within = taught.partition_point(|(difficulty, _)| i32::from(proficiency) >= i32::from(*difficulty) + i32::from(content.crafting.work_out_margin));
+    let unknown = |(_, id): &&(u16, RecipeId)| view.me.making.recipes.binary_search(id).is_err();
+    (taught[..within].iter().filter(unknown).map(|(_, id)| &content.recipes[id.index()]).collect(), u32::try_from(taught[within..].iter().filter(unknown).count()).expect("recipe count fits"))
 }
 
 /// The units of each stock a maker lays by for their craft: a stall's worth of the
 /// piece that burns most of it, among the recipes they follow for their career's craft.
 pub fn craft_stocks(view: &AgentView<'_>, content: &Content) -> [u32; 5] {
     let mut most = [0u32; 5];
-    for recipe in craft_recipes(view, content, false) {
+    for recipe in craft_recipes(view, content) {
         let mut asked = [0u32; 5];
         for &(stock, amount) in &recipe.fuel { asked[stock.index()] += u32::from(amount); }
         for stock in 0..5 { most[stock] = most[stock].max(asked[stock]); }
@@ -112,6 +129,14 @@ mod tests {
         let craft=content.careers[view.mind.career?.index()].slot?;
         content.recipes.iter().any(|recipe|recipe.craft==craft).then_some(craft)
     }
+    fn asked_recipes(view:&AgentView<'_>,content:&Content,untaught:bool)->Vec<RecipeId> {
+        if !untaught {return craft_recipes(view,content).map(|recipe|recipe.id).collect();}
+        let (able,past)=recipes_to_work_out(view,content);
+        let others=own_craft(view,content).filter(|craft|craft_proficiency(view,*craft).is_some()).map_or(0,|craft|content.recipes.iter()
+            .filter(|recipe|recipe.craft==craft&&!content.bespoke(recipe)&&!content.trade_recipe(recipe)&&!view.me.making.recipes.contains(&recipe.id)).count());
+        assert_eq!(able.len()+usize::try_from(past).unwrap(),others,"every recipe nobody taught them is counted once");
+        let mut ids:Vec<_>=able.into_iter().map(|recipe|recipe.id).collect();ids.sort();ids
+    }
     fn scan_recipes(view:&AgentView<'_>,content:&Content,untaught:bool)->Vec<RecipeId> {
         let craft=scan_own_craft(view,content);let proficiency=craft.and_then(|craft|craft_proficiency(view,craft));
         content.recipes.iter().filter(|recipe|proficiency.is_some()&&Some(recipe.craft)==craft&&!content.bespoke(recipe)).filter(|recipe|{
@@ -127,7 +152,7 @@ mod tests {
         let mut observed=observed();
         for career in [None,Some(CareerId(0))] {
             observed.mind.career=career;let view=AgentView::from_observation(&observed);
-            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).count(),0);}
+            assert_eq!((craft_recipes(&view,&content).count(),recipes_to_work_out(&view,&content)),(0,(Vec::new(),0)));
             assert_eq!(craft_stocks(&view,&content),[0;5]);
         }
     }
@@ -139,13 +164,13 @@ mod tests {
         observed.me.skills.push(SkillStatus {slot:0,skill:SkillId(0),proficiency:Permille::ONE});
         for known in [Vec::new(),vec![RecipeId(2)],vec![RecipeId(2),RecipeId(5)]] {
             observed.me.making.recipes=known;let view=AgentView::from_observation(&observed);
-            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).map(|recipe|recipe.id).collect::<Vec<_>>(),scan_recipes(&view,&content,untaught));}
+            for untaught in [false,true] {assert_eq!(asked_recipes(&view,&content,untaught),scan_recipes(&view,&content,untaught));}
         }
         content.books[0].teaches=vec![RecipeId(6),RecipeId(2),RecipeId(0),RecipeId(2)];
         content.resolve_runtime().unwrap();observed.me.making.recipes=vec![RecipeId(2)];
         let view=AgentView::from_observation(&observed);
-        assert_eq!(craft_recipes(&view,&content,false).map(|recipe|recipe.id).collect::<Vec<_>>(),[RecipeId(2),RecipeId(5)]);
-        assert_eq!(craft_recipes(&view,&content,true).map(|recipe|recipe.id).collect::<Vec<_>>(),[RecipeId(0),RecipeId(6)]);
+        assert_eq!(asked_recipes(&view,&content,false),[RecipeId(2),RecipeId(5)]);
+        assert_eq!(asked_recipes(&view,&content,true),[RecipeId(0),RecipeId(6)]);
     }
 
     #[test]
@@ -161,7 +186,7 @@ mod tests {
                             content.crafting.work_out_margin=margin;content.crafting.stock_pieces=pieces;
                             let view=AgentView::from_observation(&observed);
                             assert_eq!(own_craft(&view,&content),scan_own_craft(&view,&content));
-                            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).map(|recipe|recipe.id).collect::<Vec<_>>(),scan_recipes(&view,&content,untaught));}
+                            for untaught in [false,true] {assert_eq!(asked_recipes(&view,&content,untaught),scan_recipes(&view,&content,untaught));}
                             let mut most=[0u32;5];
                             for id in scan_recipes(&view,&content,false) {let mut asked=[0u32;5];for &(stock,amount) in &content.recipes[id.index()].fuel {asked[stock.index()]+=u32::from(amount);}for stock in 0..5 {most[stock]=most[stock].max(asked[stock]);}}
                             assert_eq!(craft_stocks(&view,&content),most.map(|value|value*u32::from(pieces)));

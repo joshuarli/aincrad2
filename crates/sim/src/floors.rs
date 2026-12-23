@@ -66,7 +66,11 @@ impl World {
         let hub=self.content.locations[location.index()].safe.then(||self.content.runtime.floor_hub(self.content.runtime.floor_of(location))).flatten();
         let touches=|edge:&EdgeDef,place:LocationId|edge.from==place||edge.to==place;
         let plain=|edge:&EdgeDef|touches(edge,location)||edge.minutes==0&&hub.is_some_and(|hub|touches(edge,hub));
-        for edge in self.content.edges.iter().filter(|edge|plain(edge)&&!self.content.is_retired(edge.id)&&self.edge_open(edge)) {
+        // The ways of this place and of its floor's hub, which may name one twice: what is seen is made unique below.
+        let known=|place:LocationId|self.content.runtime.edges_at(place,self.content.edges.len());
+        let near=match (known(location),hub.map(known)) {(Some(here),None)=>Some((here,&[][..])),(Some(here),Some(Some(hub)))=>Some((here,hub)),_=>None};
+        let all=near.is_none().then(||self.content.edges.iter()).into_iter().flatten();
+        for edge in all.chain(near.into_iter().flat_map(|(here,hub)|here.iter().chain(hub)).map(|id|&self.content.edges[id.index()])).filter(|edge|plain(edge)&&!self.content.is_retired(edge.id)&&self.edge_open(edge)) {
             match edge.opens {
                 Opens::Always=>{},
                 Opens::Fallen(boss)=>seen.push(boss),
@@ -83,7 +87,7 @@ impl World {
     pub(crate) fn boss_fell(&mut self,boss:BossId,by:PlayerId) {
         self.bosses[boss.index()].fallen=Some((self.time,by));self.bosses[boss.index()].engaged_by=None;
         self.unschedule(|event|matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
-        let calls:Vec<CommitmentId>=self.standing.commitments.iter().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
+        let calls:Vec<CommitmentId>=self.standing.commitments.live_records().filter(|c|matches!(c.proposal,Proposal::RaidSignup {boss:called} if called==boss)&&matches!(c.phase,CPhase::Proposed|CPhase::Open)).map(|c|c.id).collect();
         for id in calls {
             if self.standing.commitments.get(id.index()).expect("commitment ID is valid").phase==CPhase::Proposed {let commitment=self.standing.commitments.get_mut(id.index()).expect("proposed commitment remains mutable");commitment.phase=CPhase::Expired;for duty in &mut commitment.obligations {duty.status=OStatus::Void;}continue;}
             for index in 0..self.standing.commitments.get(id.index()).expect("commitment ID is valid").obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}

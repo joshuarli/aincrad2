@@ -20,12 +20,16 @@ impl Shortfall {
     pub(crate) fn stock(&self) -> Option<(Stock, u32)> { Stock::ALL.iter().map(|stock| (*stock, self.fuel[stock.index()])).find(|(_, short)| *short > 0) }
 }
 
-pub(crate) fn shortfall(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Shortfall {
-    let mut short = Shortfall::default();
+/// The units of each stock the person lacks for a recipe.
+fn fuel_short(view: &AgentView<'_>, recipe: &RecipeDef) -> [u32; 5] {
     // Two lines of one stock are owed together.
     let mut asked = [0u32; 5];
     for &(stock, amount) in &recipe.fuel { asked[stock.index()] += u32::from(amount); }
-    for stock in Stock::ALL { short.fuel[stock.index()] = asked[stock.index()].saturating_sub(u32::from(view.me.making.stocks[stock.index()])); }
+    std::array::from_fn(|stock| asked[stock].saturating_sub(u32::from(view.me.making.stocks[stock])))
+}
+
+pub(crate) fn shortfall(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> Shortfall {
+    let mut short = Shortfall { fuel: fuel_short(view, recipe), other: 0 };
     for part in Part::ALL {
         let asked = recipe.parts.iter().filter(|(needed, _)| needed == part).map(|(_, qty)| u32::from(*qty)).sum::<u32>() + u32::from(*part == Part::Cask && recipe.brings_cask());
         short.other += asked.saturating_sub(u32::from(view.me.making.parts[part.index()]));
@@ -163,15 +167,7 @@ fn choose_recipe_counted<'a>(view: &Deliberation, content: &'a Content, here: bo
     let Some(craft)=own_craft(view,content) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
     let Some(proficiency)=craft_proficiency(view,craft) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
     note(Stage::MakingPractitioner,Ok(()));
-    let knowledge:[std::cell::Cell<u32>;4]=[const {std::cell::Cell::new(0)};4];
-    let taught=content.runtime.book_taught_recipes();
-    let best = |untaught: bool| content.runtime.recipes_for_skill(craft).iter().map(|id|&content.recipes[id.index()]).filter(|recipe|!content.bespoke(recipe))
-        .filter(|recipe| {
-            let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||taught.binary_search(&recipe.id).is_err();
-            if untaught&&follows {return false;}
-            let allowed=if untaught {i32::from(proficiency)>=i32::from(recipe.difficulty)+i32::from(content.crafting.work_out_margin)}else{follows};
-            if diagnostics.is_some() {let cell=&knowledge[usize::from(untaught)*2+usize::from(!allowed)];cell.set(cell.get().checked_add(1).expect("recipe knowledge count overflow"));}allowed
-        })
+    let best = |able: &mut dyn Iterator<Item = &'a RecipeDef>| able
         .filter(|recipe| {let refusal=stock_room_refusal(view,content,recipe);note(Stage::MakingStockRoom,refusal.map_or(Ok(()),Err));refusal.is_none()})
         .filter(|recipe| {
             let refusal=if here&&station_here(view,recipe.station).is_none() {Some(R::StationUnavailable)}else if !affords_station(view,content,recipe,0) {Some(R::InsufficientCol)}else{None};
@@ -183,10 +179,14 @@ fn choose_recipe_counted<'a>(view: &Deliberation, content: &'a Content, here: bo
             let worth = match recipe.makes { Made::Item(kind) => shop_worth(content, kind), Made::Part(_) | Made::Tempering { .. } => 0 };
             (within, recipe.tier >= ItemRarity::Rare, worth, recipe.difficulty, std::cmp::Reverse(recipe.id))
         });
-    let selected=best(false).or_else(||best(true));
+    let mut followed=0u32;
+    let selected=best(&mut craft_recipes(view,content).inspect(|_|followed+=1));
+    let others=u32::try_from(content.runtime.taught_recipes_by_difficulty(craft).len()+content.runtime.trade_recipes_for_skill(craft).iter().filter(|id|!content.bespoke(&content.recipes[id.index()])).count()).expect("recipe count fits")-followed;
+    let mut worked_out=(0,0);
+    let selected=selected.or_else(||{let (able,past)=a2_model::craft::recipes_to_work_out(view,content);worked_out=(u32::try_from(able.len()).expect("recipe count fits"),past);best(&mut able.into_iter())});
     if let Some(counts)=diagnostics {
-        counts.note_amount(Stage::MakingRecipe,None,Ok(()),knowledge[0].get());counts.note_amount(Stage::MakingRecipe,None,Err(R::UnknownRecipe),knowledge[1].get());
-        counts.note_amount(Stage::MakingExperiment,None,Ok(()),knowledge[2].get());counts.note_amount(Stage::MakingExperiment,None,Err(R::MissingSkill),knowledge[3].get());
+        counts.note_amount(Stage::MakingRecipe,None,Ok(()),followed);counts.note_amount(Stage::MakingRecipe,None,Err(R::UnknownRecipe),others);
+        counts.note_amount(Stage::MakingExperiment,None,Ok(()),worked_out.0);counts.note_amount(Stage::MakingExperiment,None,Err(R::MissingSkill),worked_out.1);
     }
     selected
 }
@@ -247,7 +247,7 @@ pub(crate) fn practised_skill(view: &AgentView<'_>, content: &Content) -> Option
 /// How many of a part the person's own craft would have them hold: the most any recipe
 /// they know for it asks for at once.
 pub(crate) fn parts_needed(view: &AgentView<'_>, content: &Content, part: Part) -> u32 {
-    craft_recipes(view, content, false).map(|recipe| recipe.parts.iter().filter(|(asked, _)| *asked == part).map(|(_, qty)| u32::from(*qty)).sum::<u32>() + u32::from(part == Part::Cask && recipe.brings_cask())).max().unwrap_or(0)
+    craft_recipes(view, content).map(|recipe| recipe.parts.iter().filter(|(asked, _)| *asked == part).map(|(_, qty)| u32::from(*qty)).sum::<u32>() + u32::from(part == Part::Cask && recipe.brings_cask())).max().unwrap_or(0)
 }
 
 /// Whether anything the pack's recipes of a craft make asks for a part.
@@ -307,7 +307,7 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
 
 /// Whether someone is believed to hold a home: the town says so of whoever holds a named place.
 fn householder(view: &AgentView<'_>, content: &Content, player: PlayerId) -> bool {
-    fact_kind(content, FactName::DwellingHolder).is_some_and(|kind| view.beliefs.of_kind(kind).any(|held| u32::try_from(held.value).ok() == Some(player.0) && held.confidence.get() >= content.tuning.assumption_confidence))
+    fact_kind(content, FactName::DwellingHolder).is_some_and(|kind| view.beliefs.outlines_of_kind(kind).any(|held| u32::try_from(held.value).ok() == Some(player.0) && held.confidence.get() >= content.tuning.assumption_confidence))
 }
 
 /// What one of a part is worth: what the cheapest way of making one costs.
@@ -377,21 +377,28 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
             Some((mul_div(i64::from(price), 1000, i64::from(each)), minutes, location, kind, u16::try_from(wanted).unwrap_or(u16::MAX)))
         };
         let here = view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price));
-        let known = prices.into_iter().flat_map(|kind| view.beliefs.of_kind(kind)).filter(|held| held.confidence.get() >= content.tuning.assumption_confidence).filter_map(|held| {
+        let known = prices.into_iter().flat_map(|kind| view.beliefs.outlines_of_kind(kind)).filter(|held| held.confidence.get() >= content.tuning.assumption_confidence).filter_map(|held| {
             let location = LocationId(u16::try_from(held.fact.a).ok()?);
             if location == view.me.location { return None; }
             candidate(location, ItemKindId(u16::try_from(held.fact.b).ok()?), u32::try_from(held.value).ok()?)
         });
         here.chain(known).min().map(|(_, _, location, kind, qty)| (location, kind, qty))
     };
-    let mut wanted: Vec<_> = craft_recipes(view, content, false).filter(|recipe| worth_making(view, content, recipe))
-        .filter(|recipe| station_town(view, content, recipe.station).is_some())
+    // Whether a station can be come by, asked once for each kind of station.
+    let stations = std::cell::RefCell::new(Vec::<(Station, bool)>::new());
+    let mut wanted: Vec<_> = craft_recipes(view, content).filter(|recipe| worth_making(view, content, recipe))
+        .filter(|recipe| {
+            if let Some((_, found)) = stations.borrow().iter().find(|(station, _)| *station == recipe.station) { return *found; }
+            let found = station_town(view, content, recipe.station).is_some();
+            stations.borrow_mut().push((recipe.station, found));
+            found
+        })
         .filter_map(|recipe| {
-            let short = shortfall(view, content, recipe);
             let parts = Part::ALL.iter().any(|&part| u32::from(view.me.making.parts[part.index()]) < recipe.parts.iter().filter(|(asked, _)| *asked == part).map(|(_, qty)| u32::from(*qty)).sum::<u32>() + u32::from(part == Part::Cask && recipe.brings_cask()));
             let keys = recipe.keys.iter().any(|&(key, qty)| carried(view, key) < u32::from(qty));
             if parts || keys { return None; }
-            first_lack(view, content, recipe).map(|lack| ((short.total(), recipe.id), lack))
+            let lack = first_lack(view, content, recipe)?;
+            Some(((shortfall(view, content, recipe).total(), recipe.id), lack))
         }).collect();
     wanted.sort_by_key(|(order, _)| *order);
     wanted.into_iter().find_map(|(_, lack)| source(lack))
@@ -400,7 +407,7 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
 /// The piece a maker would lay fuel in for: of the recipes they follow for their
 /// career's craft that are worth making and lack nothing but fuel, the one nearest to hand.
 pub(crate) fn fuel_wanted<'a>(view: &AgentView<'_>, content: &'a Content) -> Option<&'a RecipeDef> {
-    craft_recipes(view, content, false).filter(|recipe| worth_making(view, content, recipe))
+    craft_recipes(view, content).filter(|recipe| fuel_short(view, recipe) != [0; 5] && worth_making(view, content, recipe))
         .filter_map(|recipe| { let short = shortfall(view, content, recipe); (short.other == 0 && short.total() > 0).then_some((short.total(), recipe)) })
         .min_by_key(|(short, recipe)| (*short, recipe.id)).map(|(_, recipe)| recipe)
 }
@@ -410,7 +417,7 @@ pub(crate) fn fuel_wanted<'a>(view: &AgentView<'_>, content: &'a Content) -> Opt
 /// A key that goes into a dish as its main ingredient is one of them.
 pub(crate) fn craft_keys(view: &AgentView<'_>, content: &Content) -> Vec<(ItemKindId, u16)> {
     let mut keys = Vec::<(ItemKindId, u16)>::new();
-    for recipe in craft_recipes(view, content, false).filter(|recipe| worth_making(view, content, recipe)) {
+    for recipe in craft_recipes(view, content).filter(|recipe| worth_making(view, content, recipe)) {
         let cooked = recipe.ingredients.iter().filter_map(|&(need, qty)| match need { IngredientNeed::Item(kind) if content.items[kind.index()].kind == ItemKind::Key => Some((kind, qty)), _ => None });
         for (key, qty) in recipe.keys.iter().copied().chain(cooked) {
             match keys.iter_mut().find(|(known, _)| *known == key) { Some((_, most)) => *most = (*most).max(qty), None => keys.push((key, qty)) }
@@ -434,7 +441,7 @@ pub(crate) fn wanted_materials(view: &crate::agent::Deliberation, content: &Cont
 pub(crate) fn craft_keeps(view: &AgentView<'_>, content: &Content, kind: ItemKindId) -> bool {
     let stock = content.material(kind).map(|def| def.stock);
     let group = content.food_group(kind);
-    craft_recipes(view, content, false).any(|recipe| recipe.keys.iter().any(|(key, _)| *key == kind) || stock.is_some_and(|stock| recipe.fuel.iter().any(|(asked, _)| *asked == stock))
+    craft_recipes(view, content).any(|recipe| recipe.keys.iter().any(|(key, _)| *key == kind) || stock.is_some_and(|stock| recipe.fuel.iter().any(|(asked, _)| *asked == stock))
         || recipe.ingredients.iter().any(|(need, _)| match need { IngredientNeed::Item(asked) => *asked == kind, IngredientNeed::AnyOf(asked) => group == Some(*asked) }))
 }
 
@@ -623,12 +630,12 @@ fn scan_choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, he
     #[test]
     fn career_recipes_and_stock_needs_require_the_craft_to_be_slotted() {
         let (mut content,mut actor,blade)=smithy();
-        assert_eq!(craft_recipes(&subjective(&actor,&mut content),&content,false).map(|recipe|recipe.id).collect::<Vec<_>>(),[blade]);
+        assert_eq!(craft_recipes(&subjective(&actor,&mut content),&content).map(|recipe|recipe.id).collect::<Vec<_>>(),[blade]);
         assert_eq!(a2_model::craft::craft_stocks(&subjective(&actor,&mut content),&content)[Stock::Hide.index()],4);
         actor.me.skills.retain(|skill|skill.skill!=SkillId(1));
         for career in [Some(CareerId(1)),Some(CareerId(0)),None] {
             actor.mind.career=career;
-            for untaught in [false,true] {assert_eq!(craft_recipes(&subjective(&actor,&mut content),&content,untaught).count(),0);}
+            let view=subjective(&actor,&mut content);assert_eq!((craft_recipes(&view,&content).count(),a2_model::craft::recipes_to_work_out(&view,&content)),(0,(Vec::new(),0)));
             assert_eq!(a2_model::craft::craft_stocks(&subjective(&actor,&mut content),&content),[0;5]);
         }
     }

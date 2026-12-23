@@ -106,7 +106,7 @@ fn wanted(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16)> 
     let cooking = content.runtime.skill(SkillName::Cooking)?;
     let on_shelf = |kind: ItemKindId| view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|stock| stock.kind == kind && stock.buy_price > 0));
     let held = |kind: ItemKindId| view.me.larder.pantry.iter().filter(|held| held.kind == kind).map(|held| u32::from(held.qty)).sum::<u32>();
-    content.runtime.recipes_for_skill(cooking).iter().map(|id| &content.recipes[id.index()])
+    a2_model::craft::followed_recipes(view, content, cooking)
         .filter(|recipe| recipe.batch_days == 0 && matches!(recipe.makes, Made::Item(dish) if content.cooked_dish(dish)) && can_follow(view, content, recipe) && station_here(view, recipe.station).is_some())
         .filter_map(|recipe| {
             let mut short = None;
@@ -145,7 +145,7 @@ fn ask(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let each = mul_div(i64::from(graded_worth(content, kind, a2_content::making::PLAIN)), i64::from(rules.want_markup), 1000).max(1);
     let price = u32::try_from(each * i64::from(qty)).ok()?;
     if price > super::means(view, content).spare() { return None; }
-    let refused = |player: PlayerId| view.relationships.with(player).is_some_and(|edge| edge.memories.iter().any(|memory| memory.class.refused_my_proposal));
+    let refused = |player: PlayerId| view.relationships.with(player).is_some_and(|edge| edge.memories.any_class(|class| class.refused_my_proposal));
     let start = SimTime(now(view).0 + u32::from(rules.want_days) * a2_base::time::MINUTES_PER_DAY);
     let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Col { amount: price }] }, want: Bundle { goods: vec![Good::Graded { kind, grade: 1, qty }] },
         at: counter.at, window: Window { start, end: start.plus_minutes(u32::from(content.tuning.max_episode_minutes)) } };

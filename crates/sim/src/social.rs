@@ -379,7 +379,7 @@ impl CommitmentChunk {
         records
     }
     fn decode(&self)->Vec<Commitment> {
-        let bytes=zstd::bulk::decompress(&self.encoded.bytes(),self.decoded_bytes).expect("commitment page decompresses");
+        let bytes=crate::pages::unzip(&self.encoded.bytes(),self.decoded_bytes);
         assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");
         let records:Vec<Commitment>=postcard::from_bytes(&bytes).expect("commitment chunk decodes");
         assert_eq!(records.len(),usize::from(self.records),"commitment page keeps its record count");records
@@ -492,7 +492,7 @@ impl World {
     /// Keep protected facts; evict the rest by news, confidence, age and key.
     pub(crate) fn trim_beliefs(&mut self,id:PlayerId) {
         let limit=self.belief_limit(id);
-        if self.players[id.index()].beliefs.len()<=limit {return;}
+        if self.players[id.index()].beliefs.count()<=limit {return;}
         let fame_before=self.held_fame(id);
         while self.players[id.index()].beliefs.len()>limit {
             let player=&self.players[id.index()];

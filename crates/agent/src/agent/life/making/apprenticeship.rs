@@ -59,7 +59,7 @@ fn take_apprentice(view:&Deliberation,content:&Content,offered:&mut Vec<Candidat
         .max_by_key(|(skill,held)|(*held,std::cmp::Reverse(*skill))) else {return;};
     let below=i32::from(mine.saturating_sub(scoring.master_lead));
     let known=|player:PlayerId|belief(view,content,FactName::PlayerSkill,player.0,u32::from(skill.0)).map(|held|held.value);
-    let refused=|player:PlayerId|view.relationships.with(player).is_some_and(|edge|edge.memories.iter().any(|memory|memory.class.refused_my_proposal));
+    let refused=|player:PlayerId|view.relationships.with(player).is_some_and(|edge|edge.memories.any_class(|class| class.refused_my_proposal));
     let offering=|player:PlayerId|view.inbox.iter().any(|message|message.from==player&&matches!(message.content,a2_protocol::MessageContent::Proposal(Proposal::Apprenticeship {..})));
     let fits=|player:PlayerId|match known(player) {Some(held)=>held<=below,None=>view.relationships.with(player).is_some()};
     let Some(pupil)=view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused(*player)&&!offering(*player)&&fits(*player))

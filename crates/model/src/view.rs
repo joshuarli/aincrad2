@@ -416,9 +416,29 @@ impl<'a> Memories<'a> {
         let (owned, borrowed) = match self.source { MemoryProjection::Owned(memories) => (memories, &[][..]), MemoryProjection::Borrowed { memories, .. } => (&[][..], memories) };
         owned.iter().map(|memory| memory.weight).chain(borrowed.iter().map(|memory| memory.magnitude))
     }
-    pub fn iter(self) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + ExactSizeIterator + 'a {
-        let length = match self.source { MemoryProjection::Owned(memories) => memories.len(), MemoryProjection::Borrowed { memories, .. } => memories.len() };
-        (0..length).map(move |index| match self.source {
+    fn class(self, index: usize) -> a2_content::runtime::MemoryClass {
+        match self.source {
+            MemoryProjection::Owned(memories) => a2_content::runtime::MemoryClass::from_name(&memories[index].kind),
+            MemoryProjection::Borrowed { memories, content, .. } => content.runtime.memory_class(memories[index].kind),
+        }
+    }
+    fn len(self) -> usize { match self.source { MemoryProjection::Owned(memories) => memories.len(), MemoryProjection::Borrowed { memories, .. } => memories.len() } }
+    /// Whether any memory is of a class `keep` takes. It reads no event.
+    pub fn any_class(self, keep: impl Fn(a2_content::runtime::MemoryClass) -> bool) -> bool { (0..self.len()).any(|index| keep(self.class(index))) }
+    /// The name of each memory's kind and its event, in the order of `iter`, without reading the event.
+    pub fn events(self) -> impl Iterator<Item = (&'a str, EventId)> + 'a {
+        (0..self.len()).map(move |index| match self.source {
+            MemoryProjection::Owned(memories) => (memories[index].kind.as_str(), memories[index].event),
+            MemoryProjection::Borrowed { memories, content, .. } => (content.memory_kinds[memories[index].kind.index()].name.as_str(), memories[index].event),
+        })
+    }
+    /// Those of `iter` whose class `keep` takes. Only their events are read.
+    pub fn of_class(self, keep: impl Fn(a2_content::runtime::MemoryClass) -> bool + 'a) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + 'a {
+        (0..self.len()).filter(move |&index| keep(self.class(index))).map(move |index| self.get(index))
+    }
+    pub fn iter(self) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + ExactSizeIterator + 'a { (0..self.len()).map(move |index| self.get(index)) }
+    fn get(self, index: usize) -> MemoryView<'a> {
+        match self.source {
             MemoryProjection::Owned(memories) => {
                 let memory = &memories[index];
                 MemoryView {class:a2_content::runtime::MemoryClass::from_name(&memory.kind), kind: &memory.kind, event: memory.event, time: memory.time, weight: memory.weight, text: &memory.text }
@@ -428,7 +448,7 @@ impl<'a> Memories<'a> {
                 let kind = content.memory_kinds[memory.kind.index()].name.as_str();
                 MemoryView {class:content.runtime.memory_class(memory.kind), kind, event: memory.event, time: chronicle.get(memory.event.index()).expect("relationship memory references a recorded event").time, weight: memory.magnitude, text: kind }
             }
-        })
+        }
     }
 }
 
