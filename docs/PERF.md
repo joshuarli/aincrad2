@@ -814,12 +814,33 @@ harm came out clearly good. Its own bias is not small: 16 percent fewer promises
 percent fewer friendships and 7 percent less of the front, raiders equal. So it compares changes and does not state what a world is like. Effects also come out
 smaller than they are, about half on friendships and levels.
 
-This replaces the older verdict for grown worlds. Promises were trusted on young ones under the form before; money, careers and that
+This replaces the older verdict for grown worlds. Promises were trusted on young ones under the form before; careers and that
 corpus have not been judged again under this one. The accelerated arms took 23.7 s a world with restoring and measuring, against 43.3
 for the controls, timed beside other work and so only roughly.
 
 `diagnose-from --measure` also unpacks a history of up to a million events once instead of some twenty times: such a run, 8 days of a
 500-person world grown to day 20, takes 16.4 s of CPU in place of 19.3 and 402 MB in place of 326, with every metric the same.
+
+**Raids and deaths, asked again.** The same profile, twelve unseen worlds (seeds 401 to 412, else as above) and ten changes chosen for moving
+raids or deaths, written down first (`experiments/trust/results-20261222-raids.tsv`, worldlab of `7d80e50d8`, E2, judged once):
+
+| Domain | Clear on the reference | Same direction | False promotions | Verdict |
+|---|---:|---:|---:|---|
+| Mortality (deaths) | 6 | 5 | 0 | **Trusted** |
+| Raids (people at musters) | 3 | 3 | 0 | Not tested: too few changes move it |
+| Economy (money held) | 5 | 5 | 0 | **Trusted**, at the rule's edge |
+| Front | 6 | 6 | 0 | Still trusted |
+| Progression | 7 | 7 | 0 | Still trusted |
+| Society | 3 | 3 | 0 | Too few to add or take away |
+| Commitments | 6 | 6 | 0 | Passed here, failed above |
+
+Raiders who do not wait to be ready cost 18.1 ± 4.1 deaths of 47 on the reference and 17.1 ± 2.3 here, 19.6 ± 6.6 raiders of 125 and
+27.2 ± 7.1, and 5.8 ± 1.8 days of front and 5.2 ± 1.6. The one death effect it does not see is `few-strangers` (−6.1 ± 5.6 against
+0.1 ± 3.9). On raids every clear effect is found, in both corpora, but there are only three kinds of change behind them, so turnout stays without a
+verdict, and it leans: `loners`, `sleepless` and `hunts-tire` read 7 to 10 raiders lower here than on the reference, `loners` clearly so where the
+reference shows nothing. Promises stay untrusted. Passing once was not written down as enough to undo a failure, and the two corpora share changes. In level the
+profile has 12 percent fewer deaths, 24 percent less money, 16 percent fewer promises kept, 14 percent fewer levels, 12 percent fewer friendships and 8
+percent less of the front, with raiders 2 percent up. A run took 23.2 s with restoring and measuring against 37.2 s, beside other work.
 
 **Tried and dropped.** One lived day in seven again, now that promises are cheap: no faster over those 8 days (24.7 against 24.5 s a run), though
 15 to 30 percent faster over 7 to 14 days of the checkpoint library, and further from the reference in every measure but friendships: levels fall to 368,

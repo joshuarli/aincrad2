@@ -87,3 +87,7 @@ one on seeds 11 to 14 or came near it: raiders who do not wait to be ready (`hal
 domains are printed too, and count as a second look at what was judged on seeds 301 to 308: one that fails here is no longer trusted, whatever it was there.
 
 `scripts/trust-late.sh OUT 401..412 --changes experiments/trust/interventions-raids.tsv` runs it.
+
+**Results.** `results-20261222-raids.tsv`: judged once, read in [PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). Deaths and money are
+trusted, raiders still have too few clear effects (three), and nothing trusted before failed. Promises passed here and failed on seeds 301 to 308, and stay
+untrusted: this page did not say beforehand that a pass undoes a failure. Seeds 401 to 412 are spent.
