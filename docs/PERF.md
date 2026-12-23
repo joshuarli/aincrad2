@@ -667,6 +667,11 @@ result:
 
 Beliefs decide it: nothing else brings 10,000 people under 300 MiB while they are held as they are.
 
+**The living's beliefs hold no unread block (2026-12-23).** `front` 60, 697 living people run a day on: 157,246 beliefs in lists with room for 169,726, 43,632 ties, 86,303
+memories, 170,286 presumed facts with no spare room. All the room to spare is worth 1.0 MB of 81. Every kind of belief is gone through by some decision, so packing one means unpacking it
+again the same day; 30 percent are over 14 days old, and packing those without cost would save 2.5 MB. A smaller `Belief` (64 bytes) saves 8 a belief at the price of a second allocation
+for those that hold more evidence. None is worth its complexity while the whole must fall by half.
+
 **Reading a screen's results.** The full screen's metrics go over the chronicle some twenty times, and a run holds its old
 events sealed, so each pass decoded them again: 43 percent of the reading. A chronicle of at most 524,288 events is now
 opened once for them; a longer one is still read a stretch at a time. `batch --screen --profile production`, 500 people, 10

@@ -85,6 +85,8 @@ For bounded source-based checks, use the [tiered gate planner](VERIFICATION-GATE
 It never falls back to `make quick`, `make test` or `make ci`. Run those Make targets
 directly when you intend the full manual checks.
 
+- Use `make mechanisms` to see whether recruitment, raid assembly, trade, healing and a late floor's guild still work, each timed,
+  and `make microcosm` for the standard small society; its hash says whether a change left the world as it was.
 - Use `make quick` for core edits. It runs `make check` and the exact tests in
   `QUICK_TESTS` for scheduler ordering, input validation, replay, subjective
   decisions, combat, XP, guilds, conservation, content and experiment results.

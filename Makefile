@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 BENCH_ARGS ?=
 
 # A static musl target requires Cargo to build proc macros separately for the host.
-ifneq ($(filter check lint lint-floats lint-banned quick test ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
+ifneq ($(filter check lint lint-floats lint-banned quick mechanisms microcosm test ci determinism probe exercise release content battle-content battle-check run history refs checkpoints,$(MAKECMDGOALS)),)
 MUSL_HOST := $(shell rustc -vV | awk '/^host: .*linux-musl$$/{print $$2}')
 ifneq ($(MUSL_HOST),)
 export CARGO_BUILD_TARGET ?= $(MUSL_HOST)
@@ -20,7 +20,7 @@ endif
 endif
 ITERATION_BIN = $(or $(CARGO_TARGET_DIR),target)$(if $(CARGO_BUILD_TARGET),/$(CARGO_BUILD_TARGET))/iteration
 
-.PHONY: help setup check lint lint-floats lint-banned test quick \
+.PHONY: help setup check lint lint-floats lint-banned test quick mechanisms microcosm \
         content battle-content battle-check determinism release run history probe exercise refs checkpoints ci clean clean-runs clean-incremental
 .PHONY: bench bench-list bench-check bench-plan bench-edit
 
@@ -85,6 +85,35 @@ quick: check ## Run focused simulation, replay and measurement tests
 		-- --exact --format pretty $(QUICK_TESTS) | \
 		awk -v tests="$(QUICK_TESTS)" '{print} $$1 == "test" && $$3 == "..." && $$4 == "ok" {passed[$$2]++} \
 			END {n=split(tests, names); for (i=1; i<=n; i++) if (passed[names[i]] != 1) {print "expected one pass for " names[i]; failed=1} exit failed}'
+
+# The standard R0 set (docs/roadmap.md, Rungs): one line a mechanism, each a world of a few people that starts where it matters.
+MECHANISMS := \
+	recruitment_tests::the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode \
+	recruitment_tests::explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs \
+	storylet::tests::party_recruitment_remains_available_to_a_leader_with_room \
+	social::tests::raid_forms_only_from_accepted_present_attendees_after_grace \
+	social::tests::raid_diagnostics_distinguish_small_calls_absent_attendees_and_a_successful_successor \
+	social::tests::a_leader_tells_those_present_and_a_raider_tells_the_leader_what_the_leader_lacks \
+	social::tests::exchanges_conserve_money_and_finish_exactly_once_across_amounts \
+	social::tests::paid_knowledge_sales_count_transactions_not_gifts_assets_or_failed_attempts_and_reset_by_week \
+	life::larder::table_tests::economy_shipped_quotes_pay_cooks_without_an_instant_resale_loop \
+	life::apothecary::tests::tuning_trace_distinguishes_instant_care_and_delivered_healing \
+	life::medicine::tests::a_dying_medic_finishes_treatment_before_the_condition \
+	tests::synthetic_late::synthetic_late_societies \
+	tests::synthetic_late::synthetic_late_reserves
+
+mechanisms: ## R0: recruitment, raid assembly, trade, healing and a guild on floors 45 to 95, each timed
+	cargo build --locked --profile iteration -p a2-cardinal
+	rm -rf target/late.a2
+	"$(ITERATION_BIN)/a2-cardinal" release build content --out target/late.a2 --players 12 --floors 100
+	A2_RELEASE_FIXTURE="$(CURDIR)/target/late.a2" cargo test --locked --profile iteration-test --all-features --lib --bin worldlab \
+		-p a2-sim -p a2-worldlab -- --exact --include-ignored --test-threads 1 -Z unstable-options --report-time $(MECHANISMS) | \
+		awk -v tests="$(MECHANISMS)" '$$1 == "test" {print} $$1 == "test" && $$3 == "..." && $$4 == "ok" {passed[$$2]++} \
+			END {n=split(tests, names); for (i=1; i<=n; i++) if (passed[names[i]] != 1) {print "expected one pass for " names[i]; failed=1} exit failed}'
+
+microcosm: ## R1: the standard small society, 500 people on 10 floors for 15 days, one worker (PROFILE=reference SEED=1)
+	cargo build --locked --profile iteration -p a2-worldlab
+	time A2_WORKERS=1 "$(ITERATION_BIN)/worldlab" run --profile $(or $(PROFILE),reference) --players 500 --floors 10 --day-cap 15 --seed $(SEED)
 
 probe: ## Fast three-seed, 60-day campaign smoke
 	cargo build --profile iteration -p a2-worldlab
