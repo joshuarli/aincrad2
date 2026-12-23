@@ -1125,7 +1125,7 @@ fn run(options:&RunOptions)->Result<MeasuredRun> {
 fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
     let mut load=std::time::Duration::ZERO;
     let release=timed(&mut load,||load_input(options))?;
-    let mut run=run_with_release_progress(options,&release,progress)?;
+    let mut run=run_on(options,RunPacks::of(&release),move |root,world|storage::create_release(root,&release,world),progress)?;
     run.stages.load=load;
     Ok(run)
 }
@@ -1150,17 +1150,31 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     run_with_release_progress(options,&release,progress)
 }
 fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRelease,progress:bool)->Result<MeasuredRun> {
-    let packs=release.packs();let content=packs.content();let story=packs.story();
-    let battle=packs.battle();
+    run_on(options,RunPacks::of(release),|root,world|storage::create_release(root,release,world),progress)
+}
+/// What a world runs on. A release also holds the packs' bytes and the codex, which a run has no use for once they are stored.
+struct RunPacks {content:Arc<Content>,battle:Arc<a2_battle::BattlePack>,story:Arc<a2_story::StoryPack>,telling:Arc<a2_content::telling::TellingPack>}
+impl RunPacks {
+    fn of(release:&a2_release::LoadedRelease)->Self {
+        let packs=release.packs();
+        Self {content:Arc::clone(packs.content()),battle:Arc::clone(packs.battle()),story:Arc::clone(packs.story()),telling:Arc::clone(packs.telling())}
+    }
+}
+/// `store` puts the release beside a saved run before its first day; whatever it owns is let go of there.
+fn run_on(options:&RunOptions,packs:RunPacks,store:impl FnOnce(&std::path::Path,&World)->Result<()>,progress:bool)->Result<MeasuredRun> {
+    let RunPacks {content,battle,story,telling}=&packs;
     let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>,Stages)> {
     let mut stages=Stages::default();
     let setup_started=Instant::now();
-    let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
+    let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(telling));
     match options.chronicle {
         a2_sim::world::ChronicleKeeping::Whole=>{}
         a2_sim::world::ChronicleKeeping::Seal {days}=>world.seal_chronicle_older_than(days)?,
     }
-    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;storage::page_history(root,&mut world)?;weekly::Writer::resume(root,&world)})).transpose()?;
+    let mut weekly=match &options.output {
+        Some(root)=>Some(unmeasured(|| {store(root,&world)?;storage::page_history(root,&mut world)?;weekly::Writer::resume(root,&world)})?),
+        None=>{unmeasured(||drop(store));None}
+    };
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     let mut floors_written:Vec<storage::FloorMeta>=Vec::new();

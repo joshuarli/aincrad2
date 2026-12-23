@@ -979,6 +979,14 @@ The six library worlds keep their next day's hashes.
 **Tried and dropped: a nap between acts.** Putting everyone's beliefs, ties, incidents and maps to sleep every hour, or every four, takes 120 MB of 830 off at the end of a
 day and makes a production day 100 or 50 percent slower, since within the hour most are met, watched or asked again.
 
+**What a run holds beside its world.** `run` and `world` kept the whole release to their last day: the bytes of every pack, 23 MB, and the codex read from them, some 15.
+Neither is used once the release is stored beside the run, so both are now let go of there. 1,000 people, 100 floors, production, seed 9, saved, sampled every four seconds
+through five days: 138 to 272 MB before and 124 to 184 after, with the same final snapshot.
+
+**A tight host can ask the allocator for less.** `MIMALLOC_ALLOW_THP=0 MIMALLOC_PURGE_DELAY=0` in the environment takes the same run from 162–257 MB to 104–162, and a day
+of 10,000 people down by some 80. It costs CPU: `front` 60 went from 4.07 to 4.22 s and the 10,000 from 39.9 to 43.5 s, on a host whose own spread was as wide. Not a default.
+Asking the allocator once, after the packs are compiled, would do most of it for nothing, but the call is `unsafe` and the workspace forbids that.
+
 **Running, not just restored.** The 81 MB of 1,000 people on day 60 is what the state holds as restored. After one day of running it is **85 MB**; before
 `f46189c70` the beliefs of the dead were unpacked again every night, so more of that saving was lost than this.
 
