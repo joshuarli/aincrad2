@@ -317,6 +317,8 @@ const PERSONAS:&[Persona]=&[
 ];
 #[derive(Default)]
 struct Habits {goal:usize,tended:u32,seen:SimTime,idle:usize,
+    /// How often in a row every goal came to nothing at once, and the hours still to let pass before trying them again.
+    fruitless:u32,rests:u32,waited:bool,
     /// Whether the last thing begun was an expedition.
     out:bool,asked:u32,
     /// What they did for the guild today, so nothing is asked twice a day.
@@ -332,7 +334,10 @@ impl Persona {
             let domain=domains[draw(0,domains.len())];let held:Vec<_>=open.iter().filter(|offer|offer.domain==domain).collect();
             return held[draw(1,held.len())].intent.clone();
         }
-        habits.idle=if decision.at==habits.seen {habits.idle+1} else {0};habits.seen=decision.at;
+        habits.idle=if decision.at==habits.seen {habits.idle+1} else {0};
+        // Time that a goal took and not a wait: there is something to do again.
+        if habits.idle==0&&!habits.waited {habits.fruitless=0;}
+        habits.seen=decision.at;habits.waited=false;
         if view.battle.is_some() {return open.first().expect("a fight offers a move").intent.clone();}
         if let Some(set)=find(self.risk.offer()) {return set;}
         if let Stop::Proposal {message}=&decision.why {
@@ -360,7 +365,9 @@ impl Persona {
             if let Some(tend)=order.iter().find_map(|key|find(key)) {return tend;}
         }
         habits.tended=0;
-        if habits.idle>self.goals.len()+1 {if let Some(wait)=find("wait") {return wait;}}
+        // Nothing they want can be had: let an hour pass, and twice as many each time it is still so, up to eight.
+        if habits.idle>self.goals.len()+1 {habits.rests=1<<habits.fruitless.min(3);habits.fruitless+=1;}
+        if habits.rests>0&&let Some(wait)=find("wait") {habits.rests-=1;habits.waited=true;return wait;}
         let led=view.me.party.as_ref().is_some_and(|party|party.leader!=view.me.id);
         if led&&self.company&&!matches!(decision.why,Stop::PartyOver) {if let Some(follow)=find("follow") {return follow;}}
         if led&&!self.company {if let Some(leave)=find("leave-party") {return leave;}}
