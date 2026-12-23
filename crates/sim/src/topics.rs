@@ -42,18 +42,21 @@ pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, kind
 /// does not visit their kinds' definitions: the worth of its price, which of its first and second
 /// arguments and its value name a person (bits 0, 1 and 2), how eagerly it is told, and whether
 /// it is a deed, which is told as eagerly as its own deed instead.
-struct KindTopic {worth:i32,people:u8,news:Permille,deed:bool}
+struct KindTopic {worth:i32,people:u8,news:Permille,deed:bool,
+    /// The most that relevance can add to a fact of this kind for this person.
+    stake:i32}
 impl<'a> TopicScorer<'a> {
     pub fn new(content:&'a Content,context:&'a TopicContext)->Self {
         assert!(context.subjects.is_sorted_by_key(|(player,_)|*player),"topic subjects are ascending by player");
         let curve=|name:CurveName|&content.curves[content.runtime.curve(name).unwrap_or_else(||panic!("missing active topic curve {}",name.name())).index()].curve;
         let (worth,stake)=(curve(CurveName::GossipWorthByPrice),curve(CurveName::GossipStakeByRelevance));
         let deed=content.runtime.fact(a2_content::runtime::FactName::Deed);
+        let (unrelated,most)=(stake.eval(0),stake.points().iter().map(|(_,bonus)|*bonus).max().expect("a curve has points"));
         let kinds=content.facts.iter().map(|kind|{
             let people=kind.args.iter().take(2).enumerate().filter(|(_,arg)|**arg==FactType::Player).fold(0u8,|bits,(at,_)|bits|1<<at)|if kind.value==FactType::Player {4} else {0};
-            KindTopic {worth:worth.eval(i32::from(kind.price)),people,news:kind.news,deed:Some(kind.id)==deed}
+            KindTopic {worth:worth.eval(i32::from(kind.price)),people,news:kind.news,deed:Some(kind.id)==deed,stake:if people!=0||context.assumptions.iter().any(|fact|fact.kind==kind.id) {most} else {unrelated}}
         }).collect();
-        Self {content,context,kinds,free:worth.eval(0),stake,unrelated:stake.eval(0)}
+        Self {content,context,kinds,free:worth.eval(0),stake,unrelated}
     }
     pub fn score(&self,fact:&FactRef,value:i32,learned:SimTime)->i64 {
         let kind=&self.kinds[fact.kind.index()];
@@ -64,8 +67,17 @@ impl<'a> TopicScorer<'a> {
         if kind.people&1!=0 {subject(fact.a);}
         if kind.people&2!=0 {subject(fact.b);}
         if kind.people&4!=0 && let Ok(id)=u32::try_from(value){subject(id);}
-        let eagerness=if kind.deed {self.content.deeds[fact.b as usize].news} else {kind.news};
-        self.rank(relevance,kind.worth,eagerness,learned.day())
+        self.rank(relevance,kind.worth,self.eagerness(fact),learned.day())
+    }
+    fn eagerness(&self,fact:&FactRef)->Permille {
+        let kind=&self.kinds[fact.kind.index()];
+        if kind.deed {self.content.deeds[fact.b as usize].news} else {kind.news}
+    }
+    /// What `score` cannot exceed for a fact, whoever it is about: enough to pass over most of a long memory
+    /// without asking what each fact has to do with the person.
+    pub fn ceiling(&self,fact:&FactRef,learned:SimTime)->i64 {
+        let kind=&self.kinds[fact.kind.index()];
+        self.weigh(kind.stake,kind.worth,self.eagerness(fact),learned.day())
     }
     /// An incident is ranked as news of the deed it is an instance of, and matters to the speaker as its
     /// doer or the person it was done to does. Where the kind names no deed it is as eagerly told as any
@@ -78,7 +90,9 @@ impl<'a> TopicScorer<'a> {
         self.rank(relevance,told_as.map_or(self.free,|kind|self.kinds[kind.id.index()].worth),eagerness,incident.day)
     }
     fn rank(&self,relevance:Permille,worth:i32,eagerness:Permille,day:u32)->i64 {
-        let stake=if relevance==Permille::ZERO {self.unrelated} else {self.stake.eval(i32::from(relevance.get()))};
+        self.weigh(if relevance==Permille::ZERO {self.unrelated} else {self.stake.eval(i32::from(relevance.get()))},worth,eagerness,day)
+    }
+    fn weigh(&self,stake:i32,worth:i32,eagerness:Permille,day:u32)->i64 {
         assert!(worth>=0&&stake>=0,"topic bonuses cannot be negative");
         let significance=1000+i64::from(worth)+i64::from(stake);
         let age=self.context.time.day().saturating_sub(day);

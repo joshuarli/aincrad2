@@ -1,6 +1,8 @@
 //! What a saved world's state holds in memory, by kind. Read-only.
 //!
-//! usage: state-memory RUN DAY
+//! usage: state-memory RUN DAY [DAYS]
+//!
+//! With DAYS it first runs that many days on: a running world wakes and grows what a loaded one holds packed and tight.
 use a2_worldlab::storage;
 
 #[global_allocator]
@@ -8,8 +10,14 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 fn main() -> a2_worldlab::Result<()> {
     let arguments: Vec<_> = std::env::args().skip(1).collect();
-    let [run, day] = &arguments[..] else { return Err("usage: state-memory RUN DAY".into()); };
+    let (run, day, days) = match &arguments[..] {
+        [run, day] => (run, day, 0),
+        [run, day, days] => (run, day, days.parse()?),
+        _ => return Err("usage: state-memory RUN DAY [DAYS]".into()),
+    };
     let mut world = storage::restore_day_for_timing(std::path::Path::new(run), day.parse()?)?;
+    let until = world.time.plus_minutes(days * a2_base::time::MINUTES_PER_DAY);
+    world.run_until(until);
     // As a run would hold it the morning after.
     world.rest_what_is_past();
     let people = u64::try_from(world.players.len())?;

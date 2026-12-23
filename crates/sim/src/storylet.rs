@@ -292,8 +292,14 @@ fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
     let worth_telling = |kind: FactKindId, confidence: a2_base::Permille| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].news.get() > 0;
     let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)> = Vec::with_capacity(limit + 1);
-    let mut offer = |key: (std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), known: &dyn Fn() -> Known| {
-        if best.len() == limit && best.last().is_some_and(|(last, _)| key > *last) { return; }
+    // Whether a fact that scores no more than this comes after everything kept: most of a long memory does.
+    let past = |best: &[((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)], score: i64, fact: &FactRef, order: usize|
+        best.len() == limit && best.last().is_some_and(|(last, _)| (std::cmp::Reverse(score), fact.kind, fact.a, fact.b, order) > *last);
+    let mut offer = |fact: &FactRef, value: i32, learned: SimTime, order: usize, known: &dyn Fn() -> Known| {
+        if past(&best, scorer.ceiling(fact, learned), fact, order) { return; }
+        let score = scorer.score(fact, value, learned);
+        if past(&best, score, fact, order) { return; }
+        let key = (std::cmp::Reverse(score), fact.kind, fact.a, fact.b, order);
         let at = best.partition_point(|(held, _)| *held < key);
         best.insert(at, (key, known()));
         best.truncate(limit);
@@ -301,11 +307,11 @@ fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     // The order is what `knowledge` gives: the map first, then beliefs.
     let mut order = 0;
     for seen in view.map_facts(content).filter(|seen| worth_telling(seen.fact.kind, seen.confidence)) {
-        offer((std::cmp::Reverse(scorer.score(&seen.fact, seen.value, seen.learned)), seen.fact.kind, seen.fact.a, seen.fact.b, order), &|| Known::Map(seen.clone()));
+        offer(&seen.fact, seen.value, seen.learned, order, &|| Known::Map(seen.clone()));
         order += 1;
     }
     for (index, held) in view.beliefs.outlines().filter(|(_, held)| worth_telling(held.fact.kind, held.confidence)) {
-        offer((std::cmp::Reverse(scorer.score(&held.fact, held.value, held.learned)), held.fact.kind, held.fact.a, held.fact.b, order), &|| Known::Belief(index));
+        offer(&held.fact, held.value, held.learned, order, &|| Known::Belief(index));
         order += 1;
     }
     best.into_iter().map(|(_, known)| match known { Known::Map(seen) => seen, Known::Belief(index) => view.beliefs.get(index).expect("belief index is in bounds") }).collect()

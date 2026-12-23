@@ -908,6 +908,14 @@ the next days of `town` 3, 7 and 10, `spread` 20 and 40 and `front` 60 and the r
 The host's speed moved by a quarter between runs, so the instructions, counted by `valgrind --tool=cachegrind`, are the surer figure. What is left is flat: on
 `spread` 40 no function has 3 percent of the simulation to itself.
 
+**Choosing what news to tell.** Whoever could tell somebody something scored everything they know to keep the best few, 5 percent of
+a day at the front. A fact is now first held against the most its kind and age could score (`TopicScorer::ceiling`), which passes over nearly all
+of a long memory. `front` 60, one day more: 26.0 to 25.0 G instructions (**−4%**), all six checkpoint hashes the same.
+
+**What is left.** By `perf` on `town` 10 and `front` 60, no single piece is above about 3 percent: building a person's view is 12 to 16 percent but in fourteen parts of at most
+2.2; views built again for an act or a reply 2; route searches 1 to 3; learning a deed 3, spread over all who saw it. What remains
+is what people do: decisions, promises kept and witnessed, meals and fights.
+
 ## The copy routine, qualified on its own (2026-12-22)
 
 `crates/worldlab/native/copy.c` replaced musl's `memcpy` and `memmove` in the static x86-64 build until this section. It asks whether it is right,
