@@ -911,6 +911,11 @@ would not undo their failure on seeds 301 to 308, so it does not, and they need 
 shows here and not on the reference: `offers-choosy` −307,000 ± 161,000 against 73,000 ± 217,000. In level the profile has 11 percent fewer deaths, 14 percent fewer levels, 12
 percent fewer friendships, 16 percent fewer promises kept, 23 percent less money and 4 percent less of the front, raiders 1 percent down.
 
+**Careers.** Asked by themselves on young worlds, eleven changes on seeds 601 to 608 ([rule](../experiments/trust/README.md#whether-people-change-what-they-do), `results-20261223-careers.tsv`):
+eight clear effects, seven in the same direction, so **trusted**. The miss is a small one, characters that drift further (3.2 ± 2.8 changes per thousand people against −0.1 ± 2.4). Order
+holds better than size: no margin before a change makes 110 ± 22 more changes on the reference and 67 ± 6 here, but making all traits and skills weigh the same makes 27 ± 11 there and 78 ± 15 here,
+so do not rank such a change against others by its size. The same change also costs the reference 3,156 ± 406 promises kept and this profile 31 ± 284, one more reason to leave promises out.
+
 ## Reading less for each decision (2026-12-23)
 
 Profiled with frame pointers on `spread` 40 and `front` 60 and on fresh worlds of 300 people with 10 and with 100 floors. The same people for the

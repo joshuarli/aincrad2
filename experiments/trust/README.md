@@ -128,3 +128,6 @@ a slot that costs three times as much, characters that drift further, and the sa
 four measures are printed and judge nothing here.
 
 `scripts/trust.sh OUT experiments/accelerated-profile.kdl --seeds 601..608 --changes experiments/trust/interventions-careers.tsv` runs it.
+
+**Results.** `results-20261223-careers.tsv`: judged once, on engine `0f2690761`, whose results are those of `27640131a`. Careers are trusted: eight clear effects, seven in the
+same direction. The one missed, `drift-wide`, is a small one. Seeds 601 to 608 are spent.
