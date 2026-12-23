@@ -990,6 +990,10 @@ opening one; `of_kind` opens only pages that hold the kind searched for. A crowd
 Results and CPU are the same (`bdca2deac737`; `front` 60 `6db8b075e178`, 10.97 and 10.96 s against 11.77 and 10.22 s of CPU). Of the 832, the people are 365, the sealed
 chronicle 178, the rules and texts 73, commitments and messages 55 and propagation 47.
 
+**The same run again.** After the pause between gates, old events asleep, single promises read and the release let go (`0f2690761`, the same options): finished in 2,682 s with one other
+build or read-only tool beside it at times, **1.56 GB at the peak**, 0.9 to 1.1 GB to day 40 and 1.4 to 1.5 from day 48. The peak came at a save on day 56, no longer at the end. The snapshot of day 60 is
+still 261 MB. The pause changes the world, so the time is not all speed: floor 15 fell on day 56.6 in place of 57.5.
+
 **What ten times the people cost.** A reference day from day 60 decides 178,438 times against 10,867 in `front` 60, at 0.50 ms a decision against 0.43. The rest of the
 difference is people: 86 percent of them are alive against 70, and each decides a third more often. By `perf` two things stood out at this size:
 

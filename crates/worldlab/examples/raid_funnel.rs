@@ -176,6 +176,7 @@ fn main() -> Result<()> {
             "start": row.start.as_ref().map(|window| window.0),
             "phase": row.phase.as_ref().map(|phase| format!("{:?}", phase)),
             "organizer": call.as_ref().map(|call|call.created_by),
+            "at": call.as_ref().and_then(|call| call.location).map(|at| content.locations[at.index()].name.as_str()),
             "obligations": row.signed,
             "met": row.met,
             "noshow": row.noshow,
@@ -199,6 +200,45 @@ fn main() -> Result<()> {
         let entry = floors.entry(floor).or_insert_with(|| new_row(boss));
         entry["cleared"] = json!(entry["cleared"].as_u64().unwrap_or(0) + 1);
     }
+
+    // Where each floor's days went: the first call, muster and attempt of every boss, field bosses by the floor they stand on.
+    let mut timeline: Vec<_> = content.bosses.iter().filter_map(|boss| {
+        let first = |minutes: &mut dyn Iterator<Item = u32>| minutes.min();
+        let call = first(&mut announced.iter().filter(|row| row.boss == boss.id).map(|row| row.minute))?;
+        Some((content.runtime.floor_of(boss.location), !boss.field, json!({
+            "floor": content.runtime.floor_of(boss.location), "boss": boss.name, "field": boss.field, "call": call,
+            "calls": announced.iter().filter(|row| row.boss == boss.id).count(),
+            "muster": first(&mut formed.iter().filter(|row| row.boss == boss.id).map(|row| row.minute)),
+            "musters": formed.iter().filter(|row| row.boss == boss.id).count(),
+            "attempt": first(&mut attempts.iter().filter(|row| row.1 == boss.id).map(|row| row.0)),
+            "attempts": attempts.iter().filter(|row| row.1 == boss.id).count(),
+            "clear": first(&mut cleared.iter().filter(|row| row.1 == boss.id).map(|row| row.0)),
+        })))
+    }).collect();
+    timeline.sort_by_key(|(floor, lord, _)| (*floor, *lord));
+    let timeline: Vec<_> = timeline.into_iter().map(|(_, _, row)| row).collect();
+
+    // Who could go for the boss that stands: the living by level, and of those at its ask, who is where, who believes in it and who wants it.
+    let standing = content.runtime.boss_order().iter().map(|id| &content.bosses[id.index()]).find(|boss| world.bosses[boss.id.index()].fallen.is_none());
+    let mut levels: BTreeMap<u8, u32> = BTreeMap::new();
+    for player in world.players.iter().filter(|player| player.is_alive()) { *levels.entry(player.body.level).or_default() += 1; }
+    let front = standing.map(|boss| {
+        let floor = content.runtime.floor_of(boss.location);
+        let clear = |goal: &a2_protocol::GoalStatus| content.runtime.goal_name(goal.kind) == Some(a2_content::runtime::GoalName::ClearBoss);
+        let mut count: BTreeMap<&str, u32> = BTreeMap::new();
+        let mut careers: BTreeMap<&str, u32> = BTreeMap::new();
+        for player in world.players.iter().filter(|player| player.is_alive() && u16::from(player.body.level) >= boss.raid_min_level) {
+            let wants = player.mind.goals.iter().any(clear);
+            let here = content.runtime.floor_of(player.body.location) == floor;
+            let believes = a2_sim::agent::believed_standing_boss(&world.observe(player.id), content).is_some_and(|(held, _)| held == boss.id);
+            for (name, holds) in [("ready", true), ("ready_on_floor", here), ("ready_wants", wants), ("ready_believes", believes), ("ready_wants_believes", wants && believes),
+                ("ready_wants_believes_on_floor", wants && believes && here)] {
+                if holds { *count.entry(name).or_default() += 1; }
+            }
+            *careers.entry(player.mind.career.map_or("none", |career| content.careers[career.index()].name.as_str())).or_default() += 1;
+        }
+        json!({"boss": boss.name, "floor": floor, "field": boss.field, "ask_level": boss.raid_min_level, "counts": count, "careers": careers})
+    });
 
     let formed_at: BTreeMap<u32, usize> = formed.iter().map(|row| (row.id, row.size)).collect();
     let unmustered: Vec<Value> = announced
@@ -240,6 +280,9 @@ fn main() -> Result<()> {
             "left": left.values().sum::<usize>(),
             "muster_rate_permille": if announced.is_empty() { 0 } else { (formed.len() as u64 * 1000) / announced.len() as u64 },
         },
+        "front": front,
+        "levels": levels,
+        "timeline": timeline,
         "size": size_summary,
         "floors": floors,
         "unmustered": unmustered,
