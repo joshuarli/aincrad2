@@ -3,7 +3,7 @@ use a2_protocol::BeliefSource;
 use crate::news::News;
 use crate::offers::{Sight,offers};
 
-fn seen(view:&Observation,content:&Content,now:SimTime)->Vec<Offer> {offers(&Sight {view,content,now,underway:None,heed:Heed::Known,name:&|id|id.0.to_string(),fact:&|fact|fact.kind.0.to_string(),tend:&|_,_|None})}
+fn seen(view:&Observation,content:&Content,now:SimTime)->Vec<Offer> {offers(&Sight {view,content,now,underway:None,heed:Heed::Known,joining:false,name:&|id|id.0.to_string(),fact:&|fact|fact.kind.0.to_string(),tend:&|_,_|None})}
 
 fn world(seed:u64)->World {
     let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");

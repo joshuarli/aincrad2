@@ -207,7 +207,7 @@ impl Play {
         if self.state.course.is_some() {return Err(Refusal::Busy);}
         let actor=self.state.actor;let view=self.observe();
         let underway=self.state.held.as_ref().map(|held|Underway {aim:held.aim.clone(),until:held.until,spend_left:held.allowance.saturating_sub(self.debits()),tally:held.tally});
-        let sight=crate::offers::Sight {view:&view,content:&self.world.content,now:self.now(),underway:underway.as_ref(),heed:self.state.heed,name:&|id|self.world.player_name(id).to_owned(),fact:&|fact|self.world.fact_words(fact.into()),tend:&|patient,care|self.world.start_treat(actor,patient,care).ok()};
+        let sight=crate::offers::Sight {view:&view,content:&self.world.content,now:self.now(),underway:underway.as_ref(),heed:self.state.heed,joining:self.world.waiting_to_join(actor),name:&|id|self.world.player_name(id).to_owned(),fact:&|fact|self.world.fact_words(fact.into()),tend:&|patient,care|self.world.start_treat(actor,patient,care).ok()};
         let offers=crate::offers::offers(&sight);let focus=crate::offers::focus(&sight,&self.state.why,&offers);
         Ok(Decision {format:PLAY_FORMAT,revision:self.state.revision,at:self.now(),why:self.state.why.clone(),underway,heed:self.state.heed,focus,offers})
     }

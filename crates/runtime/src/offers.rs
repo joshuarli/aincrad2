@@ -30,8 +30,8 @@ pub struct Offer {
     /// Why it cannot be chosen now, when that is plain to the person.
     pub blocked:Option<String>,
 }
-/// What offers are read from. `name` is asked only for people in the view, `fact` for what it is about and not its value, and `tend` how many minutes care that can be given now would take.
-pub struct Sight<'a> {pub view:&'a Observation,pub content:&'a Content,pub now:SimTime,pub underway:Option<&'a Underway>,pub heed:Heed,pub name:&'a dyn Fn(PlayerId)->String,pub fact:&'a dyn Fn(&FactRef)->String,pub tend:&'a dyn Fn(PlayerId,Care)->Option<u32>}
+/// What offers are read from. `joining` says that they wait for a party that has taken them in. `name` is asked only for people in the view, `fact` for what it is about and not its value, and `tend` how many minutes care that can be given now would take.
+pub struct Sight<'a> {pub view:&'a Observation,pub content:&'a Content,pub now:SimTime,pub underway:Option<&'a Underway>,pub heed:Heed,pub joining:bool,pub name:&'a dyn Fn(PlayerId)->String,pub fact:&'a dyn Fn(&FactRef)->String,pub tend:&'a dyn Fn(PlayerId,Care)->Option<u32>}
 
 const MAX_FOCUS:usize=8;
 const PARTY_SIZE:usize=6;
@@ -51,12 +51,12 @@ fn danger(view:&Observation,content:&Content,place:LocationId)->Danger {
 fn worth(view:&Observation,content:&Content,level:i32)->u16 {content.tuning.xp_danger.iter().take_while(|(gap,_)|i32::from(*gap)<=level-i32::from(view.me.level)).last().map_or(0,|(_,share)|*share)}
 /// Every choice the person can see.
 pub fn offers(sight:&Sight)->Vec<Offer> {
-    let &Sight {view,content,now,underway,heed,name,tend,..}=sight;
+    let &Sight {view,content,now,underway,heed,joining,name,tend,..}=sight;
     let mut offers=Vec::new();let led=led(view);
     let mut offer=|key:String,domain,label:String,intent:Intent,col:Option<u32>,minutes:Option<u32>,danger:Option<Danger>,why:Option<String>|{
         let own=match &intent {Intent::Do {turn}=>!matches!(turn.action,Action::Wait {..}|Action::BattleMove {..}),Intent::Pursue {..}|Intent::Expedition {..}|Intent::Resume|Intent::TurnBack=>true,_=>false};
         let asked=matches!(&intent,Intent::Do {turn} if turn.acts.iter().any(|act|matches!(act,Act::Propose {to,proposal,..} if view.commitments.iter().any(|held|held.state==CommitmentState::Proposed&&held.proposer==view.me.id&&held.recipient==*to&&std::mem::discriminant(&held.proposal)==std::mem::discriminant(proposal)))));
-        let blocked=why.or_else(||asked.then(||"you have already asked".to_owned())).or_else(||(led&&own).then(||"your party's leader decides that".to_owned())).or_else(||col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col)));
+        let blocked=why.or_else(||asked.then(||"you have already asked".to_owned())).or_else(||(led&&own).then(||"your party's leader decides that".to_owned())).or_else(||(joining&&own).then(||"you are waiting to join a party".to_owned())).or_else(||col.filter(|price|*price>view.me.col).map(|price|format!("costs {price} col and you have {}",view.me.col)));
         offers.push(Offer {key,domain,label,intent,col,minutes,danger,blocked});
     };
     if let Some(battle)=&view.battle {

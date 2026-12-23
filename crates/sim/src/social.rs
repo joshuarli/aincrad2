@@ -485,8 +485,8 @@ impl WaitingParties {
 }
 
 impl World {
-    /// Whether `player` is waiting to join a party.
-    pub(crate) fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
+    /// Whether a party has taken this person in and they wait for whoever leads it to be free: until then they can only wait.
+    pub fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
     pub(crate) fn file_waiting_parties(&mut self) {if self.waiting_parties.unfiled(&self.parties) {let parties=&self.parties;self.waiting_parties.file(parties);}}
     /// Memory capacity can fall when strain rises or a learned way of life fades.
     /// Keep protected facts; evict the rest by news, confidence, age and key.
