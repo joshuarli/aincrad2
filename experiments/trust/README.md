@@ -110,3 +110,18 @@ seeds 301 to 308, so a pass here alone does not make them trusted. A domain with
 trusted on it.
 
 `scripts/trust-late.sh OUT 501..512 --changes experiments/trust/interventions-gates.tsv` runs it.
+
+### Whether people change what they do
+
+The first corpus had two clear effects on careers. This one asks about careers alone and was written before the first run it judges.
+
+**Worlds.** Those of the first corpus, 500 people, 10 floors and 15 days from the first morning, with seeds 601 to 608, on the engine with the pause between gates.
+
+**Changes.** `interventions-careers.tsv`: six that moved careers on seeds 1 to 4 (no margin before a change, a wide one, ten daily reviews in place of three, fighting learned
+2.5 times as fast, characters that never drift, and traits and skills that all weigh the same) and five that did little there: one review, fighting learned slowly,
+a slot that costs three times as much, characters that drift further, and the same flattening for what pulls the other way. Two controls as in the grown worlds.
+
+**Measure and verdict.** `careers`, by the first corpus' rule: five clear effects, four fifths in the same direction. Neither way is worse, so no promotion can be false. The other
+four measures are printed and judge nothing here.
+
+`scripts/trust.sh OUT experiments/accelerated-profile.kdl --seeds 601..608 --changes experiments/trust/interventions-careers.tsv` runs it.

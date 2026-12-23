@@ -2,7 +2,7 @@
 # Runs the trust corpus: does an accelerated run predict what a change does to a reference one?
 # The rule, the worlds and the changes are in experiments/trust/README.md, written before any run.
 #
-#   scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME]
+#   scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME] [--changes FILE]
 #
 # ACCELERATED.kdl patches the tuning into the accelerated profile. OUT/PROFILE/ARM holds each
 # finished arm and is kept, so an interrupted call goes on where it stopped. One world runs at a
@@ -11,13 +11,14 @@ set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-usage() { echo "usage: scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME]" >&2; exit 2; }
+usage() { echo "usage: scripts/trust.sh OUT ACCELERATED.kdl [--seeds A..B] [--only NAME,NAME] [--changes FILE]" >&2; exit 2; }
 [ $# -ge 2 ] || usage
 out=$1 accelerated=$2; shift 2
-seeds=201..208 only=
+seeds=201..208 only= changes=experiments/trust/interventions.tsv
 while [ $# -gt 0 ]; do
   case $1 in
     --seeds) seeds=${2:-}; shift 2 || usage;;
+    --changes) changes=${2:-}; shift 2 || usage;;
     --only) only=,${2:-},; shift 2 || usage;;
     *) usage;;
   esac
@@ -31,11 +32,16 @@ fi
 export A2_WORKERS=1
 mkdir -p "$out/patches" "$out/reference" "$out/accelerated"
 
-arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' experiments/trust/interventions.tsv)
+arms=$'unchanged\tnone\t'$'\n'$(grep -v '^#' "$changes")
 while IFS=$'\t' read -r name _ lines; do
   if [ -n "$only" ] && [ "$name" != unchanged ] && [[ "$only" != *",$name,"* ]]; then continue; fi
   patch=$out/patches/$name.kdl
-  { echo 'patch tuning {'; tr ';' '\n' <<<"$lines" | sed -e 's/^ */    /' -e '/^ *$/d'; echo '}'; } >"$patch"
+  # A line of a change is `key value`, or `curve NAME X Y X Y ...`, which replaces that curve's points.
+  tr ';' '\n' <<<"$lines" | awk '
+    !NF {next}
+    $1!="curve" {tuning=tuning "    " $1 " " $2 "\n"; next}
+    {curves=curves "patch curve \"" $2 "\" {\n"; for (i=3;i<NF;i+=2) curves=curves "    point " $i " " $(i+1) "\n"; curves=curves "}\n"}
+    END {printf "patch tuning {\n%s}\n%s", tuning, curves}' >"$patch"
   for profile in reference accelerated; do
     arm=$out/$profile/$name
     if [ -f "$arm/complete.json" ]; then continue; fi
