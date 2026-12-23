@@ -2421,3 +2421,16 @@ affected work while useful local work continues. Stop when the goals are met, th
 campaign, or every remaining useful action needs unavailable access/capacity; record the exact
 gap and resumption command. Checkpointing does not itself relaunch a terminated cloud agent.
 *Reversed by* a later owner instruction; this decision changes execution authority, not balance targets.
+
+### D256 — Whoever explores keeps a traveller's watch
+
+Balance, 2026-12-23; class: mortality. A fight opens by how a person came to it: hunting adds to their watch, travelling
+leaves it, and anything else counts as `Occupied` and takes from it. Exploring had no line of its own, so someone looking
+over ground they had never seen was as easily surprised there as a forager. In a 10,000-person world 172 of the 181 people
+who died at levels 11 to 13 between days 40 and 60 were exploring, on ground at their level or below, and nobody crossed
+that band. Exploring now opens a fight as travelling does. On six fresh worlds (reference, 1,000 people, seeds 711 to 716,
+days 40 to 80) 44 floors fall against 29, ahead in all six, 7,601 levels are gained against 6,785 and 698 die against 808;
+in the 10,000-person world (seed 3, accelerated, days 60 to 100) six floors fall against two. Floors are about 5.5 days
+apart, inside D207's pace. No more people become ready for the next boss than before
+([the question](../experiments/front/README.md#6-do-those-behind-the-front-die-because-someone-exploring-is-caught-unready)).
+*Reversed by* a pace past D207's, or deaths under D249's minimum.

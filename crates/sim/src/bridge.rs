@@ -271,6 +271,17 @@ pub struct FightRecord {
     pub rewards:Vec<FightReward>,
 }
 
+/// How someone comes to a meeting they did not choose, by what they are doing. Whoever explores has their eyes on the ground
+/// ahead as a traveller does, and is not as easily surprised as someone bent over a task.
+fn approach_of(action:Option<&a2_protocol::Action>)->a2_battle::tempo::Approach {
+    use a2_battle::tempo::Approach;
+    match action {
+        Some(a2_protocol::Action::Hunt {..})=>Approach::Hunting,
+        Some(a2_protocol::Action::Travel {..}|a2_protocol::Action::Explore)=>Approach::Travelling,
+        _=>Approach::Occupied,
+    }
+}
+
 /// Rewards received by one of the fight's players.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct FightReward {
@@ -569,11 +580,7 @@ impl World {
         self.prepare_guild_support(setup,party);
         self.prepare_bonds(setup,party);
         let actor=party.first().map(|id|&self.players[id.index()]);
-        let approach=if boss {Approach::Arrayed} else {match actor.and_then(|p|p.activity.as_ref()).map(|a|&a.action) {
-            Some(a2_protocol::Action::Hunt {..})=>Approach::Hunting,
-            Some(a2_protocol::Action::Travel {..})=>Approach::Travelling,
-            _=>Approach::Occupied,
-        }};
+        let approach=if boss {Approach::Arrayed} else {approach_of(actor.and_then(|p|p.activity.as_ref()).map(|activity|&activity.action))};
         let enemy=if boss {Approach::Arrayed} else {Approach::LyingInWait};
         let initial=a2_battle::Battle::new(&self.battle,setup,a2_battle::Recorder::Off);
         let perception=self.battle.core.perception;
@@ -911,6 +918,22 @@ fn integrity_of(whole:i32,durability:u16,durability_max:u16)->i32 {
     i32::try_from(ceil_div(i64::from(whole)*i64::from(durability),i64::from(durability_max))).expect("integrity fits")
 }
 
+
+#[cfg(test)]
+mod approach_tests {
+    use super::approach_of;
+    use a2_battle::tempo::Approach;
+    use a2_protocol::Action;
+
+    #[test]
+    fn an_explorer_keeps_a_travellers_watch_and_not_a_foragers() {
+        assert_eq!(approach_of(Some(&Action::Explore)), Approach::Travelling);
+        assert_eq!(approach_of(Some(&Action::Travel {to:a2_base::ids::LocationId(1)})), Approach::Travelling);
+        assert_eq!(approach_of(Some(&Action::Hunt {hours:1})), Approach::Hunting);
+        assert_eq!(approach_of(Some(&Action::Rest {hours:1})), Approach::Occupied);
+        assert_eq!(approach_of(None), Approach::Occupied);
+    }
+}
 
 #[cfg(test)]
 mod chosen_tests {

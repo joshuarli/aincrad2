@@ -814,7 +814,7 @@ battle pack defines.
   bearer's own doing and marked carried (an ordinary `StatusApplied` at the tick of
   entry). A fight writes nothing back to a condition.
 - **Opening.** The bridge knows why the meeting happened; the engine receives only its
-  `Opening`: approaches (hunting, travelling, occupied, or arrayed for a boss, against a
+  `Opening`: approaches (hunting, travelling, which exploring counts as, occupied, or arrayed for a boss, against a
   side lying in wait), watch and stealth from perception, fatigue, stress and party noise,
   ground from the location and weather, and the starting distance.
 - **Seed.** `stream_key(world seed, BattleSeed, episode, encounter index)`, so the same

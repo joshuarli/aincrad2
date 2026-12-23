@@ -114,12 +114,53 @@ some people alive and made nobody grow. `floor` is the only arm where both are b
 
 ## What the answers have cost (S4)
 
-Questions 1 to 5 gave nine verdicts, all of them no: `together`, `meeker`, `crowds-hard`, `pools-6`, `outgrown`, `ask-1`, `ask-2`, `gates` and `floor`. They took 2.54 CPU-hours: every arm, the unchanged ones, growing the four small worlds, two runs that a mistake voided (0.25) and
-the large world's forty more days (0.47). That is **3.5 verdicts per CPU-hour**, against the one in twelve that S4 records for a three-seed reference pair at 35 floors. Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.3).
-It is a rate of verdicts, not yet of correct ones: no reference pair has checked any. All of it was spent below the reference (S5).
+| Questions | Verdicts | CPU-hours | Verdicts an hour |
+|---|---|---|---|
+| 1 to 5 | nine, all no | 2.54 | 3.5 |
+| 1 to 6, with the confirmation and the audit | eleven | 5.11, of them 1.80 at the reference | **2.2** |
+
+The hours hold every arm, the unchanged ones, the small worlds grown, two runs that a mistake voided (0.25) and the large world's forty more days, twice (0.9). Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.5).
+Two of the eleven verdicts have been checked at the reference, the one yes and the nearest no, and both held. `watchful` passed its screen and was never confirmed: it counts as a verdict and no more.
 
 ### An audit of the drops
 
 Nine rejections by one screen say nothing of its misses. So the nearest of them is run as if it had passed: the dropped candidate with the highest mean difference in floors cleared over seeds 701 to 704, which is `meeker` (0.75 of a floor more, behind in one world). Reference throughout, 1,000 people,
 worlds grown by it to day 40, continued to day 80, seeds 711 to 716. The drop counts as wrong if the paired difference in floors cleared has a 95 percent interval above zero, the rule a passed candidate must meet, and as correct otherwise. A wrong one is a finding about the screen's rule and its four seeds; it reopens no other
 candidate. Budget: 1.5 CPU-hours.
+
+## 6. Do those behind the front die because someone exploring is caught unready?
+
+**What was seen first.** In the large world from day 40 to 60, 181 people died at level 11 to 13, the band nobody crosses. 172 of them were carrying out the plan `explore-frontier` and 4 were training; at levels 8 to 10 it is 198 and 11 of 223, and from level 14 up 85 of 92 were scouting a boss room. They were not out of their depth:
+the place was at their level or below for all of those at 11 to 13. Where the fight was kept they were mostly alone against two or three, and the fight had opened on them `Occupied`. A meeting asks how a person came to it: hunting adds 20 to their watch and being occupied takes 20 away, and exploring, having no line of its own, counts as occupied, like foraging.
+So whoever looks over ground they have never seen is as easily surprised there as someone picking herbs.
+
+**Selection.** Two candidates, one line of the rules each: `watchful`, exploring counts as hunting does, and `mindful`, as travelling does (no change to watch). Accelerated, seeds 701 to 704 from day 40 to 80 against an unchanged arm that records the ready flow, and the large world from day 60 to 100 for the one that passes. It passes when
+it clears at least one floor more on average and is behind in at most one world, **or** when over the four worlds together at least a quarter more people become ready, in at least three of them no fewer, and floors cleared are no fewer in all. In the large world it must then clear a floor after day 68. Budget: 0.9 CPU-hours.
+
+**Confirmation.** As question 4's, with the ready flow beside it.
+
+**Screened.** Both pass, and level with each other: 21 floors in the four worlds with either, against 13.
+
+| Floors cleared, day 40 to 80 | 701 | 702 | 703 | 704 | All |
+|---|---|---|---|---|---|
+| unchanged | 6 | 1 | 2 | 4 | 13 |
+| `watchful` | 7 | 3 | 4 | 7 | 21 |
+| `mindful` | 8 | 1 | 6 | 6 | 21 |
+
+As in the earlier questions the smaller change goes on: `mindful`. In the large world from day 60 to 100 it clears six floors, 16 to 21, on days 61.2, 66.9, 73.7, 80.3, 84.5 and 89.2, where the unchanged world clears 16 and 17 and then nothing.
+
+**Confirmed.** Reference throughout, 1,000 people, seeds 711 to 716, days 40 to 80, all six worlds ahead:
+
+| Over the window, six worlds | Unchanged | `mindful` | Paired difference a world, 95 percent interval |
+|---|---|---|---|
+| Floors cleared | 29 | **44** | +2.50 (1.40 to 3.60) |
+| Levels gained | 6,785 | 7,601 | +136 (75 to 197) |
+| Deaths | 808 | 698 | −18 (−30 to −7) |
+| Became ready for the next boss | 72 | 77 | +0.8 (−4.7 to 6.4) |
+| Ready who died | 215 | 144 | −12 (−19 to −4) |
+| Ready on day 80 | 21 | 87 | +11 (2 to 20) |
+
+Landed as D256. Floors now fall about 5.5 days apart in these small worlds, no faster than D207 asks. **What it does not do** is bring anyone up: as many become ready as before, and the front goes further because those who are ready live to fight the next boss. In the large world nobody at all becomes ready between day 60 and 100, and three
+of the ready are left at the end. The climb will stop again when they are gone.
+
+**Result: the drop was correct.** 32 floors against 29, a paired difference of 0.50 (−0.79 to 1.79). It also loses 105 levels a world (−132 to −78) and brings up nobody more: caution keeps people alive (718 dead against 808) and holds them back.

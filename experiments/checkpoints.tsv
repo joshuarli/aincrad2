@@ -1,8 +1,8 @@
 # The checkpoint library's manifest: what `make checkpoints` makes under checkpoints/ and checks.
 #
-#   town     200 people in their first ten days; floors 1, 2 and 3 fall on days 3, 7 and 10
-#   spread   500 people; floor 6 falls on day 21 and floor 10 on day 37
-#   front    1,000 people; floor 8 falls on day 27 and floor 15 on day 57
+#   town     200 people in their first ten days; floors 1 and 2 fall on days 2 and 7
+#   spread   500 people; floor 6 falls on day 19 and floor 10 on day 35
+#   front    1,000 people; floor 8 falls on day 26 and floor 15 on day 56
 #
 # Tab-separated: name, profile, seed, players, floors, day cap, checkpoint day, then the first 16
 # digits of the pack's fingerprint, of the checkpoint's hash and of the hash one day later. Worlds
@@ -10,10 +10,10 @@
 # in full, so a production question forks it: `diagnose-from --tuning content --fork`.
 # A new pack or a change of behaviour moves the rows: `scripts/checkpoints.sh --record` prints new
 # ones, and the commit that takes them says why they moved.
-town	reference	1	200	10	10	3	c2d0a44a70c4c44f	85ff3b3ff8a190ac	f44abd55ce8817b5
-town	reference	1	200	10	10	7	c2d0a44a70c4c44f	80333aa141812e22	b54cef3785e1ad86
-town	reference	1	200	10	10	10	c2d0a44a70c4c44f	a47d294af44b6d7f	367ad612e4529775
-spread	reference	1	500	20	40	20	149d6bf9cf92c12d	78059c3e24711d7e	43ea33e89ec98b27
-spread	reference	1	500	20	40	40	149d6bf9cf92c12d	f224a33e25441a6c	7a9f1933cf55deda
-front	reference	3	1000	35	60	30	44c32e85634a8319	972939f5f4feb668	04816e749364a90b
-front	reference	3	1000	35	60	60	44c32e85634a8319	a7897f7d66202d7e	6db8b075e178cb68
+town	reference	1	200	10	10	3	c2d0a44a70c4c44f	c646ea2bc7b2840c	835512e811aab615
+town	reference	1	200	10	10	7	c2d0a44a70c4c44f	2602b18bca688e0b	cb39bea0eab8bc98
+town	reference	1	200	10	10	10	c2d0a44a70c4c44f	cd900f1c0034a4a3	c71f2487deb36205
+spread	reference	1	500	20	40	20	149d6bf9cf92c12d	aca2e2bdd87172a1	7349f956f3e15cbf
+spread	reference	1	500	20	40	40	149d6bf9cf92c12d	96bd7cd73dc9c16f	16eb2ede4757a0df
+front	reference	3	1000	35	60	30	44c32e85634a8319	1ff47e9bba67ac07	941739883bcf87b7
+front	reference	3	1000	35	60	60	44c32e85634a8319	2bf5e8850f0440f0	4015822ece10e5b4
