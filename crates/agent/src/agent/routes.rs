@@ -30,11 +30,10 @@ pub(super) fn zone_danger_directly(view: &AgentView<'_>, content: &Content, id: 
 /// The places `knows_location_directly` finds, ascending, in one pass over the beliefs.
 pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<LocationId> {
     let count = content.locations.len();
-    let mut known = Vec::with_capacity(16);
+    // A mark for each place there is, since most are named many times over, once for each way to them.
+    let mut known = vec![0u64; count.div_ceil(64)];
     let mut push_id = |id: u32| {
-        if let Ok(raw) = u16::try_from(id) && usize::from(raw) < count {
-            known.push(LocationId(raw));
-        }
+        if (id as usize) < count { known[id as usize / 64] |= 1 << (id % 64); }
     };
     push_id(u32::from(view.me.location.0));
     for r in &view.here.routes { push_id(u32::from(r.to.0)); }
@@ -64,9 +63,14 @@ pub(super) fn known_location_list(view:&AgentView<'_>,content:&Content)->Vec<Loc
             push_id(b.fact.b);
         }
     }
-    known.sort_unstable();
-    known.dedup();
-    known
+    let mut places = Vec::with_capacity(known.iter().map(|word| word.count_ones() as usize).sum());
+    for (at, mut word) in known.into_iter().enumerate() {
+        while word != 0 {
+            places.push(LocationId(u16::try_from(at * 64 + word.trailing_zeros() as usize).expect("a pack's places fit their ids")));
+            word &= word - 1;
+        }
+    }
+    places
 }
 
 /// Route knowledge is read from perception, then the person's own map, then what they

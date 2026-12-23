@@ -130,14 +130,21 @@ pub(in crate::agent) fn fishing_water<'c>(view: &Deliberation, content: &'c Cont
     view.fishing_water(named, || {
         let bout = i64::from(bout_hours(content)) * 60;
         let tackle = Tackle::of(view, content);
-        content.waters.iter().filter(|water| knows_water(view, content, water))
-            .filter_map(|water| {
-                // What the water is worth is asked before the way to it, which is dearer to find.
-                let worth = if named { i64::from(named_within_reach(view, content, &tackle, water)) } else { worth_with(view, content, &tackle, water) };
-                if worth <= 0 || risk(view, content, water.location) > 0 { return None; }
-                let walk = i64::from(route(view, content, water.location)?.1);
-                Some((mul_div_wide(worth,bout,bout+walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id), water))
-            }).max_by_key(|(rate, walk, id, _)| (*rate, *walk, *id)).map(|(_, _, _, water)| water.id)
+        // What a water is worth is asked before the way to it, which is dearer to find. The walk only takes from it, so once one
+        // is found that beats the worth of the next, none after that need be reached for.
+        let mut waters: Vec<_> = content.waters.iter().filter(|water| knows_water(view, content, water))
+            .map(|water| (if named { i64::from(named_within_reach(view, content, &tackle, water)) } else { worth_with(view, content, &tackle, water) }, water))
+            .filter(|(worth, _)| *worth > 0).collect();
+        waters.sort_by_key(|(worth, _)| std::cmp::Reverse(*worth));
+        let mut best: Option<(i64, std::cmp::Reverse<i64>, std::cmp::Reverse<WaterId>)> = None;
+        for (worth, water) in waters {
+            if best.is_some_and(|(rate, ..)| worth < rate) { break; }
+            if risk(view, content, water.location) > 0 { continue; }
+            let Some((_, walk)) = route(view, content, water.location) else { continue; };
+            let walk = i64::from(walk);
+            best = best.max(Some((mul_div_wide(worth, bout, bout + walk), std::cmp::Reverse(walk), std::cmp::Reverse(water.id))));
+        }
+        best.map(|(_, _, std::cmp::Reverse(water))| water)
     }).map(|water| &content.waters[water.index()])
 }
 /// The water a day's work would be done at now: the one most worth going to, while the

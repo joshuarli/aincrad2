@@ -962,6 +962,23 @@ opening one; `of_kind` opens only pages that hold the kind searched for. A crowd
 Results and CPU are the same (`bdca2deac737`; `front` 60 `6db8b075e178`, 10.97 and 10.96 s against 11.77 and 10.22 s of CPU). Of the 832, the people are 365, the sealed
 chronicle 178, the rules and texts 73, commitments and messages 55 and propagation 47.
 
+**What ten times the people cost.** A reference day from day 60 decides 178,438 times against 10,867 in `front` 60, at 0.50 ms a decision against 0.43. The rest of the
+difference is people: 86 percent of them are alive against 70, and each decides a third more often. By `perf` two things stood out at this size:
+
+- **Settled promises.** A view lists what a person promised for some time after it is settled, and reading one unpacked and decoded its page of 256: 140,000 pages
+  in a day, 13 percent of the samples. The cache now holds pages unpacked but not decoded, 10 KB in place of some 50, and a read decodes only its record. It holds three times the pages in less memory.
+- **Places and waters.** The places a person knows are gathered as marks and not sorted, and the way to a water is looked for only while its worth could still beat the best one found.
+
+| 10,000 people from day 60, a day, E2, two of each interleaved | `f0794f38b` | After | |
+|---|---:|---:|---:|
+| Reference (`34ff16406e2b`) | 97.8, 97.2 s | **74.4, 70.8 s** | −26% |
+| Production (`bdca2deac737`) | 49.6, 45.0 s | **39.4, 38.1 s** | −18% |
+
+The six library worlds keep their next day's hashes.
+
+**Tried and dropped: a nap between acts.** Putting everyone's beliefs, ties, incidents and maps to sleep every hour, or every four, takes 120 MB of 830 off at the end of a
+day and makes a production day 100 or 50 percent slower, since within the hour most are met, watched or asked again.
+
 **Running, not just restored.** The 81 MB of 1,000 people on day 60 is what the state holds as restored. After one day of running it is **85 MB**; before
 `f46189c70` the beliefs of the dead were unpacked again every night, so more of that saving was lost than this.
 

@@ -1679,12 +1679,11 @@ mod tests {
 
     #[cfg(feature = "memory-audit")]
     #[test]
-    fn validation_decoded_page_peak_is_folded_after_the_worker_joins() {
+    fn unpacked_page_peak_is_folded_after_the_worker_joins() {
         let mut world = world();
         let base = world.standing.commitments.len();
         let events = u32::try_from(world.chronicle.len()).unwrap();
         let count = (COMMITMENT_DECODED_PAGE_CACHE + 1) * COMMITMENT_PAGE_RECORDS;
-        let kind = world.content.chronicle_kinds.iter().find(|kind| kind.name == "commitment-kept").expect("fixture declares commitment-kept").id;
         for offset in 0..count {
             let id = u32::try_from(base + offset).unwrap();
             world.standing.commitments.push(Commitment {
@@ -1694,23 +1693,16 @@ mod tests {
                 phase: CPhase::Closed, via: None, receipt: Some(EventId(events + u32::try_from(offset).unwrap())),
             });
         }
-        for offset in 0..count {
-            let id = events + u32::try_from(offset).unwrap();
-            world.chronicle.push(ChronicleEvent {
-                id: EventId(id), time: SimTime::ZERO, kind, actors: vec![PlayerId(0)], location: LocationId(0),
-                reasons: Vec::new(), item: None, commitment: Some(CommitmentId(u32::try_from(base + offset).unwrap())),
-                value: 0, expedition: None, fact: None, second: None,
-            });
-        }
         world.standing.commitments.seal_all_terminal();
-        let (valid, audit) = audit(|| {
-            let valid = std::thread::scope(|scope| scope.spawn(|| world.validate_invariants()).join().expect("validation worker panicked"));
+        let (read, audit) = audit(|| {
+            let read = std::thread::scope(|scope| scope.spawn(|| { let mut reader = world.standing.commitments.reader(); (0..base + count).all(|index| reader.get(index).is_some()) }).join().expect("reading worker panicked"));
             capture(&world);
-            valid
+            read
         });
         let settled = state_allocation_bound(&world);
-        let page = u64::try_from(size_of::<Commitment>() * COMMITMENT_PAGE_RECORDS).unwrap();
-        assert!(audit.peak_bytes.saturating_sub(settled) >= page, "peak {} settled {settled} page {page} validation {valid:?}", audit.peak_bytes);
+        let page = u64::try_from(size_of::<u32>() * COMMITMENT_PAGE_RECORDS).unwrap();
+        assert!(read);
+        assert!(audit.peak_bytes.saturating_sub(settled) >= page, "peak {} settled {settled} page {page}", audit.peak_bytes);
     }
 
     #[test]

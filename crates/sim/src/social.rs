@@ -49,7 +49,9 @@ const COMMITMENT_PAGE_RESERVE:usize=64;
 /// guild membership would otherwise hold the 255 meals and outings made beside it in full for good.
 const COMMITMENT_PAGE_PENDING:usize=16;
 pub(crate) const COMMITMENT_DECODED_PAGE_CACHE:usize=64;
-const PEOPLE_PER_DECODED_PAGE:usize=20;
+/// People go on listing what they promised after it is settled. With 10,000 of them on day 60, one page to 20 people was missed 140,000
+/// times in a day, one to six under a third as often, and one to three was no faster.
+const PEOPLE_PER_DECODED_PAGE:usize=6;
 const COMMITMENT_COMPRESSION_LEVEL:i32=1;
 
 #[derive(Clone)]
@@ -58,6 +60,13 @@ enum CommitmentPage {Live(Vec<Commitment>),Sealed(CommitmentChunk)}
 /// A page as it was when sealed, and by id those of it that were not settled then, as they are now.
 #[derive(Clone)]
 struct CommitmentChunk {records:u16,decoded_bytes:usize,encoded:Page,pending:Vec<Commitment>}
+
+/// A sealed page unpacked but not decoded, and where each of its records begins, so that reading one makes only that one. It is a
+/// fifth of the size of the records themselves.
+struct UnpackedPage {bytes:Vec<u8>,starts:Vec<u32>}
+impl UnpackedPage {
+    fn record(&self,offset:usize)->Commitment {postcard::from_bytes(&self.bytes[self.starts[offset] as usize..]).expect("commitment record decodes")}
+}
 
 /// Every open commitment by who made and who received it, kept from the ids `push` and `get_mut` touch.
 #[derive(Clone,Default)]
@@ -84,7 +93,7 @@ impl OpenCommitments {
 }
 
 #[derive(Default)]
-pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,open_index:OpenCommitments,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<Vec<Commitment>>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
+pub struct CommitmentStore {pages:Vec<CommitmentPage>,len:usize,open_index:OpenCommitments,dirty:Vec<u64>,dirty_words:Vec<usize>,eligible_pages:usize,decoded_pages:usize,decoded:std::sync::Mutex<VecDeque<(usize,Arc<UnpackedPage>)>>,#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex<u64>}
 
 impl Clone for CommitmentStore {
     fn clone(&self)->Self {Self {pages:self.pages.clone(),len:self.len,open_index:self.open_index.clone(),dirty:self.dirty.clone(),dirty_words:self.dirty_words.clone(),eligible_pages:self.eligible_pages,decoded_pages:self.decoded_pages,decoded:std::sync::Mutex::new(VecDeque::new()),#[cfg(feature="memory-audit")] decoded_high_water:std::sync::Mutex::new(0)}}
@@ -142,13 +151,13 @@ impl CommitmentStore {
         self.mark_dirty(page_index);
     }
     pub fn get(&self,index:usize)->Option<Commitment> {self.reader().get(index).map(|record|record.to_owned_record())}
-    fn decoded_page(&self,page:usize,chunk:&CommitmentChunk)->Arc<Vec<Commitment>> {
+    fn decoded_page(&self,page:usize,chunk:&CommitmentChunk)->Arc<UnpackedPage> {
         let mut decoded=self.decoded.lock().expect("commitment page cache lock is not poisoned");
         if let Some(at)=decoded.iter().position(|(cached,_)|*cached==page) {
             let (_,records)=decoded.remove(at).expect("cached commitment page exists");
             decoded.push_back((page,Arc::clone(&records)));return records;
         }
-        let records=Arc::new(chunk.decode());decoded.push_back((page,Arc::clone(&records)));
+        let records=Arc::new(chunk.unpack());decoded.push_back((page,Arc::clone(&records)));
         #[cfg(feature="memory-audit")]
         let overflow_resident=(decoded.len()>self.decoded_limit()).then(||decoded_resident_bytes(&decoded));
         let overflow=decoded.len()>self.decoded_limit();
@@ -225,7 +234,7 @@ impl CommitmentStore {
     pub fn last(&self)->Option<Commitment> {self.len.checked_sub(1).and_then(|index|self.get(index))}
     pub fn last_mut(&mut self)->Option<&mut Commitment> {self.len.checked_sub(1).and_then(|index|self.get_mut(index))}
     pub fn reader(&self)->CommitmentReader<'_> {CommitmentReader {store:self,cached:None}}
-    pub fn iter(&self)->CommitmentIter<'_> {CommitmentIter {reader:self.reader(),front:0,back:self.len()}}
+    pub fn iter(&self)->CommitmentIter<'_> {CommitmentIter {store:self,page:None,front:0,back:self.len()}}
     /// Every commitment held in full, by id: all that are not settled, and those settled on a page not yet sealed.
     pub(crate) fn live_records(&self)->impl Iterator<Item=&Commitment> {
         self.pages.iter().flat_map(CommitmentPage::resident)
@@ -292,23 +301,23 @@ impl CommitmentStore {
     }
 }
 
-fn decoded_resident_bytes(decoded:&VecDeque<(usize,Arc<Vec<Commitment>>)>)->u64 {
-    allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<Vec<Commitment>>)>() )
-        +allocation_bytes(decoded.len(),std::mem::size_of::<Vec<Commitment>>()+2*std::mem::size_of::<usize>())
-        +decoded.iter().map(|(_,records)|allocation_bytes(records.capacity(),std::mem::size_of::<Commitment>())+records.iter().map(crate::memory::commitment_details_backing).sum::<u64>()).sum::<u64>()
+fn decoded_resident_bytes(decoded:&VecDeque<(usize,Arc<UnpackedPage>)>)->u64 {
+    allocation_bytes(decoded.capacity(),std::mem::size_of::<(usize,Arc<UnpackedPage>)>() )
+        +allocation_bytes(decoded.len(),std::mem::size_of::<UnpackedPage>()+2*std::mem::size_of::<usize>())
+        +decoded.iter().map(|(_,page)|allocation_bytes(page.bytes.capacity(),1)+allocation_bytes(page.starts.capacity(),std::mem::size_of::<u32>())).sum::<u64>()
 }
 fn allocation_bytes(capacity:usize,item_size:usize)->u64 {
     u64::try_from(capacity.checked_mul(item_size).expect("commitment allocation fits")).expect("commitment allocation fits")
 }
 
 pub struct CommitmentRef<'a> {source:CommitmentRefSource<'a>}
-enum CommitmentRefSource<'a> {Live(&'a Commitment),Sealed(Arc<Vec<Commitment>>,usize)}
+enum CommitmentRefSource<'a> {Live(&'a Commitment),Page(Arc<Vec<Commitment>>,usize),One(Box<Commitment>)}
 impl Deref for CommitmentRef<'_> {
     type Target=Commitment;
-    fn deref(&self)->&Self::Target {match &self.source {CommitmentRefSource::Live(record)=>record,CommitmentRefSource::Sealed(records,index)=>&records[*index]}}
+    fn deref(&self)->&Self::Target {match &self.source {CommitmentRefSource::Live(record)=>record,CommitmentRefSource::Page(records,index)=>&records[*index],CommitmentRefSource::One(record)=>record}}
 }
 impl Clone for CommitmentRef<'_> {
-    fn clone(&self)->Self {match &self.source {CommitmentRefSource::Live(record)=>Self {source:CommitmentRefSource::Live(record)},CommitmentRefSource::Sealed(records,index)=>Self {source:CommitmentRefSource::Sealed(Arc::clone(records),*index)}}}
+    fn clone(&self)->Self {match &self.source {CommitmentRefSource::Live(record)=>Self {source:CommitmentRefSource::Live(record)},CommitmentRefSource::Page(records,index)=>Self {source:CommitmentRefSource::Page(Arc::clone(records),*index)},CommitmentRefSource::One(record)=>Self {source:CommitmentRefSource::One(record.clone())}}}
 }
 impl std::fmt::Debug for CommitmentRef<'_> {
     fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {self.deref().fmt(formatter)}
@@ -324,7 +333,7 @@ impl serde::Serialize for CommitmentRef<'_> {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {serde::Serialize::serialize(self.deref(),serializer)}
 }
 
-pub struct CommitmentReader<'a> {store:&'a CommitmentStore,cached:Option<(usize,Arc<Vec<Commitment>>)>}
+pub struct CommitmentReader<'a> {store:&'a CommitmentStore,cached:Option<(usize,Arc<UnpackedPage>)>}
 impl<'a> CommitmentReader<'a> {
     pub fn get(&mut self,index:usize)->Option<CommitmentRef<'a>> {
         if index>=self.store.len{return None;}
@@ -335,19 +344,32 @@ impl<'a> CommitmentReader<'a> {
             CommitmentPage::Sealed(chunk)=>{
                 if let Some(at)=chunk.pending_at(index) {return Some(CommitmentRef {source:CommitmentRefSource::Live(&chunk.pending[at])});}
                 if self.cached.as_ref().is_none_or(|(cached,_)|*cached!=page) {self.cached=Some((page,self.store.decoded_page(page,chunk)));}
-                let records=&self.cached.as_ref().expect("commitment chunk was decoded").1;
-                Some(CommitmentRef {source:CommitmentRefSource::Sealed(Arc::clone(records),offset)})
+                let unpacked=&self.cached.as_ref().expect("commitment chunk was unpacked").1;
+                Some(CommitmentRef {source:CommitmentRefSource::One(Box::new(unpacked.record(offset)))})
             }
         }
     }
 }
 
-pub struct CommitmentIter<'a> {reader:CommitmentReader<'a>,front:usize,back:usize}
+/// Every commitment in turn. It decodes whole pages and leaves the cache to those who read a few.
+pub struct CommitmentIter<'a> {store:&'a CommitmentStore,page:Option<(usize,Arc<Vec<Commitment>>)>,front:usize,back:usize}
+impl<'a> CommitmentIter<'a> {
+    fn at(&mut self,index:usize)->Option<CommitmentRef<'a>> {
+        let page=index/COMMITMENT_PAGE_RECORDS;
+        let chunk=match &self.store.pages[page] {
+            CommitmentPage::Live(records)=>return Some(CommitmentRef {source:CommitmentRefSource::Live(&records[index%COMMITMENT_PAGE_RECORDS])}),
+            CommitmentPage::Sealed(chunk)=>chunk,
+        };
+        if let Some(at)=chunk.pending_at(index) {return Some(CommitmentRef {source:CommitmentRefSource::Live(&chunk.pending[at])});}
+        if self.page.as_ref().is_none_or(|(held,_)|*held!=page) {self.page=Some((page,Arc::new(chunk.decode())));}
+        self.page.as_ref().map(|(_,records)|CommitmentRef {source:CommitmentRefSource::Page(Arc::clone(records),index%COMMITMENT_PAGE_RECORDS)})
+    }
+}
 impl<'a> Iterator for CommitmentIter<'a> {
     type Item=CommitmentRef<'a>;
     fn next(&mut self)->Option<Self::Item> {
         if self.front>=self.back{return None;}
-        let index=self.front;self.front+=1;self.reader.get(index)
+        let index=self.front;self.front+=1;self.at(index)
     }
     fn size_hint(&self)->(usize,Option<usize>) {let remaining=self.back-self.front;(remaining,Some(remaining))}
 }
@@ -355,7 +377,7 @@ impl ExactSizeIterator for CommitmentIter<'_> {}
 impl DoubleEndedIterator for CommitmentIter<'_> {
     fn next_back(&mut self)->Option<Self::Item> {
         if self.front>=self.back{return None;}
-        self.back-=1;self.reader.get(self.back)
+        self.back-=1;self.at(self.back)
     }
 }
 impl<'a> IntoIterator for &'a CommitmentStore {
@@ -378,9 +400,23 @@ impl CommitmentChunk {
         for commitment in &self.pending {records[commitment.id.index()%COMMITMENT_PAGE_RECORDS]=commitment.clone();}
         records
     }
-    fn decode(&self)->Vec<Commitment> {
+    fn unzip(&self)->Vec<u8> {
         let bytes=crate::pages::unzip(&self.encoded.bytes(),self.decoded_bytes);
-        assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");
+        assert_eq!(bytes.len(),self.decoded_bytes,"commitment page keeps its decoded byte count");bytes
+    }
+    /// The page with its records found. They are not self-delimiting, so finding them costs a decoding of each.
+    fn unpack(&self)->UnpackedPage {
+        let mut bytes=self.unzip();bytes.shrink_to_fit();
+        let (records,mut rest)=postcard::take_from_bytes::<u32>(&bytes).expect("commitment page counts its records");
+        assert_eq!(records,u32::from(self.records),"commitment page keeps its record count");
+        let starts=(0..records).map(|_|{
+            let start=u32::try_from(bytes.len()-rest.len()).expect("commitment page size fits");
+            rest=postcard::take_from_bytes::<Commitment>(rest).expect("commitment record decodes").1;start
+        }).collect();
+        UnpackedPage {bytes,starts}
+    }
+    fn decode(&self)->Vec<Commitment> {
+        let bytes=self.unzip();
         let records:Vec<Commitment>=postcard::from_bytes(&bytes).expect("commitment chunk decodes");
         assert_eq!(records.len(),usize::from(self.records),"commitment page keeps its record count");records
     }
@@ -390,8 +426,8 @@ impl serde::Serialize for CommitmentStore {
     fn serialize<S:serde::Serializer>(&self,serializer:S)->Result<S::Ok,S::Error> {
         use serde::ser::SerializeSeq;
         if a2_base::ids::events_held_walk() {return serializer.collect_seq(self.pages.iter().map(CommitmentPage::resident));}
-        let mut sequence=serializer.serialize_seq(Some(self.len()))?;let mut reader=self.reader();
-        for index in 0..self.len(){sequence.serialize_element(&reader.get(index).expect("commitment slot exists"))?;}
+        let mut sequence=serializer.serialize_seq(Some(self.len()))?;
+        for commitment in self {sequence.serialize_element(&commitment)?;}
         sequence.end()
     }
 }
@@ -2160,8 +2196,9 @@ mod tests {
         }).collect();
         let mut store:CommitmentStore=records.into_iter().collect();
         store.seal_all_terminal();
-        assert_eq!(store.iter().count(),usize::try_from(count).unwrap());
-        let page=u64::try_from(std::mem::size_of::<Commitment>()*COMMITMENT_PAGE_RECORDS).unwrap();
+        let mut reader=store.reader();
+        assert!((0..store.len()).all(|index|reader.get(index).is_some_and(|commitment|commitment.id.index()==index)));
+        let page=u64::try_from(std::mem::size_of::<u32>()*COMMITMENT_PAGE_RECORDS).unwrap();
         assert!(store.take_decoded_cache_extra()>=page);
         store.decoded.lock().expect("commitment page cache lock is not poisoned").clear();
         assert_eq!(store.take_decoded_cache_extra(),0);
