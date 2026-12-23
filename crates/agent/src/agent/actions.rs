@@ -1108,7 +1108,19 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
     }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
+/// How long someone a gate has just let out stays where they are before they would go through another.
+const GATE_PAUSE: u16 = 30;
+/// Whether this would take someone straight on through another gate from the one they have just come out of. A gate takes no time and
+/// joins every two hubs, so nobody's way leads through two: they have changed their mind on arriving, and may do so again on the
+/// other side, to and fro within one minute, for as long as they can pay.
+fn turns_back(view: &Deliberation, action: &Action) -> bool {
+    let Action::Travel { to } = action else { return false; };
+    view.last_outcome.as_ref().is_some_and(|last| matches!(last.action, Action::Travel { .. }) && last.minutes == 0)
+        && view.here.routes.iter().any(|route| route.to == *to && route.minutes == 0)
+}
+
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    let action = if turns_back(view, &action) { Action::Wait { minutes: GATE_PAUSE } } else { action };
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
         collect_offers(view,content,&mut acts,Some(&action));
@@ -2230,6 +2242,22 @@ mod tests {
         actor.me.making.stocks[a2_base::Stock::Hide.index()] = 1;
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::UpgradeMaterialSourceUnavailable, None), 0);
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::UpgradeMaterialZone), None);
+    }
+
+    #[test]
+    fn whoever_a_gate_has_just_let_out_pauses_before_going_through_another() {
+        let content = pack();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let onward = decide(&actor, &content).action;
+        let Action::Travel { to } = onward else { panic!("the fixture's plan leads elsewhere, not {onward:?}"); };
+        let arrived = |minutes| Some(ActionOutcome { action: Action::Travel { to: actor.me.location }, minutes, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        for (came, way, chosen) in [(0, 0, Action::Wait { minutes: GATE_PAUSE }), (0, 20, onward.clone()), (20, 0, onward.clone())] {
+            let mut person = actor.clone();
+            person.last_outcome = arrived(came);
+            person.here.routes.iter_mut().filter(|route| route.to == to).for_each(|route| route.minutes = way);
+            assert_eq!(decide(&person, &content).action, chosen, "came in {came} minutes, onward in {way}");
+        }
     }
 
     #[test]

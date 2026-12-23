@@ -870,7 +870,7 @@ core, reference pack, seconds of simulation, the lower of two, `time-from` over 
 | `front` 60 | 5.58 | 2.45 | 1.93 | 0.92 | 0.73 |
 | All | 19.13 | 8.10 (**0.42**) | 6.05 (0.32) | 4.47 (0.23) | **2.70 (0.14)** |
 
-(The third and fourth columns also have no lived days. 0.42 against the 0.46 above: the faster decisions of the next section help this profile more.)
+(The third and fourth columns also have no lived days. Timed again alone, over the library remade after the gates' fault below, it is 18.58 against 8.63 s, **0.46**, so take 0.42 for the noise of that day.)
 
 **S3's tenth is out of reach with the front lived in full.** Even with every wound, promise, journey and boss hunt behind the front left alone, 0.14
 remains: the front's own people, their fights, and what follows from any act. Each step toward it takes away something people do: a quarter
@@ -920,6 +920,36 @@ of a long memory. `front` 60, one day more: 26.0 to 25.0 G instructions (**−4%
 **What is left.** By `perf` on `town` 10 and `front` 60, no single piece is above about 3 percent: building a person's view is 12 to 16 percent but in fourteen parts of at most
 2.2; views built again for an act or a reply 2; route searches 1 to 3; learning a deed 3, spread over all who saw it. What remains
 is what people do: decisions, promises kept and witnessed, meals and fights.
+
+## Ten thousand people on a 15 GiB host (2026-12-23)
+
+`world --no-history`, production, 10,000 people, 100 floors, 60 days, seed 3, `6f9be601b`, `iteration` musl, one worker on E2 (15 GiB, cgroup
+limit 13.35 GiB): finished, **2.05 GB at the peak**, no swap, 5,582 s of wall time beside other work. Between saves it held 1.2 to 1.5 GB from day 20 to 50. By
+`state-memory` the world itself is 421 MB on day 30 (42 KB a person) and **499 MB on day 50** (50 KB), against S6's 300 MiB. A snapshot is
+260 MB on day 60. Of a person's 42 KB on day 30, beliefs are 12, relationships and their memories 9, and the `Player` itself 4.
+
+**What a process holds beside its world.** At 3,000 people on day 6, by a counting allocator in a scratch build: 240 MB asked for, of which 114 is the world and about 100 the rules
+and texts, held from the start whatever the population; the process is 342 MB resident, so about 100 more goes to the allocator's size classes
+and spare pages. A save encoded the day whole in memory and passed it to a thread; it is now written as it is encoded, and the files are the same.
+
+**People who jumped to and fro.** From day 60 a reference day took 555 s, though ten times the people of `front` should take about 50. A gate
+joins any two hubs in no time, for 5 col. An angler who found the water fished out took the gate to the next, found that one empty too and, with only the
+last one seen counted empty, went back: one person decided 35,891 times in a day, most of it within one minute, and paid each time. Medics and people
+keeping someone company did the same. Now whoever a gate has just let out waits half an hour before going through another (`turns_back`).
+
+| 10,000 people from day 60, a day, E2 | Before | After |
+|---|---:|---:|
+| Reference | 555.4 s | **89.3 s** (`34ff16406e2b`) |
+| Production | 60.7 s | **43.3 s** (`bdca2deac737`) |
+
+Results change where it happened, so the checkpoint library was remade. Over the library's worlds the time is the same within noise. On four tuning worlds
+(seeds 11 to 14, three near-equal arms each, reference) clears go 8.8 to 8.4, raiders 133 to 129, deaths 49 to 49, promises kept 23,309 to 23,453, friendships 569 to 570 and
+levels 437 to 425: all within what the seeds alone move. The trust corpora above were judged on the engine before it.
+
+Tried and not taken: having anglers count remote waters as empty as the fullest one here. It cured only the anglers (148 s), and beside the pause it adds nothing.
+
+**Running, not just restored.** The 81 MB of 1,000 people on day 60 is what the state holds as restored. After one day of running it is **85 MB**; before
+`f46189c70` the beliefs of the dead were unpacked again every night, so more of that saving was lost than this.
 
 ## The copy routine, qualified on its own (2026-12-22)
 
