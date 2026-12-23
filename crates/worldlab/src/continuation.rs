@@ -93,7 +93,7 @@ fn window_end(start:u32,days:u32)->Result<u32> {
 fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)->Result<(Vec<serde_json::Value>,bool)> {
     let start=world.time.0;
     let end=window_end(start,days)?;
-    let mut rows=Vec::new();let mut previous=sample(world);let mut valid=true;
+    let mut rows=Vec::new();let mut previous=sample(world);let mut census=a2_worldlab::ready::Census::of(world);let mut valid=true;
     for limit in (start+DAY..=end).step_by(DAY as usize) {
         if let Some(observe)=observe.as_mut() {
             for minute in (world.time.0+a2_base::time::MINUTES_PER_HOUR..limit).step_by(a2_base::time::MINUTES_PER_HOUR as usize) {
@@ -103,13 +103,13 @@ fn advance(world:&mut World,days:u32,mut observe:Option<&mut dyn FnMut(&World)>)
             }
         }
         world.run_until(SimTime(limit));
-        let now=sample(world);let error=world.validate_invariants().err();
+        let now=sample(world);let counted=a2_worldlab::ready::Census::of(world);let error=world.validate_invariants().err();
         let complete=world.time.0==limit;
         valid=error.is_none()&&complete;
-        rows.push(serde_json::json!({"day":limit/DAY,"minute":world.time.0,"hash":a2_sim::world::hex(&world.hash()),"invariant_error":error,"valid":valid,
+        rows.push(serde_json::json!({"day":limit/DAY,"minute":world.time.0,"hash":a2_sim::world::hex(&world.hash()),"invariant_error":error,"valid":valid,"ready":census.flow(&counted),
             "deaths":now.0.checked_sub(previous.0).ok_or("death count decreased")?,"total_deaths":now.0,
             "new_explored_locations":now.1.saturating_sub(previous.1),"passed_signup_requests":now.2.checked_sub(previous.2).ok_or("signup count decreased")?,"ascent_arrivals":now.3.checked_sub(previous.3).ok_or("arrival count decreased")?,"level_sum_change":i128::from(now.4)-i128::from(previous.4)}));
-        previous=now;if !valid {break;}
+        previous=now;census=counted;if !valid {break;}
         if let Some(observe)=observe.as_mut() {observe(world);}
     }
     Ok((rows,valid))

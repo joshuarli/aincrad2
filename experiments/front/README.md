@@ -3,6 +3,24 @@
 Questions about how far a natural world climbs, asked down the [ladder](../../docs/roadmap.md#profiles). Each is written here before the runs that answer it.
 Every run's CPU is counted toward S4, those of dropped candidates too.
 
+## The reading every question gives
+
+Floors cleared are the point, and few enough in a window that chance moves them. What feeds them is the flow of people ready for the next boss, so from question 6 on every arm also reports it (`diagnose-from` gives it by day, the `ready_flow` example between a run's saved days):
+how many come to the level the next boss asks, how many of the ready die, how many a harder boss leaves behind, how many are left, and for each band of levels below the ask how many people it holds, the levels they gain and how many die.
+**A change that lowers deaths without raising the number who become ready, or the floors cleared, is not progress,** whatever else it does. A pass rule names floors cleared or the ready who arrive, never deaths.
+
+The large world of seed 3 (production, engine `0f2690761`, ten days at a time):
+
+| Days | Ask at the end | Ready at the end | Became ready | Ready who died | Left behind | One or two levels short: people, levels gained, deaths | Three to five short |
+|---|---|---|---|---|---|---|---|
+| 10 to 20 | 8 | 314 | 1,280 | 74 | 1,561 | 2,637, 3,347, 68 | 6,614, 2,807, 11 |
+| 20 to 30 | 10 | 230 | 370 | 166 | 288 | 899, 1,000, 112 | 2,910, 2,580, 16 |
+| 30 to 40 | 13 | 114 | 158 | 99 | 175 | 288, 358, 64 | 2,070, 1,466, 38 |
+| 40 to 50 | 14 | 80 | 10 | 36 | 8 | 47, 25, 26 | 546, 424, 148 |
+| 50 to 60 | 18 | 26 | **1** | **53** | 2 | 45, 11, 18 | 368, 176, 124 |
+
+So the flow stops around day 40. After it the front lives off those it has, and two in three of them die in ten days. Those three to five levels short gain half a level in ten days while a third of them die: nobody can cross that band.
+
 ## 1. Does the front run out of people because they go out alone?
 
 **What was seen first** (looking only, nothing judged). In the 10,000-person world of seed 3 (production, 100 floors) 727 of the living were at the level the next boss
@@ -21,3 +39,81 @@ A candidate goes on when its mean over the four worlds is at least one floor abo
 
 **Confirmation.** The reference profile throughout, worlds grown by it, seeds 711 to 716, same days. The answer is yes for a candidate whose paired difference in floors cleared
 over the window has a 95 percent interval above zero. Deaths, levels and money are reported beside it. Budget: 6 CPU-hours.
+
+**Result: no candidate goes on.** Floors cleared from day 40 to 80, seeds 701 to 704: unchanged 6, 1, 2, 4; `together` 6, 2, 1, 6; `meeker` 6, 0, 4, 6; `crowds-hard` 6, 3, 2, 4.
+The gains of 0.5 to 0.75 floors are below the one the rule asks. Deaths hardly move, and `together` left the share of fights had in company where it was: the dead are mostly exploring ground they hold no
+belief about, so a rule about believed danger never reaches them. None was run at reference, so these are unproven rejections, not refutations. CPU: 0.72 hours.
+
+## 2. Do the people behind the front stop growing because the ground is hunted out?
+
+**What was seen first.** In the 10,000-person world on day 58, 788 people at level 7 won 182 fights between them in a day; the 402 of them who are frontliners hunted 4.2 hours each and gained 0.033 of a level,
+276 of them nothing. Looked at every hour, 87, 83, 76, 82 and 77 percent of the wild places of floors 2 to 6 held no creature, and 0 percent of those from floor 11 up. A ground on
+floors 2 to 10 holds 10 groups (a road 4) and refills once a day; on the floors above it holds 60. So a floor there feeds at most 72 fights a day, however many live there. In 1,000-person worlds
+0 to 26 percent stand empty, so what this asks is a question of crowding and a small world cannot answer it. The doubled supply rejected on 2026-11-13 changed the 60s to 120 and left these 10s and 4s alone.
+
+**Selection.** The 10,000-person world of seed 3 (production) from day 40 to 60, accelerated, one run each: unchanged, `pools-2.5` and `pools-6` (the pools of floors 2 to 11 times that, so 6 gives them the 60 of
+the floors above; the refill rate stays, and still fills them in a day). A candidate goes on when levels gained over the window are at least a quarter above the unchanged arm's and
+floors cleared are no fewer. The smaller of two that pass goes on. Budget: 1 CPU-hour.
+
+**Confirmation.** Reference throughout, 4,000 people, worlds grown by it, seeds 711 to 714, days 20 to 50. Yes when the paired difference in levels gained has a 95 percent interval above zero;
+floors cleared, deaths and money are reported beside it, and the pace of floors 1 to 10 must not be faster than D207 asks. Budget: 6 CPU-hours.
+
+**Result: it does not go on.** With grounds six times as full floors 12 to 15 fell on days 43.2, 48.6, 52.0 and 56.6 against 43.4, 49.4 and 55.3 for 12 to 14: one floor more, but 15 percent more levels gained (15,210
+against 13,252) where the rule asks 25, and 1,181 dead against 1,037 by day 60. `pools-2.5` was stopped, since it could only do less. The scarcity is real and is not what binds: on day 58 with the fuller grounds the level-7
+frontliners still gained only 0.123 of a level. CPU: 0.66 hours, 0.22 of them a run whose fuller grounds never reached the world (`--tuning` took no pools then; it does now).
+
+## 3. Do people stay on ground they have outgrown because it still pays a trickle?
+
+**What was seen first.** Of the 402 frontliners at level 7 on day 58, 175 know no ground nearer than two levels below them, 150 none nearer than one, and 77 any at their own level. 84 percent of their hunting is of creatures two or
+three levels below them, which pay a fifth or nothing. The mind has a wish for this, `needs-training-ground`, "having outgrown the ground they train on", but it wakes only when no known ground pays anything at all. And a place is
+believed as dangerous as the worst it commonly sends (D238), so what training there is expected to pay is also the worst meeting's share: truth pays 0.55 to 0.75 of what is expected at par and 0.1 to 0.5 of it
+two levels below (`training_ground` example). Told that ground paying under half is outgrown while there is somewhere to look, the same 402 gain 0.198 of a level that day in place of 0.033, and 35 in place of 276 nothing.
+
+**Selection.** `outgrown`: known ground whose share is under 500 permille counts as outgrown whenever the person has a frontier they would go to. Accelerated, against the unchanged runs above: the 10,000-person world from
+day 40 to 60, and seeds 701 to 704 from 40 to 80 (seed 701 was seen before this was written: no floor either way). It goes on when the large world gains at least a quarter more levels and clears no fewer floors, and the
+small ones clear no fewer on average. Budget: 0.5 CPU-hours.
+
+**Confirmation.** As question 2's.
+
+**Result: it does not go on.** The large world gains 10 percent more levels (14,530 against 13,252), clears two floors against three and loses 1,153 people against 1,037. The small ones clear 6, 0, 0 and 3 floors against 6, 1, 2 and 4.
+People who go looking learn more in the first day and are laid up more after it, and what they gain is not at the front. CPU: 0.31 hours.
+
+## 4. Do the bosses ask for higher levels than winning takes?
+
+**What was seen first.** In the large world 36 attempts by day 60 brought down 30 bosses, and floors 3 to 15 fell 3.6 days apart, which is D207's pace. What runs out is people at the level the next boss asks:
+26 for floor 16's 18. The asks were written with the floors' cards, one or two levels above the floor's own ground, and are what decides who may call, sign up and scout.
+A raid turned back already raises what people hold the boss to ask (`level_asked_of`), so an ask that is too low corrects itself, and one that is too high never does.
+
+**Selection.** First, the odds: every boss attempt of the small worlds fought again 64 times (`--boss-draws 64`). If the median attempt wins under 90 percent of them, the question ends there with a no.
+Otherwise two candidates, `ask-1` and `ask-2`: every ask above 7 that many levels lower, boss and field boss. Accelerated, seeds 701 to 704 from day 40 to 80, question 1's rule: a mean of at least one floor more than the unchanged arm
+and behind in at most one world. The smaller change of two that pass goes on. Budget: 0.7 CPU-hours.
+
+**Confirmation.** Reference throughout, 1,000 people, worlds grown by it, seeds 711 to 716, days 40 to 80. Yes when the paired difference in floors cleared has a 95 percent interval above zero. Deaths (D249), deaths of raiders and
+the pace against D207's are reported beside it. Budget: 6 CPU-hours.
+
+**Result: neither goes on.** Of 16 attempts of seeds 701 and 702 (most of a floor's lords met by three to five people, its field boss by one) 13 win all 64 draws. The asks are indeed far below what stops a raid, and yet lowering them does nothing: on seeds
+701 and 703 both arms tell the unchanged story to the last death, because nobody stands within two levels below an ask. On seed 702 `ask-1` clears no floor and `ask-2` one, as the unchanged arm does. Seed 704 was not run: no result there could pass the rule.
+CPU: 0.67 hours, 0.47 of them the large world from day 60 to 100, which every later question is compared with: it clears floor 16 on day 61.2 and floor 17 on day 67.4, and then **nothing until day 100**.
+
+## 5. Does nobody follow the front because nobody is told what lies outside a town?
+
+**What was seen first.** On day 60 of the large world 25 people are at level 18 to 21, two at 15 or 16, none at 14 or 17, and the 13 at 13 are the best of everyone else: the first climbers rose with the floors, and nobody comes after them. Of the 34 frontliners at level 10 on day 58
+none holds a danger for any ground nearer than one level below them, and 30 none nearer than two, so they train on floor 7, some while staying in floor 9's town. A person learns how dangerous a place is by standing in it or by being told by someone who has. Those who go to look
+are the ones who die there (question 1), and those who do not stay where they are (question 3). The Town of Beginnings already tells whoever comes to it how dangerous West Field is (`briefing`); no other town says anything.
+
+**Selection.** Two candidates, content alone: `gates`, every town and village tells how dangerous the open grounds its own ways lead to are, and `floor`, how dangerous every open ground of its floor is. Hidden places, labyrinths and boss rooms stay untold. Accelerated, seeds 701 to 704
+from day 40 to 80, question 1's rule. Budget: 0.4 CPU-hours. One that passes is then run in the large world from day 60 to 100, where it must clear at least one floor after day 68 (0.5 CPU-hours).
+
+**Confirmation.** As question 4's.
+
+**Result: neither goes on.** Floors cleared 5, 3, 2 and 4 with `gates` and 6, 3, 2 and 3 with `floor`, against 6, 1, 2 and 4: a quarter of a floor more on average. Levels gained rise by 8 and 10 percent. Four days after the large world is given `floor`, 24 of 30 frontliners
+at level 10 still hold no danger nearer than two levels below them: they stay around floor 7 and do not come to the towns that would tell them. CPU: 0.21 hours.
+
+**Looked at afterwards, not a verdict.** The screens of questions 1 to 5 did not record the ready flow. They did follow the scouts and brokers within six levels of the ask at the start of the window, 792 in all. In `together` 158 of them die and a survivor gains 4.89 levels, against 183 and 4.91 unchanged: it kept
+some people alive and made nobody grow. `floor` is the only arm where both are better: 180 die and a survivor gains 5.08.
+
+## What the answers have cost (S4)
+
+Questions 1 to 5 gave nine verdicts, all of them no: `together`, `meeker`, `crowds-hard`, `pools-6`, `outgrown`, `ask-1`, `ask-2`, `gates` and `floor`. They took 2.54 CPU-hours: every arm, the unchanged ones, growing the four small worlds, two runs that a mistake voided (0.25) and
+the large world's forty more days (0.47). That is **3.5 verdicts per CPU-hour**, against the one in twelve that S4 records for a three-seed reference pair at 35 floors. Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.3).
+It is a rate of verdicts, not yet of correct ones: no reference pair has checked any. All of it was spent below the reference (S5).

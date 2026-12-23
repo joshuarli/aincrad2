@@ -17,6 +17,7 @@ pub mod story_cards;
 pub mod decisions;
 #[cfg(feature="authoring")]
 pub mod tuning_catalogue;
+pub mod ready;
 pub mod weekly;
 
 #[cfg(test)]

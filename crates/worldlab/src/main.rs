@@ -113,7 +113,7 @@ Commands:
   diagnose-from <RUN> <DAY|floor:N|latest> <DAYS> [--tuning <DIR>] [--profile <NAME>] [--fork] [--raid-trace] [--measure]
                 [--boss-draws <N>]
       Emit a validated continuation of a saved run's checkpoint as JSON. latest is the last day an interrupted run
-      can be restored to. --tuning takes only the tuning and curves of the pack at DIR; --profile production,
+      can be restored to. --tuning takes only the balance of the pack at DIR; --profile production,
       reference or accelerated names how it settles, which must be how the run did unless --fork is given; --raid-trace adds the
       raid trace; --measure adds the metrics of the world it ends in; --boss-draws replays N alternate boss draws (64 to 256).
   policy-capture (--control MAIN-BUNDLE | --historical) <RUN> <day:N|floor:N> <FROM-MINUTE> <UNTIL-MINUTE> <FLOOR> <OUTPUT> [--players ID,ID,...]
@@ -1025,6 +1025,18 @@ fn graft_tuning(world:&mut a2_sim::world::World,dir:&std::path::Path)->Result<()
     if names(&pack.curves)!=names(&world.content.curves) {return Err(format!("{} names its curves otherwise than the saved run, so its tuning cannot be taken alone",dir.display()).into());}
     let content=std::sync::Arc::make_mut(&mut world.content);
     content.tuning=pack.tuning;content.curves=pack.curves;
+    // What the grounds hold and how fast they fill again is balance too, and saved with the content alone.
+    if let Some((new,old))=pack.locations.iter().zip(&content.locations).find(|(new,old)|(new.id,&new.name)!=(old.id,&old.name)) {
+        return Err(format!("{} puts {} where the saved run has {}, so its grounds cannot be taken",dir.display(),new.name,old.name).into());
+    }
+    for (place,new) in content.locations.iter_mut().zip(&pack.locations) {place.spawn_pool=new.spawn_pool;place.respawn_per_hour=new.respawn_per_hour;}
+    // So is what a boss asks of a raid.
+    if let Some((new,old))=pack.bosses.iter().zip(&content.bosses).find(|(new,old)|(new.id,&new.name)!=(old.id,&old.name)) {
+        return Err(format!("{} puts {} where the saved run has {}, so its asks cannot be taken",dir.display(),new.name,old.name).into());
+    }
+    for (boss,new) in content.bosses.iter_mut().zip(&pack.bosses) {boss.raid_min_level=new.raid_min_level;boss.raid_min_size=new.raid_min_size;}
+    // And what a town tells whoever comes to it.
+    content.public_briefings=pack.public_briefings;
     world.content_fp=world.content.fingerprint();
     Ok(())
 }

@@ -42,6 +42,10 @@ lexopt.workspace = true
 minijinja = { workspace = true, optional = true }
 
 [[example]]
+name = "day_book"
+required-features = ["authoring"]
+
+[[example]]
 name = "social_contract_inventory"
 required-features = ["authoring"]
 

@@ -1516,8 +1516,9 @@ and level changes are not XP. The command returns an error after
 emitting an invalid verdict if a boundary fails validation or is not reached. `--measure` adds the metrics of the world it
 ends in, those `batch` reports, under `metrics`. It saves no run. A natural run end before the requested boundary is also incomplete under this exact-window
 contract; use a fresh batch to evaluate early terminal outcomes. As with `time-from`,
-`--tuning` replaces only tuning and curves; other saved content
-is unchanged. Compare unchanged replay hashes with `time-from` and use fresh screens for
+`--tuning` replaces only tuning, curves, what the grounds hold, what bosses ask of a raid and what towns tell those who
+come (`briefing`); other saved content is unchanged. Each day's `ready` says how many people came to the next boss's ask, how many of the ready
+died or were left behind by a harder one, and how each band of levels below the ask grew and died. Compare unchanged replay hashes with `time-from` and use fresh screens for
 adoption decisions.
 
 **A continuation keeps the run's profile.** Both commands report the profile they ran and the one
