@@ -1693,7 +1693,7 @@ fn no_explanation_names_a_status_wound_gauge_or_stat_without_linking_it() {
     assert!(checked>300,"every entry was read: {checked}");
 }
 /// A repeat mention opens nothing: the card already linked it. What the scan reads is
-/// first mentions, so repeats are taken out with their words.
+/// first mentions, so repeats are taken out with their words, before `outside_links` takes the marks off them.
 fn without_quiet(html:&str)->String {
     let mut out=html.to_owned();
     for open in ["<span class=\"ref quiet\"","<span class=\"quiet\""] {
@@ -1737,7 +1737,7 @@ fn no_sheet_names_a_followed_item_kind_without_linking_it() {
             let whole=sheet_in(&library,key);
             // A sheet's own heading names its subject plainly by design.
             let whole=whole.split_once("<h1>").map_or(whole.to_owned(),|(before,rest)|format!("{before}{}",rest.split_once("</h1>").map_or(rest,|(_,after)|after)));
-            let text=without_tags(&without_quiet(&outside_links(&whole)));
+            let text=without_tags(&outside_links(&without_quiet(&whole)));
             let mut covered:Vec<(usize,usize)>=Vec::new();
             for name in &all {
                 let own=kinds.iter().find(|(known,_)|known==name).map(|(_,key)|key.clone());
