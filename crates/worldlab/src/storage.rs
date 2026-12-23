@@ -360,56 +360,73 @@ fn record_known(known:&KnownDigests,digest:&HistoryDigest) {
     known.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(digest.len,digest.clone());
 }
 /// Writes one checkpoint and returns its digest (see `CheckpointDigest`).
-pub fn write_checkpoint(path:&Path,world:&mut World)->Result<CheckpointDigest> {
-    let mut writer=CheckpointWriter::default();writer.submit(path,world)?;
-    writer.join()?.ok_or_else(||"the checkpoint writer lost a submitted write".into())
-}
+pub fn write_checkpoint(path:&Path,world:&mut World)->Result<CheckpointDigest> {CheckpointWriter::default().submit(path,world)}
 /// BLAKE3 over a checkpoint's magic and encoded head. The head names the body's digest and
 /// the length and digest of each history prefix, and a restore checks all three, so this one
 /// digest stands for the complete world the checkpoint restores to. A run's metadata records
 /// it for each floor's checkpoint, so loading a run proves which world a floor is without
 /// hashing that world again.
 pub type CheckpointDigest=[u8;32];
-/// Writes checkpoints with the body's hashing and the file write on a worker thread.
-///
-/// `submit` does the work that needs the world on the calling thread: it validates the
-/// invariants (concurrently with digesting what the histories gained since the previous
-/// checkpoint, both read-only) and encodes the body, then hands the bytes on. The worker
-/// hashes the body and writes the file, so the bytes are identical to a synchronous write.
-/// At most one write is in flight: the next `submit` and `finish` join the previous one, and
-/// `finish` must be called before anything reads the checkpoint or the run is declared
-/// complete. One writer follows one world: its digests continue from its last checkpoint.
+/// The body of a checkpoint on its way to a file: hashed and written a piece at a time, so that saving a world
+/// never holds a second one in memory. A failed write is kept until `finish`.
+struct BodySink<'a> { file:&'a mut fs::File, hasher:blake3::Hasher, buffer:Vec<u8>, failed:Option<std::io::Error> }
+impl<'a> BodySink<'a> {
+    const PIECE:usize=1<<20;
+    fn new(file:&'a mut fs::File)->Self {Self {file,hasher:blake3::Hasher::new(),buffer:Vec::with_capacity(Self::PIECE),failed:None}}
+    fn put(&mut self) {
+        self.hasher.update(&self.buffer);
+        if self.failed.is_none() {self.failed=self.file.write_all(&self.buffer).err();}
+        self.buffer.clear();
+    }
+    fn finish(mut self)->std::io::Result<[u8;32]> {
+        self.put();
+        match self.failed {Some(error)=>Err(error),None=>Ok(*self.hasher.finalize().as_bytes())}
+    }
+}
+impl Extend<u8> for BodySink<'_> {
+    fn extend<I:IntoIterator<Item=u8>>(&mut self,bytes:I) {
+        self.buffer.extend(bytes);
+        if self.buffer.len()>=Self::PIECE {self.put();}
+    }
+}
+/// Writes checkpoints of one world, whose digests continue from its last one.
 #[derive(Default)]
-pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<CheckpointDigest,String>>>, chronicle:HistoryDigest, propagation:HistoryDigest, shared:Option<HistoryDigests>, validated:a2_sim::world::ChronicleChecked }
+pub struct CheckpointWriter { chronicle:HistoryDigest, propagation:HistoryDigest, shared:Option<HistoryDigests>, validated:a2_sim::world::ChronicleChecked }
 impl CheckpointWriter {
     /// A writer that records the digest of every prefix it writes in `shared` and starts from the
     /// longest prefix already there. The world it follows must have the histories `shared`
     /// describes as prefixes.
     pub fn sharing(shared:&HistoryDigests)->Self {Self {shared:Some(shared.clone()),..Self::default()}}
-    pub fn submit(&mut self,path:&Path,world:&mut World)->Result<()> {
-        self.finish()?;
-        let (head,body)=self.prepare(world).map_err(|error|format!("checkpoint {}: {error}",path.display()))?;
-        let path=path.to_path_buf();
-        self.pending=Some(std::thread::spawn(move || {
-            let head=CheckpointHead {body:*blake3::hash(&body).as_bytes(),..head};
-            let mut bytes=CHECKPOINT_MAGIC.to_vec();
-            bytes=postcard::to_extend(&head,bytes).map_err(|error|format!("encoding checkpoint {}: {error}",path.display()))?;
-            let digest=*blake3::hash(&bytes).as_bytes();
-            // A kill mid-write must leave no checkpoint rather than part of one.
-            let partial=path.with_extension("part");
-            let write=|| {let mut file=fs::File::create(&partial)?;file.write_all(&bytes)?;file.write_all(&body)?;fs::rename(&partial,&path)};
-            write().map_err(|error|format!("writing checkpoint {}: {error}",path.display()))?;
-            Ok(digest)
-        }));
-        Ok(())
+    /// Validates the invariants (concurrently with digesting what the histories gained since the previous
+    /// checkpoint, both read-only) and writes the checkpoint. A refused or failed one leaves no file.
+    pub fn submit(&mut self,path:&Path,world:&mut World)->Result<CheckpointDigest> {
+        let head=self.prepare(world).map_err(|error|format!("checkpoint {}: {error}",path.display()))?;
+        // A kill mid-write must leave no checkpoint rather than part of one.
+        let partial=path.with_extension("part");
+        Self::write(&partial,head,world).and_then(|digest|{fs::rename(&partial,path)?;Ok(digest)}).map_err(|error|{
+            let _=fs::remove_file(&partial);
+            format!("writing checkpoint {}: {error}",path.display()).into()
+        })
+    }
+    fn write(path:&Path,head:CheckpointHead,world:&mut World)->Result<CheckpointDigest> {
+        // The head names the body's digest, which is known only once the body is written: its place is kept, and it takes as
+        // many bytes whatever the digest is.
+        let encoded=|head:&CheckpointHead|postcard::to_extend(head,CHECKPOINT_MAGIC.to_vec());
+        let mut file=fs::File::create(path)?;file.write_all(&encoded(&head)?)?;
+        let histories=(std::mem::take(&mut world.chronicle),std::mem::take(&mut world.propagation));
+        let body=postcard::to_extend(&*world,BodySink::new(&mut file));
+        (world.chronicle,world.propagation)=histories;
+        let bytes=encoded(&CheckpointHead {body:body?.finish()?,..head})?;
+        file.seek(std::io::SeekFrom::Start(0))?;file.write_all(&bytes)?;
+        Ok(*blake3::hash(&bytes).as_bytes())
     }
     #[cfg(feature="memory-audit")]
     pub fn prepare_for_memory_audit(&mut self,world:&mut World)->Result<()> {
-        self.finish()?;
         let _=self.prepare(world)?;
         Ok(())
     }
-    fn prepare(&mut self,world:&mut World)->Result<(CheckpointHead,Vec<u8>)> {
+    /// The head of a world's checkpoint, all but the digest of its body.
+    fn prepare(&mut self,world:&mut World)->Result<CheckpointHead> {
         #[cfg(feature="memory-audit")]
         a2_sim::memory::capture(world);
         let (mut chronicle,mut propagation)=(self.chronicle.clone(),self.propagation.clone());
@@ -431,25 +448,12 @@ impl CheckpointWriter {
         a2_sim::memory::capture(world);
         valid.map_err(|error|format!("checkpoint violates an invariant: {error}"))?;
         let (chronicle_digest,propagation_digest)=digests?;
-        let histories=(std::mem::take(&mut world.chronicle),std::mem::take(&mut world.propagation));
-        let body=encode(&*world);
-        (world.chronicle,world.propagation)=histories;
-        let body=body?;
         let head=CheckpointHead {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(world.chronicle.len())?,chronicle:chronicle_digest,propagation_len:u32::try_from(world.propagation.len())?,propagation:propagation_digest,body:[0;32]};
         if let Some(shared)=&self.shared {record_known(&shared.0.chronicle,&chronicle);record_known(&shared.0.propagation,&propagation);}
         (self.chronicle,self.propagation)=(chronicle,propagation);
         #[cfg(feature="memory-audit")]
         a2_sim::memory::capture(world);
-        Ok((head,body))
-    }
-    /// Joins the write in flight, reporting its failure.
-    pub fn finish(&mut self)->Result<()> {self.join().map(|_|())}
-    /// Joins the write in flight and returns the digest of the checkpoint it wrote, if any.
-    fn join(&mut self)->Result<Option<CheckpointDigest>> {
-        match self.pending.take() {
-            None=>Ok(None),
-            Some(handle)=>match handle.join() {Ok(result)=>result.map(Some).map_err(Into::into),Err(_)=>Err("checkpoint writer panicked".into())},
-        }
+        Ok(head)
     }
 }
 /// Restores a complete snapshot, or a checkpoint whose histories are prefixes of `chronicle`
@@ -510,8 +514,7 @@ pub fn floor_path(root: &Path, floor: u8) -> PathBuf {
 /// Stores the world at a floor's completion and returns its entry for the run's metadata.
 /// `digests` are those of the run's histories, of which the world's must be prefixes.
 pub fn write_floor(root: &Path, clear: &Clear, world: &mut World, digests: &HistoryDigests) -> Result<FloorMeta> {
-    let mut writer=CheckpointWriter::sharing(digests);writer.submit(&floor_path(root, clear.floor), world)?;
-    let checkpoint=writer.join()?.ok_or("the checkpoint writer lost a submitted write")?;
+    let checkpoint=CheckpointWriter::sharing(digests).submit(&floor_path(root, clear.floor), world)?;
     Ok(floor_meta(clear, world, checkpoint))
 }
 /// The entry for the run's metadata of a floor already stored, restored against the
@@ -678,7 +681,6 @@ pub fn finish_after_histories(root: &Path, meta: &RunMeta, world: &mut World, ch
     if world.content_fp!=release.packs().content().fingerprint()||world.battle_fp!=release.packs().battle().fingerprint()||world.telling.as_ref()!=release.packs().telling().as_ref() {return Err("final world does not use the retained release".into());}
     crate::weekly::read(root,world,a2_release::Digest::parse(&meta.final_hash)?.bytes())?;
     checkpoints.submit(&root.join("snapshots/final.bin"), world).map_err(|error|format!("final world: {error}"))?;
-    checkpoints.finish()?;
     write_inputs(&root.join("inputs.log"), &world.input_log)?;
     let binding=ReleaseBinding {format:1,release_id:release.id(),manifest_digest:release.manifest_digest(),manifest_format:release.manifest().release_format,execution,scenario:scenario(world,meta.day_cap,meta.profile.as_deref())};
     fs::write(root.join("meta.json"), serde_json::to_vec_pretty(&ArchivedRunMeta {run:meta.clone(),release:binding})?)
@@ -1066,7 +1068,6 @@ mod snapshot_tests {
             writer.submit(&path,&mut world).unwrap();
             days.push((path,world.hash(),world.chronicle.len(),world.propagation.len()));
         }
-        writer.finish().unwrap();
         assert!(days[0].2<days[2].2&&days[0].3<days[2].3,"the fixture's histories grow between checkpoints");
         (root,content,world,days)
     }
@@ -1131,13 +1132,12 @@ mod snapshot_tests {
         world.run_until(SimTime(1440));daily.submit(&root.join("d001.bin"),&mut world).unwrap();
         // A mid-day moment, as a floor's fall is, written by a writer of its own that starts from the day's digests.
         world.run_until(SimTime(1440+500));
-        let mut floor=CheckpointWriter::sharing(&shared);floor.submit(&root.join("shared.bin"),&mut world).unwrap();
-        let shared_digest=floor.join().unwrap().unwrap();
+        let shared_digest=CheckpointWriter::sharing(&shared).submit(&root.join("shared.bin"),&mut world).unwrap();
         let fresh_digest=write_checkpoint(&root.join("fresh.bin"),&mut world).unwrap();
         assert_eq!(shared_digest,fresh_digest);
         assert_eq!(fs::read(root.join("shared.bin")).unwrap(),fs::read(root.join("fresh.bin")).unwrap());
         // The day's own writer goes on from its last checkpoint to the same bytes too.
-        daily.submit(&root.join("daily.bin"),&mut world).unwrap();daily.finish().unwrap();
+        daily.submit(&root.join("daily.bin"),&mut world).unwrap();
         assert_eq!(fs::read(root.join("daily.bin")).unwrap(),fs::read(root.join("fresh.bin")).unwrap());
         fs::remove_dir_all(root).unwrap();
     }
@@ -1160,7 +1160,7 @@ mod snapshot_tests {
         let mut writer=CheckpointWriter::default();writer.submit(&root.join("again.bin"),&mut world).unwrap();
         world.propagation=world.propagation.prefix(world.propagation.len()-1).unwrap();let before=world.snapshot();
         assert!(writer.submit(&root.join("shrunk.bin"),&mut world).err().unwrap().to_string().contains("shrank"));
-        assert_eq!(world.snapshot(),before);writer.finish().unwrap();assert!(!root.join("shrunk.bin").exists());
+        assert_eq!(world.snapshot(),before);assert!(!root.join("shrunk.bin").exists());
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -1382,7 +1382,6 @@ mod snapshot_tests {
         // Simulate day 1, write checkpoint + atomic histories, then simulate an abrupt kill (no meta.json, no final.bin).
         unbroken.run_until(SimTime(1440));
         checkpoints.submit(&root.join("snapshots/d001.bin"),&mut unbroken).unwrap();
-        checkpoints.finish().unwrap();
         write_histories(&root,&unbroken).unwrap();
         assert!(!root.join("meta.json").exists());
         // Continue unbroken world to day 3.

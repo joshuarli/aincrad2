@@ -1200,7 +1200,6 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
-    timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.finish()))?;
     world.finish_stalled();peak.sample(&world);
     let final_hash=tuning.map(|tuning|timed(&mut stages.tuning,||unmeasured(|| tuning.finish(&mut world)))).transpose()?;
     stages.simulation=elapsed;
