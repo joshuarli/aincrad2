@@ -117,3 +117,9 @@ some people alive and made nobody grow. `floor` is the only arm where both are b
 Questions 1 to 5 gave nine verdicts, all of them no: `together`, `meeker`, `crowds-hard`, `pools-6`, `outgrown`, `ask-1`, `ask-2`, `gates` and `floor`. They took 2.54 CPU-hours: every arm, the unchanged ones, growing the four small worlds, two runs that a mistake voided (0.25) and
 the large world's forty more days (0.47). That is **3.5 verdicts per CPU-hour**, against the one in twelve that S4 records for a three-seed reference pair at 35 floors. Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.3).
 It is a rate of verdicts, not yet of correct ones: no reference pair has checked any. All of it was spent below the reference (S5).
+
+### An audit of the drops
+
+Nine rejections by one screen say nothing of its misses. So the nearest of them is run as if it had passed: the dropped candidate with the highest mean difference in floors cleared over seeds 701 to 704, which is `meeker` (0.75 of a floor more, behind in one world). Reference throughout, 1,000 people,
+worlds grown by it to day 40, continued to day 80, seeds 711 to 716. The drop counts as wrong if the paired difference in floors cleared has a 95 percent interval above zero, the rule a passed candidate must meet, and as correct otherwise. A wrong one is a finding about the screen's rule and its four seeds; it reopens no other
+candidate. Budget: 1.5 CPU-hours.
