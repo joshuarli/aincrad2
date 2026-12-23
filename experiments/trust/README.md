@@ -3,7 +3,8 @@
 The roadmap's [trust rule](../../docs/roadmap.md#trusting-a-cheaper-profile), made exact. This page was written before
 the first run it judges. The rule may be tightened later, not loosened.
 
-Every verdict here is of the engine that made it. D256 (2026-12-23) has since made exploring safer in both profiles alike; the verdicts of that day stand until a corpus is run on the engine with it.
+Every verdict here is of the engine that made it. D256 (2026-12-23) has since made exploring safer in both profiles alike; the verdicts of that day stand until a corpus is run on the engine with it. Trust in levels is in which way a change moves their sum over everyone: who climbs, and how many come up behind the front, is
+not for this profile, which credits a settled day's experience by rule ([found on 2026-12-23](../front/README.md)).
 
 **Worlds.** 500 people, 10 floors, 15 days. Seeds 1 to 4 are for building and tuning the accelerated profile and are never
 judged. Seeds 201 to 208 confirm. Every arm runs every confirmation seed under the reference profile and under the accelerated

@@ -161,7 +161,7 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,ext
     let content_fingerprint=a2_sim::world::hex(&world.content_fp);
     let tuning_error=world.validate_invariants().err();
     let boss_draws=draw_count.map(|draws|boss_draws::BossDraws::start(&world,draws));
-    let mut raid_samples=Vec::new();
+    let mut raid_samples=Vec::new();let census=a2_worldlab::ready::Census::of(&world);
     let (rows,valid)=if initial_error.is_none()&&tuning_error.is_none() {
         if let Some(boss)=boss.filter(|_|raid_trace) {
             let ask=world.content.bosses[boss.index()].raid_min_level;
@@ -182,7 +182,8 @@ pub(super) fn run(root:&Path,checkpoint:Checkpoint,days:u32,fork:&fork::Fork,ext
         "checkpoint_profile":settling.saved.name(),"checkpoint_settle_full_every":settling.saved_full_every,
         "cohort_rule":"living scouts and brokers within six levels of the checkpoint frontier ask; fixed before continuation, including later deaths",
         "initial_frontier":initial_frontier,"final_frontier":if valid {boss.map(|boss|frontier_exposure(&world,boss,&cohort))} else {None},
-        "initial_invariant_error":initial_error,"post_tuning_invariant_error":tuning_error,"days":rows,"floor_clears":clears,"valid":valid});
+        "initial_invariant_error":initial_error,"post_tuning_invariant_error":tuning_error,"days":rows,
+        "ready":census.flow(&a2_worldlab::ready::Census::of(&world)),"floor_clears":clears,"valid":valid});
     if raid_trace {
         report["raid_trace"]=serde_json::json!({"boss":boss,"interval_minutes":a2_base::time::MINUTES_PER_HOUR,
             "cohort_rule":"living players within two levels of the checkpoint ask; trace currently qualified actors who have the goal or hold meeting beliefs",

@@ -112,12 +112,38 @@ at level 10 still hold no danger nearer than two levels below them: they stay ar
 **Looked at afterwards, not a verdict.** The screens of questions 1 to 5 did not record the ready flow. They did follow the scouts and brokers within six levels of the ask at the start of the window, 792 in all. In `together` 158 of them die and a survivor gains 4.89 levels, against 183 and 4.91 unchanged: it kept
 some people alive and made nobody grow. `floor` is the only arm where both are better: 180 die and a survivor gains 5.08.
 
+## 7. Does anyone come up behind the front once exploring is survivable and people look for ground that pays?
+
+**What was seen first.** Since D256 the front goes further, and in the large world still nobody becomes ready between day 60 and 100. The band below grows by 0.05 to 0.1 of a level a day (questions 2 and 3), where keeping up with a floor every four or five days takes a quarter of one. They train two or three levels
+under themselves because it is all they know. Two ideas that touch this were dropped while exploring killed: `outgrown` sent people to look and cost floors, `floor` told them and they did not come to hear it. What made the first costly has changed, and neither was tried with the other.
+
+**Selection.** Three candidates on the engine with D256: `seek` (question 3's `outgrown`), `told` (question 5's `floor`) and `both`. Accelerated, fresh worlds of 1,000 people grown on that engine, seeds 721 to 724, day 40 to 80. The measure is the people who came up: those who on day 80 are at a level the boss of day 40 asked, or above, and were below it on day 40.
+A candidate goes on when over the four worlds at least a quarter more come up than in the unchanged arm, in at least three worlds no fewer, and floors cleared are fewer by at most one in all. The most who come up decides between several. Budget: 0.8 CPU-hours.
+
+**Confirmation.** Reference throughout, 1,000 people, seeds 731 to 736 grown on that engine, days 40 to 80. Yes when the paired difference in people who came up has a 95 percent interval above zero and floors cleared are no fewer in all. Then the large world, grown again, from day 60 to 100: more than the unchanged arm must become ready.
+
+**Result: no verdict, because the accelerated profile cannot judge this.** All three came out level with the unchanged arm (1,004 came up unchanged, 988 `seek`, 965 `told`, 944 `both`), and the level is the profile's own. From one and the same reference world (seed 711, day 40) the reference sees 61 of its 69 scouts and brokers dead by day 80
+and 6 at the ask, the accelerated profile 33 dead and 36 at the ask: a day settled by rule credits the experience the career earns and keeps the person out of the wild. So **who comes up behind the front is not a question for R2.** Its trust in levels is in which way a change moves their sum; its trust in floors is untouched, and D256's floors were
+confirmed at the reference. The levels gained that questions 2, 3 and 5 quote are the profile's too. CPU: 0.50 hours.
+
+**What the reference says instead**, from question 6's six worlds. Of the 424 scouts and brokers within six levels of the ask on day 40, 392 are dead by day 80 without D256 and 354 with it; 21 come up to that ask without it and **45 with it**. So it does bring more of them up by a fixed mark, though no more people meet the mark that rises with each floor
+(72 and 77). They die at 5 to 7 percent a day one or two levels short, and in 37 of the 48 kept fights that killed people at levels 8 to 13 in an older 1,000-person world the dead went in already wounded: exploring and scouting ask nothing about wounds.
+
+## 8. Do more come up when scouts keep a hunter's watch, or go out whole?
+
+**What was seen first.** Five of six scouts and brokers near the ask on day 40 are dead by day 80, and in the large world nearly everyone who died at their levels was out to look at something. `watchful` passed question 6's screen beside `mindful` and was never confirmed. And a person with a serious wound still mending keeps to their bed, unless they are scouting the way to the
+boss: then they go as they are, and from level 14 up it is on that errand that 85 of 92 died there.
+
+**Straight at the reference,** since question 7 showed that no cheaper profile can say who comes up. Two candidates against D256 as it stands: `watchful`, exploring counts as hunting does, and `whole`, scouting the way to the boss waits for a serious wound to mend as everything else does. The worlds of seeds 711 to 716 grown for question 6, day 40 to 80, whose runs with D256 are the
+unchanged arm. The measure is the scouts and brokers within six levels of the ask on day 40 who were below it and are alive on day 80 at that ask or above. Yes for a candidate whose paired difference has a 97.5 percent interval above zero (two are tried) and which clears no fewer floors in all. If both, the one with more floors. Budget: 0.8 CPU-hours.
+
 ## What the answers have cost (S4)
 
 | Questions | Verdicts | CPU-hours | Verdicts an hour |
 |---|---|---|---|
 | 1 to 5 | nine, all no | 2.54 | 3.5 |
-| 1 to 6, with the confirmation and the audit | eleven | 5.11, of them 1.80 at the reference | **2.2** |
+| 1 to 6, with the confirmation and the audit | eleven | 5.11, of them 1.80 at the reference | 2.2 |
+| 1 to 7 | eleven; three more gave no verdict | 5.65 | **1.9** |
 
 The hours hold every arm, the unchanged ones, the small worlds grown, two runs that a mistake voided (0.25) and the large world's forty more days, twice (0.9). Not counted: growing the large world (0.74, done for S6) and looking at single days before asking (about 0.5).
 Two of the eleven verdicts have been checked at the reference, the one yes and the nearest no, and both held. `watchful` passed its screen and was never confirmed: it counts as a verdict and no more.

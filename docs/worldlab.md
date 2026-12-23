@@ -1518,7 +1518,8 @@ ends in, those `batch` reports, under `metrics`. It saves no run. A natural run 
 contract; use a fresh batch to evaluate early terminal outcomes. As with `time-from`,
 `--tuning` replaces only tuning, curves, what the grounds hold, what bosses ask of a raid and what towns tell those who
 come (`briefing`); other saved content is unchanged. Each day's `ready` says how many people came to the next boss's ask, how many of the ready
-died or were left behind by a harder one, and how each band of levels below the ask grew and died. Compare unchanged replay hashes with `time-from` and use fresh screens for
+died or were left behind by a harder one, and how each band of levels below the ask grew and died. `ready` beside `days` says the same of the whole
+window, by the ask it began with. Compare unchanged replay hashes with `time-from` and use fresh screens for
 adoption decisions.
 
 **A continuation keeps the run's profile.** Both commands report the profile they ran and the one
