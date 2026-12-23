@@ -91,3 +91,22 @@ domains are printed too, and count as a second look at what was judged on seeds 
 **Results.** `results-20261222-raids.tsv`: judged once, read in [PERF](../../docs/PERF.md#promises-kept-by-rule-2026-12-22). Deaths are trusted, though the profile
 missed the effect of `few-strangers` on them (−6.1 ± 5.6 on the reference, 0.1 ± 3.9 here); money is trusted at the rule's edge, with exactly five clear effects; raiders still have too few clear effects (three), and nothing trusted before failed. Promises passed here and failed on seeds 301 to 308, and stay
 untrusted: this page did not say beforehand that a pass undoes a failure. Seeds 401 to 412 are spent.
+
+### After the pause between gates
+
+`27640131a` changes what people do: nobody goes straight from one gate through another. Every verdict above was judged on the engine before it. This
+corpus asks again on the engine with it, with the accelerated profile as it was, and was written before the first run it judges.
+
+**Worlds.** As above, seeds 501 to 512: twelve, each grown afresh by the new engine.
+
+**Changes.** `interventions-gates.tsv`: twelve of the changes above, chosen for having had a clear effect on front, deaths, friendships, levels or money, and four new
+ones for raiders, chosen among thirteen tried on seeds 11 to 14 of the old engine: people act only on what they are nearly sure of (`doubting`, and `unsure` for
+a milder form), a gate costs 300 col (`gate-dear`), and people have more health a level (`hp-more`). `doubting` and `unsure` are two strengths of one thing
+and count as two effects, which makes raiders easier to test and no easier to pass.
+
+**Measures and verdict.** Those of the raids corpus, the same control, interval and rule. For front, deaths, friendships, levels and money the verdict
+here replaces the earlier one, whichever way it falls. Raiders have never been tested enough to judge, and a pass here is their first verdict. Promises failed on
+seeds 301 to 308, so a pass here alone does not make them trusted. A domain with fewer than five clear effects is not tested on this engine, and is then not
+trusted on it.
+
+`scripts/trust-late.sh OUT 501..512 --changes experiments/trust/interventions-gates.tsv` runs it.

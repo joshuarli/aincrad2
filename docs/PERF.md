@@ -944,7 +944,7 @@ keeping someone company did the same. Now whoever a gate has just let out waits 
 
 Results change where it happened, so the checkpoint library was remade. Over the library's worlds the time is the same within noise. On four tuning worlds
 (seeds 11 to 14, three near-equal arms each, reference) clears go 8.8 to 8.4, raiders 133 to 129, deaths 49 to 49, promises kept 23,309 to 23,453, friendships 569 to 570 and
-levels 437 to 425: all within what the seeds alone move. The trust corpora above were judged on the engine before it.
+levels 437 to 425: all within what the seeds alone move. The trust corpora above were judged on the engine before it, and are being asked again on it, on seeds 501 to 512.
 
 Tried and not taken: having anglers count remote waters as empty as the fullest one here. It cured only the anglers (148 s), and beside the pause it adds nothing.
 
