@@ -344,3 +344,16 @@ On day 50 of the same large world, with floor 4 waiting for a way up that nobody
 *Written before any run.* Counting what one has heard helps only those who hear. On day 90 of the world of 10,000 people, 347 people of level 8 or above were on their way to explore a field that 583 living people had searched on average. 112 had a friend who had searched it, and 30 held how dangerous it was. In canon the information brokers put out a guidebook, free in every town, as soon as anybody had been somewhere.
 **Selection.** `guide`: `heard`, and in every town and village whoever comes by learns how dangerous each wild place of its floor is that somebody has searched and come away from. Not where the ways on are, nor what is there, and nothing of a place nobody has searched. An earlier form, towns telling the danger of all open ground from the first day, was dropped while exploring paid nothing for having been told (`experiments/front`, questions 5 and 7).
 **First check and what follows**: those of Question 16, alone and with `together`. Of the arms that pass the first check, the one with the fewest dead goes on to the fresh worlds, and if two are within a tenth of each other the one with fewer changes.
+
+**First check of questions 15 to 17,** the world of seed 771 from day 120 to 170 at full reference, each arm once:
+
+| Arm | Dead | Against 147 | Floors down | Ready on day 170 |
+|---|---:|---:|---:|---:|
+| As it went | 147 | - | 26 | 53 |
+| `together` | 129 | -12% | 27 | 61 |
+| `heard` | 116 | -21% | 27 | 59 |
+| `together`, `heard` | 113 | -23% | 27 | 65 |
+| `guide` | 88 | -40% | 25 | 103 |
+| `together`, `guide` | 97 | -34% | 25 | 102 |
+
+**Result.** `guide` goes on, alone. `together` does not pass by itself and adds nothing to `guide` in this one world. `heard` without the guidebook falls just short of the quarter asked.
