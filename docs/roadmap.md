@@ -2,6 +2,8 @@
 
 ## Status
 
+**Since 2026-12-24 [the canon campaign](#the-canon-campaign-set-by-the-owner-2026-12-24) leads.** Where a figure below was drawn from D207, D257 replaces it.
+
 **Active 2026-12-22.** The campaign follows [the handoff](HANDOFF-2026-12-21.md) section 6 on a 15 GiB cloud host; its
 preflight passed with every recorded hash equal ([PERF](PERF.md#second-e2-host-2026-12-22)). Landed since
 2026-12-20: exact-engine tranche 1, named profiles in `run`, `world`, `batch` and `game`, checkpoints that survive a
@@ -188,6 +190,23 @@ decisions stay rejected (under 2×, and they change behaviour) until exact work 
 event order needs its own qualification.
 
 ## Owner priorities and evidence
+
+### The canon campaign, set by the owner 2026-12-24
+
+[The brief](HANDOFF-2026-12-24.md) leads everything below: the world should climb, die and organize as Aincrad did in the books, from causes and not from a schedule
+([D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did), [CANON.md](CANON.md)). It takes in the steering the owner gave the same day: replenishing the
+front stays the main unsolved mechanic, and a research profile that keeps climbers, scouts and their companions in full while settling the rest is to be tried
+and qualified on fresh seeds. R2 stays for the domains it passed, to be judged again on the engine since D256.
+
+| | Work | State |
+|---|---|---|
+| 1 | Canon corpus and targets that can be run (`experiments/canon/`, example `canon`) | Landed 2026-12-24, from reference pages and a translation, not from the books themselves |
+| 2 | [Where the world departs from canon](CANON.md#where-the-world-departs-from-it) | First reading, one 10,000-person world to day 60 |
+| 3 | The selective profile: cost, then trust | Prototype on one world: 0.71 of the reference's CPU |
+| 4 | The opening: why floor 1 falls on day 3 | Open |
+| 5 | Risk that falls as people learn, where it now rises | Open |
+| 6 | Who comes up behind the front ([front](../experiments/front/README.md)) | Open; 44 percent of the hours of those near the ask go to a party's hunt or to no plan, two thirds of them waiting |
+| 7 | Longer natural worlds of 10,000 people, by stages | [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |
 
 ### Priorities set by the owner, 2026-12-23
 
@@ -551,9 +570,8 @@ story-quality score. Keep the anti-flatness metrics as diagnostic and final targ
 
 ### Progression gates for integrated candidates
 
-Historical D246 stages remain reference qualification workloads: 10 floors at 60/120
-days, 20 at 150, 35 at about 200, 50 at about 260, 75 at about 450, 100 at about
-760. Preserve earlier-floor regression bounds and predeclare useful effects,
+D246's stages remain reference qualification workloads, on [D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did)'s
+days: 5 floors at 65 days, 25 at 170, 40 at 390, 50 at 480, 75 at 780, 100 at 1,100. Preserve earlier-floor regression bounds and predeclare useful effects,
 cohorts, budgets and stop conditions. Small probes do not need to satisfy final
 pacing or mortality; misses are recorded and cannot be called final acceptance.
 Use paired native evidence, retain non-clears in denominators, and freeze finalists
@@ -561,10 +579,10 @@ before disjoint fresh confirmation. Do not reuse holdouts as fresh evidence.
 
 ### Final acceptance: 10,000 players, 100 floors
 
-Original targets remain: D207 canonical pace (day 760 ± 30 in at least 18 of 20
-fresh seeds; floor 1 median 5–9 days, floor 2 about a week, floors 3–28 three to
-five days each and quickening, later floors averaging about nine days and no floor
-median above 30); a 200–500-person front; D249 at least about 4,000 deaths;
+D257's pace: the median of 20 fresh seeds inside every band (floor 1 on day 23 to 35, 5 on 48 to 65, 25 on 125 to
+170, 40 on 300 to 390, 50 on 390 to 480, 75 on 680 to 780, 100 on 980 to 1,100), at least 18 of the 20 clearing floor
+100, and worlds that do not clear kept in the count; deaths as canon had them, most in the first month and fewer after it;
+a 200–500-person front; D249 at least about 4,000 deaths;
 [anti-flatness](agents.md#13-anti-flatness-metrics) throughout; determinism and
 subjective views; no easing overlay. One full screen under an hour on the recorded
 reference host (~0.45 ms CPU/player-day target), simulation within three quarters of

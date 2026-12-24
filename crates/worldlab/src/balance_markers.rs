@@ -314,13 +314,16 @@ mod tests {
     #[test]
     fn sampled_deadline_bounds_preserve_uncertainty() {
         let spec=SPECS.iter().find(|spec|spec.marker=="First person meets the level ask").unwrap();
-        let row=json!({"status":"observed","value_milli":4000,"details":{"minute_bounds":[2880,5760]}});
+        let row=json!({"status":"observed","value_milli":31000,"details":{"minute_bounds":[41760,44640]}});
         assert_eq!(review(spec,0,&row).unwrap()["status"],"uncertain");
-        let row=json!({"status":"observed","value_milli":4000,"details":{"minute_bounds":[5760,5760]}});
+        let row=json!({"status":"observed","value_milli":31000,"details":{"minute_bounds":[44640,44640]}});
         assert_eq!(review(spec,0,&row).unwrap()["status"],"miss");
-        let row=json!({"status":"observed","value_milli":3000,"details":{"minute_bounds":[4321,4321]}});
+        let row=json!({"status":"observed","value_milli":30000,"details":{"minute_bounds":[43201,43201]}});
         assert_eq!(review(spec,0,&row).unwrap()["status"],"miss","rounding the day display must not make a late minute pass");
         assert!(review(spec,0,&json!({"status":"observed","value_milli":3000,"details":{"minute_bounds":"malformed"}})).is_err());
+        let spec=SPECS.iter().find(|spec|spec.marker=="The floor falls").unwrap();
+        let fell=|day:u32|json!({"status":"observed","value_milli":day*1000,"details":{"minute_bounds":[day*1440,day*1440]}});
+        assert_eq!([3,28,40].map(|day|review(spec,0,&fell(day)).unwrap()["status"].clone()),["miss","met","miss"],"a floor may fall too soon as well as too late");
     }
     #[test]
     fn material_spread_checks_both_bounds_for_every_material() {
@@ -357,10 +360,10 @@ mod tests {
     fn batch_deadline_bounds_do_not_round_a_late_half_minute_into_a_pass() {
         let seed=|upper| {
             let row=json!({"section":"The way to the boss","marker":"First person meets the level ask","floor":1,"status":"observed",
-                "numerator":upper,"denominator":1440,"value_milli":3000,"details":{"minute_bounds":[4320,upper]}});
+                "numerator":upper,"denominator":1440,"value_milli":30000,"details":{"minute_bounds":[43200,upper]}});
             json!({"status":"completed","invariant_error":null,"balance":normalize(vec![row]).unwrap()})
         };
-        let report=summarize(&[seed(4320),seed(4321)],true).unwrap();
+        let report=summarize(&[seed(43200),seed(43201)],true).unwrap();
         let row=report["rows"].as_array().unwrap().iter().find(|row|row["marker"]=="First person meets the level ask"&&row["floor"]==1).unwrap();
         assert_eq!(row["review"]["status"],"uncertain");assert_eq!(row["observed_seeds"],2);
     }

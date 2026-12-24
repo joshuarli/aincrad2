@@ -151,6 +151,22 @@ unchanged arm. The measure is the scouts and brokers within six levels of the as
 `watchful` is ahead in five worlds of six and may be a small gain; these six worlds cannot tell. `whole` shows why a larger stock of ready people is no success by itself: it holds nine more a world because they wait, the bosses wait with them, and the rising ask that disqualifies the rest rises more slowly.
 Both leave the main fact where it was: four in five of those near the ask on day 40 are dead forty days later. 0.83 CPU-hours.
 
+## Where the hours of those near the ask go
+
+Not a question yet, a look at one world (reference, 1,000 people, seed 741, D256, day 40 to 60; example `plan_ledger`): 182 people up to six levels below the next ask, of whom 41 die and the
+rest gain 148 levels.
+
+| Plan held | Hours | Levels' worth of experience | Deaths | Levels a death |
+|---|---|---|---|---|
+| `explore-frontier` | 10,967 | 55 | 26 | 2.1 |
+| `hunt-and-sell` | 11,707 | 30 | 5 | 6.0 |
+| `train-for-boss` | 4,147 | 17 | 3 | 5.7 |
+| `party-hunt` | 16,099 | 9 | 0 | none died |
+| none | 15,779 | 7 | 0 | none died |
+
+Exploring is both the best teacher and the worst killer, and two thirds of its hours are spent in bed afterwards. **The other half of the story is waiting.** Of the hours given to a hunt in company, or to no plan, 44 percent of
+all, two in three go to `Wait` (days 40 to 50), against 324 of 8,001 to hunting: a party is proposed and then waited for. Company is the one way of gaining here that killed nobody, and it hardly happens.
+
 ## What the answers have cost (S4)
 
 | Questions | Verdicts | CPU-hours | Verdicts an hour |

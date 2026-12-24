@@ -1022,6 +1022,23 @@ Asking the allocator once, after the packs are compiled, would do most of it for
 **Running, not just restored.** The 81 MB of 1,000 people on day 60 is what the state holds as restored. After one day of running it is **85 MB**; before
 `f46189c70` the beliefs of the dead were unpacked again every night, so more of that saving was lost than this.
 
+## What a thousand days would cost (2026-12-24)
+
+An estimate, not a run: 10,000 people, 100 floors, production, one worker on E2, drawn from the 60-day world above (seed 3, `0f2690761`).
+
+| | Measured to day 60 | If it goes on so to day 1,000 |
+|---|---|---|
+| CPU, production | 45 s a day over the run, 38 to 39 s on day 60 | about 11 hours; 19 to 21 at the reference |
+| The world in memory | 421 MB on day 30, 499 on day 50: 3.9 MB a day | about 4 GB |
+| The sealed chronicle, also in memory | 178 MB | about 3 GB |
+| Resident at the peak | 1.56 GB | 8 to 12 GB of the 13.35 allowed |
+| Saved records | 1.2 GB (599 MB of tuning trace, 424 of propagation, 184 of chronicle) | about 20 GB |
+| Snapshots | 261 MB each, growing 2 MB a day | 2 GB each |
+
+CPU fits a day's work. Memory may just fit and is not known to: it leans on straight lines, and people die, which bends them down. The disk does not fit while the
+tuning trace is kept and every tenth day saved (E2 has some 8 GB free), so a long run must drop the trace and keep two snapshots. S6 and S8 are what stands
+between this host and the whole ascent; a stage of 170 days (floor 25) asks for about 2 hours, 2.5 to 3 GB and 4 GB of disk, and is within reach now.
+
 ## The copy routine, qualified on its own (2026-12-22)
 
 `crates/worldlab/native/copy.c` replaced musl's `memcpy` and `memmove` in the static x86-64 build until this section. It asks whether it is right,

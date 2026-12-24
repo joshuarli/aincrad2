@@ -265,7 +265,7 @@ fn render(report:&Report)->String {
     }
     out.push_str("Batch balance markers: observed medians with requested evidence coverage; B0 baseline judges no stage.\n");
     render_balance(&mut out,&report.balance,true);
-    out.push_str("Campaign targets (1000 players, three floors): F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%); fresh-seed confirmation over 180 days.\nF1 clear ranks: distinct living II+ about 2% of initial players (20/1000); rank V effectively absent. Missing clear-time ranks stay unavailable.\nHealth markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance.\nConfiguration, uncertainty, gate refusals, yield denominators and unsupported measurements: health.json.\n");out
+    out.push_str("Campaign targets (1000 players, three floors): F1 on days 23 to 35; F2 7 to 14 days after it; F3 5 to 10 after that (D257); fresh-seed confirmation over 180 days.\nF1 clear ranks: distinct living II+ about 2% of initial players (20/1000); rank V effectively absent. Missing clear-time ranks stay unavailable.\nHealth markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance.\nConfiguration, uncertainty, gate refusals, yield denominators and unsupported measurements: health.json.\n");out
 }
 
 fn render_balance(out:&mut String,balance:&Value,batch:bool) {
@@ -337,7 +337,7 @@ mod tests {
     fn rendered_targets_describe_the_current_campaign_and_unread_markers() {
         let report=summarize(Path::new("fixture"),&[],true).unwrap();
         let text=render(&report);
-        assert!(text.contains("F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%)"));
+        assert!(text.contains("F1 on days 23 to 35; F2 7 to 14 days after it; F3 5 to 10 after that (D257)"));
         assert!(text.contains("20/1000"));
         assert!(text.contains("rank V effectively absent"));
         assert!(text.contains("unread"));

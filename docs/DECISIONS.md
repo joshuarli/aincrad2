@@ -1753,7 +1753,8 @@ with a few hundred high-level players clearing as fast as they could), and later
 on average. Canon ended at floor 75 in the same time; a hundred floors in it is what the larger front's firepower
 buys. The pace is a property of the 10,000-player world, not of the smaller stages, whose own targets stand.
 The death band, the size of the front and the time budget in [ROADMAP](roadmap.md#final-acceptance-10000-players-100-floors)
-are proposals made with this decision. *Reversed by* an owner decision on the pace.
+are proposals made with this decision. *Reversed by* an owner decision on the pace. **Superseded by
+[D257](#d257--climb-at-canons-pace-and-die-as-canon-did)** on 2026-12-24.
 
 
 ### D208 — Witnesses of one act presume it of each other as one audience
@@ -2268,7 +2269,8 @@ single seed of 10,000 people over a hundred floors clears the last on day 760 ±
 when what remains is an owner decision: D207's pace, the death budget, or easier battles. *Reversed by* an owner
 decision.
 The per-edit ten-floor screen is superseded by D254, and the stop for routine owner decisions by
-D255. The stage sequence and game targets remain binding.
+D255. The stage sequence remains binding; its days are those of
+[D257](#d257--climb-at-canons-pace-and-die-as-canon-did).
 
 ### D247 — A clearly better weapon is bought in passing
 
@@ -2302,6 +2304,7 @@ Owner decision, 2026-11-06. Aincrad is meant to be hard: about 4,000 dead by the
 world should kill, not a figure to tune survival down to, and a world with fewer living people also runs faster. The
 tuning gates hold pace; deaths count only against a world that kills fewer than D207's 4,000 pro rata, and no change
 is kept because it saves lives. *Reversed by* an owner decision.
+[D257](#d257--climb-at-canons-pace-and-die-as-canon-did) gives the deaths a shape in time and keeps this minimum: canon had lost 3,000 to 4,000 by day 732.
 
 ### D250 — A front qualifier holds the boss goal through ten failures
 
@@ -2434,3 +2437,22 @@ in the 10,000-person world (seed 3, accelerated, days 60 to 100) six floors fall
 apart, inside D207's pace. No more people become ready for the next boss than before
 ([the question](../experiments/front/README.md#6-do-those-behind-the-front-die-because-someone-exploring-is-caught-unready)).
 *Reversed by* a pace past D207's, or deaths under D249's minimum.
+
+**Judged again under D257,** 2026-12-24: kept. Its reason is a cause and not a pace, that whoever looks over new ground is on guard. The 5.5 days a floor it was
+measured at are near canon's 4.5 between floors 5 and 25, though on floors 12 to 19 and not where canon had them, and the front that falls too fast does so before
+day 20, where the change was not measured. Its effect on the opening is still to be read. *Reversed by* an opening that no honest cause slows while it stands.
+
+### D257 — Climb at canon's pace, and die as canon did
+
+Owner decision, 2026-12-24; supersedes D207 and every target drawn from it. Staying true to Sword Art Online comes before clearing the castle in 760 days. The
+median natural world of 10,000 people clears floor 1 on day 23 to 35, floor 5 on 48 to 65, floor 25 on 125 to 170, floor 40 on 300 to 390, floor 50 on 390 to 480,
+floor 75 on 680 to 780 and floor 100 on 980 to 1,100. Day 0 is 2022-11-06. The bands to floor 75 stand around what the books say
+([CANON.md](CANON.md), `experiments/canon/`); the last is a continuation the books never tell. Provisional, and bands for a median: single worlds may
+run faster or slower.
+
+The dying has a shape too. Canon loses about 2,000 of 10,000 in the first month and 1,000 to 2,000 in the two years after it: the opening is the worst of it and people learn
+to live. Proposed beside the owner's bands: 150 to 250 in 1,000 dead by day 30, and 300 to 450 by day 732. D249 stands as the least a world may kill.
+
+None of it is imposed. No deadline for a floor, no waiting, no difficulty that reads the calendar, no death to meet a quota: what is wrong is mended in what
+people know, dare, can do and learn. The success asked for is not lowered: 18 of 20 fresh worlds, those that never clear kept in the count.
+*Reversed by* an owner decision.

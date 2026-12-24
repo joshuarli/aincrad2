@@ -105,14 +105,18 @@ at least 40% of the living meet the first floor's ask.
 
 Counted from the day the floor opens (day 0 for the first).
 
+The days follow canon since [D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did): floor 1 fell on day 28, floor 2 ten days after and floor 3 seven after that
+([CANON.md](CANON.md)). A floor that falls too soon misses as one that falls too late. Canon does not say when anyone was first strong enough or knew the way;
+those rows only keep them ahead of the floor.
+
 | Marker | Floor 1 | Floor 2 | Floor 3 |
 |---|---:|---:|---:|
-| **First person meets the level ask** | by day 3 | by day 3 | by day 4 |
-| **First usable route to the boss room known** | by day 4 | by day 4 | by day 6 |
+| **First person meets the level ask** | by day 30 | by day 10 | by day 8 |
+| **First usable route to the boss room known** | by day 32 | by day 11 | by day 9 |
 | **Half the front knows that route** | within 2 days of it | within 2 days | within 2 days |
-| First raid call | by day 5 | by day 5 | by day 9 |
-| First muster | by day 6 | by day 6 | by day 11 |
-| **The floor falls** | by day 7 | by day 7 | by day 16 |
+| First raid call | by day 33 | by day 12 | by day 9 |
+| First muster | by day 35 | by day 14 | by day 10 |
+| **The floor falls** | 23–35 | 7–14 | 5–10 |
 | Calls that muster | at least 40% | at least 50% | at least 50% |
 | Signers who arrive | at least 80% | at least 80% | at least 85% |
 | Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call | at most 1 day | at most 1 day | at most 1 day |
@@ -203,9 +207,11 @@ Counted from the day the floor opens (day 0 for the first).
 
 ## What it costs
 
+Canon counts about 2,000 dead of 10,000 in the first month, and fewer every month after. The bands for days 7 and 14 are ours.
+
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
-| **Dead, of the initial 1,000** | 2–6% | 4–10% | 7–15% |
+| **Dead, of the initial 1,000** | 3–12% | 6–18% | 15–25% |
 | Deaths in the last seven days against the first seven | n/a | at most 80% | at most 50% |
 | Deaths in a place two or more levels above the one who died | at most 30% of deaths | at most 25% | at most 20% |
 | Living with a permanent injury | at most 2% | at most 3% | at most 5% |

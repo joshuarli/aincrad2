@@ -108,7 +108,7 @@ standing authority to execute and land the campaign without owner checkpoints;
 [D254](DECISIONS.md#d254--run-targeted-experiments-in-parallel) governs its experimental method.
 [ROADMAP](roadmap.md#campaign-10000-person-balance) owns the active bottleneck, lanes and
 promotion gates. The exercise profile and older progression stages below remain their own
-contracts, not prerequisites for every tuning probe. D207's pace, D249's mortality floor,
+contracts, not prerequisites for every tuning probe. D257's pace and shape of deaths, D249's mortality floor,
 determinism, subjective views, content validation and existing speed budgets still bind.
 Speed now leads tuning ([goals](roadmap.md#goals)), and a candidate climbs the
 [profiles](roadmap.md#profiles) before it reaches a 10,000-person reference run; a hash-preserving speedup needs its
@@ -116,7 +116,7 @@ measurement and correctness evidence, not a new balance campaign.
 
 The integrator selects mechanisms, parameters, useful-effect thresholds, bounded costs and
 tradeoffs before seeing outcomes, and obtains independent agent review when needed. Rank
-eligible candidates by progress toward the active D207/D246 pace target; preserve the
+eligible candidates by progress toward the active D257/D246 pace target; preserve the
 already-passed stages and every hard guardrail. When balance improvements are equivalent
 within the declared uncertainty, prefer lower measured experiment cost and memory, then the
 simpler mechanism. More deaths are not a reward: D249 is a minimum and functioning-front

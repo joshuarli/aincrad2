@@ -1,0 +1,42 @@
+quantity	subject	value	kind	date	book	read_in	confidence	note
+floor-cleared-day	1	28	exact	2022-12-04	Progressive 1, Aria of a Starless Night, pt 11	wiki-timeline	high	The official anime chronology has the boss fought on 2022-12-03 (day 27)
+floor-cleared-day	2	38	exact	2022-12-14	Progressive 1, Rondo of a Fragile Blade, pt 11	wiki-timeline	high	-
+floor-cleared-day	3	45	exact	2022-12-21	Progressive 2, Concerto of Black and White, pt 9	wiki-timeline	high	-
+floor-cleared-day	4	51	exact	2022-12-27	Progressive 3, Barcarolle of Froth, pt 8	wiki-timeline	high	-
+floor-cleared-day	5	55	exact	2022-12-31	Progressive 4, Scherzo of Deep Night, pt 10	wiki-timeline	high	-
+floor-cleared-day	6	59	exact	2023-01-04	Progressive 6, Canon of the Golden Rule	wiki-timeline	high	-
+floor-cleared-day	7	63	exact	2023-01-08	Progressive 8, Rhapsody of Crimson Heat, pt 26	wiki-timeline	high	-
+floor-cleared-day	25	145	exact	2023-03-31	Hopeful Chant, chronology	wiki-timeline	medium	The wiki page of floor 25 says the floor was reached in February 2023, which fits
+floor-cleared-day	28	184	exact	2023-05-09	Volume 2 and Moonlit Black Cats chronology	wiki-timeline	medium	-
+floor-cleared-day	38	336	exact	2023-10-08	Hopeful Chant	wiki-timeline	high	The town of floor 39 opened this day
+floor-cleared-day	40	346	exact	2023-10-18	Hopeful Chant, pt 5	wiki-timeline	high	Two floors in ten days: floor 39 fell on or before 2023-10-15
+floor-cleared-day	50	414	exact	2023-12-25	Hopeful Chant, chronology	wiki-timeline	low	The brief has January 2024 (day 421 to 451). The front was on floor 49 on 2023-12-24, so either stands only just after it
+floor-cleared-day	73	698	approximate	2024-10-04	The Fourteenth Autumn	wiki-timeline	medium	A couple of days before the events told
+floor-cleared-day	74	712	exact	2024-10-18	Volume 1, ch 11	wiki-timeline	high	The brief has 2024-10-19 (day 713)
+floor-cleared-day	75	732	exact	2024-11-07	Volume 1, ch 21 and 22	wiki-timeline	high	-
+front-floor	30	228	exact	2023-06-22	Volume 2, Red-Nosed Reindeer	wiki-timeline	medium	The official anime chronology dates the same event 2023-06-12, on floor 27
+front-floor	49	413	exact	2023-12-24	Volume 2, Red-Nosed Reindeer	wiki-timeline	medium	-
+front-floor	55	474	exact	2024-02-23	Volume 2, The Black Swordsman	wiki-timeline	medium	-
+front-floor	56	486	exact	2024-03-06	Volume 8, Murder Case in the Area	wiki-timeline	medium	-
+front-floor	59	533	exact	2024-04-22	Volume 8, Murder Case in the Area	wiki-timeline	medium	The anime sets this story on 2024-04-11, with the front not given
+front-floor	63	596	exact	2024-06-24	Volume 2, Warmth of the Heart	wiki-timeline	medium	-
+front-floor	74	703	exact	2024-10-09	Volume 1	wiki-timeline	medium	Exploring of floor 74 begins
+dead	0	213	exact	2022-11-06	Volume 1, ch 3	wiki-timeline	high	Killed by the removal of the headset outside, before the announcement
+dead	15	2000	approximate	2022-11-21	Volume 1, ch 4	wiki-timeline	low	The wiki puts the 2,000 on this date; the same chapter is elsewhere read as almost a month in
+dead	28	2000	approximate	2022-12-04	Volume 1, ch 4; Progressive 1, Aria, pt 1; anime episode 2	official-site	high	About a month in and floor 1 still standing
+alive	732	6000	approximate	2024-11-07	Volume 1, prologue and ch 23	wiki-volume	high	Fewer than 7,000 in the blurb and over 6,000 elsewhere: 3,000 to 4,000 dead
+dead-in-raid	25	20	lower-bound	2023-03-31	Progressive, The Day After	wiki-guild	medium	Over half of a guild of about forty, more among those who came to help
+dead-in-raid	75	14	exact	2024-11-07	Volume 1, ch 21	wiki-boss	high	Of a raid of 32; ten more of a scouting party of twenty the day before
+raid-size	1	44	exact	2022-12-02	Progressive 1, Aria, pt 5	wiki-volume	high	Seven parties; the limit is 48
+raid-size	25	96	approximate	2023-03-31	Hopeful Chant, pt 5	translation	medium	The first raid of two groups
+raid-size	40	48	exact	2023-10-18	Hopeful Chant, pt 5	translation	high	Chosen from over 100 clearers
+raid-size	75	32	exact	2024-11-07	Volume 1, ch 20	wiki-volume	high	-
+party-size	max	6	exact	-	Volume 1	wiki-volume	high	-
+front-people	40	100	lower-bound	2023-10-17	Hopeful Chant, pt 5	translation	high	Over 100 people who fight at the front
+front-people	55	300	approximate	2024-02-23	Volume 2, The Black Swordsman	volume-text	medium	A few hundred on the highest floors
+never-left-start-town	55	1000	lower-bound	2024-02-23	Volume 2, The Black Swordsman	volume-text	medium	Over 1,000 people a year and a quarter in
+guild-size	Aincrad Liberation Force	3000	approximate	2024-10	Volume 1	wiki-guild	medium	The largest, holding floor 1 and not climbing
+guild-size	Knights of the Blood	26	exact	2023-10-15	Hopeful Chant, pt 2	translation	high	The strongest at the front
+level	safety margin over the floor	10	approximate	-	Volume 2; Hopeful Chant, pt 4	volume-text	high	What people hold to be safe, not what a boss demands
+level	raider, floor 40	48	exact	2023-10-18	Hopeful Chant, pt 5	translation	high	Others 53 and 57
+level	middle player, floor 35	44	exact	2024-02-23	Volume 2, The Black Swordsman	volume-text	high	While the front was on floor 55
