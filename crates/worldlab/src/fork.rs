@@ -7,19 +7,19 @@ use super::*;
 const REFERENCE_SETTLING:u16=0;
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Profile {Production,Reference,Accelerated}
+pub(super) enum Profile {Production,Reference,Selective,Accelerated}
 impl Profile {
     pub(super) fn of(content:&Content)->Self {
-        match content.tuning.settle_full_every {REFERENCE_SETTLING=>Self::Reference,a2_sim::ACCELERATED_SETTLING.. =>Self::Accelerated,_=>Self::Production}
+        match content.tuning.settle_full_every {REFERENCE_SETTLING=>Self::Reference,a2_sim::SELECTIVE_SETTLING=>Self::Selective,a2_sim::ACCELERATED_SETTLING.. =>Self::Accelerated,_=>Self::Production}
     }
-    pub(super) const fn name(self)->&'static str {match self {Self::Production=>"production",Self::Reference=>"reference",Self::Accelerated=>"accelerated"}}
+    pub(super) const fn name(self)->&'static str {match self {Self::Production=>"production",Self::Reference=>"reference",Self::Selective=>"selective",Self::Accelerated=>"accelerated"}}
     /// How a pack of the profile settles, where the profile alone says it.
-    const fn settling(self)->Option<u16> {match self {Self::Production=>None,Self::Reference=>Some(REFERENCE_SETTLING),Self::Accelerated=>Some(a2_sim::ACCELERATED_SETTLING)}}
+    const fn settling(self)->Option<u16> {match self {Self::Production=>None,Self::Reference=>Some(REFERENCE_SETTLING),Self::Selective=>Some(a2_sim::SELECTIVE_SETTLING),Self::Accelerated=>Some(a2_sim::ACCELERATED_SETTLING)}}
 }
 impl std::str::FromStr for Profile {
     type Err=String;
     fn from_str(given:&str)->std::result::Result<Self,String> {
-        match given {"production"=>Ok(Self::Production),"reference"=>Ok(Self::Reference),"accelerated"=>Ok(Self::Accelerated),_=>Err("a continuation's profile is production, reference or accelerated".into())}
+        match given {"production"=>Ok(Self::Production),"reference"=>Ok(Self::Reference),"selective"=>Ok(Self::Selective),"accelerated"=>Ok(Self::Accelerated),_=>Err("a continuation's profile is production, reference, selective or accelerated".into())}
     }
 }
 
@@ -67,7 +67,7 @@ mod tests {
     fn a_checkpoint_keeps_its_profile_unless_the_fork_is_explicit() {
         let shipped_every=test_support::content().tuning.settle_full_every;assert_ne!(shipped_every,REFERENCE_SETTLING);
         // Naming the profile a run has, or none, changes nothing of it.
-        for (every,profile) in [(shipped_every,Profile::Production),(REFERENCE_SETTLING,Profile::Reference),(a2_sim::ACCELERATED_SETTLING,Profile::Accelerated)] {for named in [None,Some(profile)] {
+        for (every,profile) in [(shipped_every,Profile::Production),(REFERENCE_SETTLING,Profile::Reference),(a2_sim::SELECTIVE_SETTLING,Profile::Selective),(a2_sim::ACCELERATED_SETTLING,Profile::Accelerated)] {for named in [None,Some(profile)] {
             let mut same=world(every);let before=same.hash();
             let settling=Fork {profile:named,..Fork::default()}.apply(&mut same).unwrap();
             assert_eq!((same.hash(),settling.profile,settling.full_every),(before,profile,every));

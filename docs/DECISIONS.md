@@ -2454,5 +2454,12 @@ The dying has a shape too. Canon loses about 2,000 of 10,000 in the first month 
 to live. Proposed beside the owner's bands: 150 to 250 in 1,000 dead by day 30, and 300 to 450 by day 732. D249 stands as the least a world may kill.
 
 None of it is imposed. No deadline for a floor, no waiting, no difficulty that reads the calendar, no death to meet a quota: what is wrong is mended in what
-people know, dare, can do and learn. The success asked for is not lowered: 18 of 20 fresh worlds, those that never clear kept in the count.
+people know, dare, can do and learn.
+
+**Canon is also a story** (owner, 2026-12-24): it need not fit a smooth curve, and special events with a start and an end, or tweaks, may carry what a general rule should
+not be bent to. So one exception to the calendar: an event that belongs to the game world, is written in content with its first and last day, comes from the game system's own
+actors ([VISION](VISION.md) 12), and can be seen, told of and answered by the people in it. A tweak that is only a tweak is called one, with its reason, and can be switched off.
+Outcomes stay unwritten: no clear on a date, no named death. Worlds are judged with events and without, so that an event never hides a broken rule.
+
+The success asked for is not lowered: 18 of 20 fresh worlds, those that never clear kept in the count.
 *Reversed by* an owner decision.

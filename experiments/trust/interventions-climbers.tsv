@@ -1,0 +1,8 @@
+# name<TAB>domain it is aimed at<TAB>tuning lines, as in interventions-late.tsv. For who comes up behind the front.
+control-gate	none	gate-fee 6
+easy-pays	climbers	xp-danger -2 700; xp-danger -1 900
+par-only	climbers	xp-danger -2 0; xp-danger -1 200
+company-pays	climbers	party-xp 1000 1800 1800 1800 1800 1800
+explore-tires	climbers	explore-fatigue 400
+slow-maps	climbers	explore-minutes 240; dungeon-explore-minutes 180
+bolder	climbers	curve risk-levels-by-boldness 0 1 300 2 700 3 1000 3

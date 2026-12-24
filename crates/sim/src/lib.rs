@@ -8,7 +8,7 @@ pub mod renown;
 mod incidents;
 mod presence;
 mod settling;
-pub use settling::ACCELERATED as ACCELERATED_SETTLING;
+pub use settling::{ACCELERATED as ACCELERATED_SETTLING,SELECTIVE as SELECTIVE_SETTLING};
 mod service_log;
 mod impressions;
 mod minds;

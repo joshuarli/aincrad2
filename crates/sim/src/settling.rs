@@ -15,6 +15,10 @@ const WAKE_BEFORE_COMMITMENT:u32=MINUTES_PER_HOUR;
 const SHORTEST_WAIT:u32=30;
 /// From this many minutes between full decisions a world is accelerated: mail no longer makes someone waiting think their day over.
 pub const ACCELERATED:u16=1440;
+/// An accelerated world that settles nobody who climbs. The minute more only tells the two apart, so that one setting still names a profile.
+pub const SELECTIVE:u16=ACCELERATED+1;
+/// How many levels short of the next boss's ask someone may be and still count as climbing, whatever their career.
+const CLIMBING_WITHIN:u16=6;
 
 /// In an accelerated world a floor behind the front lives one day in this many in full, all its people on the same one,
 /// and is settled for the others.
@@ -38,6 +42,7 @@ impl World {
     pub(crate) fn settle(&mut self,player:PlayerId)->Option<Turn> {
         let since=self.players[player.index()].settling.settled_since.take();
         if let Some(since)=since {self.credit_settled(player,self.time.0-since.0);}
+        if self.content.tuning.settle_full_every==SELECTIVE&&self.climbs(player) {self.players[player.index()].settling.last_decided=Some(self.time);return None;}
         let town=self.town_day(player);
         let settled=self.settled_action(player,town).and_then(|action|{
             let by_day=matches!(action,Action::Wait {..});
@@ -60,6 +65,17 @@ impl World {
         // From midnight to midnight: a settled night runs on into the morning of a lived day, and whoever is up at the end of one goes to bed.
         let day=self.time.day().checked_sub(1)?;
         Some(if (day+u32::from(floor)).is_multiple_of(TOWN_CYCLE) {TownDay::Lived} else {TownDay::Settled})
+    }
+    /// Whether someone, or anyone in their company, lives by going out to fight or is near the level the next boss asks.
+    /// What they gain and what they risk is lived in a selective world and never credited.
+    fn climbs(&self,player:PlayerId)->bool {
+        let ask=self.content.runtime.boss_order().iter().find(|boss|self.bosses[boss.index()].fallen.is_none()).map_or(u16::MAX,|boss|self.content.bosses[boss.index()].raid_min_level);
+        let climber=|id:PlayerId|{
+            let person=&self.players[id.index()];
+            u16::from(person.body.level).saturating_add(CLIMBING_WITHIN)>=ask
+                ||person.mind.career.is_some_and(|career|self.content.careers[career.index()].settled.as_ref().is_some_and(|day|!day.at_the_front))
+        };
+        climber(player)||self.group_members(player).into_iter().any(climber)
     }
     /// The first floor whose boss stands.
     fn front(&self)->u8 {
@@ -350,6 +366,26 @@ mod tests {
         let mut world=town_behind_the_front(1);world.players[0].body.level=40;world.join_party(PlayerId(0),PlayerId(1)).unwrap();
         assert_eq!(world.settle(PlayerId(0)).map(|turn|turn.action),Some(Action::Wait {minutes:u16::try_from((EVENING-12*MINUTES_PER_HOUR).min(u32::from(world.content.tuning.max_episode_minutes))).unwrap()}));
         assert!(world.settle(PlayerId(1)).is_some(),"and so does whoever is with them");
+    }
+
+    #[test]
+    fn a_selective_world_settles_nobody_who_climbs_nor_their_company() {
+        let selective=|world:&mut World|{let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.settle_full_every=SELECTIVE;content.careers[0].settled.as_mut().unwrap().at_the_front=true;};
+        let fights=|world:&mut World|{let scout=CareerDef {id:CareerId(1),name:"scout".into(),settled:Some(SettledDay {xp:0,col:0,skill:0,at_the_front:false}),..world.content.careers[0].clone()};std::sync::Arc::make_mut(&mut world.content).careers.push(scout);};
+        let mut world=town_behind_the_front(1);selective(&mut world);
+        assert!(world.settle(PlayerId(0)).is_some(),"who keeps to town is settled as in an accelerated world");
+        let mut world=town_behind_the_front(1);fights(&mut world);world.players[1].mind.career=Some(CareerId(1));
+        assert!(world.settle(PlayerId(1)).is_some(),"an accelerated world settles a scout behind the front");
+        let mut world=town_behind_the_front(1);fights(&mut world);world.players[1].mind.career=Some(CareerId(1));selective(&mut world);
+        assert_eq!(world.settle(PlayerId(1)),None);assert_eq!(world.players[1].settling.last_decided,Some(world.time));
+        world.join_party(PlayerId(1),PlayerId(0)).unwrap();
+        assert_eq!(world.settle(PlayerId(0)),None,"nor whoever is with them");
+        // A person of level 1 is near a boss that asks for 7 and not one that asks for 8.
+        for (ask,settled) in [(1+CLIMBING_WITHIN,false),(2+CLIMBING_WITHIN,true)] {
+            let mut world=town_behind_the_front(1);selective(&mut world);world.bosses[0].fallen=None;world.players[0].settling.last_decided=Some(world.time);
+            std::sync::Arc::make_mut(&mut world.content).bosses[0].raid_min_level=ask;
+            assert_eq!(world.settle(PlayerId(0)).is_some(),settled,"the boss asks for {ask}");
+        }
     }
 
     #[test]

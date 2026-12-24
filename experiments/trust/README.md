@@ -134,3 +134,23 @@ four measures are printed and judge nothing here.
 
 **Results.** `results-20261223-careers.tsv`: judged once, on engine `0f2690761`, whose results are those of `27640131a`. Careers are trusted: eight clear effects, seven in the
 same direction. The one missed, `drift-wide`, is a small one. Seeds 601 to 608 are spent.
+
+## Climbers: the selective profile
+
+Written 2026-12-24, before the first run it judges. `--profile selective` settles as the accelerated profile does, but nobody whose career is going out to fight, nobody within six levels of the next boss's ask,
+and nobody in company with either. It is meant for the one question the accelerated profile cannot answer: [who comes up behind the front](../front/README.md).
+
+**Development,** not evidence: seeds 711 to 716, whose reference runs of question 6 existed. A first form, which lived in full only those near the ask, came within 7 percent of the reference in deaths and levels of everyone up to five levels
+short, and cleared 43 floors against 44; but it gave people six to nine short two thirds more levels than they earn, by rule. So the careers that fight were added at every level.
+
+**Worlds.** 1,000 people, 100 floors, seeds 751 to 756, never run before, grown to day 20 at the reference, then 20 days by every arm in both profiles.
+
+**Measures,** over those within five levels of the ask at the start of each day (the bands `ready`, `short-1-2` and `short-3-5` of `diagnose-from`), whatever their career, summed over the window: *deaths*, *levels* gained, and over everyone *became* (came to the
+ask of the day) and *floors* cleared. Also reported: levels and deaths of those six to nine short.
+
+**Does it tell the plain story?** The unchanged world is run in both profiles. A measure agrees when the mean paired difference is under 15 percent of the reference's mean, or its 95 percent interval holds zero and the mean is under 25 percent.
+
+**Does it tell what a change does?** `interventions-climbers.tsv`: six changes to how people gain and risk, of kinds no earlier corpus used, and one control. The baseline is the mean of `unchanged` and the control. Effects are clear, agree, and are false promotions as
+above (for *deaths* more is worse, for the others less). Five clear effects are needed, but with six changes a measure with three or four that all agree is called *leaning* and may screen, never decide.
+
+**Trusted** for a measure that agrees in the plain story and passes on changes. Trust is for worlds of about a thousand people; a larger one leans on it.

@@ -64,14 +64,19 @@ const ACCELERATED_PROFILE_PATH:&str="experiments/accelerated-profile.kdl";
 #[cfg(test)]
 const ACCELERATED_PROFILE_PATH:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/../../experiments/accelerated-profile.kdl");
 
+#[cfg(not(test))]
+const SELECTIVE_PROFILE_PATH:&str="experiments/selective-profile.kdl";
+#[cfg(test)]
+const SELECTIVE_PROFILE_PATH:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/../../experiments/selective-profile.kdl");
+
 pub(super) fn apply_profile(options:&mut RunOptions,explicit_cap:bool)->Result<()> {
     match options.profile.as_deref() {
         Some("production")=>{
             options.profile_digest=None;
             Ok(())
         }
-        Some(name@("reference"|"accelerated"))=>{
-            let path=if name=="reference" {REFERENCE_PROFILE_PATH} else {ACCELERATED_PROFILE_PATH};
+        Some(name@("reference"|"selective"|"accelerated"))=>{
+            let path=match name {"reference"=>REFERENCE_PROFILE_PATH,"selective"=>SELECTIVE_PROFILE_PATH,_=>ACCELERATED_PROFILE_PATH};
             let source=fs::read_to_string(path)?;
             options.profile_digest=Some(a2_release::Digest::of(source.as_bytes()));
             options.overlay.insert(0,PathBuf::from(path));
@@ -85,7 +90,7 @@ pub(super) fn apply_profile(options:&mut RunOptions,explicit_cap:bool)->Result<(
             options.overlay.insert(0,profile.overlay);
             Ok(())
         }
-        _=>Err("supported run profiles are production, reference, accelerated and exercise".into()),
+        _=>Err("supported run profiles are production, reference, selective, accelerated and exercise".into()),
     }
 }
 pub(super) fn apply_probe(options:&mut RunOptions,explicit_cap:bool)->Result<()> {

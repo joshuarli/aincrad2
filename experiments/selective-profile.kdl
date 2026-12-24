@@ -1,0 +1,4 @@
+// Selective profile: as the accelerated one, but whoever climbs, and their company, is decided in full.
+patch tuning {
+    settle-full-every 1441
+}
