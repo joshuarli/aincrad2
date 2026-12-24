@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [worldlab, sim, rest]
+        shard: [worldlab-lib, worldlab-bin, sim, rest]
     permissions:
       contents: read
     steps:
@@ -34,4 +34,6 @@ jobs:
       - name: setup
         run: scripts/setup-dev
       - name: test
-        run: make test-shard SHARD=${{ matrix.shard }}
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: make test-shard

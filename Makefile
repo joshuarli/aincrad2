@@ -62,16 +62,18 @@ lint-banned: ## No hash-ordered collections, wall clock, unkeyed randomness or f
 test: ## Rust unit/property tests
 	cargo test --profile iteration-test --workspace --all-features --no-fail-fast
 
-# `rest` is every crate the other shards do not name, so the shards together run what `make test` runs.
-SHARD_worldlab := a2-worldlab
-SHARD_sim := a2-agent a2-analysis a2-model a2-protocol a2-runtime a2-sim
-SHARD_PACKAGES_worldlab := $(addprefix -p ,$(SHARD_worldlab))
-SHARD_PACKAGES_sim := $(addprefix -p ,$(SHARD_sim))
-SHARD_PACKAGES_rest := --workspace $(addprefix --exclude ,$(SHARD_worldlab) $(SHARD_sim))
+# Together the shards run what `make test` runs: `rest` is every crate the others do not name, and
+# the two worldlab shards split its targets.
+SIM_CRATES := a2-agent a2-analysis a2-model a2-protocol a2-runtime a2-sim
+SHARD_worldlab-lib := -p a2-worldlab --lib
+SHARD_worldlab-bin := -p a2-worldlab --bins --examples --test '*'
+SHARD_sim := $(addprefix -p ,$(SIM_CRATES))
+SHARD_rest := --workspace $(addprefix --exclude ,a2-worldlab $(SIM_CRATES))
 
-test-shard: ## One CI share of `make test` (SHARD=worldlab, sim or rest)
-	$(if $(SHARD_PACKAGES_$(SHARD)),,$(error SHARD must be worldlab, sim or rest))
-	cargo test --profile iteration-test $(SHARD_PACKAGES_$(SHARD)) --all-features --no-fail-fast
+test-shard: ## One CI share of `make test` (SHARD=worldlab-lib, worldlab-bin, sim or rest)
+	$(if $(SHARD_$(SHARD)),,$(error SHARD must be worldlab-lib, worldlab-bin, sim or rest))
+	cargo test --profile iteration-test $(SHARD_$(SHARD)) --all-features --no-fail-fast
+	$(if $(filter worldlab-bin,$(SHARD)),cargo test --profile iteration-test -p a2-worldlab --doc --all-features --no-fail-fast)
 
 QUICK_TESTS := \
 	agent::diagnostic_tests::boss_call_vetoes_are_subjective_and_leave_the_public_decision_unchanged \
