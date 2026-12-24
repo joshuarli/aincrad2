@@ -366,3 +366,18 @@ and floor 20 on day 157, though those who are left grow as never before: on day 
 *Written before its runs, after the first fresh world of Question 17.* Two things were wrong with the book. It came out on the first day, before anybody could have known enough to write it, and sent beginners out. And it told of labyrinths as well as fields: somebody who thought a storey might be bearable and now knows it is not stays away, and so nobody finds the way up (this second is a reading, not measured).
 **Selection.** `fields`: the guidebook begins with the second floor, and tells of fields only. How dangerous a labyrinth is, one learns as before, by standing in it or from somebody who has.
 **First check**: that of Question 16, seed 771 from day 120 to 170: at least 25% fewer than 147 dead and no more than one floor lost. **Then** the two fresh worlds and rule of Question 17, against unchanged ones, the opening included.
+
+**Result: `fields` is dropped.** It passes its first check (104 dead where 147 were, 27 floors to 26, 228 ready to 53) and keeps the opening, 183 dead by day 30 to 182. But in the fresh world of seed 781 it climbs too slowly: 20 floors by day 170, the last on day 153, where the unchanged world has 27.
+309 are dead to 378. The rule allows one floor fewer over both worlds, so the second pair was stopped at its start. Between days 60 and 125 floors wait longer for a way on, though the best searchers are as good; why is not settled.
+
+The unchanged world of seed 781 is worth its own line: floors 1, 5 and 25 on days 27, 60 and 156, floors 2, 3 and 4 within a day of canon's, 182 of 1,000 dead by day 30 and 6 to 11 every ten days until day 70. Risk rises from day 140 there too: 47 of 688 die between days 150 and 160.
+
+## Question 19: a guidebook each reader weighs against themselves
+
+*Written before its runs.* Leaving floors out of the book treats the sign and not the cause. In the world of `guide`, seed 781, 329 of the 384 dead of the first week fell in one field, East Hills, whose danger is 2. A reader compares a place with their own level and their nerve, and looks for ground one level above them.
+Nothing in that judgement knows that somebody new to a weapon fights six points of experience short of their level (D258), so to every beginner the book said that East Hills was made for them.
+
+**Selection.** The guidebook of Question 17, on all floors, fields and labyrinths alike, saying the same to everyone. What changes is the reader: want of practice with the weapon they hold adds levels to any ground, wherever they learned of it, and it goes as they practise.
+`able`: one level while anything is short. `able-2`: two levels while more than half is short, then one.
+**Look first**: seed 781, day 0 to 30, both, beside 182 dead without a book and 384 with it. An arm goes on if 150 to 250 are dead by day 30 and floor 1 falls on day 23 to 35 or has not fallen by day 30; of two, the one nearer to 200 dead.
+**Then** that arm to day 170 on seed 781 and on one fresh seed, 783, against unchanged worlds, with the rule of Question 18: deaths from day 120 to 170 down by a quarter, no more than one floor fewer in all, as many or more ready for the next boss, and the opening in its bands.
