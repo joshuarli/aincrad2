@@ -307,6 +307,24 @@ A look, and no verdict: an arm goes to fresh seeds if at least a quarter fewer d
 **It passes** if floor 1 falls on day 23 to 35, floor 5 on 48 to 65 and floor 25 on 125 to 170, 150 to 250 of 1,000 are dead by day 30, fewer die in each of the 30-day spans after that than in the first, and at least 100 people are ready for the next boss on day 170.
 **It is stopped early** if no floor falls for 15 days, or if by day 90 fewer than 8 floors have fallen, or memory passes 12 GB. One world says whether the shape holds at this size; the bands ask for the median of several.
 
+**Result: it passes.** Seed 779, engine `998987432` and the content landed with it, production profile, one worker, E2. One world, so the bands' median of several is still open.
+
+| | This world | Band or rule | Canon |
+|---|---:|---:|---:|
+| Floor 1 falls on day | 23.0 | 23 to 35 | 28 |
+| Floor 5 | 59.7 | 48 to 65 | 55 |
+| Floor 25 | 168.1 | 125 to 170 | 145 |
+| Dead by day 30, in 1,000 | 176 | 150 to 250 | about 200 |
+| Ready for the next boss on day 170 | 375 | 100 | - |
+
+| Days | 0 to 30 | 30 to 60 | 60 to 90 | 90 to 120 | 120 to 150 | 150 to 170 |
+|---|---:|---:|---:|---:|---:|---:|
+| Dead | 1,761 | 184 | 236 | 103 | 100 | 164 |
+
+Floors 2 to 25 take 6.0 days each on average, the slowest 15.7 (floor 2) and the quickest 3.4. Floor 1 and floor 25 both passed near the edge of their bands, floor 1 early and floor 25 late.
+**What is left.** The risk rises again after day 150, from 0.4 to 1.1 of 1,000 living a day, later and lower than in the world of 1,000 people of Question 13 (8.0 at its peak). Of the 375 ready, 201 became so after day 150, 76 died in those 20 days and 128 fell behind what the next boss asks.
+**Cost.** 3 hours 6 minutes on the clock beside builds and tests, 2.1 GB at the most (sampled every ten seconds), 36 seconds a day over the first ten days and about 95 over the last twenty.
+
 ## Question 15: do people climb together if company is worth asking for?
 
 *Written before any run.* In the world of seed 771 on D259 the risk rises again after day 130: of 120 dead at level 18 or above on days 130 to 170, 108 were finding the way (half exploring, half scouting for the boss), and 27 of 29 fights followed were fought alone. The rules make it so. A person compares going alone, scored on what they'd learn and on how the danger sits with them, with gathering company, scored on what they'd learn only, so company never wins; and they think of asking at all only for a labyrinth they wouldn't dare alone. The `together` arm changes both. Gathering company is scored on the danger as it would be with whoever could be asked, on the same curve as going alone. And somebody who has lost a person they knew looks for company even where they would dare go without. Nobody is told that floors 20 to 26 are worse, and no creature changes.

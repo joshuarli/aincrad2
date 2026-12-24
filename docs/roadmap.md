@@ -207,7 +207,7 @@ and qualified on fresh seeds. R2 stays for the domains it passed, to be judged a
 | 5 | Risk that falls as people learn, where it now rises | Mended to day 120 ([D259](DECISIONS.md#d259--blood-lost-in-a-fight-comes-back-with-rest)): blood lost in fights was never made again, so experience killed. In two fresh worlds of 1,000, 167 die between days 30 and 120 where 550 did. Open: a second rise on floors 20 to 26, among climbers who go about alone |
 | 6 | Who comes up behind the front ([front](../experiments/front/README.md)) | Mended to day 120 by the same: 397 ready in those two worlds where 143 were. The findings of the front trials were all made while fighting used people up for good |
 | 7 | Special events of the game world, with a first and a last day: the smallest mechanic, after 3 and 4 ([D257](DECISIONS.md#d257--climb-at-canons-pace-and-die-as-canon-did)) | Asked for by the owner 2026-12-24. Moments carry a window of days but change nothing; nothing yet changes spawns, bosses, rewards or hazards for a time. Candidates: bosses beyond their floor at 25, 50 and 75, the slow stretch after 25, a holiday hunt |
-| 8 | Longer natural worlds of 10,000 people, by stages | [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |
+| 8 | Longer natural worlds of 10,000 people, by stages | Day 170 passed in one world, seed 779: floor 25 on day 168.1, 254 of 1,000 dead, 375 ready ([question 14](../experiments/opening/README.md)). Next: other seeds for the median, then floor 40. [What it would cost](PERF.md#what-a-thousand-days-would-cost-2026-12-24) |
 
 ### Priorities set by the owner, 2026-12-23
 
