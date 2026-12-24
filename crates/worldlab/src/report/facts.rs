@@ -61,8 +61,34 @@ impl Ctx<'_> {
     /// use the world's words so removing markup preserves the plain sentence exactly.
     pub(super) fn promise_told(&self,id:a2_base::ids::CommitmentId)->String {
         let world=&self.saved.world;
-        let dish=match world.standing.commitments.get(id.index()) {Some(a2_sim::state::Commitment {proposal:a2_protocol::Proposal::Meal {dish,..},..})=>Some(dish),_=>None};
-        world.promise_words_by(id,|name,words|match dish {Some(dish) if name=="dish"=>self.mention_as(Ref::Kind(dish),&words),_=>escape(&words)})
+        let kinds=world.standing.commitments.get(id.index()).map_or_else(Vec::new,|promise|self.promised_kinds(&promise.proposal));
+        world.promise_words_by(id,|name,words|if matches!(name,"dish"|"give"|"want"|"made"|"materials"|"payment"|"item") {self.kinds_linked(&words,&kinds)} else {escape(&words)})
+    }
+    /// Every kind of thing a promise names: what changes hands, what is made and what is eaten.
+    fn promised_kinds(&self,proposal:&a2_protocol::Proposal)->Vec<ItemKindId> {
+        use a2_protocol::{Good,Proposal};
+        let held=|item:a2_base::ids::ItemId|self.saved.world.items[item.index()].kind;
+        let made=|recipe:a2_base::ids::RecipeId|match self.saved.content.recipes[recipe.index()].makes {a2_content::Made::Item(kind)=>Some(kind),_=>None};
+        let goods=|bundle:&a2_protocol::Bundle|bundle.goods.iter().filter_map(|good|match good {Good::Items {kind,..}|Good::Graded {kind,..}=>Some(*kind),Good::Item {item}=>Some(held(*item)),_=>None}).collect::<Vec<_>>();
+        match proposal {
+            Proposal::Exchange {give,want,..}=>[goods(give),goods(want)].concat(),
+            Proposal::Commission {recipe,materials,payment,..}=>[made(*recipe).into_iter().collect(),goods(materials),goods(payment)].concat(),
+            Proposal::Escort {payment,..}=>goods(payment),
+            Proposal::Lesson {recipe,..}=>made(*recipe).into_iter().collect(),
+            Proposal::Loan {item,..}=>vec![held(*item)],
+            Proposal::Meal {dish,..}=>vec![*dish],
+            _=>Vec::new(),
+        }
+    }
+    /// Plain words with each of `kinds` linked where it is named, the longer name before one inside it.
+    fn kinds_linked(&self,words:&str,kinds:&[ItemKindId])->String {
+        let mut names:Vec<(&str,ItemKindId)>=kinds.iter().map(|kind|(self.saved.content.items[kind.index()].name.as_str(),*kind)).filter(|(name,_)|!name.is_empty()).collect();
+        names.sort_by_key(|(name,kind)|(std::cmp::Reverse(name.len()),*kind));
+        let (mut out,mut rest)=(String::new(),words);
+        while let Some((at,name,kind))=names.iter().filter_map(|(name,kind)|rest.find(name).map(|at|(at,*name,*kind))).min_by_key(|(at,name,_)|(*at,std::cmp::Reverse(name.len()))) {
+            out.push_str(&escape(&rest[..at]));out.push_str(&self.mention_as(Ref::Kind(kind),name));rest=&rest[at+name.len()..];
+        }
+        out+&escape(rest)
     }
     pub(super) fn fact_told(&self,key:FactKey)->String {
         let world=&self.saved.world;let def=&self.saved.content.facts[key.kind.index()];
